@@ -324,8 +324,7 @@ classée « web seulement ». Aucun changement de comportement pour l'utilisateu
 
 - **Pourquoi** : en Web, `navigate({ to: 'https://…' })` fait `window.location.assign` : il **quitte le SPA dans le même onglet**. Remplacer un
   `<a target="_blank">` par `ConfigurableLink` changerait donc le comportement Web (violation de P-1). Il faut un composant qui **garde le Web à
-  l'identique** et envoie le lien au Host en natif. 7 apps en ont besoin (`footer`, `help-menu`, `login`, `home`, `primary-navigation`, `informations`,
-  `ai-assistant`) : la demande `FW-REQ-7` centralisera ce composant dans le framework ; **en attendant**, copie locale identique (`D-07`).
+  l'identique** et envoie le lien au Host en natif. 6 apps en ont besoin (`footer`, `help-menu`, `login`, `home`, `primary-navigation`, `informations`) : la demande `FW-REQ-7` centralisera ce composant dans le framework ; **en attendant**, copie locale identique (`D-07`).
 - **Composant de référence** (créé dans `esm-footer-app/src/components/external-link/external-link.component.tsx`) :
 
 ```tsx
@@ -789,7 +788,6 @@ chantiers sur le même fichier en même temps.
 
 | Tâche | App | Contenu | Scénarios |
 | --- | --- | --- | --- |
-| T6.5.1 | `esm-ai-assistant-app` | Voix désactivée en natif (`D-13`) ; lien du panneau ; vérification du canal WebSocket sous CSP (§6.6) | E-20, E-05, E-26 |
 | T6.5.2 | (framework) | Si E-05 confirme le blocage : `FW-REQ-6` ; l'assistant reste **déclaré web seulement** jusqu'à sa livraison, avec un message explicite | — |
 
 **Sortie de vague 5** : soit l'assistant est natif (texte), soit sa déclaration reste `["web"]` avec dérogation inscrite dans [08](08-DECISIONS-ET-RISQUES.md) et `FW-REQ-6` suivie.

@@ -12,7 +12,7 @@ Suivi : cocher `[x]` dans ce fichier à la fin de chaque étape (mise à jour da
 | P3 | Hôte | F | `esm-embed-host` |
 | P4 | Test et simulateur | F | `esm-embed-testing` |
 | P5 | Intégration Core (`kind: embed`) | C (+F) | `esm-embed-app`, outils `external-apps`, `serve-prod`, verrou |
-| P5b | Recentrage du SDK (règle d'or) et extensions | F, C | 12 capacités (11 depuis le retrait de `ai-tools`, protocole 0.5), contributions de slots, rail, dialogues, config |
+| P5b | Recentrage du SDK (règle d'or) et extensions | F, C | 12 capacités (11 depuis le retrait de la capacité d'outils d'agent, protocole 0.5), contributions de slots, rail, dialogues, config |
 | P5c | Droits d'iframe négociés + `egen-config.json` | F, C | `sandbox`/`allow` demandés par l'app, approuvés par l'opérateur ; déclaration publiée par l'app |
 | P5d | Toasts partagés | F, C | `egen.notify`, politique `exclusive`/`rate`, dédoublonnage par `id` |
 | P6 | Migration des apps et compatibilité v1.1 | C, apps | tweakcn (pilote), Character, Penpot ; suppression des enveloppes |
@@ -41,7 +41,7 @@ Suivi : cocher `[x]` dans ce fichier à la fin de chaque étape (mise à jour da
 - [x] P2.1 Squelette du paquet (dépend de `esm-embed-protocol`).
 - [x] P2.2 `connect.ts` : `connectToEgen({ moduleName, capabilities, hostOrigins, timeoutMs })` : écoute `hello`, répond `connect`, reçoit `port`, vérifie source (`window.parent`) et origine, retourne le client.
 - [x] P2.3 Mode dégradé : sans hôte v2 (délai dépassé) → client « autonome » (`client.connected === false`, capacités absentes ; appels rejetés `DENIED`, jamais d'exception synchrone).
-- [x] P2.4 Proxys typés par capacité : `client.session.get()`, `client.theme.get()/on('change')`, `client.events.publish/subscribe`, `client.notifications.show`, `client.dialogs.confirm`, `client.api.fetch`, `client.navigation.*`, `client.flags`, `client.config`, `client.telemetry`, `client.lifecycle`, `client.aiTools`.
+- [x] P2.4 Proxys typés par capacité : `client.session.get()`, `client.theme.get()/on('change')`, `client.events.publish/subscribe`, `client.notifications.show`, `client.dialogs.confirm`, `client.api.fetch`, `client.navigation.*`, `client.flags`, `client.config`, `client.telemetry`, `client.lifecycle`.
 - [x] P2.5 Ponts utilitaires : synchronisation automatique du thème en variables CSS sur `:root` (option), titre et hauteur automatiques (reprise de `autoResize` du doc 16).
 - [x] P2.6 Liaison React (sous-chemin `/react`, peer optionnel) : `EgenProvider`, `useEgen()`, `useEgenSession()`, `useEgenTheme()`, `useEgenEvent()`.
 - [x] P2.7 Tests (`FakeShell` : vrai `MessageChannel` + fenêtres simulées, 16 tests) ; README ; build ; push + bilan.
@@ -53,7 +53,7 @@ Suivi : cocher `[x]` dans ce fichier à la fin de chaque étape (mise à jour da
 - [x] P3.3 Poignée de main : `hello`, validation `connect` (source, origine, nonce, protocole), `port` + transfert, délai et repli 1.1.
 - [x] P3.4 Application des grants : dispatch fermé construit **uniquement** avec les capacités accordées ; filtrage des champs de session, des sujets d'événements, des hôtes d'API.
 - [x] P3.5 Capacités à lecture : `session` (filtrée), `tenant`, `locale`, `theme`, `config`, `flags` (noms sondables), `permissions` (sondes), `navigation` (reprend `navigation.ts` du doc 16 : chemins sûrs, paramètres sensibles, anti-boucle, plafond de débit), `lifecycle` (visibilité, focus, `canLeave`), `telemetry`. L'hôte définit les **interfaces** de fournisseurs (`HostProviders`) ; les **adaptateurs adossés aux services du Core** sont livrés en P5.5.
-- [x] P3.6 Capacités à effets : `events` (espaces de noms par grant), `notifications`, `dialogs`, `api` (`createFetchApiProvider` : exécution côté Core, hôtes et en-têtes autorisés, taille, délai, sans cookies ni redirection vers l'externe), `ai-tools` (espaces de noms par grant, invocation hôte → app, désenregistrement à la fermeture). Branchement sur `esm-ai-tools` : P5.5.
+- [x] P3.6 Capacités à effets : `events` (espaces de noms par grant), `notifications`, `dialogs`, `api` (`createFetchApiProvider` : exécution côté Core, hôtes et en-têtes autorisés, taille, délai, sans cookies ni redirection vers l'externe).
 - [x] P3.7 Compatibilité 1.1 : adaptateur qui traduit `ready/location/goto/title/resize/navigate` vers les fournisseurs (une app v1 reste fonctionnelle).
 - [x] P3.8 Tests : grants (refus par défaut), usurpation d'origine/source, double `connect`, débit, fuite de `sessionId` impossible, `api` hors liste, événements hors espace de noms.
 - [x] P3.9 README ; build ; push + bilan.

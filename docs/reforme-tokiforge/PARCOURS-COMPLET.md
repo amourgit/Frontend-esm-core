@@ -64,7 +64,7 @@ Chaque étape : qui agit · quoi · format · frontière · **état aujourd'hui*
 
 ## 3. Parcours B — interfaces et pages (Penpot)
 
-Décrit par le document (§3.2, §5, §7) mais **non traité par ce que j'ai construit** :
+Décrit par le document (§3.2, §5, §7) mais **non traité par ce qui a été construit** :
 1. Le concepteur crée les pages dans **Penpot**, en s'appuyant sur les composants **réellement disponibles** dans ESM (propriétés, variantes).
 2. Le **système d'intégration CIVITAS** récupère la production, l'associe aux composants ESM et la transmet à TokiForge.
 3. **TokiForge valide** la configuration contre le catalogue des composants ESM réellement disponibles ; versionne ; publie.

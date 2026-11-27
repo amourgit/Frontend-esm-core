@@ -27,7 +27,7 @@ Audit systématique de tout le monorepo (`peerDependencies` de chaque
 
 | Package | Utilisé par | Déclaré partagé avant cette session |
 |---|---|---|
-| `@egen/esm-state` | tenant, session, config, navigation, extensions, offline, styleguide, **ai-config**, **ai-context** (`createGlobalStore`, 10 packages) | Seulement 4 apps (celles déjà corrigées pour le tenant) |
+| `@egen/esm-state` | tenant, session, config, navigation, extensions, offline, styleguide (`createGlobalStore`, plusieurs packages ; deux paquets de l'ancienne couche d'assistance ont été retirés depuis) | Seulement 4 apps (celles déjà corrigées pour le tenant) |
 | `@egen/esm-api` | `sessionStore`, `egenFetch`, `getTenantId` | **Aucune app**, y compris le shell (déclaré en `dependencies` mais jamais en `shared`) |
 | `@egen/esm-react-utils` | `useSession()` (cache module-scope) | **Aucune app** |
 | `@egen/esm-config` | `provide()`/`getConfig()` — utilisé par `egenFetch` pour lire `redirectAuthFailure` | **Aucune app**, y compris le shell |
@@ -47,11 +47,9 @@ les apps, du même ordre que ce qui avait été diagnostiqué pour le tenant.
 `peerDependencies` dans les **10 apps** du monorepo, et ajoutés à
 `esm-app-shell/dependencies.json` (shared Module Federation) — même
 traitement que ce qui avait déjà été fait pour `@egen/esm-tenant`. Comme ces
-4 packages sont le socle (`createGlobalStore`) de 10 autres packages
-(config, tenant, session, navigation, extensions, offline, styleguide,
-ai-config, ai-context), ce correctif résout la classe de bug entière, pas
-seulement la session — y compris pour les packages IA, qui utilisent le même
-mécanisme (`esm-ai-config`, `esm-ai-context`).
+4 packages sont le socle (`createGlobalStore`) de plusieurs autres packages
+(config, tenant, session, navigation, extensions, offline, styleguide),
+ce correctif résout la classe de bug entière, pas seulement la session.
 
 ---
 

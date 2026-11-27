@@ -8,13 +8,13 @@
 |---|---|---|---|
 | **Design / thème** | `framework/esm-theme`, `esm-styleguide`, `tooling/tailwind-preset`, apps du Core qui lisent le thème ; `docs/reforme-tokiforge/` | `docs/reforme-tokiforge/SUIVI.md` | `esm-theme`, `esm-styleguide`, `tailwind-preset` |
 | **Embarqué** (protocole v2, apps externes) | `framework/esm-embed-{protocol,host,client,testing}`, `apps/esm-embed-app`, `docs/integration-apps/15-18` | `docs/integration-apps/18-*.md` (plan par phases) | `esm-embed-*` |
-| **IA** | `framework/esm-ai-*` (retirés le 2026-11 : nouvelle architecture à venir), `docs/integration-ai-*.md` | `docs/integration-ai-interaction-agent.md` | `esm-ai-tools`, `esm-ai-channel`, `esm-ai-extensions`, `esm-ai-framework` |
+| **Agent** (nouvelle architecture) | `framework/esm-agent-*` et `apps/esm-agent-app` (à créer) ; l'ancienne couche d'assistance a été supprimée le 2026-11-25 | dossier de documentation de l'intégration de l'agent (architecture, phases et suivi) | aucun pour l'instant |
 | Retouches d'interface | `esm-app-shell`, topbar, footer | — (messages de commit) | `esm-app-shell` |
 
 ## 2. Incohérences déjà observées (faits)
 
 1. **Branche partielle fusionnée** : la branche de bascule du thème (P2.2–P2.3 seulement) a été fusionnée (PR #153) puis publiée : `esm-theme` 2.0.0 et le shell 3.1.x sont sortis avant le styleguide migré → thème incohérent côté Core.
-2. **Une seule PR de release pour tous** : elle publie ensemble les changesets des trois chantiers (ex. PR #156 : styleguide 6, preset 3, ai-tools 3, `esm-embed-*` 0.3 d'un coup).
+2. **Une seule PR de release pour tous** : elle publie ensemble les changesets des trois chantiers (ex. PR #156 : styleguide 6, preset 3, `esm-embed-*` 0.3 d'un coup).
 3. **Même fichier, deux sessions** : la capacité `theme` de `esm-embed-client` a été supprimée par le chantier embarqué pendant que le chantier design la modifiait → conflit de rebase.
 4. **Fichiers non versionnés** : `esm-embed-app/src/lib/` était ignoré par `.gitignore` (corrigé `d2b5334`) : le dépôt ne passait plus ses propres tests sur un clone propre.
 5. **Versions épinglées à la main** (`resolutions` d'`esm-theme` à `^1.1.0` le 24/11) pour contenir (1), puis relevées.

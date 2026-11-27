@@ -72,7 +72,7 @@ Points qui gouvernent la construction d'une app :
    - Cas spécial `swr` (partagé avec la clé `swr/`).
    - `splitChunks: { maxAsyncRequests: 3, maxInitialRequests: 1 }` : volontairement peu de chunks par app.
    - **Règles de style** : `.css` → `style-loader` + `css-loader` **avec `modules` actif sans condition** (noms hachés `${ident}__[name]__[local]___[hash]`)   (plus de SCSS : retiré du projet) ; **`*.tw.css` → `css-loader` SANS modules + `postcss-loader` + `@tailwindcss/postcss`** (classes globales stables) ; images `asset/resource` ; **`.svg` → `asset/source`** (importé comme chaîne, pas comme URL).
-   - Variables d'environnement « publiques » : préfixes `EGEN_AI_`, `EGEN_DEV_`, `EGEN_TENANT_` seulement (`PUBLIC_ENV_PREFIXES`). **Une variable `EGEN_AGENDA_…` ne traverserait pas jusqu'au navigateur** sans modifier cette liste. On passera par le **système de configuration runtime** (`defineConfigSchema`) à la place — voir Phase 3.
+   - Variables d'environnement « publiques » : préfixes `EGEN_DEV_`, `EGEN_TENANT_` seulement (`PUBLIC_ENV_PREFIXES`). **Une variable `EGEN_AGENDA_…` ne traverserait pas jusqu'au navigateur** sans modifier cette liste. On passera par le **système de configuration runtime** (`defineConfigSchema`) à la place — voir Phase 3.
    - `mode === 'production'` : `version` de `routes.json` = version du `package.json` ; en dev : prerelease `local`.
 
 2. **`packages/tooling/egen/src/cli.ts` + `commands/develop.ts`** — le serveur de dev (`egen develop`) :
@@ -106,7 +106,7 @@ Points qui gouvernent la construction d'une app :
 
 Monorepo `@egen/esm-core` (privé, v9.0.2), Yarn 4.10.3, Turbo, `workspaces: ["packages/apps/*"]`. **Aucun code framework** : tout vient de npm (`@egen-civitas/*`, ex. `esm-framework ^1.1.4`, `esm-app-shell ^2.4.0`, `egen ^2.0.2`, `rspack-config ^1.1.0`).
 
-Apps existantes (13) : `esm-ai-assistant-app`, `esm-annuaire-app`, `esm-devtools-app`, `esm-footer-app`, `esm-help-menu-app`, `esm-home-app`, `esm-implementer-tools-app`, `esm-informations-app`, `esm-login-app`, `esm-not-found-app`, `esm-offline-tools-app`, `esm-primary-navigation-app`, `esm-tenant-routing-app`.
+Apps existantes (13) : `esm-annuaire-app`, `esm-devtools-app`, `esm-footer-app`, `esm-help-menu-app`, `esm-home-app`, `esm-implementer-tools-app`, `esm-informations-app`, `esm-login-app`, `esm-not-found-app`, `esm-offline-tools-app`, `esm-primary-navigation-app`, `esm-tenant-routing-app`.
 
 **`esm-annuaire-app` est le modèle de référence** : app métier autonome, route `annuaire`, entrées de navigation de niveau 2, portée depuis un projet externe (`Civitas---GED`) « par copie intégrale puis adaptation » — exactement ce qu'on fait avec DayFront. Ce qu'elle montre :
 
@@ -230,8 +230,8 @@ Objectif : **ne pas brûler de tokens** sur ce qui est générique. Trois niveau
 - `Frontend-esm-core/iam-central-services.txt` (**91 Ko**) : dump de services d'un **autre** projet (`IAM-Central---Frontend`). Aucun rapport avec l'agenda.
 - `Frontend-esm-core/yarn.lock`, `Frontend-esm-framework/yarn.lock`, `DayFront/pnpm-lock.yaml`, `.yarn/releases/*`.
 - Les 20 workflows `.github/workflows/docs-*.yml`, `tx-*.yml`, `code-ql.yml`, `e2e.yml` (sauf si tu ajoutes des tests e2e).
-- `Frontend-esm-framework/packages/framework/esm-ai-*` (assistant IA), `esm-offline`, `esm-feature-flags`, `esm-expression-evaluator`, `storybook`, `typedoc-plugin-*`.
-- Les autres apps du Core (`esm-ai-assistant-app`, `esm-home-app`, `esm-login-app`, `esm-devtools-app`, …) — sauf `esm-annuaire-app` (modèle) et `esm-primary-navigation-app` (nav).
+- `esm-offline`, `esm-feature-flags`, `esm-expression-evaluator`, `storybook`, `typedoc-plugin-*`.
+- Les autres apps du Core (`esm-home-app`, `esm-login-app`, `esm-devtools-app`, …) — sauf `esm-annuaire-app` (modèle) et `esm-primary-navigation-app` (nav).
 - `DayFront/unraid/`, `Dockerfile`, `docker-entrypoint.sh`, `ca_profile.xml`, `CHANGELOG.md`, `docs/images/` (on reconstruit notre propre déploiement).
 - `DayFront/apps/web/src/styles.css` et `visual-refresh.css` : **ne les lis pas ligne à ligne** ; on les traite par transformation mécanique (Phase 4.4).
 - `DayFront/apps/api/test/*` : utiles comme exemples mais pas à lire d'avance.

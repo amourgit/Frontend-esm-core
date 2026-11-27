@@ -17,7 +17,7 @@ permet de le re-vérifier. Les **constats** (`F-xx`, §12) en sont tirés ; les 
 > | --- | --- | --- |
 > | Nombre d'apps | 26 | **30** (puis **28**, voir la ligne « Apps retirées ») : nouvelles `esm-launcher-app`, `esm-navigation-app`, `esm-search-app`, `esm-side-panel-app` (extensions du `topbar-slot`) |
 > | `esm-primary-navigation-app` | 75 fichiers, annuaire, sons, lien d'apps, presse-papiers | **34 fichiers** : squelette neutre (kit + hôte) ; **plus** d'avatars `images.unsplash.com`, de `target="_blank"`, de presse-papiers, de `localStorage` (sons supprimés) |
-> | Lien externe du lanceur d'apps | dans `primary-navigation` (`AppsMenuOption.tsx`) | **`esm-launcher-app/src/launcher/launcher.component.tsx:74`** (**10** `target="_blank"` au total depuis le retrait de `theme-studio`, qui en portait 4 ; mesure du 22/11 ; 7 apps : footer, help-menu, login, home, **launcher**, informations, ai-assistant) |
+> | Lien externe du lanceur d'apps | dans `primary-navigation` (`AppsMenuOption.tsx`) | **`esm-launcher-app/src/launcher/launcher.component.tsx:74`** (**10** `target="_blank"` au total depuis le retrait de `theme-studio`, qui en portait 4 ; mesure du 22/11 ; 7 apps : footer, help-menu, login, home, **launcher**, informations) |
 > | Presse-papiers (fil d'Ariane) | `primary-navigation/BreadcrumbNav.tsx:122` | **`esm-navigation-app/src/components/navigation/BreadcrumbNav.tsx:97`** |
 > | Images `images.unsplash.com` (apps A/B) | 128 | **102** (annuaire 39, informations 40, home 19, sites 4) ; + `picsum.photos` 16, `cdn.21st.dev` 6, `prod.spline.design` 1 ⇒ **125** ressources à traiter (au lieu de 151) |
 > | Interactions à la souris | non relevées | `esm-navigation-app` : `mousemove`/`mouseup` (glisser), `mousedown`, survol — **à auditer pour le tactile** (P7) |
@@ -55,7 +55,7 @@ permet de le re-vérifier. Les **constats** (`F-xx`, §12) en sont tirés ; les 
 
 | App (`@egen/<nom>`) | Version | Fichiers source | Fichiers de test | Pages (`route`) | Extensions |
 | --- | --- | --- | --- | --- | --- |
-| esm-ai-assistant-app | 1.0.0 | 49 | 6 | tout sauf login/logout/change-password | 2 |
+| ancienne app d'assistant (retirée) | 1.0.0 | 49 | 6 | tout sauf login/logout/change-password | 2 |
 | esm-annuaire-app | 1.0.0 | 43 | 5 | `annuaire` | 5 |
 | esm-appearance-app | 1.0.0 | 7 | 2 | — | 2 |
 | esm-branding-app | 1.0.0 | 6 | 1 | — | 1 |
@@ -179,7 +179,7 @@ Toutes les écritures/lectures de `localStorage` (hors tests) :
 | --- | --- | --- | --- |
 | esm-login-app | `egen:tenant:active` (via `storeHeaderTenantId`) | identifiant de tenant | Non |
 | esm-primary-navigation-app | `egen_xbox_sound_muted`, `egen_xbox_sound_volume` | préférences sonores | Non |
-| esm-ai-assistant-app | clés `STORAGE_KEY_VOICE_OUTPUT`, `…_CONTINUOUS`, `…_VOICE_ACTIVE`, `…_CHANNEL`, `…_SILENCE_TOLERANCE` | préférences vocales | Non |
+| ancienne app d'assistant (retirée) | clés `STORAGE_KEY_VOICE_OUTPUT`, `…_CONTINUOUS`, `…_VOICE_ACTIVE`, `…_CHANNEL`, `…_SILENCE_TOLERANCE` | préférences vocales | Non |
 | esm-implementer-tools-app | `egen:egenImplementerToolsConfigOpen`, `egen:isUIEditorEnabled`, `egen:getIsJsonModeEnabled` | préférences d'outil de développement | Non |
 | esm-annuaire-app | `LANG_STORAGE_KEY` | préférence de langue | Non |
 
@@ -205,7 +205,7 @@ Usages de `window.location` (hors tests) et ce qu'ils deviennent en natif (servi
 
 Liens `<a target="_blank">` bruts (hors tests), **10 occurrences** (mesure du 22/11, après le retrait de `esm-theme-studio-app`) : `esm-help-menu-app` (3 :
 `release-notes`, `contact-us`, `docs`), `esm-footer-app` (2), `esm-launcher-app` (lien externe du lanceur),
-`esm-ai-assistant-app` (`assistant-panel.component.tsx:87`), `esm-login-app` (`login-footer.component.tsx:32`),
+l'ancienne app d'assistant (retirée) (`assistant-panel.component.tsx:87`), `esm-login-app` (`login-footer.component.tsx:32`),
 `esm-home-app` (`social-links.component.tsx:103`), `esm-informations-app` (`event-details-modal.component.tsx:240`).
 Aucun `window.open` (mesure du 22/11).
 
@@ -233,11 +233,10 @@ Vérification : `grep -rlE "images.unsplash.com|picsum.photos|cdn.21st.dev" pack
 
 | API | Où | Risque |
 | --- | --- | --- |
-| Dictée vocale `SpeechRecognition`/`webkitSpeechRecognition` et micro `getUserMedia` | `esm-ai-assistant-app` : `hooks/use-speech-recognition.ts`, `components/chat-input/chat-input.component.tsx`, `assistant-experience/services/vadService.ts`, `AssistantGlobalVoiceContext.tsx` | Permission micro à obtenir par le Host ; `SpeechRecognition` probablement indisponible dans le WebView iOS (H-07, à vérifier) |
+| Dictée vocale `SpeechRecognition`/`webkitSpeechRecognition` et micro `getUserMedia` | l'ancienne app d'assistant (retirée) : `hooks/use-speech-recognition.ts`, `components/chat-input/chat-input.component.tsx`, `assistant-experience/services/vadService.ts`, `AssistantGlobalVoiceContext.tsx` | Permission micro à obtenir par le Host ; `SpeechRecognition` probablement indisponible dans le WebView iOS (H-07, à vérifier) |
 | API plein écran | `esm-appearance-app/src/appearance/fullscreen-toggle.component.tsx` | Non fiable en WebView iOS ; inutile en natif (l'app est déjà plein écran) |
 | `navigator.clipboard` | 10 usages (lignes) dans `navigation`, `annuaire`, `logs`, `informations` (mesure du 22/11) | Fonctionne en contexte sécurisé ; à tester sur appareil ; liens copiés non partageables (§8) |
 | Audio | `esm-primary-navigation-app/src/intranet-topbar/utils/xboxAudio.ts` | Lecture audio soumise à un geste de l'utilisateur dans les WebView |
-| WebSocket | `esm-ai-assistant-app` (via `esm-ai-framework`, canal `EGEN_AI_CHANNEL_URL`, par défaut `${egenBase}/api/ai/ws`) | `connect-src 'self' https://<api>` n'autorise probablement **pas** `wss://<api>` (une source `https:` ne couvre pas le schéma `wss:`) : **à confirmer** par un test en CSP réelle (E-05) |
 | EventSource | `esm-logs-app/src/logs/log-store.ts:207` (flux `${baseUrl}/stream` des logs du terminal `egen develop`) | Fonction de développement : sans objet en production |
 
 ## 11. Documentation existante

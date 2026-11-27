@@ -40,7 +40,7 @@ Chaque règle est classée **A** obligatoire · **B** acceptable · **C** accept
 | **Serveur de dev externe** (`egen:develop`) | fournir les routes à `egen develop` (`--routes`), sinon l'app n'a pas de pages (05 §4.1) |
 | **Hébergement sur un autre domaine** | CORS pour `routes.registry`/`importmap` s'ils sont hors domaine ; CSP ouverte ; incompatible avec cibles natives |
 | **Dépendance embarquée au lieu de partagée** (ex. `lodash`) | acceptable si **non-singleton** ; poids du bundle |
-| **Config Rspack enveloppée** (ex. `esm-ai-assistant-app`) | modifier seulement ce qui est documenté (`resolve`, règles) ; garder `ModuleFederationPlugin` intact |
+| **Config Rspack enveloppée** (ex. l'ancienne app d'assistant (retirée)) | modifier seulement ce qui est documenté (`resolve`, règles) ; garder `ModuleFederationPlugin` intact |
 | **`featureFlag` / `online` / `offline` sur page** | n'ont d'effet qu'avec `window.offlineEnabled` (✅ `pages.ts`) |
 | **`platforms`** pour apps natives | cible de build correspondante ; `requiredCapabilities` fournies par l'hôte |
 | **Importer `esm-tenant`/`esm-context`** | **directement** depuis leur paquet (03 §2) |

@@ -43,7 +43,7 @@ Le correctif direct (copier `public/tenants/` dans `dist/`, corriger l'URL) éta
 | `config/app-config.ts` (entier) | `esm-tenant` | `registerAppTenantConfig`/`TenantGuard`/`checkAppTenantRequirements` — confirmé **100 % inutilisé** dans tout le monorepo avant suppression |
 | `TenantGuard`, `TenantRequired`, `TenantSuspendedBoundary`, `TenantSelector` | `esm-tenant/src/hooks/TenantProvider.tsx` | Composants de blocage/vérification de rendu — plus de donnée à vérifier |
 | `useTenantAccess`, `useTenantFeatureFlag`, `useTenantPermission`, `useTenantIsSuspended`, `useTenantMeta`, `useTenantLocale`, `useTenantTimezone`, `useTenantApiBaseUrl`, `useAvailableTenants` | `esm-tenant/src/hooks/useTenant.ts` | Toutes dépendaient de métadonnées de la registry supprimée |
-| Page + route `/tenant-suspended` | `esm-tenant-routing-app/src/screens/suspended.component.tsx` + toutes les regex de routes publiques (`esm-ai-assistant-app`, `esm-footer-app`, `esm-not-found-app`, `esm-primary-navigation-app`) | Le statut "suspendu" n'existe plus côté frontend |
+| Page + route `/tenant-suspended` | `esm-tenant-routing-app/src/screens/suspended.component.tsx` + toutes les regex de routes publiques (`esm-footer-app`, `esm-not-found-app`, `esm-primary-navigation-app`) | Le statut "suspendu" n'existe plus côté frontend |
 | `unknownTenantBehavior`, `tenantSuspendedUrl`, `validateSubdomainWithBackend`, `backendValidationEndpoint` | `esm-tenant-routing-app/src/config-schema.ts` | Config de vérification devenue sans objet |
 | `EGEN_TENANT_REGISTRY_URL`, `EGEN_TENANT_THEME_APPLY` (+ `window.egenTenant*` correspondants) | `.env.development`, `example.env`, `rspack.config.js`, `esm-globals/src/types.ts` | Plus de registry à charger, plus de thème piloté par tenant côté frontend |
 | `registerTenantThemeApplier` + branchement `applyGlobalThemeOverride` par tenant | `esm-app-shell/src/run.ts` | Sans registry, plus de source de données (`themeOverride`/`themeUrl`) pour ce mécanisme |
@@ -74,9 +74,9 @@ Le correctif direct (copier `public/tenants/` dans `dist/`, corriger l'URL) éta
 
 #### Fichiers touchés (32 au total)
 
-Réécrits : `esm-tenant/src/{types,setup,index}.ts`, `esm-tenant/src/config/env.ts`, `esm-tenant/src/context/{resolver,store}.ts`, `esm-tenant/src/hooks/{useTenant,TenantProvider}.tsx`, `esm-tenant/src/utils/tenant-utils.ts`, `esm-tenant/src/__tests__/{resolver,setup}.test.ts`, `esm-api/src/tenant.ts`, `esm-tenant-routing-app/src/{config-schema.ts,guard/use-tenant-routing.ts,index.ts,root.component.tsx}`, `esm-primary-navigation-app/src/components/context-switcher/context-switcher.component.tsx`, `esm-login-app/src/login/login.component.tsx`, `esm-ai-assistant-app/src/{root.component.tsx,root.component.test.tsx,base-routes.ts}`, `esm-app-shell/src/run.ts`, `esm-globals/src/types.ts`, `esm-app-shell/rspack.config.js`, `.env.development`, `example.env`.
+Réécrits : `esm-tenant/src/{types,setup,index}.ts`, `esm-tenant/src/config/env.ts`, `esm-tenant/src/context/{resolver,store}.ts`, `esm-tenant/src/hooks/{useTenant,TenantProvider}.tsx`, `esm-tenant/src/utils/tenant-utils.ts`, `esm-tenant/src/__tests__/{resolver,setup}.test.ts`, `esm-api/src/tenant.ts`, `esm-tenant-routing-app/src/{config-schema.ts,guard/use-tenant-routing.ts,index.ts,root.component.tsx}`, `esm-primary-navigation-app/src/components/context-switcher/context-switcher.component.tsx`, `esm-login-app/src/login/login.component.tsx`, `ancienne app d'assistant (retirée)/src/{root.component.tsx,root.component.test.tsx,base-routes.ts}`, `esm-app-shell/src/run.ts`, `esm-globals/src/types.ts`, `esm-app-shell/rspack.config.js`, `.env.development`, `example.env`.
 Supprimés : `esm-tenant/src/context/registry.ts`, `esm-tenant/src/config/app-config.ts`, `esm-tenant/src/__tests__/registry.test.ts`, `esm-tenant-routing-app/src/screens/suspended.{component.tsx,css}`, `esm-app-shell/public/tenants/registry.json`.
-Nettoyés (retrait de `tenant-suspended` des regex de routes publiques) : `esm-footer-app/src/{root.component.tsx,root.component.test.tsx,routes.json}`, `esm-not-found-app/src/{index.ts,routes.json}`, `esm-primary-navigation-app/src/{root.component.tsx,routes.json}`, `esm-ai-assistant-app/src/routes.json`.
+Nettoyés (retrait de `tenant-suspended` des regex de routes publiques) : `esm-footer-app/src/{root.component.tsx,root.component.test.tsx,routes.json}`, `esm-not-found-app/src/{index.ts,routes.json}`, `esm-primary-navigation-app/src/{root.component.tsx,routes.json}`, `ancienne app d'assistant (retirée)/src/routes.json`.
 
 ## 0. État des corrections (17 juillet 2026)
 
@@ -85,12 +85,12 @@ Tous les points ci-dessous ont été corrigés et poussés sur `main`, sauf le �
 
 | # | Constat | Statut | Commit |
 |---|---|---|---|
-| 1 | Système tenant inerte par défaut (pont `.env` cassé) | ✅ Corrigé — pont `EGEN_TENANT_*` → `window.egenTenant*` ajouté (même modèle que `EGEN_AI_*`), branche `import.meta.env` morte supprimée | `6957a18` |
+| 1 | Système tenant inerte par défaut (pont `.env` cassé) | ✅ Corrigé — pont `EGEN_TENANT_*` → `window.egenTenant*` ajouté (pont par liste blanche, voir §3), branche `import.meta.env` morte supprimée | `6957a18` |
 | 2 | Risque de store dupliqué via Module Federation | ✅ Corrigé — `@egen/esm-state` + `@egen/esm-tenant` déclarés en peerDependencies partout où nécessaire et ajoutés au `shared` du shell | `660283a` |
 | 3 | Suspension d'un tenant → page cassée | ✅ Corrigé — `activateTenant()` peuple désormais `activeTenant` même quand suspendu ; assertion manquante ajoutée au test existant | `6957a18` |
 | 4 | Permissions fines par app jamais câblées | 🟡 Décision explicite : infrastructure conservée telle quelle (fonctionnelle, testée), **non adoptée automatiquement** — activer `registerAppTenantConfig`/`TenantGuard` par app est une décision de conception à faire consciemment app par app, pas quelque chose qu'il est sûr de deviner et de câbler à l'aveugle. Documentation clarifiée en conséquence (`index.ts`). Voir aussi le point 5bis ci-dessous pour ce qui a effectivement été câblé. | `1554b10` |
 | 5 | Duplication esm-api ↔ esm-tenant | ✅ Corrigé — type dupliqué remplacé par un `import type` (zéro coût runtime) ; fonctions redondantes marquées `@deprecated` avec pointeur explicite, sans breaking change | `1554b10` |
-| 5bis | Assistant IA non gaté par tenant (demande explicite) | ✅ Câblé — `useTenantFeatureFlag('ai-assistant', true)` (modèle opt-out, zéro régression hors multi-tenant) | `1554b10` |
+| 5bis | Ancien assistant non gaté par tenant (demande explicite) | ✅ Câblé à l'époque (modèle opt-out) ; sans objet depuis le retrait de l'assistant le 25/11/2026 | `1554b10` |
 | 6 | Résolveur : candidat invalide arrête la chaîne | ✅ Corrigé — toutes les stratégies sont maintenant strictes ; tests de régression ajoutés | `6957a18` |
 | 7 | Stratégie "header" trompeuse | ✅ Documentation corrigée (comportement réel inchangé — c'est un choix valide, seul le nom/la doc induisaient en erreur) | `6957a18` |
 | 8 | Triple implémentation du domaine racine | ✅ Corrigé — source unique `@egen/esm-tenant/utils/domain-utils.ts`, `rootDomain` exposé via le store et propagé aux deux apps consommatrices | `6957a18` |
@@ -113,7 +113,7 @@ bugs tels qu'ils étaient avant correction.
 
 Le package `@egen/esm-tenant` est **bien conçu sur le papier** : types complets, séparation claire des responsabilités (registry / resolver / store / hooks / setup), documentation abondante en tête de chaque fichier, tests unitaires présents. Mais l'audit fait ressortir un écart important entre **ce que le code prétend faire** et **ce qui se passe réellement une fois déployé** :
 
-1. **🔴 CRITIQUE — Le système est inerte par défaut, y compris quand `.env.development` demande explicitement `VITE_TENANT_MODE=multi`.** La résolution de config par variables d'environnement (`resolveConfigFromEnv()`) ne peut techniquement pas fonctionner avec la chaîne de build actuelle (rspack, pas Vite), et le pont `window.egenTenant*` qui aurait dû compenser (sur le modèle de ce qui existe déjà pour `EGEN_AI_*`) n'a jamais été implémenté. Résultat : `setupTenantSystem()` démarre toujours en `mode: "off"`, silencieusement.
+1. **🔴 CRITIQUE — Le système est inerte par défaut, y compris quand `.env.development` demande explicitement `VITE_TENANT_MODE=multi`.** La résolution de config par variables d'environnement (`resolveConfigFromEnv()`) ne peut techniquement pas fonctionner avec la chaîne de build actuelle (rspack, pas Vite), et le pont `window.egenTenant*` qui aurait dû compenser (sur le modèle d'un pont de variables déjà utilisé par l'ancienne couche d'assistance, retirée depuis) n'a jamais été implémenté. Résultat : `setupTenantSystem()` démarre toujours en `mode: "off"`, silencieusement.
 2. **🔴 CRITIQUE (à confirmer en runtime) — Risque de « split-brain » du store via Module Federation.** Le shell (le seul endroit où `setupTenantSystem()` est appelé) ne déclare pas `@egen/esm-tenant` dans son fichier `dependencies.json` de partage Module Federation, contrairement aux apps distantes qui le déclarent correctement. Le store que le shell initialise au boot pourrait ne pas être celui que les microfrontends lisent.
 3. **🟠 ÉLEVÉ — La suspension d'un tenant casse la page dédiée qui doit l'afficher.** `activateTenant()` ne renseigne jamais `activeTenant` dans le store quand le tenant est suspendu ; la page `/tenant-suspended` (et tous les hooks qui en dépendent) reçoit donc systématiquement `tenant === null` et affiche un message générique au lieu du message personnalisé du tenant.
 4. **🟠 ÉLEVÉ — Le système de permissions fines par application est mort-né.** `registerAppTenantConfig`, `getAppTenantConfig`, `checkAppTenantRequirements`, `TenantGuard`, `useTenantAccess` — c'est-à-dire exactement le mécanisme de gestion fine des permissions frontend par tenant/app — ne sont utilisés **nulle part** dans le monorepo. Les données `allowedApps` / `permissions` du registry de démo n'ont aujourd'hui aucun effet.
@@ -173,13 +173,13 @@ const env = (key: string): string | undefined => {
       ...
 ```
 
-`import.meta.env` est une fonctionnalité **spécifique à Vite**. Or ce monorepo n'utilise **pas Vite** : tous les `package.json` des apps ont `"build": "rspack --mode=production"`, et le shell utilise directement `@rspack/core`. rspack ne fournit pas nativement d'objet `import.meta.env` peuplé — et même s'il le faisait via une configuration ad hoc, l'accès `metaEnv[key]` est un accès **dynamique par variable**, alors que les mécanismes de remplacement statique de type `DefinePlugin` ne savent remplacer que des expressions littérales (`import.meta.env.VITE_TENANT_MODE`), jamais `import.meta.env[key]`. C'est très exactement le même écueil que celui déjà rencontré et documenté ailleurs dans ce repo pour `process.env[key]` (voir le commentaire dans `packages/tooling/rspack-config/src/index.ts` et dans `esm-app-shell/rspack.config.js`, qui expliquent pourquoi un pont `window.egenAi*` a dû être créé pour `EGEN_AI_*`).
+`import.meta.env` est une fonctionnalité **spécifique à Vite**. Or ce monorepo n'utilise **pas Vite** : tous les `package.json` des apps ont `"build": "rspack --mode=production"`, et le shell utilise directement `@rspack/core`. rspack ne fournit pas nativement d'objet `import.meta.env` peuplé — et même s'il le faisait via une configuration ad hoc, l'accès `metaEnv[key]` est un accès **dynamique par variable**, alors que les mécanismes de remplacement statique de type `DefinePlugin` ne savent remplacer que des expressions littérales (`import.meta.env.VITE_TENANT_MODE`), jamais `import.meta.env[key]`. C'est très exactement le même écueil que celui déjà rencontré et documenté ailleurs dans ce repo pour `process.env[key]` (voir le commentaire dans `packages/tooling/rspack-config/src/index.ts` et dans `esm-app-shell/rspack.config.js`, qui expliquent pourquoi un pont vers `window` a dû être créé pour les variables de l'ancienne couche d'assistance).
 
 **c) Confirmation dans la config de build : aucune des variables `VITE_TENANT_*` n'est jamais injectée.**
 
 `packages/tooling/rspack-config/src/index.ts` (utilisé par toutes les apps remote) n'injecte via `DefinePlugin` que :
 - `process.env.FRAMEWORK_VERSION`
-- `process.env.EGEN_AI_*` (et uniquement ces clés, via `loadEgenAiEnvDefines()`)
+- `process.env.<clé de liste blanche>` (accès statique par clé connue)
 
 `packages/shell/esm-app-shell/rspack.config.js` (le shell) n'injecte que :
 - `process.env.BUILD_VERSION`, `process.env.FRAMEWORK_VERSION`, `process.env.NODE_ENV`, `process.env.EGEN_DEV_NO_AUTH`
@@ -188,14 +188,14 @@ Aucune trace de `VITE_TENANT_MODE`, `VITE_TENANT_ID`, etc. dans un `DefinePlugin
 
 **d) Le filet de sécurité « window » n'a jamais été câblé non plus.**
 
-`esm-tenant` prévoit un deuxième canal de configuration : `window.egenTenantMode`, `window.egenTenantId`, etc. (typés dans `esm-globals/src/types.ts` lignes 66-110). Mais contrairement au pont `EGEN_AI_*` → `window.egenAi*` qui existe réellement (`egenAiConfigDef` injecté dans `index.ejs`, visible ci-dessous), **aucun bloc équivalent n'existe pour le tenant** :
+`esm-tenant` prévoit un deuxième canal de configuration : `window.egenTenantMode`, `window.egenTenantId`, etc. (typés dans `esm-globals/src/types.ts` lignes 66-110). Mais contrairement au pont de l'ancienne couche d'assistance (retirée depuis), qui existait réellement (une définition injectée dans `index.ejs`, visible ci-dessous), **aucun bloc équivalent n'existe pour le tenant** :
 
 ```html
 <!-- packages/shell/esm-app-shell/src/index.ejs -->
-<% if (egenAiConfigDef) { %>
+<% if (egenConfigDef) { %>
     <script>
-      // Pont EGEN_AI_* (.env, build) → window.egenAi* (lu par @egen/esm-ai-config au runtime)
-      Object.assign(window, <%= egenAiConfigDef %>);
+      // Pont de variables d'environnement (.env, build) → window (ancienne couche d'assistance, retirée)
+      Object.assign(window, <%= egenConfigDef %>);
     </script>
 <% } %>
 <!-- AUCUN bloc équivalent "egenTenantConfigDef" n'existe -->
@@ -218,9 +218,9 @@ Dans **tout** environnement (dev comme prod), le système multi-tenant démarre 
 
 ### Recommandation
 
-Répliquer le pattern déjà utilisé pour `EGEN_AI_*` :
-1. Dans `esm-app-shell/rspack.config.js`, construire un objet `egenTenantConfigDef` à partir des variables `VITE_TENANT_*` (ou les renommer `EGEN_TENANT_*` pour cohérence avec `EGEN_AI_*`, qui n'a pas ce problème car il utilise `process.env`, remplaçable statiquement par clé connue).
-2. L'injecter dans `index.ejs` sous forme de `window.egenTenant* = ...` comme c'est fait pour `egenAiConfigDef`.
+Répliquer le pattern des ponts par liste blanche :
+1. Dans `esm-app-shell/rspack.config.js`, construire un objet `egenTenantConfigDef` à partir des variables `VITE_TENANT_*` (ou les renommer `EGEN_TENANT_*` pour cohérence avec le pont existant, qui n'a pas ce problème car il utilise `process.env`, remplaçable statiquement par clé connue).
+2. L'injecter dans `index.ejs` sous forme de `window.egenTenant* = ...` comme c'est fait pour le pont existant.
 3. Supprimer ou clairement marquer comme non fonctionnelle la branche `import.meta.env` de `env.ts` tant que ce projet n'utilise pas Vite — elle induit en erreur quiconque lit le code en pensant que `.env` suffit.
 
 ---
@@ -616,7 +616,7 @@ Les trois fichiers de test (`registry.test.ts`, `resolver.test.ts`, `setup.test.
 
 ## 12. Plan d'action recommandé (par priorité)
 
-1. **Décider si le système tenant doit être activé prochainement.** Si oui, corriger le §3 en premier (pont `window.egenTenant*`, sur le modèle exact de `egenAiConfigDef`) — sans ça, aucun des autres bugs ne peut même être observé en conditions réelles.
+1. **Décider si le système tenant doit être activé prochainement.** Si oui, corriger le §3 en premier (pont `window.egenTenant*`, sur le modèle du pont existant) — sans ça, aucun des autres bugs ne peut même être observé en conditions réelles.
 2. **Corriger le §4** avant toute mise en production multi-tenant (`dependencies.json` du shell) et valider en runtime que le store est bien unique à travers shell + remotes.
 3. **Corriger le §5** (`activateTenant` / suspension) — fix localisé et à faible risque, avec un test de non-régression déjà à moitié écrit (`setup.test.ts` existe, il manque une assertion).
 4. **Trancher sur le §6** (permissions par app) : l'implémenter réellement partout où c'est pertinent, ou le retirer/déprécier explicitement pour ne pas laisser un faux sentiment de sécurité côté permissions frontend — décision d'autant plus importante que c'est précisément la brique attendue pour la gestion fine des permissions du futur frontend EGEN/CIVITAS-Acquisition.

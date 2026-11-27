@@ -29,7 +29,7 @@ sa vague, [04](04-PLAN-PHASES.md) §P6). Ainsi une app **incomplète n'est jamai
 | Cat. | Nombre | Apps |
 | --- | --- | --- |
 | A | 6 | branding, clock, notifications, quick-access, settings, spaces-sites |
-| B | 13 | ai-assistant, annuaire, appearance, footer, help-menu, home, informations, language, login, not-found, primary-navigation, sites, user-profile |
+| B | 13 | annuaire, appearance, footer, help-menu, home, informations, language, login, not-found, primary-navigation, sites, user-profile |
 | C | 2 | offline-tools, tenant-routing |
 | D | 3 | devtools, implementer-tools, logs |
 | **Total** | **24** (audit du 15/11, hors les 4 apps nouvelles du bandeau) | **19 apps « natives »** (A + B), 2 web seulement, 3 développement |
@@ -47,7 +47,7 @@ du §1).
   "version": 1,
   "frameworkPeer": "^4.1.0",
   "apps": {
-    "esm-ai-assistant-app":       { "category": "B", "platforms": ["web", "android", "ios"], "requiredCapabilities": [] },
+    "ancienne app d'assistant (retirée)":       { "category": "B", "platforms": ["web", "android", "ios"], "requiredCapabilities": [] },
     "esm-annuaire-app":           { "category": "B", "platforms": ["web", "android", "ios"], "requiredCapabilities": [] },
     "esm-appearance-app":         { "category": "B", "platforms": ["web", "android", "ios"], "requiredCapabilities": [] },
     "esm-branding-app":           { "category": "A", "platforms": ["web", "android", "ios"], "requiredCapabilities": [] },
@@ -110,7 +110,7 @@ Le framework filtre **au niveau de l'app uniquement** (pas de `platforms` par pa
 
 1. Si la partie web seulement est **petite** (un bouton, un champ), l'app reste de catégorie B et la partie est
    **neutralisée à l'exécution** par `isNativePlatform()` (le composant rend `null`, la route n'est pas montée).
-   Cas concernés : `esm-appearance-app` (plein écran), `esm-ai-assistant-app` (voix), `esm-home-app` (vitrine).
+   Cas concernés : `esm-appearance-app` (plein écran) (voix), `esm-home-app` (vitrine).
 2. Si la partie web seulement est **grosse ou dominante**, l'app est scindée en deux paquets (un universel, un web
    seulement). Aucun cas aujourd'hui.
 3. En cas de besoin récurrent, demander `FW-REQ-4` (filtre fin) plutôt que de multiplier les gardes.
@@ -222,24 +222,9 @@ M ≈ 3–5 j, L ≈ 6–10 j (pour l'adaptation seule, tests compris).
   `mailto:…` (Host simulé) ; aucune requête externe.
 - **Vague** : 2 · **Taille** : M.
 
-### 6.6 `esm-ai-assistant-app` — Cat. **B** · `["web","android","ios"]` · caps `[]`
+### 6.6 Ancienne app d'assistant — retirée
 
-- **Rôle** : panneau d'assistant (chat, voix), page sur toutes les routes sauf login…, 2 extensions. 49 fichiers, 6 de test.
-- **Constats** : F-06, F-07, F-21.
-- **Changements** :
-  - [ ] **Voix désactivée en natif v1** (`D-13`) : `hooks/use-speech-recognition.ts` retourne `supported: false` quand
-    `isNativePlatform()` ; le bouton micro de `components/chat-input/chat-input.component.tsx:48` n'est pas affiché ;
-    `assistant-experience/services/vadService.ts:81-86` (`getUserMedia`) et
-    `assistant-experience/context/AssistantGlobalVoiceContext.tsx:423-451` (`SpeechRecognition`) ne s'initialisent pas.
-    L'assistant fonctionne en **mode texte**.
-  - [ ] `components/assistant-panel/assistant-panel.component.tsx:87` : `<a target="_blank">` → `ExternalLink`.
-  - [ ] **Canal WebSocket** (`esm-ai-framework`, `EGEN_AI_CHANNEL_URL`, défaut `${egenBase}/api/ai/ws`) : vérifier qu'il
-    n'est pas bloqué par `connect-src` (scénario E-05). S'il l'est : `FW-REQ-6`, et l'assistant reste indisponible en
-    natif jusqu'à sa livraison (message explicite, principe P-10).
-  - [ ] Préférences vocales (`localStorage`, 5 clés) : non sensibles, conservées.
-- **Tests à ajouter** : hook vocal avec plateforme native simulée ; assistant utilisable en texte ; E-05.
-- **Vague** : 5 · **Taille** : M · **Évolution** : voix (P10).
-
+L'app d'assistant décrite ici a été supprimée le 25/11/2026 (voir le dossier de documentation de l'intégration de l'agent). Sa classification et ses points de vigilance natifs (voix, canal WebSocket, préférences vocales) sont sans objet.
 ### 6.7 `esm-appearance-app` — Cat. **B (mixte)** · `["web","android","ios"]` · caps `[]`
 
 - **Rôle** : deux extensions de la barre supérieure : `theme-toggle` (clair/sombre) et `fullscreen-toggle`.
@@ -356,5 +341,5 @@ les apps de catégorie D (`DIST-REQ-1`).
 | 2 | home, annuaire | S + M | P5 (politique d'images) |
 | 3 | informations | L | P5 |
 | 4 | primary-navigation | M | P5, P2 |
-| 5 | ai-assistant | M | `FW-REQ-6` si E-05 confirme le blocage |
+| 5 | assistant (retiré) | M | `FW-REQ-6` si E-05 confirme le blocage |
 | (P4) | login, user-profile | L + S | Contrat backend validé |

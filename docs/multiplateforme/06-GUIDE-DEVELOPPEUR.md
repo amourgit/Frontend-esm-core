@@ -288,7 +288,7 @@ Seuils vérifiés automatiquement en P7 ([07](07-TESTS-ET-CI.md) §5).
 | Pas de défilement horizontal | `document.documentElement.scrollWidth <= window.innerWidth` à 360, 390 et 768 px de large |
 | Cibles tactiles | ≥ **44 × 44 px CSS** pour tout `button`, `a[href]`, `[role="button"]`, `input`, `select` |
 | Texte | ≥ **14 px** pour le contenu courant |
-| Pas d'action **uniquement au survol** | Toute action accessible au survol (`:hover`) l'est aussi au toucher (`:focus`, clic). Apps concernées à auditer : `quick-access`, `ai-assistant`, `primary-navigation`, `informations` |
+| Pas d'action **uniquement au survol** | Toute action accessible au survol (`:hover`) l'est aussi au toucher (`:focus`, clic). Apps concernées à auditer : `quick-access`, `primary-navigation`, `informations` |
 | Hauteur d'écran | Préférer `100dvh` (avec repli `100vh`) à `100vh` seul : la barre d'adresse et le clavier changent la hauteur utile. Apps concernées : `primary-navigation`, `user-profile`, `sites`, `login`, `annuaire` |
 | Zones sûres | Barres fixes en haut/bas : `padding-top: env(safe-area-inset-top)` / `padding-bottom: env(safe-area-inset-bottom)` (une fois `FW-REQ-1` livrée) |
 | Saisie | `inputMode`, `type` et `autoComplete` adaptés (e-mail, numérique) ; ne pas modifier les attributs du formulaire de login pour le Web |

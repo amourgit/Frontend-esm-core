@@ -163,7 +163,7 @@ Le programme est terminé quand **toutes** les conditions suivantes sont vraies 
 | FW-REQ-3 | Exclusion des fichiers `.map` de l'artefact natif | framework | P8 | À ouvrir | Avant P8 |
 | FW-REQ-4 | Filtrage par plateforme au niveau page/extension (facultatif) | framework | Aucune phase (confort) | À ouvrir | — |
 | FW-REQ-5 | Assistant d'image authentifiée (fetch → URL d'objet) dans `esm-react-utils` | framework | Aucune phase (règle des deux usages) | À ouvrir | — |
-| FW-REQ-6 | `connect-src` de la CSP native : autoriser l'origine **WebSocket** (`wss://`) de l'API et du canal de l'assistant IA (`EGEN_AI_CHANNEL_URL`) | framework | P6 vague 5 (assistant IA) | À ouvrir, **à confirmer** par E-05 | Avant la vague 5 de P6 |
+| FW-REQ-6 | `connect-src` de la CSP native : autoriser l'origine **WebSocket** (`wss://`) de l'API (le canal de l'ancienne app d'assistant, retirée, n'est plus concerné) | framework | P6 vague 5 | À ouvrir, **à confirmer** par E-05 | Avant la vague 5 de P6 |
 | FW-REQ-7 | Composant `ExternalLink` (Web : `<a target="_blank" rel="noopener noreferrer">` inchangé ; natif : `navigate` vers `openExternal`) dans `esm-react-utils` | framework | P2 (copie locale en attendant), vague 1 de P6 | À ouvrir (**priorité haute** : 7 apps concernées) | Avant la vague 1 de P6 |
 | HOST-REQ-1 | Servir l'artefact sous `/app` avec repli sur `index.html` | `egen-mobile` | P9 | Dépôt inexistant | Avant P9 |
 | HOST-REQ-2 | Capacités `session`, `secureStorage`, `openExternal`, `lifecycle` annoncées au handshake | `egen-mobile` | P4 (test réel), P9 | Dépôt inexistant | Avant P9 |

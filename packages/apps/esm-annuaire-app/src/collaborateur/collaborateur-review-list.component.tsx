@@ -2,7 +2,6 @@ import React, { useState, useMemo } from 'react';
 import { CollaborateurReviewCard, type CollaborateurReviewItem } from './collaborateur-review-card.component';
 import { CollaborateurReviewFilterBar } from './collaborateur-review-filter-bar.component';
 import { CollaborateurRatingOverview } from './collaborateur-rating-overview.component';
-import { CollaborateurAiReviewBanner } from './collaborateur-ai-review-banner.component';
 
 interface CollaborateurReviewListProps {
   onShowToast?: (msg: string, type?: 'info' | 'success' | 'warning') => void;
@@ -87,10 +86,7 @@ export function CollaborateurReviewList({ onShowToast }: CollaborateurReviewList
 
   return (
     <div className="w-full flex flex-col gap-6">
-      {/* ── 1. AI Review Analysis Banner ── */}
-      <CollaborateurAiReviewBanner />
-
-      {/* ── 2. Search & Filter Bar ── */}
+      {/* ── 1. Search & Filter Bar ── */}
       <CollaborateurReviewFilterBar
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
@@ -100,10 +96,10 @@ export function CollaborateurReviewList({ onShowToast }: CollaborateurReviewList
         onChannelChange={setSelectedChannel}
       />
 
-      {/* ── 3. Rating & Breakdown Overview ── */}
+      {/* ── 2. Rating & Breakdown Overview ── */}
       <CollaborateurRatingOverview score={4.8} totalReviews={82} />
 
-      {/* ── 4. Reviews List ── */}
+      {/* ── 3. Reviews List ── */}
       <div className="w-full flex flex-col gap-4">
         {filteredReviews.length === 0 ? (
           <div className="w-full py-12 rounded-2xl border border-border bg-foreground/[0.02] flex flex-col items-center justify-center text-center text-muted-foreground">

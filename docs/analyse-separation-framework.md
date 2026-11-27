@@ -13,11 +13,11 @@
 
 Le plus gros du travail de séparation était **déjà fait** (session précédente, commits `e2718e1`, `9c1e249` et suivants) :
 
-- `packages/framework/*` a été entièrement supprimé de `Frontend-esm-core` (23 packages : `esm-ai-*`, `esm-api`, `esm-config`, `esm-tenant`, `esm-theme`, `esm-styleguide`, etc.) — il ne reste dans `packages/` que `apps/`.
+- `packages/framework/*` a été entièrement supprimé de `Frontend-esm-core` (23 packages : `esm-api`, `esm-config`, `esm-tenant`, `esm-theme`, `esm-styleguide`, etc.) — il ne reste dans `packages/` que `apps/`.
 - Ces mêmes packages existent bien, sous le scope `@egen-civitas`, dans `Frontend-esm-framework` (`packages/framework/*`, `packages/shell/esm-app-shell`, `packages/tooling/*`).
 - Versions de `react`, `react-dom`, `typescript`, `turbo`, `@swc/core`, `eslint`, `webpack` **identiques** entre les deux dépôts — pas de dérive à corriger ici.
 - Aucun secret (token npm, clé API, credentials) commité dans l'un ou l'autre dépôt. `.env.development` est bien un template committé volontairement (clé API vide, avertissement explicite dans les commentaires) — c'est correct tel quel.
-- Recherche de doublons de code (dossiers `utils/`/`hooks/`/`providers/` locaux, collisions de noms de fichiers entre les deux repos) : **rien d'anormal**. Les seuls `hooks/` restants dans le Core (`esm-ai-assistant-app`, `esm-offline-tools-app`) contiennent du code spécifique à ces apps (`use-ai-chat`, `use-speech-recognition`, `offline-actions`) — pas des candidats framework.
+- Recherche de doublons de code (dossiers `utils/`/`hooks/`/`providers/` locaux, collisions de noms de fichiers entre les deux repos) : **rien d'anormal**. Les seuls `hooks/` restants dans le Core (`esm-offline-tools-app`) contiennent du code spécifique à ces apps (`offline-actions`) — pas des candidats framework.
 
 ## 2. Bugs trouvés et corrigés dans cette session
 
@@ -45,7 +45,7 @@ Ceci reste un lien de type « monorepo virtuel » pratique pour le développemen
 
 | Fichier | Clés corrigées |
 |---|---|
-| `esm-ai-assistant-app/package.json` | `esm-tenant` |
+| `ancienne app d'assistant (retirée)/package.json` | `esm-tenant` |
 | `esm-home-app/package.json` | `esm-theme` |
 | `esm-login-app/package.json` | `esm-tenant`, `esm-theme` |
 | `esm-not-found-app/package.json` | `esm-theme` |

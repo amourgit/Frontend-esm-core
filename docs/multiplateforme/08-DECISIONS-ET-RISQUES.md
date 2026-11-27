@@ -25,7 +25,7 @@ Statuts d'une décision : **Décidée** (en vigueur) · **Proposée** (recommand
 
 ### D-04 — Filtrage au niveau de l'app ; apps mixtes — *Décidée*
 - **Décision** : le framework filtre par app. Une petite partie web seulement est neutralisée à l'exécution (`isNativePlatform()`) et chargée paresseusement ; une partie dominante conduit à scinder l'app ; en cas de besoin récurrent, `FW-REQ-4`.
-- **Utilisé par** : [03](03-CLASSIFICATION-APPS.md) §5, `appearance`, `home`, `ai-assistant`.
+- **Utilisé par** : [03](03-CLASSIFICATION-APPS.md) §5, `appearance`, `home`.
 
 ### D-05 — Déclaration explicite et règle de transition — *Décidée*
 - **Décision** : chaque app déclare `platforms` ; la valeur est celle de la matrice ; une app A/B **non terminée** est `["web"]` avec `nativePending: true` ; la PR qui la termine bascule les deux champs.
@@ -105,7 +105,7 @@ Chaque demande est formulée pour être **envoyée telle quelle**.
 | FW-REQ-3 | Moyenne | Exclure les `.map` du natif | Ne pas émettre (ou isoler dans un dossier à part) les `.map` pour une cible native | L'artefact natif ne contient aucun `.map` à la racine | P8 (PACK-004) |
 | FW-REQ-4 | Basse | Filtre fin | `platforms` accepté au niveau d'une page ou d'une extension | Schéma et loaders mis à jour ; tests | Aucune (confort, `D-04`) |
 | FW-REQ-5 | Basse | Image authentifiée | `useAuthenticatedObjectUrl(path)` dans `esm-react-utils` ([06](06-GUIDE-DEVELOPPEUR.md) §4.4) | Hook publié, testé | Aucune (règle des deux usages) |
-| FW-REQ-6 | Moyenne | `connect-src` et WebSocket | La CSP native autorise `wss://` pour l'origine de l'API et pour le canal de l'assistant IA (`EGEN_AI_CHANNEL_URL`) | CSP contenant les sources `wss:` utiles ; E-05 vert | P6 vague 5 (**à confirmer** par E-05) |
+| FW-REQ-6 | Moyenne | `connect-src` et WebSocket | La CSP native autorise `wss://` pour l'origine de l'API | CSP contenant les sources `wss:` utiles ; E-05 vert | P6 vague 5 (**à confirmer** par E-05) |
 | FW-REQ-7 | **Haute** | `ExternalLink` | Composant dans `esm-react-utils` : Web → `<a target="_blank" rel="noopener noreferrer">` inchangé ; natif → `navigate({ to })` vers `openExternal` ; mêmes tests que T2.5 | Composant publié ; les copies locales sont remplacées dans **une** PR | Vague 1 de P6 (copie locale entre-temps) |
 
 ### 2.2 Au backend (`BE-REQ-*`)

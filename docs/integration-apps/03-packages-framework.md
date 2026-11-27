@@ -18,9 +18,9 @@ Source : `package.json` et code de chaque paquet de `fw/packages/{framework,shel
 | --- | --- | --- |
 | api, config, dynamic-loading, data-api, error-handling, expression-evaluator, extensions, feature-flags, globals, navigation, offline, platform, react-utils, state, styleguide, translations, utils | ✅ | ✅ |
 | `esm-routes` | ❌ | ✅ |
-| `esm-context`, `esm-tenant`, `esm-ai-framework` | ✅ | ❌ |
+| `esm-context`, `esm-tenant` | ✅ | ❌ |
 
-- À la compilation, `rspack-config` remplace `@egen-civitas/esm-framework` par `@egen-civitas/esm-framework/src/internal` (alias) et le Shell partage cette copie, qu'il enregistre aussi sous la clé `@egen-civitas/esm-framework` du share scope (`esm-app-shell/src/index.ts`, `initializeSpa`). 🟡 **Conséquence probable** : un symbole exporté **seulement** par `index` (tenant, context, ai-framework) importé depuis `'@egen-civitas/esm-framework'` ne serait pas fourni par la copie `internal`. Le Core contourne le problème **en important `esm-tenant` directement** (6 fichiers) ; aucun import direct d'`esm-context` n'existe dans le Core. 💡 À importer directement depuis leur propre paquet.
+- À la compilation, `rspack-config` remplace `@egen-civitas/esm-framework` par `@egen-civitas/esm-framework/src/internal` (alias) et le Shell partage cette copie, qu'il enregistre aussi sous la clé `@egen-civitas/esm-framework` du share scope (`esm-app-shell/src/index.ts`, `initializeSpa`). 🟡 **Conséquence probable** : un symbole exporté **seulement** par `index` (tenant, context) importé depuis `'@egen-civitas/esm-framework'` ne serait pas fourni par la copie `internal`. Le Core contourne le problème **en important `esm-tenant` directement** (6 fichiers) ; aucun import direct d'`esm-context` n'existe dans le Core. 💡 À importer directement depuis leur propre paquet.
 - `@egen-civitas/esm-framework/mock` : mock pour les tests (utilisé par `setup-tests.ts` des apps).
 
 ## 3. Catalogue
@@ -75,9 +75,9 @@ Voir [13](13-extension-multi-technologies.md). Pour une app autonome en iframe, 
 | `esm-tenant` (1.1.0) | Capture du tenant (sous-domaine/chemin/requête/JWT) → store global + en-tête `X-Tenant-ID` | Aucune validation côté frontend (commentaire de `run.ts`). Variables `EGEN_TENANT_*`. |
 | `tailwind-preset` (2.0.0) | Point d'entrée Tailwind v4 partagé | Les fichiers `*.tw.css` sont traités par `rspack-config` |
 
-### 3.4 Couche IA (facultative)
+### 3.4 Couche d'assistance (retirée)
 
-`esm-ai-framework`, `-channel`, `-config`, `-context`, `-events`, `-extensions`, `-tools`. Orchestration, canal WebSocket vers un backend IA, registre de tools. **Facultatif** : requis seulement par les apps qui font de l'IA (ex. `esm-ai-assistant-app` du Core). Variables `EGEN_AI_*` (liste fermée vérifiée au build du Shell par `tools/env-bridge.js`). Aucun rôle dans l'intégration au Shell.
+Les sept paquets de l'ancienne couche d'assistance ont été supprimés le 25/11/2026 ; ils seront reconstruits selon la nouvelle architecture (voir le dossier de documentation de l'intégration de l'agent).
 
 ### 3.5 Outillage (`fw/packages/tooling/*`)
 

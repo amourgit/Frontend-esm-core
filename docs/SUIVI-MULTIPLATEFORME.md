@@ -41,7 +41,7 @@ Documentation de référence : [index](multiplateforme/README.md) · [01 cadrage
 | `window.location.href =` (hors tests) | — | 4 |
 | `window.open`, `<iframe>`/`<video>`/`new Audio`, `document.cookie`, `indexedDB` | présents (theme-studio / character-factory) | **0** |
 | Ressources distantes (unsplash 102, picsum 16, 21st.dev 6, spline 1) | 125 | **125** (inchangé : portées par d'autres apps) ; polices Google : 0 |
-| Apps utilisant `localStorage` | — | 5 (`ai-assistant`, `annuaire`, `home`, `implementer-tools`, `login`) |
+| Apps utilisant `localStorage` | — | 5 (`annuaire`, `home`, `implementer-tools`, `login`) |
 | `navigator.clipboard` | 16 (lignes) | 10 |
 | `platforms` dans les `routes.json` ; `getPlatform`/`isNativePlatform` | 0 ; 0 | 0 ; 0 |
 
@@ -145,7 +145,6 @@ Documentation de référence : [index](multiplateforme/README.md) · [01 cadrage
 | T6.2.2 | `esm-annuaire-app` : `mailto:`, ≈ 38 images, presse-papiers | M | T5.3 | À faire | | E-22 |
 | T6.3.1 | `esm-informations-app` : ≈ 40 images, `publicBaseUrl` (`D-16`) | L | T5.1, V-6 | À faire | | E-23 |
 | T6.4.1 | `esm-primary-navigation-app` : lien, avatars, son, presse-papiers | M | T5.3, R-07 | À faire | | Coordination TopBar |
-| T6.5.1 | `esm-ai-assistant-app` : voix désactivée, lien, canal WebSocket | M | T2.5 | À faire | | E-05, E-26 |
 | T6.5.2 | `FW-REQ-6` si E-05 confirme le blocage | S | E-05 | À faire | | Sinon assistant déclaré web seulement |
 
 ### P7 — Expérience mobile

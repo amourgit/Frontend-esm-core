@@ -15,7 +15,7 @@ set -eu
 #   ./run-e2e-docker-env.sh -- --headed          # Run tests with browser visible
 #   ./run-e2e-docker-env.sh -- login.spec.ts     # Run specific test file
 #   ./run-e2e-docker-env.sh --keep-on-failure    # Keep containers on test failure
-#   ./run-e2e-docker-env.sh --list               # CLI-friendly output (for AI tools)
+#   ./run-e2e-docker-env.sh --list               # CLI-friendly output (for scripts)
 
 # ============================================================================
 # Configuration

@@ -44,7 +44,7 @@ session, ni sélecteur, ni bouton. Chaque **app spécialisée** injecte son él�
 | T12 | Fin de réforme | *(TopBar)* | registre d'éléments du kit (`kit/items.ts`, `registerTopBarItem`, éléments dans `TopBarRegion` / `TopBarLevels`) supprimé ; `utils/xboxAudio.ts` (822 l.) et le son de `togglePanel` supprimés ; dépendances inutiles retirées (`lucide-react`, `motion`, `@carbon/react`) ; `routes.json` de la TopBar sans extension (test d'architecture) ; règles `only` / `hide` / `hideGlobal` du layout-store conservées, elles portent sur les `name` d'extensions |
 
 Extensions d'autres apps déjà sur `topbar-slot` : `home-app-toolbar` (esm-home-app → navigation · left · 0) et
-`assistant-robot-button` (esm-ai-assistant-app → navigation · right · 0).
+`assistant-robot-button` (ancienne app d'assistant (retirée) → navigation · right · 0).
 
 ## 3. État final de la TopBar (`esm-primary-navigation-app`)
 

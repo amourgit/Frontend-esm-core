@@ -10,7 +10,7 @@ vi.mock('@egen-civitas/esm-framework', async () => {
   };
 });
 vi.mock('./lib/core-services', () => ({
-  coreServices: { getLocale: () => 'fr', getTenantId: () => undefined, isFeatureEnabled: () => false, notify: () => undefined, confirm: async () => true, log: () => undefined, listExtensions: () => [], subscribeExtensions: () => () => undefined, registerAiTools: () => undefined, unregisterAiTools: () => undefined },
+  coreServices: { getLocale: () => 'fr', getTenantId: () => undefined, isFeatureEnabled: () => false, notify: () => undefined, confirm: async () => true, log: () => undefined, listExtensions: () => [], subscribeExtensions: () => () => undefined },
 }));
 
 import { ComponentContext, getExtensionRegistration } from '@egen-civitas/esm-framework';

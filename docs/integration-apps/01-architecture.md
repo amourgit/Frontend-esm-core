@@ -76,7 +76,7 @@ Puis `loadLifeCycles(appName, component)` (`fw/packages/framework/esm-routes/src
 - **Où elle monte** : dans `#<containerDomId>` (défaut `egen-apps-container`). Si ce conteneur n'existe pas dans le HTML du Shell : **exception au démarrage** (`… cannot be mounted to "<id>"; DOM element does not exist.`) qui interrompt tout le démarrage.
 - `bootstrap/mount/unmount` : fournis par le lifecycle ; EGEN ne les appelle pas lui-même, c'est Single-SPA.
 
-Conteneurs présents dans le HTML du Shell (`index.ejs`) : `egen-apps-container` (zone principale), `egen-top-nav-app-container`, `egen-ai-assistant-app-container`, `egen-footer-app-container`, `egen-page-background-container`, `egen-workspaces-container`, `egen-rail-left/right-container`, `egen-zone-left/right/bottom-container`. Un `containerDomId` hors de cette liste n'existe pas.
+Conteneurs présents dans le HTML du Shell (`index.ejs`) : `egen-apps-container` (zone principale), `egen-top-nav-app-container`, `egen-footer-app-container`, `egen-page-background-container`, `egen-workspaces-container`, `egen-rail-left/right-container`, `egen-zone-left/right/bottom-container`. Un `containerDomId` hors de cette liste n'existe pas.
 
 ## 8. Module Federation dans EGEN
 

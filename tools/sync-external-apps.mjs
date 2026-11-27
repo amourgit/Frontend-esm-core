@@ -24,7 +24,7 @@
  *         "limits": { "requestsPerSecond": 50 },               //   optionnel
  *         "config": { "studioApi": "https://api.exemple.org" } }    //   optionnel : configuration publique servie par la capacité `config`
  *     ],
- *     "remote": [                                           // HÉBERGÉES AILLEURS (référencées par URL)
+ *     "remote": [                                           // HÉBERGÉES À UNE AUTRE ADRESSE (référencées par URL)
  *       { "name": "@partner/esm-x-app",
  *         "bundle": "https://cdn.partner.org/x/1.0.0/partner-esm-x-app.js",
  *         "routes": "https://cdn.partner.org/x/1.0.0/routes.json",
