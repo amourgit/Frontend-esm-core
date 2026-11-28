@@ -19,10 +19,12 @@ describe('local theme override', () => {
     const el = document.head.querySelector(`style[data-egen-override="${overrideId}"]`);
     expect(el).not.toBeNull();
     const css = el!.textContent ?? '';
-    expect(css).toContain('--background: #f5f1e6');
-    expect(css).toContain('--primary: #a67c52');
-    expect(css).toContain('--palette-primary-600: oklch(0.55 0.078 65.544)');
-    expect(css).toContain('--z-index-modal: 400');
+    // Les valeurs attendues suivent le document déposé (local-theme.json) :
+    // le test vérifie l'émission, pas un thème particulier.
+    expect(css).toContain(`--background: ${themeDocument.light.background}`);
+    expect(css).toContain(`--primary: ${themeDocument.light.primary}`);
+    expect(css).toContain(`--palette-primary-600: ${themeDocument.tokens.palette.primary['600']}`);
+    expect(css).toContain(`--z-index-modal: ${themeDocument.tokens.zIndex.modal}`);
     // dark section
     expect(css).toContain('.dark');
   });
