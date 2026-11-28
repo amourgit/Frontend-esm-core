@@ -34,7 +34,7 @@ export function CollaborateurTagsCard({ employee, onShowToast }: CollaborateurTa
   };
 
   return (
-    <div className="w-full flex flex-col gap-3 p-4 sm:p-5 rounded-2xl border border-foreground/10 bg-foreground/[0.03] hover:bg-foreground/[0.05] backdrop-blur-md transition-all shadow-sm select-none">
+    <div className="w-full flex flex-col gap-3 p-4 sm:p-5 rounded-2xl border border-border bg-foreground/[0.03] hover:bg-foreground/[0.05] transition-all shadow-sm select-none">
       {/* Title */}
       <div className="w-full flex items-center justify-between">
         <h3 className="text-sm font-semibold text-foreground tracking-tight">Tags</h3>
@@ -44,7 +44,7 @@ export function CollaborateurTagsCard({ employee, onShowToast }: CollaborateurTa
             playXboxSound('select');
             setIsAdding(!isAdding);
           }}
-          className="p-1 rounded-lg text-muted-foreground hover:text-foreground hover:bg-foreground/10 transition-colors"
+          className="p-1 rounded-lg text-muted-foreground hover:text-accent-foreground hover:bg-accent transition-colors"
           title="Ajouter un tag"
         >
           <Plus className="w-3.5 h-3.5" />
@@ -56,7 +56,7 @@ export function CollaborateurTagsCard({ employee, onShowToast }: CollaborateurTa
         {tags.map((tag) => (
           <span
             key={tag}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-foreground/10 hover:bg-foreground/15 border border-foreground/15 text-xs text-muted-foreground transition-colors group"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-muted hover:bg-accent border border-border text-xs text-muted-foreground transition-colors group"
           >
             <span>{tag}</span>
             <button
@@ -78,7 +78,7 @@ export function CollaborateurTagsCard({ employee, onShowToast }: CollaborateurTa
             value={newTag}
             onChange={(e) => setNewTag(e.target.value)}
             placeholder="Nouveau tag..."
-            className="flex-1 px-3 py-1.5 rounded-lg bg-foreground/40 border border-foreground/20 text-xs text-foreground placeholder-muted-foreground outline-none focus:border-warning-500"
+            className="flex-1 px-3 py-1.5 rounded-lg bg-(--overlay) border border-border text-xs text-foreground placeholder-muted-foreground outline-none focus:border-warning-500"
             autoFocus
           />
           <button

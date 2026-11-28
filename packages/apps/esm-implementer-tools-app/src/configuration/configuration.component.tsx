@@ -134,10 +134,7 @@ export const Configuration: React.FC = () => {
                   {t('uiEditor', 'UI editor')}
                 </label>
               </div>
-              <div className={`${styles.actionButtons} flex items-center gap-4`}>
-                <Button variant="destructive" onClick={() => { clearConfigErrors(); temporaryConfigStore.setState({ config: {} }); }}>
-<TrashCanIcon size={16} />
-                  {t('clearConfig', 'Clear local config')}
+              <div className={`${styles.actionButtons} flex items-center gap-4`}> <Button variant="destructive" onClick={() => { clearConfigErrors(); temporaryConfigStore.setState({ config: {} }); }}> <TrashCanIcon size={16} /> {t('clearConfig', 'Clear local config')}
                 </Button>
                 <Button variant="secondary" onClick={(event: React.MouseEvent<HTMLButtonElement>) => { if ((event.target as HTMLAnchorElement).id != 'downloadConfigBtn') document.getElementById('downloadConfigBtn')?.click(); }}>
 <DownloadIcon size={16} />

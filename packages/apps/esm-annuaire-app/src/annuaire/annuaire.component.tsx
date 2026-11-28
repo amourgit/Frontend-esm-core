@@ -567,10 +567,10 @@ function SitePill({ active, onClick, reduceMotion, children }: SitePillProps) {
       onClick={onClick}
       aria-pressed={active}
       whileTap={reduceMotion ? undefined : { scale: 0.95 }}
-      className={`relative shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 ${
+      className={`relative shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 ${
         active
           ? 'border-transparent font-bold text-primary-foreground'
-          : 'border-foreground/10 bg-foreground/5 text-foreground hover:bg-foreground/10'
+          : 'border-border bg-muted text-foreground hover:bg-accent'
       }`}
     >
       {active && (
@@ -592,20 +592,7 @@ function SitePill({ active, onClick, reduceMotion, children }: SitePillProps) {
 // ─────────────────────────────────────────────────────────────
 
 const PRINT_CSS = `
-  @page { size: A4 landscape; margin: 12mm; }
-  #annuaire-print-root { display: none; }
-  @media print {
-    html, body { height: auto !important; overflow: visible !important; background: #fff !important; }
-    body > *:not(#annuaire-print-root) { display: none !important; }
-    #annuaire-print-root { display: block !important; color: #111; background: #fff; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 11px; }
-    #annuaire-print-root h1 { font-size: 18px; margin: 0 0 4px; }
-    #annuaire-print-root p { margin: 0 0 4px; color: #444; }
-    #annuaire-print-root table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-    #annuaire-print-root thead { display: table-header-group; }
-    #annuaire-print-root tr { break-inside: avoid; page-break-inside: avoid; }
-    #annuaire-print-root th, #annuaire-print-root td { border-bottom: 1px solid #ccc; padding: 4px 6px; text-align: left; vertical-align: top; }
-    #annuaire-print-root th { border-bottom: 2px solid #111; font-weight: 700; }
-  }
+  @page { size: A4 landscape; margin: 12mm; } #annuaire-print-root { display: none; } @media print { html, body { height: auto !important; overflow: visible !important; background: #fff !important; } body > *:not(#annuaire-print-root) { display: none !important; } #annuaire-print-root { display: block !important; color: #111; background: #fff; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 11px; } #annuaire-print-root h1 { font-size: 18px; margin: 0 0 4px; } #annuaire-print-root p { margin: 0 0 4px; color: #444; } #annuaire-print-root table { width: 100%; border-collapse: collapse; margin-top: 10px; } #annuaire-print-root thead { display: table-header-group; } #annuaire-print-root tr { break-inside: avoid; page-break-inside: avoid; } #annuaire-print-root th, #annuaire-print-root td { border-bottom: 1px solid #ccc; padding: 4px 6px; text-align: left; vertical-align: top; } #annuaire-print-root th { border-bottom: 2px solid #111; font-weight: 700; } }
 `;
 
 interface PrintSheetProps {
@@ -1072,7 +1059,7 @@ export function AnnuairePage({ onShowNotification, employees: employeesProp, onR
         };
 
   const toolBtn =
-    'shrink-0 rounded-lg p-2 sm:p-1.5 transition-colors active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60';
+    'shrink-0 rounded-lg p-2 sm:p-1.5 transition-colors active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50';
 
   return (
     <div
@@ -1108,7 +1095,7 @@ export function AnnuairePage({ onShowNotification, employees: employeesProp, onR
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.25 }}
             ref={setHeaderRef}
-            className="relative z-20 shrink-0 flex flex-col gap-2 sm:gap-2.5 pb-2.5 border-b border-foreground/10 select-none"
+            className="relative z-20 shrink-0 flex flex-col gap-2 sm:gap-2.5 pb-2.5 border-b border-border select-none"
           >
             {/* Ligne 1 : Recherche (déplacée à la place du titre) avec largeur réduite + Outils d'action rapides */}
             <div className="w-full flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -1127,7 +1114,7 @@ export function AnnuairePage({ onShowNotification, employees: employeesProp, onR
                     }}
                     aria-label={t.searchAria}
                     placeholder={t.searchPlaceholder}
-                    className="w-full pl-9 pr-9 py-1.5 sm:py-2 rounded-full bg-card/60 hover:bg-card/80 focus:bg-card/90 border border-foreground/15 focus:border-primary/80 text-foreground placeholder-muted-foreground text-xs sm:text-sm shadow-md focus:outline-none focus:ring-2 focus:ring-primary/20 backdrop-blur-md transition-all truncate"
+                    className="w-full pl-9 pr-9 py-1.5 sm:py-2 rounded-full bg-card hover:bg-card focus:bg-card border border-border focus:border-primary/80 text-foreground placeholder-muted-foreground text-xs sm:text-sm shadow-md focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all truncate"
                   />
                   <AnimatePresence>
                     {searchQuery && (
@@ -1161,10 +1148,10 @@ export function AnnuairePage({ onShowNotification, employees: employeesProp, onR
                   }}
                   aria-expanded={showFilters}
                   aria-controls="directory-filterbar"
-                  className={`md:hidden shrink-0 flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 ${
+                  className={`md:hidden shrink-0 flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 ${
                     showFilters || filters.length > 0
-                      ? 'border-primary/60 bg-primary/20 text-primary'
-                      : 'border-foreground/15 bg-card/60 text-foreground'
+                      ? 'border-primary/25 bg-primary/20 text-primary'
+                      : 'border-border bg-card text-foreground'
                   }`}
                 >
                   <SlidersHorizontal className="w-3.5 h-3.5" />
@@ -1194,18 +1181,13 @@ export function AnnuairePage({ onShowNotification, employees: employeesProp, onR
                   type="button"
                   onClick={handleRefresh}
                   disabled={isRefreshing}
-                  className={`${toolBtn} text-foreground hover:text-foreground hover:bg-foreground/10 disabled:opacity-60`}
-                  title={t.refresh}
-                  aria-label={t.refresh}
-                >
-                  <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+                  className={`${toolBtn} text-foreground hover:text-accent-foreground hover:bg-accent disabled:opacity-60`} title={t.refresh} aria-label={t.refresh} > <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
                 </button>
 
                 <button
                   type="button"
                   onClick={handleToggleLang}
-                  className={`${toolBtn} flex items-center gap-1 text-foreground hover:text-foreground hover:bg-foreground/10`}
-                  title={`${t.language} (${lang.toUpperCase()})`}
+                  className={`${toolBtn} flex items-center gap-1 text-foreground hover:text-foreground hover:bg-accent`} title={`${t.language} (${lang.toUpperCase()})`}
                   aria-label={`${t.language} (${lang.toUpperCase()})`}
                 >
                   <Globe className="w-4 h-4" />
@@ -1215,11 +1197,7 @@ export function AnnuairePage({ onShowNotification, employees: employeesProp, onR
                 <button
                   type="button"
                   onClick={handlePrint}
-                  className={`${toolBtn} text-muted-foreground hover:text-foreground hover:bg-foreground/10`}
-                  title={t.print}
-                  aria-label={t.print}
-                >
-                  <Printer className="w-4 h-4" />
+                  className={`${toolBtn} text-muted-foreground hover:text-foreground hover:bg-accent`} title={t.print} aria-label={t.print} > <Printer className="w-4 h-4" />
                 </button>
 
                 <button
@@ -1243,7 +1221,7 @@ export function AnnuairePage({ onShowNotification, employees: employeesProp, onR
                 </button>
 
                 {/* Bascule Grille / Liste / Dépliable (Galerie) */}
-                <div className="shrink-0 flex items-center rounded-lg border border-foreground/10 bg-foreground/5 p-0.5 ml-1">
+                <div className="shrink-0 flex items-center rounded-lg border border-border bg-muted p-0.5 ml-1">
                   <button
                     type="button"
                     onClick={() => {
@@ -1321,7 +1299,7 @@ export function AnnuairePage({ onShowNotification, employees: employeesProp, onR
 
             {/* Ligne 4 : Pilules rapides par Site (Location) */}
             <div className="w-full min-w-0 flex items-center gap-2">
-              <div className="flex shrink-0 items-center gap-1 px-2.5 py-1 rounded-lg bg-foreground/5 border border-foreground/10 text-[11px] font-bold text-primary backdrop-blur-md">
+              <div className="flex shrink-0 items-center gap-1 px-2.5 py-1 rounded-lg bg-muted border border-border text-[11px] font-bold text-primary">
                 <MapPin className="w-3 h-3" />
                 <span className="hidden sm:inline">{t.sitesLabel}</span>
               </div>
@@ -1364,7 +1342,7 @@ export function AnnuairePage({ onShowNotification, employees: employeesProp, onR
                         className={`text-[10px] px-1.5 py-px rounded-full font-bold ${
                           isSelected
                             ? 'bg-primary-foreground/20 text-primary-foreground'
-                            : 'bg-foreground/10 text-muted-foreground'
+                            : 'bg-muted text-muted-foreground'
                         }`}
                       >
                         {siteCounts[site.id] ?? 0}
@@ -1393,7 +1371,7 @@ export function AnnuairePage({ onShowNotification, employees: employeesProp, onR
                     {...viewAnim}
                     className="w-full py-12 sm:py-16 flex flex-col items-center justify-center text-center p-6 sm:p-8"
                   >
-                    <div className="w-14 h-14 rounded-full bg-foreground/5 flex items-center justify-center text-muted-foreground mb-3 border border-foreground/10">
+                    <div className="w-14 h-14 rounded-full bg-muted flex items-center justify-center text-muted-foreground mb-3 border border-border">
                       <FilterX className="w-7 h-7" />
                     </div>
                     <h3 className="text-base font-bold text-foreground">{t.emptyTitle}</h3>
@@ -1468,7 +1446,7 @@ export function AnnuairePage({ onShowNotification, employees: employeesProp, onR
               initial={reduceMotion ? false : { opacity: 0, x: 12 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.3, delay: 0.1 }}
-              className="shrink-0 w-10 sm:w-11 h-full max-h-full min-h-0 flex flex-col rounded-2xl border border-foreground/10 bg-card/50 backdrop-blur-md shadow-xl overflow-hidden select-none z-10"
+              className="shrink-0 w-10 sm:w-11 h-full max-h-full min-h-0 flex flex-col rounded-2xl border border-border bg-card text-card-foreground shadow-sm shadow-xl overflow-hidden select-none z-10"
             >
               <div className="flex-1 min-h-0 flex flex-col items-stretch justify-start content-start gap-0.5 sm:gap-1 px-1 py-1.5 overflow-y-auto overflow-x-hidden overscroll-contain scrollbar-thin scrollbar-thumb-primary-500/30 hover:scrollbar-thumb-primary-400/50">
                 {ALPHABET.map((letter) => {
@@ -1488,13 +1466,13 @@ export function AnnuairePage({ onShowNotification, employees: employeesProp, onR
                         // Re-cliquer sur la lettre active revient à « Tous »
                         setSelectedLetter((prev) => (prev === letter && !isAll ? 'All' : letter));
                       }}
-                      className={`relative flex w-full flex-1 min-h-[22px] max-h-[30px] items-center justify-center rounded-lg font-bold leading-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 ${
+                      className={`relative flex w-full flex-1 min-h-[22px] max-h-[30px] items-center justify-center rounded-lg font-bold leading-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 ${
                         isAll ? 'text-[9px] tracking-tight' : 'text-[10px] sm:text-[11px]'
                       } ${
                         isSelected
                           ? 'font-black text-primary-foreground'
                           : isAvailable
-                            ? 'cursor-pointer text-muted-foreground hover:bg-foreground/10 hover:text-foreground'
+                            ? 'cursor-pointer text-muted-foreground hover:bg-accent hover:text-foreground'
                             : 'cursor-not-allowed text-muted-foreground opacity-40'
                       }`}
                       title={isAll ? t.letterAllTitle : t.letterTitle(letter)}
@@ -1502,7 +1480,7 @@ export function AnnuairePage({ onShowNotification, employees: employeesProp, onR
                       {isSelected && (
                         <motion.span
                           layoutId="directory-letter-active"
-                          className="absolute inset-0 rounded-lg bg-primary shadow-md shadow-primary/40 ring-1 ring-foreground/30"
+                          className="absolute inset-0 rounded-lg bg-primary shadow-md shadow-primary/40 ring-1 ring-border"
                           transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 500, damping: 36 }}
                         />
                       )}
@@ -1526,7 +1504,7 @@ export function AnnuairePage({ onShowNotification, employees: employeesProp, onR
                 initial={reduceMotion ? false : { opacity: 0, y: -8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.25 }}
-                className="flex items-center justify-between pb-3 border-b border-foreground/10"
+                className="flex items-center justify-between pb-3 border-b border-border"
               >
                 <div className="min-w-0">
                   <h2 className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2">
@@ -1544,7 +1522,7 @@ export function AnnuairePage({ onShowNotification, employees: employeesProp, onR
                     initial={reduceMotion ? false : { opacity: 0, scale: 0.96 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ duration: 0.3, delay: 0.05 }}
-                    className="p-4 rounded-2xl bg-card/80 border border-foreground/15 text-foreground shadow-xl text-center max-w-sm w-full backdrop-blur-md"
+                    className="p-4 rounded-2xl bg-card text-card-foreground shadow-sm border border-border text-foreground shadow-xl text-center max-w-sm w-full"
                   >
                     <span className="text-[10px] uppercase font-bold tracking-wider text-primary">{t.orgTop}</span>
                     <h4 className="font-bold text-sm mt-0.5">{t.orgDG}</h4>
@@ -1555,7 +1533,7 @@ export function AnnuairePage({ onShowNotification, employees: employeesProp, onR
                     animate={{ scaleY: 1 }}
                     transition={{ duration: 0.25, delay: 0.2 }}
                     style={{ originY: 0 }}
-                    className="w-0.5 h-6 bg-foreground/20 my-1"
+                    className="w-0.5 h-6 bg-accent my-1"
                   />
                 </div>
 
@@ -1569,7 +1547,7 @@ export function AnnuairePage({ onShowNotification, employees: employeesProp, onR
                         initial={reduceMotion ? false : { opacity: 0, y: 16 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.3, delay: 0.25 + Math.min(i, 8) * 0.06 }}
-                        className="min-w-0 p-4 rounded-2xl bg-card/60 border border-foreground/10 shadow-lg flex flex-col justify-between backdrop-blur-md"
+                        className="min-w-0 p-4 rounded-2xl bg-card text-card-foreground shadow-sm border border-border shadow-lg flex flex-col justify-between"
                       >
                         <div>
                           <div className="flex items-center gap-1.5 text-primary mb-1">
@@ -1578,13 +1556,13 @@ export function AnnuairePage({ onShowNotification, employees: employeesProp, onR
                           </div>
                           <p className="text-xs text-muted-foreground">{t.orgMembers(members.length)}</p>
                         </div>
-                        <div className="mt-3 pt-2 border-t border-foreground/10 space-y-1">
+                        <div className="mt-3 pt-2 border-t border-border space-y-1">
                           {members.slice(0, 3).map((m) => (
                             <button
                               type="button"
                               key={m.id}
                               onClick={() => openEmployee(m, false)}
-                              className="flex w-full items-center gap-2 rounded-lg px-1 py-1 text-left text-xs text-foreground transition-colors hover:text-primary hover:bg-foreground/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+                              className="flex w-full items-center gap-2 rounded-lg px-1 py-1 text-left text-xs text-foreground transition-colors hover:text-primary hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
                             >
                               <img
                                 src={m.avatar}
@@ -1600,7 +1578,7 @@ export function AnnuairePage({ onShowNotification, employees: employeesProp, onR
                             <button
                               type="button"
                               onClick={() => goToSite(site)}
-                              className="mt-1 flex w-full items-center justify-between gap-2 rounded-lg px-1 py-1 text-left text-xs font-semibold text-primary transition-colors hover:text-primary hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+                              className="mt-1 flex w-full items-center justify-between gap-2 rounded-lg px-1 py-1 text-left text-xs font-semibold text-primary transition-colors hover:text-primary hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
                             >
                               <span className="truncate">{t.orgViewAll(members.length)}</span>
                               <ArrowRight className="w-3.5 h-3.5 shrink-0" />
@@ -1634,7 +1612,7 @@ export function AnnuairePage({ onShowNotification, employees: employeesProp, onR
               </h2>
               <div className="space-y-3 text-xs sm:text-sm text-foreground leading-relaxed">
                 <p>{t.aboutP1}</p>
-                <div className="p-4 rounded-2xl bg-primary/10 border border-primary/30 text-primary">
+                <div className="p-4 rounded-2xl bg-primary/10 border border-primary/25 text-primary">
                   <h4 className="font-bold text-sm mb-1 text-foreground">{t.aboutSyncTitle}</h4>
                   <p>{t.aboutSyncText}</p>
                 </div>

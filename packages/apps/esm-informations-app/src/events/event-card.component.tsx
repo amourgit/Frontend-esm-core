@@ -56,7 +56,7 @@ export function EventCard({ event, onEventClick, onAddToCalendar, onShare, class
       className={`group relative flex flex-col w-full bg-transparent border-0 cursor-pointer text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-success-500 rounded-2xl transition-all duration-300 ${className}`}
     >
       {/* ── 1. Image Header with Overlaid Date Badge ── */}
-      <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-card/40 select-none">
+      <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-card select-none">
         <img
           src={event.image}
           alt={event.title}
@@ -65,11 +65,11 @@ export function EventCard({ event, onEventClick, onAddToCalendar, onShare, class
         />
 
         {/* Gradient shadow overlay for date badge readability */}
-        <div className="absolute inset-0 bg-gradient-to-t from-foreground/85 via-foreground/25 to-transparent pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-t from-background/85 via-background/25 to-transparent pointer-events-none" />
 
         {/* Date Badge (Exact SharePoint/Intranet visual match: Month on top, large Day below) */}
         <div className="absolute bottom-3 left-4 flex flex-col items-start leading-none drop-shadow-md">
-          <span className="text-[12px] font-bold tracking-wider uppercase text-foreground/95 font-mono">
+          <span className="text-[12px] font-bold tracking-wider uppercase text-foreground font-mono">
             {event.month}
           </span>
           <span className="text-3xl sm:text-4xl font-extrabold text-foreground tracking-tight mt-0.5 font-sans">
@@ -80,18 +80,18 @@ export function EventCard({ event, onEventClick, onAddToCalendar, onShare, class
         {/* Top-Right Badges: Online / Status */}
         <div className="absolute top-3 right-3 flex items-center gap-1.5">
           {event.isOnline && (
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-info-500/80 backdrop-blur-md text-info-500 border border-info-500/30 shadow-md">
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-info-500 text-info-500 border border-info-500/25 shadow-md">
               <Video className="w-3 h-3 text-info-500" />
               <span>Hybride</span>
             </span>
           )}
           {event.status === 'limited' && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-warning-500/80 backdrop-blur-md text-warning-500 border border-warning-500/30">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-warning-500 text-warning-500 border border-warning-500/25">
               Places limitées
             </span>
           )}
           {event.status === 'full' && (
-            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-destructive/80 backdrop-blur-md text-destructive border border-destructive/30">
+            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-destructive text-destructive border border-destructive/25">
               Complet
             </span>
           )}
@@ -102,13 +102,13 @@ export function EventCard({ event, onEventClick, onAddToCalendar, onShare, class
       <div className="flex flex-col flex-1 pt-3.5 pb-2 text-left">
         {/* Category */}
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wider text-success-500/90 font-mono">
+          <span className="text-xs font-semibold uppercase tracking-wider text-success-500 font-mono">
             {event.category}
           </span>
           <AudienceBadge audience={event.audience} />
 
           {event.tags && event.tags.length > 0 && (
-            <span className="hidden sm:inline-block text-[10px] text-muted-foreground bg-foreground/5 px-2 py-0.5 rounded-md">
+            <span className="hidden sm:inline-block text-[10px] text-muted-foreground bg-muted px-2 py-0.5 rounded-md">
               {event.tags[0]}
             </span>
           )}
@@ -120,7 +120,7 @@ export function EventCard({ event, onEventClick, onAddToCalendar, onShare, class
         </h3>
 
         {/* Description / Summary (Enriched info) */}
-        <p className="mt-1.5 text-xs text-foreground/80 line-clamp-2 leading-relaxed">
+        <p className="mt-1.5 text-xs text-muted-foreground line-clamp-2 leading-relaxed">
           {event.summary || event.description}
         </p>
 
@@ -141,14 +141,14 @@ export function EventCard({ event, onEventClick, onAddToCalendar, onShare, class
         </div>
 
         {/* Extra Information: Organizer & Attendees */}
-        <div className="mt-3 pt-2.5 flex items-center justify-between gap-2 text-xs border-t border-foreground/5">
+        <div className="mt-3 pt-2.5 flex items-center justify-between gap-2 text-xs border-t border-border">
           {/* Organizer */}
           <div className="flex items-center gap-2 min-w-0">
             {event.organizer.avatar ? (
               <img
                 src={event.organizer.avatar}
                 alt={event.organizer.name}
-                className="w-5 h-5 rounded-full object-cover shrink-0 border border-foreground/10"
+                className="w-5 h-5 rounded-full object-cover shrink-0 border border-border"
               />
             ) : (
               <div className="w-5 h-5 rounded-full bg-success-500/20 text-success-500 flex items-center justify-center text-[10px] font-bold">
@@ -178,7 +178,7 @@ export function EventCard({ event, onEventClick, onAddToCalendar, onShare, class
             className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
               isAdded
                 ? 'bg-success-500/20 text-success-500'
-                : 'text-foreground hover:text-foreground hover:bg-foreground/10'
+                : 'text-foreground hover:text-foreground hover:bg-accent'
             }`}
           >
             {isAdded ? (
@@ -200,7 +200,7 @@ export function EventCard({ event, onEventClick, onAddToCalendar, onShare, class
               type="button"
               onClick={handleShareClick}
               title="Copier le lien de l'événement"
-              className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-foreground/10 transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-colors cursor-pointer"
             >
               {isCopied ? <Check className="w-3.5 h-3.5 text-success-500" /> : <Share2 className="w-3.5 h-3.5" />}
             </button>

@@ -311,7 +311,7 @@ export function NewsFeedView({ onShowNotification, audience = 'all' }: NewsFeedV
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Rechercher une actualité, un mot-clé, un auteur..."
-            className="w-full pl-12 pr-12 py-3 rounded-full bg-card/50 hover:bg-card/80 focus:bg-card border border-foreground/15 focus:border-success-500/80 text-foreground placeholder-muted-foreground text-sm shadow-lg focus:outline-none focus:ring-2 focus:ring-success-500/20 transition-all"
+            className="w-full pl-12 pr-12 py-3 rounded-full bg-card hover:bg-card focus:bg-card border border-border focus:border-success-500/80 text-foreground placeholder-muted-foreground text-sm shadow-lg focus:outline-none focus:ring-2 focus:ring-success-500/20 transition-all"
           />
           {searchQuery && (
             <button
@@ -359,7 +359,7 @@ export function NewsFeedView({ onShowNotification, audience = 'all' }: NewsFeedV
             />
           ))
         ) : (
-          <div className="w-full py-16 text-center space-y-3 rounded-2xl bg-card/40 border border-foreground/10">
+          <div className="w-full py-16 text-center space-y-3 rounded-2xl bg-card border border-border">
             <Newspaper className="w-10 h-10 text-muted-foreground mx-auto" />
             <div className="text-base font-bold text-foreground">Aucun article ne correspond à vos critères</div>
             <p className="text-xs text-muted-foreground">

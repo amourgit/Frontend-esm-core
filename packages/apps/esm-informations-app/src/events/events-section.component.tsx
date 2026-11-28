@@ -207,31 +207,7 @@ export function EventsSection({
             Événements à Venir
           </h2>
           <p className="text-foreground font-normal text-sm sm:text-base mt-2 max-w-3xl leading-relaxed">
-            Participez aux séminaires, sessions de formation continue, ateliers d'innovation et réunions
-            institutionnelles.
-          </p>
-          <div className="w-full border-b border-dashed border-foreground/15 mt-5 mb-2" />
-        </div>
-      )}
-
-      {/* ── 2. Google-Style Search Bar & FilterBar (Same as News) ── */}
-      <div className="w-full flex flex-col space-y-3 pt-1 pb-6">
-        {/* Full-width Search Bar */}
-        <div className="w-full relative group">
-          <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-muted-foreground group-focus-within:text-success-500 transition-colors">
-            <Search className="w-5 h-5" />
-          </div>
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Rechercher un événement, un lieu, un intervenant, un mot-clé..."
-            className="w-full pl-12 pr-12 py-3 rounded-full bg-card/50 hover:bg-card/80 focus:bg-card border border-foreground/15 focus:border-success-500/80 text-foreground placeholder-muted-foreground text-sm shadow-lg focus:outline-none focus:ring-2 focus:ring-success-500/20 transition-all"
-          />
-          {searchQuery && (
-            <button
-              onClick={() => {
-                playXboxSound('select');
+            Participez aux séminaires, sessions de formation continue, ateliers d'innovation et réunions institutionnelles. </p> <div className="w-full border-b border-dashed border-border mt-5 mb-2" /> </div> )} {/* ── 2. Google-Style Search Bar & FilterBar (Same as News) ── */} <div className="w-full flex flex-col space-y-3 pt-1 pb-6"> {/* Full-width Search Bar */} <div className="w-full relative group"> <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-muted-foreground group-focus-within:text-success-500 transition-colors"> <Search className="w-5 h-5" /> </div> <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Rechercher un événement, un lieu, un intervenant, un mot-clé..." className="w-full pl-12 pr-12 py-3 rounded-full bg-card hover:bg-card focus:bg-card border border-border focus:border-success-500/80 text-foreground placeholder-muted-foreground text-sm shadow-lg focus:outline-none focus:ring-2 focus:ring-success-500/20 transition-all" /> {searchQuery && ( <button onClick={() => { playXboxSound('select');
                 setSearchQuery('');
               }}
               className="absolute inset-y-0 right-0 pr-4 flex items-center text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
@@ -269,7 +245,7 @@ export function EventsSection({
           ))}
         </div>
       ) : (
-        <div className="w-full py-16 text-center space-y-3 rounded-2xl bg-card/40 border border-foreground/10">
+        <div className="w-full py-16 text-center space-y-3 rounded-2xl bg-card border border-border">
           <Calendar className="w-10 h-10 text-muted-foreground mx-auto" />
           <div className="text-base font-bold text-foreground">Aucun événement ne correspond à vos critères</div>
           <p className="text-xs text-muted-foreground">

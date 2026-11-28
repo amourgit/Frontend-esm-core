@@ -44,12 +44,12 @@ export function AudienceSwitch({ value, onChange, counts, className }: AudienceS
             className={cn(
               'px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer',
               active
-                ? 'bg-primary/20 text-primary border-primary/50'
-                : 'bg-foreground/5 text-foreground border-foreground/10 hover:border-foreground/25 hover:text-foreground',
+                ? 'bg-primary/20 text-primary border-primary/25'
+                : 'bg-muted text-foreground border-border hover:border-ring hover:text-foreground',
             )}
           >
             {opt.label}
-            {counts?.[opt.id] !== undefined && <span className="ml-1.5 opacity-60">{counts[opt.id]}</span>}
+            {counts?.[opt.id] !== undefined && <span className="ml-1.5 text-muted-foreground">{counts[opt.id]}</span>}
           </button>
         );
       })}

@@ -11,32 +11,7 @@ export interface BlogArticle {
   title: string;
   description: string;
   category: string;
-  /** Paragraphes du corps de l'article, affichés dans le modal de lecture. */
-  content?: string[];
-}
-
-export interface BlogPostCardProps {
-  article: BlogArticle;
-  isBookmarked: boolean;
-  onOpen: (article: BlogArticle) => void;
-  onToggleBookmark: (article: BlogArticle, e: React.MouseEvent) => void;
-}
-
-export function BlogPostCard({ article, isBookmarked, onOpen, onToggleBookmark }: BlogPostCardProps) {
-  return (
-    <article onClick={() => onOpen(article)} className={styles.card}>
-      <div className={styles.cardImageWrap}>
-        <img
-          src={article.image}
-          alt={article.title}
-          loading="lazy"
-          referrerPolicy="no-referrer"
-          className={styles.cardImage}
-        />
-        <button
-          type="button"
-          onClick={(e) => onToggleBookmark(article, e)}
-          title={isBookmarked ? 'Retirer des favoris' : "Sauvegarder l'article"}
+  /** Paragraphes du corps de l'article, affichés dans le modal de lecture. */ content?: string[]; } export interface BlogPostCardProps { article: BlogArticle; isBookmarked: boolean; onOpen: (article: BlogArticle) => void; onToggleBookmark: (article: BlogArticle, e: React.MouseEvent) => void; } export function BlogPostCard({ article, isBookmarked, onOpen, onToggleBookmark }: BlogPostCardProps) { return ( <article onClick={() => onOpen(article)} className={styles.card}> <div className={styles.cardImageWrap}> <img src={article.image} alt={article.title} loading="lazy" referrerPolicy="no-referrer" className={styles.cardImage} /> <button type="button" onClick={(e) => onToggleBookmark(article, e)} title={isBookmarked ? 'Retirer des favoris' : "Sauvegarder l'article"}
           className={[styles.bookmarkBtn, isBookmarked ? styles.bookmarkBtnActive : ''].join(' ')}
         >
           <Bookmark className={styles.bookmarkIcon} fill={isBookmarked ? 'currentColor' : 'none'} />

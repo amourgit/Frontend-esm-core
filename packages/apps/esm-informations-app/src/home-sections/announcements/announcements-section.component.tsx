@@ -6,12 +6,7 @@ import { cx } from '../shared/cx';
 // =============================================================================
 //  ANNONCES — Salle des annonces (flash info, circulaires, communiqués)
 //
-//  Source des données d'exemple : esm-informations-app (announcements-data.ts).
-//  Section = en-tête (titre + filtres par niveau) / corps (grille de cartes) /
-//  pied (compteur + lien vers la salle des annonces).
-// =============================================================================
-
-export type AnnouncementLevel = 'Alerte' | 'Officiel' | 'Info';
+//  Source des données d'exemple : esm-informations-app (announcements-data.ts). // Section = en-tête (titre + filtres par niveau) / corps (grille de cartes) / // pied (compteur + lien vers la salle des annonces). // ============================================================================= export type AnnouncementLevel = 'Alerte' | 'Officiel' | 'Info';
 
 export interface AnnouncementItem {
   id: string;
@@ -37,13 +32,13 @@ const LEVEL_STYLE: Record<
   AnnouncementLevel,
   { Icon: React.ComponentType<{ className?: string }>; badge: string; bar: string }
 > = {
-  Alerte: { Icon: TriangleAlert, badge: 'border-destructive/40 bg-destructive/15 text-destructive', bar: 'bg-destructive' },
+  Alerte: { Icon: TriangleAlert, badge: 'border-destructive/25 bg-destructive/10 text-destructive', bar: 'bg-destructive' },
   Officiel: {
     Icon: BadgeCheck,
-    badge: 'border-secondary/40 bg-secondary/15 text-secondary',
+    badge: 'border-secondary/25 bg-secondary/10 text-secondary',
     bar: 'bg-secondary',
   },
-  Info: { Icon: Info, badge: 'border-primary/40 bg-primary/15 text-primary', bar: 'bg-primary' },
+  Info: { Icon: Info, badge: 'border-primary/25 bg-primary/10 text-primary', bar: 'bg-primary' },
 };
 
 const FILTERS: Array<{ id: LevelFilter; label: string }> = [
@@ -62,35 +57,7 @@ function AnnouncementCard({ item, onSelect }: { item: AnnouncementItem; onSelect
       <div className="flex items-center justify-between gap-2">
         <span
           className={cx(
-            'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider',
-            badge,
-          )}
-        >
-          <Icon className="size-3" />
-          {item.level}
-        </span>
-        <span className="truncate font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-          {item.category}
-        </span>
-      </div>
-
-      <h3 className="m-0 text-[15px] font-semibold leading-snug text-foreground transition-colors group-hover:text-primary">
-        <SectionCardTitleButton onClick={() => onSelect?.(item)} className="line-clamp-2">
-          {item.title}
-        </SectionCardTitleButton>
-      </h3>
-      <p className="m-0 line-clamp-2 text-xs leading-relaxed text-foreground/80">{item.body}</p>
-
-      <div className="mt-auto flex flex-col gap-0.5 border-t border-foreground/10 pt-2.5 text-[11px] text-muted-foreground">
-        <span className="truncate font-medium text-foreground">{item.author}</span>
-        <span className="truncate">{item.date}</span>
-      </div>
-    </SectionCard>
-  );
-}
-
-export function AnnouncementsSection({ items, onSelect, onSeeAll, limit = 6 }: AnnouncementsSectionProps) {
-  const [filter, setFilter] = useState<LevelFilter>('all');
+            'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider', badge, )} > <Icon className="size-3" /> {item.level} </span> <span className="truncate font-mono text-[11px] uppercase tracking-wider text-muted-foreground"> {item.category} </span> </div> <h3 className="m-0 text-[15px] font-semibold leading-snug text-foreground transition-colors group-hover:text-primary"> <SectionCardTitleButton onClick={() => onSelect?.(item)} className="line-clamp-2"> {item.title} </SectionCardTitleButton> </h3> <p className="m-0 line-clamp-2 text-xs leading-relaxed text-muted-foreground">{item.body}</p> <div className="mt-auto flex flex-col gap-0.5 border-t border-border pt-2.5 text-[11px] text-muted-foreground"> <span className="truncate font-medium text-foreground">{item.author}</span> <span className="truncate">{item.date}</span> </div> </SectionCard> ); } export function AnnouncementsSection({ items, onSelect, onSeeAll, limit = 6 }: AnnouncementsSectionProps) { const [filter, setFilter] = useState<LevelFilter>('all');
   const filtered = useMemo(() => items.filter((item) => filter === 'all' || item.level === filter), [items, filter]);
   const shown = filtered.slice(0, limit);
 
@@ -119,7 +86,7 @@ export function AnnouncementsSection({ items, onSelect, onSeeAll, limit = 6 }: A
           ))}
         </SectionGrid>
       ) : (
-        <p className="m-0 py-8 text-center text-sm text-foreground/40">Aucune annonce pour ce filtre.</p>
+        <p className="m-0 py-8 text-center text-sm text-muted-foreground">Aucune annonce pour ce filtre.</p>
       )}
     </Section>
   );

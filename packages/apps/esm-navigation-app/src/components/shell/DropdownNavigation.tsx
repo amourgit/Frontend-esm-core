@@ -251,67 +251,8 @@ export function DropdownNavigation({ navItems }: Props) {
                   initial={{ opacity: 0, y: -3, scale: 0.97 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 3, scale: 0.97 }}
-                  transition={{ duration: 0.18, ease: 'easeOut' }}
-                  className="relative shrink-0"
-                  onMouseEnter={() => handleItemMouseEnter(navItem)}
-                  onMouseLeave={handleItemMouseLeave}
-                >
-                  <button
-                    ref={(el) => {
-                      buttonRefs.current[navItem.label] = el;
-                    }}
-                    type="button"
-                    className="text-xs sm:text-sm py-1 sm:py-1.5 px-2.5 sm:px-3 flex cursor-pointer group transition-colors duration-200 items-center justify-center gap-1.5 text-(--foreground) hover:text-(--foreground) relative font-medium select-none rounded-lg whitespace-nowrap shrink-0"
-                    onClick={(e) => {
-                      if (hasDraggedFar) {
-                        e.preventDefault();
-                        return;
-                      }
-                      if (hasSubMenus) {
-                        if (openMenu === navItem.label) {
-                          setOpenMenu(null);
-                          setActiveNavItem(null);
-                        } else {
-                          setOpenMenu(navItem.label);
-                          setActiveNavItem(navItem);
-                          updateMenuPosition(navItem.label, navItem.subMenus?.length || 2);
-                        }
-                      }
-                      if (navItem.onClick) navItem.onClick();
-                    }}
-                  >
-                    <RandomLetterSwap
-                      label={navItem.label}
-                      forceHover={isItemHovered}
-                      disableDefaultNavigation={true}
-                      className="relative z-10 whitespace-nowrap text-(--foreground) group-hover:text-(--foreground) font-medium text-xs sm:text-sm tracking-tight"
-                      staggerDuration={0.02}
-                      transition={{ duration: 0.5, type: 'spring' }}
-                    />
-                    {hasSubMenus && (
-                      <ChevronDown
-                        className={`h-3.5 w-3.5 text-(--muted-foreground) group-hover:text-(--foreground) duration-200 transition-transform relative z-10 shrink-0 ${
-                          openMenu === navItem.label ? 'rotate-180 text-(--primary)' : ''
-                        }`}
-                      />
-                    )}
-                    {isItemHovered && (
-                      <motion.div
-                        layoutId="hover-bg-intranet"
-                        className="absolute inset-0 size-full bg-(--foreground)/10 rounded-lg"
-                        transition={{ duration: 0.15 }}
-                      />
-                    )}
-                  </button>
-                </motion.li>
-              );
-            })}
-          </AnimatePresence>
-        </motion.ul>
-      </div>
-
-      {/* Floating SubMenu rendered via Portal in pure Glassmorphism, ultra-compact */}
-      {typeof document !== 'undefined' &&
+                  transition={{ duration: 0.18, ease: 'easeOut' }} className="relative shrink-0" onMouseEnter={() => handleItemMouseEnter(navItem)} onMouseLeave={handleItemMouseLeave} > <button ref={(el) => { buttonRefs.current[navItem.label] = el; }} type="button" className="text-xs sm:text-sm py-1 sm:py-1.5 px-2.5 sm:px-3 flex cursor-pointer group transition-colors duration-200 items-center justify-center gap-1.5 text-(--foreground) hover:text-(--foreground) relative font-medium select-none rounded-lg whitespace-nowrap shrink-0" onClick={(e) => { if (hasDraggedFar) { e.preventDefault(); return; } if (hasSubMenus) { if (openMenu === navItem.label) { setOpenMenu(null); setActiveNavItem(null); } else { setOpenMenu(navItem.label); setActiveNavItem(navItem); updateMenuPosition(navItem.label, navItem.subMenus?.length || 2); } } if (navItem.onClick) navItem.onClick(); }} > <RandomLetterSwap label={navItem.label} forceHover={isItemHovered} disableDefaultNavigation={true} className="relative z-10 whitespace-nowrap text-(--foreground) group-hover:text-(--foreground) font-medium text-xs sm:text-sm tracking-tight" staggerDuration={0.02} transition={{ duration: 0.5, type: 'spring' }} /> {hasSubMenus && ( <ChevronDown className={`h-3.5 w-3.5 text-(--muted-foreground) group-hover:text-(--foreground) duration-200 transition-transform relative z-10 shrink-0 ${ openMenu === navItem.label ? 'rotate-180 text-(--primary)' : ''
+                        }`} /> )} {isItemHovered && ( <motion.div layoutId="hover-bg-intranet" className="absolute inset-0 size-full bg-muted rounded-lg" transition={{ duration: 0.15 }} /> )} </button> </motion.li> ); })} </AnimatePresence> </motion.ul> </div> {/* Floating SubMenu rendered via Portal in pure Glassmorphism, ultra-compact */} {typeof document !== 'undefined' &&
         activeNavItem &&
         activeNavItem.subMenus &&
         openMenu &&
@@ -361,7 +302,7 @@ export function DropdownNavigation({ navItems }: Props) {
                                   setOpenMenu(null);
                                   setActiveNavItem(null);
                                 }}
-                                className="flex items-center gap-1.5 py-1 px-1.5 rounded-xl hover:bg-(--foreground)/8 text-(--foreground) hover:text-(--primary) transition-colors group/subitem cursor-pointer"
+                                className="flex items-center gap-1.5 py-1 px-1.5 rounded-xl hover:bg-accent text-(--foreground) hover:text-(--primary) transition-colors group/subitem cursor-pointer"
                                 title={item.description || item.label}
                               >
                                 <div className="size-5 rounded-lg flex items-center justify-center bg-(--primary)/15 border border-(--primary)/30 text-(--primary) shrink-0 group-hover/subitem:bg-(--primary)/25 group-hover/subitem:text-(--primary) transition-colors">

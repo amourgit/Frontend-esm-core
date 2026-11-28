@@ -35,7 +35,7 @@ const SUCCESS_REDIRECT_DELAY_MS = 900;
 const titleClassName = 'font-serif text-4xl font-light tracking-tight text-balance text-foreground sm:text-5xl';
 const floatingLabelClassName = 'absolute -top-6 left-4 z-10 text-xs font-semibold text-muted-foreground';
 const inputClassName =
-  'relative z-10 h-full w-0 flex-grow bg-transparent text-foreground placeholder:text-foreground/60 focus:outline-none';
+  'relative z-10 h-full w-0 flex-grow bg-transparent text-foreground placeholder:text-muted-foreground focus:outline-none';
 
 const Login: React.FC = () => {
   const {
@@ -361,7 +361,7 @@ const Login: React.FC = () => {
 
               {/* Badge tenant — uniquement en mode multi-tenant si un tenant est résolu */}
               {isMultiTenant && effectiveTenantSlug && (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-card/60 px-3 py-1 text-xs font-semibold text-foreground/80 backdrop-blur-md">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-card px-3 py-1 text-xs font-semibold text-muted-foreground">
                   <svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
                     <circle cx="6" cy="6" r="4" />
                   </svg>
@@ -390,7 +390,7 @@ const Login: React.FC = () => {
                         username.length > 20 && !showPasswordField ? 'w-0 px-0' : 'w-10 pl-2',
                       )}
                     >
-                      <User className="h-5 w-5 flex-shrink-0 text-foreground/80" />
+                      <User className="h-5 w-5 flex-shrink-0 text-muted-foreground" />
                     </div>
                     <input
                       id="username"
@@ -419,7 +419,7 @@ const Login: React.FC = () => {
                           disabled={!isLoginEnabled}
                           tabIndex={hasUsername ? 0 : -1}
                           aria-label={t('continue', 'Continue')}
-                          contentClassName="text-foreground/80 hover:text-foreground"
+                          contentClassName="text-muted-foreground hover:text-foreground"
                         >
                           <ArrowRight className="h-5 w-5" />
                         </GlassButton>
@@ -454,12 +454,12 @@ const Login: React.FC = () => {
                           type="button"
                           aria-label={t('showPassword', 'Show password')}
                           onClick={() => setShowPasswordText((v) => !v)}
-                          className="rounded-full p-1 text-foreground/80 transition-colors hover:text-foreground"
+                          className="rounded-full p-1 text-muted-foreground transition-colors hover:text-foreground"
                         >
                           {showPasswordText ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                         </button>
                       ) : (
-                        <Lock className="h-5 w-5 flex-shrink-0 text-foreground/80" />
+                        <Lock className="h-5 w-5 flex-shrink-0 text-muted-foreground" />
                       )}
                     </div>
                     <input
@@ -489,7 +489,7 @@ const Login: React.FC = () => {
                           disabled={!isLoginEnabled || isLoggingIn}
                           tabIndex={hasPassword ? 0 : -1}
                           aria-label={t('login', 'Log in')}
-                          contentClassName="text-foreground/80 hover:text-foreground"
+                          contentClassName="text-muted-foreground hover:text-foreground"
                         >
                           {isLoggingIn ? (
                             <Loader className="h-5 w-5 animate-spin" />
@@ -509,7 +509,7 @@ const Login: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleGoBack}
-                  className="flex items-center gap-2 text-sm text-foreground/70 transition-colors hover:text-foreground"
+                  className="flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
                 >
                   <ArrowLeft className="h-4 w-4" /> {t('goBack', 'Go back')}
                 </button>

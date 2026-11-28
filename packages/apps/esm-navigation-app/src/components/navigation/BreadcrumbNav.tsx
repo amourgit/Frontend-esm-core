@@ -261,8 +261,8 @@ export function BreadcrumbNav({ onToggleFullMenu }: Props) {
                 aria-current={opt.current ? 'page' : undefined}
                 className={`flex w-full cursor-pointer items-center gap-2 rounded-xl border-none px-3 py-1.5 text-left text-xs transition-all disabled:cursor-default disabled:opacity-40 ${
                   opt.current
-                    ? 'bg-(--foreground)/10 font-bold text-(--primary)'
-                    : 'font-medium text-(--foreground)/90 hover:bg-(--foreground)/6 hover:text-(--foreground)'
+                    ? 'bg-muted font-bold text-(--primary)'
+                    : 'font-medium text-foreground hover:bg-accent hover:text-(--foreground)'
                 }`}
               >
                 {Icon && <Icon className="h-3.5 w-3.5 shrink-0 opacity-80" />}
@@ -407,7 +407,7 @@ export function BreadcrumbNav({ onToggleFullMenu }: Props) {
                                     action?.();
                                   }}
                                   style={{ paddingLeft: `${0.75 + depth * 0.75}rem` }}
-                                  className="flex w-full cursor-pointer items-center gap-1 rounded-xl border-none py-1.5 pr-3 text-left text-xs font-medium text-(--foreground)/90 transition-all hover:bg-(--foreground)/6 hover:text-(--foreground) disabled:cursor-default disabled:opacity-60"
+                                  className="flex w-full cursor-pointer items-center gap-1 rounded-xl border-none py-1.5 pr-3 text-left text-xs font-medium text-foreground transition-all hover:bg-accent hover:text-(--foreground) disabled:cursor-default disabled:opacity-60"
                                 >
                                   {depth > 0 && <ChevronRight className="h-3 w-3 shrink-0 opacity-60" />}
                                   <span className="truncate">{h.label}</span>

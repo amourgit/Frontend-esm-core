@@ -2,10 +2,10 @@
   --sel-h: 26px;
   --sel-px: 0.5rem;
   --sel-fs: 12px;
-  --glass-bg: color-mix(in oklab, var(--popover) 72%, transparent);
+  --glass-bg: var(--popover);
   --glass-border: var(--border);
-  --glass-hover: color-mix(in oklab, var(--foreground) 12%, transparent);
-  --glass-text: var(--foreground);
+  --glass-hover: var(--accent);
+  --glass-text: var(--popover-foreground);
   --glass-muted: var(--muted-foreground);
   --trg-h: var(--sel-h);
   --trg-px: var(--sel-px);
@@ -68,7 +68,7 @@
     --trg-fs: 10.5px;
     --trg-icon: 0.65rem;
     --trg-bw: 0.75px;
-    --trg-border: color-mix(in oklab, var(--border) 80%, transparent);
+    --trg-border: var(--border);
     row-gap: 0.125rem;
     width: 7.75rem;
   }
@@ -79,7 +79,7 @@
     --trg-px: 0.3rem;
     --trg-fs: 10px;
     --trg-icon: 0.6rem;
-    --trg-border: color-mix(in oklab, var(--border) 65%, transparent);
+    --trg-border: var(--border);
     width: 7rem;
   }
 }
@@ -90,7 +90,7 @@
     --trg-fs: 9px;
     --trg-icon: 0.55rem;
     --trg-bw: 0.5px;
-    --trg-border: color-mix(in oklab, var(--border) 55%, transparent);
+    --trg-border: var(--border);
     row-gap: 0.0625rem;
     width: 6.25rem;
   }
@@ -150,13 +150,9 @@
 
 .selector > [role='listbox'] {
   background: var(--glass-bg);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
-  backdrop-filter: blur(20px) saturate(160%);
   border-color: var(--glass-border);
   color: var(--glass-text);
-  box-shadow:
-    0 12px 40px color-mix(in oklab, var(--shadow-color) 35%, transparent),
-    inset 0 1px 0 color-mix(in oklab, var(--foreground) 18%, transparent);
+  box-shadow: var(--shadow-md);
 }
 .selector > [role='listbox'] > button {
   height: var(--trg-h);
@@ -186,7 +182,7 @@
   color: var(--foreground);
 }
 .selector > [role='listbox'] [role='option'][aria-selected='true'] {
-  background: color-mix(in oklab, var(--primary) 20%, transparent);
+  background: color-mix(in oklab, var(--primary) 10%, transparent);
   color: var(--foreground);
 }
 
@@ -213,13 +209,9 @@
 
 .selectorSite :global(.egen-combobox-content) {
   background: var(--glass-bg);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
-  backdrop-filter: blur(20px) saturate(160%);
   border-color: var(--glass-border);
   color: var(--glass-text);
-  box-shadow:
-    0 12px 40px color-mix(in oklab, var(--shadow-color) 35%, transparent),
-    inset 0 1px 0 color-mix(in oklab, var(--foreground) 18%, transparent);
+  box-shadow: var(--shadow-md);
   width: 16rem;
   font-size: var(--sel-fs);
 }

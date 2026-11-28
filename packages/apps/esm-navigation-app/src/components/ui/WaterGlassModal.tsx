@@ -53,11 +53,7 @@ export const WaterGlassModal = forwardRef<HTMLDivElement, WaterGlassModalProps>(
     return (
       <div
         ref={ref}
-        className={`${defaultPosition} z-[9999] text-xs text-(--foreground) select-none overflow-hidden
-          bg-(--popover)/90 backdrop-blur-3xl rounded-2xl border border-(--border)
-          shadow-(--shadow-2xl)
-          before:absolute before:inset-0 before:rounded-2xl before:bg-gradient-to-b before:from-(--foreground)/12 before:to-transparent before:pointer-events-none
-          animate-in fade-in zoom-in-95 duration-150
+        className={`${defaultPosition} z-[9999] text-xs text-(--foreground) select-none overflow-hidden bg-(--popover)/90 rounded-2xl border border-(--border) shadow-(--shadow-2xl) before:absolute before:inset-0 before:rounded-2xl before:bg-gradient-to-b before:from-background/12 before:to-transparent before:pointer-events-none animate-in fade-in zoom-in-95 duration-150
           ${alignmentClasses}
           ${width || ''}
           ${className}

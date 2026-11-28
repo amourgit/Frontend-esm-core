@@ -367,7 +367,7 @@ export function GooeyInput({
                     setExpanded(false);
                   }
                 }}
-                className="p-0.5 text-(--muted-foreground) hover:text-(--foreground) transition-colors cursor-pointer shrink-0 rounded-full hover:bg-(--foreground)/10"
+                className="p-0.5 text-(--muted-foreground) hover:text-(--foreground) transition-colors cursor-pointer shrink-0 rounded-full hover:bg-accent"
                 title={searchText ? 'Effacer' : 'Fermer la recherche'}
               >
                 <X className="size-3.5" />

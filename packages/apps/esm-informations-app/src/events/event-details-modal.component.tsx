@@ -123,7 +123,7 @@ export function EventDetailsModal({ event: eventProp, onClose, onShowNotificatio
               </span>
               <AudienceBadge audience={event.audience} />
               {event.isOnline && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-info-500/80 text-info-500 border border-info-500/30">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-info-500 text-info-500 border border-info-500/25">
                   <Video className="w-3 h-3 text-info-500" />
                   <span>Format Hybride / Teams</span>
                 </span>
@@ -133,7 +133,7 @@ export function EventDetailsModal({ event: eventProp, onClose, onShowNotificatio
           </div>
 
           {/* Meta Grid (Date, Time, Location, Capacity) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 p-4 rounded-2xl bg-foreground/[0.03] border border-foreground/10 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 p-4 rounded-2xl bg-foreground/[0.03] border border-border text-xs">
             <div className="flex items-center gap-3 text-foreground">
               <div className="p-2 rounded-xl bg-success-500/10 text-success-500">
                 <Clock className="w-4 h-4" />
@@ -177,7 +177,7 @@ export function EventDetailsModal({ event: eventProp, onClose, onShowNotificatio
                 <img
                   src={event.organizer.avatar}
                   alt={event.organizer.name}
-                  className="w-8 h-8 rounded-xl object-cover border border-foreground/10"
+                  className="w-8 h-8 rounded-xl object-cover border border-border"
                 />
               ) : (
                 <div className="w-8 h-8 rounded-xl bg-secondary/10 text-secondary flex items-center justify-center font-bold">
@@ -205,7 +205,7 @@ export function EventDetailsModal({ event: eventProp, onClose, onShowNotificatio
               {event.tags.map((tag) => (
                 <span
                   key={tag}
-                  className="px-2.5 py-1 rounded-lg text-xs bg-foreground/5 text-foreground border border-foreground/10"
+                  className="px-2.5 py-1 rounded-lg text-xs bg-muted text-foreground border border-border"
                 >
                   #{tag}
                 </span>
@@ -214,12 +214,12 @@ export function EventDetailsModal({ event: eventProp, onClose, onShowNotificatio
           )}
 
           {/* Actions Bar */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-foreground/10">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-border">
             <div className="flex items-center gap-2 w-full sm:w-auto">
               <button
                 type="button"
                 onClick={handleDownloadICS}
-                className="flex-1 sm:flex-initial px-3.5 py-2.5 rounded-xl bg-foreground/10 hover:bg-foreground/15 text-foreground font-medium text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
+                className="flex-1 sm:flex-initial px-3.5 py-2.5 rounded-xl bg-muted hover:bg-accent text-foreground font-medium text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
                 title="Télécharger l'événement pour Outlook / Google Calendar"
               >
                 <Download className="w-4 h-4 text-success-500" />
@@ -229,7 +229,7 @@ export function EventDetailsModal({ event: eventProp, onClose, onShowNotificatio
               <button
                 type="button"
                 onClick={handleCopyLink}
-                className="px-3.5 py-2.5 rounded-xl bg-foreground/5 hover:bg-foreground/10 text-foreground hover:text-foreground font-medium text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
+                className="px-3.5 py-2.5 rounded-xl bg-muted hover:bg-accent text-foreground hover:text-foreground font-medium text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
                 title="Partager"
               >
                 {copied ? <Check className="w-4 h-4 text-success-500" /> : <Share2 className="w-4 h-4" />}
@@ -243,7 +243,7 @@ export function EventDetailsModal({ event: eventProp, onClose, onShowNotificatio
                   href={event.meetingUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="px-4 py-2.5 rounded-xl bg-info-500/80 hover:bg-info-500/90 text-foreground font-semibold text-xs flex items-center justify-center gap-2 transition-all"
+                  className="px-4 py-2.5 rounded-xl bg-info-500 hover:bg-info-500/90 text-foreground font-semibold text-xs flex items-center justify-center gap-2 transition-all"
                 >
                   <Video className="w-4 h-4" />
                   <span>Lien Teams</span>
@@ -255,7 +255,7 @@ export function EventDetailsModal({ event: eventProp, onClose, onShowNotificatio
                 onClick={handleRegister}
                 className={`flex-1 sm:flex-initial px-5 py-2.5 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-lg ${
                   isRegistered
-                    ? 'bg-destructive/20 text-destructive border border-destructive/40 hover:bg-destructive/30'
+                    ? 'bg-destructive/20 text-destructive border border-destructive/25 hover:bg-destructive/30'
                     : 'bg-success-500 hover:bg-success-500/90 text-primary-foreground shadow-success-500/20'
                 }`}
               >

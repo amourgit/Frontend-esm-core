@@ -62,7 +62,7 @@
   padding: 0.375rem 0.5rem;
 }
 .segment[aria-pressed='true'] {
-  background: color-mix(in oklab, var(--primary) 22%, transparent);
+  background: color-mix(in oklab, var(--primary) 10%, transparent);
   color: var(--primary);
   font-weight: 600;
 }

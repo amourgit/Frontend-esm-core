@@ -110,7 +110,7 @@
   transition: border-color 0.15s;
 }
 .eventRow:hover .dateBlock {
-  border-color: color-mix(in oklab, var(--primary) 40%, transparent);
+  border-color: color-mix(in oklab, var(--primary) 25%, transparent);
 }
 
 .dateMonth {

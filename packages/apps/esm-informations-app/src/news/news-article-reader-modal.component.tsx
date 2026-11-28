@@ -71,9 +71,9 @@ export function NewsArticleReaderModal({
         {/* Scrollable Article Body */}
         <div className="flex-1 overflow-y-auto p-5 sm:p-7 space-y-6 text-foreground">
           {/* Author, Date & Actions Bar */}
-          <div className="flex items-center justify-between flex-wrap gap-4 pb-4 border-b border-foreground/10">
+          <div className="flex items-center justify-between flex-wrap gap-4 pb-4 border-b border-border">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-success-500/20 text-success-500 border border-success-500/30 flex items-center justify-center font-bold text-sm">
+              <div className="w-10 h-10 rounded-full bg-success-500/20 text-success-500 border border-success-500/25 flex items-center justify-center font-bold text-sm">
                 {article.authorAvatar ? (
                   <img
                     src={article.authorAvatar}
@@ -106,8 +106,8 @@ export function NewsArticleReaderModal({
                 onClick={() => onBookmark(article)}
                 className={`p-2 px-3 rounded-xl border transition-colors flex items-center gap-1.5 text-xs font-medium cursor-pointer ${
                   isBookmarked
-                    ? 'bg-success-500/20 border-success-500/40 text-success-500'
-                    : 'border-foreground/15 bg-foreground/5 hover:bg-foreground/10 text-foreground'
+                    ? 'bg-success-500/20 border-success-500/25 text-success-500'
+                    : 'border-border bg-muted hover:bg-accent text-foreground'
                 }`}
               >
                 <Bookmark className={`w-4 h-4 ${isBookmarked ? 'fill-current' : ''}`} />
@@ -117,7 +117,7 @@ export function NewsArticleReaderModal({
               <button
                 type="button"
                 onClick={() => onShare(article)}
-                className="p-2 px-3 rounded-xl border border-foreground/15 bg-foreground/5 hover:bg-foreground/10 text-foreground transition-colors flex items-center gap-1.5 text-xs font-medium cursor-pointer"
+                className="p-2 px-3 rounded-xl border border-border bg-muted hover:bg-accent text-foreground transition-colors flex items-center gap-1.5 text-xs font-medium cursor-pointer"
               >
                 {isCopied ? (
                   <>
@@ -135,7 +135,7 @@ export function NewsArticleReaderModal({
           </div>
 
           {/* Summary Lead */}
-          <div className="p-4 rounded-2xl bg-foreground/5 border border-foreground/10">
+          <div className="p-4 rounded-2xl bg-muted border border-border">
             <p className="text-sm sm:text-base font-medium text-foreground leading-relaxed italic">
               "{article.summary}"
             </p>
@@ -165,12 +165,12 @@ export function NewsArticleReaderModal({
 
           {/* Tags */}
           {article.tags && article.tags.length > 0 && (
-            <div className="pt-4 border-t border-foreground/10 flex items-center gap-2 flex-wrap">
+            <div className="pt-4 border-t border-border flex items-center gap-2 flex-wrap">
               <span className="text-xs text-muted-foreground font-medium">Mots-clés :</span>
               {article.tags.map((t) => (
                 <span
                   key={t}
-                  className="px-2.5 py-1 rounded-lg bg-foreground/5 border border-foreground/10 text-foreground text-xs flex items-center gap-1"
+                  className="px-2.5 py-1 rounded-lg bg-muted border border-border text-foreground text-xs flex items-center gap-1"
                 >
                   <Tag className="w-3 h-3 text-success-500" />
                   {t}
@@ -181,7 +181,7 @@ export function NewsArticleReaderModal({
         </div>
 
         {/* Footer Bar */}
-        <div className="p-4 sm:px-7 bg-foreground/30 border-t border-foreground/10 flex items-center justify-between">
+        <div className="p-4 sm:px-7 bg-accent border-t border-border flex items-center justify-between">
           <span className="text-xs text-muted-foreground font-mono">EGEN Intranet &bull; News & Publications</span>
           <button
             type="button"
@@ -189,7 +189,7 @@ export function NewsArticleReaderModal({
               playXboxSound('back');
               onClose();
             }}
-            className="px-4 py-2 rounded-xl bg-foreground/10 hover:bg-foreground/20 border border-foreground/15 text-foreground text-xs font-semibold transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-muted hover:bg-accent border border-border text-foreground text-xs font-semibold transition-colors cursor-pointer"
           >
             Fermer la lecture
           </button>

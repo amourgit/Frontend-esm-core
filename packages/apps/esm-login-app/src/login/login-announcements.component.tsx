@@ -7,12 +7,12 @@ import { type ConfigSchema } from '../config-schema';
 type Announcement = ConfigSchema['announcements'][number];
 
 const KIND_STYLES: Record<string, { box: string; Icon: React.ElementType }> = {
-  info: { box: 'border-primary/40 bg-primary/15', Icon: Info },
-  'info-square': { box: 'border-primary/40 bg-primary/15', Icon: Info },
+  info: { box: 'border-primary/25 bg-primary/10', Icon: Info },
+  'info-square': { box: 'border-primary/25 bg-primary/10', Icon: Info },
   success: { box: 'border-(--success)/40 bg-(--success)/15', Icon: CheckCircle2 },
   warning: { box: 'border-(--warning)/40 bg-(--warning)/15', Icon: AlertTriangle },
   'warning-alt': { box: 'border-(--warning)/40 bg-(--warning)/15', Icon: AlertTriangle },
-  error: { box: 'border-destructive/40 bg-destructive/15', Icon: XCircle },
+  error: { box: 'border-destructive/25 bg-destructive/10', Icon: XCircle },
 };
 
 /** Bannières d'annonce configurables (`announcements`), empilées au-dessus du formulaire. */
@@ -32,14 +32,14 @@ export const LoginAnnouncements: React.FC<{ announcements: Announcement[] }> = (
             key={i}
             role={announcement.kind === 'error' ? 'alert' : 'status'}
             className={cn(
-              'flex items-start gap-3 rounded-2xl border p-3 text-sm text-foreground backdrop-blur-md',
+              'flex items-start gap-3 rounded-2xl border p-3 text-sm text-foreground',
               box,
             )}
           >
             <Icon className="mt-0.5 h-4 w-4 flex-shrink-0" aria-hidden="true" />
             <div>
               {announcement.title && <p className="font-semibold">{t(announcement.title)}</p>}
-              <p className="text-foreground/80">{t(announcement.text)}</p>
+              <p className="text-muted-foreground">{t(announcement.text)}</p>
             </div>
           </div>
         );

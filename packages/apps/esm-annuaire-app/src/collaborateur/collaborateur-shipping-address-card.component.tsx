@@ -25,7 +25,7 @@ export function CollaborateurShippingAddressCard({
   };
 
   return (
-    <div className="w-full flex flex-col gap-3.5 p-4 sm:p-5 rounded-2xl border border-foreground/10 bg-foreground/[0.03] hover:bg-foreground/[0.05] backdrop-blur-md transition-all shadow-sm select-none">
+    <div className="w-full flex flex-col gap-3.5 p-4 sm:p-5 rounded-2xl border border-border bg-foreground/[0.03] hover:bg-foreground/[0.05] transition-all shadow-sm select-none">
       {/* Header: Title + Edit button */}
       <div className="w-full flex items-center justify-between">
         <h3 className="text-sm font-semibold text-foreground tracking-tight">Shipping Address</h3>
@@ -36,7 +36,7 @@ export function CollaborateurShippingAddressCard({
             onEdit?.();
             onShowToast?.("Modification de l'adresse...", 'info');
           }}
-          className="p-1 rounded-lg text-muted-foreground hover:text-foreground hover:bg-foreground/10 transition-colors"
+          className="p-1 rounded-lg text-muted-foreground hover:text-accent-foreground hover:bg-accent transition-colors"
           title="Modifier l'adresse"
         >
           <Pencil className="w-3.5 h-3.5" />
@@ -46,7 +46,7 @@ export function CollaborateurShippingAddressCard({
       {/* Mini Map View Representation */}
       <div
         onClick={handleViewMap}
-        className="w-full h-28 rounded-xl overflow-hidden relative border border-foreground/15 bg-card group cursor-pointer shadow-inner"
+        className="w-full h-28 rounded-xl overflow-hidden relative border border-border bg-card group cursor-pointer shadow-inner"
       >
         {/* Stylized vector map grid */}
         <div
@@ -86,18 +86,18 @@ export function CollaborateurShippingAddressCard({
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center">
           <div className="relative flex items-center justify-center">
             <span className="w-7 h-7 rounded-full bg-warning-500/30 animate-ping absolute" />
-            <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-warning-500 to-warning-500 flex items-center justify-center text-primary-foreground shadow-lg border border-foreground/40 z-10">
+            <div className="w-6 h-6 rounded-full flex items-center justify-center text-primary-foreground shadow-lg border border-border z-10 bg-card">
               <MapPin className="w-3.5 h-3.5 fill-current" />
             </div>
           </div>
-          <span className="mt-1 px-1.5 py-0.5 rounded bg-foreground/70 backdrop-blur-sm text-[10px] font-mono text-foreground/90 border border-foreground/20 whitespace-nowrap shadow-sm">
+          <span className="mt-1 px-1.5 py-0.5 rounded bg-(--overlay) text-[10px] font-mono text-foreground border border-border whitespace-nowrap shadow-sm">
             {employee.site || 'Localisation'}
           </span>
         </div>
 
         {/* Hover overlay hint */}
-        <div className="absolute inset-0 bg-foreground/20 opacity-0 group-hover:opacity-100 flex items-center justify-center text-xs font-semibold text-foreground transition-opacity backdrop-blur-[1px]">
-          <span className="px-2.5 py-1 rounded-lg bg-foreground/60 border border-foreground/20">Agrandir la carte</span>
+        <div className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 flex items-center justify-center text-xs font-semibold text-foreground transition-opacity backdrop-blur-[1px]">
+          <span className="px-2.5 py-1 rounded-lg bg-(--overlay) border border-border">Agrandir la carte</span>
         </div>
       </div>
 

@@ -11,11 +11,11 @@ interface EmployeeListViewProps {
 
 export const EmployeeListView: React.FC<EmployeeListViewProps> = ({ employees, onSelect, onOpenQr }) => {
   return (
-    <div className="w-full bg-muted-foreground/40 backdrop-blur-md rounded-2xl border border-foreground/10 shadow-xl overflow-hidden text-muted-foreground">
+    <div className="w-full bg-muted-foreground/40 rounded-2xl border border-border shadow-xl overflow-hidden text-muted-foreground">
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs border-collapse">
           <thead>
-            <tr className="bg-foreground/5 border-b border-foreground/10 text-muted-foreground font-semibold uppercase tracking-wider text-[11px]">
+            <tr className="bg-muted border-b border-border text-muted-foreground font-semibold uppercase tracking-wider text-[11px]">
               <th className="py-3 px-4">Collaborateur</th>
               <th className="py-3 px-4">Fonction / Titre</th>
               <th className="py-3 px-4">Site (Location)</th>
@@ -25,7 +25,7 @@ export const EmployeeListView: React.FC<EmployeeListViewProps> = ({ employees, o
               <th className="py-3 px-3 text-center">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-foreground/5">
+          <tbody className="divide-y divide-border">
             {employees.map((emp) => (
               <tr
                 key={emp.id}
@@ -33,7 +33,7 @@ export const EmployeeListView: React.FC<EmployeeListViewProps> = ({ employees, o
                   playXboxSound('select');
                   onSelect(emp);
                 }}
-                className="hover:bg-foreground/10 transition-colors cursor-pointer group"
+                className="hover:bg-accent transition-colors cursor-pointer group"
               >
                 <td className="py-3 px-4">
                   <div className="flex items-center gap-3">
@@ -42,10 +42,10 @@ export const EmployeeListView: React.FC<EmployeeListViewProps> = ({ employees, o
                         src={emp.avatar}
                         alt={emp.fullName}
                         referrerPolicy="no-referrer"
-                        className="w-9 h-9 rounded-full object-cover ring-1 ring-foreground/10"
+                        className="w-9 h-9 rounded-full object-cover ring-1 ring-border"
                       />
                       <span
-                        className={`absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border border-foreground/40 ${
+                        className={`absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border border-border ${
                           emp.status === 'available'
                             ? 'bg-success-500'
                             : emp.status === 'busy'
@@ -57,7 +57,7 @@ export const EmployeeListView: React.FC<EmployeeListViewProps> = ({ employees, o
                     <div>
                       <div className="font-bold text-foreground group-hover:text-primary">{emp.fullName}</div>
                       {emp.badge && (
-                        <span className="text-[9px] font-semibold text-warning-500 bg-warning-500/20 px-1.5 py-0.2 rounded-full border border-warning-500/30">
+                        <span className="text-[9px] font-semibold text-warning-500 bg-warning-500/20 px-1.5 py-0.2 rounded-full border border-warning-500/25">
                           {emp.badge}
                         </span>
                       )}
@@ -90,7 +90,7 @@ export const EmployeeListView: React.FC<EmployeeListViewProps> = ({ employees, o
                         e.stopPropagation();
                         onOpenQr(emp, e);
                       }}
-                      className="p-1 rounded text-muted-foreground hover:text-foreground hover:bg-foreground/10"
+                      className="p-1 rounded text-muted-foreground hover:text-accent-foreground hover:bg-accent"
                       title="vCard & QR Code"
                     >
                       <QrCode className="w-4 h-4" />
@@ -98,7 +98,7 @@ export const EmployeeListView: React.FC<EmployeeListViewProps> = ({ employees, o
                     <button
                       type="button"
                       onClick={() => onSelect(emp)}
-                      className="p-1 rounded text-muted-foreground hover:text-primary hover:bg-foreground/10"
+                      className="p-1 rounded text-muted-foreground hover:text-primary hover:bg-accent"
                       title="Détails"
                     >
                       <ExternalLink className="w-4 h-4" />

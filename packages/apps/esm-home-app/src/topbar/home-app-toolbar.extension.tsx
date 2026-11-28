@@ -20,11 +20,11 @@ export default function HomeAppToolbar() {
       type="button"
       title={name}
       onClick={() => navigate({ to: '${egenSpaBase}/home' })}
-      className="flex h-8 items-center gap-2 rounded-lg py-0 pl-1.5 pr-2.5 text-sm font-medium text-(--foreground) transition-colors hover:bg-(--foreground)/10"
+      className="flex h-8 items-center gap-2 rounded-lg py-0 pl-1.5 pr-2.5 text-sm font-medium text-(--foreground) transition-colors hover:bg-accent"
     >
       <span
         aria-hidden="true"
-        className="flex h-6 w-6 items-center justify-center rounded-md bg-gradient-to-br from-(--primary) to-(--primary) text-[11px] font-bold text-(--primary-foreground)"
+        className="flex h-6 w-6 items-center justify-center rounded-md text-[11px] font-bold text-(--primary-foreground) bg-card"
       >
         AC
       </span>

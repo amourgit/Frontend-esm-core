@@ -49,7 +49,7 @@ export function CollaborateurReviewFilterBar({
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
           placeholder="Search..."
-          className="w-full pl-10 pr-9 py-2 rounded-xl bg-foreground/10 hover:bg-foreground/15 focus:bg-foreground/20 border border-foreground/15 focus:border-foreground/35 text-sm text-foreground placeholder-(--muted-foreground) outline-none backdrop-blur-md transition-all"
+          className="w-full pl-10 pr-9 py-2 rounded-xl bg-card shadow-sm hover:bg-accent focus:bg-accent border border-border focus:border-ring text-sm text-foreground placeholder-(--muted-foreground) outline-none transition-all"
         />
         {searchQuery && (
           <button
@@ -73,7 +73,7 @@ export function CollaborateurReviewFilterBar({
               setIsDurationOpen((prev) => !prev);
               setIsChannelOpen(false);
             }}
-            className="flex items-center gap-2 px-3 py-2 rounded-xl bg-foreground/10 hover:bg-foreground/15 border border-foreground/15 text-xs sm:text-sm font-medium text-muted-foreground hover:text-foreground backdrop-blur-md transition-all"
+            className="flex items-center gap-2 px-3 py-2 rounded-xl bg-card shadow-sm hover:bg-accent border border-border text-xs sm:text-sm font-medium text-muted-foreground hover:text-accent-foreground transition-all"
           >
             <span>{selectedDuration === 'all' ? 'Duration' : durationLabel}</span>
             <ChevronDown
@@ -82,7 +82,7 @@ export function CollaborateurReviewFilterBar({
           </button>
 
           {isDurationOpen && (
-            <div className="absolute right-0 top-full mt-2 w-44 rounded-xl bg-foreground/75 border border-foreground/20 backdrop-blur-xl shadow-2xl p-1.5 z-40 flex flex-col gap-0.5">
+            <div className="absolute right-0 top-full mt-2 w-44 rounded-xl bg-card text-card-foreground shadow-sm border border-border shadow-2xl p-1.5 z-40 flex flex-col gap-0.5">
               {DURATION_OPTIONS.map((opt) => (
                 <button
                   key={opt.id}
@@ -94,8 +94,8 @@ export function CollaborateurReviewFilterBar({
                   }}
                   className={`flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-left transition-colors ${
                     selectedDuration === opt.id
-                      ? 'bg-foreground/15 text-foreground font-semibold'
-                      : 'text-muted-foreground hover:bg-foreground/10 hover:text-foreground'
+                      ? 'bg-accent text-foreground font-semibold'
+                      : 'text-muted-foreground hover:bg-accent hover:text-foreground'
                   }`}
                 >
                   <span>{opt.label}</span>
@@ -115,7 +115,7 @@ export function CollaborateurReviewFilterBar({
               setIsChannelOpen((prev) => !prev);
               setIsDurationOpen(false);
             }}
-            className="flex items-center gap-2 px-3 py-2 rounded-xl bg-foreground/10 hover:bg-foreground/15 border border-foreground/15 text-xs sm:text-sm font-medium text-muted-foreground hover:text-foreground backdrop-blur-md transition-all"
+            className="flex items-center gap-2 px-3 py-2 rounded-xl bg-card shadow-sm hover:bg-accent border border-border text-xs sm:text-sm font-medium text-muted-foreground hover:text-accent-foreground transition-all"
           >
             <span>{selectedChannel === 'all' ? 'Channels' : channelLabel}</span>
             <ChevronDown
@@ -124,7 +124,7 @@ export function CollaborateurReviewFilterBar({
           </button>
 
           {isChannelOpen && (
-            <div className="absolute right-0 top-full mt-2 w-44 rounded-xl bg-foreground/75 border border-foreground/20 backdrop-blur-xl shadow-2xl p-1.5 z-40 flex flex-col gap-0.5">
+            <div className="absolute right-0 top-full mt-2 w-44 rounded-xl bg-card text-card-foreground shadow-sm border border-border shadow-2xl p-1.5 z-40 flex flex-col gap-0.5">
               {CHANNEL_OPTIONS.map((opt) => (
                 <button
                   key={opt.id}
@@ -136,8 +136,8 @@ export function CollaborateurReviewFilterBar({
                   }}
                   className={`flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-left transition-colors ${
                     selectedChannel === opt.id
-                      ? 'bg-foreground/15 text-foreground font-semibold'
-                      : 'text-muted-foreground hover:bg-foreground/10 hover:text-foreground'
+                      ? 'bg-accent text-foreground font-semibold'
+                      : 'text-muted-foreground hover:bg-accent hover:text-foreground'
                   }`}
                 >
                   <span>{opt.label}</span>

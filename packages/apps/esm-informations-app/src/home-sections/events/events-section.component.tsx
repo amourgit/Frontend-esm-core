@@ -52,8 +52,8 @@ const MODES: Array<{ id: Mode; label: string }> = [
 ];
 
 const STATUS_CHIP: Partial<Record<HomeEventStatus, { label: string; className: string }>> = {
-  limited: { label: 'Places limitées', className: 'border-warning-500/30 bg-warning-500/80 text-warning-500' },
-  full: { label: 'Complet', className: 'border-destructive/30 bg-destructive/80 text-destructive' },
+  limited: { label: 'Places limitées', className: 'border-warning-500/25 bg-warning-500 text-warning-500' },
+  full: { label: 'Complet', className: 'border-destructive/25 bg-destructive text-destructive' },
 };
 
 function EventCard({ event, onSelect }: { event: HomeEvent; onSelect?: (event: HomeEvent) => void }) {
@@ -62,7 +62,7 @@ function EventCard({ event, onSelect }: { event: HomeEvent; onSelect?: (event: H
 
   return (
     <article className="group relative flex min-w-0 cursor-pointer flex-col rounded-2xl has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-success-500">
-      <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-foreground/10 bg-card/40">
+      <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-border bg-card">
         <img
           src={event.image}
           alt=""
@@ -75,17 +75,17 @@ function EventCard({ event, onSelect }: { event: HomeEvent; onSelect?: (event: H
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-linear-to-t from-foreground/85 via-foreground/25 to-transparent"
+          className="absolute inset-0 bg-linear-to-t from-background/85 via-background/25 to-transparent"
         />
 
         <div className="absolute bottom-3 left-4 flex flex-col items-start leading-none drop-shadow-md">
-          <span className="font-mono text-xs font-bold uppercase tracking-wider text-foreground/95">{event.month}</span>
+          <span className="font-mono text-xs font-bold uppercase tracking-wider text-foreground">{event.month}</span>
           <span className="mt-0.5 text-3xl font-extrabold tracking-tight text-foreground">{event.day}</span>
         </div>
 
         <div className="absolute right-3 top-3 flex items-center gap-1.5">
           {event.isOnline ? (
-            <span className="inline-flex items-center gap-1 rounded-full border border-info-500/30 bg-info-500/80 px-2.5 py-1 text-[10px] font-semibold text-info-500 backdrop-blur-md">
+            <span className="inline-flex items-center gap-1 rounded-full border border-info-500/25 bg-info-500 px-2.5 py-1 text-[10px] font-semibold text-info-500">
               <Video className="size-3 text-info-500" />
               Hybride
             </span>
@@ -93,7 +93,7 @@ function EventCard({ event, onSelect }: { event: HomeEvent; onSelect?: (event: H
           {chip ? (
             <span
               className={cx(
-                'inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold backdrop-blur-md',
+                'inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold',
                 chip.className,
               )}
             >
@@ -104,7 +104,7 @@ function EventCard({ event, onSelect }: { event: HomeEvent; onSelect?: (event: H
       </div>
 
       <div className="flex flex-1 flex-col pb-2 pt-3.5">
-        <span className="truncate font-mono text-xs font-semibold uppercase tracking-wider text-success-500/90">
+        <span className="truncate font-mono text-xs font-semibold uppercase tracking-wider text-success-500">
           {event.category}
         </span>
         <h3 className="m-0 mt-1 text-base font-bold leading-snug text-foreground transition-colors group-hover:text-success-500">
@@ -112,7 +112,7 @@ function EventCard({ event, onSelect }: { event: HomeEvent; onSelect?: (event: H
             {event.title}
           </SectionCardTitleButton>
         </h3>
-        <p className="m-0 mt-1.5 line-clamp-2 text-xs leading-relaxed text-foreground/80">{event.summary}</p>
+        <p className="m-0 mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground">{event.summary}</p>
 
         <div className="mt-3 flex flex-col gap-1 text-xs text-foreground">
           <span className="flex items-center gap-1.5">
@@ -171,7 +171,7 @@ export function EventsSection({ events, onSelect, onSeeAll, limit = 6 }: EventsS
           ))}
         </SectionGrid>
       ) : (
-        <p className="m-0 py-8 text-center text-sm text-foreground/40">Aucun événement pour ce filtre.</p>
+        <p className="m-0 py-8 text-center text-sm text-muted-foreground">Aucun événement pour ce filtre.</p>
       )}
     </Section>
   );

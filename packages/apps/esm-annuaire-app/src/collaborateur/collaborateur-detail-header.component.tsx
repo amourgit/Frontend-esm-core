@@ -56,7 +56,7 @@ export function CollaborateurDetailHeader({
           <button
             type="button"
             onClick={handleBackToAnnuaire}
-            className="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center bg-foreground/10 hover:bg-foreground/20 text-foreground/80 hover:text-foreground border border-foreground/15 backdrop-blur-md transition-all shadow-sm shrink-0"
+            className="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center bg-muted hover:bg-accent text-muted-foreground hover:text-accent-foreground border border-border transition-all shadow-sm shrink-0"
             title="Retour à l'annuaire"
           >
             <ChevronLeft className="w-5 h-5" />
@@ -67,11 +67,11 @@ export function CollaborateurDetailHeader({
             <img
               src={employee.avatar}
               alt={employee.fullName}
-              className="w-12 h-12 sm:w-14 sm:h-14 rounded-full object-cover border-2 border-foreground/20 shadow-md"
+              className="w-12 h-12 sm:w-14 sm:h-14 rounded-full object-cover border-2 border-border shadow-md"
             />
             <span
               className={`absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full border-2 border-card ${
-                employee.status === 'busy' ? 'bg-destructive' : 'bg-success-500 ring-2 ring-success-500/30'
+                employee.status === 'busy' ? 'bg-destructive' : 'bg-success-500 ring-2 ring-success-500/50'
               }`}
               title={employee.statusLabel || 'En ligne'}
             />
@@ -84,7 +84,7 @@ export function CollaborateurDetailHeader({
                 {employee.fullName}
               </h1>
               {employee.badge && (
-                <span className="px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded-md bg-foreground/10 text-foreground/90 border border-foreground/15">
+                <span className="px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded-md bg-muted text-foreground border border-border">
                   {employee.badge}
                 </span>
               )}
@@ -97,7 +97,7 @@ export function CollaborateurDetailHeader({
                 <span>Active</span>
               </div>
 
-              <span className="text-foreground/30">•</span>
+              <span className="text-muted-foreground">•</span>
 
               {/* Customer / Collaborator ID */}
               <span className="font-mono text-muted-foreground">
@@ -113,7 +113,7 @@ export function CollaborateurDetailHeader({
           <button
             type="button"
             onClick={() => onShowToast?.(`Options du profil #${employeeUuid}`, 'info')}
-            className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center bg-foreground/10 hover:bg-foreground/20 text-foreground/80 hover:text-foreground border border-foreground/15 backdrop-blur-md transition-all shadow-sm"
+            className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center bg-card shadow-sm hover:bg-accent text-muted-foreground hover:text-accent-foreground border border-border transition-all"
             title="Options supplémentaires"
           >
             <MoreHorizontal className="w-5 h-5" />
@@ -130,14 +130,14 @@ export function CollaborateurDetailHeader({
                 onShowToast?.(`Discussion initiée avec ${employee.fullName}`, 'success');
               }
             }}
-            className="flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl bg-foreground/15 hover:bg-foreground/25 text-foreground font-medium text-xs sm:text-sm border border-foreground/20 backdrop-blur-md transition-all shadow-sm active:scale-95"
+            className="flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl bg-card shadow-sm hover:bg-accent text-foreground font-medium text-xs sm:text-sm border border-border transition-all active:scale-95"
           >
-            <Mail className="w-4 h-4 text-foreground/90" />
+            <Mail className="w-4 h-4 text-foreground" />
             <span>Send Message</span>
           </button>
 
           {/* Previous / Next arrows for quick navigation */}
-          <div className="flex items-center rounded-xl bg-foreground/10 border border-foreground/15 backdrop-blur-md overflow-hidden p-0.5">
+          <div className="flex items-center rounded-xl bg-card text-card-foreground shadow-sm border border-border overflow-hidden p-0.5">
             <button
               type="button"
               onClick={() => {
@@ -145,12 +145,12 @@ export function CollaborateurDetailHeader({
                 onPrevEmployee?.();
               }}
               disabled={!onPrevEmployee}
-              className="w-8 h-8 flex items-center justify-center text-foreground/70 hover:text-foreground hover:bg-foreground/10 disabled:opacity-30 disabled:hover:bg-transparent rounded-lg transition-colors"
+              className="w-8 h-8 flex items-center justify-center text-muted-foreground hover:text-accent-foreground hover:bg-accent disabled:opacity-30 disabled:hover:bg-transparent rounded-lg transition-colors"
               title="Collaborateur précédent"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
-            <div className="w-[1px] h-4 bg-foreground/15" />
+            <div className="w-[1px] h-4 bg-border" />
             <button
               type="button"
               onClick={() => {
@@ -158,7 +158,7 @@ export function CollaborateurDetailHeader({
                 onNextEmployee?.();
               }}
               disabled={!onNextEmployee}
-              className="w-8 h-8 flex items-center justify-center text-foreground/70 hover:text-foreground hover:bg-foreground/10 disabled:opacity-30 disabled:hover:bg-transparent rounded-lg transition-colors"
+              className="w-8 h-8 flex items-center justify-center text-muted-foreground hover:text-accent-foreground hover:bg-accent disabled:opacity-30 disabled:hover:bg-transparent rounded-lg transition-colors"
               title="Collaborateur suivant"
             >
               <ChevronRight className="w-4 h-4" />
@@ -168,7 +168,7 @@ export function CollaborateurDetailHeader({
       </div>
 
       {/* ── Horizontal Navigation Tabs (Purchase History, Wishlist, Review, Loyalty Program, etc.) ── */}
-      <div className="w-full border-b border-foreground/10 mt-1">
+      <div className="w-full border-b border-border mt-1">
         <nav className="flex items-center gap-5 sm:gap-7 overflow-x-auto no-scrollbar scroll-smooth">
           {COLLABORATEUR_TABS.map((tab) => {
             const isActive = activeTab === tab.key;
@@ -189,8 +189,8 @@ export function CollaborateurDetailHeader({
                   <span
                     className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
                       isActive
-                        ? 'bg-warning-500/20 text-warning-500 border border-warning-500/40'
-                        : 'bg-foreground/10 text-muted-foreground'
+                        ? 'bg-warning-500/20 text-warning-500 border border-warning-500/25'
+                        : 'bg-muted text-muted-foreground'
                     }`}
                   >
                     {tab.count}

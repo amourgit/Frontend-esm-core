@@ -106,7 +106,7 @@ export function CollaborateurReviewList({ onShowToast }: CollaborateurReviewList
       {/* ── 4. Reviews List ── */}
       <div className="w-full flex flex-col gap-4">
         {filteredReviews.length === 0 ? (
-          <div className="w-full py-12 rounded-2xl border border-foreground/10 bg-foreground/[0.02] backdrop-blur-md flex flex-col items-center justify-center text-center text-muted-foreground">
+          <div className="w-full py-12 rounded-2xl border border-border bg-foreground/[0.02] flex flex-col items-center justify-center text-center text-muted-foreground">
             <p className="text-sm">Aucun avis ne correspond à votre recherche.</p>
             <button
               type="button"

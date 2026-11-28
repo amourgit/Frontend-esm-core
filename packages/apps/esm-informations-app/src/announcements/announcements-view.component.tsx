@@ -36,7 +36,7 @@ export function AnnouncementsView({ audience = 'all' }: AnnouncementsViewProps) 
 
   return (
     <div className="space-y-5 text-foreground py-1">
-      <div className="pb-4 border-b border-foreground/10">
+      <div className="pb-4 border-b border-border">
         <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
           <BellRing className="w-5 h-5 text-warning-500" aria-hidden />
           {t('announcementsTitle', 'Announcements & Flash News')}
@@ -57,7 +57,7 @@ export function AnnouncementsView({ audience = 'all' }: AnnouncementsViewProps) 
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t('announcementsSearch', 'Search announcements…')}
           aria-label={t('announcementsSearch', 'Search announcements…')}
-          className="w-full pl-9 pr-9 py-2.5 rounded-xl bg-card/60 border border-foreground/10 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50"
+          className="w-full pl-9 pr-9 py-2.5 rounded-xl bg-card border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/25"
         />
         {query && (
           <button
@@ -88,7 +88,7 @@ export function AnnouncementsView({ audience = 'all' }: AnnouncementsViewProps) 
                     playXboxSound('select');
                     setOpenId(open ? null : ann.id);
                   }}
-                  className="w-full text-left p-4 rounded-xl bg-card/60 border border-foreground/10 hover:border-primary/40 transition-colors cursor-pointer space-y-2"
+                  className="w-full text-left p-4 rounded-xl bg-card border border-border hover:border-primary/25 transition-colors cursor-pointer space-y-2"
                 >
                   <div className="flex items-center justify-between gap-3">
                     <span className={cn('text-xs font-bold', LEVEL_STYLES[ann.level])}>

@@ -51,7 +51,7 @@ export function CollaborateurRatingOverview({
                           ? 'fill-warning-500 text-warning-500'
                           : isPartial
                             ? 'fill-warning-500/60 text-warning-500'
-                            : 'fill-foreground/10 text-foreground/20'
+                            : 'fill-muted-foreground text-muted-foreground'
                       }`}
                     />
                   </div>
@@ -72,12 +72,12 @@ export function CollaborateurRatingOverview({
               <span className="w-24 sm:w-28 text-muted-foreground font-medium shrink-0">{item.label}</span>
 
               {/* Progress bar (black/dark track with filled indicator) */}
-              <div className="flex-1 h-2 rounded-full bg-foreground/10 overflow-hidden relative">
+              <div className="flex-1 h-2 rounded-full bg-muted overflow-hidden relative">
                 <motion.div
                   initial={{ width: 0 }}
                   animate={{ width: `${item.percentage}%` }}
                   transition={{ duration: 0.5, ease: 'easeOut' }}
-                  className="h-full bg-muted-foreground border-r border-foreground/20 rounded-full"
+                  className="h-full bg-muted-foreground border-r border-border rounded-full"
                 />
               </div>
 

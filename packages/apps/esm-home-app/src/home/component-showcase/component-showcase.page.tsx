@@ -763,35 +763,7 @@ const ComponentShowcasePage: React.FC = () => {
           <p className={styles.sectionDescription}>
             {t(
               'showcaseDecoratedCardDescription',
-              '8 variantes décoratives prêtes à l’emploi — aucune taille imposée, le contenu dicte la taille.',
-            )}
-          </p>
-          <div className={styles.demoRow}>
-            {cardVariants.map((variant) => (
-              <button
-                key={variant}
-                type="button"
-                className={styles.sideToggleButton}
-                data-active={selectedCardVariant === variant || undefined}
-                onClick={() => setSelectedCardVariant(variant)}
-              >
-                {variant}
-              </button>
-            ))}
-          </div>
-          <div className={styles.decoratedCardDemo}>
-            <DecoratedCard
-              variant={selectedCardVariant}
-              title="Statut du tenant"
-              description="EIGEN — Gabon (national)"
-            >
-              <p className={styles.decoratedCardBody}>
-                Variante actuelle : <strong>{selectedCardVariant}</strong>
-              </p>
-            </DecoratedCard>
-          </div>
-
-          <p className={styles.sectionDescription} style={{ marginTop: '1.5rem' }}>
+              '8 variantes décoratives prêtes à l’emploi — aucune taille imposée, le contenu dicte la taille.', )} </p> <div className={styles.demoRow}> {cardVariants.map((variant) => ( <button key={variant} type="button" className={styles.sideToggleButton} data-active={selectedCardVariant === variant || undefined} onClick={() => setSelectedCardVariant(variant)} > {variant} </button> ))} </div> <div className={styles.decoratedCardDemo}> <DecoratedCard variant={selectedCardVariant} title="Statut du tenant" description="EIGEN — Gabon (national)" > <p className={styles.decoratedCardBody}> Variante actuelle : <strong>{selectedCardVariant}</strong> </p> </DecoratedCard> </div> <p className={styles.sectionDescription} style={{ marginTop: '1.5rem' }}>
             Sous-variantes de taille/forme du variant <strong>mirror</strong> (prop <code>size</code>) :
           </p>
           <div className={styles.demoRow} style={{ alignItems: 'center' }}>

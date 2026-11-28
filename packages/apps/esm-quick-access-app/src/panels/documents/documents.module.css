@@ -88,7 +88,6 @@
   box-shadow: var(--shadow-2xl);
   padding: 0.25rem 0;
   z-index: 50;
-  backdrop-filter: blur(20px);
   font-size: 0.75rem;
   font-weight: 500;
 }
@@ -106,7 +105,7 @@
   cursor: pointer;
 }
 .newMenuItem:hover {
-  background: color-mix(in oklab, var(--primary) 15%, transparent);
+  background: color-mix(in oklab, var(--primary) 10%, transparent);
   color: var(--primary);
 }
 

@@ -172,33 +172,33 @@ export type ClickExpandGalleryProps<T = unknown> = {
 // ─────────────────────────────────────────────────────────────
 
 const DEFAULT_CLASSNAMES: Required<ClickExpandClassNames> = {
-  item: 'rounded-2xl border border-foreground/10 bg-muted-foreground/60 shadow-lg backdrop-blur-md hover:border-foreground/20 hover:bg-muted-foreground/75',
-  itemOpen: 'rounded-2xl border border-primary/40 bg-popover/80 shadow-xl shadow-primary/10 backdrop-blur-md',
+  item: 'rounded-2xl border border-border bg-muted-foreground/60 shadow-lg hover:border-ring hover:bg-muted-foreground/75',
+  itemOpen: 'rounded-2xl border border-primary/25 bg-card text-card-foreground shadow-sm shadow-xl shadow-primary/10',
   header: '',
-  focus: 'focus-visible:ring-primary/60',
-  avatar: 'bg-muted-foreground ring-1 ring-foreground/15',
+  focus: 'focus-visible:ring-primary/50',
+  avatar: 'bg-muted-foreground ring-1 ring-border',
   title: 'text-sm font-bold text-foreground',
   subtitle: 'text-xs text-muted-foreground',
   chevron: 'text-muted-foreground group-hover:text-foreground',
-  panel: 'border-t border-foreground/10',
-  detailIcon: 'bg-foreground/5 text-primary',
+  panel: 'border-t border-border',
+  detailIcon: 'bg-muted text-primary',
   detailLabel: 'text-muted-foreground',
   detailValue: 'text-muted-foreground',
   detailLink: 'hover:text-primary',
   tagsTitle: 'text-muted-foreground',
-  tag: 'border border-foreground/10 bg-foreground/5 text-muted-foreground',
+  tag: 'border border-border bg-muted text-muted-foreground',
   actionPrimary: 'bg-primary text-primary-foreground shadow-lg hover:bg-primary/90',
   actionSecondary:
-    'border border-foreground/15 bg-foreground/5 text-muted-foreground hover:bg-foreground/10 hover:text-foreground',
+    'border border-border bg-muted text-muted-foreground hover:bg-accent hover:text-accent-foreground',
 };
 
 const DEFAULT_TONES: Record<ClickExpandTone, ClickExpandToneClasses> = {
-  neutral: { dot: 'bg-muted-foreground', chip: 'border-foreground/15 bg-foreground/5 text-muted-foreground' },
-  accent: { dot: 'bg-primary', chip: 'border-primary/40 bg-primary/15 text-primary' },
-  success: { dot: 'bg-success-500', chip: 'border-success-500/30 bg-success-500/10 text-success-500' },
-  warning: { dot: 'bg-warning-500', chip: 'border-warning-500/30 bg-warning-500/10 text-warning-500' },
-  danger: { dot: 'bg-destructive', chip: 'border-destructive/30 bg-destructive/10 text-destructive' },
-  info: { dot: 'bg-info-500', chip: 'border-info-500/30 bg-info-500/10 text-info-500' },
+  neutral: { dot: 'bg-muted-foreground', chip: 'border-border bg-muted text-muted-foreground' },
+  accent: { dot: 'bg-primary', chip: 'border-primary/25 bg-primary/10 text-primary' },
+  success: { dot: 'bg-success-500', chip: 'border-success-500/25 bg-success-500/10 text-success-500' },
+  warning: { dot: 'bg-warning-500', chip: 'border-warning-500/25 bg-warning-500/10 text-warning-500' },
+  danger: { dot: 'bg-destructive', chip: 'border-destructive/25 bg-destructive/10 text-destructive' },
+  info: { dot: 'bg-info-500', chip: 'border-info-500/25 bg-info-500/10 text-info-500' },
 };
 
 /** Rayon de la photo [repos, ouvert], en % (50% = cercle). */
@@ -265,7 +265,7 @@ function Photo({ src, alt, initials, fontSize, referrerPolicy }: PhotoProps) {
   return (
     <span
       aria-hidden
-      className="flex h-full w-full select-none items-center justify-center font-bold text-foreground/90 transition-[font-size] duration-[var(--cx-t)] ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none"
+      className="flex h-full w-full select-none items-center justify-center font-bold text-foreground transition-[font-size] duration-[var(--cx-t)] ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none"
       style={{ fontSize }}
     >
       {initials}
@@ -419,7 +419,7 @@ function ExpandItem<T>({
                 role="img"
                 aria-label={item.status.label}
                 title={item.status.label}
-                className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full ring-2 ring-foreground/40 ${
+                className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full ring-2 ring-border ${
                   tones[item.status.tone ?? 'neutral'].dot
                 }`}
               />
@@ -775,7 +775,7 @@ export default ClickExpandGallery;
 //        itemOpen: 'rounded-xl border border-secondary bg-muted-foreground',
 //        title: 'text-base font-semibold text-foreground',
 //        actionPrimary: 'bg-secondary text-foreground hover:bg-secondary/90',
-//        focus: 'focus-visible:ring-secondary/60',
+//        focus: 'focus-visible:ring-secondary/50',
 //      }}
 //    />
 //

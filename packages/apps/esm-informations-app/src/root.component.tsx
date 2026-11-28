@@ -6,13 +6,7 @@ import { InformationsPage } from './informations/informations.component';
 // =============================================================================
 //  ROOT — Composant racine de l'app Informations
 //
-//  Route 'informations' (espace authentifié, TopBar au-dessus). Trois onglets,
-//  un par sous-route :
-//    informations           → News & Publications (par défaut)
-//    informations/news      → News & Publications
-//    informations/annonces  → Annonces & Flash Info
-//    informations/agenda    → Agenda & Calendrier
-//  Toute autre sous-route retombe sur l'onglet par défaut.
+//  Route 'informations' (espace authentifié, TopBar au-dessus). Trois onglets, // un par sous-route : // informations → News & Publications (par défaut) // informations/news → News & Publications // informations/annonces → Annonces & Flash Info // informations/agenda → Agenda & Calendrier // Toute autre sous-route retombe sur l'onglet par défaut.
 // =============================================================================
 
 const Root: React.FC = () => (

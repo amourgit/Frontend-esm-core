@@ -59,7 +59,7 @@ export function NewsArticleCard({
       className="group w-full py-4 transition-all duration-300 flex flex-col md:flex-row gap-5 md:gap-6 items-stretch cursor-pointer relative"
     >
       {/* Left Media Thumbnail: Conforms automatically to height driven by right content on desktop */}
-      <div className="relative w-full md:w-72 lg:w-80 min-h-[180px] md:min-h-0 md:self-stretch rounded-2xl overflow-hidden shrink-0 bg-foreground/40 border border-foreground/10 shadow-lg">
+      <div className="relative w-full md:w-72 lg:w-80 min-h-[180px] md:min-h-0 md:self-stretch rounded-2xl overflow-hidden shrink-0 bg-(--overlay) border border-border shadow-lg">
         <img
           src={article.image}
           alt={article.title}
@@ -69,11 +69,11 @@ export function NewsArticleCard({
         />
 
         {/* Gradient Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-card/80 via-transparent to-foreground/20 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-background/20 pointer-events-none" />
 
         {/* Category Badge */}
         <div className="absolute top-3 left-3 z-10 flex flex-col items-start">
-          <span className="px-2.5 py-1 rounded-lg text-[10px] sm:text-[11px] font-bold tracking-wide uppercase bg-success-500/90 text-foreground border border-success-500/40 backdrop-blur-md shadow-md flex items-center gap-1.5">
+          <span className="px-2.5 py-1 rounded-lg text-[10px] sm:text-[11px] font-bold tracking-wide uppercase bg-success-500/90 text-foreground border border-success-500/25 shadow-md flex items-center gap-1.5">
             <Sparkles className="w-3 h-3 text-success-500" />
             {article.category}
           </span>
@@ -88,7 +88,7 @@ export function NewsArticleCard({
           className={`absolute top-3 right-3 z-10 p-2 rounded-xl transition-all duration-200 shadow-lg ${
             isBookmarked
               ? 'bg-success-500 text-foreground scale-100'
-              : 'bg-foreground/60 text-foreground hover:text-foreground border border-foreground/20 backdrop-blur-md opacity-90 group-hover:opacity-100 hover:bg-foreground/80'
+              : 'bg-(--overlay) text-foreground hover:text-foreground border border-border opacity-90 group-hover:opacity-100 hover:bg-accent'
           }`}
         >
           <Bookmark className={`w-4 h-4 ${isBookmarked ? 'fill-current' : ''}`} />
@@ -110,7 +110,7 @@ export function NewsArticleCard({
           {/* Metadata Header line: Author & Date */}
           <div className="flex items-center justify-between flex-wrap gap-2 text-xs text-muted-foreground font-medium">
             <div className="flex items-center gap-2 truncate">
-              <div className="w-5 h-5 rounded-full bg-success-500/20 text-success-500 border border-success-500/30 flex items-center justify-center font-bold text-[9px] shrink-0">
+              <div className="w-5 h-5 rounded-full bg-success-500/20 text-success-500 border border-success-500/25 flex items-center justify-center font-bold text-[9px] shrink-0">
                 {article.authorAvatar ? (
                   <img
                     src={article.authorAvatar}
@@ -163,7 +163,7 @@ export function NewsArticleCard({
               {article.tags.map((tag) => (
                 <span
                   key={tag}
-                  className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-foreground/5 text-foreground border border-foreground/10 flex items-center gap-1 shrink-0"
+                  className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-muted text-foreground border border-border flex items-center gap-1 shrink-0"
                 >
                   <Tag className="w-2.5 h-2.5 text-success-500" />
                   {tag}
@@ -174,7 +174,7 @@ export function NewsArticleCard({
         </div>
 
         {/* Footer Actions & Stats Bar */}
-        <div className="pt-2.5 border-t border-foreground/10 flex items-center justify-between gap-3 text-xs shrink-0">
+        <div className="pt-2.5 border-t border-border flex items-center justify-between gap-3 text-xs shrink-0">
           {/* Stats */}
           <div className="flex items-center gap-3.5 text-muted-foreground text-[11px]">
             {article.viewsCount !== undefined && (
@@ -185,7 +185,7 @@ export function NewsArticleCard({
             )}
             {article.likesCount !== undefined && (
               <span className="flex items-center gap-1">
-                <Heart className="w-3.5 h-3.5 text-destructive/80" />
+                <Heart className="w-3.5 h-3.5 text-destructive" />
                 {article.likesCount}
               </span>
             )}
@@ -196,7 +196,7 @@ export function NewsArticleCard({
             <button
               type="button"
               onClick={(e) => onShare(article, e)}
-              className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg bg-foreground/5 hover:bg-foreground/15 border border-foreground/10 text-foreground hover:text-foreground transition-colors flex items-center gap-1.5 text-xs font-medium cursor-pointer"
+              className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg bg-muted hover:bg-accent border border-border text-foreground hover:text-foreground transition-colors flex items-center gap-1.5 text-xs font-medium cursor-pointer"
               title="Partager le lien"
             >
               {isCopied ? (

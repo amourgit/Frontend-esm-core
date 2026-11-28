@@ -17,13 +17,13 @@ export const EmployeeCard: React.FC<EmployeeCardProps> = ({ employee, onSelect, 
   const getStatusColor = () => {
     switch (employee.status) {
       case 'available':
-        return 'bg-success-500 ring-success-500/40';
+        return 'bg-success-500 ring-success-500/50';
       case 'busy':
-        return 'bg-destructive ring-destructive/40';
+        return 'bg-destructive ring-destructive/50';
       case 'meeting':
-        return 'bg-warning-500 ring-warning-500/40';
+        return 'bg-warning-500 ring-warning-500/50';
       case 'away':
-        return 'bg-warning-500 ring-warning-500/40';
+        return 'bg-warning-500 ring-warning-500/50';
       default:
         return 'bg-muted-foreground ring-muted-foreground/40';
     }
@@ -61,7 +61,7 @@ export const EmployeeCard: React.FC<EmployeeCardProps> = ({ employee, onSelect, 
         playXboxSound('select');
         onSelect(employee);
       }}
-      className="group relative flex flex-col justify-between bg-muted-foreground/45 hover:bg-muted-foreground/75 text-muted-foreground rounded-2xl border border-foreground/10 hover:border-primary/50 shadow-xl hover:shadow-2xl transition-all duration-200 cursor-pointer overflow-hidden p-4 backdrop-blur-md"
+      className="group relative flex flex-col justify-between bg-muted-foreground/45 hover:bg-muted-foreground/75 text-muted-foreground rounded-2xl border border-border hover:border-primary/25 shadow-xl hover:shadow-2xl transition-all duration-200 cursor-pointer overflow-hidden p-4"
     >
       {/* Ligne Haute : Bouton QR Code vCard à gauche + Badge Spécial à droite */}
       <div className="flex items-start justify-between w-full mb-2">
@@ -72,7 +72,7 @@ export const EmployeeCard: React.FC<EmployeeCardProps> = ({ employee, onSelect, 
             playXboxSound('select');
             onOpenQr(employee, e);
           }}
-          className="p-1 rounded text-muted-foreground hover:text-foreground hover:bg-foreground/10 transition-colors"
+          className="p-1 rounded text-muted-foreground hover:text-accent-foreground hover:bg-accent transition-colors"
           title="Afficher la vCard & QR Code"
         >
           <QrCode className="w-4 h-4" />
@@ -82,14 +82,14 @@ export const EmployeeCard: React.FC<EmployeeCardProps> = ({ employee, onSelect, 
         <div className="flex items-center gap-1.5">
           {employee.badge && (
             <span
-              className={`px-2 py-0.5 text-[10px] font-bold rounded-full uppercase tracking-wider backdrop-blur-sm ${
+              className={`px-2 py-0.5 text-[10px] font-bold rounded-full uppercase tracking-wider ${
                 employee.badge === 'MVP'
-                  ? 'bg-warning-500/20 text-warning-500 border border-warning-500/40'
+                  ? 'bg-warning-500/20 text-warning-500 border border-warning-500/25'
                   : employee.badge === 'Business Lead'
-                    ? 'bg-success-500/20 text-success-500 border border-success-500/40'
+                    ? 'bg-success-500/20 text-success-500 border border-success-500/25'
                     : employee.badge === 'Admin'
-                      ? 'bg-secondary/20 text-secondary border border-secondary/40'
-                      : 'bg-primary/20 text-primary border border-primary/40'
+                      ? 'bg-secondary/20 text-secondary border border-secondary/25'
+                      : 'bg-primary/20 text-primary border border-primary/25'
               }`}
             >
               {employee.badge}
@@ -105,11 +105,11 @@ export const EmployeeCard: React.FC<EmployeeCardProps> = ({ employee, onSelect, 
             src={employee.avatar}
             alt={employee.fullName}
             referrerPolicy="no-referrer"
-            className="w-20 h-20 rounded-full object-cover shadow-lg ring-2 ring-foreground/10 group-hover:ring-primary/60 transition-all"
+            className="w-20 h-20 rounded-full object-cover shadow-lg ring-2 ring-border group-hover:ring-primary/50 transition-all"
           />
           {/* Pastille présence */}
           <span
-            className={`absolute bottom-0 right-0 w-4 h-4 rounded-full border-2 border-foreground/40 ring-2 ${getStatusColor()}`}
+            className={`absolute bottom-0 right-0 w-4 h-4 rounded-full border-2 border-border ring-2 ${getStatusColor()}`}
             title={`Statut : ${employee.statusLabel}`}
           />
         </div>
@@ -121,7 +121,7 @@ export const EmployeeCard: React.FC<EmployeeCardProps> = ({ employee, onSelect, 
       </div>
 
       {/* Informations de contact détaillées (Poste fixe, Site/Location, Mobile, Email) */}
-      <div className="w-full space-y-1.5 text-xs text-muted-foreground mb-3 pt-2 border-t border-foreground/10">
+      <div className="w-full space-y-1.5 text-xs text-muted-foreground mb-3 pt-2 border-t border-border">
         {/* Poste interne fixe */}
         <div className="flex items-center justify-center gap-1.5 text-[11px]">
           <Phone className="w-3 h-3 text-muted-foreground shrink-0" />
@@ -148,7 +148,7 @@ export const EmployeeCard: React.FC<EmployeeCardProps> = ({ employee, onSelect, 
       </div>
 
       {/* Barre d'action basse : Outlook, Teams, Appel direct, Fiche */}
-      <div className="flex items-center justify-center gap-2 pt-2 border-t border-foreground/10">
+      <div className="flex items-center justify-center gap-2 pt-2 border-t border-border">
         {/* Bouton Outlook */}
         <button
           type="button"
@@ -173,7 +173,7 @@ export const EmployeeCard: React.FC<EmployeeCardProps> = ({ employee, onSelect, 
         <button
           type="button"
           onClick={handlePhoneClick}
-          className="w-7 h-7 rounded flex items-center justify-center bg-foreground/10 hover:bg-foreground/20 text-muted-foreground shadow-sm transition-transform active:scale-95"
+          className="w-7 h-7 rounded flex items-center justify-center bg-muted hover:bg-accent text-muted-foreground shadow-sm transition-transform active:scale-95"
           title={`Appeler ${employee.fullName}`}
         >
           <Phone className="w-3.5 h-3.5" />
@@ -187,7 +187,7 @@ export const EmployeeCard: React.FC<EmployeeCardProps> = ({ employee, onSelect, 
             playXboxSound('select');
             navigate(`/annuaire/${getEmployeeUuid(employee)}/details`);
           }}
-          className="w-7 h-7 rounded flex items-center justify-center bg-foreground/10 hover:bg-primary/20 text-muted-foreground hover:text-primary shadow-sm transition-transform active:scale-95"
+          className="w-7 h-7 rounded flex items-center justify-center bg-muted hover:bg-primary/20 text-muted-foreground hover:text-primary shadow-sm transition-transform active:scale-95"
           title="Ouvrir la page détaillée du collaborateur"
         >
           <ExternalLink className="w-3.5 h-3.5" />

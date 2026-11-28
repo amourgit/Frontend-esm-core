@@ -24,7 +24,7 @@ export function CollaborateurContactInfoCard({ employee, onEdit, onShowToast }: 
   };
 
   return (
-    <div className="w-full flex flex-col gap-3 p-4 sm:p-5 rounded-2xl border border-foreground/10 bg-foreground/[0.03] hover:bg-foreground/[0.05] backdrop-blur-md transition-all shadow-sm select-none">
+    <div className="w-full flex flex-col gap-3 p-4 sm:p-5 rounded-2xl border border-border bg-foreground/[0.03] hover:bg-foreground/[0.05] transition-all shadow-sm select-none">
       {/* Header: Title + Edit button */}
       <div className="w-full flex items-center justify-between">
         <h3 className="text-sm font-semibold text-foreground tracking-tight">Contact Information</h3>
@@ -35,7 +35,7 @@ export function CollaborateurContactInfoCard({ employee, onEdit, onShowToast }: 
             onEdit?.();
             onShowToast?.('Édition des coordonnées...', 'info');
           }}
-          className="p-1 rounded-lg text-muted-foreground hover:text-foreground hover:bg-foreground/10 transition-colors"
+          className="p-1 rounded-lg text-muted-foreground hover:text-accent-foreground hover:bg-accent transition-colors"
           title="Modifier les coordonnées"
         >
           <Pencil className="w-3.5 h-3.5" />
@@ -48,7 +48,7 @@ export function CollaborateurContactInfoCard({ employee, onEdit, onShowToast }: 
         <button
           type="button"
           onClick={() => handleCopy(email, 'Email')}
-          className="group flex items-center justify-between px-3 py-2 rounded-xl bg-foreground/10 hover:bg-foreground/15 border border-foreground/15 text-xs sm:text-sm text-muted-foreground hover:text-foreground backdrop-blur-md transition-all text-left"
+          className="group flex items-center justify-between px-3 py-2 rounded-xl bg-card shadow-sm hover:bg-accent border border-border text-xs sm:text-sm text-muted-foreground hover:text-accent-foreground transition-all text-left"
         >
           <div className="flex items-center gap-2 truncate">
             <Mail className="w-3.5 h-3.5 text-muted-foreground group-hover:text-primary shrink-0" />
@@ -67,7 +67,7 @@ export function CollaborateurContactInfoCard({ employee, onEdit, onShowToast }: 
         <button
           type="button"
           onClick={() => handleCopy(phone, 'Téléphone')}
-          className="group flex items-center justify-between px-3 py-2 rounded-xl bg-foreground/10 hover:bg-foreground/15 border border-foreground/15 text-xs sm:text-sm text-muted-foreground hover:text-foreground backdrop-blur-md transition-all text-left"
+          className="group flex items-center justify-between px-3 py-2 rounded-xl bg-card shadow-sm hover:bg-accent border border-border text-xs sm:text-sm text-muted-foreground hover:text-accent-foreground transition-all text-left"
         >
           <div className="flex items-center gap-2 truncate">
             <Phone className="w-3.5 h-3.5 text-muted-foreground group-hover:text-primary shrink-0" />

@@ -105,7 +105,7 @@ const NavigationContent: React.FC<TopBarState> = (props) => {
             <button
               type="button"
               onClick={() => setShowFullNav(false)}
-              className="shrink-0 cursor-pointer rounded-lg bg-(--foreground)/10 px-2 py-1 text-xs text-(--foreground) transition-colors hover:bg-(--foreground)/15 hover:text-(--foreground)"
+              className="shrink-0 cursor-pointer rounded-lg bg-muted px-2 py-1 text-xs text-(--foreground) transition-colors hover:bg-accent hover:text-(--foreground)"
             >
               Mode Fil d'ariane
             </button>

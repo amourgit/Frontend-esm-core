@@ -108,13 +108,13 @@ END:VCARD`;
     >
       <div className="relative w-full overflow-hidden text-muted-foreground">
         {/* En-tête bandeau */}
-        <div className="relative h-28 bg-gradient-to-r from-primary via-popover to-secondary px-6 py-4 flex items-start justify-between">
+        <div className="relative h-28 px-6 py-4 flex items-start justify-between bg-card">
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-foreground/10 backdrop-blur-sm border border-foreground/20 text-foreground">
+            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-muted border border-border text-foreground">
               {employee.department}
             </span>
             {employee.badge && (
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-warning-500/20 border border-warning-500/40 text-warning-500">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-warning-500/20 border border-warning-500/25 text-warning-500">
                 {employee.badge}
               </span>
             )}
@@ -128,10 +128,10 @@ END:VCARD`;
               src={employee.avatar}
               alt={employee.fullName}
               referrerPolicy="no-referrer"
-              className="w-24 h-24 rounded-2xl object-cover border-4 border-foreground/40 shadow-xl bg-muted-foreground"
+              className="w-24 h-24 rounded-2xl object-cover border-4 border-border shadow-xl bg-muted-foreground"
             />
             <span
-              className={`absolute bottom-1 right-1 w-4 h-4 rounded-full border-2 border-foreground/40 ${
+              className={`absolute bottom-1 right-1 w-4 h-4 rounded-full border-2 border-border ${
                 employee.status === 'available'
                   ? 'bg-success-500'
                   : employee.status === 'busy'
@@ -171,7 +171,7 @@ END:VCARD`;
                 onClose();
                 navigate(`/annuaire/${getEmployeeUuid(employee)}/details`);
               }}
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 bg-gradient-to-r from-primary to-success-500 hover:from-primary hover:to-success-500 text-primary-foreground font-bold border border-primary shadow-sm transition-all"
+              className="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 text-primary-foreground font-bold border border-primary shadow-sm transition-all bg-card"
               title="Ouvrir la page profil détaillée"
             >
               <Sparkles className="w-3.5 h-3.5 text-primary-foreground" />
@@ -197,7 +197,7 @@ END:VCARD`;
 
           {/* Vue QR Code vCard */}
           {showQrCode ? (
-            <div className="p-6 rounded-xl bg-popover/80 border border-border flex flex-col items-center text-center">
+            <div className="p-6 rounded-xl bg-popover border border-border flex flex-col items-center text-center">
               <div className="p-4 bg-foreground rounded-xl shadow-lg mb-3">
                 {/* QR Code SVG simulé et précis */}
                 <div className="w-40 h-40 bg-foreground flex flex-col items-center justify-center p-2 border-2 border-background rounded">
@@ -338,7 +338,7 @@ END:VCARD`;
                   {employee.skills.map((skill, idx) => (
                     <span
                       key={idx}
-                      className="px-2.5 py-1 rounded-md text-xs font-medium bg-muted-foreground text-primary border border-primary/30"
+                      className="px-2.5 py-1 rounded-md text-xs font-medium bg-muted-foreground text-primary border border-primary/25"
                     >
                       {skill}
                     </span>
