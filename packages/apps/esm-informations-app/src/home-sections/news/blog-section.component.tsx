@@ -83,7 +83,46 @@ export function BlogSection({
             Favoris{bookmarkedIds.length > 0 ? ` (${bookmarkedIds.length})` : ''}
           </SectionAction>
         }
-        footer={`${shown.length} article${shown.length > 1 ? 's' : ''} affiché${shown.length > 1 ? 's' : ''} sur ${pool.length}`} footerActions={ onSeeAll ? ( <SectionAction size="sm" variant="outline" onClick={onSeeAll}> Toutes les actualités → </SectionAction> ) : undefined } > {shown.length > 0 ? ( <SectionGrid columns={{ base: 1, sm: 2, lg: 3 }} gap="lg"> {shown.map((article) => ( <BlogPostCard key={article.id} article={article} isBookmarked={bookmarkedIds.includes(article.id)} onOpen={setSelectedArticle} onToggleBookmark={handleToggleBookmark} /> ))} </SectionGrid> ) : ( <p className="m-0 py-8 text-center text-sm text-muted-foreground">Aucun article dans vos favoris.</p> )} </Section> <BlogArticleModal article={selectedArticle} isBookmarked={selectedArticle ? bookmarkedIds.includes(selectedArticle.id) : false} isLinkCopied={selectedArticle ? copiedId === selectedArticle.id : false} onClose={() => setSelectedArticle(null)} onToggleBookmark={handleToggleBookmark} onShare={handleShare} /> </> ); } export default BlogSection; /* ============================================================================ * GUIDE D'UTILISATION — BlogSection * ============================================================================ * <BlogSection * articles={articles} * onShowToast={showToast} * onSeeAll={() => navigate('/informations/news')} * /> * *  `articles` : aucune valeur par défaut — fournir une vraie source de
+        footer={`${shown.length} article${shown.length > 1 ? 's' : ''} affiché${shown.length > 1 ? 's' : ''} sur ${pool.length}`}
+        footerActions={
+          onSeeAll ? (
+            <SectionAction size="sm" variant="outline" onClick={onSeeAll}>
+              {' '}
+              Toutes les actualités →{' '}
+            </SectionAction>
+          ) : undefined
+        }
+      >
+        {' '}
+        {shown.length > 0 ? (
+          <SectionGrid columns={{ base: 1, sm: 2, lg: 3 }} gap="lg">
+            {' '}
+            {shown.map((article) => (
+              <BlogPostCard
+                key={article.id}
+                article={article}
+                isBookmarked={bookmarkedIds.includes(article.id)}
+                onOpen={setSelectedArticle}
+                onToggleBookmark={handleToggleBookmark}
+              />
+            ))}{' '}
+          </SectionGrid>
+        ) : (
+          <p className="m-0 py-8 text-center text-sm text-muted-foreground">Aucun article dans vos favoris.</p>
+        )}{' '}
+      </Section>{' '}
+      <BlogArticleModal
+        article={selectedArticle}
+        isBookmarked={selectedArticle ? bookmarkedIds.includes(selectedArticle.id) : false}
+        isLinkCopied={selectedArticle ? copiedId === selectedArticle.id : false}
+        onClose={() => setSelectedArticle(null)}
+        onToggleBookmark={handleToggleBookmark}
+        onShare={handleShare}
+      />{' '}
+    </>
+  );
+}
+export default BlogSection; /* ============================================================================ * GUIDE D'UTILISATION — BlogSection * ============================================================================ * <BlogSection * articles={articles} * onShowToast={showToast} * onSeeAll={() => navigate('/informations/news')} * /> * *  `articles` : aucune valeur par défaut — fournir une vraie source de
  *  contenu (API, config, ou données statiques propres à l'organisation).
  *  `onShowToast` et `onSeeAll` sont optionnels.
  * ==========================================================================*/

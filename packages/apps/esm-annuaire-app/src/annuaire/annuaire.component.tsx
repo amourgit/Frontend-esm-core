@@ -1181,13 +1181,19 @@ export function AnnuairePage({ onShowNotification, employees: employeesProp, onR
                   type="button"
                   onClick={handleRefresh}
                   disabled={isRefreshing}
-                  className={`${toolBtn} text-foreground hover:text-accent-foreground hover:bg-accent disabled:opacity-60`} title={t.refresh} aria-label={t.refresh} > <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+                  className={`${toolBtn} text-foreground hover:text-accent-foreground hover:bg-accent disabled:opacity-60`}
+                  title={t.refresh}
+                  aria-label={t.refresh}
+                >
+                  {' '}
+                  <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
                 </button>
 
                 <button
                   type="button"
                   onClick={handleToggleLang}
-                  className={`${toolBtn} flex items-center gap-1 text-foreground hover:text-foreground hover:bg-accent`} title={`${t.language} (${lang.toUpperCase()})`}
+                  className={`${toolBtn} flex items-center gap-1 text-foreground hover:text-foreground hover:bg-accent`}
+                  title={`${t.language} (${lang.toUpperCase()})`}
                   aria-label={`${t.language} (${lang.toUpperCase()})`}
                 >
                   <Globe className="w-4 h-4" />
@@ -1197,7 +1203,12 @@ export function AnnuairePage({ onShowNotification, employees: employeesProp, onR
                 <button
                   type="button"
                   onClick={handlePrint}
-                  className={`${toolBtn} text-muted-foreground hover:text-foreground hover:bg-accent`} title={t.print} aria-label={t.print} > <Printer className="w-4 h-4" />
+                  className={`${toolBtn} text-muted-foreground hover:text-foreground hover:bg-accent`}
+                  title={t.print}
+                  aria-label={t.print}
+                >
+                  {' '}
+                  <Printer className="w-4 h-4" />
                 </button>
 
                 <button

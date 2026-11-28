@@ -471,11 +471,7 @@ export const TabsTrigger = React.forwardRef<HTMLElement, TabsTriggerProps>(
         }}
         style={{
           ...style,
-          color: isActive
-            ? 'var(--primary)'
-            : isHover
-              ? 'var(--foreground)'
-              : 'var(--muted-foreground)',
+          color: isActive ? 'var(--primary)' : isHover ? 'var(--foreground)' : 'var(--muted-foreground)',
         }}
         value={value}
       >
