@@ -52,7 +52,7 @@ const STATUS_DOT: Record<DirectoryStatus, string> = {
   busy: 'bg-destructive ring-destructive/40',
   meeting: 'bg-warning-500 ring-warning-500/40',
   away: 'bg-warning-500 ring-warning-500/40',
-  offline: 'bg-muted-foreground ring-500/40',
+  offline: 'bg-muted-foreground ring-muted-foreground/40',
 };
 
 const BADGE_STYLE: Record<string, string> = {
@@ -74,8 +74,7 @@ function initials(fullName: string): string {
 /** Avatar rond ; retombe sur les initiales si l'image ne charge pas (hors-ligne, lien mort). */
 function Avatar({ member }: { member: DirectoryMember }) {
   const [failed, setFailed] = useState(false);
-  const base =
-    'size-16 rounded-full ring-2 ring-foreground/10 shadow-lg transition-all group-hover:ring-primary/60';
+  const base = 'size-16 rounded-full ring-2 ring-foreground/10 shadow-lg transition-all group-hover:ring-primary/60';
   return failed || !member.avatar ? (
     <span
       className={cx(base, 'flex items-center justify-center bg-primary/20 text-lg font-bold text-primary')}
@@ -125,7 +124,7 @@ function MemberCard({
         <span
           title={member.statusLabel}
           className={cx(
-            'absolute bottom-0 right-0 size-4 rounded-full border-2 border-900 ring-2',
+            'absolute bottom-0 right-0 size-4 rounded-full border-2 border-foreground/40 ring-2',
             STATUS_DOT[member.status],
           )}
         />

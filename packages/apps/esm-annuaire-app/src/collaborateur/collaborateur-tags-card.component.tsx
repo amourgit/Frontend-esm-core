@@ -78,7 +78,7 @@ export function CollaborateurTagsCard({ employee, onShowToast }: CollaborateurTa
             value={newTag}
             onChange={(e) => setNewTag(e.target.value)}
             placeholder="Nouveau tag..."
-            className="flex-1 px-3 py-1.5 rounded-lg bg-foreground/40 border border-foreground/20 text-xs text-foreground placeholder-400 outline-none focus:border-warning-500"
+            className="flex-1 px-3 py-1.5 rounded-lg bg-foreground/40 border border-foreground/20 text-xs text-foreground placeholder-muted-foreground outline-none focus:border-warning-500"
             autoFocus
           />
           <button

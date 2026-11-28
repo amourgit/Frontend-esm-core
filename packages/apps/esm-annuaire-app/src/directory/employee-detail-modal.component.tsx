@@ -128,10 +128,10 @@ END:VCARD`;
               src={employee.avatar}
               alt={employee.fullName}
               referrerPolicy="no-referrer"
-              className="w-24 h-24 rounded-2xl object-cover border-4 border-900 shadow-xl bg-muted-foreground"
+              className="w-24 h-24 rounded-2xl object-cover border-4 border-foreground/40 shadow-xl bg-muted-foreground"
             />
             <span
-              className={`absolute bottom-1 right-1 w-4 h-4 rounded-full border-2 border-900 ${
+              className={`absolute bottom-1 right-1 w-4 h-4 rounded-full border-2 border-foreground/40 ${
                 employee.status === 'available'
                   ? 'bg-success-500'
                   : employee.status === 'busy'
@@ -148,7 +148,7 @@ END:VCARD`;
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 border transition-all ${
                 showQrCode
                   ? 'bg-primary text-foreground border-primary'
-                  : 'bg-muted-foreground hover:bg-muted-foreground text-muted-foreground border-700'
+                  : 'bg-muted-foreground hover:bg-muted-foreground text-muted-foreground border-border'
               }`}
             >
               <QrCode className="w-3.5 h-3.5" />
@@ -158,7 +158,7 @@ END:VCARD`;
             <button
               type="button"
               onClick={handleDownloadVCard}
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 bg-muted-foreground hover:bg-muted-foreground text-muted-foreground border border-700 transition-colors"
+              className="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 bg-muted-foreground hover:bg-muted-foreground text-muted-foreground border border-border transition-colors"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Export VCF</span>
@@ -197,10 +197,10 @@ END:VCARD`;
 
           {/* Vue QR Code vCard */}
           {showQrCode ? (
-            <div className="p-6 rounded-xl bg-popover/80 border border-700 flex flex-col items-center text-center">
+            <div className="p-6 rounded-xl bg-popover/80 border border-border flex flex-col items-center text-center">
               <div className="p-4 bg-foreground rounded-xl shadow-lg mb-3">
                 {/* QR Code SVG simulé et précis */}
-                <div className="w-40 h-40 bg-foreground flex flex-col items-center justify-center p-2 border-2 border-900 rounded">
+                <div className="w-40 h-40 bg-foreground flex flex-col items-center justify-center p-2 border-2 border-background rounded">
                   <QrCode className="w-32 h-32 text-background" />
                   <span className="text-[9px] font-mono text-muted-foreground mt-1 uppercase">vCard 3.0</span>
                 </div>
@@ -216,7 +216,7 @@ END:VCARD`;
             <>
               {/* Coordonnées de contact directes avec copie rapide */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="p-3 rounded-xl bg-muted-foreground/60 border border-700/60 flex items-center justify-between">
+                <div className="p-3 rounded-xl bg-muted-foreground/60 border border-border/60 flex items-center justify-between">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div className="p-2 rounded-lg bg-primary/10 text-primary">
                       <Mail className="w-4 h-4" />
@@ -244,7 +244,7 @@ END:VCARD`;
                   </button>
                 </div>
 
-                <div className="p-3 rounded-xl bg-muted-foreground/60 border border-700/60 flex items-center justify-between">
+                <div className="p-3 rounded-xl bg-muted-foreground/60 border border-border/60 flex items-center justify-between">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div className="p-2 rounded-lg bg-secondary/10 text-secondary">
                       <Phone className="w-4 h-4" />
@@ -272,7 +272,7 @@ END:VCARD`;
                   </button>
                 </div>
 
-                <div className="p-3 rounded-xl bg-muted-foreground/60 border border-700/60 flex items-center justify-between">
+                <div className="p-3 rounded-xl bg-muted-foreground/60 border border-border/60 flex items-center justify-between">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div className="p-2 rounded-lg bg-info-500/10 text-info-500">
                       <Building2 className="w-4 h-4" />
@@ -297,7 +297,7 @@ END:VCARD`;
                   </button>
                 </div>
 
-                <div className="p-3 rounded-xl bg-muted-foreground/60 border border-700/60 flex items-center justify-between">
+                <div className="p-3 rounded-xl bg-muted-foreground/60 border border-border/60 flex items-center justify-between">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div className="p-2 rounded-lg bg-warning-500/10 text-warning-500">
                       <MapPin className="w-4 h-4" />
@@ -323,7 +323,7 @@ END:VCARD`;
 
               {/* Bio & Description */}
               {employee.bio && (
-                <div className="p-3.5 rounded-xl bg-muted-foreground/40 border border-700/40">
+                <div className="p-3.5 rounded-xl bg-muted-foreground/40 border border-border/40">
                   <p className="text-xs text-muted-foreground leading-relaxed italic">« {employee.bio} »</p>
                 </div>
               )}
@@ -348,7 +348,7 @@ END:VCARD`;
 
               {/* Responsable & Rattachement */}
               {employee.manager && (
-                <div className="flex items-center justify-between pt-2 border-t border-800 text-xs text-muted-foreground">
+                <div className="flex items-center justify-between pt-2 border-t border-border text-xs text-muted-foreground">
                   <span className="flex items-center gap-1.5">
                     <User className="w-3.5 h-3.5 text-muted-foreground" />
                     <span>Responsable Hiérarchique :</span>
@@ -360,7 +360,7 @@ END:VCARD`;
           )}
 
           {/* Boutons d'action directe en bas */}
-          <div className="pt-3 border-t border-800 flex items-center justify-end gap-2.5">
+          <div className="pt-3 border-t border-border flex items-center justify-end gap-2.5">
             <button
               type="button"
               onClick={() => {

@@ -45,7 +45,7 @@ export const EmployeeListView: React.FC<EmployeeListViewProps> = ({ employees, o
                         className="w-9 h-9 rounded-full object-cover ring-1 ring-foreground/10"
                       />
                       <span
-                        className={`absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border border-900 ${
+                        className={`absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border border-foreground/40 ${
                           emp.status === 'available'
                             ? 'bg-success-500'
                             : emp.status === 'busy'

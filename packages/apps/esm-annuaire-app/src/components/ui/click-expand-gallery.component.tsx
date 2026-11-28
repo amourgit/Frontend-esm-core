@@ -419,7 +419,7 @@ function ExpandItem<T>({
                 role="img"
                 aria-label={item.status.label}
                 title={item.status.label}
-                className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full ring-2 ring-900 ${
+                className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full ring-2 ring-foreground/40 ${
                   tones[item.status.tone ?? 'neutral'].dot
                 }`}
               />
@@ -771,7 +771,7 @@ export default ClickExpandGallery;
 //    <ClickExpandGallery
 //      items={items}
 //      classNames={{
-//        item: 'rounded-xl border border-700 bg-muted-foreground',
+//        item: 'rounded-xl border border-border bg-muted-foreground',
 //        itemOpen: 'rounded-xl border border-secondary bg-muted-foreground',
 //        title: 'text-base font-semibold text-foreground',
 //        actionPrimary: 'bg-secondary text-foreground hover:bg-secondary/90',

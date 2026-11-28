@@ -25,7 +25,7 @@ export const EmployeeCard: React.FC<EmployeeCardProps> = ({ employee, onSelect, 
       case 'away':
         return 'bg-warning-500 ring-warning-500/40';
       default:
-        return 'bg-muted-foreground ring-500/40';
+        return 'bg-muted-foreground ring-muted-foreground/40';
     }
   };
 
@@ -109,7 +109,7 @@ export const EmployeeCard: React.FC<EmployeeCardProps> = ({ employee, onSelect, 
           />
           {/* Pastille présence */}
           <span
-            className={`absolute bottom-0 right-0 w-4 h-4 rounded-full border-2 border-900 ring-2 ${getStatusColor()}`}
+            className={`absolute bottom-0 right-0 w-4 h-4 rounded-full border-2 border-foreground/40 ring-2 ${getStatusColor()}`}
             title={`Statut : ${employee.statusLabel}`}
           />
         </div>
