@@ -36,7 +36,7 @@ external-apps.json ──► yarn external:sync ──► external-apps/        
 
 ## 2 bis. Troisième sorte : apps embarquées (`embed`, protocole v2)
 
-> Spécification : [17](17-sdk-embed-protocole-v2.md) · plan : [18](18-plan-phases-sdk-embed.md). **Voie unique pour les apps en iframe** (décision du 2026-11-26) : les enveloppes « wrapper » par app et le pont 1.1 sont en voie de retrait (plan P8). **Livré (phase P5) : outillage + app générique `packages/apps/esm-embed-app` (`@egen/esm-embed-app`).**
+> Spécification : [17](17-sdk-embed-protocole-v2.md) · plan : [18](18-plan-phases-sdk-embed.md). **Voie unique pour les apps en iframe** (décision du 2026-11-26) : les enveloppes « wrapper » par app et le pont 1.1 sont **retirés** (plan P8 : Framework #160, Core, dépôts des trois apps). **Livré (phase P5) : outillage + app générique `packages/apps/esm-embed-app` (`@egen/esm-embed-app`).**
 
 Une app embarquée est une application **autonome dans une iframe** (Next.js, Penpot, tweakcn…). Elle n'a **aucun bundle** et **aucun paquet « wrapper »** : elle **publie elle-même sa déclaration** `egen-config.json` à la racine de son URL (manifeste + configuration publique + droits d'iframe demandés), et l'opérateur approuve les droits dans `external-apps.json` — qui reste le **second recours** si l'app n'a pas publié son fichier (doc 17 §7).
 

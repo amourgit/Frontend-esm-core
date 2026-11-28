@@ -133,14 +133,18 @@ Demande : les apps externes transmettent leurs toasts au Core en temps réel, et
 - [x] P6.3 Penpot : `egen-config.json` + client si le fork peut être modifié ; sinon injection du script v1.1 (`egen-bridge.js`) en attendant P8, sans toucher au dépôt Penpot amont (référence en lecture seule : fournir les fichiers à y ajouter côté opérateur).
   - ℹ Fait le 2026-11-28 (dépôt `penpot`, branche `egen`, commits `2d3cbfac60` + `b9a58e4b86`) : déclaration `/egen-config.json` rendue au démarrage depuis `PENPOT_PUBLIC_URI` (opt-in `PENPOT_FRAME_ANCESTORS`, 404 sinon, jamais en cache), route `penpot`, navigation `none`, **aucune capacité**, droits d'iframe demandés ; test `test-egen-config.sh` ; enveloppe et workflow tarball supprimés. Décision : **pas de client SDK injecté** (le pont 1.1 n'existant plus, Penpot est affiché dans l'iframe sans navigation partagée) ; une navigation partagée par injection nginx du client est possible plus tard (prototype écarté pour ne pas dupliquer la déclaration existante). Mentions erronées du « protocole 1.1 » corrigées.
 - [x] P6.4 Dépréciation de `esm-nextjs-utils` (réexport + avertissement), changesets. — Sans objet : le paquet a été directement supprimé (P8.6, Framework #160) ; `npm deprecate` des versions publiées reste une action opérateur.
-- [ ] P6.5 Mise à jour des docs 15 (scénario C3), 16, 11 ; push + bilan.
+- [x] P6.5 Mise à jour des docs 15 (scénario C3), 16, 11 ; push + bilan.
+  - ℹ Fait le 2026-11-28 : doc 16 marqué **retiré** (historique uniquement), doc 15 §C3 et exemples réels en historique, docs 12 et 00 alignés ; doc 11 déjà cadré sur les apps Module Federation.
 
 ## P7 — Sécurité, SSO, navigateur réel, outillage
 - [ ] P7.1 Playwright : poignée de main, thème, événements, navigation (clic, F5, retour, lien partagé), droits iframe effectifs sur les trois apps migrées.
-- [ ] P7.2 `egen check-app` (écart G4) étendu aux apps embarquées (`egen-config.json`, SDK, `frame-ancestors`, droits iframe demandés).
+- [x] P7.2 `egen check-app` (écart G4) étendu aux apps embarquées (`egen-config.json`, SDK, `frame-ancestors`, droits iframe demandés).
+  - ℹ Fait le 2026-11-28 (Framework PR #165, `esm-embed-testing` 0.6.0) : `egen-embed-check --probe` contrôle aussi `<url>/egen-config.json` (présence — 404 = information sur le second recours —, pas de redirection, JSON et forme valides, écart avec la déclaration contrôlée, rappel `Cache-Control: no-store`) en plus du manifeste, des droits d'iframe demandés et de `frame-ancestors`.
 - [x] P7.3 ~~Capacité `auth`~~ **supprimée** (règle d'or) ; remplacée par le guide d'obtention de l'identité, des droits et du thème auprès de leurs sources (doc 17 §9). À valider avec la configuration réelle du realm Keycloak (même domaine enregistrable pour le SSO en iframe).
-- [ ] P7.4 Revue de sécurité (liste de contrôle §6 du doc 17, dont droits iframe négociés et notifications sans doublon), fuzzing léger des gardes, rapport.
-- [ ] P7.5 Doc de clôture et retour d'expérience ; push + bilan.
+- [x] P7.4 Revue de sécurité (liste de contrôle §6 du doc 17, dont droits iframe négociés et notifications sans doublon), fuzzing léger des gardes, rapport.
+  - ℹ Fait le 2026-11-28 : [doc 19](19-revue-securite-sdk-embed.md). Fuzzing déterministe des gardes (protocole + navigation) ; **1 défaut trouvé et corrigé** (`effectiveGrants`/`allowedContributions` levaient une exception sur un plafond non objet, protocole 0.5.1). Limites : pas de test navigateur, pas d'audit externe.
+- [x] P7.5 Doc de clôture et retour d'expérience ; push + bilan.
+  - ℹ Fait le 2026-11-28 : [doc 20](20-cloture-et-retour-d-experience.md). **P7.1 et P8.9 restent ouverts** : ils demandent un environnement avec les trois apps déployées et un navigateur (non disponibles ici).
 
 ## P8 — Voie unique : retrait de l'ancien pipeline
 

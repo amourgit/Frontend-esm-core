@@ -26,6 +26,8 @@ Elle est volontairement **isolée** du reste de `docs/` : tout ce qui est écrit
 | 16 | [Navigation partagée Core ↔ apps externes](16-navigation-partagee-apps-externes.md) | **Historique** (protocole 1.1 retiré, voir 17 pour la navigation partagée du protocole 2) : l'URL du Core reflète la page courante de l'app (actualisation, retour/avance, partage) ; modes, script injectable, sécurité. **En voie de retrait** : remplacé par la capacité `navigation` du protocole v2 (doc 17) |
 | 17 | [SDK d'intégration embarquée et protocole v2](17-sdk-embed-protocole-v2.md) | **Voie unique pour les apps en iframe** : décision d'architecture, poignée de main, RPC, catalogue de capacités, `egen-config.json` publié par l'app, droits `sandbox`/`allow` négociés, sécurité |
 | 18 | [Plan de développement par phases](18-plan-phases-sdk-embed.md) | Phases P0 à P8 et étapes exactes, avec suivi des cases cochées |
+| 19 | [Revue de sécurité du SDK embed](19-revue-securite-sdk-embed.md) | Liste de contrôle du doc 17 §6 vérifiée (preuves), fuzzing des gardes, constats, limites et risques résiduels |
+| 20 | [Clôture et retour d'expérience](20-cloture-et-retour-d-experience.md) | Bilan de la voie unique SDK, décisions, difficultés rencontrées, reste à faire |
 
 ## Légende des niveaux de preuve
 
