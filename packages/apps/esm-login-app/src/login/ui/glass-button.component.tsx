@@ -2,25 +2,25 @@ import React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '../../utils/cn';
 
-const glassButtonVariants = cva('relative isolate all-unset cursor-pointer rounded-full transition-all', {
+const glassButtonVariants = cva('relative isolate all-unset cursor-pointer rounded-(--field-radius) transition-all', {
   variants: {
     size: {
-      default: 'text-base font-medium',
+      default: 'text-sm font-medium',
       sm: 'text-sm font-medium',
-      lg: 'text-lg font-medium',
-      icon: 'h-10 w-10',
+      lg: 'text-base font-medium',
+      icon: 'size-7',
     },
   },
   defaultVariants: { size: 'default' },
 });
 
-const glassButtonTextVariants = cva('glass-button-text relative block select-none tracking-tighter', {
+const glassButtonTextVariants = cva('glass-button-text relative flex items-center justify-center select-none tracking-tighter', {
   variants: {
     size: {
-      default: 'px-6 py-3.5',
-      sm: 'px-4 py-2',
-      lg: 'px-8 py-4',
-      icon: 'flex h-10 w-10 items-center justify-center',
+      default: 'h-(--field-h) px-4',
+      sm: 'h-8 px-3',
+      lg: 'h-10 px-6',
+      icon: 'size-7',
     },
   },
   defaultVariants: { size: 'default' },
@@ -44,7 +44,7 @@ export const GlassButton = React.forwardRef<HTMLButtonElement, GlassButtonProps>
 
     return (
       <div
-        className={cn('glass-button-wrap relative cursor-pointer rounded-full', className)}
+        className={cn('glass-button-wrap relative cursor-pointer rounded-(--field-radius)', className)}
         onClick={handleWrapperClick}
       >
         <button
@@ -55,7 +55,7 @@ export const GlassButton = React.forwardRef<HTMLButtonElement, GlassButtonProps>
         >
           <span className={cn(glassButtonTextVariants({ size }), contentClassName)}>{children}</span>
         </button>
-        <div className="glass-button-shadow pointer-events-none rounded-full" />
+        <div className="glass-button-shadow pointer-events-none rounded-(--field-radius)" />
       </div>
     );
   },

@@ -35,7 +35,7 @@ const SUCCESS_REDIRECT_DELAY_MS = 900;
 const titleClassName = 'font-serif text-4xl font-light tracking-tight text-balance text-foreground sm:text-5xl';
 const floatingLabelClassName = 'absolute -top-6 left-4 z-10 text-xs font-semibold text-muted-foreground';
 const inputClassName =
-  'relative z-10 h-full w-0 flex-grow bg-transparent text-foreground placeholder:text-muted-foreground focus:outline-none';
+  'relative z-10 h-full w-0 flex-grow bg-transparent text-base text-foreground placeholder:text-muted-foreground focus:outline-none md:text-sm';
 
 const Login: React.FC = () => {
   const {
@@ -361,7 +361,7 @@ const Login: React.FC = () => {
 
               {/* Badge tenant — uniquement en mode multi-tenant si un tenant est résolu */}
               {isMultiTenant && effectiveTenantSlug && (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-card px-3 py-1 text-xs font-semibold text-muted-foreground">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-muted-foreground">
                   <svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
                     <circle cx="6" cy="6" r="4" />
                   </svg>
@@ -454,7 +454,7 @@ const Login: React.FC = () => {
                           type="button"
                           aria-label={t('showPassword', 'Show password')}
                           onClick={() => setShowPasswordText((v) => !v)}
-                          className="rounded-full p-1 text-muted-foreground transition-colors hover:text-foreground"
+                          className="rounded-(--field-radius) p-1 text-muted-foreground transition-colors hover:text-foreground"
                         >
                           {showPasswordText ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                         </button>
