@@ -11,7 +11,7 @@
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 1024px) {
   :global(body .sm-scope[data-position='right'] .staggered-menu-panel),
   :global(body .sm-scope[data-position='right'] .sm-prelayers),
   :global(body .sm-scope[data-position='right'] .sm-close-frame) {

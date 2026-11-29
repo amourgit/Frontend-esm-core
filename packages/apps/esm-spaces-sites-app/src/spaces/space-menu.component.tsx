@@ -16,8 +16,11 @@ interface SpaceMenuProps {
 }
 
 /**
- * Choix de l'Espace dans le panneau latéral (extension de `staggered-menu-slot`) : sur mobile, le sélecteur de la TopBar
- * est masqué et c'est ici qu'on change d'Espace. L'Espace actif est partagé avec la TopBar par le store.
+ * Section « Espace » du panneau latéral (extension de `staggered-menu-slot`) : sur mobile, le sélecteur de la
+ * TopBar est masqué et c'est ici qu'on change d'Espace. L'Espace actif est partagé avec la TopBar par le store.
+ *
+ * La section porte son propre titre et son propre padding (`showTitle: false` dans `routes.json` : le panneau
+ * laisse le composant organiser son contenu comme il veut, comme les autres slots d'extension).
  */
 const SpaceMenu: React.FC<SpaceMenuProps> = ({ closeMenu }) => {
   const { t } = useTranslation();
@@ -34,18 +37,22 @@ const SpaceMenu: React.FC<SpaceMenuProps> = ({ closeMenu }) => {
   };
 
   return (
-    <MorphSelect value={spaceId} onValueChange={handleChange} className="w-full">
-      <MorphSelectTrigger>
-        <MorphSelectValue placeholder={t('space', 'Space')} />
-      </MorphSelectTrigger>
-      <MorphSelectContent>
-        {spaces.map((space) => (
-          <MorphSelectItem key={space.id} value={space.id} label={space.name}>
-            {space.name}
-          </MorphSelectItem>
-        ))}
-      </MorphSelectContent>
-    </MorphSelect>
+    // pt-6 dégage le bouton de fermeture du panneau (coin haut-droite) ; px/pb alignent titre et contenu.
+    <section className="flex w-full flex-col gap-2 px-4 pb-4 pt-6" aria-label={t('space', 'Espace')}>
+      <h3 className="text-base font-medium text-primary">{t('space', 'Espace')}</h3>
+      <MorphSelect value={spaceId} onValueChange={handleChange} className="w-full">
+        <MorphSelectTrigger>
+          <MorphSelectValue placeholder={t('space', 'Space')} />
+        </MorphSelectTrigger>
+        <MorphSelectContent>
+          {spaces.map((space) => (
+            <MorphSelectItem key={space.id} value={space.id} label={space.name}>
+              {space.name}
+            </MorphSelectItem>
+          ))}
+        </MorphSelectContent>
+      </MorphSelect>
+    </section>
   );
 };
 

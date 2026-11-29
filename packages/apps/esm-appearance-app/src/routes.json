@@ -31,7 +31,8 @@
           "level": "main",
           "rank": 10,
           "region": "right",
-          "order": 70
+          "order": 70,
+          "persistent": true
         }
       }
     }

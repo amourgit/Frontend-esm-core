@@ -30,7 +30,7 @@
         "order": 0,
         "priority": 100,
         "global": true,
-        "showTitle": true
+        "showTitle": false
       }
     }
   ]

@@ -47,14 +47,17 @@ describe('ThemeToggle', () => {
     vi.mocked(getTheme).mockImplementation(() => {
       throw new Error('thème non initialisé');
     });
+    // Repli sur la classe `dark` réellement posée sur <html>.
+    document.documentElement.classList.add('dark');
     render(<ThemeToggle />);
 
     expect(screen.getByRole('button', { name: /mode clair/i })).toBeInTheDocument();
+    document.documentElement.classList.remove('dark');
   });
 
-  it("s'efface sous le desktop, où la place revient à la recherche", () => {
-    const { container } = render(<ThemeToggle isDesktop={false} />);
-    expect(container).toBeEmptyDOMElement();
+  it('reste visible quelle que soit la taille d’écran : contrôle permanent de la TopBar', () => {
+    render(<ThemeToggle isDesktop={false} />);
+    expect(screen.getByRole('button', { name: /mode clair/i })).toBeInTheDocument();
   });
 });
 

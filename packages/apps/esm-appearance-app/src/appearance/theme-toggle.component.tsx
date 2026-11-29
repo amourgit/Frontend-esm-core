@@ -7,15 +7,27 @@ import { OptionButton } from './option-button.component';
 /**
  * Bascule clair/sombre branchée sur le runtime de thème EGEN
  * (`@egen-civitas/esm-theme`). Réactive via `getTheme().subscribe`.
+ * Toujours affichée : le basculeur de thème est un contrôle permanent de la
+ * TopBar (déclaré `persistent` dans routes.json pour survivre à la recherche
+ * mobile), et ne dépend d'aucune prop d'état pour être rendu.
  */
-/** Props transmises par la TopBar à ses extensions : en dessous du desktop, la place est laissée à la recherche. */
+/** Props transmises par la TopBar à ses extensions : acceptées pour compatibilité, non utilisées. */
 interface TopBarState {
   isDesktop?: boolean;
 }
 
-const ThemeToggle: React.FC<TopBarState> = ({ isDesktop }) => {
+const initialMode = (): ThemeMode => {
+  const mode = getThemeMode();
+  if (mode) return mode;
+  // Runtime pas encore prêt (ou version de shell sans initialisation partagée) :
+  // on lit la classe `dark` réellement posée sur <html> — l'icône est correcte
+  // dès le premier rendu, sans attendre la souscription.
+  return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+};
+
+const ThemeToggle: React.FC<TopBarState> = () => {
   const { t } = useTranslation();
-  const [mode, setMode] = useState<ThemeMode>(() => getThemeMode() ?? 'dark');
+  const [mode, setMode] = useState<ThemeMode>(initialMode);
 
   useEffect(() => {
     let unsubscribe: (() => void) | undefined;
@@ -30,8 +42,6 @@ const ThemeToggle: React.FC<TopBarState> = ({ isDesktop }) => {
   }, []);
 
   const isDark = mode === 'dark';
-
-  if (isDesktop === false) return null;
 
   return (
     <div className="relative flex items-center overflow-visible">

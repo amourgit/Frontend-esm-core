@@ -390,6 +390,25 @@ describe('TopBarLevels — niveaux déclarés par les apps', () => {
       expect(byText('horloge')).not.toHaveClass('flex');
     });
 
+    it('recherche ouverte en mobile : une extension `persistent` reste visible aux côtés de la recherche', () => {
+      const mobile: TopBarUi = { ...ui, searchOpen: true, isMobile: true, isDesktop: false };
+      declare('search', { level: 'un', rank: 1, region: 'right' });
+      declare('theme-toggle', { level: 'un', region: 'right', persistent: true });
+      declare('horloge', { level: 'un', region: 'right' });
+      const yielding = { ...fullSkin, yieldLeftToSearch: true, rightFull: 'full' };
+      const { container } = render(
+        <TopBarUiProvider value={mobile}>
+          <TopBarLevels skinFor={() => yielding} />
+        </TopBarUiProvider>,
+      );
+      const slots = Array.from(regionOf(container, 'un', 'right').children) as HTMLElement[];
+      const byText = (text: string) => slots.find((s) => s.textContent === text)!;
+      expect(byText('search')).toHaveClass('flex-1');
+      expect(byText('theme-toggle')).not.toHaveClass('hidden');
+      expect(byText('theme-toggle')).toHaveClass('shrink-0');
+      expect(byText('horloge')).toHaveClass('hidden');
+    });
+
     it('recherche fermée : le slot « search » garde sa classe compacte', () => {
       declare('search', { level: 'un', rank: 1, region: 'right' });
       const yielding = { ...fullSkin, yieldLeftToSearch: true, rightFull: 'full' };

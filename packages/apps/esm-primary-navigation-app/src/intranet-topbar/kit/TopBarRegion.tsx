@@ -76,7 +76,24 @@ export const TopBarRegion: React.FC<Props> = ({ level, region, entries, classNam
   // `state` stable : un nouvel objet à chaque rendu relancerait `updateExtensionSlotState` du slot en boucle.
   const state = useMemo(() => ({ ...ui, level, region }), [ui, level, region]);
   const background = region === 'background';
-  const takeover = searchTakeover && region === 'right'; return ( <div data-region={region} className={className}> {entries.map(({ payload: { extension } }) => ( <ExtensionEntry key={extension.id} extension={extension} state={state} background={background} slotClassName={takeover ? (extension.name === 'search' ? FILL_SLOT_CLASS : HIDDEN_SLOT_CLASS) : undefined}
+  const takeover = searchTakeover && region === 'right';
+  return (
+    <div data-region={region} className={className}>
+      {entries.map(({ payload: { extension } }) => (
+        <ExtensionEntry
+          key={extension.id}
+          extension={extension}
+          state={state}
+          background={background}
+          slotClassName={
+            takeover
+              ? extension.name === 'search'
+                ? FILL_SLOT_CLASS
+                : extension.placement.persistent
+                  ? undefined
+                  : HIDDEN_SLOT_CLASS
+              : undefined
+          }
         />
       ))}
     </div>

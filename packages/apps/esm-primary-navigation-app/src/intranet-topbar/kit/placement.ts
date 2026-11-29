@@ -18,6 +18,9 @@ import { isContentRegion, isLevelId, isRegion, type TopBarContentRegion, type To
 //             place juste avant/après la référence, dans sa région — même si elle est dans une autre région que
 //             celle déclarée. Référence absente (app non montée…) : `region` + `order` s'appliquent. Cycle : les
 //             références du cycle sont ignorées.
+//    persistent  `true` : l'extension reste visible quand la recherche occupe la rangée en mobile (les autres
+//             slots de la région droite sont masqués pour laisser toute la largeur au champ). Réservé aux
+//             contrôles d'usage permanent comme le basculeur de thème.
 // =============================================================================
 
 export interface TopBarPlacement {
@@ -27,6 +30,7 @@ export interface TopBarPlacement {
   order: number;
   before?: string;
   after?: string;
+  persistent?: boolean;
 }
 
 export type PlacementWarn = (message: string) => void;
@@ -72,6 +76,7 @@ export function readPlacement(
     order: num(p.order) ?? fallbackOrder,
     before: ref(p.before),
     after: ref(p.after),
+    persistent: p.persistent === true ? true : undefined,
   };
 }
 
