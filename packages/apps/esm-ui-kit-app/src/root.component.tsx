@@ -1,3 +1,4 @@
+import './tailwind.tw.css';
 import React from 'react';
 import ComponentShowcasePage from './ui-kit/component-showcase.page';
 

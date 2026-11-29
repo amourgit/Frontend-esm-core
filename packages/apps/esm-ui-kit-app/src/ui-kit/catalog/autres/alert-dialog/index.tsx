@@ -1,5 +1,5 @@
 import type React from 'react';
-import { AlertDialog } from '@egen/ui-kit/src/components/autres/alert-dialog';
+import { AlertDialog } from '@egen/ui-kit/components/autres/alert-dialog';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

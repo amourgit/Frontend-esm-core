@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ChartBarActive } from '@egen/ui-kit/src/components/autres/chart-bar-active';
+import { ChartBarActive } from '@egen/ui-kit/components/autres/chart-bar-active';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

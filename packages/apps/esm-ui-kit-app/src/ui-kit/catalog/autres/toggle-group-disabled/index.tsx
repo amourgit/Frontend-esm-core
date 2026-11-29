@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ToggleGroupDemo } from '@egen/ui-kit/src/components/autres/toggle-group-disabled';
+import { ToggleGroupDemo } from '@egen/ui-kit/components/autres/toggle-group-disabled';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

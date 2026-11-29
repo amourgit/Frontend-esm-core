@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ButtonRounded } from '@egen/ui-kit/src/components/autres/button-rounded';
+import { ButtonRounded } from '@egen/ui-kit/components/autres/button-rounded';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

@@ -1,5 +1,5 @@
 import type React from 'react';
-import { Badge } from '@egen/ui-kit/src/components/autres/badge';
+import { Badge } from '@egen/ui-kit/components/autres/badge';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

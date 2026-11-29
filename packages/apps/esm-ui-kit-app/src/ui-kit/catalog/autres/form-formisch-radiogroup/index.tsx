@@ -1,5 +1,5 @@
 import type React from 'react';
-import { FormFormischRadioGroup } from '@egen/ui-kit/src/components/autres/form-formisch-radiogroup';
+import { FormFormischRadioGroup } from '@egen/ui-kit/components/autres/form-formisch-radiogroup';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

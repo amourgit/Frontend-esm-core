@@ -1,5 +1,5 @@
 import type React from 'react';
-import { FormFormischArray } from '@egen/ui-kit/src/components/autres/form-formisch-array';
+import { FormFormischArray } from '@egen/ui-kit/components/autres/form-formisch-array';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

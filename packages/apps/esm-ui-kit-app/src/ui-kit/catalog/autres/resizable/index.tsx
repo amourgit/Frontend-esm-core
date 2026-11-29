@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ResizableHandle } from '@egen/ui-kit/src/components/autres/resizable';
+import { ResizableHandle } from '@egen/ui-kit/components/autres/resizable';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

@@ -1,5 +1,5 @@
 import type React from 'react';
-import { FormRhfInput } from '@egen/ui-kit/src/components/autres/form-rhf-input';
+import { FormRhfInput } from '@egen/ui-kit/components/autres/form-rhf-input';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

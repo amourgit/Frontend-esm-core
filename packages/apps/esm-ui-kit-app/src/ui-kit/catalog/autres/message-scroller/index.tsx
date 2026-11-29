@@ -1,5 +1,5 @@
 import type React from 'react';
-import { MessageScrollerProvider } from '@egen/ui-kit/src/components/autres/message-scroller';
+import { MessageScrollerProvider } from '@egen/ui-kit/components/autres/message-scroller';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

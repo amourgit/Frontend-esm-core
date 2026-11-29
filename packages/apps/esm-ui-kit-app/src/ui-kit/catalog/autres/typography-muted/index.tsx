@@ -1,5 +1,5 @@
 import type React from 'react';
-import { TypographyMuted } from '@egen/ui-kit/src/components/autres/typography-muted';
+import { TypographyMuted } from '@egen/ui-kit/components/autres/typography-muted';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

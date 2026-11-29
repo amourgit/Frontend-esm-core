@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ButtonGroupSelect } from '@egen/ui-kit/src/components/autres/button-group-select';
+import { ButtonGroupSelect } from '@egen/ui-kit/components/autres/button-group-select';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

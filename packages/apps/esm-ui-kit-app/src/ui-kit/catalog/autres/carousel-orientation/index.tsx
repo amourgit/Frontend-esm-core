@@ -1,5 +1,5 @@
 import type React from 'react';
-import { CarouselOrientation } from '@egen/ui-kit/src/components/autres/carousel-orientation';
+import { CarouselOrientation } from '@egen/ui-kit/components/autres/carousel-orientation';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

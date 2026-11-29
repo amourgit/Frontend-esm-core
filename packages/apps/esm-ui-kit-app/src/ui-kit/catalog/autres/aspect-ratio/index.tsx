@@ -1,5 +1,5 @@
 import type React from 'react';
-import { AspectRatio } from '@egen/ui-kit/src/components/autres/aspect-ratio';
+import { AspectRatio } from '@egen/ui-kit/components/autres/aspect-ratio';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

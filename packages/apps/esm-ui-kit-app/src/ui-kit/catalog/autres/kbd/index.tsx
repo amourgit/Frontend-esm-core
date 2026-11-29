@@ -1,5 +1,5 @@
 import type React from 'react';
-import { Kbd } from '@egen/ui-kit/src/components/autres/kbd';
+import { Kbd } from '@egen/ui-kit/components/autres/kbd';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

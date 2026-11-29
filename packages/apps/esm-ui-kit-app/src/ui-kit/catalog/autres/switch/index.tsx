@@ -1,5 +1,5 @@
 import type React from 'react';
-import { Switch } from '@egen/ui-kit/src/components/autres/switch';
+import { Switch } from '@egen/ui-kit/components/autres/switch';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

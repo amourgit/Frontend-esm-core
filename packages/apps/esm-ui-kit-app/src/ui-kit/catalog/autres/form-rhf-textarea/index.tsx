@@ -1,5 +1,5 @@
 import type React from 'react';
-import { FormRhfTextarea } from '@egen/ui-kit/src/components/autres/form-rhf-textarea';
+import { FormRhfTextarea } from '@egen/ui-kit/components/autres/form-rhf-textarea';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

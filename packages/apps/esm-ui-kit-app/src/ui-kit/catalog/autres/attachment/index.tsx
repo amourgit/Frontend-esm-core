@@ -1,5 +1,5 @@
 import type React from 'react';
-import { Attachment } from '@egen/ui-kit/src/components/autres/attachment';
+import { Attachment } from '@egen/ui-kit/components/autres/attachment';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

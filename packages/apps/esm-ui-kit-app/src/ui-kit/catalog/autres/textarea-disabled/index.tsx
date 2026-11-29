@@ -1,5 +1,5 @@
 import type React from 'react';
-import { TextareaDisabled } from '@egen/ui-kit/src/components/autres/textarea-disabled';
+import { TextareaDisabled } from '@egen/ui-kit/components/autres/textarea-disabled';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

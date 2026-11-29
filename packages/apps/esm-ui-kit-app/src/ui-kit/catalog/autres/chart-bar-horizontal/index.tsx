@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ChartBarHorizontal } from '@egen/ui-kit/src/components/autres/chart-bar-horizontal';
+import { ChartBarHorizontal } from '@egen/ui-kit/components/autres/chart-bar-horizontal';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

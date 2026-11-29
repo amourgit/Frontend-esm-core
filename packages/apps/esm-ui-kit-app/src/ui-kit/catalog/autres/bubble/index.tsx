@@ -1,5 +1,5 @@
 import type React from 'react';
-import { BubbleGroup } from '@egen/ui-kit/src/components/autres/bubble';
+import { BubbleGroup } from '@egen/ui-kit/components/autres/bubble';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

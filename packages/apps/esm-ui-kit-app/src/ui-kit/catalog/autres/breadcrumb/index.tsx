@@ -1,5 +1,5 @@
 import type React from 'react';
-import { Breadcrumb } from '@egen/ui-kit/src/components/autres/breadcrumb';
+import { Breadcrumb } from '@egen/ui-kit/components/autres/breadcrumb';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

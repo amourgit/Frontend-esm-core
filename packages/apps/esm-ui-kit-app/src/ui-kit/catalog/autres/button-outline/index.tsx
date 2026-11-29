@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ButtonOutline } from '@egen/ui-kit/src/components/autres/button-outline';
+import { ButtonOutline } from '@egen/ui-kit/components/autres/button-outline';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

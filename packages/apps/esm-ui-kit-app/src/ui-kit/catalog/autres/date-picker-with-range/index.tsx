@@ -1,5 +1,5 @@
 import type React from 'react';
-import { DatePickerWithRange } from '@egen/ui-kit/src/components/autres/date-picker-with-range';
+import { DatePickerWithRange } from '@egen/ui-kit/components/autres/date-picker-with-range';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

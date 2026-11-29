@@ -1,5 +1,5 @@
 import type React from 'react';
-import { Accordion } from '@egen/ui-kit/src/components/autres/accordion';
+import { Accordion } from '@egen/ui-kit/components/autres/accordion';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

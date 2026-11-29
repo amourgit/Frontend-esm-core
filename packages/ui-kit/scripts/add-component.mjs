@@ -18,7 +18,7 @@
 //    · les fichiers registry (`registry/<style>/**`) sont fusionnés dans
 //      src/registry/new-york-v4/** — arborescence PARTAGÉE entre tous les items
 //    · les imports `@/registry/new-york-v4/X` sont réécrits en chemins relatifs
-//    · src/components/<cat>/<slug>/index.ts ré-exporte les fichiers de l'item
+//    · src/components/<cat>/<slug>.ts ré-exporte les fichiers de l'item
 //      (export * + export { default as X } pour les defaults nommés)
 //    · un stub de vitrine est généré dans
 //      packages/apps/esm-ui-kit-app/src/ui-kit/catalog/<cat>/<slug>/index.tsx
@@ -166,7 +166,7 @@ const rewriteRegistryImports = (content, filePath) =>
 // ── Catalogue vitrine (esm-ui-kit-app) ──────────────────────────────────────
 
 const catalogStub = ({ slug, category, componentName }) => `import type React from 'react';
-import { ${componentName} } from '@egen/ui-kit/src/components/${category}/${slug}';
+import { ${componentName} } from '@egen/ui-kit/components/${category}/${slug}';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================
@@ -219,8 +219,9 @@ const importItem = async ({ url, slug, category, catalog }) => {
     console.log(`  · dépendances npm requises : ${deps.join(', ')}`);
   }
 
+  const itemFile = join(COMPONENTS_ROOT, category, `${slug}.ts`);
   const itemDir = join(COMPONENTS_ROOT, category, slug);
-  if (await exists(itemDir)) {
+  if ((await exists(itemFile)) || (await exists(itemDir))) {
     warn(`Ignoré (existe déjà) : ${category}/${slug}`);
     return false;
   }
@@ -251,7 +252,7 @@ const importItem = async ({ url, slug, category, catalog }) => {
   for (const { rel, abs } of contributed) {
     if (!/\.(ts|tsx)$/.test(rel) || /index\.(ts|tsx)$/.test(rel) || /\.test\.(ts|tsx)$/.test(rel) || /\.d\.ts$/.test(rel)) continue;
     const noExt = abs.replace(/\.(ts|tsx)$/, '');
-    const relImportPath = relImport(join(itemDir, 'index.ts'), noExt);
+    const relImportPath = relImport(itemFile, noExt);
     lines.push(`export * from '${relImportPath}';`);
     try {
       const name = defaultExportName(await readFile(abs, 'utf8'));
@@ -263,8 +264,8 @@ const importItem = async ({ url, slug, category, catalog }) => {
       /* fichier binaire/cassé : ignoré */
     }
   }
-  await mkdir(itemDir, { recursive: true });
-  await writeFile(join(itemDir, 'index.ts'), `${[...new Set(lines)].join('\n')}\n`, 'utf8');
+  await mkdir(join(COMPONENTS_ROOT, category), { recursive: true });
+  await writeFile(itemFile, `${[...new Set(lines)].join('\n')}\n`, 'utf8');
 
   // 3. Stub de vitrine
   const componentName = detectExportName(files);
@@ -335,7 +336,7 @@ const main = async () => {
     }
     console.log(`\nTerminé : ${ok} importé(s), ${ko} ignoré(s).`);
     if (category === 'autres') {
-      console.log('Les composants sont dans la catégorie « autres » — déplacez-les ensuite dans src/components/<cat>/<nom>/ (index.ts suit) et catalogue/<cat>/<nom>/.');
+      console.log('Les composants sont dans la catégorie « autres » — déplacez-les ensuite dans src/components/<cat>/<nom>.ts et catalogue/<cat>/<nom>/.');
     }
     return;
   }

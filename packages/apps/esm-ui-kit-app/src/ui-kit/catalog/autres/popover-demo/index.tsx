@@ -1,5 +1,5 @@
 import type React from 'react';
-import { PopoverDemo } from '@egen/ui-kit/src/components/autres/popover-demo';
+import { PopoverDemo } from '@egen/ui-kit/components/autres/popover-demo';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

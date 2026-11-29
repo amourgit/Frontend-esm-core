@@ -1,0 +1,16 @@
+/* ============================================================================
+ *  FEUILLE TAILWIND DE LA VITRINE — esm-ui-kit-app
+ * ============================================================================
+ *  Preset du framework (mapping utilitaires → variables du thème) + sources :
+ *   - les classes des composants du styleguide publié (via le preset) ;
+ *   - les classes des composants de @egen/ui-kit (dist/, workspace) ;
+ *   - les classes des composants propres à cette app (src/).
+ *  Le thème lui-même n'est PAS ici : il est appliqué à l'exécution par
+ *  @egen-civitas/esm-theme (shell du core).
+ * ==========================================================================*/
+@import '@egen-civitas/tailwind-preset/tailwind.tw.css';
+
+@source "../../../ui-kit/dist";
+@source "./**/*.{ts,tsx}";
+@source not "./**/*.test.{ts,tsx}";
+@source not "./**/setup-tests.{ts,tsx}";

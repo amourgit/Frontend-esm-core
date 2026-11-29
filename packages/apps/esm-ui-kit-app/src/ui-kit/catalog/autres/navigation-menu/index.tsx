@@ -1,5 +1,5 @@
 import type React from 'react';
-import { NavigationMenu } from '@egen/ui-kit/src/components/autres/navigation-menu';
+import { NavigationMenu } from '@egen/ui-kit/components/autres/navigation-menu';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

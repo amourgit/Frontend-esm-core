@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ChartPieStacked } from '@egen/ui-kit/src/components/autres/chart-pie-stacked';
+import { ChartPieStacked } from '@egen/ui-kit/components/autres/chart-pie-stacked';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ChartAreaGradient } from '@egen/ui-kit/src/components/autres/chart-area-gradient';
+import { ChartAreaGradient } from '@egen/ui-kit/components/autres/chart-area-gradient';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

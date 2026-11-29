@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ChartTooltipFormatter } from '@egen/ui-kit/src/components/autres/chart-tooltip-formatter';
+import { ChartTooltipFormatter } from '@egen/ui-kit/components/autres/chart-tooltip-formatter';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

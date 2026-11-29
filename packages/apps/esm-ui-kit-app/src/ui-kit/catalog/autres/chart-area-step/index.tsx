@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ChartAreaStep } from '@egen/ui-kit/src/components/autres/chart-area-step';
+import { ChartAreaStep } from '@egen/ui-kit/components/autres/chart-area-step';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

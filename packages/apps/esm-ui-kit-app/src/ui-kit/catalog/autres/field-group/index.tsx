@@ -1,5 +1,5 @@
 import type React from 'react';
-import { FieldGroupExample } from '@egen/ui-kit/src/components/autres/field-group';
+import { FieldGroupExample } from '@egen/ui-kit/components/autres/field-group';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

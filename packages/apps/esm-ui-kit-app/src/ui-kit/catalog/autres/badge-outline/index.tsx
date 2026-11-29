@@ -1,5 +1,5 @@
 import type React from 'react';
-import { BadgeOutline } from '@egen/ui-kit/src/components/autres/badge-outline';
+import { BadgeOutline } from '@egen/ui-kit/components/autres/badge-outline';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

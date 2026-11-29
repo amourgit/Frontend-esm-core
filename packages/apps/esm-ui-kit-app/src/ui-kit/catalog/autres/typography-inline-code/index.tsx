@@ -1,5 +1,5 @@
 import type React from 'react';
-import { TypographyInlineCode } from '@egen/ui-kit/src/components/autres/typography-inline-code';
+import { TypographyInlineCode } from '@egen/ui-kit/components/autres/typography-inline-code';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

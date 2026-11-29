@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ChartRadarDefault } from '@egen/ui-kit/src/components/autres/chart-radar-default';
+import { ChartRadarDefault } from '@egen/ui-kit/components/autres/chart-radar-default';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

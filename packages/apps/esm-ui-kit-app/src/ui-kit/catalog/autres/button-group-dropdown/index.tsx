@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ButtonGroupDropdown } from '@egen/ui-kit/src/components/autres/button-group-dropdown';
+import { ButtonGroupDropdown } from '@egen/ui-kit/components/autres/button-group-dropdown';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

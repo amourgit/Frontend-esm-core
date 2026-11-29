@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ToggleGroupSpacing } from '@egen/ui-kit/src/components/autres/toggle-group-spacing';
+import { ToggleGroupSpacing } from '@egen/ui-kit/components/autres/toggle-group-spacing';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

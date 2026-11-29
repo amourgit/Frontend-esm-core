@@ -1,5 +1,5 @@
 import type React from 'react';
-import { DirectionProvider } from '@egen/ui-kit/src/components/autres/direction';
+import { DirectionProvider } from '@egen/ui-kit/components/autres/direction';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

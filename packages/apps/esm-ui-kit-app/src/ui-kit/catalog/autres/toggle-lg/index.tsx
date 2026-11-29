@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ToggleLg } from '@egen/ui-kit/src/components/autres/toggle-lg';
+import { ToggleLg } from '@egen/ui-kit/components/autres/toggle-lg';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

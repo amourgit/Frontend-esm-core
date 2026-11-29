@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ChartAreaLegend } from '@egen/ui-kit/src/components/autres/chart-area-legend';
+import { ChartAreaLegend } from '@egen/ui-kit/components/autres/chart-area-legend';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

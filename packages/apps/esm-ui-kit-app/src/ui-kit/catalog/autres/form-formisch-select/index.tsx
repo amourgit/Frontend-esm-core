@@ -1,5 +1,5 @@
 import type React from 'react';
-import { FormFormischSelect } from '@egen/ui-kit/src/components/autres/form-formisch-select';
+import { FormFormischSelect } from '@egen/ui-kit/components/autres/form-formisch-select';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

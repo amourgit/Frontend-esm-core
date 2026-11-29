@@ -1,5 +1,5 @@
 import type React from 'react';
-import { Command } from '@egen/ui-kit/src/components/autres/command';
+import { Command } from '@egen/ui-kit/components/autres/command';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

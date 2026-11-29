@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ChartBarMixed } from '@egen/ui-kit/src/components/autres/chart-bar-mixed';
+import { ChartBarMixed } from '@egen/ui-kit/components/autres/chart-bar-mixed';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ButtonGroupOrientation } from '@egen/ui-kit/src/components/autres/button-group-orientation';
+import { ButtonGroupOrientation } from '@egen/ui-kit/components/autres/button-group-orientation';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

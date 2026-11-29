@@ -1,5 +1,5 @@
 import type React from 'react';
-import { Calendar } from '@egen/ui-kit/src/components/autres/calendar';
+import { Calendar } from '@egen/ui-kit/components/autres/calendar';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

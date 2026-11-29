@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ChartContainer } from '@egen/ui-kit/src/components/autres/chart';
+import { ChartContainer } from '@egen/ui-kit/components/autres/chart';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

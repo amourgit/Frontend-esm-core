@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ToggleOutline } from '@egen/ui-kit/src/components/autres/toggle-outline';
+import { ToggleOutline } from '@egen/ui-kit/components/autres/toggle-outline';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

@@ -2,11 +2,53 @@
   "name": "@egen/ui-kit",
   "version": "0.1.0",
   "license": "MPL-2.0",
-  "description": "UI Kit EGEN — bibliothèque de composants React réutilisables, organisée par catégorie. Consommée par esm-ui-kit-app (vitrine de test) et disponible pour toute app du core.",
-  "main": "src/index.ts",
-  "types": "src/index.ts",
+  "description": "UI Kit EGEN — bibliothèque de composants React réutilisables, organisée par catégorie. Consommée par esm-ui-kit-app (vitrine de test) et disponible pour toute app du core ou application externe.",
+  "main": "dist/index.js",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "egen.tw.css",
+    "README.md",
+    "sources.json",
+    "scripts"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./components/data/data-table": {
+      "types": "./dist/components/data/data-table/index.d.ts",
+      "default": "./dist/components/data/data-table/index.js"
+    },
+    "./components/*": {
+      "types": "./dist/components/*.d.ts",
+      "default": "./dist/components/*.js"
+    },
+    "./registry/*": {
+      "types": "./dist/registry/*.d.ts",
+      "default": "./dist/registry/*.js"
+    },
+    "./hooks/*": {
+      "types": "./dist/hooks/*.d.ts",
+      "default": "./dist/hooks/*.js"
+    },
+    "./egen.tw.css": "./egen.tw.css",
+    "./sources.json": "./sources.json",
+    "./theme": {
+      "types": "./dist/theme/index.d.ts",
+      "default": "./dist/theme/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
   "scripts": {
     "add:component": "node scripts/add-component.mjs",
+    "build": "node scripts/build.mjs && tsc --project tsconfig.build.json",
+    "prepack": "yarn build",
     "test": "cross-env TZ=UTC vitest run --passWithNoTests",
     "test:watch": "cross-env TZ=UTC vitest watch",
     "typescript": "tsc",
@@ -19,6 +61,7 @@
     "@dnd-kit/modifiers": "^9.0.0",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
+    "@egen-civitas/esm-theme": "^2.0.0",
     "@formisch/react": "^1.2.0",
     "@hookform/resolvers": "^7.0.9",
     "@shadcn/react": "^0.3.1",
@@ -41,13 +84,15 @@
     "react-textarea-autosize": "^8.5.9",
     "recharts": "3.8.0",
     "sonner": "^2.0.8",
+    "tw-animate-css": "^1.4.0",
     "valibot": "^1.5.0",
     "vaul": "^1.1.2",
     "zod": "^4.6.7"
   },
   "peerDependencies": {
     "react": "18.x",
-    "react-dom": "18.x"
+    "react-dom": "18.x",
+    "tailwindcss": "^4.0.0"
   },
   "devDependencies": {
     "@types/react-is": "^19",
@@ -57,5 +102,8 @@
     "react-dom": "^18.3.1",
     "vite": "^8.3.5",
     "vitest": "^5.1.1"
+  },
+  "publishConfig": {
+    "access": "restricted"
   }
 }

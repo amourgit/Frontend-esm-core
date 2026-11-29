@@ -1,5 +1,5 @@
 import type React from 'react';
-import { TextareaWithLabel } from '@egen/ui-kit/src/components/autres/textarea-with-label';
+import { TextareaWithLabel } from '@egen/ui-kit/components/autres/textarea-with-label';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

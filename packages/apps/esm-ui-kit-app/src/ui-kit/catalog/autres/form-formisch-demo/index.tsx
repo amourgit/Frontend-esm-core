@@ -1,5 +1,5 @@
 import type React from 'react';
-import { BugReportForm } from '@egen/ui-kit/src/components/autres/form-formisch-demo';
+import { BugReportForm } from '@egen/ui-kit/components/autres/form-formisch-demo';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

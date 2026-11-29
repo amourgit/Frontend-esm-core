@@ -1,5 +1,5 @@
 import type React from 'react';
-import { FormTanstackArray } from '@egen/ui-kit/src/components/autres/form-tanstack-array';
+import { FormTanstackArray } from '@egen/ui-kit/components/autres/form-tanstack-array';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ItemLink } from '@egen/ui-kit/src/components/autres/item-link';
+import { ItemLink } from '@egen/ui-kit/components/autres/item-link';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

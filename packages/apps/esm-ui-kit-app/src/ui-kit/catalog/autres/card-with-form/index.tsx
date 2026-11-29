@@ -1,5 +1,5 @@
 import type React from 'react';
-import { CardWithForm } from '@egen/ui-kit/src/components/autres/card-with-form';
+import { CardWithForm } from '@egen/ui-kit/components/autres/card-with-form';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

@@ -1,5 +1,5 @@
 import type React from 'react';
-import { InputGroupCustom } from '@egen/ui-kit/src/components/autres/input-group-custom';
+import { InputGroupCustom } from '@egen/ui-kit/components/autres/input-group-custom';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

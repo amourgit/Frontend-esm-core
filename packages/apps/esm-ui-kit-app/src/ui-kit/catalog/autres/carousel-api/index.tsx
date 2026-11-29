@@ -1,5 +1,5 @@
 import type React from 'react';
-import { CarouselDApiDemo } from '@egen/ui-kit/src/components/autres/carousel-api';
+import { CarouselDApiDemo } from '@egen/ui-kit/components/autres/carousel-api';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

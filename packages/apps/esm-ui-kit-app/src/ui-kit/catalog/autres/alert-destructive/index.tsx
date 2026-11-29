@@ -1,5 +1,5 @@
 import type React from 'react';
-import { AlertDestructive } from '@egen/ui-kit/src/components/autres/alert-destructive';
+import { AlertDestructive } from '@egen/ui-kit/components/autres/alert-destructive';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

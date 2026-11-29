@@ -1,5 +1,5 @@
 import type React from 'react';
-import { InputFile } from '@egen/ui-kit/src/components/autres/input-file';
+import { InputFile } from '@egen/ui-kit/components/autres/input-file';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

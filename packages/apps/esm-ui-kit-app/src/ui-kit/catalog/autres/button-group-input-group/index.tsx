@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ButtonGroupInputGroup } from '@egen/ui-kit/src/components/autres/button-group-input-group';
+import { ButtonGroupInputGroup } from '@egen/ui-kit/components/autres/button-group-input-group';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

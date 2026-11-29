@@ -1,5 +1,5 @@
 import type React from 'react';
-import { Separator } from '@egen/ui-kit/src/components/autres/separator';
+import { Separator } from '@egen/ui-kit/components/autres/separator';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

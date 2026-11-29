@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ModeToggle } from '@egen/ui-kit/src/components/autres/mode-toggle';
+import { ModeToggle } from '@egen/ui-kit/components/autres/mode-toggle';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

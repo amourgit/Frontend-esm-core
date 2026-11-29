@@ -1,5 +1,5 @@
 import type React from 'react';
-import { NativeSelect } from '@egen/ui-kit/src/components/autres/native-select';
+import { NativeSelect } from '@egen/ui-kit/components/autres/native-select';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

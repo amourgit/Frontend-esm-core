@@ -1,5 +1,5 @@
 import type React from 'react';
-import { RadioGroupDemo } from '@egen/ui-kit/src/components/autres/radio-group-demo';
+import { RadioGroupDemo } from '@egen/ui-kit/components/autres/radio-group-demo';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

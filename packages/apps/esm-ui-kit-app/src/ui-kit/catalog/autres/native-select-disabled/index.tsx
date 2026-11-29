@@ -1,5 +1,5 @@
 import type React from 'react';
-import { NativeSelectDisabled } from '@egen/ui-kit/src/components/autres/native-select-disabled';
+import { NativeSelectDisabled } from '@egen/ui-kit/components/autres/native-select-disabled';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

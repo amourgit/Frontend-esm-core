@@ -1,5 +1,5 @@
 import type React from 'react';
-import { InputGroupDropdown } from '@egen/ui-kit/src/components/autres/input-group-dropdown';
+import { InputGroupDropdown } from '@egen/ui-kit/components/autres/input-group-dropdown';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

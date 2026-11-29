@@ -1,5 +1,5 @@
 import type React from 'react';
-import { FormTanstackTextarea } from '@egen/ui-kit/src/components/autres/form-tanstack-textarea';
+import { FormTanstackTextarea } from '@egen/ui-kit/components/autres/form-tanstack-textarea';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

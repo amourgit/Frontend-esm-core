@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ComboBoxResponsive } from '@egen/ui-kit/src/components/autres/combobox-responsive';
+import { ComboBoxResponsive } from '@egen/ui-kit/components/autres/combobox-responsive';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

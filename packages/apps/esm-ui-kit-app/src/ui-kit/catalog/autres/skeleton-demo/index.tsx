@@ -1,5 +1,5 @@
 import type React from 'react';
-import { SkeletonDemo } from '@egen/ui-kit/src/components/autres/skeleton-demo';
+import { SkeletonDemo } from '@egen/ui-kit/components/autres/skeleton-demo';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

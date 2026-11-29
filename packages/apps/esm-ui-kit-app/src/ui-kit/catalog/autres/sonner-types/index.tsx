@@ -1,5 +1,5 @@
 import type React from 'react';
-import { SonnerTypes } from '@egen/ui-kit/src/components/autres/sonner-types';
+import { SonnerTypes } from '@egen/ui-kit/components/autres/sonner-types';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

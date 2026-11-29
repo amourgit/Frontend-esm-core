@@ -1,5 +1,5 @@
 import type React from 'react';
-import { Field } from '@egen/ui-kit/src/components/autres/field';
+import { Field } from '@egen/ui-kit/components/autres/field';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

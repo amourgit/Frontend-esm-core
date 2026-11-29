@@ -1,5 +1,5 @@
 import type React from 'react';
-import { Tabs } from '@egen/ui-kit/src/components/autres/tabs';
+import { Tabs } from '@egen/ui-kit/components/autres/tabs';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

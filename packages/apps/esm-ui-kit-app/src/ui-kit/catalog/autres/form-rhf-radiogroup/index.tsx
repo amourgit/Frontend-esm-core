@@ -1,5 +1,5 @@
 import type React from 'react';
-import { FormRhfRadioGroup } from '@egen/ui-kit/src/components/autres/form-rhf-radiogroup';
+import { FormRhfRadioGroup } from '@egen/ui-kit/components/autres/form-rhf-radiogroup';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

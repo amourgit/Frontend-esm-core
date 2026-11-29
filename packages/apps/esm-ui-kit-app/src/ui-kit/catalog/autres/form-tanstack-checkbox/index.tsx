@@ -1,5 +1,5 @@
 import type React from 'react';
-import { FormTanstackCheckbox } from '@egen/ui-kit/src/components/autres/form-tanstack-checkbox';
+import { FormTanstackCheckbox } from '@egen/ui-kit/components/autres/form-tanstack-checkbox';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

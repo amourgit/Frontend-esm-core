@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ItemIcon } from '@egen/ui-kit/src/components/autres/item-icon';
+import { ItemIcon } from '@egen/ui-kit/components/autres/item-icon';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

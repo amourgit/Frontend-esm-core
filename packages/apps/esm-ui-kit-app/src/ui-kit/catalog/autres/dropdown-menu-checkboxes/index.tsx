@@ -1,5 +1,5 @@
 import type React from 'react';
-import { DropdownMenuCheckboxes } from '@egen/ui-kit/src/components/autres/dropdown-menu-checkboxes';
+import { DropdownMenuCheckboxes } from '@egen/ui-kit/components/autres/dropdown-menu-checkboxes';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

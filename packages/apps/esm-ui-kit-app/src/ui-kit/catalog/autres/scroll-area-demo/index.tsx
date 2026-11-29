@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ScrollAreaDemo } from '@egen/ui-kit/src/components/autres/scroll-area-demo';
+import { ScrollAreaDemo } from '@egen/ui-kit/components/autres/scroll-area-demo';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

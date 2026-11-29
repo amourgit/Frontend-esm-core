@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ChartRadialText } from '@egen/ui-kit/src/components/autres/chart-radial-text';
+import { ChartRadialText } from '@egen/ui-kit/components/autres/chart-radial-text';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

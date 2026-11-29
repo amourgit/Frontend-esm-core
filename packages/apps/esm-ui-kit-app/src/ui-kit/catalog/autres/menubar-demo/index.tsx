@@ -1,5 +1,5 @@
 import type React from 'react';
-import { MenubarDemo } from '@egen/ui-kit/src/components/autres/menubar-demo';
+import { MenubarDemo } from '@egen/ui-kit/components/autres/menubar-demo';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

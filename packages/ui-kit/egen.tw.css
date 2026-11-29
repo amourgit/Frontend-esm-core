@@ -1,0 +1,106 @@
+/* ============================================================================
+ *  @egen/ui-kit — entrée Tailwind v4 autonome (consommateurs externes)
+ * ============================================================================
+ *  Usage (une fois par app, avant tout autre import de style) :
+ *
+ *    import '@egen/ui-kit/egen.tw.css';
+ *
+ *  À utiliser quand l'application n'a PAS déjà `@egen-civitas/tailwind-preset`
+ *  (Storybook, app externe…). Dans le core, préférer le preset du framework et
+ *  ajouter `@source` vers `dist/` de ce package — voir README.
+ *
+ *  - utilities NON layerées (même règle que le preset EGEN : battent le CSS
+ *    non-layeré des autres micro-frontends) ; preflight en `@layer base`.
+ *  - `@theme inline` : les utilitaires reprennent `var(--…)`, ils suivent le
+ *    thème à l'exécution (clair/sombre, surcharges) sans régénérer de CSS.
+ *  - `@source "./dist"` : Tailwind scanne les classes des composants du kit.
+ *    Les classes de VOS composants doivent être ajoutées par votre propre
+ *    `@source` dans votre feuille Tailwind.
+ * ==========================================================================*/
+@layer theme, base, components;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
+@import 'tailwindcss/utilities.css';
+@import 'tw-animate-css';
+
+@source "./dist";
+
+/* Mode sombre : classe `.dark` sur la racine (convention shadcn). */
+@custom-variant dark (&:is(.dark, .dark *));
+
+/* ----------------------------------------------------------------------------
+ *  Pont vers le thème : contrat de variables CSS (Tweakcn/shadcn).
+ *  Les valeurs viennent du runtime `@egen-civitas/esm-theme` (package
+ *  framework, `@egen/ui-kit/theme`) — aucune valeur de thème n'est codée
+ *  en dur ici ni dans ce package.
+ * --------------------------------------------------------------------------*/
+@theme inline {
+  /* Surfaces, texte, bordures, graphiques, barre latérale */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* États et accents (fournis par le thème runtime, surchargeables par l'hôte) */
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+
+  /* Alias d'échelles utilisés par certains composants */
+  --color-primary-500: var(--primary);
+  --color-destructive-500: var(--destructive);
+  --color-success-500: var(--success);
+  --color-warning-500: var(--warning);
+  --color-info-500: var(--info);
+
+  /* Polices, rayons, ombres */
+  --font-sans: var(--font-sans);
+  --font-serif: var(--font-serif);
+  --font-mono: var(--font-mono);
+
+  --radius-none: var(--radius-none);
+  --radius-xs: var(--radius-xs);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+  --radius-2xl: var(--radius-2xl);
+  --radius-full: var(--radius-full);
+
+  --shadow-2xs: var(--shadow-2xs);
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow: var(--shadow);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-xl: var(--shadow-xl);
+  --shadow-2xl: var(--shadow-2xl);
+}

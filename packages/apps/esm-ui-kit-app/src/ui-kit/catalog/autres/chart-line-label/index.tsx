@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ChartLineLabel } from '@egen/ui-kit/src/components/autres/chart-line-label';
+import { ChartLineLabel } from '@egen/ui-kit/components/autres/chart-line-label';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

@@ -1,5 +1,5 @@
 import type React from 'react';
-import { SelectScrollable } from '@egen/ui-kit/src/components/autres/select-scrollable';
+import { SelectScrollable } from '@egen/ui-kit/components/autres/select-scrollable';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

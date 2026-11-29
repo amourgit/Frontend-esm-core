@@ -1,5 +1,5 @@
 import type React from 'react';
-import { EmptyAvatar } from '@egen/ui-kit/src/components/autres/empty-avatar';
+import { EmptyAvatar } from '@egen/ui-kit/components/autres/empty-avatar';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

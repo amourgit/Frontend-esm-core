@@ -1,5 +1,5 @@
 import type React from 'react';
-import { AlertDemo } from '@egen/ui-kit/src/components/autres/alert-demo';
+import { AlertDemo } from '@egen/ui-kit/components/autres/alert-demo';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

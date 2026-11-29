@@ -1,5 +1,5 @@
 import type React from 'react';
-import { DataTableDemo } from '@egen/ui-kit/src/components/autres/data-table-demo';
+import { DataTableDemo } from '@egen/ui-kit/components/autres/data-table-demo';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

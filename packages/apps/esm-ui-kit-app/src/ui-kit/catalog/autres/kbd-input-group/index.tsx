@@ -1,5 +1,5 @@
 import type React from 'react';
-import { KbdInputGroup } from '@egen/ui-kit/src/components/autres/kbd-input-group';
+import { KbdInputGroup } from '@egen/ui-kit/components/autres/kbd-input-group';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

@@ -1,5 +1,5 @@
 import type React from 'react';
-import { FieldRadio } from '@egen/ui-kit/src/components/autres/field-radio';
+import { FieldRadio } from '@egen/ui-kit/components/autres/field-radio';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

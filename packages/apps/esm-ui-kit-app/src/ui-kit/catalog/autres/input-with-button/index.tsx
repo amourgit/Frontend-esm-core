@@ -1,5 +1,5 @@
 import type React from 'react';
-import { InputWithButton } from '@egen/ui-kit/src/components/autres/input-with-button';
+import { InputWithButton } from '@egen/ui-kit/components/autres/input-with-button';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

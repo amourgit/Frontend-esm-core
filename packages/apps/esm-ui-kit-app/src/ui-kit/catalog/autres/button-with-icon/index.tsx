@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ButtonWithIcon } from '@egen/ui-kit/src/components/autres/button-with-icon';
+import { ButtonWithIcon } from '@egen/ui-kit/components/autres/button-with-icon';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

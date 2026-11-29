@@ -1,5 +1,5 @@
 import type React from 'react';
-import { Checkbox } from '@egen/ui-kit/src/components/autres/checkbox';
+import { Checkbox } from '@egen/ui-kit/components/autres/checkbox';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

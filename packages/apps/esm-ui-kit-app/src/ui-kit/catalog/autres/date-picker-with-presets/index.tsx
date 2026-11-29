@@ -1,5 +1,5 @@
 import type React from 'react';
-import { DatePickerWithPresets } from '@egen/ui-kit/src/components/autres/date-picker-with-presets';
+import { DatePickerWithPresets } from '@egen/ui-kit/components/autres/date-picker-with-presets';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

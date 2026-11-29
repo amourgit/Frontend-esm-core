@@ -1,5 +1,5 @@
 import type React from 'react';
-import { SliderDemo } from '@egen/ui-kit/src/components/autres/slider-demo';
+import { SliderDemo } from '@egen/ui-kit/components/autres/slider-demo';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

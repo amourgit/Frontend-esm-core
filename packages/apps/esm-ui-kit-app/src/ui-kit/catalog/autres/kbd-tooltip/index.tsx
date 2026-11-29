@@ -1,5 +1,5 @@
 import type React from 'react';
-import { KbdTooltip } from '@egen/ui-kit/src/components/autres/kbd-tooltip';
+import { KbdTooltip } from '@egen/ui-kit/components/autres/kbd-tooltip';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ChartAreaAxes } from '@egen/ui-kit/src/components/autres/chart-area-axes';
+import { ChartAreaAxes } from '@egen/ui-kit/components/autres/chart-area-axes';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

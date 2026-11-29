@@ -1,5 +1,5 @@
 import type React from 'react';
-import { FormRhfComplex } from '@egen/ui-kit/src/components/autres/form-rhf-complex';
+import { FormRhfComplex } from '@egen/ui-kit/components/autres/form-rhf-complex';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

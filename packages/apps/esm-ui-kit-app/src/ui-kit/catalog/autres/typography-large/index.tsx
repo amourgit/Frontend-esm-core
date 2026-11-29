@@ -1,5 +1,5 @@
 import type React from 'react';
-import { TypographyLarge } from '@egen/ui-kit/src/components/autres/typography-large';
+import { TypographyLarge } from '@egen/ui-kit/components/autres/typography-large';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

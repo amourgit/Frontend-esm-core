@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ChartRadarMultiple } from '@egen/ui-kit/src/components/autres/chart-radar-multiple';
+import { ChartRadarMultiple } from '@egen/ui-kit/components/autres/chart-radar-multiple';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

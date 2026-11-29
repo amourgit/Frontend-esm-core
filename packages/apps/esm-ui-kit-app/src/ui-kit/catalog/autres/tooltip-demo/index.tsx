@@ -1,5 +1,5 @@
 import type React from 'react';
-import { TooltipDemo } from '@egen/ui-kit/src/components/autres/tooltip-demo';
+import { TooltipDemo } from '@egen/ui-kit/components/autres/tooltip-demo';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

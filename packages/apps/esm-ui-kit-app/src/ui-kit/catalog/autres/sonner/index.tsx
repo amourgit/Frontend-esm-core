@@ -1,5 +1,5 @@
 import type React from 'react';
-import { Toaster } from '@egen/ui-kit/src/components/autres/sonner';
+import { Toaster } from '@egen/ui-kit/components/autres/sonner';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

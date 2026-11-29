@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ItemGroupExample } from '@egen/ui-kit/src/components/autres/item-group';
+import { ItemGroupExample } from '@egen/ui-kit/components/autres/item-group';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

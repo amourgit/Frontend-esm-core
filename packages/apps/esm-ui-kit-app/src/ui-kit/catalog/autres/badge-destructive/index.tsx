@@ -1,5 +1,5 @@
 import type React from 'react';
-import { BadgeDestructive } from '@egen/ui-kit/src/components/autres/badge-destructive';
+import { BadgeDestructive } from '@egen/ui-kit/components/autres/badge-destructive';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

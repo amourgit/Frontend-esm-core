@@ -78,7 +78,7 @@ export default function FormRhfComplex() {
     },
   });
 
-  function onSubmit(data: z.infer<typeof formSchema>) {
+  function onSubmit(data: z.input<typeof formSchema>) {
     toast('You submitted the following values:', {
       description: (
         <pre className="mt-2 w-[320px] overflow-x-auto rounded-md bg-code p-4 text-code-foreground">

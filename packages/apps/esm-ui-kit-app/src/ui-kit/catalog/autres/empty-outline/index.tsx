@@ -1,5 +1,5 @@
 import type React from 'react';
-import { EmptyOutline } from '@egen/ui-kit/src/components/autres/empty-outline';
+import { EmptyOutline } from '@egen/ui-kit/components/autres/empty-outline';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

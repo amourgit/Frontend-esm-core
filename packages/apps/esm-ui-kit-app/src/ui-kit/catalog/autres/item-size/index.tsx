@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ItemSizeDemo } from '@egen/ui-kit/src/components/autres/item-size';
+import { ItemSizeDemo } from '@egen/ui-kit/components/autres/item-size';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

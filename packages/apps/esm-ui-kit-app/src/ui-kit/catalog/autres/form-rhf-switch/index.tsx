@@ -1,5 +1,5 @@
 import type React from 'react';
-import { FormRhfSwitch } from '@egen/ui-kit/src/components/autres/form-rhf-switch';
+import { FormRhfSwitch } from '@egen/ui-kit/components/autres/form-rhf-switch';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

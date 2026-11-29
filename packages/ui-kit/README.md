@@ -11,23 +11,90 @@ app via `import { ... } from '@egen/ui-kit'`.
 ```
 src/
   index.ts                          # barrel public — uniquement les composants « promus »
-  components/<catégorie>/<slug>/    # un dossier par item : index.ts de ré-export
+  components/<catégorie>/<slug>.ts  # un fichier par item : ré-export du registry
+  components/data/data-table/       # composant « maison » complet (plusieurs fichiers)
   registry/new-york-v4/             # code source partagé (fusion des registries importés)
   hooks/                            # hooks utilitaires (use-media-query, use-copy-to-clipboard)
+  theme/index.ts                    # façade sur @egen-civitas/esm-theme (thème runtime)
 scripts/
   add-component.mjs                 # import depuis un registry open-source
-  restructure-registry.mjs          # migration one-shot (registry partagé)
-  fix-item-indexes.mjs              # complétion des index (defaults nommés)
+  build.mjs                         # transpile swc src → dist (pattern framework)
 sources.json                        # registries externes connues
+egen.tw.css                         # entrée Tailwind v4 autonome (mapping → variables du thème)
 ```
 
-- **`components/<cat>/<slug>/index.ts`** : `export *` des fichiers de l'item +
+- **`components/<cat>/<slug>.ts`** : `export *` des fichiers de l'item +
   `export { default as X }` pour les `export default` nommés (le registry shadcn
   les utilise massivement).
 - **`registry/`** : arborescence partagée style projet shadcn — les imports
   `@/registry/new-york-v4/X` ont été réécrits en chemins relatifs à l'import.
 - **Catégories** : `data`, `forms`, `feedback`, `layout`, `navigation`, `media`,
   `autres` (zone d'attente des imports groupés, à trier).
+
+## Thème — aucune valeur codée en dur
+
+Les composants consomment des variables CSS (`var(--primary)`, `var(--background)`…),
+jamais de couleurs en dur. **Le contenu complet des thèmes provient du package
+framework `@egen-civitas/esm-theme`** (contrat Tweakcn : toutes les variables,
+clair + sombre, mode `.dark`, surcharges) :
+
+| Cas | Ce qu'il faut faire |
+| --- | --- |
+| App interne du core | Rien — le shell a déjà appelé `setupTheme()` (singleton). Utiliser `getThemeMode()` / `toggleThemeMode()` depuis `@egen/ui-kit/theme` si besoin. |
+| Application externe (Storybook…) | `import { setupUiKitTheme } from '@egen/ui-kit/theme'` puis `await setupUiKitTheme({ app: 'mon-app' })` au démarrage. Si l'app est servie à la **même origine** que le Core, `GET /api/theme` renvoie le thème résolu de la session (tenant, utilisateur, surcharges) — le thème courant exact. Sinon, le thème de repli embarqué dans esm-theme s'applique. |
+
+`@egen/ui-kit/theme` ré-exporte l'API complète d'esm-theme (`setupTheme`,
+`getTheme`, `getThemeMode`, `setThemeMode`, `toggleThemeMode`, `reloadTheme`,
+`ThemeStylesRuntime`, `defaultThemeStyles`, `themeStylesToCss`, types).
+
+## Styles — Tailwind v4
+
+`egen.tw.css` est une entrée Tailwind v4 **autonome** pour les consommateurs qui
+n'ont pas `@egen-civitas/tailwind-preset` (Storybook, app externe) :
+
+```ts
+import '@egen/ui-kit/egen.tw.css';   // une fois, avant les composants
+```
+
+Elle génère les utilitaires des composants du kit (`@source "./dist"`) et les
+rattache aux variables du thème (`@theme inline`). Dans le core, les apps
+utilisent le preset du framework et ajoutent `@source` vers `ui-kit/dist`
+(voir `esm-ui-kit-app/src/tailwind.tw.css`).
+
+## Consommer
+
+```ts
+import { DataTable } from '@egen/ui-kit';                                     // composant promu (barrel)
+import { DataTable } from '@egen/ui-kit/components/data/data-table';          // idem, sous-chemin explicite
+import { Badge } from '@egen/ui-kit/components/autres/badge';                 // item 'autres'
+import { Button } from '@egen/ui-kit/registry/new-york-v4/ui/button';         // source registry brute
+import { useMediaQuery } from '@egen/ui-kit/hooks/use-media-query';           // hook
+```
+
+| Sous-chemin | Contenu |
+| --- | --- |
+| `.` | composants promus (barrel `src/index.ts`) |
+| `./components/*` | un fichier par item (`components/<cat>/<slug>.ts`) |
+| `./registry/*` | sources registry brutes (`registry/new-york-v4/**`) |
+| `./hooks/*` | hooks utilitaires |
+| `./theme` | façade thème (`@egen-civitas/esm-theme`) |
+| `./egen.tw.css` | entrée Tailwind autonome |
+| `./sources.json` | registries externes connues |
+
+Promotion : déplacer `components/<cat>/<slug>.ts` vers sa catégorie et ajouter
+`export * from './components/<cat>/<slug>';` dans `src/index.ts`.
+
+## Build & publication
+
+```bash
+yarn workspace @egen/ui-kit build     # swc → dist + tsc → .d.ts (comme esm-styleguide)
+yarn workspace @egen/ui-kit test      # vitest
+yarn workspace @egen/ui-kit typescript
+```
+
+`dist/` est généré (gitignoré) ; `files`/`exports`/`publishConfig.access:
+restricted` sont prêts pour `npm publish` / `yarn npm publish` sous un scope
+client. `prepack` lance le build automatiquement.
 
 ## Importer des composants open-source
 
@@ -42,16 +109,6 @@ yarn workspace @egen/ui-kit add:component <source> --list=items.json   # liste l
 - Les items dépendant de `next/*` sont ignorés (incompatibles MF).
 - Le script affiche les dépendances npm requises → `yarn workspace @egen/ui-kit add …`.
 - Un stub de vitrine est généré dans `esm-ui-kit-app/src/ui-kit/catalog/<cat>/<slug>/`.
-
-## Consommer
-
-```ts
-import { DataTable } from '@egen/ui-kit';                                   // composant promu
-import { Badge } from '@egen/ui-kit/src/components/autres/badge';          // item 'autres'
-```
-
-Promotion : déplacer `components/<cat>/<slug>/` vers sa catégorie et ajouter
-`export * from './components/<cat>/<slug>';` dans `src/index.ts`.
 
 ## Vitrine de test
 

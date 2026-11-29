@@ -1,5 +1,5 @@
 import type React from 'react';
-import { SpinnerItem } from '@egen/ui-kit/src/components/autres/spinner-item';
+import { SpinnerItem } from '@egen/ui-kit/components/autres/spinner-item';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

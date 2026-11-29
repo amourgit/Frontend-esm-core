@@ -1,5 +1,5 @@
 import type React from 'react';
-import { SkeletonCard } from '@egen/ui-kit/src/components/autres/skeleton-card';
+import { SkeletonCard } from '@egen/ui-kit/components/autres/skeleton-card';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

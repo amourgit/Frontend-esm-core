@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ChartLineStep } from '@egen/ui-kit/src/components/autres/chart-line-step';
+import { ChartLineStep } from '@egen/ui-kit/components/autres/chart-line-step';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

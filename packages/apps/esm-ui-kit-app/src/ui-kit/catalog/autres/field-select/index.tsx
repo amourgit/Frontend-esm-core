@@ -1,5 +1,5 @@
 import type React from 'react';
-import { FieldSelect } from '@egen/ui-kit/src/components/autres/field-select';
+import { FieldSelect } from '@egen/ui-kit/components/autres/field-select';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

@@ -1,5 +1,5 @@
 import type React from 'react';
-import { FormRhfCheckbox } from '@egen/ui-kit/src/components/autres/form-rhf-checkbox';
+import { FormRhfCheckbox } from '@egen/ui-kit/components/autres/form-rhf-checkbox';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

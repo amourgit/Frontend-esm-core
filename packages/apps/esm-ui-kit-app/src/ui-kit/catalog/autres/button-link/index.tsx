@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ButtonLink } from '@egen/ui-kit/src/components/autres/button-link';
+import { ButtonLink } from '@egen/ui-kit/components/autres/button-link';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

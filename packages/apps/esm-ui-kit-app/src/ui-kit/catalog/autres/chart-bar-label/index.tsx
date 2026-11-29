@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ChartBarLabel } from '@egen/ui-kit/src/components/autres/chart-bar-label';
+import { ChartBarLabel } from '@egen/ui-kit/components/autres/chart-bar-label';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

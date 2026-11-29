@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ContextMenu } from '@egen/ui-kit/src/components/autres/context-menu';
+import { ContextMenu } from '@egen/ui-kit/components/autres/context-menu';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

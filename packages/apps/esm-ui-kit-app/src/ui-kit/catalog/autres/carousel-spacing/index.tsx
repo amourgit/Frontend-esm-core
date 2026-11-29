@@ -1,5 +1,5 @@
 import type React from 'react';
-import { CarouselSpacing } from '@egen/ui-kit/src/components/autres/carousel-spacing';
+import { CarouselSpacing } from '@egen/ui-kit/components/autres/carousel-spacing';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

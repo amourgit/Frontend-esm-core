@@ -1,5 +1,5 @@
 import type React from 'react';
-import { MessageGroup } from '@egen/ui-kit/src/components/autres/message';
+import { MessageGroup } from '@egen/ui-kit/components/autres/message';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

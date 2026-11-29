@@ -1,5 +1,5 @@
 import type React from 'react';
-import { FieldInput } from '@egen/ui-kit/src/components/autres/field-input';
+import { FieldInput } from '@egen/ui-kit/components/autres/field-input';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

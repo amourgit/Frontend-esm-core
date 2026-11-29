@@ -1,5 +1,5 @@
 import type React from 'react';
-import { TableDemo } from '@egen/ui-kit/src/components/autres/table-demo';
+import { TableDemo } from '@egen/ui-kit/components/autres/table-demo';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================
