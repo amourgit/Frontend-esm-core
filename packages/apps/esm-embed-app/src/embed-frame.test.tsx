@@ -14,7 +14,14 @@ import EmbedFrame from './embed-frame.component';
 
 const entry: any = {
   name: 'studio',
-  manifest: { name: 'studio', title: 'Studio', url: 'https://studio.exemple.org', route: 'studio', navigation: { mode: 'history' }, capabilities: {} },
+  manifest: {
+    name: 'studio',
+    title: 'Studio',
+    url: 'https://studio.exemple.org',
+    route: 'studio',
+    navigation: { mode: 'history' },
+    capabilities: {},
+  },
   approved: {},
   config: {},
   limits: {},
@@ -33,7 +40,11 @@ describe('EmbedFrame : contrat « page introuvable »', () => {
     render(<EmbedFrame entry={entry} core={core} />);
     expect(typeof created[0].onNotFound).toBe('function');
     created[0].onNotFound({ path: '/themes/inconnu' });
-    expect(replaceState).toHaveBeenCalledWith(expect.anything(), '', '/egen/spa/not-found?from=studio%2Fthemes%2Finconnu');
+    expect(replaceState).toHaveBeenCalledWith(
+      window.history.state,
+      '',
+      '/egen/spa/not-found?from=studio%2Fthemes%2Finconnu',
+    );
   });
 
   it('vue d’extension (widget dans un slot) : le signalement ne détourne pas la page hôte', () => {
