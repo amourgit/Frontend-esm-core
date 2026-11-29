@@ -1,0 +1,19 @@
+import type React from 'react';
+import { ChartAreaStep } from '@egen/ui-kit/src/components/autres/chart-area-step';
+import type { UiKitComponentEntry } from '../../../kit/types';
+
+// =============================================================================
+//  chart-area-step — entrée vitrine générée par packages/ui-kit/scripts/add-component.mjs
+//  Le composant vit dans @egen/ui-kit ; ici : données de démo + documentation.
+// =============================================================================
+
+const entry: UiKitComponentEntry = {
+  name: 'chart-area-step',
+  description: 'À documenter.',
+  component: ChartAreaStep as unknown as React.ComponentType<Record<string, unknown>>,
+  defaultProps: {},
+  usage: '<ChartAreaStep />',
+  propsDoc: [],
+};
+
+export default entry;

@@ -1,0 +1,19 @@
+import type React from 'react';
+import { ChartPieSimple } from '@egen/ui-kit/src/components/autres/chart-pie-simple';
+import type { UiKitComponentEntry } from '../../../kit/types';
+
+// =============================================================================
+//  chart-pie-simple — entrée vitrine générée par packages/ui-kit/scripts/add-component.mjs
+//  Le composant vit dans @egen/ui-kit ; ici : données de démo + documentation.
+// =============================================================================
+
+const entry: UiKitComponentEntry = {
+  name: 'chart-pie-simple',
+  description: 'À documenter.',
+  component: ChartPieSimple as unknown as React.ComponentType<Record<string, unknown>>,
+  defaultProps: {},
+  usage: '<ChartPieSimple />',
+  propsDoc: [],
+};
+
+export default entry;

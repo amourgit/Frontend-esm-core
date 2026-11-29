@@ -1,0 +1,27 @@
+{
+  "$schema": "https://egen.alpha.vercel.com/routes.schema.json",
+  "pages": [
+    {
+      "component": "root",
+      "route": "ui-kit",
+      "online": true,
+      "offline": false
+    }
+  ],
+  "extensions": [
+    {
+      "name": "ui-kit-nav-entry",
+      "slot": "topbar-nav-slot",
+      "component": "navEntry",
+      "online": true,
+      "offline": false,
+      "order": 0,
+      "meta": {
+        "section": "ui-kit",
+        "sectionLabel": "UI Kit",
+        "label": "UI Kit",
+        "route": "ui-kit"
+      }
+    }
+  ]
+}

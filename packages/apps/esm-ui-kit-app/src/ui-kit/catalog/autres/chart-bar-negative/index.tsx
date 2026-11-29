@@ -1,0 +1,19 @@
+import type React from 'react';
+import { ChartBarNegative } from '@egen/ui-kit/src/components/autres/chart-bar-negative';
+import type { UiKitComponentEntry } from '../../../kit/types';
+
+// =============================================================================
+//  chart-bar-negative — entrée vitrine générée par packages/ui-kit/scripts/add-component.mjs
+//  Le composant vit dans @egen/ui-kit ; ici : données de démo + documentation.
+// =============================================================================
+
+const entry: UiKitComponentEntry = {
+  name: 'chart-bar-negative',
+  description: 'À documenter.',
+  component: ChartBarNegative as unknown as React.ComponentType<Record<string, unknown>>,
+  defaultProps: {},
+  usage: '<ChartBarNegative />',
+  propsDoc: [],
+};
+
+export default entry;

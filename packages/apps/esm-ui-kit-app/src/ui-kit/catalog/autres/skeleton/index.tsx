@@ -1,0 +1,19 @@
+import type React from 'react';
+import { Skeleton } from '@egen/ui-kit/src/components/autres/skeleton';
+import type { UiKitComponentEntry } from '../../../kit/types';
+
+// =============================================================================
+//  skeleton — entrée vitrine générée par packages/ui-kit/scripts/add-component.mjs
+//  Le composant vit dans @egen/ui-kit ; ici : données de démo + documentation.
+// =============================================================================
+
+const entry: UiKitComponentEntry = {
+  name: 'skeleton',
+  description: 'À documenter.',
+  component: Skeleton as unknown as React.ComponentType<Record<string, unknown>>,
+  defaultProps: {},
+  usage: '<Skeleton />',
+  propsDoc: [],
+};
+
+export default entry;

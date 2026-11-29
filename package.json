@@ -4,7 +4,8 @@
   "private": true,
   "packageManager": "yarn@4.10.3",
   "workspaces": [
-    "packages/apps/*"
+    "packages/apps/*",
+    "packages/ui-kit"
   ],
   "resolutions": {
     "@types/react": "18.3.25",

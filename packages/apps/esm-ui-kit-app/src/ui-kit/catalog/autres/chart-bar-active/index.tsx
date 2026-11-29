@@ -1,0 +1,19 @@
+import type React from 'react';
+import { ChartBarActive } from '@egen/ui-kit/src/components/autres/chart-bar-active';
+import type { UiKitComponentEntry } from '../../../kit/types';
+
+// =============================================================================
+//  chart-bar-active — entrée vitrine générée par packages/ui-kit/scripts/add-component.mjs
+//  Le composant vit dans @egen/ui-kit ; ici : données de démo + documentation.
+// =============================================================================
+
+const entry: UiKitComponentEntry = {
+  name: 'chart-bar-active',
+  description: 'À documenter.',
+  component: ChartBarActive as unknown as React.ComponentType<Record<string, unknown>>,
+  defaultProps: {},
+  usage: '<ChartBarActive />',
+  propsDoc: [],
+};
+
+export default entry;

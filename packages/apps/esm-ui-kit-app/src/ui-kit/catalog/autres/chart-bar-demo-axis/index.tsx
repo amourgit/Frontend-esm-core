@@ -1,0 +1,19 @@
+import type React from 'react';
+import { Component } from '@egen/ui-kit/src/components/autres/chart-bar-demo-axis';
+import type { UiKitComponentEntry } from '../../../kit/types';
+
+// =============================================================================
+//  chart-bar-demo-axis — entrée vitrine générée par packages/ui-kit/scripts/add-component.mjs
+//  Le composant vit dans @egen/ui-kit ; ici : données de démo + documentation.
+// =============================================================================
+
+const entry: UiKitComponentEntry = {
+  name: 'chart-bar-demo-axis',
+  description: 'À documenter.',
+  component: Component as unknown as React.ComponentType<Record<string, unknown>>,
+  defaultProps: {},
+  usage: '<Component />',
+  propsDoc: [],
+};
+
+export default entry;

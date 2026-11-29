@@ -1,24 +1,3 @@
 {
-  "homeAppName": "Home",
-  "showcaseAsyncSelectDescription": "Sélecteur à options chargées de façon asynchrone (recherche « serveur » simulée, annulable) — simple et multiple.",
-  "showcaseAutocompleteDescription": "Material 3 capsule — single or multiple selection (chips), on-the-fly creation, loading state, customizable rendering and texts.",
-  "showcaseBackgroundsDescription": "Les pages déclarent leur fond avec <PageBackground> (rendu par l'hôte unique du shell). Ci-dessous, les briques utilisées, présentées dans des cadres bornés : GradientWave, AnimatedHomeBackground, DefaultPageBackground et GradientBlur.",
-  "showcaseCardsStatesDescription": "En-tête de carte, état vide (avec action « Ajouter ») et état d'erreur (ErrorCard est un alias d'ErrorState).",
-  "showcaseComboboxDescription": "Trigger + search in a popover (shadcn design without Radix/cmdk) — groups, icons, custom filter, configurable placement.",
-  "showcaseContentSectionDescription": "Section de contenu standard : titre, description, actions à droite ; variantes transparent / panel / bare.",
-  "showcaseDatePickersDescription": "Sélecteurs de date et de période : valeur par défaut, erreur, désactivé, petite taille, bornes min/max.",
-  "showcaseFiltersDescription": "Barre de filtres composables (démo commentée du framework : FilterBarDemo) et barre d'outils documentaire (catégorie, tri, vue, type).",
-  "showcaseHeroMosaicDescription": "Mosaïque « À la une » : une tuile principale et jusqu'à quatre tuiles secondaires (HeroTileCard).",
-  "showcaseIconsDescription": "",
-  "showcaseIconsSearch": "Filtrer les icônes et pictogrammes…",
-  "showcaseMorphSelectDescription": "Select whose trigger morphs into the panel (shared layout) — composable: MorphSelectTrigger / Value / Content / Item.",
-  "showcaseNotificationsDescription": "API impérative d'alertes : notifications inline (auto-fermantes ou avec action), notifications actionnables et snackbars. Un bouton par type.",
-  "showcaseOverflowMenuDescription": "Menu de débordement (⋮) personnalisable : éléments, séparateur, élément désactivé ou dangereux.",
-  "showcasePageHeaderPaginationDescription": "En-tête de page (seul ou enveloppant PageHeaderContent), barre de pagination et wrapper responsive (Layer Carbon sur tablette).",
-  "showcasePictogramsDescription": "",
-  "showcaseSiteBasicsDescription": "Briques de l'espace Sites : bannière (avec bouton suivre), barre de recherche avec filtres et en-tête de panneau.",
-  "showcaseSitesDescription": "Mise en page à onglets d’un site et ses six panneaux (applications, ressources, tâches, activité, membres, paramètres), alimentés ici par des données de démonstration.",
-  "showcaseTagsDatapointDescription": "Étiquettes de classification (couleurs configurables).",
-  "showcaseTopBarPrimitivesDescription": "Primitives de la TopBar : bouton icône avec pastille de compteur, avatar (image ou initiales) et séparateur — états normal et actif.",
-  "showcaseXboxSoundsDescription": "Interface sound effects (Web Audio, no files) — click a button to play the sound; mute state is remembered."
+  "homeAppName": "Home"
 }

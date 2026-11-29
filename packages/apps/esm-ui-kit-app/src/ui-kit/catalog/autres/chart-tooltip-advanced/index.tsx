@@ -1,0 +1,19 @@
+import type React from 'react';
+import { ChartTooltipAdvanced } from '@egen/ui-kit/src/components/autres/chart-tooltip-advanced';
+import type { UiKitComponentEntry } from '../../../kit/types';
+
+// =============================================================================
+//  chart-tooltip-advanced — entrée vitrine générée par packages/ui-kit/scripts/add-component.mjs
+//  Le composant vit dans @egen/ui-kit ; ici : données de démo + documentation.
+// =============================================================================
+
+const entry: UiKitComponentEntry = {
+  name: 'chart-tooltip-advanced',
+  description: 'À documenter.',
+  component: ChartTooltipAdvanced as unknown as React.ComponentType<Record<string, unknown>>,
+  defaultProps: {},
+  usage: '<ChartTooltipAdvanced />',
+  propsDoc: [],
+};
+
+export default entry;

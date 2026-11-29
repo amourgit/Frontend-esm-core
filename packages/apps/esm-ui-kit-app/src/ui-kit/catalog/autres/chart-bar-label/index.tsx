@@ -1,0 +1,19 @@
+import type React from 'react';
+import { ChartBarLabel } from '@egen/ui-kit/src/components/autres/chart-bar-label';
+import type { UiKitComponentEntry } from '../../../kit/types';
+
+// =============================================================================
+//  chart-bar-label — entrée vitrine générée par packages/ui-kit/scripts/add-component.mjs
+//  Le composant vit dans @egen/ui-kit ; ici : données de démo + documentation.
+// =============================================================================
+
+const entry: UiKitComponentEntry = {
+  name: 'chart-bar-label',
+  description: 'À documenter.',
+  component: ChartBarLabel as unknown as React.ComponentType<Record<string, unknown>>,
+  defaultProps: {},
+  usage: '<ChartBarLabel />',
+  propsDoc: [],
+};
+
+export default entry;
