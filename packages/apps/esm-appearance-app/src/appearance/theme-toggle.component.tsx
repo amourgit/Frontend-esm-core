@@ -1,55 +1,73 @@
-import React, { useEffect, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Moon, Sun } from 'lucide-react';
-import { getTheme, getThemeMode, toggleThemeMode, type ThemeMode } from '@egen-civitas/esm-theme';
+import { Palette } from 'lucide-react';
+import { getThemeMode, setThemeMode, type ThemeMode } from '@egen-civitas/esm-theme';
 import { OptionButton } from './option-button.component';
+import ThemeModal from './theme-modal.component';
 
-/**
- * Bascule clair/sombre branchée sur le runtime de thème EGEN
- * (`@egen-civitas/esm-theme`). Réactive via `getTheme().subscribe`.
- * Toujours affichée : le basculeur de thème est un contrôle permanent de la
- * TopBar (déclaré `persistent` dans routes.json pour survivre à la recherche
- * mobile), et ne dépend d'aucune prop d'état pour être rendu.
- */
 /** Props transmises par la TopBar à ses extensions : acceptées pour compatibilité, non utilisées. */
 interface TopBarState {
   isDesktop?: boolean;
 }
 
-const initialMode = (): ThemeMode => {
+/** Durée d'appui long (ms) avant l'ouverture du modal d'apparence. */
+const LONG_PRESS_MS = 3000;
+
+const currentMode = (): ThemeMode => {
   const mode = getThemeMode();
   if (mode) return mode;
-  // Runtime pas encore prêt (ou version de shell sans initialisation partagée) :
-  // on lit la classe `dark` réellement posée sur <html> — l'icône est correcte
-  // dès le premier rendu, sans attendre la souscription.
   return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
 };
 
+/**
+ * Bouton « Apparence » de la TopBar :
+ * - clic simple → bascule clair/sombre directe ;
+ * - appui long (3 s) → modal d'apparence (tokens + surcharge JSON).
+ * Toujours affiché — contrôle permanent (`persistent` dans routes.json).
+ */
 const ThemeToggle: React.FC<TopBarState> = () => {
   const { t } = useTranslation();
-  const [mode, setMode] = useState<ThemeMode>(initialMode);
+  const [open, setOpen] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const longPressedRef = useRef(false);
 
-  useEffect(() => {
-    let unsubscribe: (() => void) | undefined;
-    try {
-      unsubscribe = getTheme().subscribe((e) => {
-        if (e.type === 'mode') setMode(e.mode);
-      });
-    } catch {
-      // Thème pas encore initialisé (ex. rendu isolé en test) — état initial conservé.
+  const startPress = () => {
+    longPressedRef.current = false;
+    timerRef.current = setTimeout(() => {
+      longPressedRef.current = true;
+      setOpen(true);
+    }, LONG_PRESS_MS);
+  };
+
+  const endPress = () => {
+    if (timerRef.current !== null) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
     }
-    return () => unsubscribe?.();
-  }, []);
+  };
 
-  const isDark = mode === 'dark';
+  const handleClick = () => {
+    if (longPressedRef.current) {
+      longPressedRef.current = false;
+      return;
+    }
+    setThemeMode(currentMode() === 'dark' ? 'light' : 'dark');
+  };
 
   return (
     <div className="relative flex items-center overflow-visible">
       <OptionButton
-        label={isDark ? t('switchToLightMode', 'Passer en mode clair') : t('switchToDarkMode', 'Passer en mode sombre')}
-        onClick={() => toggleThemeMode()}
-        icon={isDark ? <Sun className="w-4 h-4 sm:w-4.5 sm:h-4.5" /> : <Moon className="w-4 h-4 sm:w-4.5 sm:h-4.5" />}
+        label={t('themeModalOpen', 'Apparence et thème')}
+        onClick={handleClick}
+        onMouseDown={startPress}
+        onMouseUp={endPress}
+        onMouseLeave={endPress}
+        onTouchStart={startPress}
+        onTouchEnd={endPress}
+        onTouchCancel={endPress}
+        icon={<Palette className="w-4 h-4 sm:w-4.5 sm:h-4.5" />}
       />
+      <ThemeModal open={open} onOpenChange={setOpen} />
     </div>
   );
 };

@@ -1,6 +1,10 @@
 import { ThemeStylesRuntime } from '@egen-civitas/esm-theme';
 import theme from './local-theme.json';
 
+// Thème de démarrage par défaut (document déposé dans local-theme.json).
+// La surcharge du modal (localStorage) vient ensuite se superposer par-dessus,
+// sans jamais le modifier : les deux coexistent en cascade CSS.
+export const baseThemeDocument = theme;
 export const themeDocument = theme;
 
 // Prévisualisation locale d'un thème (document new-theme.json déposé ici tel quel).
@@ -30,7 +34,7 @@ export function flattenTokens(node: unknown, prefix = '', out: Record<string, st
 // n'importe quel thème déposé dans local-theme.json est prévisualisé tel quel.
 const overrideId = theme.meta?.name ?? 'local-theme';
 
-// Independants du mode : posés sur :root, ils valent aussi en .dark.
+// Tokens indépendants du mode : posés sur :root, ils valent aussi en .dark.
 const rootTokens = flattenTokens(theme.tokens);
 
 // Le partage MF d'esm-theme est asynchrone (`eager: false`) : à l'évaluation de ce module,

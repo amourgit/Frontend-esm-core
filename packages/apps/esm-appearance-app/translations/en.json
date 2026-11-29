@@ -1,6 +1,26 @@
 {
   "enterFullscreen": "Plein écran",
   "exitFullscreen": "Quitter le plein écran",
-  "switchToDarkMode": "Passer en mode sombre",
-  "switchToLightMode": "Passer en mode clair"
+  "themeModalOpen": "Apparence et thème",
+  "themeModalTitle": "Apparence",
+  "themeMode": "Mode",
+  "themeModeDark": "Sombre",
+  "themeModeLight": "Clair",
+  "themeOverrideActive": "Surcharge active",
+  "themeOverrideApplied": "Surcharge appliquée — persistée, survit au rechargement.",
+  "themeOverrideApply": "Appliquer",
+  "themeOverrideExport": "Exporter",
+  "themeOverrideExportBase": "Base",
+  "themeOverrideImport": "Importer",
+  "themeOverrideInactive": "Thème de base",
+  "themeOverrideInvalid": "Document invalide.",
+  "themeOverrideJson": "Document de thème JSON",
+  "themeOverrideLoadUrl": "Charger",
+  "themeOverrideReset": "Surcharge retirée — thème de base rétabli.",
+  "themeOverrideResetButton": "Réinitialiser",
+  "themeOverrideSection": "Surcharge JSON",
+  "themeOverrideUrlError": "URL inaccessible (CORS, réseau ou JSON invalide). Collez le contenu ou importez le fichier.",
+  "themeOverrideUrlPlaceholder": "https://…/theme.json",
+  "themeTokensEmpty": "Aucun token",
+  "themeTokensTitle": "Tokens — mode {{mode}}"
 }

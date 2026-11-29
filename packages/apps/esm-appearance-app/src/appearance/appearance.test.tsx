@@ -1,45 +1,81 @@
 import React from 'react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { getTheme, getThemeMode, toggleThemeMode } from '@egen-civitas/esm-theme';
+import { getTheme, getThemeMode, setThemeMode } from '@egen-civitas/esm-theme';
 import FullscreenToggle from './fullscreen-toggle.component';
 import ThemeToggle from './theme-toggle.component';
 
 vi.mock('@egen-civitas/esm-theme', () => ({
   getTheme: vi.fn(),
   getThemeMode: vi.fn(),
+  setThemeMode: vi.fn(),
   toggleThemeMode: vi.fn(),
+}));
+
+vi.mock('@egen-civitas/esm-framework', () => ({
+  CardModal: ({ open, children }: { open?: boolean; children?: React.ReactNode }) =>
+    open ? <div data-testid="theme-modal">{children}</div> : null,
 }));
 
 describe('ThemeToggle', () => {
   beforeEach(() => {
+    vi.useFakeTimers();
+    window.localStorage.clear();
     vi.mocked(getThemeMode).mockReturnValue('dark');
     vi.mocked(getTheme).mockReturnValue({ subscribe: vi.fn(() => () => {}) } as never);
   });
 
-  it('propose de passer en mode clair quand le thème est sombre, et bascule au clic', async () => {
-    render(<ThemeToggle />);
-
-    await userEvent.click(screen.getByRole('button', { name: /mode clair/i }));
-
-    expect(toggleThemeMode).toHaveBeenCalledTimes(1);
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
-  it('suit le runtime de thème : le libellé change quand le mode change', () => {
-    let listener: (event: { type: string; mode?: string }) => void = () => {};
-    vi.mocked(getTheme).mockReturnValue({
-      subscribe: vi.fn((fn) => {
-        listener = fn;
-        return () => {};
-      }),
-    } as never);
+  const toggleButton = () => screen.getByRole('button', { name: /apparence/i });
+
+  /** Appui long de 3 s : mousedown → attente → mouseup → click (comme le navigateur). */
+  const longPress = () => {
+    const button = toggleButton();
+    fireEvent.mouseDown(button);
+    act(() => void vi.advanceTimersByTime(3000));
+    fireEvent.mouseUp(button);
+    fireEvent.click(button);
+  };
+
+  it('bascule directement le mode clair/sombre au clic simple, sans ouvrir le modal', () => {
     render(<ThemeToggle />);
-    expect(screen.getByRole('button', { name: /mode clair/i })).toBeInTheDocument();
 
-    act(() => listener({ type: 'mode', mode: 'light' }));
+    fireEvent.click(toggleButton());
+    expect(setThemeMode).toHaveBeenCalledWith('light');
+    expect(screen.queryByTestId('theme-modal')).not.toBeInTheDocument();
 
-    expect(screen.getByRole('button', { name: /mode sombre/i })).toBeInTheDocument();
+    vi.mocked(getThemeMode).mockReturnValue('light');
+    fireEvent.click(toggleButton());
+    expect(setThemeMode).toHaveBeenCalledWith('dark');
+  });
+
+  it('ouvre le modal d’apparence après un appui long de 3 s, avec bascule de mode et tokens', () => {
+    render(<ThemeToggle />);
+
+    longPress();
+
+    expect(screen.getByTestId('theme-modal')).toBeInTheDocument();
+    expect(setThemeMode).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: /clair/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /sombre/i })).toBeInTheDocument();
+    expect(screen.getByLabelText(/document de thème json/i)).toBeInTheDocument();
+  });
+
+  it('un appui relâché avant 3 s ne fait que basculer le mode', () => {
+    render(<ThemeToggle />);
+
+    const button = toggleButton();
+    fireEvent.mouseDown(button);
+    act(() => void vi.advanceTimersByTime(2999));
+    fireEvent.mouseUp(button);
+    fireEvent.click(button);
+
+    expect(setThemeMode).toHaveBeenCalledWith('light');
+    expect(screen.queryByTestId('theme-modal')).not.toBeInTheDocument();
   });
 
   it("démarre en mode sombre quand le thème n'est pas initialisé, sans planter", () => {
@@ -47,17 +83,17 @@ describe('ThemeToggle', () => {
     vi.mocked(getTheme).mockImplementation(() => {
       throw new Error('thème non initialisé');
     });
-    // Repli sur la classe `dark` réellement posée sur <html>.
     document.documentElement.classList.add('dark');
     render(<ThemeToggle />);
 
-    expect(screen.getByRole('button', { name: /mode clair/i })).toBeInTheDocument();
+    longPress();
+    expect(screen.getByTestId('theme-modal')).toBeInTheDocument();
     document.documentElement.classList.remove('dark');
   });
 
   it('reste visible quelle que soit la taille d’écran : contrôle permanent de la TopBar', () => {
     render(<ThemeToggle isDesktop={false} />);
-    expect(screen.getByRole('button', { name: /mode clair/i })).toBeInTheDocument();
+    expect(toggleButton()).toBeInTheDocument();
   });
 });
 
