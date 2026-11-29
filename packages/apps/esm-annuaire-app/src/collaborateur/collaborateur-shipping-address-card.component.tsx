@@ -86,7 +86,7 @@ export function CollaborateurShippingAddressCard({
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center">
           <div className="relative flex items-center justify-center">
             <span className="w-7 h-7 rounded-full bg-warning-500/30 animate-ping absolute" />
-            <div className="w-6 h-6 rounded-full flex items-center justify-center text-primary-foreground shadow-lg border border-border z-10 bg-card">
+            <div className="w-6 h-6 rounded-full flex items-center justify-center text-card-foreground shadow-lg border border-border z-10 bg-card">
               <MapPin className="w-3.5 h-3.5 fill-current" />
             </div>
           </div>

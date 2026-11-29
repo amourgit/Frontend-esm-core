@@ -24,7 +24,7 @@ export default function HomeAppToolbar() {
     >
       <span
         aria-hidden="true"
-        className="flex h-6 w-6 items-center justify-center rounded-md text-[11px] font-bold text-(--primary-foreground) bg-card"
+        className="flex h-6 w-6 items-center justify-center rounded-md text-[11px] font-bold text-card-foreground bg-card"
       >
         AC
       </span>

@@ -171,10 +171,10 @@ END:VCARD`;
                 onClose();
                 navigate(`/annuaire/${getEmployeeUuid(employee)}/details`);
               }}
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 text-primary-foreground font-bold border border-primary shadow-sm transition-all bg-card"
+              className="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 text-card-foreground font-bold border border-primary shadow-sm transition-all bg-card"
               title="Ouvrir la page profil détaillée"
             >
-              <Sparkles className="w-3.5 h-3.5 text-primary-foreground" />
+              <Sparkles className="w-3.5 h-3.5 text-card-foreground" />
               <span>Page détaillée</span>
             </button>
           </div>

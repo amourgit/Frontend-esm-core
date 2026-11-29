@@ -42,7 +42,7 @@ describe('LogsPanel', () => {
     expect(rows()).toHaveLength(2);
     expect(rows()[0]).toHaveAttribute('data-level', 'error');
     expect(rows()[1]).toHaveAttribute('data-level', 'success');
-    expect(screen.getByText('Erreur critique')).toHaveStyle({ color: '#f87171' });
+    expect(screen.getByText('Erreur critique').style.color).toBe('var(--destructive)');
     expect(screen.getByText('2 / 2 lignes')).toBeInTheDocument();
   });
 

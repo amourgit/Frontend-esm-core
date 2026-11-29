@@ -30,7 +30,7 @@ export const OptionButton = forwardRef<HTMLButtonElement, OptionButtonProps>(fun
     >
       {icon}
       {showBadge ? (
-        <span className="absolute -top-1.5 -right-2 bg-(--destructive) text-(--primary-foreground) text-[9px] sm:text-[10px] font-bold min-w-[16px] sm:min-w-[17px] h-[16px] sm:h-[17px] px-1 rounded-full flex items-center justify-center shadow-md ring-2 ring-(--background) leading-none pointer-events-none z-30">
+        <span className="absolute -top-1.5 -right-2 bg-(--destructive) text-(--destructive-foreground) text-[9px] sm:text-[10px] font-bold min-w-[16px] sm:min-w-[17px] h-[16px] sm:h-[17px] px-1 rounded-full flex items-center justify-center shadow-md ring-2 ring-(--background) leading-none pointer-events-none z-30">
           {badge}
         </span>
       ) : null}

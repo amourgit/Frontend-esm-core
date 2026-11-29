@@ -65,7 +65,7 @@
   font: inherit;
 }
 .search:focus-within {
-  border-color: var(--logs-info);
+  border-color: var(--ring);
 }
 
 .levels {
@@ -99,8 +99,8 @@
 }
 .chip[aria-pressed='true'] {
   color: var(--chip-color);
-  border-color: var(--chip-color);
-  background: color-mix(in srgb, var(--chip-color) 14%, transparent);
+  border-color: color-mix(in srgb, var(--chip-color) 25%, transparent);
+  background: color-mix(in srgb, var(--chip-color) 10%, transparent);
 }
 .chip[data-level='error'] {
   --chip-color: var(--logs-error);
@@ -160,7 +160,7 @@
   color: var(--logs-fg);
 }
 .iconButton[aria-pressed='true'] {
-  color: var(--logs-info);
+  color: var(--primary);
   border-color: var(--logs-line);
 }
 .iconButton[data-done] {
@@ -172,7 +172,7 @@
   pointer-events: none;
 }
 .iconButton:focus-visible {
-  outline: 2px solid var(--logs-info);
+  outline: 2px solid var(--ring);
   outline-offset: 1px;
 }
 
@@ -198,11 +198,11 @@
 }
 .row[data-level='error'] {
   --row-color: var(--logs-error);
-  background: color-mix(in srgb, var(--logs-error) 9%, transparent);
+  background: color-mix(in srgb, var(--logs-error) 10%, transparent);
 }
 .row[data-level='warn'] {
   --row-color: var(--logs-warn);
-  background: color-mix(in srgb, var(--logs-warn) 8%, transparent);
+  background: color-mix(in srgb, var(--logs-warn) 10%, transparent);
 }
 .row[data-level='success'] {
   --row-color: var(--logs-success);

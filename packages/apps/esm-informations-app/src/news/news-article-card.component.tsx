@@ -97,7 +97,7 @@ export function NewsArticleCard({
         {/* Optional Featured Indicator */}
         {article.featured && (
           <div className="absolute bottom-3 left-3 z-10">
-            <span className="px-2 py-0.5 rounded bg-warning-500/90 text-primary-foreground text-[10px] font-extrabold uppercase tracking-wider shadow">
+            <span className="px-2 py-0.5 rounded bg-warning-500 text-(--warning-foreground,var(--primary-foreground)) text-[10px] font-extrabold uppercase tracking-wider shadow">
               À la une
             </span>
           </div>

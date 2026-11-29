@@ -178,7 +178,7 @@
 
 .layoutGridContentTitle {
   margin: 0 0 0.5rem;
-  color: var(--primary-foreground);
+  color: var(--card-foreground);
   font-size: var(--text-lg);
   font-weight: var(--font-weight-bold);
 }

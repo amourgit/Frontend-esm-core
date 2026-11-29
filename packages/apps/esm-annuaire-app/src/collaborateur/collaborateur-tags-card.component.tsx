@@ -83,7 +83,7 @@ export function CollaborateurTagsCard({ employee, onShowToast }: CollaborateurTa
           />
           <button
             type="submit"
-            className="px-3 py-1.5 rounded-lg bg-warning-500 text-primary-foreground font-semibold text-xs hover:bg-warning-500 transition-colors"
+            className="px-3 py-1.5 rounded-lg bg-warning-500 text-(--warning-foreground,var(--primary-foreground)) font-semibold text-xs hover:bg-warning-500 transition-colors"
           >
             Ajouter
           </button>

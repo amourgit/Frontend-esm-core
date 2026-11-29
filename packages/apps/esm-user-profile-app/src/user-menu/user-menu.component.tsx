@@ -68,12 +68,12 @@ const UserMenu: React.FC<TopBarState> = ({ isActivePanel, togglePanel, searchOpe
           contentClassName="p-2.5"
           header={
             <div className="flex items-center gap-2.5" role="menu" aria-label={t('userMenu', 'Menu utilisateur')}>
-              <div className="relative w-9 h-9 rounded-full flex items-center justify-center shrink-0 text-(--primary-foreground) text-sm font-bold border border-border shadow-xs bg-card">
+              <div className="relative w-9 h-9 rounded-full flex items-center justify-center shrink-0 text-card-foreground text-sm font-bold border border-border shadow-xs bg-card">
                 {initial}
                 <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-(--success) ring-1 ring-(--background)" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="font-bold text-(--primary-foreground) text-xs truncate">{displayName}</p>
+                <p className="font-bold text-popover-foreground text-xs truncate">{displayName}</p>
                 {systemId && <p className="text-[10px] text-(--muted-foreground) truncate">{systemId}</p>}
               </div>
             </div>

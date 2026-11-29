@@ -11,8 +11,18 @@ export interface AnsiSegment {
   underline?: boolean;
 }
 
-const BASE = ['#6b7280', '#f87171', '#4ade80', '#facc15', '#60a5fa', '#c084fc', '#22d3ee', '#e5e7eb'];
-const BRIGHT = ['#9ca3af', '#fca5a5', '#86efac', '#fde047', '#93c5fd', '#d8b4fe', '#67e8f9', '#ffffff'];
+// Les 16 couleurs ANSI de base viennent du thème (aucune couleur en dur) ; les 256 couleurs / RGB restent des données du log.
+const BASE = [
+  'var(--muted-foreground)',
+  'var(--destructive)',
+  'var(--success)',
+  'var(--warning)',
+  'var(--info)',
+  'var(--chart-5)',
+  'var(--chart-2)',
+  'var(--foreground)',
+];
+const BRIGHT = BASE;
 
 function color256(n: number): string | undefined {
   if (n < 0 || n > 255) return undefined;
