@@ -367,7 +367,7 @@ END:VCARD`;
                 playXboxSound('select');
                 window.location.href = `mailto:${employee.email}`;
               }}
-              className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-info-500 hover:bg-info-500/90 text-foreground flex items-center gap-1.5 shadow-md transition-colors"
+              className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-info-500 hover:bg-info-500/90 text-(--info-foreground,var(--primary-foreground)) flex items-center gap-1.5 shadow-md transition-colors"
             >
               <Mail className="w-3.5 h-3.5" />
               <span>Contacter via Outlook</span>
@@ -379,7 +379,7 @@ END:VCARD`;
                 playXboxSound('select');
                 if (onShowNotification) onShowNotification(`Chat Teams lancé avec ${employee.fullName}`, 'success');
               }}
-              className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-secondary hover:bg-secondary/90 text-foreground flex items-center gap-1.5 shadow-md transition-colors"
+              className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-secondary hover:bg-secondary/90 text-secondary-foreground flex items-center gap-1.5 shadow-md transition-colors"
             >
               <Briefcase className="w-3.5 h-3.5" />
               <span>Discuter sur Teams</span>

@@ -774,7 +774,7 @@ export default ClickExpandGallery;
 //        item: 'rounded-xl border border-border bg-muted-foreground',
 //        itemOpen: 'rounded-xl border border-secondary bg-muted-foreground',
 //        title: 'text-base font-semibold text-foreground',
-//        actionPrimary: 'bg-secondary text-foreground hover:bg-secondary/90',
+//        actionPrimary: 'bg-secondary text-secondary-foreground hover:bg-secondary/90',
 //        focus: 'focus-visible:ring-secondary/50',
 //      }}
 //    />

@@ -1114,7 +1114,7 @@ export function AnnuairePage({ onShowNotification, employees: employeesProp, onR
                     }}
                     aria-label={t.searchAria}
                     placeholder={t.searchPlaceholder}
-                    className="w-full pl-9 pr-9 py-1.5 sm:py-2 rounded-full bg-card hover:bg-card focus:bg-card border border-border focus:border-primary/80 text-foreground placeholder-muted-foreground text-xs sm:text-sm shadow-md focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all truncate"
+                    className="w-full pl-9 pr-9 py-1.5 sm:py-2 rounded-full bg-card hover:bg-card focus:bg-card border border-border focus:border-primary text-foreground placeholder-muted-foreground text-xs sm:text-sm shadow-md focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all truncate"
                   />
                   <AnimatePresence>
                     {searchQuery && (
@@ -1484,7 +1484,7 @@ export function AnnuairePage({ onShowNotification, employees: employeesProp, onR
                           ? 'font-black text-primary-foreground'
                           : isAvailable
                             ? 'cursor-pointer text-muted-foreground hover:bg-accent hover:text-foreground'
-                            : 'cursor-not-allowed text-muted-foreground opacity-40'
+                            : 'cursor-not-allowed text-muted-foreground opacity-50'
                       }`}
                       title={isAll ? t.letterAllTitle : t.letterTitle(letter)}
                     >

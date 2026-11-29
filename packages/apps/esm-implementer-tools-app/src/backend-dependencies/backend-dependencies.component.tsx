@@ -55,9 +55,9 @@ export const BackendDependencies: React.FC<BackendDependencies> = ({ backendDepe
                         <TableCell>{dep.name}</TableCell>
                         <TableCell>
                           {dep.type === 'missing' ? (
-                            <span style={{ color: 'red' }}>{t('missing', 'Missing')}</span>
+                            <span style={{ color: 'var(--destructive)' }}>{t('missing', 'Missing')}</span>
                           ) : dep.type === 'version-mismatch' ? (
-                            <span style={{ color: 'red' }}>{dep.installedVersion}</span>
+                            <span style={{ color: 'var(--destructive)' }}>{dep.installedVersion}</span>
                           ) : (
                             <span>{dep.installedVersion}</span>
                           )}

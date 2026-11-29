@@ -218,7 +218,7 @@ export function NewsArticleCard({
                 playXboxSound('select');
                 onArticleClick(article);
               }}
-              className="px-3 py-1.5 rounded-lg bg-success-500 hover:bg-success-500/90 text-foreground font-semibold text-xs transition-colors flex items-center gap-1.5 cursor-pointer shadow-md"
+              className="px-3 py-1.5 rounded-lg bg-success-500 hover:bg-success-500/90 text-(--success-foreground,var(--primary-foreground)) font-semibold text-xs transition-colors flex items-center gap-1.5 cursor-pointer shadow-md"
             >
               <span>Consulter</span>
               <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />

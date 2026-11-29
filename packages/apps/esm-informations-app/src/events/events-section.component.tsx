@@ -228,7 +228,7 @@ export function EventsSection({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Rechercher un événement, un lieu, un intervenant, un mot-clé..."
-            className="w-full pl-12 pr-12 py-3 rounded-full bg-card hover:bg-card focus:bg-card border border-border focus:border-success-500/80 text-foreground placeholder-muted-foreground text-sm shadow-lg focus:outline-none focus:ring-2 focus:ring-success-500/20 transition-all"
+            className="w-full pl-12 pr-12 py-3 rounded-full bg-card hover:bg-card focus:bg-card border border-border focus:border-success-500 text-foreground placeholder-muted-foreground text-sm shadow-lg focus:outline-none focus:ring-2 focus:ring-success-500/20 transition-all"
           />{' '}
           {searchQuery && (
             <button
@@ -277,7 +277,7 @@ export function EventsSection({
           </p>
           <button
             onClick={handleResetFilters}
-            className="mt-2 px-4 py-2 rounded-xl bg-success-500 hover:bg-success-500/90 text-foreground font-semibold text-xs cursor-pointer transition-colors"
+            className="mt-2 px-4 py-2 rounded-xl bg-success-500 hover:bg-success-500/90 text-(--success-foreground,var(--primary-foreground)) font-semibold text-xs cursor-pointer transition-colors"
           >
             Réinitialiser les filtres
           </button>

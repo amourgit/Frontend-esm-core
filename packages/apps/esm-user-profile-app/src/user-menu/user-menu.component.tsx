@@ -53,9 +53,9 @@ const UserMenu: React.FC<TopBarState> = ({ isActivePanel, togglePanel, searchOpe
         aria-label={t('userMenuTooltip', 'Mon compte : {{name}}', { name: displayName })}
         title={displayName}
         data-tutorial-target="user-settings"
-        className={`w-5.5 h-5.5 sm:w-6 sm:h-6 rounded-full overflow-hidden border shadow-2xs shrink-0 ml-0.5 sm:ml-1 cursor-pointer transition-all duration-150 hover:ring-2 hover:ring-(--primary)/30 flex items-center justify-center p-0 focus:outline-none aspect-square text-(--primary-foreground) text-[10px] font-bold bg-card ${
+        className={`w-5.5 h-5.5 sm:w-6 sm:h-6 rounded-full overflow-hidden border shadow-2xs shrink-0 ml-0.5 sm:ml-1 cursor-pointer transition-all duration-150 hover:ring-2 hover:ring-(--primary)/50 flex items-center justify-center p-0 focus:outline-none aspect-square text-(--primary-foreground) text-[10px] font-bold bg-card ${
           open
-            ? 'border-(--primary) ring-2 ring-(--primary)/30'
+            ? 'border-(--primary) ring-2 ring-(--primary)/50'
             : 'border-border hover:border-(--primary)'
         }`}
       >

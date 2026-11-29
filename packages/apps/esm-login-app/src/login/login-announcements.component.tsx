@@ -9,9 +9,9 @@ type Announcement = ConfigSchema['announcements'][number];
 const KIND_STYLES: Record<string, { box: string; Icon: React.ElementType }> = {
   info: { box: 'border-primary/25 bg-primary/10', Icon: Info },
   'info-square': { box: 'border-primary/25 bg-primary/10', Icon: Info },
-  success: { box: 'border-(--success)/40 bg-(--success)/15', Icon: CheckCircle2 },
-  warning: { box: 'border-(--warning)/40 bg-(--warning)/15', Icon: AlertTriangle },
-  'warning-alt': { box: 'border-(--warning)/40 bg-(--warning)/15', Icon: AlertTriangle },
+  success: { box: 'border-(--success)/25 bg-(--success)/10', Icon: CheckCircle2 },
+  warning: { box: 'border-(--warning)/25 bg-(--warning)/10', Icon: AlertTriangle },
+  'warning-alt': { box: 'border-(--warning)/25 bg-(--warning)/10', Icon: AlertTriangle },
   error: { box: 'border-destructive/25 bg-destructive/10', Icon: XCircle },
 };
 

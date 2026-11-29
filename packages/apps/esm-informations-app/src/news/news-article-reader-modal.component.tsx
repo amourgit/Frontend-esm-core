@@ -55,11 +55,11 @@ export function NewsArticleReaderModal({
             referrerPolicy="no-referrer"
             className="w-full h-full object-cover object-center"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-foreground/80 via-foreground/40 to-foreground/20" />
+          <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/60 to-background/30" />
 
           {/* Banner Overlay Info */}
           <div className="absolute bottom-4 left-5 right-5 text-foreground z-10">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-success-500 text-foreground shadow-md mb-2">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-success-500 text-(--success-foreground,var(--primary-foreground)) shadow-md mb-2">
               <Sparkles className="w-3 h-3" />
               {article.category}
             </div>

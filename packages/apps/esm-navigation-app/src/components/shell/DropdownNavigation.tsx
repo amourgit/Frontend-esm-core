@@ -365,7 +365,7 @@ export function DropdownNavigation({ navItems }: Props) {
                                 className="flex items-center gap-1.5 py-1 px-1.5 rounded-xl hover:bg-accent text-(--foreground) hover:text-(--primary) transition-colors group/subitem cursor-pointer"
                                 title={item.description || item.label}
                               >
-                                <div className="size-5 rounded-lg flex items-center justify-center bg-(--primary)/15 border border-(--primary)/30 text-(--primary) shrink-0 group-hover/subitem:bg-(--primary)/25 group-hover/subitem:text-(--primary) transition-colors">
+                                <div className="size-5 rounded-lg flex items-center justify-center bg-(--primary)/10 border border-(--primary)/25 text-(--primary) shrink-0 group-hover/subitem:bg-(--primary)/20 group-hover/subitem:text-(--primary) transition-colors">
                                   <Icon className="h-3 w-3 flex-none" />
                                 </div>
                                 <span className="text-[11px] font-medium text-(--foreground) group-hover/subitem:text-(--primary) transition-colors truncate">

@@ -153,7 +153,7 @@ export const EmployeeCard: React.FC<EmployeeCardProps> = ({ employee, onSelect, 
         <button
           type="button"
           onClick={handleEmailClick}
-          className="w-7 h-7 rounded flex items-center justify-center bg-info-500 hover:bg-info-500/90 text-foreground shadow-sm transition-transform active:scale-95"
+          className="w-7 h-7 rounded flex items-center justify-center bg-info-500 hover:bg-info-500/90 text-(--info-foreground,var(--primary-foreground)) shadow-sm transition-transform active:scale-95"
           title={`Envoyer un email via Outlook à ${employee.fullName}`}
         >
           <span className="font-bold text-[11px]">O</span>
@@ -163,7 +163,7 @@ export const EmployeeCard: React.FC<EmployeeCardProps> = ({ employee, onSelect, 
         <button
           type="button"
           onClick={handleTeamsClick}
-          className="w-7 h-7 rounded flex items-center justify-center bg-secondary hover:bg-secondary/90 text-foreground shadow-sm transition-transform active:scale-95"
+          className="w-7 h-7 rounded flex items-center justify-center bg-secondary hover:bg-secondary/90 text-secondary-foreground shadow-sm transition-transform active:scale-95"
           title={`Démarrer un chat Teams avec ${employee.fullName}`}
         >
           <span className="font-bold text-[11px]">T</span>

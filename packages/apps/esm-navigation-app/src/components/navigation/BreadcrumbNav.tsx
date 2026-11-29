@@ -151,14 +151,14 @@ export function BreadcrumbNav({ onToggleFullMenu }: Props) {
               <button
                 type="button"
                 onClick={(e) => copy(crumb.copyText as string, crumb.key, e)}
-                className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md border border-(--warning)/30 bg-(--warning)/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-(--warning) transition-all hover:bg-(--warning)/25 sm:text-xs"
+                className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md border border-(--warning)/25 bg-(--warning)/10 px-1.5 py-0.5 font-mono text-[10px] font-bold text-(--warning) transition-all hover:bg-(--warning)/20 sm:text-xs"
                 title={crumb.copyTitle ?? "Cliquer pour copier l'identifiant"}
               >
                 <span>#{crumb.copyText}</span>
                 {copied === crumb.key ? (
                   <Check className="h-2.5 w-2.5 text-(--success)" />
                 ) : (
-                  <Copy className="h-2.5 w-2.5 text-(--warning)/70" />
+                  <Copy className="h-2.5 w-2.5 text-(--warning)" />
                 )}
               </button>
             )}
@@ -265,7 +265,7 @@ export function BreadcrumbNav({ onToggleFullMenu }: Props) {
                     : 'font-medium text-foreground hover:bg-accent hover:text-(--foreground)'
                 }`}
               >
-                {Icon && <Icon className="h-3.5 w-3.5 shrink-0 opacity-80" />}
+                {Icon && <Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />}
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate">{opt.label}</span>
                   {opt.description && (
@@ -310,7 +310,7 @@ export function BreadcrumbNav({ onToggleFullMenu }: Props) {
           >
             {label}
             <ChevronDown
-              className={`h-3 w-3 shrink-0 opacity-70 transition-transform ${interactive && openKey === crumb.key ? 'rotate-180' : ''}`}
+              className={`h-3 w-3 shrink-0 text-muted-foreground transition-transform ${interactive && openKey === crumb.key ? 'rotate-180' : ''}`}
             />
           </button>
           {interactive && openKey === crumb.key && (
@@ -409,7 +409,7 @@ export function BreadcrumbNav({ onToggleFullMenu }: Props) {
                                   style={{ paddingLeft: `${0.75 + depth * 0.75}rem` }}
                                   className="flex w-full cursor-pointer items-center gap-1 rounded-xl border-none py-1.5 pr-3 text-left text-xs font-medium text-foreground transition-all hover:bg-accent hover:text-(--foreground) disabled:cursor-default disabled:opacity-60"
                                 >
-                                  {depth > 0 && <ChevronRight className="h-3 w-3 shrink-0 opacity-60" />}
+                                  {depth > 0 && <ChevronRight className="h-3 w-3 shrink-0 text-muted-foreground" />}
                                   <span className="truncate">{h.label}</span>
                                 </button>
                               );

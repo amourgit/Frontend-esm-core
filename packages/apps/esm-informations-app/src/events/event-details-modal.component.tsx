@@ -102,7 +102,7 @@ export function EventDetailsModal({ event: eventProp, onClose, onShowNotificatio
         {/* Top Banner Image with Date Badge */}
         <div className="relative aspect-[16/8] sm:aspect-[16/7] w-full overflow-hidden shrink-0">
           <img src={event.image} alt={event.title} className="w-full h-full object-cover object-center" />
-          <div className="absolute inset-0 bg-gradient-to-t from-foreground/70 via-foreground/20 to-foreground/30" />
+          <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/50 to-background/30" />
 
           {/* Overlaid Date Badge */}
           <div className="absolute bottom-4 left-6 flex flex-col items-start leading-none drop-shadow-lg">
@@ -133,7 +133,7 @@ export function EventDetailsModal({ event: eventProp, onClose, onShowNotificatio
           </div>
 
           {/* Meta Grid (Date, Time, Location, Capacity) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 p-4 rounded-2xl bg-foreground/[0.03] border border-border text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 p-4 rounded-2xl bg-muted border border-border text-xs">
             <div className="flex items-center gap-3 text-foreground">
               <div className="p-2 rounded-xl bg-success-500/10 text-success-500">
                 <Clock className="w-4 h-4" />
@@ -243,7 +243,7 @@ export function EventDetailsModal({ event: eventProp, onClose, onShowNotificatio
                   href={event.meetingUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="px-4 py-2.5 rounded-xl bg-info-500 hover:bg-info-500/90 text-foreground font-semibold text-xs flex items-center justify-center gap-2 transition-all"
+                  className="px-4 py-2.5 rounded-xl bg-info-500 hover:bg-info-500/90 text-(--info-foreground,var(--primary-foreground)) font-semibold text-xs flex items-center justify-center gap-2 transition-all"
                 >
                   <Video className="w-4 h-4" />
                   <span>Lien Teams</span>
@@ -255,7 +255,7 @@ export function EventDetailsModal({ event: eventProp, onClose, onShowNotificatio
                 onClick={handleRegister}
                 className={`flex-1 sm:flex-initial px-5 py-2.5 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-lg ${
                   isRegistered
-                    ? 'bg-destructive/20 text-destructive border border-destructive/25 hover:bg-destructive/30'
+                    ? 'bg-destructive/20 text-destructive border border-destructive/25 hover:bg-destructive/20'
                     : 'bg-success-500 hover:bg-success-500/90 text-primary-foreground shadow-success-500/20'
                 }`}
               >
