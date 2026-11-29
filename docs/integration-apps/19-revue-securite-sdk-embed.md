@@ -32,6 +32,15 @@ Suites déterministes (générateur à graine fixe : un échec se rejoue à l'id
 | `placement.group` est le **libellé** affiché (le Core en dérive l'identifiant) ; deux apps y mettaient un identifiant minuscule | Faible (affichage) | **Corrigé** (tweakcn, Character Factory) |
 | Mentions erronées du « protocole 1.1 » dans la déclaration de Penpot | Documentaire | **Corrigé** |
 
+### Ajouts après la revue initiale (2026-11-29)
+
+| Surface | Contrôle | Preuve |
+|---|---|---|
+| `navigation.notFound(path?)` | argument validé (chemin interne ou aucun) ; chemin normalisé et **sans paramètre sensible** avant d'atteindre le Shell ; limité en débit ; sans callback : sans effet | `iframe.test.ts` (validation), `connection.test.ts`, `host.test.ts` (bout en bout avec le vrai client) |
+| Route Core `not-found` | réservée : aucune app ne peut la déclarer (`RESERVED_ROUTES`) ; `from=` encodé, ne sort jamais de la base du Shell | `tools/embed-apps.test.mjs`, `not-found.test.ts` |
+| Vue d'extension | un widget ne détourne pas la page hôte (`onNotFound` non fourni) | `embed-frame.test.tsx` |
+| `navigation.bind` | n'applique que des chemins internes (`isInternalPath`), jamais d'écho, annonces défaillantes sans effet sur l'app | `navigation-sync.test.ts` (21 cas dont chemins hostiles) |
+
 ## 4. Limites de cette revue (à lire)
 
 - Pas de test navigateur de bout en bout (P7.1 reste ouvert) : le comportement réel de l'iframe (attributs `sandbox`/`allow` effectivement appliqués par un navigateur) n'est vérifié que par jsdom/happy-dom.

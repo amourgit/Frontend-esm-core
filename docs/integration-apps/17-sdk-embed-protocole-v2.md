@@ -160,6 +160,20 @@ Deux sens, une seule source de vérité (l'URL du Core).
 
 **Core → App (URL ouverte, retour, lien).** Le Core charge l'iframe sur le chemin de son URL, puis pousse `goto` à chaque changement (retour/avance). L'app applique le chemin avec son routeur ; elle n'accepte que des chemins **internes**.
 
+**Une seule implémentation côté app : `egen.navigation.bind(adaptateur)`** (client ≥ 0.5.0). L'app ne manipule ni `report`, ni `goto`, ni `notFound` : elle décrit ses pages (`current`, `go`, `watch`, et au besoin `initial`, `isKnown`, `resolve`, `title`) et le SDK garantit, pour toutes les apps, le même comportement :
+
+| Garantie | Détail |
+|---|---|
+| app → Core | page d'ouverture annoncée (remplacement), puis chaque changement ; deux annonces identiques n'en font qu'une ; titre borné à 300 |
+| Core → app | page demandée à l'ouverture (`initial` : lien, actualisation) puis chaque `goto` (retour/avance) ; **jamais** pour un chemin non interne |
+| Pas d'écho | une page demandée par le Core n'est pas ré-annoncée au Core |
+| Routeur asynchrone | la page tout juste ouverte est annoncée explicitement, jamais l'ancienne |
+| Pages de repli (`resolve`) | si l'app affiche une autre page que celle demandée (état requis), le Core est **corrigé** par un remplacement, sans empiler d'entrée |
+| Page introuvable (`isKnown`) | déléguée au Core, voir ci-dessous |
+| Sans hôte / sans la capacité | ne fait rien |
+
+Adaptateurs en production : tweakcn (routeur Next, mode `history`), Character Factory (vues par état ↔ chemins, mode `hash`, repli pour les vues qui exigent un personnage chargé), Penpot (hash, mode `hash`).
+
 **Page introuvable : l'app délègue au Core.** Une app embarquée ne rend **jamais sa propre 404**. Quand elle ne connaît pas un chemin (route inconnue de son routeur, `goto` d'un chemin qu'elle ne sait pas rendre), elle appelle `egen.navigation.notFound(chemin?)` :
 
 | Règle | Détail |
