@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { EMBED_APP_NAME, REMOVED_CAPABILITIES, allowedContributions, buildEmbedConfig, buildEmbedRegistry, checkApproved, checkConfig, checkEmbedManifest, checkExtensionDecls, checkIframe, IFRAME_ALLOW_TOKENS, IFRAME_SANDBOX_TOKENS, iframeReport, checkLimits, contributionsOf, embedWarnings, slotCovers } from './embed-apps.mjs';
-import { LOCK_FILE, LOCK_VERSION, loadExternalApps, sha256 } from './external-apps.mjs';
+import { LOCK_FILE, LOCK_VERSION, RESERVED_ROUTES, loadExternalApps, sha256 } from './external-apps.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SPA = '/egen-civitas/spa';
@@ -325,6 +325,14 @@ test('parité : les listes blanches d’iframe de l’outillage sont celles du p
   for (const iframe of [IFRAME_REQ, { sandbox: ['allow-top-navigation'] }, { allow: ['usb'] }, { sandbox: ['allow-downloads', 'allow-downloads'] }, { autre: [] }, [], 'x']) {
     assert.equal(checkIframe(iframe).length > 0, proto.validateIframeRights(iframe).length > 0, JSON.stringify(iframe));
   }
+});
+
+test('contrat « page introuvable » : la route `not-found` est réservée au Core (sa page 404), aucune app ne peut la prendre', () => {
+  assert.ok(RESERVED_ROUTES.has('not-found'));
+  const r = load(fixture([{ manifest: manifest({ route: 'not-found' }) }]));
+  assert.equal(r.apps[0].status, 'rejected');
+  assert.match(r.apps[0].errors.join(' '), /réservée par le Core/);
+  assert.equal(load(fixture([{ manifest: manifest({ route: 'studio' }) }])).apps[0].status, 'accepted');
 });
 
 // ── serve-prod : registry fusionné et embed-apps.json ───────────────────────

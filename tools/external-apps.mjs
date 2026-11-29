@@ -149,6 +149,9 @@ function readJson(file) {
  * @param {Set<string>} [o.reservedRoutes] routes déjà prises par d'autres pages (une app embarquée ne peut pas les réutiliser)
  * @returns {{importMap:Object, routes:Object, mounts:Map<string,string>, apps:Array}}
  */
+/** Routes que le Core se réserve : `not-found` est l'URL de SA page 404 (contrat « page introuvable », docs/integration-apps/17). */
+export const RESERVED_ROUTES = new Set(['not-found']);
+
 export function loadExternalApps({ dir, spaPath, internalNames = new Set(), allowHttp = false, reservedRoutes = new Set() }) {
   const out = { importMap: {}, routes: {}, mounts: new Map(), apps: [], embed: [], embedRegistry: { pages: [], extensions: [] } };
   const embedRoutes = new Set();
@@ -236,7 +239,8 @@ export function loadExternalApps({ dir, spaPath, internalNames = new Set(), allo
       if (manifest) {
         for (const m of [...checkEmbedManifest(manifest, { allowHttp }), ...checkApproved(entry.approved), ...checkLimits(entry.limits), ...checkConfig(entry.config)]) issues.push(err(m));
         if (manifest.name !== name) issues.push(err(`le nom du manifeste (${manifest.name}) diffère du nom du verrou`));
-        if (reservedRoutes.has(manifest.route)) issues.push(err(`route « ${manifest.route} » déjà utilisée par une autre page du Core`));
+        if (RESERVED_ROUTES.has(manifest.route)) issues.push(err(`route « ${manifest.route} » réservée par le Core (sa page 404) : choisir une autre route`));
+        else if (reservedRoutes.has(manifest.route)) issues.push(err(`route « ${manifest.route} » déjà utilisée par une autre page du Core`));
         else if (embedRoutes.has(manifest.route)) issues.push(err(`route « ${manifest.route} » déjà utilisée par une autre app embarquée`));
         if (!issues.some((i) => i.level === 'error')) {
           embedRoutes.add(manifest.route);
