@@ -79,7 +79,8 @@
             "allow-modals",
             "allow-popups-to-escape-sandbox",
             "allow-downloads",
-            "allow-pointer-lock"
+            "allow-pointer-lock",
+            "allow-same-origin"
           ],
           "allow": [
             "autoplay",
