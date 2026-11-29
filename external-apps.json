@@ -2,50 +2,7 @@
   "$comment": "Voie unique : SDK embed (docs/integration-apps/17 et 18). Chaque app publie egen-config.json à la racine de son URL ; ce fichier n'est que le lieu d'approbation des droits.",
   "embed": [
     {
-      "declaration": {
-        "manifestVersion": 1,
-        "name": "@civitas/esm-tweakcn-app",
-        "version": "0.1.0",
-        "title": "EGEN Theme Studio",
-        "url": "http://localhost:3200",
-        "route": "theme-studio",
-        "technology": "nextjs",
-        "navigation": {
-          "mode": "history",
-          "basePath": "/"
-        },
-        "placement": {
-          "rail": "left",
-          "group": "Conception",
-          "icon": "Palette"
-        },
-        "capabilities": {
-          "locale": {},
-          "navigation": {},
-          "notifications": {},
-          "events": {
-            "publish": [
-              "app.theme-studio.*"
-            ],
-            "subscribe": [
-              "core.*"
-            ]
-          }
-        },
-        "iframe": {
-          "sandbox": [
-            "allow-downloads",
-            "allow-modals",
-            "allow-popups-to-escape-sandbox"
-          ],
-          "allow": [
-            "clipboard-read",
-            "clipboard-write",
-            "fullscreen"
-          ]
-        },
-        "config": {}
-      },
+      "url": "http://localhost:3200",
       "grants": {
         "notifications": {},
         "events": {
@@ -79,39 +36,7 @@
       "config": {}
     },
     {
-      "declaration": {
-        "manifestVersion": 1,
-        "name": "penpot",
-        "version": "2.19.3",
-        "title": "Penpot",
-        "url": "http://localhost:9001",
-        "route": "penpot",
-        "technology": "other",
-        "navigation": {
-          "mode": "hash"
-        },
-        "capabilities": {
-          "navigation": {}
-        },
-        "iframe": {
-          "sandbox": [
-            "allow-modals",
-            "allow-popups-to-escape-sandbox",
-            "allow-downloads",
-            "allow-pointer-lock"
-          ],
-          "allow": [
-            "clipboard-read",
-            "clipboard-write",
-            "fullscreen"
-          ]
-        },
-        "placement": {
-          "rail": "left",
-          "group": "Conception",
-          "icon": "PenTool"
-        }
-      },
+      "url": "http://localhost:9001",
       "grants": {
         "notifications": false,
         "events": false,
@@ -139,42 +64,7 @@
       "config": {}
     },
     {
-      "declaration": {
-        "manifestVersion": 1,
-        "name": "character-factory",
-        "version": "1.0.0",
-        "title": "Character Studio",
-        "url": "http://localhost:9080",
-        "route": "character-factory",
-        "technology": "react",
-        "navigation": {
-          "mode": "hash"
-        },
-        "capabilities": {
-          "locale": {},
-          "navigation": {}
-        },
-        "iframe": {
-          "sandbox": [
-            "allow-modals",
-            "allow-popups-to-escape-sandbox",
-            "allow-downloads",
-            "allow-pointer-lock"
-          ],
-          "allow": [
-            "autoplay",
-            "clipboard-read",
-            "clipboard-write",
-            "fullscreen",
-            "microphone"
-          ]
-        },
-        "placement": {
-          "rail": "left",
-          "group": "Conception",
-          "icon": "Drama"
-        }
-      },
+      "url": "http://localhost:9080",
       "grants": {
         "notifications": false,
         "events": false,
