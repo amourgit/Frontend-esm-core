@@ -152,6 +152,29 @@ Une app en iframe qui affiche son toast pendant que le Core affiche le même don
 
 **Garanties côté Core** : le toast est **attribué à l'app d'origine** (sous-titre préfixé par le titre de l'app : une iframe ne peut pas se faire passer pour un message système) ; un même `id` n'est pas réaffiché pendant 5 s (réponse `displayed: false`) ; titre ≤ 200, sous-titre ≤ 500, types `info|success|warning|error` ; plafond de débit.
 
+## 5 quater. Navigation partagée et pages introuvables : le contrat
+
+Deux sens, une seule source de vérité (l'URL du Core).
+
+**App → Core (page courante).** À chaque changement de page, l'app appelle `egen.navigation.report(chemin)` : le Core reflète le chemin dans son URL (`<base>/<route>/<chemin>` en mode `history`, `<base>/<route>#<chemin>` en mode `hash`) — actualisation, retour/avance et lien partageable fonctionnent. Les paramètres sensibles ne sont jamais recopiés.
+
+**Core → App (URL ouverte, retour, lien).** Le Core charge l'iframe sur le chemin de son URL, puis pousse `goto` à chaque changement (retour/avance). L'app applique le chemin avec son routeur ; elle n'accepte que des chemins **internes**.
+
+**Page introuvable : l'app délègue au Core.** Une app embarquée ne rend **jamais sa propre 404**. Quand elle ne connaît pas un chemin (route inconnue de son routeur, `goto` d'un chemin qu'elle ne sait pas rendre), elle appelle `egen.navigation.notFound(chemin?)` :
+
+| Règle | Détail |
+|---|---|
+| Qui décide | l'**app** (seule à connaître ses routes) ; le Core ne devine jamais |
+| Effet côté Core | il **remplace** l'entrée d'historique courante par `<base>/not-found?from=<route><chemin>` : sa page 404 (`esm-not-found-app`) s'affiche, « retour » ramène à la dernière bonne page, l'actualisation reste sur la 404 |
+| Route réservée | `not-found` appartient au Core : l'outillage rejette une app qui la déclare comme `route` |
+| Chemin transmis | normalisé, interne uniquement, **sans paramètre sensible** ; `from` ne sert qu'au diagnostic |
+| Argument invalide | `//…`, URL absolue, `javascript:`, antislash… : `INVALID_ARGS`, rien n'atteint le Shell |
+| Vue d'extension | un widget dans un slot ne détourne pas la page hôte : l'appel y est accepté **sans effet** |
+| Sans Core (autonome) | l'app garde et affiche sa propre 404 ; elle n'appelle `notFound` que si `egen.connected` |
+| Débit | limité comme `report` |
+
+Implémentation : protocole `navigation.notFound` (≥ 0.6.0), hôte `onNotFound({ path })`, client `egen.navigation.notFound()` ; côté Core `esm-embed-app` (`lib/not-found.ts`, `EmbedFrame`) et `RESERVED_ROUTES` (`tools/external-apps.mjs`).
+
 ## 6. Sécurité
 
 1. **Règle d'or** (§2.0) : aucune identité, aucun jeton, aucun droit, aucun thème ni appel API ne transite par le Core.

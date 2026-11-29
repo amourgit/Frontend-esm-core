@@ -3,6 +3,7 @@ import { createEmbedHost } from '@egen-civitas/esm-embed-host';
 import { effectiveGrants, effectiveIframe } from '@egen-civitas/esm-embed-protocol';
 import { createCoreProviders, type CoreServices } from './lib/providers';
 import type { EmbedEntry } from './lib/entries';
+import { redirectToCoreNotFound } from './lib/not-found';
 
 interface Props {
   entry: EmbedEntry;
@@ -28,7 +29,9 @@ const EmbedFrame: React.FC<Props> = ({ entry, core, view }) => {
       navigation: view
         ? undefined
         : { route: m.route, mode: m.navigation.mode, sensitiveParams: m.navigation.sensitiveParams },
-      ...(view ? { minHeight: view.height ?? 48 } : {}),
+      // Contrat « page introuvable » : l'app signale, le Core affiche SA 404 (jamais celle de l'app). Une vue d'extension
+      // (widget dans un slot) ne détourne pas la page hôte : l'appel y est sans effet.
+      ...(view ? { minHeight: view.height ?? 48 } : { onNotFound: ({ path }: { path: string | null }) => redirectToCoreNotFound(m.route, path) }),
       limits: entry.limits,
       title: view ? `${m.title}` : m.title,
     });
