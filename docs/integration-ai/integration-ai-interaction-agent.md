@@ -10,6 +10,16 @@
 
 ---
 
+## Mise à jour du 25 novembre 2026 : base saine
+
+L'ancienne implémentation a été **radicalement supprimée** du framework et du Core (voir la phase F0 de `integration-ai-phases-frontend.md`). Conséquences pour la lecture de ce document :
+
+- Les éléments marqués **[ARCHIVE]** décrivent ce qui **existait** ; ils servent de **retour d'expérience**.
+- Les noms de la nouvelle architecture suivent le vocabulaire **« agent »** (table de nommage du §6 du document des phases). Les identifiants de l'ancienne implémentation qui apparaissent encore dans ce document (`esm-ai-*`, `egen-ai.v1`, `ai-tools`…) sont **toujours accompagnés de [ARCHIVE]**.
+- Le **plan de développement frontend détaillé et son suivi** sont dans `integration-ai-phases-frontend.md`. Le §26 ci-dessous reste la vue d'ensemble incluant le backend.
+
+---
+
 ## Comment lire ce document
 
 Ce document explique **tout, du début à la fin** : ce que le projet permet, pourquoi il est conçu ainsi, qui fait quoi, dans quel ordre, avec quelles règles, et comment il sera construit et validé. Il est écrit pour qu'un développeur n'ait **rien à imaginer** et qu'un décideur puisse **vérifier** chaque résultat attendu.
@@ -19,7 +29,8 @@ Chaque affirmation importante porte une étiquette qui dit **d'où elle vient**.
 | Étiquette | Signification |
 |---|---|
 | **[DÉCISION]** | Décidé par Samuel (fondateur). Ne se remet pas en cause sans son accord. |
-| **[EXISTANT]** | Vérifié dans le code des dépôts `Frontend-esm-core` et `Frontend-esm-framework` au 25 novembre 2026. Le chemin du fichier est indiqué. |
+| **[EXISTANT]** | Vérifié dans le code des dépôts `Frontend-esm-core` et `Frontend-esm-framework` **après le retrait du 25 novembre 2026**. Le chemin du fichier est indiqué. |
+| **[ARCHIVE]** | Existait dans l'**ancienne implémentation**, **supprimée le 25 novembre 2026** (tag git `pre-retrait-assistance-2026-11-25` dans les deux dépôts). C'est un **retour d'expérience** : à reconstruire proprement, **jamais à réutiliser tel quel**. |
 | **[PROPOSITION]** | Proposé par l'ingénieur, cohérent avec les décisions, mais à valider. |
 | **[À VÉRIFIER]** | Non vérifié à la date de rédaction. Une vérification est demandée avant de s'y fier (§28). |
 
@@ -168,7 +179,7 @@ Chaque mot ci-dessous a **un seul sens** dans ce document. Ils sont utilisés pa
 | **Plan d'exécution** (ou simplement **plan** quand le contexte est clair) | **Où** une action s'exécute : plan **Interface** (navigateur) ou plan **Provider** (connecteurs). À ne pas confondre avec le **Plan** d'un run, qui est la liste d'étapes. Dans ce document, la liste d'étapes s'écrit toujours « **plan du run** ». |
 | **Mode d'exécution** | Règle qui dit sur quel plan d'exécution une action doit s'exécuter : **visuel**, **arrière-plan** ou **libre** (§9). Identifiant technique : `executionMode`. |
 | **Style de restitution** | La manière de présenter le run : **direct** ou **didactique** (§10). Identifiant : `presentationStyle`. |
-| **Mode de conversation** | Le champ `mode` **déjà existant** dans `conversation.message` (`esm-ai-channel`). Il concerne la conversation (texte, voix…) et n'a **aucun rapport** avec le mode d'exécution. |
+| **Mode de conversation** | Le champ `mode` de `conversation.message` de **l'ancien** canal [ARCHIVE]. Il concernait la conversation (texte, voix…) et n'a **aucun rapport** avec le mode d'exécution. Le nouveau protocole définit ses propres champs. |
 | **Capability Gateway** | Le point unique côté backend par lequel passe toute action de l'agent. Il tient le catalogue des capacités, vérifie les droits, applique le mode, émet le journal (§12). |
 | **Runtime Providers** | Le registre central de tous les **connecteurs** de la plateforme, et le moteur qui les exécute. Utilisé par l'agent, mais aussi par les applications et systèmes entre eux (§15). [DÉCISION] |
 | **Connecteur / provider** | Un composant qui permet à un système d'agir sur un autre (créer une fiche, envoyer un message, lire une liste). |
@@ -205,7 +216,7 @@ Ces principes servent d'arbitre quand deux solutions paraissent possibles. Ils s
 
 **P4. Aucun changement silencieux.** [DÉCISION] Tout changement de plan d'exécution est annoncé **avant** d'être exécuté, de façon à pouvoir être suivi. Ce n'est pas laissé au bon vouloir du modèle : le système l'impose en code.
 
-**P5. Le frontend n'a aucune autorité propre.** [EXISTANT, `esm-ai-tools`, doc SDK embed §5] Le frontend **exécute** ce que le backend autorise. Le backend vérifie les droits de l'utilisateur et signe les ordres.
+**P5. Le frontend n'a aucune autorité propre.** [principe de l'ancien paquet d'outils, repris tel quel ; doc SDK embed §5] Le frontend **exécute** ce que le backend autorise. Le backend vérifie les droits de l'utilisateur et signe les ordres.
 
 **P6. L'agent n'a jamais plus de pouvoir que l'utilisateur.** Les droits de l'agent sont **inclus** dans ceux de l'utilisateur qui le sollicite. Il n'existe aucun « super-droit » pour l'agent. [PROPOSITION fondée sur le moindre privilège]
 
@@ -240,9 +251,9 @@ Ces principes servent d'arbitre quand deux solutions paraissent possibles. Ils s
 │                                                                                         │
 │  INTERACTION RUNTIME : lire l'écran · agir · curseur · mise en évidence · commentaire   │
 │        ├── pages du Core (apps internes)                                                │
-│        └── iframes (apps externes) via le SDK embed, capacité « ai-tools »              │
+│        └── iframes (apps externes) via le SDK embed, capacité « agent-tools »              │
 └───────────────▲─────────────────────────────────────────────────────────────────────────┘
-                │  Canal egen-ai.v1 (WebSocket)
+                │  Canal egen-agent.v1 (WebSocket)
                 │  ↓ tool.call (signé) · run.event      ↑ tool.result · run.control
 ┌───────────────┴────────────────────── BACKEND D'AGENTS ─────────────────────────────────┐
 │  AGENT (LangGraph) : comprendre → planifier (étapes, mode, style) → décider             │
@@ -267,8 +278,8 @@ Chaque composant a **une responsabilité**. La colonne « Ne fait pas » est aus
 
 | Composant | Fait | Ne fait pas | Où il vit |
 |---|---|---|---|
-| **Assistant** (chat, voix) | Reçoit la demande de l'utilisateur, affiche les réponses. | Ne décide d'aucune action. | Core, `esm-ai-assistant-app` [EXISTANT] |
-| **Canal IA** | Transporte les messages entre le navigateur et le backend, authentifie, reconnecte. | Ne connaît ni plan ni mode. | Framework, `esm-ai-channel` [EXISTANT] |
+| **Assistant** (chat, voix) | Reçoit la demande de l'utilisateur, affiche les réponses. | Ne décide d'aucune action. | Core, `esm-agent-app` (phase F6) |
+| **Canal IA** | Transporte les messages entre le navigateur et le backend, authentifie, reconnecte. | Ne connaît ni plan ni mode. | Framework, `esm-agent-channel` (phase F2) |
 | **Agent + planificateur** | Comprend la demande, construit le plan du run, choisit mode et style, décide l'action suivante, vérifie. | Ne contacte jamais directement le navigateur ni un connecteur : il passe par la Gateway. | Backend d'agents |
 | **Capability Gateway** | Tient le catalogue de capacités, vérifie droits et risque, applique le mode, émet les événements, route vers un plan d'exécution. | Ne décide pas quoi faire (c'est l'agent). Ne dessine rien. | Backend d'agents |
 | **Interaction Runtime** | Lit l'écran, exécute clics et saisies, dessine curseur et halos, affiche les commentaires, détecte l'intervention de l'utilisateur. | N'a aucune autorité : il n'exécute que des ordres signés par le backend. Ne contacte pas de connecteur. | Framework (nouveau package), chargé par le Core et par les apps en iframe |
@@ -287,7 +298,7 @@ Voici la séquence **complète**, du premier message au bilan. Elle sert de réf
 | # | Étape | Qui | Résultat |
 |---|---|---|---|
 | 1 | L'utilisateur formule sa demande (écrit ou voix), avec éventuellement un mode ou un style imposé. | Assistant → canal | Message `conversation.message` (§12.5) |
-| 2 | Le navigateur envoie le contexte : utilisateur, tenant, route courante, ce qui est à l'écran. | Core → canal | `context.update` [EXISTANT] |
+| 2 | Le navigateur envoie le contexte : utilisateur, tenant, route courante, ce qui est à l'écran. | Core → canal | `context.update` (phase F2) |
 | 3 | L'agent interprète la demande et construit le **plan du run** : étapes, sous-étapes, actions, mode et style de chacune. | Agent | `run.started`, `plan.created` |
 | 4 | Si le plan contient une action irréversible ou sensible non couverte par la demande, le plan est présenté pour approbation. | Gateway → panneau | `approval.requested` (§18) |
 | 5 | **Pour chaque action** : le mode est résolu (§9.2), la Gateway vérifie droits et risque, puis annonce l'action. | Agent + Gateway | `action.announced` |
@@ -302,60 +313,48 @@ Les étapes 5 à 8 se répètent pour chaque action. Pendant tout le run, le pan
 
 ---
 
-# 7. Ce qui existe déjà
+# 7. État de départ : ce qui a été retiré et ce qui existe encore
 
-Le projet **ne part pas de zéro**. La plus grande partie de l'infrastructure d'un assistant qui agit dans le Core existe. Tout ce qui suit a été **vérifié dans le code** [EXISTANT].
+Le 25 novembre 2026, l'ancienne implémentation a été **radicalement supprimée** (phase F0 du document des phases). Le projet repart d'une **base saine** : la recherche du jeton « ai » ne renvoie plus rien dans le code des deux dépôts.
 
-## 7.1 Dans le framework (`Frontend-esm-framework/packages/framework/`)
+## 7.1 Ce qui a été retiré [ARCHIVE]
 
-**Le canal IA : `esm-ai-channel`.** WebSocket entre le navigateur et le backend IA, protocole **`egen-ai.v1`** (`src/protocol.ts`).
+L'état précédent reste récupérable par le tag `pre-retrait-assistance-2026-11-25` (framework et Core). Ce tableau dit **ce qui a été retiré** et **ce qu'on en retient**.
 
-- Chaque message est une **enveloppe** : version `v`, identifiant `id`, `type`, horodatage `ts`, `replyTo` (corrélation), `payload`.
-- Le client commence par **`session.hello`**, qui contient `clientId`, `protocol`, `locale`, **`capabilities: string[]`** (liste de fonctions que le client sait gérer, ce qui permet de **négocier** des ajouts) et `resumeSessionId` pour reprendre une session.
-- Le client publie son catalogue d'outils avec **`tools.sync`** (complet) puis **`tools.delta`** (incrémental), filtré selon les droits (`requiredPrivileges`) de l'utilisateur courant.
-- Le backend demande l'exécution d'un outil avec **`tool.call`** (`callId`, `tool`, `arguments`, `timeoutMs`, `streamId`) et peut le **signer** (champ **`jws`**, signature RFC 7515). Quand `security.signedToolCalls` est actif, le frontend exécute le contenu **signé** et non les champs en clair. Le résultat revient par **`tool.result`**. `tool.cancel` annule.
-- Il existe aussi : `context.update`, `conversation.*` (message, audio, cancel, reset, history, transcript, delta, end, error), `speech.request` / `speech.audio` (synthèse vocale), `conversation.audio_chunk` (lecture en direct), `ping` / `pong`.
-- Le canal est organisé en **modules** (`src/modules/` : `call-authenticator`, `context-sync`, `conversation`, `tool-dispatcher`, `tools-provisioning`). On peut en ajouter.
-
-**Les outils côté navigateur : `esm-ai-tools`.**
-
-- Un **registre**, un **exécuteur** et une **validation** de paramètres par schéma.
-- **28 outils natifs** exécutés dans l'onglet de l'utilisateur : `navigate`, `show_notification`, `show_snackbar`, `open_modal`, `copy_to_clipboard`, `download_file`, `fetch_data`, `refresh_data`, `switch_tenant`, `search`, `list_routes`, `list_ui_actions`, `click_element`, `fill_field`, `list_observables`, `describe_screen`, `get_page_state`, `read_page`, `read_component`, `read_table`, `find_in_page`, `discover_components`, `get_dom_tree`, `scroll_to`, `inspect_element`, `inspect_interface`, `navigate_and_inspect`, `navigate_and_read`.
-- **Garde-fous déterministes** (`src/native/safety.ts`) : les outils sont appelés à distance, donc potentiellement guidés par un contenu non fiable (prompt injection). Chaque URL, chemin ou nom de fichier est validé **avant** d'agir. Une navigation vers un **site externe est refusée** : seule la même origine est acceptée.
-- **Actions déclarées** (`src/ui-actions.ts`) : une app peut déclarer des éléments que l'agent a le droit d'actionner (`registerUIAction`). Quatre types : **`click`, `fill`, `toggle`, `select`**. `click_element` et `fill_field` n'agissent **que** sur ces éléments déclarés.
-- **Observables** (`src/observables.ts`) : une app peut déclarer des valeurs à lire.
-
-**Les extensions : `esm-ai-extensions`.** `defineAIModule` permet à un micro-frontend de déclarer, en un appel : ses `tools`, ses `toolOverrides`, ses `contextProviders`, ses `capabilities` (descriptives) et ses `routes`.
-
-**Autres packages IA :** `esm-ai-context` (contexte), `esm-ai-events` (événements), `esm-ai-config` (configuration), `esm-ai-framework` (orchestration, hooks, **`onToolActivity`** qui permet d'afficher l'activité des outils).
-
-**Le SDK embed v2 :** `esm-embed-protocol`, `esm-embed-host` (côté Core), `esm-embed-client` (côté app en iframe), `esm-embed-testing` (version 0.2.0).
-
-## 7.2 Dans le Core (`Frontend-esm-core`)
-
-- **`packages/apps/esm-ai-assistant-app`** : l'assistant (chat, voix, robot 3D). Son hook `use-ai-chat` **affiche** l'activité des outils via `onToolActivity`.
-- **Le shell et ses zones** (`docs/guide-montage-apps-rails-zones.md`) : une app s'y place par des **extensions** sur des slots : `shell-rail-left-slot`, `shell-rail-right-slot`, `shell-rail-bottom-slot` (avec `meta` = `ToolWindowMeta`), et `topbar-nav-slot` (avec `NavEntryMeta`).
-- **Déclaration des apps** : `routes.json` (pages, extensions, modales, espaces de travail, `platforms`) — `docs/integration-apps/02-declarations-routes-json.md`.
-- **SDK embed v2** : la capacité **`ai-tools`** est **implémentée côté hôte** (étape P3.6 faite : espaces de noms par autorisation, invocation hôte → app, désenregistrement à la fermeture). Elle est **refusée par défaut** et n'est accordée que par autorisation d'un opérateur (`docs/integration-apps/17-sdk-embed-protocole-v2.md`, §5 et §7).
-- **Outillage** : `tools/scaffold-app.py` (création d'une app), tests **Playwright** de bout en bout (`e2e/`, `playwright.config.ts`), tests unitaires par package.
-- **Multiplateforme** : web, tablette, mobile natif (Capacitor). En natif, l'authentification se fait par **jeton Bearer sans cookies** (`docs/multiplateforme/01-CADRAGE.md`).
-
-## 7.3 Les manques constatés
-
-Ces manques sont ce que le projet doit combler. Ils sont repris dans l'inventaire du §26.
-
-| # | Manque | Conséquence |
+| Élément retiré | Rôle | Ce qu'on en retient |
 |---|---|---|
-| M1 | `click_element` et `fill_field` n'agissent que sur des éléments **déclarés** par les apps. | L'agent ne peut pas « cliquer sur tout ». Il faut une interaction générale (§13). |
-| M2 | Aucun concept de **plan du run**, de **mode** d'exécution ni de **journal**. | À créer (§9, §11, §16). |
-| M3 | Aucun message du canal ne transporte la **progression d'un run** ni les **contrôles** (pause, suivant, approbation). Il n'existe que `tool.call` / `tool.result`, et l'affichage local `onToolActivity`. | Nouveau module `agent-runs` du canal (§12.5). |
-| M4 | **Pas de curseur visible**, pas de mise en évidence, pas de commentaire à l'écran. | À créer dans l'Interaction Runtime (§13.6). |
-| M5 | La capacité `ai-tools` du SDK embed **n'est pas branchée** sur `esm-ai-tools` (étape P5.5). L'application `esm-embed-app` **n'existe pas encore** (étape P5.5). Ces étapes sont **bloquées** par la fusion de la PR de release du framework (#152), qui publie les packages sur npm. | Les apps en iframe ne peuvent pas encore coopérer (§14). |
-| M6 | Le canal s'authentifie par **cookies de session**. En natif, il n'y a pas de cookies. | Un ticket court à usage unique est nécessaire (§23). |
-| M7 | Aucun **rejeu**, aucun **tutoriel**, aucune bibliothèque. | À créer (§19, §20). |
-| M8 | Le champ **`mode`** de `conversation.message` a déjà un sens (conversation). | Ne pas le réutiliser : le mode d'exécution a ses propres champs (§9.7). |
-| M9 | Pas de lecture de l'écran **à l'intérieur d'une iframe d'un autre domaine** depuis le Core : le navigateur l'interdit (règle « same-origin »). | Le SDK embed côté app est obligatoire pour que l'agent voie et agisse dans une iframe (§14). |
-| M10 | Le **Runtime Providers** commun n'est pas encore défini dans ces dépôts. | À cadrer séparément (§15). |
+| Canal WebSocket `egen-ai.v1` (paquet de canal) | Transport entre le navigateur et le backend : enveloppes, négociation par `capabilities`, ordres signés, modules, reprise de session | **Reconstruit** en phase F2 : mêmes bonnes idées (enveloppe, négociation, signature `aud`/`sub`/`iat`/`exp`/`jti`, modularité), sans la rigidité. |
+| Outils natifs (28) | Lire l'écran, naviguer, cliquer et saisir **uniquement sur des éléments déclarés** | **Reconstruit** en phase F3 : interaction **générale** sur tout élément, actions déclarées **préférées**. |
+| Garde-fous déterministes | Validation des URL, refus des sites externes | **Repris** dans la garde locale (F3.5). |
+| Actions déclarées (4 types) et observables | Une app déclare ce que l'agent peut actionner | **Étendus** (F3.7) : plus de types, champ de risque. |
+| Modules d'app, configuration, contexte, événements, façade | Intégration dans les apps | **Remplacés** par l'app `esm-agent-app` (F6) et une configuration propre. |
+| App d'assistant (chat, voix, robot 3D, scène Spline, orbe) | Interface de l'ancien assistant | **Remplacée** par l'app `esm-agent-app` (F6). Les visuels sont archivés dans le tag. |
+| Capacité d'outils d'agent du SDK embed | Permettre à une app en iframe d'exposer des outils | **Sera recréée** sous le nom `agent-tools` (F7). |
+| Pont de variables d'environnement vers `window` | Configuration de l'ancienne couche | Supprimé. |
+
+## 7.2 Ce qui existe toujours [EXISTANT]
+
+- **Le shell et ses zones** (`docs/guide-montage-apps-rails-zones.md`) : extensions sur `shell-rail-left-slot`, `shell-rail-right-slot`, `shell-rail-bottom-slot` (avec `ToolWindowMeta`), `topbar-nav-slot` et `topbar-l2-right-slot`.
+- **La déclaration des apps** : `routes.json` (pages, extensions, modales, espaces de travail, `platforms`, `privileges`) — `docs/integration-apps/02-declarations-routes-json.md`.
+- **Le SDK embed v2** : paquets `esm-embed-protocol`, `esm-embed-host`, `esm-embed-client`, `esm-embed-testing`, **11 capacités**, et l'application `esm-embed-app` du Core (`docs/integration-apps/17-sdk-embed-protocole-v2.md` et `18-plan-phases-sdk-embed.md`).
+- **L'outillage** : `tools/scaffold-app.py` (création d'une app), tests de bout en bout Playwright (`e2e/`, `playwright.config.ts`), tests unitaires par paquet, changesets.
+- **Le multiplateforme** : web, tablette, mobile natif (Capacitor) ; en natif, authentification par **jeton Bearer sans cookies** (`docs/multiplateforme/01-CADRAGE.md`).
+- **Les sons d'interface** (`playXboxSound`…), restitués dans `esm-styleguide/src/ui-sound/` : ils appartiennent au système d'interface, pas à l'IA.
+
+## 7.3 Les manques : ce que les phases doivent construire
+
+| # | Manque | Phase |
+|---|---|---|
+| M1 | Aucune interaction **générale** sur l'écran (cliquer sur tout). | F3 |
+| M2 | Aucun concept de **plan du run**, de **mode** d'exécution, de **journal**. | Backend (§11, §16) et F5 (état côté navigateur) |
+| M3 | Aucun message de **suivi** ni de **contrôle** d'un run. | F2, F5 |
+| M4 | **Pas de curseur visible**, pas de mise en évidence, pas de commentaire à l'écran. | F4 |
+| M5 | La capacité d'outils d'agent du SDK embed est à **recréer** (`agent-tools`). | F7 |
+| M6 | L'ouverture du canal par **cookies** ne marche pas en natif : il faut un **ticket court à usage unique**. | F2.3 |
+| M7 | Aucun **rejeu**, aucun **tutoriel**, aucune bibliothèque. | F8, F9 |
+| M8 | Éviter toute confusion avec un « mode de conversation » : le mode d'exécution a ses propres champs (§9.7). | F1 |
+| M9 | Le navigateur interdit de lire une **iframe d'un autre domaine** : le SDK embed côté app est obligatoire. | F7 |
+| M10 | Le **Runtime Providers** commun n'est pas défini dans ces dépôts. | Hors frontend |
 
 ---
 
@@ -564,7 +563,7 @@ L'agent se comporte en **formateur**. Pour **chaque action visible**, dans cet o
 | Commentaire vocal | activé · désactivé | désactivé |
 | Détail du commentaire | court · détaillé | court |
 
-**Voix.** Le commentaire est **toujours écrit**. La voix est une **option** : elle réutilise la synthèse vocale **déjà prévue par le canal** (`speech.request` / `speech.audio`, [EXISTANT]) et la lecture en direct (`conversation.audio_chunk`).
+**Voix.** Le commentaire est **toujours écrit**. La voix est une **option** : elle réutilise la synthèse vocale **déjà prévue par le canal** (`speech.request` / `speech.audio`, protocole du nouveau canal) et la lecture en direct (`conversation.audio_chunk`).
 
 **Règles de rédaction du commentaire.**
 - Court, clair, dans la **langue de l'utilisateur** (`locale` du `session.hello`).
@@ -606,9 +605,9 @@ Le planificateur est la partie de l'**agent** qui transforme une demande en un *
 
 | Entrée | Source |
 |---|---|
-| Le texte (ou la transcription) de la demande | Canal : `conversation.message` / `conversation.audio` [EXISTANT] |
+| Le texte (ou la transcription) de la demande | Canal : `conversation.message` / `conversation.audio` (nouveau canal) |
 | Un mode ou un style imposé par l'utilisateur | Champ `options` ajouté à `conversation.message` (§12.5) [PROPOSITION] |
-| Le contexte : utilisateur, tenant, route courante, éléments à l'écran | `context.update` [EXISTANT] |
+| Le contexte : utilisateur, tenant, route courante, éléments à l'écran | `context.update` (nouveau canal) |
 | Le catalogue des capacités **autorisées** pour cet utilisateur | Capability Gateway (§12) |
 | Les préférences de l'utilisateur (style par défaut, voix, vitesse) | Configuration utilisateur [PROPOSITION] |
 | Les scripts et tutoriels existants qui ressemblent à la demande | Bibliothèque (§20) [PROPOSITION] |
@@ -731,10 +730,10 @@ Chaque capacité porte un **descripteur** :
 | `id` | Identifiant unique et stable (ex. `ui.click`, `personnes.vacataire.creer`). |
 | `title`, `description` | Texte pour l'agent **et** pour l'utilisateur (affiché dans les approbations). |
 | `plane` | `interface` ou `provider`. |
-| `parameters` | Schéma JSON des paramètres (même forme que `ToolDescriptorPayload.parameters` [EXISTANT]). |
+| `parameters` | Schéma JSON des paramètres (schéma JSON ; forme fixée en phase F1). |
 | `result` | Schéma du résultat. |
 | `riskClass` | Classe de risque de base (§18.1). Pour `ui.*`, elle est **ajustée selon la cible**. |
-| `requiredPrivileges` | Droits exigés (interface, comme aujourd'hui [EXISTANT]) ou `requiredPermissions` (provider). |
+| `requiredPrivileges` | Droits exigés (interface) ou `requiredPermissions` (provider). |
 | `visualEquivalent` | Équivalent à l'écran : route et formulaire (§8.4). |
 | `idempotent` | Vrai si répéter l'appel est sans effet supplémentaire. |
 | `supportsDryRun` | Vrai si l'appel peut être fait « à blanc » (utile au rejeu et aux tutoriels). |
@@ -747,7 +746,7 @@ Chaque capacité porte un **descripteur** :
 
 | Plan | Source |
 |---|---|
-| Interface | Catalogue publié par le navigateur : `tools.sync` / `tools.delta` [EXISTANT], enrichi des nouveaux outils `ui.*` (§13) et des outils déclarés par les apps en iframe (§14). |
+| Interface | Catalogue publié par le navigateur : `tools.sync` / `tools.delta` du nouveau canal (phase F2), enrichi des nouveaux outils `ui.*` (§13) et des outils déclarés par les apps en iframe (§14). |
 | Provider | Registre du Runtime Providers, lu par un adaptateur de la Gateway (§15). |
 
 Le catalogue est **filtré par utilisateur** : l'agent ne voit que ce que l'utilisateur a le droit de faire (P6).
@@ -784,7 +783,7 @@ La Gateway **émet elle-même** `mode.switched`. L'agent n'a pas à y penser, do
 
 ## 12.5 Le protocole : le module `agent-runs` du canal
 
-[PROPOSITION] Les messages de suivi et de contrôle d'un run sont ajoutés au canal `egen-ai.v1` sous la forme d'un **module** (le canal est conçu pour en recevoir [EXISTANT]). Ils sont **négociés** : le navigateur ajoute `agent-runs.v1` à `capabilities` dans `session.hello` ; le backend n'envoie les messages `run.*` que si cette capacité est annoncée. Un navigateur ancien continue donc de fonctionner.
+[PROPOSITION] Les messages de suivi et de contrôle d'un run font partie du protocole du **nouveau** canal `egen-agent.v1` (paquet `esm-agent-channel`, phase F2), **modulaire dès sa conception**. Ils sont **négociés** : le navigateur ajoute `agent-runs.v1` à `capabilities` dans `session.hello` ; le backend n'envoie les messages `run.*` que si cette capacité est annoncée. Un navigateur ancien continue donc de fonctionner.
 
 **Backend → navigateur :**
 
@@ -807,7 +806,7 @@ La Gateway **émet elle-même** `mode.switched`. L'agent n'a pas à y penser, do
 - **`seq` est strictement croissant par run.** Le navigateur détecte un trou et appelle `run.sync`.
 - Un `run.control` est **authentifié par la session du canal**. La Gateway vérifie que l'émetteur est le **propriétaire du run** (ou un superviseur autorisé en lecture seule, scénario S14).
 - Une **approbation** (`approve`) est liée à un `approvalId` **et** à l'empreinte de l'action approuvée (§18.5).
-- Les ordres d'exécution à l'écran continuent d'utiliser **`tool.call` signé** [EXISTANT] : on ne crée pas un second chemin.
+- Les ordres d'exécution à l'écran continuent d'utiliser **`tool.call` signé** (nouveau canal, phase F2) : on ne crée pas un second chemin.
 
 ## 12.6 Idempotence et « au plus une fois »
 
@@ -848,7 +847,7 @@ L'Interaction Runtime est la bibliothèque qui tourne **dans la page**. Elle fai
 
 Elle n'a **aucune autorité** (P5) : elle n'exécute que des ordres signés par le backend, et chaque ordre est de toute façon revérifié localement (§13.8).
 
-**Emplacement proposé** [PROPOSITION] : un nouveau package du framework, **`@egen-civitas/esm-ai-interaction`**, construit au-dessus de `esm-ai-tools`. Il est chargé **une seule fois** par le shell du Core. Les apps en iframe le chargent par le SDK embed (§14).
+**Emplacement proposé** [PROPOSITION] : un nouveau package du framework, **`@egen-civitas/esm-agent-interaction`**, construit sur le nouveau canal (`esm-agent-channel`). Il est chargé **une seule fois** par le shell du Core. Les apps en iframe le chargent par le SDK embed (§14).
 
 ## 13.2 Les modules internes
 
@@ -864,7 +863,7 @@ Elle n'a **aucune autorité** (P5) : elle n'exécute que des ordres signés par 
 
 ## 13.3 La perception : lire l'écran
 
-**Outil `ui.describe`.** Il étend l'outil existant `describe_screen` [EXISTANT], qui s'appuie déjà sur les conventions de l'**arbre d'accessibilité** (les rôles, noms et états que les technologies d'assistance lisent). Il renvoie un **instantané** :
+**Outil `ui.describe`.** Il reprend l'idée de l'ancien outil `describe_screen` [ARCHIVE], qui s'appuyait déjà sur les conventions de l'**arbre d'accessibilité** (les rôles, noms et états que les technologies d'assistance lisent). Il renvoie un **instantané** :
 
 ```json
 {
@@ -956,19 +955,19 @@ C'est ce qui permet à l'agent de **cliquer sur tout**. [DÉCISION : « cliquer 
 | `ui.wait_for` | Attendre une condition observable | condition, `timeoutMs` |
 | `ui.highlight` | Mettre un élément en évidence | cible, `label?`, `step?` |
 | `ui.say` | Afficher un commentaire | `text`, `anchor?` |
-| `navigate` | Aller à une route de l'application | `route` [EXISTANT, inchangé] |
+| `navigate` | Aller à une route de l'application | `route` (même règle que l'ancien outil [ARCHIVE] : même origine uniquement) |
 
-**Lien avec les outils existants** [EXISTANT] :
+**Lien avec les anciens outils** [ARCHIVE] : l'ancienne implémentation avait 28 outils natifs. Voici comment la nouvelle les remplace.
 
-| Outil existant | Devenir |
+| Ancien outil [ARCHIVE] | Remplaçant |
 |---|---|
-| `describe_screen` | Étendu : devient `ui.describe`. |
-| `click_element`, `fill_field` | **Conservés** pour les actions **déclarées**. `ui.click` et `ui.type` les utilisent automatiquement quand la cible a un `declaredId` : l'action déclarée est **préférée** car elle porte ses propres droits et son propre risque. |
-| `scroll_to` | Recouvert par `ui.scroll`. |
-| `read_page`, `read_table`, `read_component`, `find_in_page`, `inspect_*`, `get_dom_tree`… | **Conservés** (lecture). |
-| `navigate`, `navigate_and_read`, `navigate_and_inspect` | **Conservés**. La règle « pas de site externe » reste. |
+| `describe_screen` | `ui.describe`. |
+| `click_element`, `fill_field` (éléments **déclarés** seulement) | `ui.click` et `ui.type`, sur **tout** élément ; une cible avec `declaredId` est **préférée**, car l'action déclarée porte ses propres droits et son propre risque. |
+| `scroll_to` | `ui.scroll`. |
+| `read_page`, `read_table`, `read_component`, `find_in_page`, `inspect_*`, `get_dom_tree`… | Outils de **lecture** à reconstruire selon les besoins (phase F3). |
+| `navigate`, `navigate_and_read`, `navigate_and_inspect` | `navigate`, avec la même règle : pas de site externe. |
 
-**Extension des actions déclarées** [PROPOSITION]. `AIUIActionKind` ne compte aujourd'hui que `click`, `fill`, `toggle`, `select`. Les apps pourront déclarer en plus : `drag`, `upload`, `hover` et un champ **`risk`** (`reversible`, `irreversible`, `sensitive`) pour que la classe de risque d'une action soit **choisie par l'auteur de l'app** et non devinée.
+**Extension des actions déclarées** [PROPOSITION]. L'ancien système ne connaissait que `click`, `fill`, `toggle`, `select` [ARCHIVE]. Les apps pourront déclarer en plus : `drag`, `upload`, `hover` et un champ **`risk`** (`reversible`, `irreversible`, `sensitive`) pour que la classe de risque d'une action soit **choisie par l'auteur de l'app** et non devinée.
 
 ## 13.6 Le curseur, les halos et les commentaires
 
@@ -1001,7 +1000,7 @@ C'est ce qui permet à l'agent de **cliquer sur tout**. [DÉCISION : « cliquer 
 
 ## 13.7 L'observateur
 
-**Stabilité de l'écran.** Avant de décider qu'un élément est absent (§9.4) ou de passer à l'action suivante, l'observateur attend que l'écran soit **stable** : plus de changements dans l'arbre de la page pendant un court délai, et aucun indicateur de chargement. Il lit l'attribut standard **`aria-busy`** et un attribut `data-ai-busy` que les apps peuvent poser. [PROPOSITION]
+**Stabilité de l'écran.** Avant de décider qu'un élément est absent (§9.4) ou de passer à l'action suivante, l'observateur attend que l'écran soit **stable** : plus de changements dans l'arbre de la page pendant un court délai, et aucun indicateur de chargement. Il lit l'attribut standard **`aria-busy`** et un attribut `data-agent-busy` que les apps peuvent poser. [PROPOSITION]
 
 **Intervention de l'utilisateur.** [Principe P9]
 
@@ -1012,27 +1011,27 @@ C'est ce qui permet à l'agent de **cliquer sur tout**. [DÉCISION : « cliquer 
 
 ## 13.8 La garde locale
 
-Même si le backend a validé, le navigateur **revérifie** ce qu'il exécute (défense en profondeur ; [EXISTANT] pour les outils natifs).
+Même si le backend a validé, le navigateur **revérifie** ce qu'il exécute (défense en profondeur ; principe repris de l'ancienne implémentation [ARCHIVE]).
 
 | Refus local | Code | Raison |
 |---|---|---|
 | Saisie dans un champ **mot de passe** | `SENSITIVE_FIELD` | Les secrets sont saisis **par l'utilisateur**, jamais par l'agent. |
-| Zone marquée `data-ai-forbidden` | `FORBIDDEN_ZONE` | Une app peut interdire des zones à l'agent. |
-| Navigation vers un autre site, lien `javascript:` | `NAVIGATION_BLOCKED` | Règle existante [EXISTANT]. |
+| Zone marquée `data-agent-forbidden` | `FORBIDDEN_ZONE` | Une app peut interdire des zones à l'agent. |
+| Navigation vers un autre site, lien `javascript:` | `NAVIGATION_BLOCKED` | Règle reprise de l'ancienne implémentation [ARCHIVE]. |
 | Fichier non issu du stockage de la plateforme | `FILE_NOT_ALLOWED` | Pas de chemin arbitraire. |
 | Dépassement du débit d'actions | `RATE_LIMITED` | Anti-emballement. |
-| Ordre **non signé** alors que la signature est exigée | `UNSIGNED_CALL` | [EXISTANT] |
+| Ordre **non signé** alors que la signature est exigée | `UNSIGNED_CALL` | Mécanisme repris de l'ancienne implémentation [ARCHIVE] (§21.1). |
 | Exécution de code arbitraire | — | **N'existe pas** : aucun outil `eval`. |
 
 **Contrat des attributs pour les auteurs d'apps** [PROPOSITION] :
 
 | Attribut | Sens |
 |---|---|
-| `data-ai-id="…"` | Identifiant stable de l'élément (équivalent d'une action déclarée légère). |
-| `data-ai-risk="reversible\|irreversible\|sensitive"` | Classe de risque d'un élément. |
-| `data-ai-sensitive` | Le contenu ne doit jamais être lu ni journalisé en clair. |
-| `data-ai-forbidden` | L'agent ne doit pas agir dans cette zone. |
-| `data-ai-busy` | L'écran est en train de charger. |
+| `data-agent-id="…"` | Identifiant stable de l'élément (équivalent d'une action déclarée légère). |
+| `data-agent-risk="reversible\|irreversible\|sensitive"` | Classe de risque d'un élément. |
+| `data-agent-sensitive` | Le contenu ne doit jamais être lu ni journalisé en clair. |
+| `data-agent-forbidden` | L'agent ne doit pas agir dans cette zone. |
+| `data-agent-busy` | L'écran est en train de charger. |
 
 ## 13.9 Le rapporteur
 
@@ -1065,7 +1064,7 @@ Chaque action renvoie, en plus de son résultat, une **observation** de ce qui a
 
 ## 13.12 Testabilité
 
-Le package est livré avec un **simulateur de canal** (un faux backend qui envoie des ordres) afin de tester l'Interaction Runtime **sans** agent ni IA, dans les tests Playwright du Core [EXISTANT : `e2e/`]. Chaque outil `ui.*` a des tests unitaires et au moins un test de bout en bout sur une vraie page du Core. [PROPOSITION : package `esm-ai-interaction-testing`, sur le modèle de `esm-embed-testing`]
+Le package est livré avec un **simulateur de canal** (un faux backend qui envoie des ordres) afin de tester l'Interaction Runtime **sans** agent ni IA, dans les tests Playwright du Core [EXISTANT : `e2e/`]. Chaque outil `ui.*` a des tests unitaires et au moins un test de bout en bout sur une vraie page du Core. [PROPOSITION : package `esm-agent-testing`, sur le modèle de `esm-embed-testing`]
 
 ---
 
@@ -1085,11 +1084,11 @@ Le navigateur **interdit** à une page de lire le contenu d'une iframe d'un **au
 
 | # | Étape | Qui |
 |---|---|---|
-| 1 | L'app (côté enfant) s'enregistre auprès du Core avec la capacité **`ai-tools`** (`register(descripteurs)`) [EXISTANT côté hôte]. | App → hôte |
-| 2 | L'hôte accepte **seulement** si l'opérateur a **accordé** `ai-tools` à cette app et seulement dans les **espaces de noms** autorisés [EXISTANT]. | Hôte |
+| 1 | L'app (côté enfant) s'enregistre auprès du Core avec la capacité **`agent-tools`** (`register(descripteurs)`) [à créer en phase F7]. | App → hôte |
+| 2 | L'hôte accepte **seulement** si l'opérateur a **accordé** `agent-tools` à cette app et seulement dans les **espaces de noms** autorisés [à créer en phase F7]. | Hôte |
 | 3 | L'hôte ajoute ces outils au catalogue du navigateur (`tools.delta`), marqués avec l'app et l'iframe. | Hôte → canal |
 | 4 | L'agent demande par exemple `ui.click` avec `frameId: "<app>"`. La Gateway signe le `tool.call`. | Gateway |
-| 5 | Le dispatcher du navigateur reconnaît `frameId` et appelle **`invoke(nom, args)`** vers l'iframe (sens hôte → app) [EXISTANT]. | Hôte → app |
+| 5 | Le dispatcher du navigateur reconnaît `frameId` et appelle **`invoke(nom, args)`** vers l'iframe (sens hôte → app) [à créer en phase F7]. | Hôte → app |
 | 6 | L'Interaction Runtime **de l'iframe** exécute et renvoie le résultat. | App |
 | 7 | L'hôte **valide** la forme du résultat (taille, schéma) et le renvoie par `tool.result`. | Hôte → canal |
 
@@ -1113,7 +1112,7 @@ Elle repose sur les règles **déjà écrites** du SDK embed (doc 17, §6) [EXIS
 - **aucun jeton ni identifiant de session** transmis à l'app ;
 - dispatch fermé, arguments **validés par schéma** ; pas d'`eval` ;
 - limites de débit, déconnexion après abus répétés ;
-- la capacité `ai-tools` est **refusée par défaut** et accordée app par app.
+- la capacité `agent-tools` est **refusée par défaut** et accordée app par app.
 
 Le Core **n'invoque que** les outils enregistrés par l'**origine vérifiée**.
 
@@ -1127,7 +1126,7 @@ Le SDK embed accorde les capacités par **app**, selon l'approbation d'un opéra
 
 | Capacité | Pourquoi |
 |---|---|
-| `ai-tools` | Enregistrer et exposer l'Interaction Runtime de l'iframe. |
+| `agent-tools` | Enregistrer et exposer l'Interaction Runtime de l'iframe. |
 | `lifecycle` | Savoir quand l'iframe est prête et quand elle est quittée. |
 | `navigation` | Suivre la route courante dans l'iframe (`report`). |
 | `dialogs`, `notifications` (selon besoin) | Approbations et messages. |
@@ -1146,11 +1145,11 @@ L'agent répond alors avec le code **`IFRAME_NOT_COOPERATIVE`**, l'explique à l
 
 - L'iframe signale qu'elle est prête par `lifecycle.ready()`. Avant cela : **`IFRAME_NOT_READY`**, l'agent attend.
 - Les changements de page **dans** l'iframe sont signalés par `navigation.report(path)` ; ils sont ajoutés au **contexte** de l'agent.
-- Quand l'utilisateur quitte la page, l'iframe est détruite et ses outils sont **désenregistrés** [EXISTANT]. Un run en cours sur cette iframe passe en pause (`SESSION_LOST` ou `FRAME_GONE`).
+- Quand l'utilisateur quitte la page, l'iframe est détruite et ses outils sont **désenregistrés** [à créer en phase F7]. Un run en cours sur cette iframe passe en pause (`SESSION_LOST` ou `FRAME_GONE`).
 
 ## 14.10 Dépendances à lever
 
-Cette partie du projet dépend de l'étape **P5.5** (branchement d'`ai-tools` sur `esm-ai-tools` et application `esm-embed-app`), bloquée par la **publication npm** du framework (PR de release #152). Voir §26.
+Cette partie du projet dépend du **SDK embed publié** (fait) et de la création de la capacité `agent-tools` (phase F7). L'application `esm-embed-app` existe désormais dans le Core. Voir §26.
 
 
 ---
@@ -1336,7 +1335,7 @@ Le journal est la **source de vérité** d'un run. Il sert à **suivre en direct
 
 | Règle | Détail |
 |---|---|
-| **Masquage par défaut** | Champs sensibles (mot de passe, marqués `data-ai-sensitive`, `sensitiveParams` des capacités) : **jamais** de valeur en clair. |
+| **Masquage par défaut** | Champs sensibles (mot de passe, marqués `data-agent-sensitive`, `sensitiveParams` des capacités) : **jamais** de valeur en clair. |
 | **Deux niveaux de valeurs** [PROPOSITION] | Une version **affichable** (masquée) toujours présente, et une version **brute chiffrée**, conservée **seulement si** l'audit du tenant l'exige, avec **durée de conservation courte**. |
 | **Aucun secret** | Jetons, mots de passe, clés : **jamais** journalisés. |
 | **Contenu d'écran** | Les instantanés d'écran **ne sont pas stockés** tels quels dans le journal : seule l'**observation** utile l'est. |
@@ -1355,7 +1354,7 @@ Le journal est la **source de vérité** d'un run. Il sert à **suivre en direct
 | Qui | Peut |
 |---|---|
 | Le **propriétaire** du run | Lire tout son journal, rejouer, créer un tutoriel. |
-| Un **auditeur** (droit `ai.runs.audit` du tenant) [PROPOSITION] | Lire en **lecture seule**, avec traçabilité de la consultation. |
+| Un **auditeur** (droit `agent.runs.audit` du tenant) [PROPOSITION] | Lire en **lecture seule**, avec traçabilité de la consultation. |
 | Un **administrateur** | Configurer rétention et masquage. |
 | Les autres | Rien. |
 
@@ -1411,7 +1410,7 @@ Un run peut être exporté en **JSON** (complet) et en **rapport lisible** (PDF 
 
 | Emplacement | Détail |
 |---|---|
-| **Zone latérale droite** | Extension sur `shell-rail-right-slot` avec un `ToolWindowMeta`, comme l'assistant [EXISTANT]. |
+| **Zone latérale droite** | Extension sur `shell-rail-right-slot` avec un `ToolWindowMeta`, comme l'ancien assistant [ARCHIVE]. |
 | **Indicateur compact** | Un voyant dans le niveau 2 de la barre du haut, à côté du bouton de l'assistant : « L'agent agit » avec le mode courant. |
 | **Cartes dans le chat** | Début, approbation et fin de run apparaissent aussi dans la conversation. |
 
@@ -1428,7 +1427,7 @@ Les trois modes ont une **étiquette distincte, lisible sans la couleur** (icôn
 | **Pause** | `pause` | Le run s'arrête **à la fin de l'action en cours**. Jamais au milieu d'un clic. |
 | **Reprendre** | `resume` | L'agent **relit l'écran** puis continue. |
 | **Suivant** | `next` | En rythme manuel : lance l'action suivante. |
-| **Arrêter** | `cancel` | Le run se termine (`cancelled`). Les ordres **non encore partis** sont annulés (`tool.cancel` [EXISTANT]). Ce qui est **déjà exécuté ne peut pas être défait** : le bilan le dit clairement. |
+| **Arrêter** | `cancel` | Le run se termine (`cancelled`). Les ordres **non encore partis** sont annulés (`tool.cancel`, phase F2). Ce qui est **déjà exécuté ne peut pas être défait** : le bilan le dit clairement. |
 | **Changer de style** | `set_style` | Appliqué à partir de l'action suivante. |
 | **Changer de mode** | `set_mode` | Appliqué à partir de l'action suivante, et **verrouillé** (§9.2). |
 | **Autoriser / Refuser** | `approve`, `deny` | Réponse à une demande d'accord (§18). |
@@ -1437,7 +1436,7 @@ Les trois modes ont une **étiquette distincte, lisible sans la couleur** (icôn
 
 | Situation | Comportement |
 |---|---|
-| **Coupure réseau brève** | Le canal se reconnecte [EXISTANT]. Le navigateur envoie `run.sync` avec le dernier `seq` reçu et récupère ce qu'il a manqué. Le panneau se remet à jour. |
+| **Coupure réseau brève** | Le canal se reconnecte (phase F2.1). Le navigateur envoie `run.sync` avec le dernier `seq` reçu et récupère ce qu'il a manqué. Le panneau se remet à jour. |
 | **Onglet fermé pendant une étape visuelle** | `session.lost`, le run passe en `paused`. À la reconnexion, l'utilisateur choisit **Reprendre ici**. L'agent **observe l'écran** avant d'agir (§12.6). Les étapes en arrière-plan **continuent** pendant ce temps. |
 | **Plusieurs onglets** | Un run visuel est lié à **un seul onglet** (`clientId`). Le panneau des autres onglets l'affiche en lecture seule, avec un bouton **Reprendre ici** pour transférer. |
 | **Backend redémarré** | Le run reprend à partir de son dernier point enregistré (`run.snapshot`) ; aucune écriture n'est refaite sans vérification. |
@@ -1477,7 +1476,7 @@ Si l'utilisateur n'est plus sur la page quand un run se termine ou attend un acc
 La Gateway retient le **maximum** de ces sources :
 
 1. La classe **de base de la capacité**.
-2. La classe **déclarée** par l'app pour l'action ou l'élément (`risk` d'une action déclarée, `data-ai-risk`) — pour une iframe, **après passage par le manifeste approuvé** (§14.6).
+2. La classe **déclarée** par l'app pour l'action ou l'élément (`risk` d'une action déclarée, `data-agent-risk`) — pour une iframe, **après passage par le manifeste approuvé** (§14.6).
 3. Pour un clic ou une saisie sur un élément **non déclaré** : une **règle conservatrice** fondée sur le sens de l'élément. [PROPOSITION]
 
 **Règle conservatrice** (lexique **configurable par langue et par tenant**) :
@@ -1816,7 +1815,7 @@ Une **app du Core** dédiée, car c'est une **responsabilité distincte** (P12).
 | **Retours** | « Ce tutoriel ne fonctionne plus » → signal à l'auteur, qui peut déclencher une vérification. |
 | **Suivi personnel** | Favoris, historique, progression. |
 | **Partage et droits** | Privé, équipe, tenant. |
-| **Cycle de publication** | **Brouillon → Relecture → Publié → Obsolète**. Droits distincts de création et de publication (`ai.tutorials.create`, `ai.tutorials.publish`). [PROPOSITION] |
+| **Cycle de publication** | **Brouillon → Relecture → Publié → Obsolète**. Droits distincts de création et de publication (`agent.tutorials.create`, `agent.tutorials.publish`). [PROPOSITION] |
 | **Statistiques pour les responsables** | Consultations, taux d'achèvement, étapes où l'on échoue. [PROPOSITION] |
 
 ## 20.9 Obsolescence
@@ -1859,9 +1858,11 @@ Vidéo, captures et fiche fonctionnent partout. Le **guide** et le **revivre** s
 
 # 21. Sécurité : menaces et parades
 
-## 21.1 Ce qui est déjà en place
+## 21.1 Ce que l'ancienne implémentation faisait et que la nouvelle reprend
 
-[EXISTANT] Le canal authentifie les ordres du backend par **signature** (module `call-authenticator`, standards RFC 7515/7517/7519/8725, bibliothèque `jose`). Un ordre n'est exécuté que s'il est : signé par une clé connue, **destiné** à ce frontend (`aud`), **lié à cette session** (`sub`), **récent** (`iat`/`exp`, 120 secondes par défaut) et **unique** (`jti` = `callId`, protection contre le rejeu). Les modes sont `off`, `warn`, `enforce`. Les outils natifs ont des garde-fous déterministes contre les contenus non fiables (`safety.ts`).
+[ARCHIVE] L'ancien canal authentifiait les ordres du backend par **signature** (standards RFC 7515/7517/7519/8725, bibliothèque `jose`). Un ordre n'était exécuté que s'il était : signé par une clé connue, **destiné** à ce frontend (`aud`), **lié à cette session** (`sub`), **récent** (`iat`/`exp`, 120 secondes par défaut) et **unique** (`jti` = `callId`, protection contre le rejeu). Les modes étaient `off`, `warn`, `enforce`. Les anciens outils avaient des garde-fous déterministes contre les contenus non fiables.
+
+**Le nouveau canal reprend ce mécanisme** (phase F2.4) et la garde locale (phase F3.5).
 
 **Exigence de ce document** : le mode **`enforce`** est **obligatoire en production** pour tout ordre du plan Interface. [PROPOSITION]
 **Ajout proposé** : inclure `runId` et `actionId` parmi les claims signés, pour qu'un ordre soit lié à **son** run et à **son** action. [PROPOSITION]
@@ -1873,11 +1874,11 @@ Vidéo, captures et fiche fonctionnent partout. Le **guide** et le **revivre** s
 | T1 | **Injection de prompt** : un texte caché dans une page, un champ, un fichier, une réponse de connecteur ou une iframe tente de donner des ordres à l'agent. | Seule la **demande de l'utilisateur** donne des ordres (RP9). Tout contenu lu est une **donnée**, délimitée comme telle pour le modèle. La **Gateway applique droits, modes et approbations quoi que « décide » le modèle** : un ordre piégé n'élargit aucun pouvoir (P6). Les envois vers l'extérieur sont `sensitive` (§18.1). Une détection par heuristique écrit `security.injection_suspected` et affiche une **alerte** dans le panneau. |
 | T2 | **Escalade de droits** : utiliser un connecteur pour faire ce que l'interface interdit. | Droits de l'agent **inclus** dans ceux de l'utilisateur (P6). Catalogue **filtré**. **Aucune bascule** sur refus de droit (§9.4). |
 | T3 | **Faux ordre** envoyé au navigateur. | Signature `enforce` (§21.1). Aucun outil n'accepte un ordre non signé. |
-| T4 | **Faux accord** : l'agent ou une app « clique » sur **Autoriser** à la place de l'utilisateur. | La fenêtre d'accord est une boîte du **Core**, **jamais** d'une iframe. Elle est dans une **zone interdite** à l'Interaction Runtime (`data-ai-forbidden`). Le gestionnaire du bouton **n'accepte que les événements de confiance** (`isTrusted`, c'est-à-dire de vrais clics). La Gateway vérifie la **session** de l'émetteur et l'**empreinte** de l'action. |
+| T4 | **Faux accord** : l'agent ou une app « clique » sur **Autoriser** à la place de l'utilisateur. | La fenêtre d'accord est une boîte du **Core**, **jamais** d'une iframe. Elle est dans une **zone interdite** à l'Interaction Runtime (`data-agent-forbidden`). Le gestionnaire du bouton **n'accepte que les événements de confiance** (`isTrusted`, c'est-à-dire de vrais clics). La Gateway vérifie la **session** de l'émetteur et l'**empreinte** de l'action. |
 | T5 | **Fuite de données** par le journal, les tutoriels ou les médias. | Masquage par défaut, anonymisation obligatoire des tutoriels, relecture avant publication (§16.5, §20.4). Droits d'accès (§16.7). Médias servis par **liens signés de courte durée**. Chiffrement au repos. [PROPOSITION] |
 | T6 | **Secrets exposés** (mots de passe, jetons). | Champs mot de passe **interdits** à l'agent (`SENSITIVE_FIELD`). Secrets des systèmes cibles gardés **dans le Runtime Providers**. Jeton délégué **jamais** envoyé au navigateur ni au modèle. L'agent **ne demande jamais** un mot de passe dans le chat. |
 | T7 | **Emballement** : boucle d'actions, coût excessif. | **Budget** par run (RP5), **limites de débit**, **détection de répétition** (même action N fois de suite → pause et message). |
-| T8 | **Iframe compromise** qui ment ou attaque l'hôte. | Poignée de main et origine exacte, schémas, tailles limitées, autorisation `ai-tools` par app (§14.5). Rapports de l'iframe = contenu **non fiable**. Risque déterminé par le **manifeste approuvé** (§14.6). |
+| T8 | **Iframe compromise** qui ment ou attaque l'hôte. | Poignée de main et origine exacte, schémas, tailles limitées, autorisation `agent-tools` par app (§14.5). Rapports de l'iframe = contenu **non fiable**. Risque déterminé par le **manifeste approuvé** (§14.6). |
 | T9 | **Fausse overlay** : une app dessine un faux curseur ou un faux dialogue. | L'overlay du Core est **isolée** (Shadow DOM) et seule l'Interaction Runtime du Core la dessine. Les approbations sont dans le Core. |
 | T10 | **Altération du journal.** | Écriture **réservée à la Gateway** (l'agent n'écrit pas dans le journal). Ajout seul. **Chaînage de hachages** (§16.2). |
 | T11 | **Mélange de tenants.** | Le tenant vient de la **session authentifiée**, **jamais** d'un paramètre fourni par l'agent. Toutes les requêtes du journal et des médias sont **filtrées par tenant**. |
@@ -1930,17 +1931,21 @@ Chaque point de variation est une **interface** (P13) :
 - **Rien** n'appelle directement un connecteur en dehors de la Gateway.
 - Le Runtime Providers **ignore** l'IA (§15.1).
 
-## 22.3 Les packages (propositions)
+## 22.3 Les packages (noms normatifs : voir le §6 du document des phases)
 
 | Où | Package / app | Contenu |
 |---|---|---|
-| Framework | `@egen-civitas/esm-ai-interaction` | Interaction Runtime (perception, cibles, actionneurs, overlay, observateur). |
-| Framework | `@egen-civitas/esm-ai-interaction-testing` | Simulateur de canal et utilitaires de test. |
-| Framework | extension de `esm-ai-channel` | Module `agent-runs` (§12.5). |
-| Framework | extension de `esm-ai-tools` | Outils `ui.*` et enregistrement. |
-| Framework | extension de `esm-embed-client` / `esm-embed-host` | Chargement de l'Interaction Runtime dans les iframes, routage par `frameId`. |
-| Core | extension « Panneau d'activité » | §17. |
-| Core | app « Bibliothèque de tutoriels » | §20.8. |
+| Framework | `@egen-civitas/esm-agent-protocol` | Types, messages, codes d'erreur, validateurs (F1). |
+| Framework | `@egen-civitas/esm-agent-channel` | Canal WebSocket modulaire, signature des ordres, module `agent-runs` (§12.5) (F2). |
+| Framework | `@egen-civitas/esm-agent-interaction` | Interaction Runtime : perception, cibles, actionneurs, observateur, garde locale, outils `ui.*` (F3). |
+| Framework | `@egen-civitas/esm-agent-overlay` | Curseur, halos, bulles (F4). |
+| Framework | `@egen-civitas/esm-agent-runs` | État des runs, contrôles (F5). |
+| Framework | `@egen-civitas/esm-agent-guide` | Guidage et relecture (F8). |
+| Framework | `@egen-civitas/esm-agent-testing` | Simulateur de canal et utilitaires de test (F1). |
+| Framework | `esm-styleguide/src/agent/` | Kit d'interface (F5). |
+| Framework | extension de `esm-embed-client` / `esm-embed-host` / `esm-embed-protocol` | Capacité `agent-tools`, routage par `frameId` (F7). |
+| Core | `@egen/esm-agent-app` | Panneau d'activité, indicateur, approbations, réglages (F6). |
+| Core | `@egen/esm-tutorials-app` | Bibliothèque de tutoriels (F9). |
 | Backend d'agents | Planificateur, Gateway, Journal, Moteur de rejeu | §11, §12, §16, §19. |
 | Backend | Atelier de rendu | §20.6. |
 | Transversal | Runtime Providers | §15. |
@@ -1974,7 +1979,7 @@ Le Core cible web, tablette et mobile natif [EXISTANT]. Le comportement par plat
 
 ## 23.2 L'authentification du flux sur mobile
 
-Le canal s'authentifie aujourd'hui par **cookies** [EXISTANT]. En natif, il n'y en a pas (M6). Il faut, pour l'ouverture du canal, un **ticket court à usage unique**, obtenu par une requête authentifiée par jeton Bearer, puis présenté à l'ouverture du WebSocket. Le README du canal prévoit déjà cette voie. [À VÉRIFIER : état d'implémentation côté serveur]
+L'ancien canal s'authentifiait par **cookies** [ARCHIVE]. En natif, il n'y en a pas (M6). Il faut, pour l'ouverture du canal, un **ticket court à usage unique**, obtenu par une requête authentifiée par jeton Bearer, puis présenté à l'ouverture du WebSocket. Le README du canal prévoit déjà cette voie. [À VÉRIFIER : état d'implémentation côté serveur]
 
 ## 23.3 Politique de sécurité du contenu (CSP)
 
@@ -1994,7 +1999,7 @@ Le projet **ne doit pas** créer de barrière d'accessibilité. Exigences :
 
 ## 23.5 Langues
 
-- Le **commentaire** est produit dans la langue de l'utilisateur (`locale` de `session.hello`) [EXISTANT].
+- Le **commentaire** est produit dans la langue de l'utilisateur (`locale` de `session.hello`, phase F2.2).
 - Les textes de l'interface (panneau, bibliothèque, dialogues) suivent le **système i18n du Core**.
 - Le **lexique de risque** (§18.2) est fourni **par langue**.
 - Les **tutoriels** sont produits par langue (§20.10).
@@ -2010,7 +2015,7 @@ Le projet **ne doit pas** créer de barrière d'accessibilité. Exigences :
 | Délai d'une action | `timeoutMs` par capacité, avec valeur par défaut. |
 | Après un délai | **Observer avant de réessayer** (§12.6). |
 | Nouvel essai | Seulement si `retryable`, avec **recul progressif** et un **nombre maximal**. |
-| Coupure du canal | Reconnexion automatique [EXISTANT] ; `run.sync` (§12.5). |
+| Coupure du canal | Reconnexion automatique (phase F2.1) ; `run.sync` (§12.5). |
 | Redémarrage du backend | Reprise depuis le dernier point enregistré (§17.5). |
 
 ## 24.2 Objectifs de performance
@@ -2089,7 +2094,7 @@ Ces scénarios montrent **ce que le projet permet et comment il se comporte**, d
 
 | # | Ce qui se passe | Ce que voit Awa |
 |---|---|---|
-| 1 | L'agent cherche la route de l'Annuaire (`list_routes` [EXISTANT]) puis `navigate`. | *« Je vais ouvrir l'Annuaire. »* La page s'affiche. **Suivant**. |
+| 1 | L'agent cherche la route de l'Annuaire (outil de lecture des routes, phase F3) puis `navigate`. | *« Je vais ouvrir l'Annuaire. »* La page s'affiche. **Suivant**. |
 | 2 | `ui.describe` : il repère le filtre « Service ». | Halo sur le filtre. *« Voici le filtre Service. Il restreint la liste. »* |
 | 3 | `ui.click` sur le filtre : le curseur s'y déplace, la liste d'options s'ouvre. | Curseur, clic, liste ouverte. **Suivant**. |
 | 4 | `ui.select_option` : « Finance ». | *« Je choisis *Finance*. »* |
@@ -2187,7 +2192,7 @@ Ces scénarios montrent **ce que le projet permet et comment il se comporte**, d
 
 ## S6 — Une application en iframe : « Dépose le document dans l'application Documents »
 
-**Situation.** L'app **Documents** est déployée à part et montée par iframe. Elle intègre le côté enfant du SDK embed. L'opérateur lui a accordé `ai-tools`, `lifecycle` et `navigation`.
+**Situation.** L'app **Documents** est déployée à part et montée par iframe. Elle intègre le côté enfant du SDK embed. L'opérateur lui a accordé `agent-tools`, `lifecycle` et `navigation`.
 
 **Mode et style.** `visual`, `direct`.
 
@@ -2309,7 +2314,7 @@ Ces scénarios montrent **ce que le projet permet et comment il se comporte**, d
 | 5 | Paul | Demande les médias : **captures, vidéo**, voix **désactivée**, langue **français**. |
 | 6 | Atelier de rendu | Ouvre une session sur l'**environnement de démonstration**, joue le script avec les mêmes curseur, halos et bulles, **capture chaque étape**, enregistre la **vidéo**. |
 | 7 | Système | Marque le tutoriel **`verified`**, daté, avec la version de l'interface. |
-| 8 | Paul | **Publie** pour son équipe (droit `ai.tutorials.publish`). |
+| 8 | Paul | **Publie** pour son équipe (droit `agent.tutorials.publish`). |
 
 **Ce que voit ensuite un lecteur.** La page du tutoriel propose **toutes** les formes disponibles (§20.3) :
 
@@ -2373,7 +2378,7 @@ Chacun choisit : un débutant préférera *M'entraîner*, un pressé *Lire la fi
 
 | # | Ce qui se passe |
 |---|---|
-| 1 | Elle a le droit **`ai.runs.audit`** du tenant (§16.7). Elle ouvre la liste des runs et choisit celui qui l'intéresse. |
+| 1 | Elle a le droit **`agent.runs.audit`** du tenant (§16.7). Elle ouvre la liste des runs et choisit celui qui l'intéresse. |
 | 2 | Elle consulte la **chronologie en lecture seule** (rejeu `review`). Elle voit les étapes, les modes, **les bascules et leur raison**, les approbations (qui, quand), les erreurs, les vérifications. |
 | 3 | Les valeurs sensibles sont **masquées** ; la version brute n'est disponible que si le tenant a activé la conservation d'audit. |
 | 4 | Un indicateur confirme l'**intégrité** du journal (chaînage de hachages intact). |
@@ -2415,6 +2420,8 @@ Chaque règle importante est vérifiée par au moins un scénario.
 
 # 26. Plan de réalisation par phases
 
+> Le plan **frontend** détaillé, avec ses étapes, ses vérifications et son suivi, est dans `integration-ai-phases-frontend.md`. Le présent paragraphe donne la **vue d'ensemble**, backend compris.
+
 ## 26.1 Méthode de travail
 
 [PROPOSITION, alignée sur la méthode déjà appliquée aux autres dépôts d'EGEN]
@@ -2435,7 +2442,7 @@ Chaque règle importante est vérifiée par au moins un scénario.
 | **2a** | Interaction Runtime : perception, cibles, actions, garde locale | Framework | 0 | S1 (sans curseur) |
 | **2b** | Overlay visible : curseur, halos, bulles, accessibilité | Framework | 2a | S2 (visuel) |
 | **3** | Panneau d'activité, contrôles, approbations | Core, Framework | 1, 2 | S1, S7, S8 |
-| **4** | Apps en iframe | Framework, Core | 2, **P5.5 + publication npm** | S6 |
+| **4** | Apps en iframe | Framework, Core | 2, SDK embed publié | S6 |
 | **5** | Runtime Providers branché, identité déléguée, arrière-plan et libre | Backend, Runtime Providers | 1, 0 (étude) | S3, S4 |
 | **6** | Planificateur complet, styles, commentaire, voix | Backend d'agents | 1, 2, 5 | S2, S4, S5, S9 |
 | **7** | Scripts, rejeu, auto-réparation | Backend, Framework, Core | 3, 5, 6 | S10, S12 (guide) |
@@ -2488,7 +2495,7 @@ Extension du Core, consommation de `run.event`, contrôles (pause, reprendre, su
 
 ### Phase 4 — Apps en iframe
 
-**Pré-requis** : étape **P5.5** (branchement de `ai-tools` sur `esm-ai-tools`, application `esm-embed-app`) et **publication npm** du framework (PR de release #152). Chargement de l'Interaction Runtime par `esm-embed-client`, routage par `frameId`, overlay unique et décalage des coordonnées, `IFRAME_NOT_COOPERATIVE`. **Validation** : S6 avec `esm-embed-testing`, y compris la variante sans SDK.
+**Pré-requis** : SDK embed publié (fait) ; `esm-embed-app` existe. Création de la capacité `agent-tools`, chargement de l'Interaction Runtime par `esm-embed-client`, routage par `frameId`, overlay unique et décalage des coordonnées, `IFRAME_NOT_COOPERATIVE`. **Validation** : S6 avec `esm-embed-testing`, y compris la variante sans SDK.
 
 ### Phase 5 — Runtime Providers et arrière-plan
 
@@ -2535,7 +2542,7 @@ Un résultat est **validé** quand le test ci-dessous passe et que le **comporte
 | V-MODE-05 | Annonce impossible → pas d'appel | Journal indisponible | `JOURNAL_UNAVAILABLE`, appel **non** exécuté | 1 |
 | V-MODE-06 | Mode verrouillé | L'utilisateur impose `visual` | Le planificateur ne peut pas le modifier | 6 |
 | V-RISK-01 | Classe d'une action non déclarée | Clic sur « Supprimer » | `write_irreversible` | 2a |
-| V-RISK-02 | Déclaration prioritaire | `data-ai-risk="sensitive"` | Classe `sensitive` | 2a |
+| V-RISK-02 | Déclaration prioritaire | `data-agent-risk="sensitive"` | Classe `sensitive` | 2a |
 | V-APPR-01 | A1 | Écriture réversible | **Aucun** accord, annonce faite | 3 |
 | V-APPR-02 | A2 couverte | Ordre direct à une action | Pas d'accord, extrait vérifié | 6 |
 | V-APPR-03 | A2 non couverte | Action décidée par l'agent | Accord demandé | 3 |
@@ -2618,7 +2625,7 @@ Pour chacun : la **recommandation** de l'ingénieur. Le choix revient à Samuel.
 | Q4 | **Rythme par défaut** du style didactique | `manual` · `auto` | **`manual`** (bouton Suivant). |
 | Q5 | **Politique de « sensible »** (ex. envoi à plus de N destinataires) | Seuils par tenant | Valeurs par défaut prudentes, **réglables par tenant** ; propriétaire de la politique à désigner. |
 | Q6 | **Rétention par défaut** | Durées du §16.8 | 90 jours (détail) / 12 mois (événements de risque), réglables. |
-| Q7 | **Noms des droits** | `ai.runs.audit`, `ai.tutorials.create`, `ai.tutorials.publish` | À aligner sur la nomenclature des droits existante. |
+| Q7 | **Noms des droits** | `agent.runs.audit`, `agent.tutorials.create`, `agent.tutorials.publish` | À aligner sur la nomenclature des droits existante. |
 | Q8 | **Démonstration à blanc par défaut** (§10.6) | À blanc · réelle | **À blanc** sauf ordre de réaliser. |
 | Q9 | **Voix du commentaire** | Pile vocale du backend | Réutiliser la pile prévue (open source auto-hébergée) derrière `SpeechPort`. |
 | Q10 | **Capture en direct** (§20.7) | Dans la v1 · après | **Après** (phase 9, optionnelle). |
@@ -2635,7 +2642,7 @@ Pour chacun : la **recommandation** de l'ingénieur. Le choix revient à Samuel.
 | V2 | **Compatibilité** du moteur de trajectoire et de l'overlay d'AgentCursor avec le framework (TypeScript, styles, licence). | Portage d'essai en phase 2b. |
 | V3 | **Comportement** de composants Radix/shadcn (Popover, Command, Select) face aux gestes simulés. | Matrice de tests (phase 0 → 2a). |
 | V4 | **Numéro de version** de chaque app lisible à l'exécution (détection de dérive). | Vérifier la déclaration des apps ; sinon taux d'échecs. |
-| V5 | **Nommage des outils d'iframe** et espaces de noms imposés par les autorisations `ai-tools`. | Lecture détaillée du doc 17 en phase 4. |
+| V5 | **Nommage des outils d'iframe** et espaces de noms imposés par les autorisations `agent-tools`. | Lecture détaillée du doc 17 en phase 4. |
 | V6 | **État du ticket d'authentification du canal** côté serveur pour le natif. | Vérifier avec le backend d'agents. |
 | V7 | **Capture d'onglet** : disponibilité selon navigateurs et mobiles. | Essai sur les cibles en phase 9. |
 | V8 | **Outil de montage** audio-vidéo, formats, durée de rendu, ressources. | Essai en phase 9. |
@@ -2857,7 +2864,7 @@ interface Tutorial {
   "idempotent": false,
   "supportsDryRun": true,
   "timeoutMs": 10000,
-  "owner": "esm-ai-interaction",
+  "owner": "esm-agent-interaction",
   "version": "1.0.0",
   "parameters": {
     "type": "object",
@@ -2997,32 +3004,25 @@ La seconde action n'est jouée que si l'interface ne propose toujours pas le cha
 | `PROVIDER_FAILED` | Runtime Providers | Échec métier. | Selon le message |
 | `INPUT_INVALID` | Runtime Providers, Gateway | Paramètres invalides. | Oui, après correction |
 
-## Annexe F — Références vérifiées dans le code
+## Annexe F — Références
 
-Chemins relatifs à la racine de chaque dépôt, **vérifiés le 25 novembre 2026**.
+Chemins relatifs à la racine de chaque dépôt, vérifiés **après le retrait du 25 novembre 2026**.
 
 | Sujet | Fichier |
 |---|---|
-| Protocole du canal `egen-ai.v1` | `Frontend-esm-framework/packages/framework/esm-ai-channel/src/protocol.ts` |
-| Authentification des ordres signés | `…/esm-ai-channel/src/modules/call-authenticator.ts` |
-| Modules du canal | `…/esm-ai-channel/src/modules/` (`conversation`, `context-sync`, `tool-dispatcher`, `tools-provisioning`) |
-| Outils natifs | `…/esm-ai-tools/src/native/index.ts` |
-| Garde-fous des outils | `…/esm-ai-tools/src/native/safety.ts` |
-| Actions déclarées | `…/esm-ai-tools/src/ui-actions.ts` |
-| Observables | `…/esm-ai-tools/src/observables.ts` |
-| Modules IA d'une app | `…/esm-ai-extensions/src/index.ts` (`defineAIModule`) |
-| Configuration de sécurité IA | `…/esm-ai-config/src/` |
-| Assistant (Core) | `Frontend-esm-core/packages/apps/esm-ai-assistant-app/` |
 | Zones du shell | `Frontend-esm-core/docs/guide-montage-apps-rails-zones.md` |
 | Déclaration des apps | `Frontend-esm-core/docs/integration-apps/02-declarations-routes-json.md` |
 | SDK embed v2 | `Frontend-esm-core/docs/integration-apps/17-sdk-embed-protocole-v2.md` |
-| Plan du SDK embed (P3.6, P5.5, P5.6) | `Frontend-esm-core/docs/integration-apps/18-plan-phases-sdk-embed.md` |
-| Packages du SDK embed | `esm-embed-protocol`, `esm-embed-host`, `esm-embed-client`, `esm-embed-testing` |
+| Plan du SDK embed | `Frontend-esm-core/docs/integration-apps/18-plan-phases-sdk-embed.md` |
+| Paquets du SDK embed | `esm-embed-protocol`, `esm-embed-host`, `esm-embed-client`, `esm-embed-testing` (dans `Frontend-esm-framework/packages/framework/`) |
+| App embed du Core | `Frontend-esm-core/packages/apps/esm-embed-app/` |
 | Apps externes | `Frontend-esm-core/external-apps.json`, `external-apps.status.json` |
 | Multiplateforme | `Frontend-esm-core/docs/multiplateforme/01-CADRAGE.md` |
 | Authentification et session | `Frontend-esm-core/docs/analyse-auth-session.md` |
 | Création d'une app | `Frontend-esm-core/tools/scaffold-app.py` |
 | Tests de bout en bout | `Frontend-esm-core/e2e/`, `playwright.config.ts` |
+| Sons d'interface | `Frontend-esm-framework/packages/framework/esm-styleguide/src/ui-sound/` |
+| **Archive** de l'ancienne implémentation | tag `pre-retrait-assistance-2026-11-25` des deux dépôts (anciens paquets de canal, d'outils, de configuration, de contexte, d'événements, d'extensions et de façade ; ancienne app d'assistant) |
 
 ## Annexe G — Historique du document
 

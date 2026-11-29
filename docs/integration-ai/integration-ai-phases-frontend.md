@@ -1,0 +1,680 @@
+# EGEN — Agent : phases et étapes du développement frontend, avec suivi
+
+| | |
+|---|---|
+| **Statut** | Plan de référence **et** fichier de suivi (les cases sont cochées au fur et à mesure) |
+| **Créé le** | 25 novembre 2026 |
+| **Périmètre** | **Frontend uniquement** : le framework (`Frontend-esm-framework`) et deux apps du Core (`Frontend-esm-core`). Le backend d'agents, le Runtime Providers et la Capability Gateway sont **hors périmètre** : le frontend les rencontre par des **contrats d'interface** et un **simulateur** (§4). |
+| **Document d'architecture** | `integration-ai-interaction-agent.md` (même dossier) : il dit **pourquoi** et **comment le système se comporte**. Le présent document dit **quoi construire, dans quel ordre, et comment vérifier**. |
+
+---
+
+## Comment lire ce document
+
+**Cases à cocher.**
+
+| Case | Sens |
+|---|---|
+| `[x]` | Fait **et validé** (la preuve est indiquée). |
+| `[~]` | En cours. |
+| `[ ]` | À faire. |
+
+**Format de chaque étape.** Chaque étape contient trois parties, toujours dans cet ordre :
+
+| Partie | Contenu |
+|---|---|
+| **À faire** | Le travail **technique exact** : paquets, fichiers, interfaces, comportements. |
+| **Résultat attendu** | Ce qui est **observable** quand l'étape est terminée. |
+| **Vérification** | La **commande** ou le **test** qui le prouve. Une étape sans vérification n'est pas cochée. |
+
+**Règle de cochage.** Une case n'est cochée qu'après avoir exécuté sa vérification. Pour une phase : toutes ses cases sont cochées, ses tests passent, `main` est à jour et validé (voir §1).
+
+---
+
+## 1. Règles de travail
+
+1. **La documentation d'abord.** Avant de coder une phase, ses contrats (types, schémas, messages) sont écrits ici ou dans le document d'architecture. Rien ne sort de la documentation.
+2. **Les phases se suivent dans l'ordre** (F0, puis F1, etc.), sauf les parallélismes indiqués au §3.
+3. **Une base saine d'abord.** Aucun code de la nouvelle architecture n'est écrit avant que la phase F0 soit **entièrement cochée et validée**. [DÉCISION]
+4. **Pousser sur `main` à la fin de chaque étape vérifiée**, dans le dépôt concerné. `main` reste toujours à jour **et** validé. Pas de branches inutiles.
+5. **Toute vérification non faite est notée** dans la section « Vérifications non faites » du §13, jamais oubliée.
+6. **Toute incohérence ou ambiguïté** constatée est consignée au §14 et corrigée dans la documentation (une seule vérité).
+7. **Tests de bout en bout** : chaque phase qui touche l'écran ajoute ses scénarios au dossier `e2e/` du Core et ils doivent passer avant de cocher la phase.
+8. **Jamais de couleur codée en dur** dans une nouvelle interface : uniquement les jetons du thème. Tout texte passe par l'i18n.
+
+---
+
+## 2. Avancement
+
+| Phase | Objet | Dépôts | Statut |
+|---|---|---|---|
+| **F0** | Base saine : retrait radical de l'ancienne implémentation | Framework, Core | `[~]` quasi validée : reste F0.15 (CI) ; hors dépôt : F0.16, F0.17 |
+| **F1** | Contrats et squelettes | Framework | `[ ]` |
+| **F2** | Canal de communication | Framework | `[ ]` |
+| **F3** | Interaction Runtime : le moteur | Framework | `[ ]` |
+| **F4** | Overlay visible : curseur, halos, bulles | Framework | `[ ]` |
+| **F5** | État des runs et kit d'interface | Framework | `[ ]` |
+| **F6** | App `esm-agent-app` : panneau, indicateur, réglages | Core | `[ ]` |
+| **F7** | Apps en iframe | Framework, Core | `[ ]` |
+| **F8** | Guidage et relecture dans le navigateur | Framework | `[ ]` |
+| **F9** | App `esm-tutorials-app` : bibliothèque de tutoriels | Core | `[ ]` |
+| **F10** | Durcissement et mise en production | Tous | `[ ]` |
+
+## 3. Dépendances entre phases
+
+```
+F0 ─► F1 ─► F2 ─┬─► F5 ─► F6 ─┬─► F8 ─► F9 ─► F10
+              │            │
+              └─► F3 ─► F4 ─┘
+                    └──────────► F7 (aussi : SDK embed publié)
+```
+
+- **F2 et F3** peuvent avancer en parallèle après F1 (le moteur d'interaction n'a besoin que des **types** de F1, pas du canal).
+- **F4** dépend de F3. **F5** dépend de F2.
+- **F6** a besoin de F2, F3, F4 et F5.
+- **F7** a besoin de F3 et du SDK embed publié.
+- **F8** a besoin de F4 et F6. **F9** a besoin de F8.
+
+---
+
+## 4. Frontière avec le backend : ce que le frontend suppose
+
+Le frontend ne dépend **d'aucun** composant backend pour être développé et testé. Il dépend de **contrats**, que le **simulateur** (`esm-agent-testing`, F1) remplace :
+
+| Contrat | Défini dans | Ce que le frontend attend |
+|---|---|---|
+| Protocole de messages `egen-agent.v1` | Annexe A du document d'architecture, implémenté en F1 | Enveloppes, types de messages, codes d'erreur |
+| Ordres d'exécution **signés** (`tool.call` avec signature JWS) | F2 | Claims `aud`, `sub`, `iat`, `exp`, `jti`, `runId`, `actionId` |
+| Ouverture du canal | F2 | Par cookie de session **ou** par ticket court à usage unique (mobile) |
+| Clés publiques de vérification (JWKS) | F2, F6 | URL ou jeu de clés publiques fourni par la configuration |
+| Flux d'événements `run.event` avec `seq` croissant | F5 | Reprise par `run.sync` |
+| Catalogue de capacités (descripteurs) | F2, F3 | Publié par le navigateur (`tools.sync`), filtré par droits |
+
+Tout écart constaté entre un contrat et le backend réel est consigné au §14.
+
+---
+
+## 5. Phase F0 — Base saine : retrait radical de l'ancienne implémentation
+
+**Objectif.** [DÉCISION] Supprimer **totalement** l'ancienne implémentation, jugée trop rigide et mal adaptée, afin de coder la nouvelle architecture sur une **base saine**. La recherche du jeton « ai » ne doit plus renvoyer aucun résultat dans le code.
+
+**Critère de validation.** La commande du §F0.13 ne renvoie **rien** dans le framework, et rien dans le Core hors les exceptions documentées. Le build, le typage et les tests passent dans les deux dépôts, avec les **dernières versions publiées** du framework.
+
+### Étapes
+
+- [x] **F0.1 — Sauvegarde**
+  - **Fait.** Tag annoté `pre-retrait-assistance-2026-11-25` dans les deux dépôts : l'état précédent reste récupérable (`git checkout pre-retrait-assistance-2026-11-25`).
+  - **Preuve.** Tag publié sur le framework ; tag du Core publié avec ce suivi.
+
+- [x] **F0.2 — Framework : paquets supprimés**
+  - **Fait.** Les **sept paquets** de l'ancienne couche (configuration, canal, contexte, événements, extensions, outils, façade) et le document de migration associé sont supprimés. Aucun dossier `esm-ai-*` ne subsiste.
+  - **Preuve.** `ls packages/framework | grep -c esm-ai` renvoie `0` ; aucune dépendance `esm-ai-*` dans un `package.json`.
+
+- [x] **F0.3 — Framework : styleguide**
+  - **Fait.** Le dossier `assistant/` est supprimé (orbe, robot 3D, scène Spline, saisie de prompt, fond d'érosion récursive, modale « verre d'eau », modes, sons). Jetons CSS `--ui-ai-*` supprimés. Dépendances `three`, `@types/three`, `@react-three/fiber`, `@splinetool/react-spline`, `@splinetool/runtime` retirées.
+  - **Preuve.** Build et tests du styleguide verts ; aucune référence restante.
+
+- [x] **F0.4 — Framework : façade**
+  - **Fait.** `esm-framework` ne dépend plus de la façade de l'ancienne couche et ne la ré-exporte plus.
+  - **Preuve.** `npm view @egen-civitas/esm-framework dependencies` ne contient aucun paquet de l'ancienne couche.
+
+- [x] **F0.5 — Framework : SDK embed**
+  - **Fait.** La capacité d'outils pilotés par un agent est retirée de `esm-embed-protocol`, `esm-embed-host`, `esm-embed-client` et `esm-embed-testing` (code, tests, README). Le catalogue passe à **11 capacités**.
+  - **Preuve.** Tests : protocole 50, hôte 37, client 22, testing 30, tous verts.
+
+- [x] **F0.6 — Framework : shell et outillage**
+  - **Fait.** Pont des variables d'environnement de l'ancienne couche vers `window` supprimé (configuration du shell, gabarit `index.ejs`, bootstrap natif) ; conteneur dédié retiré ; test du garde-fou des ponts réécrit sur `EGEN_TENANT_*` ; snapshot de bootstrap mis à jour (seul le bloc retiré disparaît) ; préfixe de variable publique retiré de `rspack-config` ; commentaires de l'outil `egen` et script `verify-pack-install` nettoyés.
+  - **Preuve.** Tests du shell verts ; diff du snapshot limité au bloc retiré.
+
+- [x] **F0.7 — Régression détectée et corrigée : sons d'interface**
+  - **Fait.** `playXboxSound` (synthèse audio d'interface, **sans lien avec l'IA**) se trouvait dans l'ancien dossier `assistant/` et était utilisé par les apps Annuaire, Informations et Sites. Il est **restitué** dans `esm-styleguide/src/ui-sound/`, avec un test.
+  - **Preuve.** Test `xbox-audio.test.ts` (3 tests) vert ; apps concernées compilent.
+
+- [x] **F0.8 — Framework : release publiée**
+  - **Fait.** Changesets rédigés ; PR de release fusionnées (#158, #159, puis les suivantes). Publiés sur npm : `esm-framework` 6.0.0 puis 6.1.0, `esm-styleguide` 7.0.0 puis 7.1.0, `esm-app-shell` 4.0.0 puis 4.0.1, `rspack-config` 3.0.0, `esm-embed-*` 0.4.0 puis 0.5.0 (d'autres chantiers ont publié des versions plus récentes depuis).
+  - **Preuve.** `npm view @egen-civitas/<paquet> version`.
+
+- [x] **F0.9 — Framework : vérification**
+  - **Fait.** Build complet, tests et typage de tout le framework.
+  - **Preuve.** Build 36/36 ; tests et typage 63/63 ; lint : aucune erreur ajoutée (11 erreurs préexistantes, dans des fichiers non touchés).
+
+- [x] **F0.10 — Core : suppression et usages**
+  - **Fait.**
+    - L'ancienne **app d'assistant** est supprimée.
+    - `esm-login-app` : retrait de l'ancien mécanisme d'actions déclarées et de la dépendance.
+    - `esm-annuaire-app` : retrait de la bannière décorative « AI Review Analysis ».
+    - `esm-home-app` : retrait de la section « assistant » de la vitrine de composants, des tests et de **8 clés de traduction**.
+    - `esm-notifications-app` : retrait du conteneur dédié à l'ancienne app.
+    - `esm-embed-app` : retrait du câblage des outils d'agent (conversion, services, fournisseurs, tests).
+    - Outils (`tools/embed-apps.mjs`, `tools/external-apps.mjs`, `tools/sync-external-apps.mjs`), `.env.development`, `.github/dependabot.yml`, script e2e, changesets et **documentation** : références retirées ou reformulées.
+  - **Preuve.** Voir §F0.13.
+
+- [x] **F0.11 — Core : dépendances à jour (`yarn deps:egen`)**
+  - **Fait.** `yarn deps:egen` aligne toutes les plages `@egen-civitas/*` sur les **dernières versions publiées** ; `yarn install` régénère le lockfile.
+  - **Preuve.** « Toutes les plages @egen-civitas/* sont à jour » ; `grep -c 'esm-ai' yarn.lock` renvoie `0`.
+
+- [x] **F0.12 — Cohérence du SDK embed dans le Core**
+  - **Fait.** Le test de comptage des capacités de `esm-embed-app` passe de 12 à 11 ; documentation 17 et 18 alignée.
+  - **Preuve.** Tests de `esm-embed-app` : 39/39.
+
+- [x] **F0.13 — Contrôle final « plus rien »**
+  - **Commande** (à exécuter à la racine de chaque dépôt) :
+
+```bash
+git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$)|[a-z0-9]Ai[A-Z]' -- . \
+  ':!yarn.lock' ':!.yarn' ':!**/CHANGELOG.md' ':!docs/integration-ai' ':!*.png' ':!*.jpg' ':!*.ico'
+```
+
+  - **Ce que le motif reconnaît.** Le jeton **isolé** (`ai`, `AI`, `esm-ai-x`, `AI_X`) et ses formes **camelCase** (`useAIx`, `getAIx`, `AiChat`). Il **ne** reconnaît **pas** les mots ordinaires qui contiennent « ai » (`main`, `email`, `failed`…).
+  - **Résultat.** **Framework : 0 occurrence.** **Core : 1 occurrence**, le texte commercial du pied de page (§F0.17).
+  - **Contrôles complémentaires, tous à zéro.** Chemins de fichiers ; dossiers `esm-ai-*` ; dépendances dans les `package.json` ; occurrences dans `yarn.lock` ; identifiants exportés par les anciens paquets et importés par le code actif ; références à l'assistant, au robot, à Spline, à Three.js dans le code.
+  - **Exceptions documentées** (exclues de la commande) : historiques de versions (`CHANGELOG.md`, générés), `yarn.lock` (reflète les paquets publiés), dossier `docs/integration-ai/` (documentation de la nouvelle architecture).
+
+- [x] **F0.14 — Core : vérification**
+  - **Fait.** Typage de toutes les apps, tests de toutes les apps, build des apps touchées.
+  - **Preuve.** Typage des **28** apps : 28/28 ; tests des **28** apps : 28/28 ; build (bundling) des 6 apps touchées (login, annuaire, accueil, embed, notifications, informations) : 6/6, avec les dernières versions publiées du framework (`esm-framework` 6.x, `esm-styleguide` 7.x, `esm-embed-*` 0.5).
+
+- [~] **F0.15 — Tests de bout en bout**
+  - **Fait.** Les tests de bout en bout du Core exigent Docker et des navigateurs Playwright, non disponibles dans l'environnement de travail : ils sont exécutés par la **CI** du Core (`e2e.yml`).
+  - **Preuve.** Résultat de la CI du Core sur le commit de ce suivi (voir le journal du §19).
+
+- [ ] **F0.16 — Action hors dépôt : dépréciation sur npm** *(non bloquante)*
+  - **À faire par un propriétaire npm.** Les anciens paquets restent publiés sous leurs anciennes versions (npm interdit de retirer une version publiée). Aucun dépôt ne les utilise plus. Recommandé : `npm deprecate '@egen-civitas/esm-ai-*' "Remplacé par la nouvelle architecture esm-agent-*"`.
+
+- [ ] **F0.17 — Décision : texte commercial du pied de page** *(à trancher par le propriétaire)*
+  - **Constat.** `esm-footer-app/translations/en.json` contient la phrase d'accroche de l'entreprise (« Digital and AI solutions… »). Ce n'est pas du code. Elle est la **seule** occurrence restante du Core. Elle est conservée tant que le propriétaire ne décide pas de la reformuler.
+
+**Sortie de phase F0.** Toutes les étapes sont cochées sauf F0.15 (en attente de la CI) et les deux dernières, qui sont des décisions ou actions **hors dépôt** et ne bloquent pas F1.
+
+
+---
+
+## 6. Nommage normatif de la nouvelle architecture
+
+[DÉCISION] La recherche du mot **« ai »** dans le code ne doit plus rien renvoyer. Pour que cela reste vrai **après** la construction de la nouvelle architecture, celle-ci utilise le vocabulaire **« agent »**. Un test de nommage (étape F1.5) l'impose.
+
+| Élément | Nom normatif |
+|---|---|
+| Protocole du canal | `egen-agent.v1` |
+| Capacité de négociation du suivi des runs | `agent-runs.v1` |
+| Paquet du protocole et des types | `@egen-civitas/esm-agent-protocol` |
+| Paquet du canal WebSocket | `@egen-civitas/esm-agent-channel` |
+| Paquet du moteur d'interaction | `@egen-civitas/esm-agent-interaction` |
+| Paquet de l'overlay (curseur, halos, bulles) | `@egen-civitas/esm-agent-overlay` |
+| Paquet de l'état des runs | `@egen-civitas/esm-agent-runs` |
+| Paquet du guidage et de la relecture | `@egen-civitas/esm-agent-guide` |
+| Paquet de test (simulateur de canal, fixtures) | `@egen-civitas/esm-agent-testing` |
+| Kit d'interface | `esm-styleguide/src/agent/` |
+| App de réglages et de suivi (Core) | `@egen/esm-agent-app` |
+| App bibliothèque de tutoriels (Core) | `@egen/esm-tutorials-app` |
+| Capacité du SDK embed | `agent-tools` |
+| Attributs de balisage | `data-agent-id`, `data-agent-risk`, `data-agent-sensitive`, `data-agent-forbidden`, `data-agent-busy` |
+| Droits | `agent.runs.audit`, `agent.tutorials.create`, `agent.tutorials.publish` |
+| Jetons de thème | `--egen-agent-*` |
+
+> Le document d'architecture (`integration-ai-interaction-agent.md`) est mis à jour avec ces noms : les identifiants qu'il cite pour **l'ancienne** implémentation sont marqués `[ARCHIVE]`.
+
+---
+
+## 7. Phase F1 — Contrats et squelettes
+
+**Objectif.** Poser le socle sur lequel tout le reste s'appuie : les **types**, les **messages**, les **codes d'erreur**, les **validateurs**, le **simulateur**, et les **squelettes de paquets**. Aucune logique d'interface.
+
+**Pré-requis.** F0 entièrement cochée.
+
+- [ ] **F1.1 — Paquet `esm-agent-protocol` : types**
+  - **À faire.** Créer `packages/framework/esm-agent-protocol/`. Y écrire les types de l'annexe A du document d'architecture : `ExecutionMode`, `PresentationStyle`, `Plane`, `RiskClass`, `RunState`, `StepState`, `Run`, `Step`, `Action`, `Target`, `Observation`, `ActionResult`, `JournalEvent`, `CapabilityDescriptor`, `Script`, `ScriptParameter`, `Tutorial`. Ajouter l'enveloppe `Envelope<T> = { v, id, type, ts, replyTo?, payload }`.
+  - **Résultat attendu.** Le paquet compile et exporte ces types, sans aucune dépendance d'exécution.
+  - **Vérification.** `yarn turbo run build typescript --filter=@egen-civitas/esm-agent-protocol` réussit.
+
+- [ ] **F1.2 — Catalogue des messages et codes d'erreur**
+  - **À faire.** Définir chaque type de message du canal : `session.hello`, `context.update`, `tools.sync`, `tools.delta`, `tool.call`, `tool.result`, `tool.cancel`, `run.event`, `run.snapshot`, `run.control`, `run.observation`, `run.sync`, `conversation.message`, `conversation.delta`, `conversation.end`, `conversation.error`, `speech.request`, `speech.audio`, `ping`, `pong`, avec le **payload typé** de chacun. Exporter les **codes d'erreur** de l'annexe E comme constante `ERROR_CODES` et type union `ErrorCode`.
+  - **Résultat attendu.** Chaque message a un type précis ; chaque code d'erreur a une définition (origine, sens, réessai possible).
+  - **Vérification.** Un test vérifie que `ERROR_CODES` contient exactement les codes de l'annexe E (aucun oublié, aucun en trop).
+
+- [ ] **F1.3 — Validateurs d'exécution**
+  - **À faire.** Écrire des fonctions pures, sans dépendance : `validateEnvelope`, `validateToolCall`, `validateRunEvent`, `validateRunControl`, `validateCapabilityDescriptor`. Elles renvoient `null` si la valeur est valide, sinon une **phrase d'erreur précise** (même convention que `esm-embed-protocol`). Refuser : champs inconnus critiques, tailles hors bornes, types incorrects.
+  - **Résultat attendu.** Aucune donnée mal formée ne franchit le validateur.
+  - **Vérification.** Tests unitaires avec cas valides et invalides pour chaque validateur ; couverture des branches d'erreur.
+
+- [ ] **F1.4 — Fixtures de contrat**
+  - **À faire.** Copier les exemples de l'annexe C (extrait de journal) et D (script) du document d'architecture dans `__fixtures__/`, plus un plan du run et un descripteur de capacité par plan. Ajouter des tests qui valident chaque fixture avec les validateurs.
+  - **Résultat attendu.** Le document d'architecture et le code ne peuvent plus diverger sans qu'un test échoue.
+  - **Vérification.** `yarn workspace @egen-civitas/esm-agent-protocol test` vert.
+
+- [ ] **F1.5 — Test de nommage**
+  - **À faire.** Ajouter un test (dans `esm-agent-testing` ou à la racine) qui parcourt les fichiers suivis par git et **échoue** si le jeton « ai » réapparaît, hors liste d'exceptions documentée (changelogs, lockfile, `docs/integration-ai/`, texte commercial). Écrire l'expression régulière **sans écrire le jeton en clair** (la construire par morceaux) pour que le test ne se détecte pas lui-même.
+  - **Résultat attendu.** Toute réintroduction de l'ancien vocabulaire fait échouer la CI.
+  - **Vérification.** Le test passe sur le dépôt ; il échoue si on ajoute volontairement le jeton dans un fichier de test temporaire.
+
+- [ ] **F1.6 — Squelettes des autres paquets**
+  - **À faire.** Créer `esm-agent-channel`, `esm-agent-interaction`, `esm-agent-overlay`, `esm-agent-runs`, `esm-agent-guide`, `esm-agent-testing` en copiant les conventions d'un paquet existant (`package.json`, `tsconfig.json`, `tsconfig.build.json`, build `swc`, tests `vitest`, `eslint`, `README.md`). Chaque README décrit **responsabilité, ce qu'il ne fait pas, API publique prévue**.
+  - **Résultat attendu.** `yarn build` et `yarn typescript` passent sur toute l'arborescence, paquets vides compris.
+  - **Vérification.** `yarn turbo run build typescript` vert.
+
+- [ ] **F1.7 — Simulateur de canal `esm-agent-testing`**
+  - **À faire.** Un faux serveur WebSocket (Node, bibliothèque `ws`) pilotable par script : envoyer des `tool.call` signés, des `run.event`, simuler coupure, latence, doublons, messages trop gros. Fournir aussi un **faux navigateur** (fabrique d'un `window`/DOM minimal) et des **faux connecteurs**.
+  - **Résultat attendu.** Tout le frontend peut être testé sans backend.
+  - **Vérification.** Un test de démonstration envoie un `tool.call` et reçoit un `tool.result` à travers le simulateur.
+
+- [ ] **F1.8 — Changeset et publication de départ**
+  - **À faire.** Ajouter un changeset (`minor`) pour les nouveaux paquets en `0.1.0`. Les paquets restent en `0.x` tant que les contrats ne sont pas stabilisés.
+  - **Résultat attendu.** La PR de release crée les paquets, et la publication npm réussit.
+  - **Vérification.** `npm view @egen-civitas/esm-agent-protocol version` renvoie `0.1.0`.
+
+**Sortie de phase F1.** Contrats gelés en `0.1.x`, simulateur disponible, CI verte, test de nommage actif.
+
+---
+
+## 8. Phase F2 — Canal de communication
+
+**Objectif.** Un client WebSocket **fiable**, **sécurisé** et **modulaire** entre le navigateur et le backend, reconstruit proprement.
+
+**Pré-requis.** F1.
+
+- [ ] **F2.1 — Connexion et machine à états**
+  - **À faire.** Dans `esm-agent-channel`, une classe `AgentChannel` avec les états `idle` → `connecting` → `open` → `closing` → `closed`. Reconnexion automatique avec **recul exponentiel et jitter** (délai initial, plafond, nombre max configurables). Battement `ping`/`pong`. Taille maximale de message configurable (rejet au-delà).
+  - **Résultat attendu.** Après une coupure, le canal se rétablit seul ; aucun message trop gros n'est accepté.
+  - **Vérification.** Tests avec **horloge simulée** : coupure, rétablissement, plafond de tentatives, message oversize.
+
+- [ ] **F2.2 — Poignée de main et négociation**
+  - **À faire.** À l'ouverture, envoyer `session.hello` : `clientId`, `protocol`, `locale`, `capabilities` (dont `agent-runs.v1`), `resumeSessionId`. Le serveur répond avec les capacités **retenues** ; le client n'utilise **que** celles-ci. Un serveur ancien qui ignore une capacité continue de fonctionner.
+  - **Résultat attendu.** L'ajout futur d'un message ne casse aucun client existant.
+  - **Vérification.** Tests : serveur qui accepte tout, accepte partiellement, refuse tout.
+
+- [ ] **F2.3 — Authentification de l'ouverture**
+  - **À faire.** Deux modes configurables : **cookie de session** (web) et **ticket court à usage unique** (natif, sans cookie) obtenu par une requête authentifiée avant d'ouvrir le WebSocket. Aucune valeur secrète n'est écrite dans les journaux ni dans l'adresse affichée.
+  - **Résultat attendu.** Le canal s'ouvre sur web **et** sur mobile natif.
+  - **Vérification.** Tests des deux modes ; test qu'un ticket déjà utilisé est refusé par le simulateur.
+
+- [ ] **F2.4 — Vérification des ordres signés**
+  - **À faire.** Vérifier la signature JWS de chaque `tool.call` avec la bibliothèque `jose` : algorithmes autorisés listés, clé issue du JWKS public, claims **`aud`** (destiné à ce frontend), **`sub`** (lié à cette session), **`iat`/`exp`** (fenêtre de 120 s par défaut), **`jti`** (unique : mémoire bornée des identifiants vus), **`runId`**, **`actionId`**. Trois modes : `off`, `warn`, `enforce`. Un ordre invalide n'atteint **jamais** un outil.
+  - **Résultat attendu.** Un ordre forgé, expiré, rejoué ou destiné à un autre frontend est refusé avec `UNSIGNED_CALL`.
+  - **Vérification.** Tests : signature valide, mauvaise clé, `aud` faux, `sub` faux, expiré, `jti` rejoué, claim `actionId` absent en `enforce`.
+
+- [ ] **F2.5 — Modules et répartiteur d'outils**
+  - **À faire.** API `defineChannelModule({ name, attach(channel) })` pour étendre le canal. Un **répartiteur** reçoit `tool.call`, trouve l'outil dans le registre, applique le **délai maximal**, renvoie `tool.result` (ou `ERROR`), et gère `tool.cancel`. Le registre est une interface : F3 y enregistre ses outils.
+  - **Résultat attendu.** Ajouter un module ne modifie pas le cœur du canal.
+  - **Vérification.** Test d'un module de démonstration ; test de délai dépassé et d'annulation.
+
+- [ ] **F2.6 — Publication du catalogue**
+  - **À faire.** `tools.sync` (catalogue complet) puis `tools.delta` (ajouts/retraits). Le catalogue est **filtré par droits** de l'utilisateur courant (`requiredPrivileges`).
+  - **Résultat attendu.** L'agent ne voit que ce que l'utilisateur peut faire.
+  - **Vérification.** Test : changement de droits → `tools.delta` correct.
+
+- [ ] **F2.7 — Reprise par `run.sync`**
+  - **À faire.** Le canal mémorise le dernier `seq` reçu par run. À la reconnexion, il envoie `run.sync { runId, afterSeq }`. Il détecte **un trou** de numéros et redemande.
+  - **Résultat attendu.** Aucun événement perdu, aucun doublon appliqué.
+  - **Vérification.** Test avec trous, doublons et désordre simulés.
+
+- [ ] **F2.8 — Publication**
+  - **À faire.** README complet, changeset, publication.
+  - **Vérification.** `npm view @egen-civitas/esm-agent-channel version`.
+
+**Sortie de phase F2.** Canal publié ; tests de sécurité F2.4 verts ; fonctionne sur web et en simulation mobile.
+
+---
+
+## 9. Phase F3 — Interaction Runtime : le moteur
+
+**Objectif.** La bibliothèque qui, **dans la page**, lit l'écran et agit dessus, sur **tout** élément, avec toutes les protections locales.
+
+**Pré-requis.** F1 (types). F2 n'est pas nécessaire pour les étapes F3.1 à F3.7.
+
+- [ ] **F3.1 — Perception : `ui.describe`**
+  - **À faire.** Produire un instantané `{ snapshotId, route, title, dialogOpen, focus, truncated, elements[] }`. Chaque élément : `ref`, `role`, `name` (nom **accessible** calculé selon les règles ARIA), `value`, `state`, `visible`, `bounds`, `declaredId?`, `riskHint?`, `frameId`. Retenir les éléments **interactifs** visibles et les **repères**. Masquer la valeur des champs mot de passe ou `data-agent-sensitive`. Plafonner la taille (`truncated`). `ref` valide pour son `snapshotId` seulement.
+  - **Résultat attendu.** Pour une page du Core, l'instantané contient tous les contrôles utiles, sans aucune valeur secrète.
+  - **Vérification.** Tests sur des pages types du styleguide ; test de masquage ; test `STALE_REF`.
+
+- [ ] **F3.2 — Cibles**
+  - **À faire.** Résoudre un descripteur `Target` (`declaredId`, `ref`, `role`+`name`, `label`, `text`, `within`, `nth`, `appId`, `frameId`, `route`) selon l'algorithme du §13.4 du document d'architecture : comparaison insensible à la casse et aux accents, résultat **unique** ou `AMBIGUOUS_TARGET`, jamais « le premier ». Vérifier l'actionnabilité (visible, activé, non recouvert) sinon `NOT_INTERACTABLE`.
+  - **Résultat attendu.** Deux éléments de même nom provoquent `AMBIGUOUS_TARGET` avec la liste des candidats.
+  - **Vérification.** Tests : unique, ambigu, absent, recouvert, désactivé.
+
+- [ ] **F3.3 — Actionneurs**
+  - **À faire.** Implémenter `ui.click` (simple, double, clic droit), `ui.hover`, `ui.type`, `ui.select_option`, `ui.toggle`, `ui.press_key`, `ui.scroll`, `ui.drag`, `ui.upload`, `ui.focus`, `ui.wait_for`. Chaque geste déclenche la **séquence d'événements réels** d'un humain (survol, pression, relâchement, clic ; focus avant saisie). Pour les champs gérés par React : poser la valeur par le **mécanisme natif** puis déclencher l'événement de saisie. `ui.upload` n'accepte qu'un **`fileId`** du stockage de la plateforme.
+  - **Résultat attendu.** Chaque geste produit l'effet attendu sur les composants du styleguide.
+  - **Vérification.** Voir F3.9 (matrice de composants).
+
+- [ ] **F3.4 — Observateur**
+  - **À faire.** Détecter la **stabilité** de l'écran (aucun changement de l'arbre pendant un délai, `aria-busy` et `data-agent-busy` absents, au plus `stabilizeTimeoutMs`). Détecter l'**intervention de l'utilisateur** : événements `isTrusted` pendant une action → émettre `USER_INTERRUPTED`. **Marquer** les événements produits par le moteur pour ne pas les confondre avec ceux de l'utilisateur.
+  - **Résultat attendu.** Un clic réel de l'utilisateur pendant une action déclenche la pause ; les gestes du moteur ne la déclenchent jamais.
+  - **Vérification.** Tests : intervention réelle simulée, gestes du moteur, page qui charge.
+
+- [ ] **F3.5 — Garde locale**
+  - **À faire.** Refuser : saisie dans un champ mot de passe (`SENSITIVE_FIELD`), zone `data-agent-forbidden` (`FORBIDDEN_ZONE`), navigation hors du site ou lien `javascript:` (`NAVIGATION_BLOCKED`), fichier hors `fileId` (`FILE_NOT_ALLOWED`), dépassement de débit (`RATE_LIMITED`). **Aucun outil d'exécution de code arbitraire** n'existe.
+  - **Résultat attendu.** Chaque refus a son code et un message clair.
+  - **Vérification.** Un test par refus.
+
+- [ ] **F3.6 — Rapporteur et vérification**
+  - **À faire.** Chaque action renvoie `ActionResult` avec une **observation** (route, titre, fenêtre ouverte/fermée, messages `aria-live`, notifications) et, si demandé, une **vérification** `{ expected, observed, ok }`. Valeurs sensibles masquées.
+  - **Résultat attendu.** Le backend peut décider si l'action a réussi sans regarder l'écran.
+  - **Vérification.** Tests : confirmation présente, absente.
+
+- [ ] **F3.7 — Actions déclarées et balisage**
+  - **À faire.** API `declareAgentAction({ id, kind, risk, label, ... })` et hook React `useAgentAction`. Types `click`, `fill`, `toggle`, `select`, `drag`, `upload`, `hover`, avec champ **`risk`** (`reversible`, `irreversible`, `sensitive`). Lecture des attributs `data-agent-id`, `data-agent-risk`, `data-agent-sensitive`, `data-agent-forbidden`, `data-agent-busy`. Une cible avec `declaredId` est **préférée** : ses droits et son risque s'appliquent.
+  - **Résultat attendu.** Une app peut déclarer ses actions et le moteur les utilise en priorité.
+  - **Vérification.** Tests : action déclarée utilisée, risque déclaré prioritaire.
+
+- [ ] **F3.8 — Enregistrement des capacités**
+  - **À faire.** Publier dans le registre du canal (F2.5) les descripteurs de tous les outils `ui.*` et de `navigate` (même origine uniquement). Chaque descripteur suit `CapabilityDescriptor` (plan `interface`, risque de base, délai, schéma des paramètres).
+  - **Résultat attendu.** Le catalogue contient les outils du moteur.
+  - **Vérification.** Test : `tools.sync` contient exactement la liste attendue.
+
+- [ ] **F3.9 — Matrice de tests des composants**
+  - **À faire.** Pour chaque composant interactif du styleguide (Popover, Command, Select, Combobox, MorphSelect, Autocomplete, Dialog/Modal, Tabs, Accordion, Checkbox, Switch, Slider, Calendar, menus déroulants, table), un test qui exécute les gestes du moteur et vérifie l'effet. Exécuter aussi dans un **vrai navigateur** (Playwright) pour les composants sensibles aux séquences d'événements.
+  - **Résultat attendu.** Le moteur sait agir sur **tous** les composants que le Core utilise ; les cas qui exigent une séquence particulière sont corrigés dans l'actionneur.
+  - **Vérification.** La matrice est entièrement verte ; la liste des composants testés figure dans le README.
+
+- [ ] **F3.10 — Publication**
+  - **Vérification.** `npm view @egen-civitas/esm-agent-interaction version`.
+
+**Sortie de phase F3.** Scénario S1 (sans curseur) validé par un test de bout en bout contre le simulateur.
+
+---
+
+## 10. Phase F4 — Overlay visible : curseur, halos, bulles
+
+**Objectif.** Le **visuel**, qui est la partie la plus importante du projet : un curseur fluide, des mises en évidence et des commentaires, **sans jamais bloquer** l'utilisateur.
+
+**Pré-requis.** F3.
+
+- [ ] **F4.1 — Conteneur isolé**
+  - **À faire.** Dans `esm-agent-overlay`, un conteneur monté **une seule fois**, dans un **Shadow DOM**, au-dessus de tout (y compris des fenêtres modales), avec `pointer-events: none`. API `mountOverlay()` / `unmountOverlay()` idempotentes.
+  - **Résultat attendu.** L'overlay ne reçoit jamais de clic et n'est pas stylé par les apps.
+  - **Vérification.** Test : un clic traverse l'overlay ; les styles d'une app ne l'affectent pas.
+
+- [ ] **F4.2 — Trajectoire du curseur (code repris, licence MIT)**
+  - **À faire.** Porter le **moteur de trajectoire** d'AgentCursor (fonction pure qui produit des positions avec leurs instants) dans le paquet, en TypeScript. **Conserver la mention de licence et de copyright** dans un fichier `NOTICE` du paquet. Adapter : durée selon la distance, courbe fluide, vitesse réglable (lent, normal, rapide).
+  - **Résultat attendu.** Une trajectoire va du point A au point B en un temps borné, de façon monotone, sans saut.
+  - **Vérification.** Tests de propriétés : début = A, fin = B, temps croissant, durée dans les bornes. `NOTICE` présent.
+
+- [ ] **F4.3 — Curseur et animation de clic**
+  - **À faire.** Dessiner un curseur (SVG) qui suit la trajectoire, persiste entre deux actions d'un même run et disparaît à la fin. Animation de **clic** (ondulation).
+  - **Résultat attendu.** Le curseur se déplace vers la cible **avant** l'action réelle, qui s'exécute ensuite **sur l'élément**.
+  - **Vérification.** Test : ordre curseur → action ; capture d'écran de référence (Playwright).
+
+- [ ] **F4.4 — Halo et numéro d'étape**
+  - **À faire.** `highlight(target, { label?, step? })` : contour lumineux autour de la cible, numéro optionnel. Suit le défilement et le redimensionnement.
+  - **Résultat attendu.** La cible reste entourée même si la page défile.
+  - **Vérification.** Tests de défilement et de redimensionnement.
+
+- [ ] **F4.5 — Bulle de commentaire**
+  - **À faire.** Placer un petit panneau **près** de la cible sans la recouvrir, avec gestion des **bords** de la fenêtre (retournement). Le texte est aussi relayé à une zone `aria-live` polie.
+  - **Résultat attendu.** La bulle est toujours entièrement visible et lue par les lecteurs d'écran.
+  - **Vérification.** Tests de positionnement aux quatre bords ; test `aria-live`.
+
+- [ ] **F4.6 — Écran tactile**
+  - **À faire.** Sur appareil tactile, **pas de curseur** : une **impulsion** (cercle) marque l'endroit visé.
+  - **Vérification.** Test avec détection tactile simulée.
+
+- [ ] **F4.7 — Thème et mouvement réduit**
+  - **À faire.** Toutes les couleurs viennent de **jetons** `--egen-agent-*` ajoutés au thème du styleguide ; **aucune couleur en dur**. `prefers-reduced-motion` : trajectoires raccourcies, sans animation décorative.
+  - **Résultat attendu.** L'overlay suit le thème clair/sombre et le réglage de mouvement.
+  - **Vérification.** Test qui échoue s'il trouve une couleur littérale ; test du mouvement réduit.
+
+- [ ] **F4.8 — Décalage pour les iframes**
+  - **À faire.** Fonction `mapRectFromFrame(rect, frameElement)` qui convertit des coordonnées d'une iframe vers la page (position et échelle). Un seul niveau d'iframe pour la v1.
+  - **Vérification.** Tests avec décalages et échelles variés.
+
+- [ ] **F4.9 — Publication**
+  - **Vérification.** `npm view @egen-civitas/esm-agent-overlay version`.
+
+**Sortie de phase F4.** Scénario S2 (visuel, didactique) validé en bout en bout, avec captures de référence.
+
+---
+
+## 11. Phase F5 — État des runs et kit d'interface
+
+**Objectif.** Un **état** fiable des runs côté navigateur, et les **composants d'interface** réutilisables pour les afficher.
+
+**Pré-requis.** F2.
+
+- [ ] **F5.1 — Réducteur d'événements**
+  - **À faire.** Dans `esm-agent-runs`, un réducteur **pur** `reduce(state, runEvent)` qui construit l'état d'un run (plan, étapes, action courante, mode effectif, approbation en attente, erreurs, bilan). Règles : ordre par `seq`, **doublon ignoré**, **trou détecté** (demande `run.sync`).
+  - **Résultat attendu.** Rejouer la même suite d'événements, même avec doublons ou désordre, donne **le même état**.
+  - **Vérification.** Tests de propriétés sur des suites aléatoires d'événements (idempotence, ordre).
+
+- [ ] **F5.2 — Sélecteurs et contrôles**
+  - **À faire.** Sélecteurs : plan avec états, action courante, étiquette de mode, bascules, approbations. Fonctions de **contrôle** qui envoient `run.control` : `pause`, `resume`, `cancel`, `next`, `approve`, `deny`, `set_style`, `set_mode`. Une commande n'est jamais appliquée localement : l'état change **seulement** quand le backend l'annonce.
+  - **Résultat attendu.** L'interface reflète toujours la vérité du backend.
+  - **Vérification.** Tests avec le simulateur : commande → événement → état.
+
+- [ ] **F5.3 — Hooks React**
+  - **À faire.** `useRun(runId)`, `useRuns()`, `useRunControls(runId)`, branchés sur le canal.
+  - **Vérification.** Tests avec le simulateur et Testing Library.
+
+- [ ] **F5.4 — Kit d'interface dans le styleguide**
+  - **À faire.** Dans `esm-styleguide/src/agent/`, avec **Tailwind et jetons uniquement** : `ModeBadge` (icône **et** texte pour les trois modes), `StyleBadge`, `PlanList`, `StepRow`, `ActionCard`, `CommentaryFeed`, `ApprovalCard`, `RunControls`, `RunTimeline`. Chaque composant a ses **histoires Storybook** et un test d'accessibilité (axe).
+  - **Résultat attendu.** Aucun composant ne dépend du canal : ils reçoivent des **props**.
+  - **Vérification.** `yarn workspace @egen-civitas/esm-styleguide test` vert ; audit axe sans violation.
+
+- [ ] **F5.5 — Notifications de fin**
+  - **À faire.** Quand un run se termine ou attend un accord alors que l'utilisateur n'est plus sur la page, envoyer une notification par le système de notifications du Core.
+  - **Vérification.** Test : événement `run.finished` hors focus → notification créée.
+
+- [ ] **F5.6 — Publication**
+  - **Vérification.** `npm view @egen-civitas/esm-agent-runs version` et nouvelle version du styleguide.
+
+**Sortie de phase F5.** État reconstructible, composants documentés, accessibles et thémés.
+
+---
+
+## 12. Phase F6 — App `esm-agent-app` (Core)
+
+**Objectif.** L'**app vierge et propre** qui assemble tout dans le Core. [DÉCISION : le paramétrage côté frontend se fait dans une app vierge et propre.] Elle **remplace** l'ancienne app d'assistant, supprimée en F0, et n'en reprend **rien**.
+
+**Pré-requis.** F2, F3, F4, F5.
+
+**Règle de conception.** L'app n'a **aucune logique métier** : elle **assemble** les paquets du framework, **configure** et **affiche**.
+
+- [ ] **F6.1 — Création de l'app**
+  - **À faire.** `python3 tools/scaffold-app.py` pour créer `packages/apps/esm-agent-app` (`@egen/esm-agent-app`), avec `routes.json`, `config-schema`, i18n `en`/`fr`, tests.
+  - **Résultat attendu.** L'app est chargée par le shell sans rien afficher d'anormal.
+  - **Vérification.** `yarn verify:nav`, `yarn turbo run build typescript test --filter=@egen/esm-agent-app`.
+
+- [ ] **F6.2 — Démarrage**
+  - **À faire.** Au démarrage de l'app : créer le canal (`esm-agent-channel`), installer l'Interaction Runtime, monter l'overlay **une seule fois**, enregistrer les outils. À l'arrêt : tout démonter proprement (écouteurs, overlay, canal).
+  - **Résultat attendu.** Aucune fuite : recharger l'app ne duplique ni overlay ni écouteurs.
+  - **Vérification.** Test de montage/démontage répétés.
+
+- [ ] **F6.3 — Panneau d'activité**
+  - **À faire.** Extension sur `shell-rail-right-slot` (avec `ToolWindowMeta`) qui affiche le run courant avec le kit F5.4 : plan, action en cours, commentaires, contrôles, étiquettes de mode.
+  - **Résultat attendu.** Pendant un run, l'utilisateur **suit** chaque action et peut mettre en pause, avancer, arrêter.
+  - **Vérification.** Test de bout en bout S1 et S8 (intervention, reprise).
+
+- [ ] **F6.4 — Indicateur de la barre du haut**
+  - **À faire.** Extension sur `topbar-l2-right-slot` : un voyant « L'agent agit » avec le mode courant ; un clic ouvre le panneau.
+  - **Vérification.** Test d'affichage et de clic.
+
+- [ ] **F6.5 — Fenêtre d'approbation**
+  - **À faire.** Une boîte de dialogue du **Core** (jamais dans une iframe), marquée `data-agent-forbidden`, qui n'accepte **que des clics de confiance** (`isTrusted`). Contenu : ce qui va être fait, où, paramètres masqués, conséquence, boutons **Autoriser** / **Refuser** / **Voir l'écran**. Focus géré, annoncée aux lecteurs d'écran.
+  - **Résultat attendu.** L'agent ne peut pas s'auto-approuver, même par un clic simulé.
+  - **Vérification.** Test : un `click()` programmatique sur « Autoriser » est **ignoré** ; un clic réel est accepté.
+
+- [ ] **F6.6 — Page « Agent »**
+  - **À faire.** Route `/agent` : **historique** des runs, **détail** d'un run (consultation en lecture seule, §19 du document d'architecture), et **Réglages** (F6.7).
+  - **Vérification.** Tests des trois vues, y compris l'accès refusé sans droit d'audit.
+
+- [ ] **F6.7 — Réglages et configuration**
+  - **À faire.** `defineConfigSchema` avec : adresse du canal, mode d'ouverture (cookie ou ticket), adresse du ticket, clés publiques (JWKS), `enforceSignedCalls`, style par défaut, rythme par défaut (`manual`/`auto`), vitesse, commentaire vocal, `stabilizeTimeoutMs`, surcharges du lexique de risque. Page de réglages utilisateur avec validation et messages d'erreur.
+  - **Résultat attendu.** Aucune valeur de configuration n'est écrite en dur dans le code.
+  - **Vérification.** Tests du schéma (valeurs par défaut, valeurs invalides) et de la page.
+
+- [ ] **F6.8 — Droits**
+  - **À faire.** Déclarer `agent.runs.audit` et protéger les extensions et routes concernées par `privileges`.
+  - **Vérification.** Test avec et sans droit.
+
+- [ ] **F6.9 — Bout en bout**
+  - **À faire.** Ajouter à `e2e/` les scénarios S1, S2, S7, S8 contre le **simulateur**.
+  - **Vérification.** Les scénarios passent dans la CI.
+
+- [ ] **F6.10 — Documentation de l'app**
+  - **À faire.** `README` de l'app : rôle, ce qu'elle ne fait pas, configuration, schéma des extensions.
+
+**Sortie de phase F6.** L'agent simulé agit dans le Core, l'utilisateur le suit et le contrôle, et peut régler le comportement.
+
+---
+
+## 13. Phase F7 — Apps en iframe
+
+**Objectif.** L'agent lit et agit **dans** une app déployée ailleurs et montée par iframe, comme sur une page du Core.
+
+**Pré-requis.** F3 et le SDK embed publié (`esm-embed-*`).
+
+- [ ] **F7.1 — Capacité `agent-tools` du SDK embed**
+  - **À faire.** Dans `esm-embed-protocol` : ajouter la capacité `agent-tools` (hôte → app : `invoke`; app → hôte : `register`), avec validateurs. Dans `esm-embed-host` : table de capacité avec **espaces de noms par autorisation**. Dans `esm-embed-client` : installer automatiquement l'Interaction Runtime et enregistrer ses outils. Mettre à jour `esm-embed-testing`.
+  - **Résultat attendu.** Une app qui intègre le client devient pilotable ; sans autorisation de l'opérateur, la capacité est refusée.
+  - **Vérification.** Tests du protocole, de l'hôte, du client ; conformité via `esm-embed-testing`.
+
+- [ ] **F7.2 — Routage par `frameId`**
+  - **À faire.** Le répartiteur du canal reconnaît `frameId` et appelle `invoke` vers la bonne iframe ; l'hôte valide la forme et la taille du résultat.
+  - **Vérification.** Test avec deux iframes simultanées.
+
+- [ ] **F7.3 — Curseur au-dessus d'une iframe**
+  - **À faire.** L'iframe renvoie les coordonnées de la cible dans son cadre ; l'hôte applique `mapRectFromFrame` (F4.8) ; **le clic réel est exécuté dans l'iframe**.
+  - **Vérification.** Test de bout en bout du scénario S6.
+
+- [ ] **F7.4 — Iframe sans SDK**
+  - **À faire.** Détecter l'absence de coopération et renvoyer `IFRAME_NOT_COOPERATIVE`. Permettre de **naviguer vers** l'app et de **la mettre en évidence comme un bloc**.
+  - **Vérification.** Test de la variante sans SDK.
+
+- [ ] **F7.5 — Cycle de vie**
+  - **À faire.** `IFRAME_NOT_READY` tant que `lifecycle.ready` n'est pas reçu ; désenregistrement des outils quand l'iframe disparaît ; un run en cours passe en pause (`FRAME_GONE`).
+  - **Vérification.** Tests de chargement et de fermeture.
+
+- [ ] **F7.6 — Confiance dans l'iframe**
+  - **À faire.** Les rapports d'une iframe sont **non fiables** ; le risque retenu est le **maximum** entre les indications de l'iframe, le manifeste approuvé et la règle conservatrice.
+  - **Vérification.** Test : une iframe qui déclare un risque minimal ne l'abaisse pas.
+
+**Sortie de phase F7.** Scénario S6 validé, y compris la variante sans SDK.
+
+---
+
+## 14. Phase F8 — Guidage et relecture dans le navigateur
+
+**Objectif.** Rejouer une procédure **sous les yeux** de l'utilisateur, soit en le **guidant** (il fait les gestes), soit en **relisant** ce qui s'est passé. Le guidage n'a **pas besoin du backend d'agents**.
+
+**Pré-requis.** F4 et F6.
+
+- [ ] **F8.1 — Lecteur de script**
+  - **À faire.** Dans `esm-agent-guide`, un lecteur qui prend un `Script` (étapes, cibles à critères multiples, commentaires, critères de réussite) et un jeu de **paramètres**, et pilote l'overlay étape par étape.
+  - **Résultat attendu.** Pour chaque étape : halo sur la cible, bulle avec la consigne.
+  - **Vérification.** Tests sur un script de démonstration et un faux DOM.
+
+- [ ] **F8.2 — Validation des gestes de l'utilisateur**
+  - **À faire.** Une étape est validée quand : un clic **de confiance** a lieu sur la cible ; ou le champ contient une valeur **du bon type** (jamais comparée au contenu exact) ; ou une option est choisie ; ou la route attendue est atteinte.
+  - **Résultat attendu.** Un mauvais clic n'avance pas l'étape.
+  - **Vérification.** Tests : bon geste, mauvais geste, geste hors cible.
+
+- [ ] **F8.3 — Contrôles du lecteur**
+  - **À faire.** **Indice** (consigne plus détaillée), **Montrer** (l'agent fait **cette** étape, puis rend la main : appel au canal si disponible), **Passer**, **Précédent**, **Quitter**. Barre de progression. Utilisable au clavier.
+  - **Vérification.** Tests clavier et lecteur d'écran.
+
+- [ ] **F8.4 — Cibles `real` et `training`**
+  - **À faire.** Deux comportements : `real` (« je fais vraiment la tâche », avertissement avant chaque étape qui enregistre pour de vrai) et `training` (entraînement sur l'environnement de démonstration ; **refusé** si aucun environnement de démonstration n'est configuré).
+  - **Vérification.** Tests des deux cibles et du refus.
+
+- [ ] **F8.5 — Formulaire de paramètres**
+  - **À faire.** À partir des `ScriptParameter` (nom, libellé, type, obligatoire, défaut, validation, exemple), construire un formulaire avec validation et messages clairs.
+  - **Vérification.** Tests des types texte, nombre, date, choix, référence, fichier.
+
+- [ ] **F8.6 — Mode relecture (`review`)**
+  - **À faire.** Une chronologie **en lecture seule** d'un run : étapes, commentaires, résultats, modes, bascules, approbations, erreurs, avec filtres. Aucune exécution.
+  - **Vérification.** Tests de filtrage ; test qu'aucune action ne peut être déclenchée depuis cette vue.
+
+- [ ] **F8.7 — Bout en bout**
+  - **À faire.** Ajouter S12 (partie guide) à `e2e/`.
+  - **Vérification.** Scénario vert en CI.
+
+- [ ] **F8.8 — Publication**
+  - **Vérification.** `npm view @egen-civitas/esm-agent-guide version`.
+
+**Sortie de phase F8.** L'utilisateur peut s'entraîner et se faire guider ; la relecture est disponible.
+
+---
+
+## 15. Phase F9 — App `esm-tutorials-app` (Core) : bibliothèque de tutoriels
+
+**Objectif.** Que l'utilisateur **retrouve** un tutoriel et le **visionne sous la forme qu'il choisit** : revivre en réel, guide pas à pas, fiche écrite, captures annotées, vidéo. [DÉCISION : toutes les formes, au choix de l'utilisateur]
+
+**Pré-requis.** F8.
+
+- [ ] **F9.1 — Création de l'app**
+  - **À faire.** `tools/scaffold-app.py` → `@egen/esm-tutorials-app`, avec `routes.json`, i18n `en`/`fr`, tests. Une **responsabilité distincte** de `esm-agent-app`.
+  - **Vérification.** `yarn verify:nav` et build/tests de l'app.
+
+- [ ] **F9.2 — Liste et recherche**
+  - **À faire.** Liste filtrable par application, thème, langue, rôle, statut ; recherche texte ; tri.
+  - **Vérification.** Tests des filtres et de la recherche.
+
+- [ ] **F9.3 — Page d'un tutoriel et sélecteur de format**
+  - **À faire.** Titre, objectif, prérequis, durée, et un **sélecteur** qui propose **tous les formats disponibles** (`live`, `guide`, `sheet`, `shots`, `video`). Un format absent est grisé avec la raison ou propose **Générer**.
+  - **Vérification.** Tests d'affichage selon les formats disponibles.
+
+- [ ] **F9.4 — Lecteurs**
+  - **À faire.** **Fiche** (étapes numérotées, impression, export Markdown/PDF) ; **galerie de captures** avec texte alternatif ; **lecteur vidéo** avec **sous-titres WebVTT** et vitesse réglable ; lancement de **Revivre** et **M'entraîner** (F8).
+  - **Vérification.** Tests d'accessibilité (axe) et clavier pour chaque lecteur.
+
+- [ ] **F9.5 — Fraîcheur et obsolescence**
+  - **À faire.** Afficher « Vérifié le *date* sur l'interface *version* » ou « Peut-être obsolète » ; bouton « Ce tutoriel ne fonctionne plus » ; signalement à l'auteur.
+  - **Vérification.** Tests des états.
+
+- [ ] **F9.6 — Création et publication**
+  - **À faire.** Parcours **Brouillon → Relecture → Publié → Obsolète** avec droits distincts (`agent.tutorials.create`, `agent.tutorials.publish`). Écran de **prévisualisation** où l'auteur confirme l'anonymisation ; la publication est **bloquée** tant qu'une valeur détectée comme réelle subsiste.
+  - **Vérification.** Tests du parcours et du blocage.
+
+- [ ] **F9.7 — Bout en bout**
+  - **À faire.** Ajouter S11 (côté lecteur) et S12 aux scénarios `e2e/`.
+  - **Vérification.** Scénarios verts en CI.
+
+**Sortie de phase F9.** Un tutoriel de démonstration est consultable sous chaque format disponible.
+
+---
+
+## 16. Phase F10 — Durcissement et mise en production
+
+**Objectif.** Tout ce qui sépare un prototype d'un produit sûr, accessible et mesuré.
+
+**Pré-requis.** F1 à F9.
+
+- [ ] **F10.1 — Signature obligatoire** : `enforce` par défaut en production ; refus de démarrer si aucune clé n'est configurée. *Vérification :* test de démarrage.
+- [ ] **F10.2 — Revue des menaces** : un test par menace T1 à T16 du document d'architecture (§21). *Vérification :* matrice des tests de sécurité entièrement verte.
+- [ ] **F10.3 — Mobile natif** : ouverture par ticket, impulsion tactile, panneau en feuille plein écran, CSP des nouvelles adresses. *Vérification :* essais sur les cibles Capacitor.
+- [ ] **F10.4 — Accessibilité complète** : audit automatique **et** essai manuel (clavier seul, lecteur d'écran) sur panneau, approbations, guide, bibliothèque. *Vérification :* rapport consigné au §13.
+- [ ] **F10.5 — Performance** : relever les mesures du §24.2 du document d'architecture (perception, résolution de cible, affichage d'un `run.event`), puis **figer les objectifs** par décision écrite. *Vérification :* mesures consignées.
+- [ ] **F10.6 — Tous les scénarios** : S1 à S14 en bout en bout contre le simulateur. *Vérification :* suite `e2e/` entièrement verte.
+- [ ] **F10.7 — Observabilité** : points de mesure et journaux techniques sans donnée sensible. *Vérification :* revue des journaux.
+- [ ] **F10.8 — Documentation et release** : README à jour, changesets, publication, mise à jour du document d'architecture. *Vérification :* `npm view` de chaque paquet.
+
+---
+
+## 17. Vérifications non faites (à ne pas oublier)
+
+| # | Point | Pourquoi non fait | À lever en |
+|---|---|---|---|
+| V1 | Tests de bout en bout du Core (`e2e/`) | Ils exigent un environnement Docker et des navigateurs Playwright, non disponibles dans l'environnement de travail. | CI du Core (voir §F0.14) |
+| V2 | Étude d'**Activepieces** comme Runtime Providers | Hors périmètre frontend. | Hors frontend |
+| V3 | Dépôts backend d'agents | Non lus ; contrats seulement. | Avant l'intégration réelle |
+| V4 | Compatibilité du moteur de trajectoire repris d'AgentCursor | Non essayé. | F4.2 |
+| V5 | Disponibilité de la capture d'onglet selon navigateurs | Hors v1. | Évolution |
+| V6 | Numéro de version de chaque app lisible à l'exécution | Non confirmé. | F8 (détection de dérive) |
+
+## 18. Incohérences et ambiguïtés constatées
+
+| # | Constat | Décision |
+|---|---|---|
+| I1 | Le texte commercial du pied de page (`esm-footer-app`, `translations/en.json`) contient le mot « AI » : c'est la **phrase d'accroche de l'entreprise**, pas du code. | **Conservé** ; à trancher par le propriétaire (§F0.12). |
+| I2 | Les anciens paquets restent **publiés sur npm** sous leurs anciennes versions (npm interdit de retirer une version publiée). | Aucun dépôt ne les utilise plus ; une **dépréciation** par un propriétaire npm est recommandée (§F0.13). |
+
+---
+
+## 19. Journal de bord
+
+| Date | Événement |
+|---|---|
+| 2026-11-25 | Ancien document d'étude supprimé ; document d'architecture publié. Tags de sauvegarde posés. |
+| 2026-11-25 | Framework : retrait des 7 paquets, du dossier `assistant/` du styleguide, de la capacité embed, des ponts du shell. Release #158 (framework 6.0.0, styleguide 7.0.0, shell 4.0.0, rspack-config 3.0.0, embed 0.4.0). |
+| 2026-11-26 | Régression détectée dans le Core (sons d'interface des apps Annuaire, Informations, Sites) : module restitué dans `ui-sound/`. Release #159 (framework 6.1.0, styleguide 7.1.0). |
+| 2026-11-26 | Core : retrait de l'ancienne app, des usages, des outils, de la documentation ; `yarn deps:egen` ; lockfile sans aucune trace. |
+| 2026-11-29 | Contrôle final : framework 0 occurrence ; Core 1 (texte commercial). Typage 28/28, tests 28/28, build des apps touchées 6/6. Documents d'architecture et de phases mis à jour (noms « agent », ancienne implémentation en `[ARCHIVE]`). |
