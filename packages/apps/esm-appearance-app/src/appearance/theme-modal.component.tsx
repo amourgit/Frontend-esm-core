@@ -34,7 +34,7 @@ interface ThemeModalProps {
 type Feedback = { kind: 'success' | 'error'; text: string } | null;
 
 const buttonClass =
-  'inline-flex items-center gap-1.5 rounded-lg border border-border/60 bg-muted/40 px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent/60 disabled:opacity-50';
+  'inline-flex items-center gap-1.5 rounded-lg border border-border bg-muted/50 px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent/50 disabled:opacity-50';
 
 const initialMode = (): ThemeMode => {
   const mode = getThemeMode();
@@ -209,8 +209,8 @@ const ThemeModal: React.FC<ThemeModalProps> = ({ open, onOpenChange }) => {
               aria-pressed={mode === m}
               className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-2 text-sm font-medium transition-colors ${
                 mode === m
-                  ? 'border-primary/50 bg-primary/10 text-primary'
-                  : 'border-border/60 bg-muted/40 text-foreground hover:bg-accent/60'
+                  ? 'border-primary bg-primary/10 text-primary'
+                  : 'border-border bg-muted/50 text-foreground hover:bg-accent/50'
               }`}
             >
               {m === 'light' ? (
@@ -230,7 +230,7 @@ const ThemeModal: React.FC<ThemeModalProps> = ({ open, onOpenChange }) => {
               mode: mode === 'light' ? t('themeModeLight', 'clair') : t('themeModeDark', 'sombre'),
             })}
           </h3>
-          <div className="grid max-h-44 grid-cols-2 gap-1 overflow-y-auto rounded-xl border border-border/40 p-2 sm:grid-cols-3">
+          <div className="grid max-h-44 grid-cols-2 gap-1 overflow-y-auto rounded-xl border border-border p-2 sm:grid-cols-3">
             {tokens.map((token) => (
               <div
                 key={token.name}
@@ -238,7 +238,7 @@ const ThemeModal: React.FC<ThemeModalProps> = ({ open, onOpenChange }) => {
                 title={`${token.name}: ${token.value}`}
               >
                 <span
-                  className="size-5 shrink-0 rounded-md border border-border/60"
+                  className="size-5 shrink-0 rounded-md border border-border"
                   style={token.color ? { background: token.value } : undefined}
                   aria-hidden="true"
                 />
@@ -266,7 +266,7 @@ const ThemeModal: React.FC<ThemeModalProps> = ({ open, onOpenChange }) => {
             onChange={(e) => setText(e.target.value)}
             spellCheck={false}
             rows={8}
-            className="w-full resize-y rounded-lg border border-border/60 bg-muted/30 p-3 font-mono text-xs leading-relaxed text-foreground focus:border-primary/50 focus:outline-none"
+            className="w-full resize-y rounded-lg border border-border bg-muted/30 p-3 font-mono text-xs leading-relaxed text-foreground focus:border-primary focus:outline-none"
             aria-label={t('themeOverrideJson', 'Document de thème JSON')}
           />
 
@@ -309,7 +309,7 @@ const ThemeModal: React.FC<ThemeModalProps> = ({ open, onOpenChange }) => {
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               placeholder={t('themeOverrideUrlPlaceholder', 'https://…/theme.json')}
-              className="min-w-0 flex-1 rounded-lg border border-border/60 bg-muted/30 px-3 py-1.5 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary/50 focus:outline-none"
+              className="min-w-0 flex-1 rounded-lg border border-border bg-muted/30 px-3 py-1.5 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
             />
             <button type="button" className={buttonClass} onClick={loadUrl} disabled={busy || !url.trim()}>
               <Link2 className="size-3.5" aria-hidden="true" />
