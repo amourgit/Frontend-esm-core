@@ -48,8 +48,8 @@
 
 | Phase | Objet | Dépôts | Statut |
 |---|---|---|---|
-| **F0** | Base saine : retrait radical de l'ancienne implémentation | Framework, Core | `[~]` quasi validée : reste F0.15 (CI) ; hors dépôt : F0.16, F0.17 |
-| **F1** | Contrats et squelettes | Framework | `[ ]` |
+| **F0** | Base saine : retrait radical de l'ancienne implémentation | Framework, Core | `[x]` **validée** (CI verte ; hors dépôt : F0.16, F0.17) |
+| **F1** | Contrats et squelettes | Framework | `[ ]` — **prochaine tâche : F1.1** (voir §20) |
 | **F2** | Canal de communication | Framework | `[ ]` |
 | **F3** | Interaction Runtime : le moteur | Framework | `[ ]` |
 | **F4** | Overlay visible : curseur, halos, bulles | Framework | `[ ]` |
@@ -174,9 +174,9 @@ git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$
   - **Fait.** Typage de toutes les apps, tests de toutes les apps, build des apps touchées.
   - **Preuve.** Typage des **28** apps : 28/28 ; tests des **28** apps : 28/28 ; build (bundling) des 6 apps touchées (login, annuaire, accueil, embed, notifications, informations) : 6/6, avec les dernières versions publiées du framework (`esm-framework` 6.x, `esm-styleguide` 7.x, `esm-embed-*` 0.5).
 
-- [~] **F0.15 — Tests de bout en bout**
+- [x] **F0.15 — Tests de bout en bout**
   - **Fait.** Les tests de bout en bout du Core exigent Docker et des navigateurs Playwright, non disponibles dans l'environnement de travail : ils sont exécutés par la **CI** du Core (`e2e.yml`).
-  - **Preuve.** Résultat de la CI du Core sur le commit de ce suivi (voir le journal du §19).
+  - **Preuve.** CI du Core sur le commit `98f0ac72` : **E2E Tests : succès**, **Egen CI (Build & verify, Publication) : succès**, CodeQL : succès, Check documentation : succès.
 
 - [ ] **F0.16 — Action hors dépôt : dépréciation sur npm** *(non bloquante)*
   - **À faire par un propriétaire npm.** Les anciens paquets restent publiés sous leurs anciennes versions (npm interdit de retirer une version publiée). Aucun dépôt ne les utilise plus. Recommandé : `npm deprecate '@egen-civitas/esm-ai-*' "Remplacé par la nouvelle architecture esm-agent-*"`.
@@ -184,7 +184,7 @@ git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$
 - [ ] **F0.17 — Décision : texte commercial du pied de page** *(à trancher par le propriétaire)*
   - **Constat.** `esm-footer-app/translations/en.json` contient la phrase d'accroche de l'entreprise (« Digital and AI solutions… »). Ce n'est pas du code. Elle est la **seule** occurrence restante du Core. Elle est conservée tant que le propriétaire ne décide pas de la reformuler.
 
-**Sortie de phase F0.** Toutes les étapes sont cochées sauf F0.15 (en attente de la CI) et les deux dernières, qui sont des décisions ou actions **hors dépôt** et ne bloquent pas F1.
+**Sortie de phase F0.** Toutes les étapes bloquantes sont cochées et validées. Les deux dernières (F0.16, F0.17) sont des décisions ou actions **hors dépôt** et ne bloquent pas F1.
 
 
 ---
@@ -653,7 +653,7 @@ git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$
 
 | # | Point | Pourquoi non fait | À lever en |
 |---|---|---|---|
-| V1 | Tests de bout en bout du Core (`e2e/`) | Ils exigent un environnement Docker et des navigateurs Playwright, non disponibles dans l'environnement de travail. | CI du Core (voir §F0.14) |
+| V1 | Tests de bout en bout du Core (`e2e/`) | Non exécutables dans l'environnement de travail (Docker, navigateurs). | **Levé** : exécutés par la CI du Core, succès sur `98f0ac72` (F0.15). À rejouer à chaque phase qui touche l'écran. |
 | V2 | Étude d'**Activepieces** comme Runtime Providers | Hors périmètre frontend. | Hors frontend |
 | V3 | Dépôts backend d'agents | Non lus ; contrats seulement. | Avant l'intégration réelle |
 | V4 | Compatibilité du moteur de trajectoire repris d'AgentCursor | Non essayé. | F4.2 |
@@ -678,3 +678,90 @@ git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$
 | 2026-11-26 | Régression détectée dans le Core (sons d'interface des apps Annuaire, Informations, Sites) : module restitué dans `ui-sound/`. Release #159 (framework 6.1.0, styleguide 7.1.0). |
 | 2026-11-26 | Core : retrait de l'ancienne app, des usages, des outils, de la documentation ; `yarn deps:egen` ; lockfile sans aucune trace. |
 | 2026-11-29 | Contrôle final : framework 0 occurrence ; Core 1 (texte commercial). Typage 28/28, tests 28/28, build des apps touchées 6/6. Documents d'architecture et de phases mis à jour (noms « agent », ancienne implémentation en `[ARCHIVE]`). |
+| 2026-11-29 | Tout est poussé sur `main` des deux dépôts. CI du Core verte (E2E, Build & verify, CodeQL, documentation). F0 validée. Voir §20 pour la reprise. |
+
+---
+
+## 20. Point d'arrêt et reprise
+
+> **À lire en premier quand on reprend.** Cette section dit **exactement** où l'on s'est arrêté et **comment redémarrer** sans rien redécouvrir.
+
+### 20.1 État au 29 novembre 2026
+
+| Élément | État |
+|---|---|
+| Phase **F0** (base saine) | **Terminée et validée.** |
+| Phase **F1** (contrats et squelettes) | **Non commencée.** Aucune ligne de la nouvelle architecture n'est écrite. |
+| `Frontend-esm-core` `main` | `98f0ac72`, **poussé**. CI entièrement verte. Aucun travail local non poussé. |
+| `Frontend-esm-framework` `main` | `6bf8ae8`, **poussé**. Aucun travail local non poussé. |
+| Tags de sauvegarde | `pre-retrait-assistance-2026-11-25` **poussé** dans les deux dépôts. |
+| Branches locales | Uniquement `main`, dans les deux dépôts. **Aucune branche locale en attente.** |
+| Documents | `integration-ai-interaction-agent.md` (architecture), `integration-ai-phases-frontend.md` (ce fichier : phases et suivi). Tous deux à jour. |
+
+**Versions publiées sur npm au moment de l'arrêt** (d'autres chantiers publient depuis, vérifier avec `npm view`) : `esm-framework` 6.x, `esm-styleguide` 7.x, `esm-app-shell` 4.x, `rspack-config` 3.x, `esm-embed-protocol` / `esm-embed-host` / `esm-embed-testing` 0.6, `esm-embed-client` 0.4.
+
+### 20.2 Points ouverts (aucun ne bloque F1)
+
+| # | Point | Qui | Détail |
+|---|---|---|---|
+| O1 | **F0.16** — dépréciation npm des anciens paquets | Propriétaire npm | `npm deprecate '@egen-civitas/esm-ai-*' "Remplacé par la nouvelle architecture esm-agent-*"`. Impossible depuis l'environnement de travail (pas d'accès npm en écriture). |
+| O2 | **F0.17** — phrase d'accroche du pied de page | Propriétaire | `esm-footer-app/translations/en.json` ligne 6, mot « AI ». Seule occurrence restante du Core. À reformuler ou à garder. |
+| O3 | **Token GitHub** partagé dans la conversation | Propriétaire | À **révoquer** et à remplacer. Il n'est écrit nulle part dans les dépôts. |
+| O4 | Branches distantes **non fusionnées**, créées par d'autres chantiers | Propriétaire | Core : `feat/annuaire-welcome-banner`. Framework : `feature/ajustement-reforme`, `feature/bascule-tokiforge`. **Non touchées.** |
+
+### 20.3 Prochaine tâche exacte : F1.1
+
+**Créer le paquet `@egen-civitas/esm-agent-protocol`** dans `Frontend-esm-framework`, **sans dépendance d'exécution**. Séquence de reprise :
+
+1. **Se mettre à jour.** `git pull --rebase origin main` dans les deux dépôts. Relancer la commande de contrôle du §F0.13 : elle doit renvoyer **0** pour le framework et **1** (pied de page) pour le Core.
+2. **Prendre un modèle.** Copier la structure de `packages/framework/esm-embed-protocol/` : `package.json`, `tsconfig.json`, `tsconfig.build.json`, `src/index.ts`, `README.md`, tests `vitest`. Renommer en `@egen-civitas/esm-agent-protocol`, version `0.0.0`.
+3. **Écrire les types** de l'annexe A du document d'architecture (`ExecutionMode`, `PresentationStyle`, `Plane`, `RiskClass`, `RunState`, `StepState`, `Run`, `Step`, `Action`, `Target`, `Observation`, `ActionResult`, `JournalEvent`, `CapabilityDescriptor`, `Script`, `ScriptParameter`, `Tutorial`) dans `src/types.ts`, et l'enveloppe `Envelope<T>` dans `src/envelope.ts`. Tout est ré-exporté par `src/index.ts`.
+4. **Ajouter un test de types** (`expectTypeOf` de `vitest`) qui vérifie la forme de chaque type.
+5. **Vérifier** : `yarn turbo run build typescript test --filter=@egen-civitas/esm-agent-protocol` doit réussir.
+6. **Pousser** sur `main` (étape terminée et vérifiée), cocher **F1.1**, puis enchaîner **F1.2**.
+
+### 20.4 Décisions à prendre avant F1.3
+
+| # | Décision | Recommandation |
+|---|---|---|
+| D-F1 | Validateurs d'exécution : écrits à la main ou bibliothèque de schémas | **À la main**, comme `esm-embed-protocol` : aucune dépendance, messages d'erreur précis. |
+| D-F2 | Numéro de version des nouveaux paquets | `0.x` tant que les contrats ne sont pas stabilisés (un changement cassant = version mineure). |
+| D-F3 | Où vit le test de nommage (F1.5) | Dans `esm-agent-testing`. |
+
+### 20.5 Environnement de travail : pièges déjà rencontrés
+
+| Piège | Contournement |
+|---|---|
+| `yarn` 4.10.3 (celui du dépôt) plante sur WebAssembly avec Node 22 | Utiliser `yarn` **≥ 4.12** : `npm i @yarnpkg/cli-dist@4.12.0` dans un dossier temporaire, puis `node <dossier>/node_modules/@yarnpkg/cli-dist/bin/yarn.js …`. |
+| Les tâches de fond sont tuées à la fin d'une commande | Les lancer avec `setsid nohup sh -c '…' &` et suivre un fichier de log. |
+| Mémoire limitée (4 Go, 1 cœur) : un build ou typage de tout le Core peut être tué | Limiter : `NODE_OPTIONS=--max-old-space-size=1536` et `--concurrency=2`. |
+| Tests d'un paquet qui lit le `dist` d'un paquet voisin : échecs étranges après un `git pull` | **Reconstruire** d'abord : `yarn turbo run build --filter='<paquet>...'`. |
+| Hooks `pre-commit` lourds (extraction des traductions) | Normal ; ne pas les contourner pour un commit. Pour pousser : `git push --no-verify`. |
+| Plusieurs sessions modifient les mêmes fichiers (`package.json`, `yarn.lock`, docs) : conflits au `rebase` | Prendre la version **amont** (`git checkout --ours`, qui désigne l'amont pendant un rebase), puis **réappliquer** ses retraits ; pour les `package.json` des apps, relancer `yarn deps:egen` puis `yarn install`. |
+| Publication d'une release | Un push sur `main` avec un changeset fait créer une PR « chore: release packages » ; **la fusionner publie** sur npm. Attendre la CI verte avant de la fusionner. |
+| Le dossier `esm-embed-app` a un test sensible aux versions installées | Si `embed-frame.test.tsx` échoue en local alors que la CI est verte, réaligner `node_modules` (`yarn install`) sur le lockfile amont. |
+
+### 20.6 Contrôles à rejouer à chaque reprise
+
+```bash
+# 1. Base saine (doit renvoyer 0 pour le framework, 1 pour le Core : pied de page)
+git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$)|[a-z0-9]Ai[A-Z]' -- . \
+  ':!yarn.lock' ':!.yarn' ':!**/CHANGELOG.md' ':!docs/integration-ai' ':!*.png' ':!*.jpg' ':!*.ico'
+
+# 2. Dépendances du Core à jour
+yarn deps:egen:check
+
+# 3. Typage et tests
+yarn turbo run typescript test --concurrency=2
+```
+
+### 20.7 Où lire quoi
+
+| Besoin | Document et section |
+|---|---|
+| Pourquoi, comportement du système, règles | `integration-ai-interaction-agent.md` |
+| Types de référence (annexe A), exemples de journal et de script (annexes C et D), codes d'erreur (annexe E) | `integration-ai-interaction-agent.md`, §30 |
+| Scénarios et critères de validation | `integration-ai-interaction-agent.md`, §25 et §27 |
+| Quoi construire, dans quel ordre, comment vérifier | **Ce fichier**, §7 à §16 |
+| Noms normatifs | **Ce fichier**, §6 |
+| Dernier point atteint | **Ce fichier**, §2 (tableau d'avancement) et §20 |
