@@ -42,7 +42,10 @@ describe('LogsPanel', () => {
     expect(rows()).toHaveLength(2);
     expect(rows()[0]).toHaveAttribute('data-level', 'error');
     expect(rows()[1]).toHaveAttribute('data-level', 'success');
-    expect(screen.getByText('Erreur critique').style.color).toBe('var(--destructive)');
+    // eslint-disable-next-line jest-dom/prefer-to-have-style -- toHaveStyle ne sait pas matcher var()
+    expect(screen.getByText('Erreur critique')).toHaveStyle(
+      expect.stringContaining('color: var(--destructive)'),
+    );
     expect(screen.getByText('2 / 2 lignes')).toBeInTheDocument();
   });
 
