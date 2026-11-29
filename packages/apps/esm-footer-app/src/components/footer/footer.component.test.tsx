@@ -19,7 +19,6 @@ const baseConfig = {
     tagline: 'Solutions numériques et IA pour entreprises et particuliers',
   },
   company: { name: 'CIVITAS', tagline: "Solutions d'intégration IA", url: '' },
-  appearance: { textColor: '#000000' },
   copyright: { showYear: true, text: '' },
   links: [],
   additionalLogos: [],
