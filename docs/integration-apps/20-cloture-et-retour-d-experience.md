@@ -11,8 +11,8 @@ Une app embarquée dans le Core n'a plus qu'**une seule** façon de s'intégrer 
 | Framework | droits d'iframe `sandbox`/`allow` négociés (protocole 0.5), retrait du pont 1.1 et de `esm-nextjs-utils`, contrôle de la déclaration publiée (`egen-embed-check --probe`, testing 0.6), fuzzing et gardes robustes (protocole 0.5.1) | PR #160, #165 |
 | Core | outillage (`external:sync`, validation des droits d'iframe, source `url`/`manifest`/`declaration`), `EmbedFrame` applique `effectiveIframe`, `external-apps.json` en entrées `embed`, parité des listes blanches testée | PR #151 |
 | tweakcn | `/egen-config.json` (route Next dynamique), client SDK (navigation, langue, toasts via le Core), enveloppe et pont supprimés | PR #1, #2 |
-| Character Factory | déclaration rendue au démarrage, client SDK (langue), enveloppe et archive de l'ancienne intégration supprimées | PR #1, #2 |
-| Penpot | déclaration rendue au démarrage (opt-in), sans client SDK | `2d3cbfac60`, `b9a58e4b86` |
+| Character Factory | déclaration rendue au démarrage, client SDK (langue + **navigation partagée** en mode `hash`), identité alignée sur le Core (`character-factory`), enveloppe et archive de l'ancienne intégration supprimées | PR #1, #2, #3 |
+| Penpot | déclaration rendue au démarrage (opt-in) ; **client SDK de navigation partagée** (mode `hash`) chargé par `js/config.js` dans une iframe, sans modifier le frontend ClojureScript | `2d3cbfac60`, `b9a58e4b86`, PR #1 |
 
 Versions publiées : `esm-embed-protocol` 0.5.1, `esm-embed-host` 0.5.0, `esm-embed-client` 0.3.1, `esm-embed-testing` 0.6.0. Tests : 182 côté Framework (72 + 45 + 22 + 43), 65 côté outils du Core, plus ceux des apps.
 
@@ -23,7 +23,8 @@ Versions publiées : `esm-embed-protocol` 0.5.1, `esm-embed-host` 0.5.0, `esm-em
 3. **Un seul calcul** : `effectiveGrants` et `effectiveIframe` vivent dans le protocole ; le Core et l'hôte les appellent. L'outillage du Core garde des listes blanches miroir, **vérifiées par un test de parité** contre le protocole publié.
 4. **Source de la déclaration** : l'app elle-même (`<url>/egen-config.json`, voie normale) ; sinon une `declaration` écrite par l'opérateur dans le Core (second recours, figée dans le verrou).
 5. **`placement.group` est un libellé** (« Conception ») ; l'identifiant en est dérivé.
-6. **Penpot sans client** : l'iframe seule, aucune capacité. Une navigation partagée par injection nginx du client est possible plus tard.
+6. **Navigation partagée en mode `hash`** pour Penpot (route déjà en `#/…`) et Character Factory (vues par état : chaque vue a un chemin, seules celles qui n'exigent pas de personnage chargé s'ouvrent par lien). Penpot : le client est injecté par `config.js`, pas par `sub_filter` (qui ne s'applique pas aux fichiers `gzip_static`).
+7. **Identités = celles déjà en vigueur dans le Core** (`penpot`, `character-factory`) : la déclaration de chaque app a été alignée dessus, pas l'inverse, pour ne rien casser en production.
 
 ## 3. Ce qui a coûté du temps (retour d'expérience)
 
@@ -39,7 +40,6 @@ Versions publiées : `esm-embed-protocol` 0.5.1, `esm-embed-host` 0.5.0, `esm-em
 |---|---|
 | **P7.1 / P8.9** | tests navigateur (Playwright) : poignée de main, navigation (clic, F5, retour, lien partagé), droits d'iframe effectifs, notifications, sur les trois apps **déployées** ; `yarn external:check` propre sur un environnement réel |
 | **P8.10** | relecture finale des docs 05 et 12 après le premier déploiement des trois apps en `kind: embed` |
-| **Opérateur** | `npm deprecate` des versions publiées de `esm-nextjs-utils` ; déclarer en production les entrées `embed` de Penpot et de Character Factory (seule celle de tweakcn figure dans `external-apps.json`) avec leurs URL publiques |
-| **Option** | client SDK pour Penpot (navigation partagée) |
+| **Opérateur** | `npm deprecate` des versions publiées de `esm-nextjs-utils` ; reconstruire les images Penpot et Character Factory pour activer le client de navigation ; puis, option, remplacer les `declaration` inline de `external-apps.json` par `url`/`manifest` (voie normale : l'app publie sa déclaration, plus de double saisie) |
 
 Revue de sécurité : [19](19-revue-securite-sdk-embed.md).

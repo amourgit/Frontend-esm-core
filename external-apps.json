@@ -88,9 +88,11 @@
         "route": "penpot",
         "technology": "other",
         "navigation": {
-          "mode": "none"
+          "mode": "hash"
         },
-        "capabilities": {},
+        "capabilities": {
+          "navigation": {}
+        },
         "iframe": {
           "sandbox": [
             "allow-modals",
@@ -146,9 +148,12 @@
         "route": "character-factory",
         "technology": "react",
         "navigation": {
-          "mode": "none"
+          "mode": "hash"
         },
-        "capabilities": {},
+        "capabilities": {
+          "locale": {},
+          "navigation": {}
+        },
         "iframe": {
           "sandbox": [
             "allow-modals",
