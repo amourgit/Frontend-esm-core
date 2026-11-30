@@ -172,7 +172,9 @@ Deux sens, une seule source de vérité (l'URL du Core).
 | Page introuvable (`isKnown`) | déléguée au Core, voir ci-dessous |
 | Sans hôte / sans la capacité | ne fait rien |
 
-Adaptateurs en production : tweakcn (routeur Next, mode `history`), Character Factory (vues par état ↔ chemins, mode `hash`, repli pour les vues qui exigent un personnage chargé), Penpot (hash, mode `hash`).
+Adaptateurs en production : tweakcn (routeur Next, mode `history`), Character Factory (vues par état ↔ chemins, mode `hash`, repli pour les vues qui exigent un personnage chargé), Penpot (routeur à query-string `/?screen=workspace&file-id=…` écrit par `pushState`/`replaceState`, mode `history` : l'adaptateur observe ces deux méthodes puisqu'elles ne déclenchent aucun événement).
+
+> ⚠️ **Piège constaté en conditions réelles (2026-11-29).** Avant d'écrire un adaptateur, lire **comment le routeur de l'app écrit l'URL**. Penpot a d'abord été déclaré en mode `hash` (hypothèse tirée d'anciennes versions) alors que ce fork range la page dans la query-string : le client n'écoutait que `hashchange`, rien ne bougeait dans l'URL du Core. `pushState`/`replaceState` sont silencieux : un adaptateur doit les observer (ou s'abonner au routeur de l'app), pas seulement écouter `hashchange`/`popstate`.
 
 **Page introuvable : l'app délègue au Core.** Une app embarquée ne rend **jamais sa propre 404**. Quand elle ne connaît pas un chemin (route inconnue de son routeur, `goto` d'un chemin qu'elle ne sait pas rendre), elle appelle `egen.navigation.notFound(chemin?)` :
 
