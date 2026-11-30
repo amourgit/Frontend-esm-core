@@ -2875,6 +2875,7 @@ interface Envelope<T> {
 {
   "id": "ui.click",
   "title": "Cliquer sur un élément de l'écran",
+  "description": "Clique sur un élément de l'écran désigné par sa cible.",
   "plane": "interface",
   "riskClass": "write_reversible",
   "requiredPrivileges": [],
@@ -2903,6 +2904,7 @@ La classe `write_reversible` est **la base** : la Gateway la **relève** selon l
 {
   "id": "personnes.vacataire.set_department",
   "title": "Associer un vacataire à un département",
+  "description": "Associe un vacataire à un département.",
   "plane": "provider",
   "riskClass": "write_reversible",
   "requiredPermissions": ["personnes:vacataire:update"],

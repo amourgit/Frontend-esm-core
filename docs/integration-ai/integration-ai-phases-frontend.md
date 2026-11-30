@@ -49,7 +49,7 @@
 | Phase | Objet | Dépôts | Statut |
 |---|---|---|---|
 | **F0** | Base saine : retrait radical de l'ancienne implémentation | Framework, Core | `[x]` **validée** (CI verte ; hors dépôt : F0.16, F0.17) |
-| **F1** | Contrats et squelettes | Framework | `[~]` — F1.1 à F1.3 faites ; **prochaine tâche : F1.4** (voir §20) |
+| **F1** | Contrats et squelettes | Framework | `[~]` — F1.1 à F1.4 faites ; **prochaine tâche : F1.5** (voir §20) |
 | **F2** | Canal de communication | Framework | `[ ]` |
 | **F3** | Interaction Runtime : le moteur | Framework | `[ ]` |
 | **F4** | Overlay visible : curseur, halos, bulles | Framework | `[ ]` |
@@ -243,10 +243,12 @@ git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$
   - **Fait (2026-11-30).** Framework, commit `fcd71a9` sur `main`. `src/validators.ts` : les 5 validateurs, plus les **constantes exportées** `DEFAULT_VALIDATION_LIMITS`, `MAX_DEPTH`, `MAX_NODES`, `FORBIDDEN_KEYS` et les listes d'énumération. Règles : types, longueurs, tailles et nombres hors bornes refusés ; valeur inconnue d'une énumération fermée refusée ; clés `__proto__`/`constructor`/`prototype` refusées à toute profondeur ; champs supplémentaires inoffensifs tolérés (F2.2 : l'ajout futur d'un champ ne casse aucun client). `validateRunEvent` exige que l'événement soit **cohérent** avec son message (`runId`, `seq`). `run.control` : une règle par commande. Choix de forme : voir I8 et I9.
   - **Preuve.** `yarn turbo run build typescript test --filter=@egen-civitas/esm-agent-protocol` : 3 tâches réussies, **245 tests** verts (170 pour les validateurs + une vérification de types qui aligne les listes d'énumération sur les unions). **Couverture de `validators.ts` : 100 %** (instructions, branches, fonctions, lignes). **Contrôles négatifs** : clés interdites ignorées, `approve` sans `approvalId` accepté, commande inconnue acceptée, cohérence `seq` ignorée → **chaque cassure fait échouer au moins un test**. Aucune valeur ne fait lever un validateur (test de robustesse sur 18 entrées hostiles). ESLint, Prettier, nommage (0) : sans erreur. Aucune dépendance d'exécution.
 
-- [ ] **F1.4 — Fixtures de contrat**
+- [x] **F1.4 — Fixtures de contrat**
   - **À faire.** Copier les exemples de l'annexe C (extrait de journal) et D (script) du document d'architecture dans `__fixtures__/`, plus un plan du run et un descripteur de capacité par plan. Ajouter des tests qui valident chaque fixture avec les validateurs.
   - **Résultat attendu.** Le document d'architecture et le code ne peuvent plus diverger sans qu'un test échoue.
   - **Vérification.** `yarn workspace @egen-civitas/esm-agent-protocol test` vert.
+  - **Fait (2026-11-30).** Framework, commit `eafae8c` sur `main`. Dans `src/__fixtures__/` : annexes **B** (2 descripteurs), **C** (journal, 15 événements), **D** (script) et **E** (codes) **extraites du document par un script** (`scripts/sync-fixtures.mjs`, rien n'est retapé), plus `plan-run-s4.ts` (plan du run, 6 étapes, typé `Step[]`). `src/fixtures.test.ts` passe chaque fixture aux validateurs et les **recoupe entre elles** : événements de l'annexe C dans un `run.event` valide ; plan contre `plan.created` et `step.started` ; plan et script contre les intentions de l'annexe D ; plan et journal contre les observations ; actions annoncées contre les descripteurs (plan et classe de risque) ; codes d'erreur contre `ERROR_CODES` ; chaque action du script comme `tool.call` valide ; `{{paramètres}}` contre les paramètres déclarés. Le mode `--check` du script **détecte** qu'une annexe a changé sans que les fixtures suivent. Écarts trouvés : voir I10 et I11.
+  - **Preuve.** `yarn turbo run build typescript test --filter=@egen-civitas/esm-agent-protocol` : 3 tâches réussies, **288 tests** verts. **Contrôles négatifs** (chacun fait échouer la commande) : `seq` à 0 dans l'annexe C ; code d'erreur inconnu ; mode de s4 changé dans le plan ; placeholder vers un paramètre inexistant ; plan du descripteur Provider passé à `interface` ; **erreur de type seule** dans le plan (tests verts, code de sortie 1 : « Unhandled Source Error ») ; document modifié → `--check` sort en erreur et nomme les deux annexes B. Deux défauts découverts par ces contrôles et corrigés : `prettier --write` **reformatait les fixtures** (elles sont désormais dans `.prettierignore`), et le plan n'était pas relu par le compilateur (ajout de `fixtures.test-d.ts`). ESLint, Prettier, nommage (0) : sans erreur. Ni fixtures, ni tests, ni script dans le paquet publié (`npm pack --dry-run`).
 
 - [ ] **F1.5 — Test de nommage**
   - **À faire.** Ajouter un test (dans `esm-agent-testing` ou à la racine) qui parcourt les fichiers suivis par git et **échoue** si le jeton « ai » réapparaît, hors liste d'exceptions documentée (changelogs, lockfile, `docs/integration-ai/`, texte commercial). Écrire l'expression régulière **sans écrire le jeton en clair** (la construire par morceaux) pour que le test ne se détecte pas lui-même.
@@ -679,6 +681,8 @@ git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$
 | I7 | **Formes de payload que la documentation ne précise pas** : `context.update`, `conversation.delta/end/error`, `speech.request/audio`, `ping`/`pong`, `tool.call` (`callId`, `tool`, `arguments`, `timeoutMs`, `jws`), `tool.cancel`. | Reprises **de l'archive** (`esm-ai-channel/src/protocol.ts`, tag `pre-retrait-assistance-2026-11-25`, annexe F), car le §7.1 dit que le nouveau canal en garde les « bonnes idées ». **Adaptées** là où la documentation est explicite : `tools.sync` = un seul catalogue de `CapabilityDescriptor` (§12.2, au lieu de deux listes) ; `tool.result` = `{ callId, result: ActionResult }` (§12.7, au lieu de `success/data/error`) ; `tool.call` gagne `runId` et `actionId` facultatifs (F2.4). **Provisoires** jusqu'à F2 ; à confirmer. |
 | I8 | **`visualEquivalent` : l'annexe A et l'annexe B se contredisaient.** L'annexe A le typait `{ route; form? }` (sans `null`) ; l'annexe B écrit `"visualEquivalent": null` pour une capacité sans équivalent à l'écran ; le §8.4 dit « absent » dans ce cas. | **Corrigé dans l'annexe A** (2026-11-30) : `{ route; form? } \| null`, absent ou `null` = aucun équivalent. Types (`types.ts`) et validateur alignés ; test de types mis à jour. |
 | I9 | **Points laissés ouverts par F1.3** : (a) « champs inconnus critiques » n'est pas défini ; (b) aucune valeur chiffrée pour les bornes ; (c) le §12.2 dit que la forme de `parameters` est « fixée en phase F1 ». | **Décisions** (2026-11-30). (a) Refusés : clés `__proto__`/`constructor`/`prototype` et valeurs inconnues d'une énumération fermée ; tolérés : champs supplémentaires inoffensifs (exigence F2.2). (b) Bornes **par défaut, provisoires** (`DEFAULT_VALIDATION_LIMITS`) : message 256 Ko, identifiant 200 caractères, libellé 256, texte 8 192, liste 500 éléments, JWS 16 Ko, `timeoutMs` 1 h, schéma 64 Ko ; profondeur 20, 100 000 nœuds. Surchargeables par appel ; à régler en F10. (c) `parameters` = schéma JSON de **racine `type: 'object'`** (cohérent avec les deux exemples de l'annexe B), inscrit dans l'annexe A. Un descripteur du plan `interface` porte `requiredPrivileges`, celui du plan `provider` `requiredPermissions` (commentaires de l'annexe A rendus stricts). **À confirmer.** |
+| I10 | **L'annexe D (script) ne suit pas les types `Script` et `Step` de l'annexe A.** Les étapes y portent `actions` (avec `capability`, `target`, `params`, `onlyIf`), que `Step` ne connaît pas (`Step` exige en revanche `successCriteria` et `state`, absents de l'extrait) ; `owner`, `visibility` et `meta` manquent. L'annexe dit « extrait ». Il n'existe pas non plus de `validateScript` (hors de la liste de F1.3). | **Non corrigé : à trancher par le propriétaire**, car cela décide du format des scripts (phase F8). F1.4 **ne devine pas** : l'annexe D est copiée telle quelle et vérifiée sur ce qui est décidable (paramètres, modes, identifiants, `{{paramètres}}` déclarés, cibles ⊂ `Target`, chaque action = `tool.call` valide, repli `onlyIf` = capacité de l'annexe B). **Recommandé** avant F8 : ajouter à l'annexe A le type d'action de script (`capability`, `target?`, `params`, `onlyIf?`) et décider si `Step.actions` le porte. |
+| I11 | **Exemples incomplets de l'annexe B ; plan du run à compléter.** (a) Les deux descripteurs n'avaient pas de `description`, obligatoire dans l'annexe A. (b) F1.4 demande « un plan du run », que la documentation ne donne pas en entier : titres, ordre et modes viennent du scénario S4 et de l'annexe C, mais pas `intent` de s2, s3, s5, s6, ni `successCriteria` de s2, s3, s6. | (a) **Corrigé dans l'annexe B** (2026-11-30) : une `description` ajoutée à chaque exemple ; fixtures régénérées par le script. (b) Compléments **réduits au strict minimum**, **listés dans l'en-tête de `plan-run-s4.ts`** ; tout le reste est recoupé avec l'annexe C et l'annexe D par des tests. À confirmer. |
 
 ---
 
@@ -695,6 +699,7 @@ git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$
 | 2026-11-30 | Reprise : dépôts resynchronisés (Core `7a5451a6`, framework `170036e`). Écart du contrôle F0.13 constaté et expliqué (I5). **F1.1 faite** : paquet `esm-agent-protocol` (framework `5d59c1d`). |
 | 2026-11-30 | **F1.2 faite** : 20 messages typés, `ERROR_CODES` (34 codes) comparé à l'annexe E (framework `c5a7c4e`). Enveloppe corrigée (`ts` en millisecondes). Points I6 et I7 consignés. |
 | 2026-11-30 | **F1.3 faite** : 5 validateurs, couverture 100 %, contrôles négatifs (framework `fcd71a9`). Annexe A corrigée (`visualEquivalent` accepte `null` ; bloc `Envelope`). Points I8 et I9 consignés ; I3 clos. |
+| 2026-11-30 | **F1.4 faite** : fixtures des annexes B, C, D, E extraites par script, plan du run S4, 288 tests, 7 contrôles négatifs (framework `eafae8c`). Annexe B corrigée (`description`). Points I10 et I11 consignés. |
 
 ---
 
@@ -707,9 +712,9 @@ git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$
 | Élément | État |
 |---|---|
 | Phase **F0** (base saine) | **Terminée et validée.** |
-| Phase **F1** (contrats et squelettes) | **En cours.** F1.1 à F1.3 faites (paquet `esm-agent-protocol` : types, enveloppe, 20 messages, codes d'erreur, validateurs). **Prochaine : F1.4.** |
+| Phase **F1** (contrats et squelettes) | **En cours.** F1.1 à F1.4 faites (paquet `esm-agent-protocol` : types, enveloppe, 20 messages, codes d'erreur, validateurs, fixtures de contrat). **Prochaine : F1.5.** |
 | `Frontend-esm-core` `main` | Dernier commit de suivi **poussé** (voir le journal). CI verte sur `98f0ac72`. |
-| `Frontend-esm-framework` `main` | `fcd71a9` (F1.3), **poussé**. Aucun travail local non poussé. |
+| `Frontend-esm-framework` `main` | `eafae8c` (F1.4), **poussé**. Aucun travail local non poussé. |
 | Tags de sauvegarde | `pre-retrait-assistance-2026-11-25` **poussé** dans les deux dépôts. |
 | Branches locales | Uniquement `main`, dans les deux dépôts. **Aucune branche locale en attente.** |
 | Documents | `integration-ai-interaction-agent.md` (architecture), `integration-ai-phases-frontend.md` (ce fichier : phases et suivi). Tous deux à jour. |
@@ -725,15 +730,16 @@ git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$
 | O3 | **Token GitHub** partagé dans la conversation | Propriétaire | À **révoquer** et à remplacer. Il n'est écrit nulle part dans les dépôts. |
 | O4 | Branches distantes **non fusionnées**, créées par d'autres chantiers | Propriétaire | Core : `feat/annuaire-welcome-banner`. Framework : `feature/ajustement-reforme`, `feature/bascule-tokiforge`. **Non touchées.** |
 
-### 20.3 Prochaine tâche exacte : F1.4
+### 20.3 Prochaine tâche exacte : F1.5
 
-**Fixtures de contrat**, dans le paquet **existant** `packages/framework/esm-agent-protocol/` du framework (ne pas le recréer). Séquence de reprise :
+**Test de nommage**, qui fait échouer la CI si l'ancien vocabulaire réapparaît. Séquence de reprise :
 
-1. **Se mettre à jour.** `git pull --rebase origin main` dans les deux dépôts, puis `yarn install` dans le framework (voir §20.5). Rejouer les contrôles du §20.6 (attendu du nommage : I5).
-2. **Copier VERBATIM** dans `src/__fixtures__/` (comme `annexe-e-codes.md`, déjà présent) : l'**annexe C** (extrait de journal) et l'**annexe D** (script) du document d'architecture ; puis écrire un **plan du run** (`Step[]`) et **un descripteur de capacité par plan** (annexe B : `ui.click` pour `interface`, `personnes.vacataire.set_department` pour `provider`). Les fixtures JSON se déduisent des blocs de l'annexe ; ne rien inventer.
-3. **Tester** : un test charge chaque fixture et la passe aux validateurs (`validateRunEvent` pour chaque événement de l'annexe C **enveloppé dans un `run.event`**, `validateCapabilityDescriptor` pour les deux descripteurs). L'annexe D (script) n'a pas encore de validateur : vérifier sa **forme** avec un test de types (`Script`), et **consigner** l'absence de `validateScript` (point à signaler au propriétaire, sans l'ajouter : hors liste F1.3).
-4. **Vérifier** : `yarn turbo run build typescript test --filter=@egen-civitas/esm-agent-protocol`, lint, Prettier, nommage (éviter « j'ai », I4). **Contrôle négatif** : altérer une fixture, le test doit échouer.
-5. **Pousser** sur `main`, cocher **F1.4** ici, puis enchaîner **F1.5** (test de nommage : exceptions proposées en I5).
+1. **Se mettre à jour.** `git pull --rebase origin main` dans les deux dépôts, puis `yarn install` (voir §20.5). Rejouer les contrôles du §20.6.
+2. **Choisir l'emplacement** : F1.5 dit « dans `esm-agent-testing` ou à la racine ». `esm-agent-testing` n'existe pas encore (F1.6) : le plus simple est un test **à la racine du framework** et un **à la racine du Core**, qui lisent les fichiers suivis par git (`git ls-files`).
+3. **Écrire l'expression régulière sans écrire le jeton en clair** : la construire par morceaux, pour que le test ne se détecte pas lui-même. Reprendre le motif du contrôle F0.13 (§20.6), qui connaît les 3 formes : mot isolé, suffixe `...AI`/`...Ai` collé, préfixe.
+4. **Liste d'exceptions documentée** (dans le test **et** ici) : changelogs, `yarn.lock`, dossier de documentation (**le chemin ne doit apparaître dans aucun code**, voir I4), pied de page du Core (I1), et les exceptions **proposées en I5** : traductions des langues autres que `en` et `fr` (framework `ro_RO`, Core `it.json`) et `packages/ui-kit/src/registry/` (code amont). **À confirmer par le propriétaire** ; si non confirmées, laisser le test en l'état et le dire.
+5. **Vérifier** : le test passe sur le dépôt ; **contrôle négatif** : ajouter volontairement le jeton dans un fichier de test temporaire, le test doit échouer ; puis le retirer.
+6. **Pousser** sur `main`, cocher **F1.5**, puis enchaîner **F1.6** (squelettes des autres paquets).
 
 ### 20.4 Décisions à prendre avant F1.3
 
