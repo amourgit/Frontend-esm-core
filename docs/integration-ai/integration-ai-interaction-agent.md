@@ -2805,7 +2805,7 @@ interface CapabilityDescriptor {
   riskClass: RiskClass;
   requiredPrivileges?: string[];       // interface
   requiredPermissions?: string[];      // provider
-  visualEquivalent?: { route: string; form?: string };
+  visualEquivalent?: { route: string; form?: string } | null;   // absent ou null : aucun équivalent à l'écran
   idempotent: boolean;
   supportsDryRun: boolean;
   timeoutMs: number;
@@ -2849,6 +2849,23 @@ interface Tutorial {
   formats: Partial<Record<TutorialFormat, { available: boolean; mediaRef?: string; generatedAt?: string }>>;
 }
 ```
+
+### Enveloppe des messages du canal
+
+Tout message du canal `egen-agent.v1` est porté par la même enveloppe (étapes F1.1 et F1.3 du suivi) :
+
+```ts
+interface Envelope<T> {
+  v: number;          // version du protocole (1 pour egen-agent.v1)
+  id: string;         // identifiant unique du message
+  type: string;       // ex. 'tool.call'
+  ts: number;         // millisecondes depuis l'epoch (horloge de l'émetteur)
+  replyTo?: string;   // id du message auquel celui-ci répond
+  payload: T;
+}
+```
+
+`CapabilityDescriptor.parameters` est un schéma JSON dont la **racine est `type: 'object'`** (forme fixée en F1.3).
 
 ## Annexe B — Exemples de descripteurs de capacité
 
