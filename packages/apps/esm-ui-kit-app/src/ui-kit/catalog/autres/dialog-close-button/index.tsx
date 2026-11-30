@@ -8,6 +8,7 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
+  group: 'examples',
   name: 'dialog-close-button',
   description: 'À documenter.',
   component: DialogCloseButton as unknown as React.ComponentType<Record<string, unknown>>,

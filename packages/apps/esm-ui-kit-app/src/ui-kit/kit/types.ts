@@ -31,6 +31,11 @@ export interface UiKitComponentEntry {
   name: string;
   /** Catégorie d'organisation (dossier parent) — renseignée par le registry. */
   category?: string;
+  /**
+   * Groupe d'affichage dans la vitrine (taxonomie registry : `ui`, `examples`,
+   * `blocks`, `charts`…). Absent → repli sur `category`.
+   */
+  group?: string;
   /** Description courte affichée sous le titre de la carte. */
   description?: string;
   /** Le composant React rendu dans la vitrine. */

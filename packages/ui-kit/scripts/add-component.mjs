@@ -165,7 +165,7 @@ const rewriteRegistryImports = (content, filePath) =>
 
 // ── Catalogue vitrine (esm-ui-kit-app) ──────────────────────────────────────
 
-const catalogStub = ({ slug, category, componentName }) => `import type React from 'react';
+const catalogStub = ({ slug, category, componentName, group }) => `import type React from 'react';
 import { ${componentName} } from '@egen/ui-kit/components/${category}/${slug}';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
@@ -175,7 +175,7 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
-  name: '${slug}',
+${group ? `  group: '${group}',\n` : ''}  name: '${slug}',
   description: 'À documenter.',
   component: ${componentName} as unknown as React.ComponentType<Record<string, unknown>>,
   defaultProps: {},
@@ -186,12 +186,12 @@ const entry: UiKitComponentEntry = {
 export default entry;
 `;
 
-const ensureCatalogStub = async ({ slug, category, componentName }) => {
+const ensureCatalogStub = async ({ slug, category, componentName, group }) => {
   if (!(await exists(APP_CATALOG_ROOT))) return;
   const dir = join(APP_CATALOG_ROOT, category, slug);
   if (await exists(dir)) return;
   await mkdir(dir, { recursive: true });
-  await writeFile(join(dir, 'index.tsx'), catalogStub({ slug, category, componentName }), 'utf8');
+  await writeFile(join(dir, 'index.tsx'), catalogStub({ slug, category, componentName, group }), 'utf8');
 };
 
 // ── Import d'un item ────────────────────────────────────────────────────────
@@ -267,10 +267,12 @@ const importItem = async ({ url, slug, category, catalog }) => {
   await mkdir(join(COMPONENTS_ROOT, category), { recursive: true });
   await writeFile(itemFile, `${[...new Set(lines)].join('\n')}\n`, 'utf8');
 
-  // 3. Stub de vitrine
+  // 3. Stub de vitrine — `group` = première section du registry (ui, examples,
+  //    blocks, charts…) pour le regroupement façon shadcn.com.
   const componentName = detectExportName(files);
+  const group = contributed.map(({ rel }) => rel.split('/')[0]).find(Boolean);
   if (catalog && componentName) {
-    await ensureCatalogStub({ slug, category, componentName });
+    await ensureCatalogStub({ slug, category, componentName, group });
     console.log(`  ✓ ${category}/${slug} — composant « ${componentName} », stub catalogue généré`);
   } else {
     if (catalog) warn(`pas de composant détecté — créez l'entrée catalogue manuellement`);

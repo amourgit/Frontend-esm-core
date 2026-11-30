@@ -8,6 +8,7 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
+  group: 'ui',
   name: 'input-otp',
   description: 'À documenter.',
   component: InputOTP as unknown as React.ComponentType<Record<string, unknown>>,

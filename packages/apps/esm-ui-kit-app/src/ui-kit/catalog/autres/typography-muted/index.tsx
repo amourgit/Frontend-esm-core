@@ -8,6 +8,7 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
+  group: 'examples',
   name: 'typography-muted',
   description: 'À documenter.',
   component: TypographyMuted as unknown as React.ComponentType<Record<string, unknown>>,

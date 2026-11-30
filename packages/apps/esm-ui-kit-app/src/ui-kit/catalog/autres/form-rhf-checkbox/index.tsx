@@ -8,6 +8,7 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
+  group: 'examples',
   name: 'form-rhf-checkbox',
   description: 'À documenter.',
   component: FormRhfCheckbox as unknown as React.ComponentType<Record<string, unknown>>,

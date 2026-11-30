@@ -1,18 +1,34 @@
-import type React from 'react';
-import { ResizableHandle } from '@egen/ui-kit/components/autres/resizable';
+import React from 'react';
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@egen/ui-kit/components/autres/resizable';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================
-//  resizable — entrée vitrine générée par packages/ui-kit/scripts/add-component.mjs
-//  Le composant vit dans @egen/ui-kit ; ici : données de démo + documentation.
+//  resizable — primitives ResizablePanelGroup / ResizablePanel / ResizableHandle
+//
+//  Le stub généré pointait sur ResizableHandle seul : Separator hors de son
+//  PanelGroup lève « Group Context not found ». La démo compose correctement
+//  les trois primitives (react-resizable-panels).
 // =============================================================================
 
+const ResizableDemo: React.FC = () => (
+  <ResizablePanelGroup orientation="horizontal" className="max-w-lg rounded-lg border">
+    <ResizablePanel defaultSize={50}>
+      <div className="flex h-32 items-center justify-center p-4 text-sm">Panneau gauche</div>
+    </ResizablePanel>
+    <ResizableHandle withHandle />
+    <ResizablePanel defaultSize={50}>
+      <div className="flex h-32 items-center justify-center p-4 text-sm">Panneau droit</div>
+    </ResizablePanel>
+  </ResizablePanelGroup>
+);
+
 const entry: UiKitComponentEntry = {
+  group: 'ui',
   name: 'resizable',
-  description: 'À documenter.',
-  component: ResizableHandle as unknown as React.ComponentType<Record<string, unknown>>,
+  description: 'Panneaux redimensionnables à la souris — composition PanelGroup / Panel / Handle.',
+  component: ResizableDemo,
   defaultProps: {},
-  usage: '<ResizableHandle />',
+  usage: '<ResizablePanelGroup orientation="horizontal">…</ResizablePanelGroup>',
   propsDoc: [],
 };
 

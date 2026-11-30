@@ -8,6 +8,7 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
+  group: 'ui',
   name: 'alert-dialog',
   description: 'À documenter.',
   component: AlertDialog as unknown as React.ComponentType<Record<string, unknown>>,

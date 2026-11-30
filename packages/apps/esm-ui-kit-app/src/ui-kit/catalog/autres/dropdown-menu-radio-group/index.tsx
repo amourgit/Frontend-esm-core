@@ -8,6 +8,7 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
+  group: 'examples',
   name: 'dropdown-menu-radio-group',
   description: 'À documenter.',
   component: DropdownMenuRadioGroupDemo as unknown as React.ComponentType<Record<string, unknown>>,

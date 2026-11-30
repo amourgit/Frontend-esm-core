@@ -8,6 +8,7 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
+  group: 'examples',
   name: 'tooltip-demo',
   description: 'À documenter.',
   component: TooltipDemo as unknown as React.ComponentType<Record<string, unknown>>,

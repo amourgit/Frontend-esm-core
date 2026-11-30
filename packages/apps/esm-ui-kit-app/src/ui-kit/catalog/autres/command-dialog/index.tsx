@@ -8,6 +8,7 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
+  group: 'examples',
   name: 'command-dialog',
   description: 'À documenter.',
   component: CommandDialogDemo as unknown as React.ComponentType<Record<string, unknown>>,

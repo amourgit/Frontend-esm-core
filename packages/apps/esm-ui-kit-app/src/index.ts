@@ -1,6 +1,7 @@
 import { defineConfigSchema, getSyncLifecycle } from '@egen-civitas/esm-framework';
 import { configSchema } from './config-schema';
 import rootComponent from './root.component';
+import RailPanel from './ui-kit/kit/rail-panel.component';
 
 // =============================================================================
 //  ESM UI KIT APP — Point d'entrée
@@ -28,3 +29,8 @@ export const root = getSyncLifecycle(rootComponent, options);
 // Extension de navigation (slot `topbar-nav-slot`) : ne rend rien. Seule sa `meta`
 // (déclarée dans routes.json) est lue par la TopBar du niveau 2 — entrée « UI Kit ».
 export const navEntry = getSyncLifecycle(() => null, { ...options, featureName: 'ui-kit-nav-entry' });
+
+// Fenêtre d'outils (slot `shell-rail-right-slot`) : panneau de la zone droite
+// dédiée — sélecteur de groupes de la vitrine UI Kit. Le rail droit est global
+// par nature : le bouton est permanent, quelle que soit l'app active.
+export const railPanel = getSyncLifecycle(RailPanel, { ...options, featureName: 'ui-kit-rail' });

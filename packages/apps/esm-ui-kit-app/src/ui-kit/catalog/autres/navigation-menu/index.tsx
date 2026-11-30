@@ -8,6 +8,7 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
+  group: 'ui',
   name: 'navigation-menu',
   description: 'À documenter.',
   component: NavigationMenu as unknown as React.ComponentType<Record<string, unknown>>,

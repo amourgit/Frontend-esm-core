@@ -8,6 +8,7 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
+  group: 'examples',
   name: 'form-formisch-select',
   description: 'À documenter.',
   component: FormFormischSelect as unknown as React.ComponentType<Record<string, unknown>>,

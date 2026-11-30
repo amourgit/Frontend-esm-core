@@ -8,6 +8,7 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
+  group: 'examples',
   name: 'textarea-disabled',
   description: 'À documenter.',
   component: TextareaDisabled as unknown as React.ComponentType<Record<string, unknown>>,

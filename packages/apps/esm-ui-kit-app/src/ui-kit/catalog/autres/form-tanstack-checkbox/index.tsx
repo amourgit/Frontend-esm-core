@@ -8,6 +8,7 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
+  group: 'examples',
   name: 'form-tanstack-checkbox',
   description: 'À documenter.',
   component: FormTanstackCheckbox as unknown as React.ComponentType<Record<string, unknown>>,

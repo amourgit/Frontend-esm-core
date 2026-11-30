@@ -8,6 +8,7 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
+  group: 'examples',
   name: 'select-scrollable',
   description: 'À documenter.',
   component: SelectScrollable as unknown as React.ComponentType<Record<string, unknown>>,

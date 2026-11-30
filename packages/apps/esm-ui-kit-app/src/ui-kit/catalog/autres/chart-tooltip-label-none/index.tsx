@@ -8,6 +8,7 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
+  group: 'charts',
   name: 'chart-tooltip-label-none',
   description: 'À documenter.',
   component: ChartTooltipLabelNone as unknown as React.ComponentType<Record<string, unknown>>,

@@ -8,6 +8,7 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
+  group: 'examples',
   name: 'scroll-area-demo',
   description: 'À documenter.',
   component: ScrollAreaDemo as unknown as React.ComponentType<Record<string, unknown>>,

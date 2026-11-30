@@ -8,6 +8,7 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
+  group: 'examples',
   name: 'dropdown-menu-checkboxes',
   description: 'À documenter.',
   component: DropdownMenuCheckboxes as unknown as React.ComponentType<Record<string, unknown>>,

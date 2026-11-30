@@ -8,6 +8,7 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
+  group: 'examples',
   name: 'checkbox-disabled',
   description: 'À documenter.',
   component: CheckboxDisabled as unknown as React.ComponentType<Record<string, unknown>>,

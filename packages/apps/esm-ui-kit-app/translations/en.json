@@ -20,7 +20,9 @@
   "showcaseTagsDatapointDescription": "Étiquettes de classification (couleurs configurables).",
   "showcaseTopBarPrimitivesDescription": "Primitives de la TopBar : bouton icône avec pastille de compteur, avatar (image ou initiales) et séparateur — états normal et actif.",
   "showcaseXboxSoundsDescription": "Interface sound effects (Web Audio, no files) — click a button to play the sound; mute state is remembered.",
+  "uiKitAllGroups": "Vue d’ensemble",
   "uiKitApply": "Appliquer",
+  "uiKitFrameworkGroup": "Framework (styleguide)",
   "uiKitInvalidProps": "Props invalides — corrigez le JSON puis appliquez.",
   "uiKitPlayground": "Atelier — props JSON",
   "uiKitPlaygroundJson": "Props JSON du composant",
@@ -29,6 +31,7 @@
   "uiKitPropName": "Prop",
   "uiKitProps": "Props",
   "uiKitPropType": "Type",
+  "uiKitRailTitle": "UI Kit",
   "uiKitReset": "Réinitialiser",
   "uiKitUsage": "Utilisation"
 }

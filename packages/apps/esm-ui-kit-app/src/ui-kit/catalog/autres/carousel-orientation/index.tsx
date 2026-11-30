@@ -8,6 +8,7 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
+  group: 'examples',
   name: 'carousel-orientation',
   description: 'À documenter.',
   component: CarouselOrientation as unknown as React.ComponentType<Record<string, unknown>>,

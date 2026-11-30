@@ -8,6 +8,7 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
+  group: 'examples',
   name: 'button-group-popover',
   description: 'À documenter.',
   component: ButtonGroupPopover as unknown as React.ComponentType<Record<string, unknown>>,

@@ -8,6 +8,7 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
+  group: 'examples',
   name: 'button-group-orientation',
   description: 'À documenter.',
   component: ButtonGroupOrientation as unknown as React.ComponentType<Record<string, unknown>>,

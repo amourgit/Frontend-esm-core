@@ -8,6 +8,7 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
+  group: 'examples',
   name: 'toggle-group-single',
   description: 'À documenter.',
   component: ToggleGroupDemo as unknown as React.ComponentType<Record<string, unknown>>,

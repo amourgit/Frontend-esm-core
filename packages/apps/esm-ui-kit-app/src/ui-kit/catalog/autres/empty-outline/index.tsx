@@ -8,6 +8,7 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
+  group: 'examples',
   name: 'empty-outline',
   description: 'À documenter.',
   component: EmptyOutline as unknown as React.ComponentType<Record<string, unknown>>,

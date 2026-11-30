@@ -8,6 +8,7 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
+  group: 'ui',
   name: 'separator',
   description: 'À documenter.',
   component: Separator as unknown as React.ComponentType<Record<string, unknown>>,

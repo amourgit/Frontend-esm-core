@@ -8,6 +8,7 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
+  group: 'ui',
   name: 'context-menu',
   description: 'À documenter.',
   component: ContextMenu as unknown as React.ComponentType<Record<string, unknown>>,

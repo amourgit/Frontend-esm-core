@@ -8,6 +8,7 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
+  group: 'examples',
   name: 'toggle-outline',
   description: 'À documenter.',
   component: ToggleOutline as unknown as React.ComponentType<Record<string, unknown>>,

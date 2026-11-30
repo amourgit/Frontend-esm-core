@@ -8,6 +8,7 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
+  group: 'internal',
   name: 'sidebar-controlled',
   description: 'À documenter.',
   component: AppSidebar as unknown as React.ComponentType<Record<string, unknown>>,

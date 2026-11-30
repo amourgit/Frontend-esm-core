@@ -8,6 +8,7 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
+  group: 'ui',
   name: 'aspect-ratio',
   description: 'À documenter.',
   component: AspectRatio as unknown as React.ComponentType<Record<string, unknown>>,

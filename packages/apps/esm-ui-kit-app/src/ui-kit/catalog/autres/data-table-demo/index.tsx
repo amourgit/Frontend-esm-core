@@ -8,6 +8,7 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
+  group: 'examples',
   name: 'data-table-demo',
   description: 'À documenter.',
   component: DataTableDemo as unknown as React.ComponentType<Record<string, unknown>>,

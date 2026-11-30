@@ -8,6 +8,7 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
+  group: 'examples',
   name: 'empty-icon',
   description: 'À documenter.',
   component: EmptyIcon as unknown as React.ComponentType<Record<string, unknown>>,

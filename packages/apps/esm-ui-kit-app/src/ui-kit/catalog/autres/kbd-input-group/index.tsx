@@ -8,6 +8,7 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
+  group: 'examples',
   name: 'kbd-input-group',
   description: 'À documenter.',
   component: KbdInputGroup as unknown as React.ComponentType<Record<string, unknown>>,

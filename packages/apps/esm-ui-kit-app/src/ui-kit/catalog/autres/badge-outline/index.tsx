@@ -8,6 +8,7 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
+  group: 'examples',
   name: 'badge-outline',
   description: 'À documenter.',
   component: BadgeOutline as unknown as React.ComponentType<Record<string, unknown>>,

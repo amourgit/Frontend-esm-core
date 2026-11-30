@@ -8,6 +8,7 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
+  group: 'examples',
   name: 'item-variant',
   description: 'À documenter.',
   component: ItemVariant as unknown as React.ComponentType<Record<string, unknown>>,

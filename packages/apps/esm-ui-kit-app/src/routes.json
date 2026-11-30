@@ -22,6 +22,19 @@
         "label": "UI Kit",
         "route": "ui-kit"
       }
+    },
+    {
+      "name": "ui-kit-rail",
+      "slot": "shell-rail-right-slot",
+      "component": "railPanel",
+      "online": true,
+      "offline": false,
+      "order": 40,
+      "meta": {
+        "title": "UI Kit",
+        "icon": "Grid",
+        "order": 40
+      }
     }
   ]
 }

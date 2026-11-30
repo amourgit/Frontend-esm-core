@@ -8,6 +8,7 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
+  group: 'examples',
   name: 'form-rhf-complex',
   description: 'À documenter.',
   component: FormRhfComplex as unknown as React.ComponentType<Record<string, unknown>>,

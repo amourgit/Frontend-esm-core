@@ -8,6 +8,7 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
+  group: 'examples',
   name: 'form-rhf-select',
   description: 'À documenter.',
   component: FormRhfSelect as unknown as React.ComponentType<Record<string, unknown>>,

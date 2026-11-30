@@ -8,6 +8,7 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
+  group: 'examples',
   name: 'form-tanstack-textarea',
   description: 'À documenter.',
   component: FormTanstackTextarea as unknown as React.ComponentType<Record<string, unknown>>,

@@ -8,6 +8,7 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
+  group: 'examples',
   name: 'mode-toggle',
   description: 'À documenter.',
   component: ModeToggle as unknown as React.ComponentType<Record<string, unknown>>,

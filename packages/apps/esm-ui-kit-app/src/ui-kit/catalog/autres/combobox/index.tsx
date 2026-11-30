@@ -8,6 +8,7 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
+  group: 'ui',
   name: 'combobox',
   description: 'À documenter.',
   component: Combobox as unknown as React.ComponentType<Record<string, unknown>>,

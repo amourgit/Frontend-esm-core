@@ -8,6 +8,7 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
+  group: 'charts',
   name: 'chart-bar-interactive',
   description: 'À documenter.',
   component: ChartBarInteractive as unknown as React.ComponentType<Record<string, unknown>>,

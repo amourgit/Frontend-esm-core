@@ -54,9 +54,6 @@ import {
   SitesShowcase,
 } from './framework-components-showcase.component';
 import { SoundsShowcase, SelectionsShowcase } from './new-components-showcase.component';
-import { uiKitComponents } from './kit/registry';
-import { uiKitSources } from './kit/sources';
-import ComponentCard from './kit/component-card.component';
 import styles from './component-showcase.module.css';
 
 // =============================================================================
@@ -514,44 +511,6 @@ const ComponentShowcasePage: React.FC = () => {
       </header>
 
       <main className={styles.sections}>
-        {/* ── Section : UI Kit — composants applicatifs ── */}
-        <section className={styles.section}>
-          <h2 className={styles.sectionTitle}>{t('uiKitSectionTitle', 'UI Kit — composants applicatifs')}</h2>
-          <p className={styles.sectionDescription}>
-            {t(
-              'uiKitSectionDescription',
-              'Composants de @egen/ui-kit testés ici avec des données mocks — chaque fiche documente les props, montre les variantes et permet de tester des configurations via l’éditeur JSON. Le catalog vit dans src/ui-kit/catalog/<catégorie>/<nom>/.',
-            )}
-          </p>
-          <div className={styles.kitDocs}>
-            <div>
-              <h4 className={styles.kitDocTitle}>
-                {t('uiKitSourcesTitle', 'Sources externes (registries open-source)')}
-              </h4>
-              <ul className={styles.kitSources}>
-                {uiKitSources.map((source) => (
-                  <li key={source.name}>
-                    <strong>{source.name}</strong>
-                    {source.description && <span>— {source.description}</span>}
-                    <code>yarn workspace @egen/ui-kit add:component {source.name} &lt;composant&gt;</code>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-          {uiKitComponents.map((entry) => (
-            <ComponentCard key={`${entry.category ?? ''}/${entry.name}`} entry={entry} />
-          ))}
-          {uiKitComponents.length === 0 && (
-            <p className={styles.sectionDescription}>
-              {t(
-                'uiKitEmpty',
-                'Aucun composant pour l’instant — ajoutez une entrée dans src/ui-kit/catalog/<catégorie>/<nom>/index.tsx.',
-              )}
-            </p>
-          )}
-        </section>
-
         {/* ── Section : DynamicField ── */}
         <section className={styles.section}>
           <h2 className={styles.sectionTitle}>DynamicField</h2>
