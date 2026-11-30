@@ -24,9 +24,10 @@ Versions publiées : `esm-embed-protocol` 0.5.1, `esm-embed-host` 0.5.0, `esm-em
 4. **Source de la déclaration** : l'app elle-même (`<url>/egen-config.json`, voie normale) ; sinon une `declaration` écrite par l'opérateur dans le Core (second recours, figée dans le verrou).
 5. **`placement.group` est un libellé** (« Conception ») ; l'identifiant en est dérivé.
 6. **Navigation partagée** : Penpot en mode `history` (son routeur écrit `/?screen=…` par `pushState`/`replaceState`, silencieux : l'adaptateur les observe) et Character Factory en mode `hash` (vues par état : chaque vue a un chemin, seules celles qui n'exigent pas de personnage chargé s'ouvrent par lien). Penpot : le client est injecté par `config.js`, pas par `sub_filter` (qui ne s'applique pas aux fichiers `gzip_static`).
-7. **Une seule implémentation de la navigation** : `egen.navigation.bind` (client 0.5). Les trois apps avaient chacune refait la même colle (annonce, `goto`, anti-écho, chemins sûrs) : elle vit désormais dans le SDK, testée une fois, et chaque app ne fournit qu'un adaptateur de quelques lignes.
-8. **Page introuvable = contrat, pas un cas particulier** : l'app signale (`navigation.notFound`), le Core affiche SA 404 par remplacement d'historique (route réservée `not-found`). Limite : la 404 de Penpot est un état interne de son SPA, non détectable sans toucher à son frontend.
-9. **Identités = celles déjà en vigueur dans le Core** (`penpot`, `character-factory`) : la déclaration de chaque app a été alignée dessus, pas l'inverse, pour ne rien casser en production.
+7. **Navigation clés en main pour les apps routées par l'historique** : `egen.navigation.bindHistory()` traite le chemin **et** la query-string comme la page (Penpot reste à la racine, seul `screen` change) ; aucun code d'adaptation à écrire.
+8. **Une seule implémentation de la navigation** : `egen.navigation.bind` (client 0.5). Les trois apps avaient chacune refait la même colle (annonce, `goto`, anti-écho, chemins sûrs) : elle vit désormais dans le SDK, testée une fois, et chaque app ne fournit qu'un adaptateur de quelques lignes.
+9. **Page introuvable = contrat, pas un cas particulier** : l'app signale (`navigation.notFound`), le Core affiche SA 404 par remplacement d'historique (route réservée `not-found`). Limite : la 404 de Penpot est un état interne de son SPA, non détectable sans toucher à son frontend.
+10. **Identités = celles déjà en vigueur dans le Core** (`penpot`, `character-factory`) : la déclaration de chaque app a été alignée dessus, pas l'inverse, pour ne rien casser en production.
 
 ## 3. Ce qui a coûté du temps (retour d'expérience)
 
