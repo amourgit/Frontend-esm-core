@@ -22,7 +22,12 @@ describe('ui-kit registry', () => {
     for (const entry of uiKitComponents) {
       expect(typeof entry.name).toBe('string');
       expect(entry.name.length).toBeGreaterThan(0);
-      expect(typeof entry.component).toBe('function');
+      // Fonction classique ou composant exotique (forwardRef/memo → objet $$typeof).
+      const component = entry.component as unknown;
+      const renderable =
+        typeof component === 'function' ||
+        (typeof component === 'object' && component !== null && '$$typeof' in component);
+      expect(renderable).toBe(true);
     }
   });
 });

@@ -37,5 +37,6 @@ describe('audit — rendu isolé des entrées', () => {
       }
     }
     expect(failures).toEqual([]);
-  });
+    // ~400 rendus isolés : bien au-delà du timeout vitest par défaut (5 s).
+  }, 30_000);
 });

@@ -2,7 +2,7 @@ import * as React from 'react';
 import { cn } from 'cn';
 import { ChevronLeftIcon, ChevronRightIcon, MoreHorizontalIcon } from 'lucide-react';
 
-import { buttonVariants, type Button } from './button';
+import { type Button } from './button';
 
 function Pagination({ className, ...props }: React.ComponentProps<'nav'>) {
   return (
@@ -36,10 +36,9 @@ function PaginationLink({ className, isActive, size = 'icon', ...props }: Pagina
       data-slot="pagination-link"
       data-active={isActive}
       className={cn(
-        buttonVariants({
-          variant: isActive ? 'outline' : 'ghost',
-          size,
-        }),
+        'egen-glass-button-wrap egen-glass-button',
+        `egen-glass-button--${size ?? 'icon'}`,
+        isActive && 'egen-glass-button-wrap--active',
         className,
       )}
       {...props}

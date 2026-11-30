@@ -24,7 +24,13 @@ const isEntry = (value: unknown): value is UiKitComponentEntry =>
   !!value &&
   typeof value === 'object' &&
   typeof (value as UiKitComponentEntry).name === 'string' &&
-  typeof (value as UiKitComponentEntry).component === 'function';
+  // `component` peut être une fonction classique OU un composant exotique
+  // (forwardRef/memo → objet avec $$typeof) : les deux sont rendables par
+  // React.createElement.
+  (typeof (value as UiKitComponentEntry).component === 'function' ||
+    (typeof (value as UiKitComponentEntry).component === 'object' &&
+      (value as UiKitComponentEntry).component !== null &&
+      '$$typeof' in (value as UiKitComponentEntry).component));
 
 /** Extrait `<catégorie>` depuis la clé du glob `../catalog/<cat>/<nom>/index.tsx`. */
 const categoryOf = (key: string): string | undefined => {

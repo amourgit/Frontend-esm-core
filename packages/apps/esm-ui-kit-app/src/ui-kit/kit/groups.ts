@@ -29,6 +29,7 @@ const GROUP_LABELS: Record<string, string> = {
   layout: 'Layout',
   navigation: 'Navigation',
   media: 'Media',
+  loading: 'Chargement',
   autres: 'Autres',
 };
 
