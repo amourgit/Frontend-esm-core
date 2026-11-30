@@ -30,6 +30,7 @@ Versions publiées : `esm-embed-protocol` 0.5.1, `esm-embed-host` 0.5.0, `esm-em
 
 ## 3. Ce qui a coûté du temps (retour d'expérience)
 
+- **Une hypothèse non vérifiée sur le routeur d'une app** : Penpot déclaré en mode `hash` d'après d'anciennes versions, alors que ce fork écrit la query-string par `pushState`. Les tests unitaires (faux hôte, faux `window` à hash) passaient ; seul un essai en conditions réelles l'a révélé. Leçon : lire le routeur de l'app avant d'écrire l'adaptateur, et tester l'adaptateur avec un faux historique **fidèle** (écritures silencieuses), pas avec les événements qu'on suppose.
 - **Deux sources de vérité pour les mêmes listes** (outillage du Core et protocole) : source de dérive certaine ; réglée par le test de parité, qui doit rester vert à chaque évolution des listes.
 - **Un validateur strict, un outillage tolérant** : le protocole exige https, le Core tolère `http://localhost` en développement ; chaque app doit gérer ce cas pour son propre point d'entrée.
 - **Le verrou** (`external-apps.lock.json`) fige le SHA-256 de la déclaration : une déclaration servie avec du cache ou modifiée à chaud provoque un rejet au démarrage. D'où `Cache-Control: no-store` et le rappel de `egen-embed-check`.
