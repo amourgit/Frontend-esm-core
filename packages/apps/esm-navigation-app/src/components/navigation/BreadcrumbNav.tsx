@@ -2,12 +2,12 @@
 
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Check, ChevronDown, ChevronRight, Copy } from 'lucide-react';
+import { Check, ChevronDown, Copy } from 'lucide-react';
+import { StaggeredDropdown } from '@egen/ui-kit';
 import { Breadcrumb, BreadcrumbList, BreadcrumbSeparator } from '../ui/breadcrumb';
-import { WaterGlassModal } from '../ui/WaterGlassModal';
 import { useWorkspace } from '../../context/WorkspaceContext';
 import { bindNavSelection } from '../../utils/navSelection';
-import { buildBreadcrumbModel, type Crumb, type CrumbOption } from '../../utils/buildBreadcrumbModel';
+import { buildBreadcrumbModel, type Crumb } from '../../utils/buildBreadcrumbModel';
 import { computeBreadcrumbCollapse } from '../../utils/computeBreadcrumbCollapse';
 import { useSpacesSitesState } from '../../hooks/useSpacesSitesState';
 import { findSiteChain } from '../../utils/findSiteChain';
@@ -235,97 +235,54 @@ export function BreadcrumbNav({ onToggleFullMenu }: Props) {
     ...items.slice(1 + collapsed).map((item, i) => ({ item, index: 1 + collapsed + i })),
   ];
 
-  // ── Rendu d'un menu d'alternatives (verre) ───────────────────────────────────────────────
-  const renderOptions = (options: CrumbOption[]) => {
-    let lastGroup: string | undefined;
-    return (
-      <div className="space-y-0.5">
-        {options.map((opt) => {
-          const heading = opt.group && opt.group !== lastGroup ? opt.group : null;
-          lastGroup = opt.group;
-          const Icon = opt.icon;
-          return (
-            <React.Fragment key={opt.key}>
-              {heading && (
-                <div className="mt-1 px-2 text-[9px] font-bold uppercase tracking-wider text-(--muted-foreground)">
-                  {heading}
-                </div>
-              )}
-              <button
-                type="button"
-                disabled={!opt.onSelect}
-                onClick={() => {
-                  setOpenKey(null);
-                  opt.onSelect?.();
-                }}
-                aria-current={opt.current ? 'page' : undefined}
-                className={`flex w-full cursor-pointer items-center gap-2 rounded-xl border-none px-3 py-1.5 text-left text-xs transition-all disabled:cursor-default disabled:opacity-40 ${
-                  opt.current
-                    ? 'bg-muted font-bold text-(--primary)'
-                    : 'font-medium text-foreground hover:bg-accent hover:text-(--foreground)'
-                }`}
-              >
-                {Icon && <Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />}
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate">{opt.label}</span>
-                  {opt.description && (
-                    <span className="truncate text-[10px] font-normal text-(--muted-foreground)">
-                      {opt.description}
-                    </span>
-                  )}
-                </span>
-                {opt.current && <Check className="h-3 w-3 shrink-0 text-(--primary)" />}
-              </button>
-            </React.Fragment>
-          );
-        })}
-      </div>
-    );
-  };
-
   // ── Rendu du corps d'un maillon (interactif ou statique pour la mesure) ───────────────────
   const renderCrumb = (item: ChainItem, index: number, interactive: boolean) => {
     if (item.custom) return item.custom;
     const crumb = item.crumb as Crumb;
     const isLast = index === lastIndex;
     const hasMenu = crumb.options.length > 1;
-    const colour = isLast
-      ? 'font-bold text-(--primary)'
-      : 'font-medium text-(--foreground) hover:text-(--foreground)';
+    const colour = isLast ? 'font-bold text-(--primary)' : 'font-medium text-(--foreground) hover:text-(--foreground)';
     const label = <span className="truncate">{crumb.label}</span>;
 
     if (hasMenu) {
+      const crumbButton = (open: boolean, toggle?: () => void) => (
+        <button
+          type="button"
+          tabIndex={interactive ? 0 : -1}
+          aria-haspopup="listbox"
+          aria-expanded={interactive ? open : undefined}
+          onClick={toggle}
+          title={`${crumb.label} — afficher les options de ce niveau`}
+          className={`inline-flex min-w-0 max-w-[16rem] cursor-pointer items-center gap-0.5 transition-colors ${TEXT} ${colour}`}
+        >
+          {label}
+          <ChevronDown
+            className={`h-3 w-3 shrink-0 text-muted-foreground transition-transform ${open ? 'rotate-180' : ''}`}
+          />
+        </button>
+      );
+
+      if (!interactive) return crumbButton(false);
+
       return (
-        <>
-          <button
-            type="button"
-            tabIndex={interactive ? 0 : -1}
-            aria-haspopup="listbox"
-            aria-expanded={interactive ? openKey === crumb.key : undefined}
-            onClick={() => {
-              setOpenKey((prev) => (prev === crumb.key ? null : crumb.key));
-            }}
-            title={`${crumb.label} — afficher les options de ce niveau`}
-            className={`inline-flex min-w-0 max-w-[16rem] cursor-pointer items-center gap-0.5 transition-colors ${TEXT} ${colour}`}
-          >
-            {label}
-            <ChevronDown
-              className={`h-3 w-3 shrink-0 text-muted-foreground transition-transform ${interactive && openKey === crumb.key ? 'rotate-180' : ''}`}
-            />
-          </button>
-          {interactive && openKey === crumb.key && (
-            <WaterGlassModal
-              align="left"
-              width="w-auto min-w-[220px] max-w-[18rem]"
-              header={
-                <span className="text-[10px] font-bold uppercase tracking-wider text-(--primary)">
-                  {crumb.menuTitle ?? crumb.label}
-                </span>
-              }
-              optionsComponent={<div className="max-h-[60vh] overflow-y-auto">{renderOptions(crumb.options)}</div>}
-            />
-          )}
-        </>
+        <StaggeredDropdown
+          open={openKey === crumb.key}
+          onOpenChange={(next) => setOpenKey(next ? crumb.key : null)}
+          align="left"
+          panelClassName="max-h-[60vh] w-auto min-w-[220px] max-w-[18rem] overflow-y-auto"
+          header={crumb.menuTitle ?? crumb.label}
+          items={crumb.options.map((opt) => ({
+            key: opt.key,
+            label: opt.label,
+            description: opt.description,
+            icon: opt.icon,
+            group: opt.group,
+            current: opt.current,
+            disabled: !opt.onSelect,
+            onSelect: opt.onSelect,
+          }))}
+          trigger={({ open, toggle }) => crumbButton(open, toggle)}
+        />
       );
     }
 
@@ -371,53 +328,34 @@ export function BreadcrumbNav({ onToggleFullMenu }: Props) {
               {index === 1 + collapsed && collapsed > 0 && (
                 <>
                   <li className="relative shrink-0">
-                    <button
-                      type="button"
-                      aria-haspopup="menu"
-                      aria-expanded={openKey === 'ellipsis'}
-                      onClick={() => {
-                        setOpenKey((prev) => (prev === 'ellipsis' ? null : 'ellipsis'));
-                      }}
-                      className={`cursor-pointer px-0.5 font-bold text-(--foreground) transition-colors hover:text-(--foreground) ${TEXT}`}
-                      title="Afficher les niveaux masqués"
-                      aria-label="Niveaux masqués du fil d'Ariane"
-                    >
-                      …
-                    </button>
-                    {openKey === 'ellipsis' && (
-                      <WaterGlassModal
-                        align="left"
-                        width="w-auto min-w-[200px] max-w-[18rem]"
-                        header={
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-(--primary)">
-                            Niveaux masqués
-                          </span>
-                        }
-                        optionsComponent={
-                          <div className="space-y-0.5">
-                            {hidden.map((h, depth) => {
-                              const action = h.crumb?.onSelect;
-                              return (
-                                <button
-                                  key={h.key}
-                                  type="button"
-                                  disabled={!action}
-                                  onClick={() => {
-                                    setOpenKey(null);
-                                    action?.();
-                                  }}
-                                  style={{ paddingLeft: `${0.75 + depth * 0.75}rem` }}
-                                  className="flex w-full cursor-pointer items-center gap-1 rounded-xl border-none py-1.5 pr-3 text-left text-xs font-medium text-foreground transition-all hover:bg-accent hover:text-(--foreground) disabled:cursor-default disabled:opacity-60"
-                                >
-                                  {depth > 0 && <ChevronRight className="h-3 w-3 shrink-0 text-muted-foreground" />}
-                                  <span className="truncate">{h.label}</span>
-                                </button>
-                              );
-                            })}
-                          </div>
-                        }
-                      />
-                    )}
+                    <StaggeredDropdown
+                      open={openKey === 'ellipsis'}
+                      onOpenChange={(next) => setOpenKey(next ? 'ellipsis' : null)}
+                      openOnHover
+                      align="left"
+                      panelClassName="w-auto min-w-[200px] max-w-[18rem]"
+                      header="Niveaux masqués"
+                      items={hidden.map((h, depth) => ({
+                        key: h.key,
+                        label: h.label,
+                        depth,
+                        disabled: !h.crumb?.onSelect,
+                        onSelect: h.crumb?.onSelect,
+                      }))}
+                      trigger={({ open, toggle }) => (
+                        <button
+                          type="button"
+                          aria-haspopup="menu"
+                          aria-expanded={open}
+                          onClick={toggle}
+                          className={`cursor-pointer px-0.5 font-bold text-(--foreground) transition-colors hover:text-(--foreground) ${TEXT}`}
+                          title="Afficher les niveaux masqués"
+                          aria-label="Niveaux masqués du fil d'Ariane"
+                        >
+                          …
+                        </button>
+                      )}
+                    />
                   </li>
                   {separator}
                 </>

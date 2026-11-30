@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { ChevronDown } from 'lucide-react';
 import { RandomLetterSwap } from '../ui/random-letter-swap';
-import { WaterGlassModal } from '../ui/WaterGlassModal';
+import { StaggeredDropdown } from '@egen/ui-kit';
 
 export type NavSubMenuItem = {
   label: string;
@@ -333,54 +333,31 @@ export function DropdownNavigation({ navItems }: Props) {
             onMouseLeave={handleMenuMouseLeave}
             className="w-auto"
           >
-            {/* Pure Clean Transparent WaterGlassModal Container */}
-            <WaterGlassModal
-              align="none"
-              className="mt-0"
-              optionsComponent={
-                <div className="flex items-start gap-2.5 sm:gap-3.5 divide-x divide-(--border)">
-                  {activeNavItem.subMenus.map((sub, idx) => (
-                    <div
-                      className={`w-auto min-w-[130px] max-w-[185px] ${idx > 0 ? 'pl-2.5 sm:pl-3.5' : ''}`}
-                      key={`${idx}-${sub.title}`}
-                    >
-                      {sub.title ? (
-                        <div className="text-[10px] font-bold uppercase tracking-wider text-(--primary) pb-1 mb-1 border-b border-(--border) flex items-center justify-between">
-                          <span className="truncate">{sub.title}</span>
-                        </div>
-                      ) : null}
-                      <ul className="space-y-0.5">
-                        {sub.items.map((item, itemIdx) => {
-                          const Icon = item.icon;
-                          return (
-                            <li key={`${item.entryName ?? item.label}-${itemIdx}`}>
-                              <a
-                                href={item.link || '#'}
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                  if (item.onClick) item.onClick();
-                                  setOpenMenu(null);
-                                  setActiveNavItem(null);
-                                }}
-                                className="flex items-center gap-1.5 py-1 px-1.5 rounded-xl hover:bg-accent text-(--foreground) hover:text-(--primary) transition-colors group/subitem cursor-pointer"
-                                title={item.description || item.label}
-                              >
-                                <div className="size-5 rounded-lg flex items-center justify-center bg-(--primary)/10 border border-(--primary)/25 text-(--primary) shrink-0 group-hover/subitem:bg-(--primary)/20 group-hover/subitem:text-(--primary) transition-colors">
-                                  <Icon className="h-3 w-3 flex-none" />
-                                </div>
-                                <span className="text-[11px] font-medium text-(--foreground) group-hover/subitem:text-(--primary) transition-colors truncate">
-                                  {item.label}
-                                </span>
-                              </a>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    </div>
-                  ))}
-                </div>
-              }
-            />
+            {/* Mega-menu : une colonne StaggeredDropdown (panneau seul) par NavSubMenu —
+                même animation en cascade et rendu d'options que le fil d'Ariane.
+                Le portal fixe, les coords et l'intention de survol restent gérés ici. */}
+            <div className="flex items-start gap-2.5 sm:gap-3.5">
+              {activeNavItem.subMenus.map((sub, idx) => (
+                <StaggeredDropdown
+                  key={`${idx}-${sub.title}`}
+                  panelOnly
+                  defaultOpen
+                  header={sub.title || undefined}
+                  panelClassName="w-auto min-w-[130px] max-w-[185px] max-h-[60vh] overflow-y-auto"
+                  items={sub.items.map((item, itemIdx) => ({
+                    key: item.entryName ?? `${item.label}-${itemIdx}`,
+                    label: item.label,
+                    description: item.description,
+                    icon: item.icon,
+                    onSelect: () => {
+                      item.onClick?.();
+                      setOpenMenu(null);
+                      setActiveNavItem(null);
+                    },
+                  }))}
+                />
+              ))}
+            </div>
           </div>,
           document.body,
         )}

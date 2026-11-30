@@ -35,6 +35,11 @@
 @source not "../../*/src/**/*.test.{ts,tsx}";
 @source not "../../*/src/**/setup-tests.{ts,tsx}";
 
+/* Composants du UI Kit (@egen/ui-kit) consommés par les apps du core
+   (ex. StaggeredDropdown dans le fil d'Ariane) : leurs classes utilitaires
+   vivent dans dist/, hors des src scannés ci-dessus. */
+@source "../../../ui-kit/dist";
+
 /* ----------------------------------------------------------------------------
  *  Breakpoint `xs` (480px) — absent du thème Tailwind par défaut (sm = 640px).
  *  Utilisé par la TopBar, le fil d'Ariane et le sélecteur d'espace

@@ -1,7 +1,7 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ExtensionSlot, MenuDivider, MenuList, useAssignedExtensions, useSession } from '@egen-civitas/esm-framework';
-import { GlassPanel } from './glass-panel.component';
+import { StaggeredDropdown } from '@egen/ui-kit';
 import styles from './user-menu.module.css';
 
 // =============================================================================
@@ -16,7 +16,6 @@ import styles from './user-menu.module.css';
 // =============================================================================
 
 const PANEL_ID = 'userMenu';
-const PANEL_CLASS = 'fixed sm:absolute top-14 sm:top-10 left-2 right-2 sm:left-auto sm:right-0 max-w-sm z-[9999]';
 
 interface TopBarState {
   isActivePanel?: (panelId: string) => boolean;
@@ -31,6 +30,7 @@ const UserMenu: React.FC<TopBarState> = ({ isActivePanel, togglePanel, searchOpe
   const topItems = useAssignedExtensions('user-panel-slot');
   const bottomItems = useAssignedExtensions('user-panel-bottom-slot');
   const [localOpen, setLocalOpen] = useState(false);
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
   const open = isActivePanel ? isActivePanel(PANEL_ID) : localOpen;
   const toggle = () => (togglePanel ? togglePanel(PANEL_ID) : setLocalOpen((value) => !value));
@@ -46,6 +46,7 @@ const UserMenu: React.FC<TopBarState> = ({ isActivePanel, togglePanel, searchOpe
   return (
     <div className="relative overflow-visible items-center shrink-0 flex">
       <button
+        ref={buttonRef}
         type="button"
         onClick={toggle}
         aria-haspopup="menu"
@@ -54,31 +55,29 @@ const UserMenu: React.FC<TopBarState> = ({ isActivePanel, togglePanel, searchOpe
         title={displayName}
         data-tutorial-target="user-settings"
         className={`w-5.5 h-5.5 sm:w-6 sm:h-6 rounded-full overflow-hidden border shadow-2xs shrink-0 ml-0.5 sm:ml-1 cursor-pointer transition-all duration-150 hover:ring-2 hover:ring-(--primary)/50 flex items-center justify-center p-0 focus:outline-none aspect-square text-(--primary-foreground) text-[10px] font-bold bg-card ${
-          open
-            ? 'border-(--primary) ring-2 ring-(--primary)/50'
-            : 'border-border hover:border-(--primary)'
+          open ? 'border-(--primary) ring-2 ring-(--primary)/50' : 'border-border hover:border-(--primary)'
         }`}
       >
         {initial}
       </button>
 
       {open && (
-        <GlassPanel
-          className={`${PANEL_CLASS} w-[calc(100vw-16px)] sm:w-64 max-w-xs`}
-          contentClassName="p-2.5"
-          header={
-            <div className="flex items-center gap-2.5" role="menu" aria-label={t('userMenu', 'Menu utilisateur')}>
-              <div className="relative w-9 h-9 rounded-full flex items-center justify-center shrink-0 text-card-foreground text-sm font-bold border border-border shadow-xs bg-card">
-                {initial}
-                <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-(--success) ring-1 ring-(--background)" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="font-bold text-popover-foreground text-xs truncate">{displayName}</p>
-                {systemId && <p className="text-[10px] text-(--muted-foreground) truncate">{systemId}</p>}
-              </div>
-            </div>
-          }
+        <StaggeredDropdown
+          panelOnly
+          defaultOpen
+          anchorRef={buttonRef}
+          panelClassName="z-[9999] w-[calc(100vw-16px)] max-w-xs p-2.5 sm:w-64"
         >
+          <div className="flex items-center gap-2.5" role="menu" aria-label={t('userMenu', 'Menu utilisateur')}>
+            <div className="relative w-9 h-9 rounded-full flex items-center justify-center shrink-0 text-card-foreground text-sm font-bold border border-border shadow-xs bg-card">
+              {initial}
+              <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-(--success) ring-1 ring-(--background)" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="font-bold text-popover-foreground text-xs truncate">{displayName}</p>
+              {systemId && <p className="text-[10px] text-(--muted-foreground) truncate">{systemId}</p>}
+            </div>
+          </div>
           <MenuList
             role="list"
             className={styles.switcher}
@@ -88,7 +87,7 @@ const UserMenu: React.FC<TopBarState> = ({ isActivePanel, togglePanel, searchOpe
             <MenuDivider className={styles.divider} aria-hidden="true" />
             <ExtensionSlot className={styles.fullWidth} name="user-panel-bottom-slot" />
           </MenuList>
-        </GlassPanel>
+        </StaggeredDropdown>
       )}
     </div>
   );

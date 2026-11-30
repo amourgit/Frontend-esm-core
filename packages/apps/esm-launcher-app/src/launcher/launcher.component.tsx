@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ExternalLink } from 'lucide-react';
 import { ExtensionSlot, useAssignedExtensions, useConfig } from '@egen-civitas/esm-framework';
+import { StaggeredDropdown } from '@egen/ui-kit';
 import { type ConfigSchema } from '../config-schema';
-import { GlassPanel } from './glass-panel.component';
 import { OptionButton } from './option-button.component';
 import styles from './launcher.module.css';
 
@@ -18,7 +18,6 @@ import styles from './launcher.module.css';
 // =============================================================================
 
 const PANEL_ID = 'appMenu';
-const PANEL_CLASS = 'fixed sm:absolute top-14 sm:top-10 left-2 right-2 sm:left-auto sm:right-0 max-w-sm z-[9999]';
 
 interface TopBarState {
   isActivePanel?: (panelId: string) => boolean;
@@ -41,6 +40,7 @@ const Launcher: React.FC<TopBarState> = ({ isActivePanel, togglePanel, searchOpe
   const config = useConfig<ConfigSchema>();
   const appMenuItems = useAssignedExtensions('app-menu-slot');
   const [localOpen, setLocalOpen] = useState(false);
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
   const externalLinks = config?.externalRefLinks ?? [];
   const total = appMenuItems.length + externalLinks.length;
@@ -55,11 +55,24 @@ const Launcher: React.FC<TopBarState> = ({ isActivePanel, togglePanel, searchOpe
   return (
     <div className="relative overflow-visible items-center flex">
       <OptionButton
+        ref={buttonRef}
         label={t('AppMenuTooltip', 'Applications')}
         active={open}
-        badge={total > 9 ? '9+' : total} onClick={toggle} icon={<GridGlyph />} className="text-(--primary) hover:text-(--primary)" /> {open && ( <GlassPanel className={`${PANEL_CLASS} w-[calc(100vw-16px)] sm:w-80`} contentClassName="p-3" header={ <span className="font-semibold text-sm text-foreground tracking-tight">{t('applications', 'Applications')}</span>
-          }
+        badge={total > 9 ? '9+' : total}
+        onClick={toggle}
+        icon={<GridGlyph />}
+        className="text-(--primary) hover:text-(--primary)"
+      />{' '}
+      {open && (
+        <StaggeredDropdown
+          panelOnly
+          defaultOpen
+          anchorRef={buttonRef}
+          panelClassName="z-[9999] w-[calc(100vw-16px)] p-3 sm:w-80"
         >
+          <span className="font-semibold text-sm text-foreground tracking-tight">
+            {t('applications', 'Applications')}
+          </span>
           <div className={styles.grid} role="menu" aria-label={t('applications', 'Applications')}>
             <ExtensionSlot className={styles.gridSlot} name="app-menu-slot" />
             {externalLinks.map((link) => (
@@ -77,7 +90,7 @@ const Launcher: React.FC<TopBarState> = ({ isActivePanel, togglePanel, searchOpe
               </a>
             ))}
           </div>
-        </GlassPanel>
+        </StaggeredDropdown>
       )}
     </div>
   );
