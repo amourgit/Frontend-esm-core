@@ -178,7 +178,17 @@ const ThemeModal: React.FC<ThemeModalProps> = ({ open, onOpenChange }) => {
       animation="zoom"
       showCloseButton={false}
       style={{ width: '100%', maxWidth: '36rem' }}
-      cardProps={{ contentStyle: { padding: 0 } }}
+      cardProps={{
+        contentStyle: { padding: 0 },
+        // Verre dépoli : fond quasi transparent + flou d'arrière-plan.
+        // Bordure en tirets (variant plus) recolorée en --foreground.
+        style: {
+          background: 'color-mix(in srgb, var(--card) 30%, transparent)',
+          backdropFilter: 'blur(12px)',
+          WebkitBackdropFilter: 'blur(12px)',
+          borderColor: 'var(--foreground)',
+        },
+      }}
     >
       <div className="flex max-h-[85vh] flex-col gap-4 overflow-y-auto p-4">
         {/* En-tête : nom du thème + état de la surcharge */}
