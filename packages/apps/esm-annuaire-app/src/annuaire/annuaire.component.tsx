@@ -43,16 +43,12 @@ import { EmployeeListView } from '../directory/employee-list-view.component';
 import { EmployeeDetailModal } from '../directory/employee-detail-modal.component';
 import {
   FilterBar,
-  PageBackground,
   playXboxSound,
   useFilterSchema,
   matchesFilters,
   type Filter,
   type FilterSchema,
 } from '@egen-civitas/esm-framework';
-
-// Image d'arrière-plan de l'annuaire
-import annuaireBg from '../assets/annuaire-bg.jpg';
 
 interface AnnuairePageProps {
   onShowNotification?: (msg: string, type?: 'success' | 'info' | 'warning' | 'error') => void;
@@ -1067,18 +1063,6 @@ export function AnnuairePage({ onShowNotification, employees: employeesProp, onR
       ref={(el) => el?.setAttribute('data-egen-fill', '')}
       className="w-full h-full min-h-full flex-1 flex flex-col bg-transparent relative overflow-hidden"
     >
-      {/* ── ARRIÈRE-PLAN DE L'ANNUAIRE (FLOUTÉ AVEC DOUCEUR, SANS VOILE NOIR) ── */}
-      <PageBackground
-        imageSrc={annuaireBg}
-        imageAlt="Annuaire Collaborateurs"
-        imageFit="cover"
-        showAtmosphere={false}
-        showDarkWash={false}
-        showGlow={false}
-        className="opacity-100 bg-transparent"
-        imageClassName="opacity-100 blur-[12px] scale-110"
-      />
-
       {/* ── UTILISATION DU LAYOUT TABBED IDENTIQUE À AGENDA ET NEWS ── */}
       <TabbedViewLayout
         activeTab={activeTab}

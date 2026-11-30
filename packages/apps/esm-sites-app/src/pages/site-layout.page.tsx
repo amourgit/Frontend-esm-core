@@ -3,7 +3,6 @@ import { Navigate, Outlet, useLocation, useNavigate, useParams } from 'react-rou
 import { ArrowLeft } from 'lucide-react';
 import { playXboxSound, SiteTabbedLayout, type SiteTabOption } from '@egen-civitas/esm-framework';
 import { getSiteByUuid, isSiteTab, type SiteTabId } from '../data/sites-data';
-import { SitesBackground } from './sites-background.component';
 
 const TABS: SiteTabOption<SiteTabId>[] = [
   { id: 'applications', label: 'Applications & Outils' },
@@ -31,7 +30,6 @@ const SiteLayoutPage: React.FC = () => {
 
   return (
     <div ref={(el) => el?.setAttribute('data-egen-fill', '')} className="relative h-full">
-      <SitesBackground />
       <SiteTabbedLayout
         className="relative z-10"
         activeTab={activeTab}

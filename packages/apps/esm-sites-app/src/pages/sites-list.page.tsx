@@ -13,7 +13,6 @@ import {
   type SiteSummary,
 } from '@egen-civitas/esm-framework';
 import { SITES } from '../data/sites-data';
-import { SitesBackground } from './sites-background.component';
 
 // Visuels des cartes du carrousel (cycliques).
 const SITE_IMAGES = [
@@ -87,7 +86,6 @@ const SitesListPage: React.FC = () => {
       ref={(el) => el?.setAttribute('data-egen-fill', '')}
       className="relative w-full h-full min-h-full flex flex-col text-(--foreground) overflow-x-hidden overflow-y-auto py-3 select-none"
     >
-      <SitesBackground />
       <div className="w-full max-w-5xl mx-auto mb-1 px-4 sm:px-6 lg:px-8 shrink-0 relative z-30">
         <SiteSearchBar
           value={query}

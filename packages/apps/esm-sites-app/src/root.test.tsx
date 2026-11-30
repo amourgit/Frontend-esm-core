@@ -30,12 +30,13 @@ const go = (path: string) => {
 const dsi = SITES[0];
 
 describe("routes de l'app Sites", () => {
-  it('/sites → carrousel des sites, avec son fond rendu par le shell', async () => {
+  it('/sites → carrousel des sites, sans surcharge de fond (fond par défaut du shell)', () => {
     const { container } = go('/sites');
     expect(screen.getAllByRole('button', { name: new RegExp(dsi.name) }).length).toBeGreaterThan(0);
     expect(screen.getByRole('textbox', { name: /Rechercher un site/i })).toBeInTheDocument();
-    await waitFor(() => expect(shellBg.querySelector('img[alt="Sites & Directions"]')).not.toBeNull());
+    // L'app ne déclare plus de fond : ni dans son arbre, ni dans l'hôte du shell.
     expect(container.querySelector('img[alt="Sites & Directions"]')).toBeNull();
+    expect(shellBg.querySelector('img[alt="Sites & Directions"]')).toBeNull();
   });
 
   it('la recherche filtre le carrousel et affiche un état vide', () => {
@@ -67,7 +68,7 @@ describe("routes de l'app Sites", () => {
     expect(screen.getByRole('tab', { name: tabName })).toHaveAttribute('aria-selected', 'true');
   });
 
-  it("un clic sur un onglet change la route et la page", async () => {
+  it('un clic sur un onglet change la route et la page', async () => {
     go(`/sites/${dsi.uuid}/applications`);
     fireEvent.click(screen.getByRole('tab', { name: /Mes tâches/i }));
     expect(await screen.findByText(/Mes tâches — /)).toBeInTheDocument();
@@ -82,10 +83,10 @@ describe("routes de l'app Sites", () => {
     expect(await screen.findByText('Applications & Outils Métier')).toBeInTheDocument();
   });
 
-  it("le fond disparaît du shell quand on quitte l'app (démontage)", async () => {
+  it("l'app ne déclare aucun arrière-plan au shell, même après démontage", () => {
     const { unmount } = go('/sites');
-    await waitFor(() => expect(shellBg.querySelector('img[alt="Sites & Directions"]')).not.toBeNull());
+    expect(shellBg.querySelector('img')).toBeNull();
     unmount();
-    await waitFor(() => expect(shellBg.querySelector('img[alt="Sites & Directions"]')).toBeNull());
+    expect(shellBg.querySelector('img')).toBeNull();
   });
 });

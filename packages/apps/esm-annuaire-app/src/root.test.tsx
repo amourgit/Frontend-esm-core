@@ -27,14 +27,18 @@ const go = (path: string) => {
   return render(<Root />);
 };
 
-describe('routes de l\'app Annuaire', () => {
-  it.each(['/annuaire', '/annuaire/contacts'])('%s → annuaire, avec son fond rendu par le shell', async (path) => {
-    const { container } = go(path);
-    expect(screen.getByText('Annuaire des Collaborateurs')).toBeInTheDocument();
-    // le fond est dans l'hôte du shell, pas dans l'arbre de l'app (racines React distinctes)
-    await waitFor(() => expect(shellBg.querySelector('img[alt="Annuaire Collaborateurs"]')).not.toBeNull());
-    expect(container.querySelector('img[alt="Annuaire Collaborateurs"]')).toBeNull();
-  });
+describe("routes de l'app Annuaire", () => {
+  it.each(['/annuaire', '/annuaire/contacts'])(
+    '%s → annuaire, sans surcharge de fond (fond par défaut du shell)',
+    async (path) => {
+      const { container } = go(path);
+      expect(screen.getByText('Annuaire des Collaborateurs')).toBeInTheDocument();
+      // L'app ne déclare plus de fond : ni dans son arbre, ni dans l'hôte du shell —
+      // c'est le fond par défaut du shell qui s'affiche.
+      expect(container.querySelector('img[alt="Annuaire Collaborateurs"]')).toBeNull();
+      expect(shellBg.querySelector('img[alt="Annuaire Collaborateurs"]')).toBeNull();
+    },
+  );
 
   it("l'app ne monte aucun arrière-plan elle-même : sans shell, aucun fond (évite le doublon)", async () => {
     shellBg.remove();
@@ -44,11 +48,12 @@ describe('routes de l\'app Annuaire', () => {
     expect(document.querySelector('img[alt="Annuaire Collaborateurs"]')).toBeNull();
   });
 
-  it('le fond disparaît du shell quand on quitte la page (démontage)', async () => {
+  it('la page annuaire ne déclare rien au fond du shell, même après démontage', async () => {
     const { unmount } = go('/annuaire');
-    await waitFor(() => expect(shellBg.querySelector('img[alt="Annuaire Collaborateurs"]')).not.toBeNull());
+    await screen.findByText('Annuaire des Collaborateurs');
+    expect(shellBg.querySelector('img')).toBeNull();
     unmount();
-    await waitFor(() => expect(shellBg.querySelector('img[alt="Annuaire Collaborateurs"]')).toBeNull());
+    expect(shellBg.querySelector('img')).toBeNull();
   });
 
   it('/annuaire/organigramme → onglet organigramme actif', () => {
@@ -70,11 +75,14 @@ describe('routes de l\'app Annuaire', () => {
     );
   });
 
-  it.each(['wishlist', 'loyalty', 'support', 'insight', 'activity', 'purchase-history'])('/annuaire/<uuid>/%s → fiche rendue', (tab) => {
-    const emp = DIRECTORY_EMPLOYEES[1];
-    go(`/annuaire/${getEmployeeUuid(emp)}/${tab}`);
-    expect(screen.getAllByText(emp.fullName).length).toBeGreaterThan(0);
-  });
+  it.each(['wishlist', 'loyalty', 'support', 'insight', 'activity', 'purchase-history'])(
+    '/annuaire/<uuid>/%s → fiche rendue',
+    (tab) => {
+      const emp = DIRECTORY_EMPLOYEES[1];
+      go(`/annuaire/${getEmployeeUuid(emp)}/${tab}`);
+      expect(screen.getAllByText(emp.fullName).length).toBeGreaterThan(0);
+    },
+  );
 
   it('/annuaire/<uuid>/details/<tab> → fiche rendue', () => {
     const emp = DIRECTORY_EMPLOYEES[2];
