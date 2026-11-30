@@ -807,10 +807,10 @@ __metadata:
     "@vitest/coverage-v8": "npm:^5.1.1"
     cross-env: "npm:^10.1.0"
     dayjs: "npm:^1.11.10"
-    framer-motion: "npm:^14.9.0"
+    framer-motion: "npm:^14.14.0"
     happy-dom: "npm:^21.0.4"
     i18next: "npm:^25.10.10"
-    lucide-react: "npm:^1.65.0"
+    lucide-react: "npm:^1.82.0"
     react: "npm:^18.3.1"
     react-dom: "npm:^18.3.1"
     react-i18next: "npm:^16.6.6"
@@ -819,7 +819,7 @@ __metadata:
     rxjs: "npm:^7.8.1"
     single-spa: "npm:^6.0.0"
     swr: "npm:2.5.1"
-    vite: "npm:^8.3.5"
+    vite: "npm:^8.4.0"
     vitest: "npm:^5.1.1"
   peerDependencies:
     "@egen-civitas/esm-api": ">=2.0.0"
@@ -880,7 +880,7 @@ __metadata:
     dayjs: "npm:^1.11.10"
     happy-dom: "npm:^21.0.4"
     i18next: "npm:^25.10.10"
-    lucide-react: "npm:^1.65.0"
+    lucide-react: "npm:^1.82.0"
     react: "npm:^18.3.1"
     react-dom: "npm:^18.3.1"
     react-i18next: "npm:^16.6.6"
@@ -888,7 +888,7 @@ __metadata:
     rxjs: "npm:^7.8.1"
     single-spa: "npm:^6.0.0"
     swr: "npm:^2.2.0"
-    vite: "npm:^8.3.5"
+    vite: "npm:^8.4.0"
     vitest: "npm:^5.1.1"
   peerDependencies:
     "@egen-civitas/esm-api": ">=2.0.0"
@@ -955,7 +955,7 @@ __metadata:
     rxjs: "npm:^7.8.1"
     single-spa: "npm:^6.0.0"
     swr: "npm:^2.2.0"
-    vite: "npm:^8.3.5"
+    vite: "npm:^8.4.0"
     vitest: "npm:^5.1.1"
   peerDependencies:
     "@egen-civitas/esm-api": ">=2.0.0"
@@ -1020,7 +1020,7 @@ __metadata:
     rxjs: "npm:^7.8.1"
     single-spa: "npm:^6.0.0"
     swr: "npm:^2.2.0"
-    vite: "npm:^8.3.5"
+    vite: "npm:^8.4.0"
     vitest: "npm:^5.1.1"
   peerDependencies:
     "@egen-civitas/esm-api": ">=2.0.0"
@@ -1134,7 +1134,7 @@ __metadata:
     rxjs: "npm:^7.8.1"
     single-spa: "npm:^6.0.0"
     swr: "npm:^2.2.0"
-    vite: "npm:^8.3.5"
+    vite: "npm:^8.4.0"
     vitest: "npm:^5.1.1"
   peerDependencies:
     "@egen-civitas/esm-api": ">=2.0.0"
@@ -1201,7 +1201,7 @@ __metadata:
     rxjs: "npm:^7.8.1"
     single-spa: "npm:^6.0.0"
     swr: "npm:^2.2.0"
-    vite: "npm:^8.3.5"
+    vite: "npm:^8.4.0"
     vitest: "npm:^5.1.1"
   peerDependencies:
     "@egen-civitas/esm-api": ">=2.0.0"
@@ -1266,7 +1266,7 @@ __metadata:
     rxjs: "npm:^7.8.1"
     single-spa: "npm:^6.0.0"
     swr: "npm:^2.2.0"
-    vite: "npm:^8.3.5"
+    vite: "npm:^8.4.0"
     vitest: "npm:^5.1.1"
   peerDependencies:
     "@egen-civitas/esm-api": ">=2.0.0"
@@ -1324,7 +1324,7 @@ __metadata:
     dayjs: "npm:^1.11.10"
     happy-dom: "npm:^21.0.4"
     i18next: "npm:^25.10.10"
-    lucide-react: "npm:^1.65.0"
+    lucide-react: "npm:^1.82.0"
     react: "npm:^18.3.1"
     react-dom: "npm:^18.3.1"
     react-i18next: "npm:^16.6.6"
@@ -1332,7 +1332,7 @@ __metadata:
     rxjs: "npm:^7.8.1"
     single-spa: "npm:^6.0.0"
     swr: "npm:^2.2.0"
-    vite: "npm:^8.3.5"
+    vite: "npm:^8.4.0"
     vitest: "npm:^5.1.1"
   peerDependencies:
     "@egen-civitas/esm-api": ">=2.0.0"
@@ -1392,10 +1392,10 @@ __metadata:
     dayjs: "npm:^1.11.10"
     embla-carousel: "npm:^8.0.0"
     embla-carousel-autoplay: "npm:^8.6.0"
-    framer-motion: "npm:^14.9.0"
+    framer-motion: "npm:^14.14.0"
     happy-dom: "npm:^21.0.4"
     i18next: "npm:^25.10.10"
-    lucide-react: "npm:^1.65.0"
+    lucide-react: "npm:^1.82.0"
     react: "npm:^18.3.1"
     react-dom: "npm:^18.3.1"
     react-i18next: "npm:^16.6.6"
@@ -1404,7 +1404,7 @@ __metadata:
     rxjs: "npm:^7.8.1"
     single-spa: "npm:^6.0.0"
     swr: "npm:2.5.1"
-    vite: "npm:^8.3.5"
+    vite: "npm:^8.4.0"
     vitest: "npm:^5.1.1"
   peerDependencies:
     "@egen-civitas/esm-api": ">=2.0.0"
@@ -1476,7 +1476,7 @@ __metadata:
     rxjs: "npm:^7.8.1"
     single-spa: "npm:^6.0.0"
     swr: "npm:2.5.1"
-    vite: "npm:^8.3.5"
+    vite: "npm:^8.4.0"
     vitest: "npm:^5.1.1"
   peerDependencies:
     "@egen-civitas/esm-api": ">=2.0.0"
@@ -1536,10 +1536,10 @@ __metadata:
     "@vitest/coverage-v8": "npm:^5.1.1"
     cross-env: "npm:^10.1.0"
     dayjs: "npm:^1.11.10"
-    framer-motion: "npm:^14.9.0"
+    framer-motion: "npm:^14.14.0"
     happy-dom: "npm:^21.0.4"
     i18next: "npm:^25.10.10"
-    lucide-react: "npm:^1.65.0"
+    lucide-react: "npm:^1.82.0"
     react: "npm:^18.3.1"
     react-dom: "npm:^18.3.1"
     react-i18next: "npm:^16.6.6"
@@ -1548,7 +1548,7 @@ __metadata:
     rxjs: "npm:^7.8.1"
     single-spa: "npm:^6.0.0"
     swr: "npm:2.5.1"
-    vite: "npm:^8.3.5"
+    vite: "npm:^8.4.0"
     vitest: "npm:^5.1.1"
   peerDependencies:
     "@egen-civitas/esm-api": ">=2.0.0"
@@ -1616,7 +1616,7 @@ __metadata:
     rxjs: "npm:^7.8.1"
     single-spa: "npm:^6.0.0"
     swr: "npm:^2.2.0"
-    vite: "npm:^8.3.5"
+    vite: "npm:^8.4.0"
     vitest: "npm:^5.1.1"
   peerDependencies:
     "@egen-civitas/esm-api": ">=2.0.0"
@@ -1675,8 +1675,8 @@ __metadata:
     dayjs: "npm:^1.11.10"
     happy-dom: "npm:^21.0.4"
     i18next: "npm:^25.10.10"
-    lucide-react: "npm:^1.65.0"
-    motion: "npm:^14.9.0"
+    lucide-react: "npm:^1.82.0"
+    motion: "npm:^14.14.0"
     react: "npm:^18.3.1"
     react-dom: "npm:^18.3.1"
     react-i18next: "npm:^16.6.6"
@@ -1684,7 +1684,7 @@ __metadata:
     rxjs: "npm:^7.8.1"
     single-spa: "npm:^6.0.0"
     swr: "npm:^2.2.0"
-    vite: "npm:^8.3.5"
+    vite: "npm:^8.4.0"
     vitest: "npm:^5.1.1"
   peerDependencies:
     "@egen-civitas/esm-api": ">=2.0.0"
@@ -1749,8 +1749,8 @@ __metadata:
     dayjs: "npm:^1.11.10"
     happy-dom: "npm:^21.0.4"
     i18next: "npm:^25.10.10"
-    lucide-react: "npm:^1.65.0"
-    motion: "npm:^14.9.0"
+    lucide-react: "npm:^1.82.0"
+    motion: "npm:^14.14.0"
     react: "npm:^18.3.1"
     react-dom: "npm:^18.3.1"
     react-hook-form: "npm:^7.92.0"
@@ -1760,7 +1760,7 @@ __metadata:
     rxjs: "npm:^7.8.1"
     single-spa: "npm:^6.0.0"
     swr: "npm:2.5.1"
-    vite: "npm:^8.3.5"
+    vite: "npm:^8.4.0"
     vitest: "npm:^5.1.1"
     zod: "npm:^4.4.3"
   peerDependencies:
@@ -1821,7 +1821,7 @@ __metadata:
     dayjs: "npm:^1.11.10"
     happy-dom: "npm:^21.0.4"
     i18next: "npm:^25.10.10"
-    lucide-react: "npm:^1.65.0"
+    lucide-react: "npm:^1.82.0"
     react: "npm:^18.3.1"
     react-dom: "npm:^18.3.1"
     react-i18next: "npm:^16.6.6"
@@ -1829,7 +1829,7 @@ __metadata:
     rxjs: "npm:^7.8.1"
     single-spa: "npm:^6.0.0"
     swr: "npm:^2.2.0"
-    vite: "npm:^8.3.5"
+    vite: "npm:^8.4.0"
     vitest: "npm:^5.1.1"
   peerDependencies:
     "@egen-civitas/esm-api": ">=2.0.0"
@@ -1889,8 +1889,8 @@ __metadata:
     dayjs: "npm:^1.11.10"
     happy-dom: "npm:^21.0.4"
     i18next: "npm:^25.10.10"
-    lucide-react: "npm:^1.65.0"
-    motion: "npm:^14.9.0"
+    lucide-react: "npm:^1.82.0"
+    motion: "npm:^14.14.0"
     react: "npm:^18.3.1"
     react-dom: "npm:^18.3.1"
     react-i18next: "npm:^16.6.6"
@@ -1898,7 +1898,7 @@ __metadata:
     react-router-dom: "npm:^6.30.6"
     rxjs: "npm:^7.8.1"
     swr: "npm:^2.2.0"
-    vite: "npm:^8.3.5"
+    vite: "npm:^8.4.0"
     vitest: "npm:^5.1.1"
   peerDependencies:
     "@egen-civitas/esm-api": ">=2.0.0"
@@ -1965,7 +1965,7 @@ __metadata:
     rxjs: "npm:^7.8.1"
     single-spa: "npm:^6.0.0"
     swr: "npm:2.5.1"
-    vite: "npm:^8.3.5"
+    vite: "npm:^8.4.0"
     vitest: "npm:^5.1.1"
   peerDependencies:
     "@egen-civitas/esm-api": ">=2.0.0"
@@ -2024,7 +2024,7 @@ __metadata:
     dayjs: "npm:^1.11.10"
     happy-dom: "npm:^21.0.4"
     i18next: "npm:^25.10.10"
-    lucide-react: "npm:^1.65.0"
+    lucide-react: "npm:^1.82.0"
     react: "npm:^18.3.1"
     react-dom: "npm:^18.3.1"
     react-i18next: "npm:^16.6.6"
@@ -2032,7 +2032,7 @@ __metadata:
     rxjs: "npm:^7.8.1"
     single-spa: "npm:^6.0.0"
     swr: "npm:^2.2.0"
-    vite: "npm:^8.3.5"
+    vite: "npm:^8.4.0"
     vitest: "npm:^5.1.1"
   peerDependencies:
     "@egen-civitas/esm-api": ">=2.0.0"
@@ -2094,7 +2094,7 @@ __metadata:
     happy-dom: "npm:^21.0.4"
     i18next: "npm:^25.10.10"
     lodash-es: "npm:^4.18.1"
-    lucide-react: "npm:^1.65.0"
+    lucide-react: "npm:^1.82.0"
     react: "npm:^18.3.1"
     react-dom: "npm:^18.3.1"
     react-i18next: "npm:^16.6.6"
@@ -2103,7 +2103,7 @@ __metadata:
     rxjs: "npm:^7.8.1"
     single-spa: "npm:^6.0.0"
     swr: "npm:2.5.1"
-    vite: "npm:^8.3.5"
+    vite: "npm:^8.4.0"
     vitest: "npm:^5.1.1"
   peerDependencies:
     "@egen-civitas/esm-api": ">=2.0.0"
@@ -2174,7 +2174,7 @@ __metadata:
     rxjs: "npm:^7.8.1"
     single-spa: "npm:^6.0.0"
     swr: "npm:^2.2.0"
-    vite: "npm:^8.3.5"
+    vite: "npm:^8.4.0"
     vitest: "npm:^5.1.1"
   peerDependencies:
     "@egen-civitas/esm-api": ">=2.0.0"
@@ -2234,7 +2234,7 @@ __metadata:
     dayjs: "npm:^1.11.10"
     happy-dom: "npm:^21.0.4"
     i18next: "npm:^25.10.10"
-    lucide-react: "npm:^1.65.0"
+    lucide-react: "npm:^1.82.0"
     react: "npm:^18.3.1"
     react-dom: "npm:^18.3.1"
     react-i18next: "npm:^16.6.6"
@@ -2242,7 +2242,7 @@ __metadata:
     rxjs: "npm:^7.8.1"
     single-spa: "npm:^6.0.0"
     swr: "npm:^2.2.0"
-    vite: "npm:^8.3.5"
+    vite: "npm:^8.4.0"
     vitest: "npm:^5.1.1"
   peerDependencies:
     "@egen-civitas/esm-api": ">=2.0.0"
@@ -2301,8 +2301,8 @@ __metadata:
     dayjs: "npm:^1.11.10"
     happy-dom: "npm:^21.0.4"
     i18next: "npm:^25.10.10"
-    lucide-react: "npm:^1.65.0"
-    motion: "npm:^14.9.0"
+    lucide-react: "npm:^1.82.0"
+    motion: "npm:^14.14.0"
     react: "npm:^18.3.1"
     react-dom: "npm:^18.3.1"
     react-i18next: "npm:^16.6.6"
@@ -2310,7 +2310,7 @@ __metadata:
     rxjs: "npm:^7.8.1"
     single-spa: "npm:^6.0.0"
     swr: "npm:^2.2.0"
-    vite: "npm:^8.3.5"
+    vite: "npm:^8.4.0"
     vitest: "npm:^5.1.1"
   peerDependencies:
     "@egen-civitas/esm-api": ">=2.0.0"
@@ -2369,7 +2369,7 @@ __metadata:
     dayjs: "npm:^1.11.10"
     happy-dom: "npm:^21.0.4"
     i18next: "npm:^25.10.10"
-    lucide-react: "npm:^1.65.0"
+    lucide-react: "npm:^1.82.0"
     react: "npm:^18.3.1"
     react-dom: "npm:^18.3.1"
     react-i18next: "npm:^16.6.6"
@@ -2377,7 +2377,7 @@ __metadata:
     rxjs: "npm:^7.8.1"
     single-spa: "npm:^6.0.0"
     swr: "npm:^2.2.0"
-    vite: "npm:^8.3.5"
+    vite: "npm:^8.4.0"
     vitest: "npm:^5.1.1"
   peerDependencies:
     "@egen-civitas/esm-api": ">=2.0.0"
@@ -2444,7 +2444,7 @@ __metadata:
     rxjs: "npm:^7.8.1"
     single-spa: "npm:^6.0.0"
     swr: "npm:^2.2.0"
-    vite: "npm:^8.3.5"
+    vite: "npm:^8.4.0"
     vitest: "npm:^5.1.1"
   peerDependencies:
     "@egen-civitas/esm-api": ">=2.0.0"
@@ -2505,7 +2505,7 @@ __metadata:
     dayjs: "npm:^1.11.10"
     happy-dom: "npm:^21.0.4"
     i18next: "npm:^25.10.10"
-    lucide-react: "npm:^1.65.0"
+    lucide-react: "npm:^1.82.0"
     react: "npm:^18.3.1"
     react-dom: "npm:^18.3.1"
     react-i18next: "npm:^16.6.6"
@@ -2514,7 +2514,7 @@ __metadata:
     rxjs: "npm:^7.8.1"
     single-spa: "npm:^6.0.0"
     swr: "npm:2.5.1"
-    vite: "npm:^8.3.5"
+    vite: "npm:^8.4.0"
     vitest: "npm:^5.1.1"
   peerDependencies:
     "@egen-civitas/esm-api": ">=2.0.0"
@@ -2575,7 +2575,7 @@ __metadata:
     happy-dom: "npm:^21.0.4"
     i18next: "npm:^25.10.10"
     lodash-es: "npm:^4.18.1"
-    lucide-react: "npm:^1.65.0"
+    lucide-react: "npm:^1.82.0"
     react: "npm:^18.3.1"
     react-dom: "npm:^18.3.1"
     react-i18next: "npm:^16.6.6"
@@ -2583,7 +2583,7 @@ __metadata:
     rxjs: "npm:^7.8.1"
     single-spa: "npm:^6.0.0"
     swr: "npm:^2.2.0"
-    vite: "npm:^8.3.5"
+    vite: "npm:^8.4.0"
     vitest: "npm:^5.1.1"
   peerDependencies:
     "@egen-civitas/esm-api": ">=2.0.0"
@@ -2650,7 +2650,7 @@ __metadata:
     rxjs: "npm:^7.8.1"
     single-spa: "npm:^6.0.0"
     swr: "npm:2.5.1"
-    vite: "npm:^8.3.5"
+    vite: "npm:^8.4.0"
     vitest: "npm:^5.1.1"
   peerDependencies:
     "@egen-civitas/esm-api": ">=2.0.0"
@@ -2713,20 +2713,20 @@ __metadata:
     dayjs: "npm:^1.11.10"
     embla-carousel: "npm:^8.0.0"
     embla-carousel-autoplay: "npm:^8.6.0"
-    framer-motion: "npm:^14.9.0"
+    framer-motion: "npm:^14.14.0"
     happy-dom: "npm:^21.0.4"
     i18next: "npm:^25.10.10"
-    lucide-react: "npm:^1.65.0"
+    lucide-react: "npm:^1.82.0"
     react: "npm:^18.3.1"
     react-dom: "npm:^18.3.1"
     react-i18next: "npm:^16.6.6"
     react-is: "npm:^17.0.2"
     react-router-dom: "npm:^6.30.6"
-    recharts: "npm:3.8.0"
+    recharts: "npm:3.11.2"
     rxjs: "npm:^7.8.1"
     single-spa: "npm:^6.0.0"
     swr: "npm:2.5.1"
-    vite: "npm:^8.3.5"
+    vite: "npm:^8.4.0"
     vitest: "npm:^5.1.1"
   peerDependencies:
     "@egen-civitas/esm-api": ">=2.0.0"
@@ -2788,7 +2788,7 @@ __metadata:
     dayjs: "npm:^1.11.10"
     happy-dom: "npm:^21.0.4"
     i18next: "npm:^25.10.10"
-    motion: "npm:^14.9.0"
+    motion: "npm:^14.14.0"
     react: "npm:^18.3.1"
     react-dom: "npm:^18.3.1"
     react-i18next: "npm:^16.6.6"
@@ -2797,7 +2797,7 @@ __metadata:
     rxjs: "npm:^7.8.1"
     single-spa: "npm:^6.0.0"
     swr: "npm:^2.2.0"
-    vite: "npm:^8.3.5"
+    vite: "npm:^8.4.0"
     vitest: "npm:^5.1.1"
   peerDependencies:
     "@egen-civitas/esm-api": ">=2.0.0"
@@ -2853,8 +2853,8 @@ __metadata:
     embla-carousel-react: "npm:^8.6.0"
     happy-dom: "npm:^21.0.4"
     input-otp: "npm:^1.5.0"
-    lucide-react: "npm:^1.84.0"
-    motion: "npm:^14.9.0"
+    lucide-react: "npm:^1.82.0"
+    motion: "npm:^14.14.0"
     next-themes: "npm:^0.4.6"
     radix-ui: "npm:^1.8.1"
     react: "npm:^18.3.1"
@@ -2864,12 +2864,12 @@ __metadata:
     react-is: "npm:^19.3.1"
     react-resizable-panels: "npm:^4"
     react-textarea-autosize: "npm:^8.5.9"
-    recharts: "npm:3.8.0"
+    recharts: "npm:3.11.2"
     sonner: "npm:^2.0.8"
     tw-animate-css: "npm:^1.4.0"
     valibot: "npm:^1.5.0"
     vaul: "npm:^1.1.2"
-    vite: "npm:^8.3.5"
+    vite: "npm:^8.4.0"
     vitest: "npm:^5.1.1"
     zod: "npm:^4.6.7"
   peerDependencies:
@@ -4802,10 +4802,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@oxc-project/types@npm:=0.155.0":
-  version: 0.155.0
-  resolution: "@oxc-project/types@npm:0.155.0"
-  checksum: 10/5f1a03ff2e71746c188e0740158fa1f01d3fe9982baf3269aa955a5d24b68f44fc92951ac843d8c55159a4263de27f1b849b8f0ad88d51476c20c086b24071de
+"@oxc-project/types@npm:0.160.0, @oxc-project/types@npm:=0.160.0":
+  version: 0.160.0
+  resolution: "@oxc-project/types@npm:0.160.0"
+  checksum: 10/60139ff418ea5e4c10a5fa745d36bbf48b1a2b7540cd36f94bea8fb5388ded03fc0615cb639d50ca1eb58c5589f25a300b59ff5b2bb24385d947a118ffe24401
   languageName: node
   linkType: hard
 
@@ -8025,107 +8025,116 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@rolldown/binding-android-arm-eabi@npm:1.2.15":
-  version: 1.2.15
-  resolution: "@rolldown/binding-android-arm-eabi@npm:1.2.15"
+"@rolldown/binding-android-arm-eabi@npm:1.3.4":
+  version: 1.3.4
+  resolution: "@rolldown/binding-android-arm-eabi@npm:1.3.4"
   conditions: os=android & cpu=arm
   languageName: node
   linkType: hard
 
-"@rolldown/binding-android-arm64@npm:1.2.15":
-  version: 1.2.15
-  resolution: "@rolldown/binding-android-arm64@npm:1.2.15"
+"@rolldown/binding-android-arm64@npm:1.3.4":
+  version: 1.3.4
+  resolution: "@rolldown/binding-android-arm64@npm:1.3.4"
   conditions: os=android & cpu=arm64
   languageName: node
   linkType: hard
 
-"@rolldown/binding-darwin-arm64@npm:1.2.15":
-  version: 1.2.15
-  resolution: "@rolldown/binding-darwin-arm64@npm:1.2.15"
+"@rolldown/binding-darwin-arm64@npm:1.3.4":
+  version: 1.3.4
+  resolution: "@rolldown/binding-darwin-arm64@npm:1.3.4"
   conditions: os=darwin & cpu=arm64
   languageName: node
   linkType: hard
 
-"@rolldown/binding-darwin-x64@npm:1.2.15":
-  version: 1.2.15
-  resolution: "@rolldown/binding-darwin-x64@npm:1.2.15"
+"@rolldown/binding-darwin-x64@npm:1.3.4":
+  version: 1.3.4
+  resolution: "@rolldown/binding-darwin-x64@npm:1.3.4"
   conditions: os=darwin & cpu=x64
   languageName: node
   linkType: hard
 
-"@rolldown/binding-freebsd-x64@npm:1.2.15":
-  version: 1.2.15
-  resolution: "@rolldown/binding-freebsd-x64@npm:1.2.15"
+"@rolldown/binding-freebsd-x64@npm:1.3.4":
+  version: 1.3.4
+  resolution: "@rolldown/binding-freebsd-x64@npm:1.3.4"
   conditions: os=freebsd & cpu=x64
   languageName: node
   linkType: hard
 
-"@rolldown/binding-linux-arm-gnueabihf@npm:1.2.15":
-  version: 1.2.15
-  resolution: "@rolldown/binding-linux-arm-gnueabihf@npm:1.2.15"
+"@rolldown/binding-linux-arm-gnueabihf@npm:1.3.4":
+  version: 1.3.4
+  resolution: "@rolldown/binding-linux-arm-gnueabihf@npm:1.3.4"
   conditions: os=linux & cpu=arm
   languageName: node
   linkType: hard
 
-"@rolldown/binding-linux-arm64-gnu@npm:1.2.15":
-  version: 1.2.15
-  resolution: "@rolldown/binding-linux-arm64-gnu@npm:1.2.15"
+"@rolldown/binding-linux-arm64-gnu@npm:1.3.4":
+  version: 1.3.4
+  resolution: "@rolldown/binding-linux-arm64-gnu@npm:1.3.4"
   conditions: os=linux & cpu=arm64 & libc=glibc
   languageName: node
   linkType: hard
 
-"@rolldown/binding-linux-arm64-musl@npm:1.2.15":
-  version: 1.2.15
-  resolution: "@rolldown/binding-linux-arm64-musl@npm:1.2.15"
+"@rolldown/binding-linux-arm64-musl@npm:1.3.4":
+  version: 1.3.4
+  resolution: "@rolldown/binding-linux-arm64-musl@npm:1.3.4"
   conditions: os=linux & cpu=arm64 & libc=musl
   languageName: node
   linkType: hard
 
-"@rolldown/binding-linux-ppc64-gnu@npm:1.2.15":
-  version: 1.2.15
-  resolution: "@rolldown/binding-linux-ppc64-gnu@npm:1.2.15"
+"@rolldown/binding-linux-ppc64-gnu@npm:1.3.4":
+  version: 1.3.4
+  resolution: "@rolldown/binding-linux-ppc64-gnu@npm:1.3.4"
   conditions: os=linux & cpu=ppc64 & libc=glibc
   languageName: node
   linkType: hard
 
-"@rolldown/binding-linux-s390x-gnu@npm:1.2.15":
-  version: 1.2.15
-  resolution: "@rolldown/binding-linux-s390x-gnu@npm:1.2.15"
+"@rolldown/binding-linux-s390x-gnu@npm:1.3.4":
+  version: 1.3.4
+  resolution: "@rolldown/binding-linux-s390x-gnu@npm:1.3.4"
   conditions: os=linux & cpu=s390x & libc=glibc
   languageName: node
   linkType: hard
 
-"@rolldown/binding-linux-x64-gnu@npm:1.2.15":
-  version: 1.2.15
-  resolution: "@rolldown/binding-linux-x64-gnu@npm:1.2.15"
+"@rolldown/binding-linux-x64-gnu@npm:1.3.4":
+  version: 1.3.4
+  resolution: "@rolldown/binding-linux-x64-gnu@npm:1.3.4"
   conditions: os=linux & cpu=x64 & libc=glibc
   languageName: node
   linkType: hard
 
-"@rolldown/binding-linux-x64-musl@npm:1.2.15":
-  version: 1.2.15
-  resolution: "@rolldown/binding-linux-x64-musl@npm:1.2.15"
+"@rolldown/binding-linux-x64-musl@npm:1.3.4":
+  version: 1.3.4
+  resolution: "@rolldown/binding-linux-x64-musl@npm:1.3.4"
   conditions: os=linux & cpu=x64 & libc=musl
   languageName: node
   linkType: hard
 
-"@rolldown/binding-openharmony-arm64@npm:1.2.15":
-  version: 1.2.15
-  resolution: "@rolldown/binding-openharmony-arm64@npm:1.2.15"
+"@rolldown/binding-openharmony-arm64@npm:1.3.4":
+  version: 1.3.4
+  resolution: "@rolldown/binding-openharmony-arm64@npm:1.3.4"
   conditions: os=openharmony & cpu=arm64
   languageName: node
   linkType: hard
 
-"@rolldown/binding-win32-arm64-msvc@npm:1.2.15":
-  version: 1.2.15
-  resolution: "@rolldown/binding-win32-arm64-msvc@npm:1.2.15"
+"@rolldown/binding-wasm32-wasi@npm:1.3.4":
+  version: 1.3.4
+  resolution: "@rolldown/binding-wasm32-wasi@npm:1.3.4"
+  dependencies:
+    "@oxc-project/types": "npm:0.160.0"
+  conditions: cpu=wasm32
+  languageName: node
+  linkType: hard
+
+"@rolldown/binding-win32-arm64-msvc@npm:1.3.4":
+  version: 1.3.4
+  resolution: "@rolldown/binding-win32-arm64-msvc@npm:1.3.4"
   conditions: os=win32 & cpu=arm64
   languageName: node
   linkType: hard
 
-"@rolldown/binding-win32-x64-msvc@npm:1.2.15":
-  version: 1.2.15
-  resolution: "@rolldown/binding-win32-x64-msvc@npm:1.2.15"
+"@rolldown/binding-win32-x64-msvc@npm:1.3.4":
+  version: 1.3.4
+  resolution: "@rolldown/binding-win32-x64-msvc@npm:1.3.4"
   conditions: os=win32 & cpu=x64
   languageName: node
   linkType: hard
@@ -13775,11 +13784,11 @@ __metadata:
   languageName: node
   linkType: hard
 
-"framer-motion@npm:14.9.0, framer-motion@npm:^14.9.0":
-  version: 14.9.0
-  resolution: "framer-motion@npm:14.9.0"
+"framer-motion@npm:14.14.0, framer-motion@npm:^14.14.0":
+  version: 14.14.0
+  resolution: "framer-motion@npm:14.14.0"
   dependencies:
-    motion-dom: "npm:14.9.0"
+    motion-dom: "npm:14.14.0"
     motion-utils: "npm:14.7.0"
     tslib: "npm:^2.4.0"
   peerDependencies:
@@ -13793,7 +13802,7 @@ __metadata:
       optional: true
     remix:
       optional: true
-  checksum: 10/7a953677cee5d404af8ba04ec5f9cf9af61ba968f55f3c40c519515d0a7ea8a197c5528f11e7bd2e5b8501bea7fd248fd7a359444d44911dd04e2787722fa562
+  checksum: 10/563b51a3d9030d91362e374d32bb2a2011a27ad22795dcb5935d544ad3c9a7054a25792d4736616fcb305aec4c8ce4d9941f59cb1e1601bdcdcfcf619991aba8
   languageName: node
   linkType: hard
 
@@ -14873,14 +14882,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"immer@npm:^10.1.1":
-  version: 10.2.0
-  resolution: "immer@npm:10.2.0"
-  checksum: 10/d73e218c8f8ffbb39f9290dfafa478b94af73403dcf26b5672eef35233bb30f09ffe231f8a78a6c9cb442968510edd89e851776ec90a5ddfa82cee6db6b35137
-  languageName: node
-  linkType: hard
-
-"immer@npm:^11.2.9":
+"immer@npm:^11.1.8, immer@npm:^11.2.9":
   version: 11.2.13
   resolution: "immer@npm:11.2.13"
   checksum: 10/fd860750291def3974d996554108708c098b71561edfe7c8f946cd2471191fbb4cc1ad7825f86b40fa9c20e9df235686401cc1524ab657ccc3735aac56177de6
@@ -16155,29 +16157,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"lucide-react@npm:^1.65.0":
-  version: 1.67.0
-  resolution: "lucide-react@npm:1.67.0"
+"lucide-react@npm:^1.82.0":
+  version: 1.82.0
+  resolution: "lucide-react@npm:1.82.0"
   peerDependencies:
     "@types/react": "*"
     react: ^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
   peerDependenciesMeta:
     "@types/react":
       optional: true
-  checksum: 10/77e65e7c9f629b7a00ffc671d6b163b9e04c8acf27846bc51e44c17c8dd572d1d433d87bfa988799ce79c919f96781c3d1490c3a87af1bc975561c9b9fcc8ea2
-  languageName: node
-  linkType: hard
-
-"lucide-react@npm:^1.84.0":
-  version: 1.84.0
-  resolution: "lucide-react@npm:1.84.0"
-  peerDependencies:
-    "@types/react": "*"
-    react: ^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
-  peerDependenciesMeta:
-    "@types/react":
-      optional: true
-  checksum: 10/43f3b0b8d8d80a49926d0da128a5ef7f803288461500ce675ca1da7674aade68163186fa631fc02e402e566a72c6d46223da0b9dd73f058c6d240f4214446591
+  checksum: 10/603643e7de9f23d8a6a015c0b27b2303c8e1962f82fce325f64f59a86733a0d38252735538be8a2a2052c790431ae3ec7bcef70211a7f0be75b3ded6a484f3be
   languageName: node
   linkType: hard
 
@@ -16736,12 +16725,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"motion-dom@npm:14.9.0":
-  version: 14.9.0
-  resolution: "motion-dom@npm:14.9.0"
+"motion-dom@npm:14.14.0":
+  version: 14.14.0
+  resolution: "motion-dom@npm:14.14.0"
   dependencies:
     motion-utils: "npm:14.7.0"
-  checksum: 10/092d8c99ba985b2930003ad071c935be1953e7fb3c248c5294d288e0363713936afa792aa0bf588e931e229acb0f31b21cd905a5280119fe4ad4323cc72253e4
+  checksum: 10/fdb045a3efb315ec5f9ba29767e6872dd2cb2c9c97ff8910f2ef31adeeca176312b1b8b558014bf285447559e3a431a3612b07c95813b3d69fc19fd639060ff0
   languageName: node
   linkType: hard
 
@@ -16768,11 +16757,11 @@ __metadata:
   languageName: node
   linkType: hard
 
-"motion@npm:^14.9.0":
-  version: 14.9.0
-  resolution: "motion@npm:14.9.0"
+"motion@npm:^14.14.0":
+  version: 14.14.0
+  resolution: "motion@npm:14.14.0"
   dependencies:
-    framer-motion: "npm:14.9.0"
+    framer-motion: "npm:14.14.0"
     tslib: "npm:^2.4.0"
   peerDependencies:
     react: ^18.0.0 || ^19.0.0
@@ -16785,7 +16774,7 @@ __metadata:
       optional: true
     remix:
       optional: true
-  checksum: 10/5a66d0776c22acece5c6e426880e82cb312d68ab444935e2875b49a12f20f7f631593f9ea0e1eb100fbd783123727519a9fb2a20fe6d8265292508082517c5d5
+  checksum: 10/0f20ee2faa1e677bb582449eec328e57b1f3578cd818914aff9e55ba62df784cdb41e3e8dd6974dfcb7aed2cd49294222899c3fda684c8802b8e0b88af8afdae
   languageName: node
   linkType: hard
 
@@ -16853,6 +16842,13 @@ __metadata:
   bin:
     nanoid: bin/nanoid.cjs
   checksum: 10/b19641487fc25325189175226a4b9fcc8da39989c6a39fd35921802158d6b1725d59d8454a4e30643d2bb4837382cac11ee129417282678a67f8394b31c228d9
+  languageName: node
+  linkType: hard
+
+"napi-windows-process-start-time@npm:^0.1.0":
+  version: 0.1.0
+  resolution: "napi-windows-process-start-time@npm:0.1.0"
+  conditions: os=win32 & (cpu=x64 | cpu=arm64)
   languageName: node
   linkType: hard
 
@@ -17866,14 +17862,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"postcss@npm:^8.5.30":
-  version: 8.5.32
-  resolution: "postcss@npm:8.5.32"
+"postcss@npm:^8.5.33":
+  version: 8.5.34
+  resolution: "postcss@npm:8.5.34"
   dependencies:
     nanoid: "npm:^3.3.20"
     picocolors: "npm:^1.1.1"
-    source-map-js: "npm:^1.2.2"
-  checksum: 10/c86fd279d9f29d34bbec6482e01f54effe00eaf8f4dadbe17f8345d11eac68439da45d642b04bfb5d704886f665d2c31f9a0904f2a3f1b9f8098ee0894f76cea
+    source-map-js: "npm:^1.2.4"
+  checksum: 10/c482835c943ac8fc1cc983e6901ea3810eca51a6e8f541ca269e1fc572618118b93f5bf3abd1644bd18c29c62ad4187c7699a86e499df40803a6c77a97d9bfe1
   languageName: node
   linkType: hard
 
@@ -18611,26 +18607,29 @@ __metadata:
   languageName: node
   linkType: hard
 
-"recharts@npm:3.8.0":
-  version: 3.8.0
-  resolution: "recharts@npm:3.8.0"
+"recharts@npm:3.11.2":
+  version: 3.11.2
+  resolution: "recharts@npm:3.11.2"
   dependencies:
     "@reduxjs/toolkit": "npm:^1.9.0 || 2.x.x"
-    clsx: "npm:^2.1.1"
     decimal.js-light: "npm:^2.5.1"
     es-toolkit: "npm:^1.39.3"
     eventemitter3: "npm:^5.0.1"
-    immer: "npm:^10.1.1"
+    immer: "npm:^11.1.8"
     react-redux: "npm:8.x.x || 9.x.x"
-    reselect: "npm:5.1.1"
+    reselect: "npm:5.2.0"
     tiny-invariant: "npm:^1.3.3"
     use-sync-external-store: "npm:^1.2.2"
-    victory-vendor: "npm:^37.0.2"
+    victory-vendor: "npm:^38.1.1"
   peerDependencies:
+    "@types/react": "*"
     react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
     react-dom: ^16.0.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
     react-is: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
-  checksum: 10/826ee399f93e5111b544e59886ab4681fa65f8e6b615afdcaea9270720f2a240c0d4a0bc5e1cf70578d9479a81c4d6d5529b88a5186494797d14e34015b24365
+  peerDependenciesMeta:
+    "@types/react":
+      optional: true
+  checksum: 10/5fec0cbfd3ccd5ff7117f07cdb61c64f2ee1a170ac930748ff58f151d522eed5d9ed7c45eeeaae61c3a7e3135149ce1f24eda2ae5202b4b8aa136124c3c5f8ad
   languageName: node
   linkType: hard
 
@@ -18787,10 +18786,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"reselect@npm:5.1.1":
-  version: 5.1.1
-  resolution: "reselect@npm:5.1.1"
-  checksum: 10/1fdae11a39ed9c8d85a24df19517c8372ee24fefea9cce3fae9eaad8e9cefbba5a3d4940c6fe31296b6addf76e035588c55798f7e6e147e1b7c0855f119e7fa5
+"reselect@npm:5.2.0":
+  version: 5.2.0
+  resolution: "reselect@npm:5.2.0"
+  checksum: 10/e53d37a35f84132682b0a819d942ff7debea90fe126f4bb5eef0f21b1f48f45dec89d27990f2ef5865f5e05d64bb88fb41e4341eb276674aee6f1f7f7362c3e8
   languageName: node
   linkType: hard
 
@@ -18909,26 +18908,27 @@ __metadata:
   languageName: node
   linkType: hard
 
-"rolldown@npm:~1.2.14":
-  version: 1.2.15
-  resolution: "rolldown@npm:1.2.15"
+"rolldown@npm:~1.3.2":
+  version: 1.3.4
+  resolution: "rolldown@npm:1.3.4"
   dependencies:
-    "@oxc-project/types": "npm:=0.155.0"
-    "@rolldown/binding-android-arm-eabi": "npm:1.2.15"
-    "@rolldown/binding-android-arm64": "npm:1.2.15"
-    "@rolldown/binding-darwin-arm64": "npm:1.2.15"
-    "@rolldown/binding-darwin-x64": "npm:1.2.15"
-    "@rolldown/binding-freebsd-x64": "npm:1.2.15"
-    "@rolldown/binding-linux-arm-gnueabihf": "npm:1.2.15"
-    "@rolldown/binding-linux-arm64-gnu": "npm:1.2.15"
-    "@rolldown/binding-linux-arm64-musl": "npm:1.2.15"
-    "@rolldown/binding-linux-ppc64-gnu": "npm:1.2.15"
-    "@rolldown/binding-linux-s390x-gnu": "npm:1.2.15"
-    "@rolldown/binding-linux-x64-gnu": "npm:1.2.15"
-    "@rolldown/binding-linux-x64-musl": "npm:1.2.15"
-    "@rolldown/binding-openharmony-arm64": "npm:1.2.15"
-    "@rolldown/binding-win32-arm64-msvc": "npm:1.2.15"
-    "@rolldown/binding-win32-x64-msvc": "npm:1.2.15"
+    "@oxc-project/types": "npm:=0.160.0"
+    "@rolldown/binding-android-arm-eabi": "npm:1.3.4"
+    "@rolldown/binding-android-arm64": "npm:1.3.4"
+    "@rolldown/binding-darwin-arm64": "npm:1.3.4"
+    "@rolldown/binding-darwin-x64": "npm:1.3.4"
+    "@rolldown/binding-freebsd-x64": "npm:1.3.4"
+    "@rolldown/binding-linux-arm-gnueabihf": "npm:1.3.4"
+    "@rolldown/binding-linux-arm64-gnu": "npm:1.3.4"
+    "@rolldown/binding-linux-arm64-musl": "npm:1.3.4"
+    "@rolldown/binding-linux-ppc64-gnu": "npm:1.3.4"
+    "@rolldown/binding-linux-s390x-gnu": "npm:1.3.4"
+    "@rolldown/binding-linux-x64-gnu": "npm:1.3.4"
+    "@rolldown/binding-linux-x64-musl": "npm:1.3.4"
+    "@rolldown/binding-openharmony-arm64": "npm:1.3.4"
+    "@rolldown/binding-wasm32-wasi": "npm:1.3.4"
+    "@rolldown/binding-win32-arm64-msvc": "npm:1.3.4"
+    "@rolldown/binding-win32-x64-msvc": "npm:1.3.4"
     "@rolldown/pluginutils": "npm:^1.0.0"
   dependenciesMeta:
     "@rolldown/binding-android-arm-eabi":
@@ -18957,13 +18957,15 @@ __metadata:
       optional: true
     "@rolldown/binding-openharmony-arm64":
       optional: true
+    "@rolldown/binding-wasm32-wasi":
+      optional: true
     "@rolldown/binding-win32-arm64-msvc":
       optional: true
     "@rolldown/binding-win32-x64-msvc":
       optional: true
   bin:
     rolldown: ./bin/cli.mjs
-  checksum: 10/06e5ff665376c4318f441df2224a90b05af4ef3afb056b5b001c502eb54ab5b9673f916c3b7700e4285161a1d59c59b3b48150c2ea27afcc802b45cc63f8366e
+  checksum: 10/34dd025ede37ead205a38f28434a1d6619b24c7b9b687857e1e21fd1938e86b8c69ac80d083e6ac5b840e6fb6aef076457cf52e4965729a9fb3338fbc1dd33f4
   languageName: node
   linkType: hard
 
@@ -19565,10 +19567,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"source-map-js@npm:^1.2.2":
-  version: 1.2.2
-  resolution: "source-map-js@npm:1.2.2"
-  checksum: 10/4807c894bb6280c8b84886159b96080e3996f42c6e8015e647881edfd4f955f6024ceebb8bb40d33ce8b106e24b2e29c133575e1c60c01c8aae57a05fdf17761
+"source-map-js@npm:^1.2.4":
+  version: 1.2.4
+  resolution: "source-map-js@npm:1.2.4"
+  checksum: 10/65ac88fed07bc58f78203b5b0cbfa9ecc978f738423e83e8b8f035bb15a2efd949e1c6b6697bad8ed6dd38fe6cb624b2ce1ba3c550479980d4e77ec3b5cd028d
   languageName: node
   linkType: hard
 
@@ -20765,9 +20767,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"victory-vendor@npm:^37.0.2":
-  version: 37.4.1
-  resolution: "victory-vendor@npm:37.4.1"
+"victory-vendor@npm:^38.1.1":
+  version: 38.1.1
+  resolution: "victory-vendor@npm:38.1.1"
   dependencies:
     "@types/d3-array": "npm:^3.0.3"
     "@types/d3-ease": "npm:^3.0.0"
@@ -20783,7 +20785,7 @@ __metadata:
     d3-shape: "npm:^3.1.0"
     d3-time: "npm:^3.0.0"
     d3-timer: "npm:^3.0.1"
-  checksum: 10/3862d8f6edf1a7c6c13a2fff90cbaf2d92084213f765a62c7d1bf3d31779cbe12c163c8b066cefef863907030933e9bfe5efe204dd02171b5fb8b5d4054e6a97
+  checksum: 10/880f98df9a4695a2852f4679373fafe5cb4ac5b72cf4bb3d19b7c15b5bc5f50810419e99be22e76d130d154f8e6ede34060931a9ec793925d3bcee144d42db31
   languageName: node
   linkType: hard
 
@@ -20846,15 +20848,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"vite@npm:^8.3.5":
-  version: 8.3.5
-  resolution: "vite@npm:8.3.5"
+"vite@npm:^8.4.0":
+  version: 8.4.0
+  resolution: "vite@npm:8.4.0"
   dependencies:
     fsevents: "npm:~2.3.3"
     lightningcss: "npm:^1.33.0"
+    napi-windows-process-start-time: "npm:^0.1.0"
     picomatch: "npm:^4.0.7"
-    postcss: "npm:^8.5.30"
-    rolldown: "npm:~1.2.14"
+    postcss: "npm:^8.5.33"
+    rolldown: "npm:~1.3.2"
     tinyglobby: "npm:^0.2.17"
   peerDependencies:
     "@types/node": ^20.19.0 || >=22.12.0
@@ -20871,6 +20874,8 @@ __metadata:
     yaml: ^2.4.2
   dependenciesMeta:
     fsevents:
+      optional: true
+    napi-windows-process-start-time:
       optional: true
   peerDependenciesMeta:
     "@types/node":
@@ -20899,7 +20904,7 @@ __metadata:
       optional: true
   bin:
     vite: bin/vite.js
-  checksum: 10/4767200cd0ccaf7b98fe2a5837e005451a3213971577f82525dc74742b02f636916e4519acf12dede04bf1e04f954a7fc8e427762bd51e51700dcf328d3bc3e9
+  checksum: 10/514db40767dd36afb750a9f6c365f293de14a0e5942fc47303e69d67c8b9c04db708cdf07d401459aa0b8fac9bdbc6c051cd602033e354ecc8df1e680d8267d3
   languageName: node
   linkType: hard
 

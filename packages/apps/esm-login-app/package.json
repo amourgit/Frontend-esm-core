@@ -66,8 +66,8 @@
     "canvas-confetti": "^1.9.3",
     "class-variance-authority": "^0.7.1",
     "dayjs": "^1.11.10",
-    "lucide-react": "^1.65.0",
-    "motion": "^14.9.0",
+    "lucide-react": "^1.82.0",
+    "motion": "^14.14.0",
     "react-hook-form": "^7.92.0",
     "rxjs": "^7.8.1",
     "single-spa": "^6.0.0",
@@ -115,7 +115,7 @@
     "react-router-dom": "^6.30.6",
     "rxjs": "^7.8.1",
     "swr": "2.5.1",
-    "vite": "^8.3.5",
+    "vite": "^8.4.0",
     "vitest": "^5.1.1"
   }
 }
