@@ -23,7 +23,17 @@ export function ChangeLanguageCardModal({ open, onOpenChange }: ChangeLanguageCa
       showCloseButton={false}
       style={{ width: '100%', maxWidth: '32rem' }}
       overlayClassName={styles.overlay}
-      cardProps={{ contentStyle: { padding: 0 } }}
+      cardProps={{
+        contentStyle: { padding: 0 },
+        // Même rendu que le modal Apparence : verre dépoli transparent,
+        // bordure en tirets (variant plus) recoloriée en --foreground.
+        style: {
+          background: 'color-mix(in srgb, var(--card) 30%, transparent)',
+          backdropFilter: 'blur(12px)',
+          WebkitBackdropFilter: 'blur(12px)',
+          borderColor: 'var(--foreground)',
+        },
+      }}
     >
       <Suspense fallback={null}>
         <ChangeLanguageModalContent close={() => onOpenChange(false)} />

@@ -99,8 +99,8 @@ export default function ChangeLanguageModal({ close }: ChangeLanguageModalProps)
 
   return (
     <>
-      <ModalHeader onClose={close} title={t('changeLanguage', 'Change language')} />
-      <ModalBody>
+      <ModalHeader onClose={close} title={t('changeLanguage', 'Change language')} className="text-foreground" />
+      <ModalBody className="text-foreground">
         <div className={styles.languageOptionsContainer}>
           <RadioGroup
             value={selectedLocale}
@@ -109,7 +109,10 @@ export default function ChangeLanguageModal({ close }: ChangeLanguageModalProps)
             className="gap-3"
           >
             {allowedLocales.map((locale, i) => (
-              <div key={`locale-option-${locale}-${i}`} className={`${styles.languageRadioButton} flex items-center gap-2`}>
+              <div
+                key={`locale-option-${locale}-${i}`}
+                className={`${styles.languageRadioButton} flex items-center gap-2`}
+              >
                 <RadioGroupItem id={`locale-option-${locale}-${i}`} value={locale} />
                 <label htmlFor={`locale-option-${locale}-${i}`} className="cursor-pointer text-sm">
                   {languageNames[locale]}
@@ -119,7 +122,10 @@ export default function ChangeLanguageModal({ close }: ChangeLanguageModalProps)
           </RadioGroup>
         </div>
       </ModalBody>
-      <div className={classNames(styles.updateDefaultLocaleContainer, 'flex flex-col gap-2')} role="region">
+      <div
+        className={classNames(styles.updateDefaultLocaleContainer, 'flex flex-col gap-2 text-foreground')}
+        role="region"
+      >
         <label htmlFor="change-default-locale" className="flex items-center gap-2 text-sm">
           <Checkbox
             id="change-default-locale"

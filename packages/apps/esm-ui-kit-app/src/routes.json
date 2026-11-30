@@ -33,7 +33,12 @@
       "meta": {
         "title": "UI Kit",
         "icon": "Grid",
-        "order": 40
+        "order": 40,
+        "compartment": {
+          "height": 50,
+          "minHeight": 25,
+          "maxHeight": 80
+        }
       }
     }
   ]
