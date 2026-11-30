@@ -14,8 +14,12 @@ au slot et déclare son niveau et son emplacement dans `meta.topbar` ; changer d
 | Extension | Slot par défaut | Contenu |
 | --- | --- | --- |
 | `brand-logo` | `topbar-slot` — `meta.topbar` : niveau `main`, région `left`, ordre 0 (globale) | Logo de l'entreprise, cliquable |
+| `loading-screen` | `loading-screen-slot` (globale, en ligne comme hors ligne) | Écran de chargement glass du shell : boot de démarrage puis chaque transition de page, tant qu'une app n'a pas pris le relais |
 
-`meta.global: true` : le logo est présent quelle que soit l'app active.
+`meta.global: true` : le logo est présent quelle que soit l'app active. L'écran de chargement, lui, est rendu par le
+shell dans son overlay plein écran ; le shell conserve son pictogramme SVG historique en repli tant qu'aucune app ne
+contribue au slot (framework seul, ou extension retirée par la configuration des slots). Le composant reçoit `source`
+(`'boot'` ou `'page'`) en prop pour distinguer les deux cas.
 
 ## Configuration
 
@@ -30,6 +34,8 @@ Clé de config : `@egen-civitas/esm-branding-app`.
 | `logo.link` | `${egenSpaBase}/home` | Destination du clic ; vide : logo non cliquable |
 | `logo.height` | `44` | Hauteur en px dès 640 px de large (16 à 96) |
 | `logo.compactHeight` | `36` | Hauteur en px sous 640 px de large (16 à 96) |
+| `loading.size` | `160` | Côté de l'écran de chargement glass en px (96 à 320) |
+| `loading.loop` | `true` | Rejoue la révélation en boucle ; `false` : une révélation puis logo fixe |
 
 ```json
 {

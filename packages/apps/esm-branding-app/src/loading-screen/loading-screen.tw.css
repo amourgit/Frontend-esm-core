@@ -1,0 +1,30 @@
+/* ============================================================================
+ *  Écran de chargement : fond flouté pendant le chargement.
+ *
+ *  Règle volontairement globale : `.egen-loader-overlay` est la classe de
+ *  l'overlay de chargement du shell (boot + transitions de page), qui n'existe
+ *  que pendant un chargement — le flou ne peut donc jamais « fuiter » sur
+ *  l'interface normale.
+ *
+ *  Sortie propre : quand le loader se ferme, le shell ajoute la classe
+ *  `egen-anim-fade-out` avant de retirer l'overlay du DOM. Sans cette seconde
+ *  règle, `backdrop-filter` resterait à son maximum jusqu'à la suppression de
+ *  l'élément (le fondu d'opacité ne l'affecte pas) puis sauterait à zéro
+ *  brutalement. Ici le flou revient à 0 pendant le même fondu → transition
+ *  continue, rien de brusque.
+ * ==========================================================================*/
+
+/* La transition dure le temps du fondu de sortie (`--egen-motion-fast` = 150 ms dans
+   esm-styleguide) : le flou est revenu à 0 au moment exact où l'overlay est retiré du DOM. */
+.egen-loader-overlay {
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  transition:
+    -webkit-backdrop-filter 150ms ease,
+    backdrop-filter 150ms ease;
+}
+
+.egen-loader-overlay.egen-anim-fade-out {
+  -webkit-backdrop-filter: blur(0);
+  backdrop-filter: blur(0);
+}

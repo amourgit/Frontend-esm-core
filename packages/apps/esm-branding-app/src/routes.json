@@ -17,6 +17,17 @@
           "order": 0
         }
       }
+    },
+    {
+      "name": "loading-screen",
+      "slot": "loading-screen-slot",
+      "component": "loadingScreen",
+      "online": true,
+      "offline": true,
+      "order": 0,
+      "meta": {
+        "global": true
+      }
     }
   ]
 }

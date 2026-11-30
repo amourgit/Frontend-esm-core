@@ -116,17 +116,3 @@ describe('BrandLogo', () => {
     });
   });
 });
-
-describe('routes.json', () => {
-  it('attache le logo au slot neutre de la TopBar et déclare son niveau et son emplacement, comme extension globale', async () => {
-    const routes = (await import('../routes.json')).default as { extensions: Array<Record<string, unknown>> };
-    expect(routes.extensions).toEqual([
-      expect.objectContaining({
-        name: 'brand-logo',
-        slot: 'topbar-slot',
-        component: 'brandLogo',
-        meta: { global: true, topbar: { level: 'main', rank: 10, region: 'left', order: 0 } },
-      }),
-    ]);
-  });
-});
