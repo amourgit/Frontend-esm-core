@@ -33,7 +33,7 @@
     "document": "turbo run document",
     "setup": "yarn install && turbo run build",
     "start": "egen develop --sources \"packages/apps/*\"",
-    "verify": "node tools/check-nav-routes.mjs && node tools/check-no-carbon.mjs && node tools/check-framework-peer.mjs && turbo run lint test typescript",
+    "verify": "node tools/check-naming.mjs && node tools/check-nav-routes.mjs && node tools/check-no-carbon.mjs && node tools/check-framework-peer.mjs && turbo run lint test typescript",
     "verify:nav": "node tools/check-nav-routes.mjs",
     "verify:no-carbon": "node tools/check-no-carbon.mjs",
     "verify:framework-peer": "node tools/check-framework-peer.mjs",
@@ -43,7 +43,8 @@
     "test": "turbo run test",
     "test-e2e": "./e2e/support/github/run-e2e-docker-env.sh",
     "coverage": "turbo run test --coverage",
-    "storybook": "yarn workspace @egen/storybook storybook"
+    "storybook": "yarn workspace @egen/storybook storybook",
+    "verify:naming": "node tools/check-naming.mjs && node --test tools/check-naming.test.mjs"
   },
   "devDependencies": {
     "@egen-civitas/egen": "^3.0.1",
