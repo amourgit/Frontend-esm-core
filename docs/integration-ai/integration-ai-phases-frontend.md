@@ -49,7 +49,7 @@
 | Phase | Objet | Dépôts | Statut |
 |---|---|---|---|
 | **F0** | Base saine : retrait radical de l'ancienne implémentation | Framework, Core | `[x]` **validée** (CI verte ; hors dépôt : F0.16, F0.17) |
-| **F1** | Contrats et squelettes | Framework | `[~]` — F1.1 faite ; **prochaine tâche : F1.2** (voir §20) |
+| **F1** | Contrats et squelettes | Framework | `[~]` — F1.1 et F1.2 faites ; **prochaine tâche : F1.3** (voir §20) |
 | **F2** | Canal de communication | Framework | `[ ]` |
 | **F3** | Interaction Runtime : le moteur | Framework | `[ ]` |
 | **F4** | Overlay visible : curseur, halos, bulles | Framework | `[ ]` |
@@ -229,10 +229,12 @@ git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$
   - **Fait (2026-11-30).** Paquet créé dans `Frontend-esm-framework`, commit `5d59c1d` sur `main`. Fichiers : `src/types.ts` (types de l'annexe A **recopiés tels quels**, plus `TutorialFormat` que `Tutorial` utilise), `src/envelope.ts` (`Envelope<T>`), `src/index.ts` (ré-exports), `src/types.test-d.ts` (tests de types), `README.md`, `package.json` (version `0.0.0`, **aucune dépendance d'exécution**), `tsconfig*.json`, `vitest.config.ts`. Choix de forme : voir I3.
   - **Preuve.** `yarn turbo run build typescript test --filter=@egen-civitas/esm-agent-protocol` : 3 tâches réussies, **20 tests de types** verts, aucune erreur de type. **Contrôle négatif** : en retirant volontairement `'free'` de `ExecutionMode`, le test échoue (puis rétabli). ESLint et Prettier sans erreur. Contrôle de nommage (§F0.13) : **0** occurrence dans le nouveau paquet.
 
-- [ ] **F1.2 — Catalogue des messages et codes d'erreur**
+- [x] **F1.2 — Catalogue des messages et codes d'erreur**
   - **À faire.** Définir chaque type de message du canal : `session.hello`, `context.update`, `tools.sync`, `tools.delta`, `tool.call`, `tool.result`, `tool.cancel`, `run.event`, `run.snapshot`, `run.control`, `run.observation`, `run.sync`, `conversation.message`, `conversation.delta`, `conversation.end`, `conversation.error`, `speech.request`, `speech.audio`, `ping`, `pong`, avec le **payload typé** de chacun. Exporter les **codes d'erreur** de l'annexe E comme constante `ERROR_CODES` et type union `ErrorCode`.
   - **Résultat attendu.** Chaque message a un type précis ; chaque code d'erreur a une définition (origine, sens, réessai possible).
   - **Vérification.** Un test vérifie que `ERROR_CODES` contient exactement les codes de l'annexe E (aucun oublié, aucun en trop).
+  - **Fait (2026-11-30).** Framework, commit `c5a7c4e` sur `main`. `src/messages.ts` : **20 messages**, un payload typé chacun, classés par sens (`ClientMessagePayloads` : 11 ; `ServerMessagePayloads` : 9), avec `MessageType`, `TypedEnvelope<K>`, `ClientMessage`, `ServerMessage`, `AgentMessage`. `RunControlPayload` a **un membre par commande** (`approve`/`deny` exigent `approvalId`). `src/error-codes.ts` : `ERROR_CODES` (**34 codes**, avec origine, sens, texte de nouvel essai et `retryable` : `no`/`yes`/`conditional`) et `ErrorCode`. `Envelope.ts` passe en `number` (voir I3). Formes reprises de l'archive : voir I7. Messages cités ailleurs mais absents de la liste : voir I6.
+  - **Preuve.** `yarn turbo run build typescript test --filter=@egen-civitas/esm-agent-protocol` : 3 tâches réussies, **73 tests** verts (35 de types, 38 sur les codes). La table de l'annexe E est **copiée telle quelle** dans `src/__fixtures__/annexe-e-codes.md` ; le test la compare ligne à ligne (code, origine, sens, nouvel essai). **Contrôles négatifs** : code retiré, code ajouté, origine modifiée → le test échoue, dans les trois cas. Un premier essai de `RunControlPayload` (plusieurs commandes dans un même membre) a été **rejeté par les tests de types** puis corrigé. ESLint, Prettier, nommage (0) : sans erreur. Le paquet publié ne contient ni tests ni fixtures (`npm pack --dry-run`).
 
 - [ ] **F1.3 — Validateurs d'exécution**
   - **À faire.** Écrire des fonctions pures, sans dépendance : `validateEnvelope`, `validateToolCall`, `validateRunEvent`, `validateRunControl`, `validateCapabilityDescriptor`. Elles renvoient `null` si la valeur est valide, sinon une **phrase d'erreur précise** (même convention que `esm-embed-protocol`). Refuser : champs inconnus critiques, tailles hors bornes, types incorrects.
@@ -668,9 +670,11 @@ git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$
 |---|---|---|
 | I1 | Le texte commercial du pied de page (`esm-footer-app`, `translations/en.json`) contient le mot « AI » : c'est la **phrase d'accroche de l'entreprise**, pas du code. | **Conservé** ; à trancher par le propriétaire (§F0.12). |
 | I2 | Les anciens paquets restent **publiés sur npm** sous leurs anciennes versions (npm interdit de retirer une version publiée). | Aucun dépôt ne les utilise plus ; une **dépréciation** par un propriétaire npm est recommandée (§F0.13). |
-| I3 | **Types de `Envelope<T>`** : F1.1 donne les noms des champs (`v, id, type, ts, replyTo?, payload`) mais ni leurs types ni la définition dans l'architecture. L'annexe A ne le contient pas. | **Décision de F1.1** : `v: number`, `id: string`, `type: string`, `ts: string` (ISO 8601, comme `JournalEvent.ts`), `replyTo?: string`. À reporter dans l'annexe A du document d'architecture. `type` reste une `string` jusqu'à F1.2 (catalogue typé des messages). |
-| I4 | Le **dossier de documentation** porte le jeton dans son nom (`docs/integration-ai/`). Il est exclu du contrôle F0.13, mais le **citer dans du code ou un README** réintroduit le jeton. | Dans le code, citer les documents **par leur titre**, jamais par ce chemin. Le test de nommage (F1.5) n'ajoute pas ce chemin aux exceptions. |
+| I3 | **Types de `Envelope<T>`** : F1.1 donne les noms des champs (`v, id, type, ts, replyTo?, payload`) mais ni leurs types, et l'annexe A ne définit pas l'enveloppe. | **Décision** (corrigée à F1.2 après lecture de l'archive) : `v: number`, `id: string`, `type: string`, **`ts: number`** (millisecondes depuis l'epoch, **comme l'enveloppe du canal existant**), `replyTo?: string`. Un premier choix `ts: string` (ISO 8601), pris en F1.1 avant d'avoir lu l'archive, est abandonné. Le journal (`JournalEvent.ts`, `run.event.ts`) reste en ISO 8601, horloge serveur. À reporter dans l'annexe A. |
+| I4 | Le **dossier de documentation** porte le jeton dans son nom (`docs/integration-ai/`). Il est exclu du contrôle F0.13, mais le **citer dans du code ou un README** réintroduit le jeton. | Dans le code, citer les documents **par leur titre**, jamais par ce chemin. Le test de nommage (F1.5) n'ajoute pas ce chemin aux exceptions. **Même piège avec le français** : « j'ai », « l'ai » sont reconnus par le motif (apostrophe + `ai`). Dans le code, les commentaires et les README, **reformuler** (constaté et corrigé en F1.2). |
 | I5 | **Le contrôle F0.13 ne renvoie plus 0 / 1** (constaté le 2026-11-30, depuis le dernier arrêt) : **framework 2**, **Core 7**. Aucune occurrence ne vient de l'architecture « agent » : framework = 2 lignes de `esm-translations/translations/ro_RO.json` (mot roumain « ai » = « tu as ») ; Core = 1 pied de page (I1), 1 ligne de `esm-implementer-tools-app/translations/it.json` (mot italien « ai » = « aux »), 5 lignes de `packages/ui-kit/src/registry/` (exemples importés de shadcn : « Ask AI », « advanced AI usage », arrivés avec le commit `81c0ed59`). | **Proposé, à confirmer par le propriétaire** : le test de nommage (F1.5) exclut (a) les fichiers de traduction des langues autres que `en`/`fr` et (b) `packages/ui-kit/src/registry/` (code amont non modifié). Attendu du contrôle F0.13 : **framework 2, Core 7**, tous expliqués ci-dessus. Toute occurrence en plus est une régression. |
+| I6 | **Messages cités par la documentation mais absents de la liste de F1.2** (20 messages) : `conversation.audio` et `conversation.audio_chunk` (architecture §10 « Voix » et §11.2) ; la **réponse du serveur** à `session.hello` (F2.2 : « Le serveur répond avec les capacités retenues », message non nommé) ; `ERROR` (F2.5 : « renvoie `tool.result` (ou `ERROR`) »). | F1.2 est faite **sur la liste exacte des 20**, sans rien ajouter. **À trancher par le propriétaire**, avant F2.2 : ajouter ces messages à la liste de F1.2 (recommandé : la réponse à `session.hello` est indispensable à F2.2). |
+| I7 | **Formes de payload que la documentation ne précise pas** : `context.update`, `conversation.delta/end/error`, `speech.request/audio`, `ping`/`pong`, `tool.call` (`callId`, `tool`, `arguments`, `timeoutMs`, `jws`), `tool.cancel`. | Reprises **de l'archive** (`esm-ai-channel/src/protocol.ts`, tag `pre-retrait-assistance-2026-11-25`, annexe F), car le §7.1 dit que le nouveau canal en garde les « bonnes idées ». **Adaptées** là où la documentation est explicite : `tools.sync` = un seul catalogue de `CapabilityDescriptor` (§12.2, au lieu de deux listes) ; `tool.result` = `{ callId, result: ActionResult }` (§12.7, au lieu de `success/data/error`) ; `tool.call` gagne `runId` et `actionId` facultatifs (F2.4). **Provisoires** jusqu'à F2 ; à confirmer. |
 
 ---
 
@@ -685,6 +689,7 @@ git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$
 | 2026-11-29 | Contrôle final : framework 0 occurrence ; Core 1 (texte commercial). Typage 28/28, tests 28/28, build des apps touchées 6/6. Documents d'architecture et de phases mis à jour (noms « agent », ancienne implémentation en `[ARCHIVE]`). |
 | 2026-11-29 | Tout est poussé sur `main` des deux dépôts. CI du Core verte (E2E, Build & verify, CodeQL, documentation). F0 validée. Voir §20 pour la reprise. |
 | 2026-11-30 | Reprise : dépôts resynchronisés (Core `7a5451a6`, framework `170036e`). Écart du contrôle F0.13 constaté et expliqué (I5). **F1.1 faite** : paquet `esm-agent-protocol` (framework `5d59c1d`). |
+| 2026-11-30 | **F1.2 faite** : 20 messages typés, `ERROR_CODES` (34 codes) comparé à l'annexe E (framework `c5a7c4e`). Enveloppe corrigée (`ts` en millisecondes). Points I6 et I7 consignés. |
 
 ---
 
@@ -697,9 +702,9 @@ git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$
 | Élément | État |
 |---|---|
 | Phase **F0** (base saine) | **Terminée et validée.** |
-| Phase **F1** (contrats et squelettes) | **En cours.** F1.1 faite (paquet `esm-agent-protocol`, types et enveloppe). **Prochaine : F1.2.** |
+| Phase **F1** (contrats et squelettes) | **En cours.** F1.1 et F1.2 faites (paquet `esm-agent-protocol` : types, enveloppe, 20 messages, codes d'erreur). **Prochaine : F1.3.** |
 | `Frontend-esm-core` `main` | Dernier commit de suivi **poussé** (voir le journal). CI verte sur `98f0ac72`. |
-| `Frontend-esm-framework` `main` | `5d59c1d` (F1.1), **poussé**. Aucun travail local non poussé. |
+| `Frontend-esm-framework` `main` | `c5a7c4e` (F1.2), **poussé**. Aucun travail local non poussé. |
 | Tags de sauvegarde | `pre-retrait-assistance-2026-11-25` **poussé** dans les deux dépôts. |
 | Branches locales | Uniquement `main`, dans les deux dépôts. **Aucune branche locale en attente.** |
 | Documents | `integration-ai-interaction-agent.md` (architecture), `integration-ai-phases-frontend.md` (ce fichier : phases et suivi). Tous deux à jour. |
@@ -715,16 +720,16 @@ git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$
 | O3 | **Token GitHub** partagé dans la conversation | Propriétaire | À **révoquer** et à remplacer. Il n'est écrit nulle part dans les dépôts. |
 | O4 | Branches distantes **non fusionnées**, créées par d'autres chantiers | Propriétaire | Core : `feat/annuaire-welcome-banner`. Framework : `feature/ajustement-reforme`, `feature/bascule-tokiforge`. **Non touchées.** |
 
-### 20.3 Prochaine tâche exacte : F1.2
+### 20.3 Prochaine tâche exacte : F1.3
 
-**Catalogue des messages et codes d'erreur**, dans le paquet **déjà créé** `packages/framework/esm-agent-protocol/` du framework (F1.1 est faite : ne pas le recréer). Séquence de reprise :
+**Validateurs d'exécution**, dans le paquet **existant** `packages/framework/esm-agent-protocol/` du framework (ne pas le recréer). Séquence de reprise :
 
-1. **Se mettre à jour.** `git pull --rebase origin main` dans les deux dépôts, puis `yarn install` dans le framework (voir §20.5 pour `yarn`). Rejouer les contrôles du §20.6 (le résultat attendu du contrôle de nommage est décrit en I5).
-2. **Relire les sources normatives** : §12.5 du document d'architecture (messages `run.*`, `conversation.message`), annexe B (descripteurs), **annexe E (codes d'erreur, source de `ERROR_CODES`)**.
-3. **Écrire** `src/messages.ts` : un type de payload précis pour chacun des 20 messages (`session.hello`, `context.update`, `tools.sync`, `tools.delta`, `tool.call`, `tool.result`, `tool.cancel`, `run.event`, `run.snapshot`, `run.control`, `run.observation`, `run.sync`, `conversation.message`, `conversation.delta`, `conversation.end`, `conversation.error`, `speech.request`, `speech.audio`, `ping`, `pong`). Et `src/error-codes.ts` : `ERROR_CODES` (constante) et `ErrorCode` (union), chaque code avec **origine, sens, réessai possible**.
-4. **Tester** : `ERROR_CODES` contient **exactement** les codes de l'annexe E (test qui lit l'annexe, ou liste figée relue ligne à ligne).
-5. **Vérifier** : `yarn turbo run build typescript test --filter=@egen-civitas/esm-agent-protocol`, lint et Prettier.
-6. **Pousser** sur `main`, cocher **F1.2** ici, puis enchaîner **F1.3**.
+1. **Se mettre à jour.** `git pull --rebase origin main` dans les deux dépôts, puis `yarn install` dans le framework (voir §20.5). Rejouer les contrôles du §20.6 (attendu du nommage : I5).
+2. **Prendre le modèle.** Lire `packages/framework/esm-embed-protocol/src/guards.ts` : **même convention** (fonction pure qui renvoie `null` si valide, sinon **une phrase d'erreur précise**), sans dépendance. La décision D-F1 est ainsi **tranchée par F1.3 elle-même** (« fonctions pures, sans dépendance »).
+3. **Écrire** `src/validators.ts` : `validateEnvelope`, `validateToolCall`, `validateRunEvent`, `validateRunControl`, `validateCapabilityDescriptor`. Refuser : champs inconnus critiques, tailles hors bornes, types incorrects. Les bornes (taille maximale, longueurs) sont des **constantes exportées**, jamais des nombres dans le code.
+4. **Tester** : cas valides **et** invalides pour chaque validateur, toutes les branches d'erreur ; un test par commande de `run.control` (dont `approve` sans `approvalId`).
+5. **Vérifier** : `yarn turbo run build typescript test --filter=@egen-civitas/esm-agent-protocol`, lint, Prettier, nommage (écrire en évitant « j'ai », voir I4). Faire des **contrôles négatifs** (casser un validateur, le test doit échouer).
+6. **Pousser** sur `main`, cocher **F1.3** ici, puis enchaîner **F1.4**.
 
 ### 20.4 Décisions à prendre avant F1.3
 
