@@ -22,6 +22,7 @@
  */
 import http from 'node:http';
 import https from 'node:https';
+import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { createReadStream, existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { basename, dirname, extname, join, normalize, resolve, sep } from 'node:path';
@@ -49,6 +50,9 @@ const trim = (s) => s.replace(/\/+$/, '');
 const PORT = Number(env.PORT || 8080);
 const HOST = env.HOST || '0.0.0.0';
 const SPA = trim(env.EGEN_SPA_PATH || '/egen-civitas/spa');
+// Service worker Workbox du shell (détection des nouveaux déploiements + mode hors ligne).
+// Le fichier vit dans le dist du shell ; EGEN_SERVICE_WORKER=false pour désactiver.
+const SERVICE_WORKER = !['false', '0', 'no'].includes(String(env.EGEN_SERVICE_WORKER ?? '').toLowerCase());
 const API = trim(env.EGEN_API_URL || '/egen-civitas');
 const BACKEND = env.EGEN_BACKEND ? new URL(env.EGEN_BACKEND) : null;
 const OFFLINE = env.EGEN_OFFLINE === 'true';
@@ -156,6 +160,36 @@ if (publishRegistries() && EXTERNAL_STRICT) {
   console.error('[egen-prod] apps externes rejetées en mode strict (EGEN_EXTERNAL_STRICT=true).');
   process.exit(1);
 }
+
+// ── Sonde de version pour le service worker ─────────────────────────────────
+// Les noms de fichiers buildés sont stables : ni l'import map ni les routes ne changent quand une
+// app est rebuildée, et une SPA déjà chargée ne retélécharge pas ses modules. Le SW sonde donc
+// version.json : un hash des contenus servis (chemin + taille + mtime de chaque fichier des dist
+// shell/apps/externes). Recalculé au plus toutes les 5 s — suffisant pour une sonde côté client.
+let versionCache = { at: 0, body: '' };
+function deploymentVersion() {
+  if (Date.now() - versionCache.at < 5000) return versionCache.body;
+  const hash = createHash('sha1');
+  const roots = [SHELL, ...mounts.values(), ...externalMounts.values()];
+  const walk = (dir, prefix) => {
+    let entries;
+    try { entries = readdirSync(dir, { withFileTypes: true }); } catch { return; }
+    for (const e of entries.sort((a, b) => a.name.localeCompare(b.name))) {
+      const p = join(dir, e.name);
+      const rel = prefix ? `${prefix}/${e.name}` : e.name;
+      if (e.isDirectory()) walk(p, rel);
+      else if (e.isFile()) {
+        try {
+          const s = statSync(p);
+          hash.update(`${rel}:${s.size}:${Math.floor(s.mtimeMs)}\n`);
+        } catch { /* fichier parti pendant le scan : ignoré */ }
+      }
+    }
+  };
+  for (const root of roots) walk(root, '');
+  versionCache = { at: Date.now(), body: JSON.stringify({ v: hash.digest('hex') }) };
+  return versionCache.body;
+}
 process.on('SIGHUP', () => {
   log('SIGHUP : rechargement des apps externes');
   publishRegistries();
@@ -186,7 +220,7 @@ const BRAND = env.EGEN_BRAND_DIR ? resolve(ROOT, env.EGEN_BRAND_DIR) : null;
 const indexHtml = readFileSync(join(SHELL, 'index.html'), 'utf8')
   .replace(
     /<script>initializeSpa\([\s\S\n]*<\/script>/m,
-    `<script>Object.assign(window, ${JSON.stringify(overrides)});initializeSpa({apiUrl:${JSON.stringify(API)},spaPath:${JSON.stringify(SPA)},env:"production",offline:${OFFLINE},configUrls:${JSON.stringify(CONFIG_URLS)}});</script>`,
+    `<script>Object.assign(window, ${JSON.stringify(overrides)});initializeSpa({apiUrl:${JSON.stringify(API)},spaPath:${JSON.stringify(SPA)},env:"production",offline:${OFFLINE},serviceWorker:${SERVICE_WORKER && existsSync(join(SHELL, 'service-worker.js'))},configUrls:${JSON.stringify(CONFIG_URLS)}});</script>`,
   )
   .replace(/(href|src)="\/egen-civitas\/spa/g, `$1="${SPA}`)
   .replace(/(href|src)="\/egen\/spa/g, `$1="${SPA}`);
@@ -264,6 +298,7 @@ const server = http.createServer((req, res) => {
       if (rel === 'embed-apps.json') return sendBuffer(req, res, TYPES['.json'], embedConfigJson, 'no-store');
       if (rel === 'external-apps.status.json') return sendBuffer(req, res, TYPES['.json'], externalStatusJson);
       if (rel === 'config.json' && runtimeConfigJson !== null) return sendBuffer(req, res, TYPES['.json'], runtimeConfigJson, 'no-store');
+      if (rel === 'version.json') return sendBuffer(req, res, TYPES['.json'], deploymentVersion(), 'no-store');
 
       let m;
       if ((m = rel.match(/^apps\/([^/]+)\/(.+)$/)) && mounts.has(m[1])) {
