@@ -15,7 +15,7 @@
  * rejetée, jamais publiée), rechargeables à chaud par `kill -HUP <pid>`.
  *
  * Variables : PORT, HOST, EGEN_SPA_PATH, EGEN_API_URL, EGEN_BACKEND,
- *             EGEN_BRAND_DIR, EGEN_OFFLINE, EGEN_TENANT_* (cf. RUNTIME_BRIDGED_VARS),
+ *             EGEN_BRAND_DIR, EGEN_OFFLINE, EGEN_TENANT_*, EGEN_CTX_* (cf. RUNTIME_BRIDGED_VARS),
  *             EGEN_EXTERNAL_DIR, EGEN_EXTERNAL_STRICT, EGEN_EXTERNAL_ALLOW_HTTP,
  *             EGEN_ROUTES_FROM_SRC, EGEN_IMPORTMAP_ALIASES,
  *             EGEN_CONFIG_FILE, EGEN_CONFIG_URLS (configuration runtime des apps, voir runtime-config.mjs).
@@ -74,6 +74,21 @@ const BRIDGED = [
   ['EGEN_TENANT_PATH_PREFIX', 'egenTenantPathPrefix', 'string'],
   ['EGEN_TENANT_JWT_CLAIM', 'egenTenantJwtClaim', 'string'],
   ['EGEN_TENANT_ROOT_DOMAIN', 'egenTenantRootDomain', 'string'],
+  // Système de contexte organisationnel (Espace/Site) : mêmes couples, même ordre que le pont du framework
+  // (esm-app-shell/rspack.config.js). Verrouillé par tools/env-bridge-drift.test.mjs.
+  ['EGEN_CTX_MODE', 'egenCtxMode', 'string'],
+  ['EGEN_CTX_DEFAULT_SPACE', 'egenCtxDefaultSpace', 'string'],
+  ['EGEN_CTX_PRESET', 'egenCtxPreset', 'string'],
+  ['EGEN_CTX_BOOTSTRAP_URL', 'egenCtxBootstrapUrl', 'string'],
+  ['EGEN_CTX_ADMIN', 'egenCtxAdmin', 'string'],
+  ['EGEN_CTX_ADMIN_PRIVILEGE', 'egenCtxAdminPrivilege', 'string'],
+  ['EGEN_CTX_LOCK', 'egenCtxLock', 'string'],
+  ['EGEN_CTX_PERSIST', 'egenCtxPersist', 'string'],
+  ['EGEN_CTX_PERSIST_URL', 'egenCtxPersistUrl', 'string'],
+  ['EGEN_CTX_REMEMBER', 'egenCtxRemember', 'string'],
+  ['EGEN_CTX_URL_SYNC', 'egenCtxUrlSync', 'string'],
+  ['EGEN_CTX_SPACE_PARAM', 'egenCtxSpaceParam', 'string'],
+  ['EGEN_CTX_TENANT_SCOPED', 'egenCtxTenantScoped', 'string'],
 ];
 const overrides = {};
 for (const [k, w, t] of BRIDGED) if (env[k] !== undefined) overrides[w] = t === 'boolean' ? env[k] === 'true' : env[k];

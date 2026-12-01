@@ -1,6 +1,6 @@
 # Suivi d'avancement — Architecture Tenant → Espace → Site → Apps
 
-> **Point de reprise** : phase 0 terminée. Prochaine étape : **1.1** (framework : types `Window.egenCtx*`).
+> **Point de reprise** : phase 1 terminée sauf la vérification manuelle en navigateur (1.15, `[~]`). Prochaine étape : **2.1** (fixtures de test neutres).
 > **Règle** : mettre à jour ce fichier à **chaque** étape terminée (case, commit, décisions, pièges) **avant** de pousser.
 > Dossier de conception : [`00-LISEZ-MOI.md`](./00-LISEZ-MOI.md). Guide du développeur : [`10-guide-developpeur.md`](./10-guide-developpeur.md).
 
@@ -9,7 +9,7 @@
 | Phase | Titre | Étapes | Faites | État |
 | --- | --- | --- | --- | --- |
 | 0 | [Cadrage, état de référence, branche](./phases/PHASE-00-cadrage.md) | 8 | 8 | Terminée |
-| 1 | [Interrupteur maître et canal `.env` (`EGEN_CTX_*`)](./phases/PHASE-01-interrupteur-et-env.md) | 16 | 0 | À faire |
+| 1 | [Interrupteur maître et canal `.env` (`EGEN_CTX_*`)](./phases/PHASE-01-interrupteur-et-env.md) | 16 | 15 | En cours |
 | 2 | [Noyau de contexte (modèle, sources, store, URL)](./phases/PHASE-02-noyau-de-contexte.md) | 15 | 0 | À faire |
 | 3 | [Moteur de filtrage par Espace et par Site](./phases/PHASE-03-moteur-de-filtrage.md) | 13 | 0 | À faire |
 | 4 | [Déclarations par les apps (internes et externes) et affectations](./phases/PHASE-04-declarations-des-apps.md) | 12 | 0 | À faire |
@@ -20,7 +20,7 @@
 | 9 | [Durcissement : accessibilité, i18n, performance, sécurité, hors-ligne, multi-tenant](./phases/PHASE-09-durcissement.md) | 11 | 0 | À faire |
 | 10 | [Documentation, tests d'architecture, release, migration](./phases/PHASE-10-documentation-et-livraison.md) | 9 | 0 | À faire |
 | 11 | [Horizon (hors périmètre immédiat, cadré)](./phases/PHASE-11-horizon.md) | 0 | 0 | À faire |
-| **Total** | | **128** | **8** | |
+| **Total** | | **128** | **23** | |
 
 Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait · `[!]` bloqué (voir §5 Questions).
 
@@ -33,8 +33,9 @@ Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait · `[!]` bloqué (voir
 | `test` — `@egen/esm-navigation-app` | vert (51 tests) | aucun | 2026-12-01 |
 | `build` — `@egen/esm-spaces-sites-app` | vert | aucun | 2026-12-01 |
 | `typescript` — `@egen/esm-spaces-sites-app` | vert | aucun | 2026-12-01 |
-| framework `esm-extensions` (test) | à mesurer au démarrage de la phase 1 (framework non installé) | — | — |
-| framework `esm-tenant` (test) | à mesurer au démarrage de la phase 1 | — | — |
+| framework `esm-extensions` (test) | vert (101 tests) **après build complet** des paquets internes (sans `dist`, les suites échouent à l'import) | aucun | 2026-12-01 |
+| framework `esm-tenant` (test) | vert (42 tests) après build complet | aucun | 2026-12-01 |
+| framework : chaîne complète `turbo run lint test typescript` | tests et typescript **verts** (98 tâches) ; `lint` **rouge préexistant** dans 8 paquets (`egen`, `esm-angular-utils`, `esm-app-shell`, `esm-embed-*`, `esm-styleguide`, `esm-vue-utils`) sur des fichiers non touchés par le chantier ; le lint n'est pas dans la CI du framework | à traiter hors chantier | 2026-12-01 |
 | **Chaîne complète Core** `yarn verify` (checks + `turbo run lint test typescript`, 91 tâches) | **vert** avec `--concurrency=4` ; un test de `@egen/ui-kit` (AbortError « animation canceled ») échoue parfois en pleine charge, vert seul (2/2) | `@egen/ui-kit` : instabilité préexistante, non liée au chantier | 2026-12-01 |
 | `yarn test:tools` | vert (78/78) | aucun | 2026-12-01 |
 | `yarn deps:egen:check` | **rouge préexistant** : 3 plages et 2 entrées `yarn.lock` `@egen-civitas/*` en retard (ex. `esm-embed-host` 0.6.0 → 0.7.0) | à traiter hors chantier (ne pas mélanger) | 2026-12-01 |
@@ -56,22 +57,22 @@ Format d'une ligne : `- [ ] **N.M** Titre — _commit/PR :_ — _notes :_`
 
 ### Phase 1 — Interrupteur maître et canal `.env` (`EGEN_CTX_*`)
 
-- [ ] **1.1** Déclarer les types `Window` — _commit/PR :_ — _notes :_
-- [ ] **1.2** Autoriser le préfixe public — _commit/PR :_ — _notes :_
-- [ ] **1.3** Défauts du framework — _commit/PR :_ — _notes :_
-- [ ] **1.4** Pont de build du shell — _commit/PR :_ — _notes :_
-- [ ] **1.5** Pont de dev (`egen develop`) — _commit/PR :_ — _notes :_
-- [ ] **1.6** Tests du pont du shell — _commit/PR :_ — _notes :_
-- [ ] **1.7** Test de dérive des tables — _commit/PR :_ — _notes :_
-- [ ] **1.8** Publier le framework — _commit/PR :_ — _notes :_
-- [ ] **1.9** Pont de production du Core — _commit/PR :_ — _notes :_
-- [ ] **1.10** Documenter dans `example.env` — _commit/PR :_ — _notes :_
-- [ ] **1.11** `kernel/deployment.ts` (le lecteur unique) — _commit/PR :_ — _notes :_
-- [ ] **1.12** Protéger le runtime par l'interrupteur — _commit/PR :_ — _notes :_
-- [ ] **1.13** Publier l'état « éteint » (écrivain unique, version minimale) — _commit/PR :_ — _notes :_
-- [ ] **1.14** Test d'acceptation de l'interrupteur (le « test qui prouve ») — _commit/PR :_ — _notes :_
-- [ ] **1.15** Vérification manuelle en développement — _commit/PR :_ — _notes :_
-- [ ] **1.16** Documentation et suivi — _commit/PR :_ — _notes :_
+- [x] **1.1** Déclarer les types `Window` — _commit/PR :_ fw aea1faa (PR #191) — _notes :_ types `Window.egenCtx*` (13 champs) dans `esm-globals/src/types.ts`
+- [x] **1.2** Autoriser le préfixe public — _commit/PR :_ fw aea1faa (PR #191) — _notes :_ `PUBLIC_ENV_PREFIXES` += `EGEN_CTX_` ; test `public-env.test.ts` (13 cas dont `EGEN_CTXX_` refusé)
+- [x] **1.3** Défauts du framework — _commit/PR :_ fw aea1faa (PR #191) — _notes :_ `.env.defaults` : `EGEN_CTX_MODE=off` ; testé via `resolvePublicEnv` (défaut, `.env` consommateur, `process.env`)
+- [x] **1.4** Pont de build du shell — _commit/PR :_ fw aea1faa (PR #191) — _notes :_ table `EGEN_CTX_ENV_TO_WINDOW_KEY` + garde-fou + bootstrap natif + paramètre de gabarit + bloc `index.ejs` ; rendu Web inchangé octet pour octet quand rien n'est défini (snapshot)
+- [x] **1.5** Pont de dev (`egen develop`) — _commit/PR :_ fw aea1faa (PR #191) — _notes :_ `develop.ts` : 13 lignes + log d'info du mode ; 2 tests d'intégration (défaut `off`, valeurs transmises)
+- [x] **1.6** Tests du pont du shell — _commit/PR :_ fw aea1faa (PR #191) — _notes :_ `env-bridge.test.ts` (6 cas) + `bootstrap.test.ts` (2 cas) ; shell : 191 tests verts
+- [x] **1.7** Test de dérive des tables — _commit/PR :_ fw aea1faa (PR #191) — _notes :_ `tools/env-bridge-drift.test.ts` : compare shell ↔ develop ↔ préfixes ↔ types `Window`, pour tenant ET ctx
+- [x] **1.8** Publier le framework — _commit/PR :_ fw PR #191 / #193 — _notes :_ changeset `ctx-env-bridge` ; PR #191 fusionnée (3ddd89f) ; release #193 ; versions : esm-globals 2.6.0, rspack-config 3.1.0, esm-app-shell 4.3.0, egen 3.1.0 ; Core aligné (`yarn deps:egen:check` vert, pont présent dans `node_modules`)
+- [x] **1.9** Pont de production du Core — _commit/PR :_ Core, voir §8 — _notes :_ `BRIDGED` de `serve-prod.mjs` : 13 entrées ; `tools/env-bridge-drift.test.mjs` (5 tests : liste exacte, chaînes, doublons, types `Window` publiés, pont du shell installé) ; mutation vérifiée (une ligne retirée ⇒ échec). Essai serveur réel non fait (pas de `dist`)
+- [x] **1.10** Documenter dans `example.env` — _commit/PR :_ Core, voir §8 — _notes :_ `example.env` : section « SYSTÈME DE CONTEXTE » (13 variables, priorité, note de migration, aucune valeur métier) ; `.env.development` (déploiement de référence) pose `EGEN_CTX_MODE=full` pour conserver le comportement
+- [x] **1.11** `kernel/deployment.ts` (le lecteur unique) — _commit/PR :_ Core, voir §8 — _notes :_ `kernel/deployment.ts` + 42 tests : défauts, niveaux par mode, avertissement unique, booléens (`false/0/no/off`), `http` sans URL ⇒ `memory`, nom de paramètre d'URL validé, surcharges, mémoïsation ; lecture à l'appel (pas à l'import)
+- [x] **1.12** Protéger le runtime par l'interrupteur — _commit/PR :_ Core, voir §8 — _notes :_ `ContextGate` (outer/inner : éteint ⇒ aucun hook des enfants ne s'exécute) sur `ContextSelectors` et `SpaceMenu` ; la cascade de sites n'est montée qu'au niveau `sites` ; `startupApp` délègue à `kernel/boot.ts` (`startContextSystem`) ; `EGEN_CTX_DEFAULT_SPACE` utilisé si la config ne fixe pas d'espace par défaut (jusqu'en 2.3 le schéma impose encore un défaut : la config gagne)
+- [x] **1.13** Publier l'état « éteint » (écrivain unique, version minimale) — _commit/PR :_ Core, voir §8 — _notes :_ `kernel/contribution-context.ts` : type, constante, `DISABLED_CONTEXT`, `contextFromDeployment`, `publishContributionContext` idempotent (copie locale, remplacée par le framework en 3.7)
+- [x] **1.14** Test d'acceptation de l'interrupteur (le « test qui prouve ») — _commit/PR :_ Core, voir §8 — _notes :_ `off-mode.acceptance.test.tsx` (15 tests : off sans variable / off explicite / spaces / full) + `deployment-single-reader.architecture.test.ts` ; mutation vérifiée (garde retirée ⇒ 5 échecs)
+- [~] **1.15** Vérification manuelle en développement — _commit/PR :_ — — _notes :_ vérification manuelle en navigateur (`yarn start` off/spaces/full) NON faite (pas de navigateur dans cet environnement) ; équivalents automatisés : test d'acceptation (rendu/hooks/réseau), tests framework du pont de dev (`"egenCtxMode":"off"` / `"full"` dans le HTML servi). À refaire à la main par un développeur
+- [x] **1.16** Documentation et suivi — _commit/PR :_ Core, voir §8 — _notes :_ README de l'app : section « Activation » ; suivi à jour ; doc 05 §3 alignée sur la lecture des booléens
 
 ### Phase 2 — Noyau de contexte (modèle, sources, store, URL)
 
@@ -271,6 +272,14 @@ Décisions **ouvertes** à trancher : **D20** (éditeur générique de paramètr
 
 | Date | Étape | Piège | Parade |
 | --- | --- | --- | --- |
+| 2026-12-01 | 1.14 | Le mock officiel du framework exporte `defineConfigSchema` comme fonction simple (pas un espion) : `expect(...).not.toHaveBeenCalled()` lève « is not a spy » | `defineConfigSchema: vi.fn()` ajouté à `createFrameworkMock()` (test-utils) |
+| 2026-12-01 | 1.14 | Règles ESLint testing-library/jest-dom : `render()` doit être déstructuré (pas `const menu = render()`), préférer `.not.toBeInTheDocument()` à `toBeNull()` | Respecter ces règles dès l'écriture ; le lint est dans `yarn verify` |
+| 2026-12-01 | 1.12 | `yarn lint` lancé dans le dossier d'une app : « command not found: eslint » | Toujours passer par `yarn turbo run lint --filter=…` depuis la racine |
+| 2026-12-01 | 1.12 | Un composant d'extension qui appelle `useConfig`/`useSpacesFromConfig` AVANT une garde `return null` s'exécuterait même éteint (et `useConfig` sans schéma défini échoue) | Pattern outer/inner : `ContextGate` autour d'un composant interne qui porte les hooks |
+| 2026-12-01 | 1.4 | Le gabarit `index.ejs` est un template **lodash** (html-webpack-plugin), pas EJS : `-%>` provoque un `SyntaxError` ; une nouvelle balise `<% } %>` sur sa propre ligne ajoute un `\n` et casse le snapshot du rendu Web | Chaîner `<% } %><% if (...) { %>` sur la même ligne : rendu inchangé quand rien n'est défini |
+| 2026-12-01 | 1.2 | `resolvePublicEnv` ne lit les `.env` que depuis une racine de monorepo (`package.json` avec `workspaces`) : un test avec un dossier temporaire simple ne voyait pas le `.env` | Créer un `package.json` `{workspaces}` dans le dossier de test |
+| 2026-12-01 | 1.6 | `prettier --write` sur un glob (`tools/*.test.ts`) a reformaté un fichier non touché (`publish-contract.test.ts`) | Formater fichier par fichier, relire `git diff --stat` avant de committer |
+| 2026-12-01 | 1.8 | Framework : sans build complet des paquets internes, les tests et typecheck échouent à l'import (`dist` manquants) — faux rouge | `yarn turbo run build` complet avant de mesurer |
 | 2026-12-01 | 0.2 | `yarn` absent du PATH du bac à sable ; le yarn embarqué (`.yarn/releases`) plante (WASM `libzip`) | `npm i @yarnpkg/cli-dist@4.10.3` dans `/tmp`, wrapper `yarn` : l'installation passe, `yarn.lock` inchangé |
 | 2026-12-01 | 0.2 | `yarn verify` lancé en arrière-plan sans `setsid` : processus tué (SIGHUP, code 129) pris à tort pour un échec de `ui-kit#typescript` | Lancer en `setsid nohup`, relire le journal ; relancer la tâche seule pour trancher |
 | 2026-12-01 | 0.2 | Test `ui-kit` instable en forte parallélité (AbortError d'animation) | `--concurrency=4` ; ne pas l'attribuer au chantier |
@@ -279,6 +288,9 @@ Décisions **ouvertes** à trancher : **D20** (éditeur générique de paramètr
 
 | Étape(s) | Dépôt | Commit / PR | Version publiée (le cas échéant) |
 | --- | --- | --- | --- |
+| 0.1 à 0.8 | Core | 632f7f1 | — |
+| 1.1 à 1.8 | Framework | aea1faa → PR #191 (3ddd89f) ; release PR #193 | esm-globals 2.6.0, rspack-config 3.1.0, esm-app-shell 4.3.0, egen 3.1.0 |
+| 1.9 à 1.16 | Core | (commit « phase 1 Core », voir `git log`) | — |
 
 ## 9. Historique du dossier
 

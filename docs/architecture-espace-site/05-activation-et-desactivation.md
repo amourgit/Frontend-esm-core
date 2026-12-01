@@ -63,8 +63,8 @@ Toutes **optionnelles**. Lues côté build/serveur, relayées au navigateur par 
 | `EGEN_CTX_SPACE_PARAM` | `egenCtxSpaceParam` | nom de paramètre | `space` | Nom du paramètre d'URL de l'Espace |
 | `EGEN_CTX_TENANT_SCOPED` | `egenCtxTenantScoped` | `true` \| `false` | `false` | Préfixer clés de persistance et mémoire par le tenant actif |
 
-Règles de lecture (mêmes que `esm-tenant`) : valeur absente ou vide → défaut ; booléens : `false`/`0` = faux,
-tout le reste = vrai ; énumérations : valeur inconnue → défaut + avertissement unique.
+Règles de lecture (proches de `esm-tenant`) : valeur absente ou vide → défaut ; booléens : `false`, `0`, `no` et `off`
+(casse indifférente) = faux, tout le reste = vrai ; énumérations : valeur inconnue → défaut + avertissement unique.
 
 ## 4. Priorité des réglages de déploiement (catégorie A)
 

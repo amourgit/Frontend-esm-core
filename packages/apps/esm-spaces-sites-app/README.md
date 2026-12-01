@@ -14,6 +14,26 @@ connaît ni la liste des Espaces ni celle des sites : c'est un squelette neutre.
 
 Son placement n'est pas figé : le niveau, la région et la position viennent de `meta.topbar` (voir le README de la TopBar).
 
+## Activation : un système éteint par défaut
+
+Le système de contexte est **éteint par défaut**. Tant que `EGEN_CTX_MODE` n'est pas posé, rien n'est affiché, rien n'est
+lu, rien n'est écouté : ni sélecteurs, ni schéma de configuration, ni registre de sites.
+
+| `EGEN_CTX_MODE` | Effet |
+| --- | --- |
+| `off` (défaut) | Système éteint : zéro surcoût, les contributions s'affichent comme s'il n'existait pas |
+| `spaces` | Espaces seulement (pas de sites) |
+| `full` | Espaces + sites |
+
+Une valeur inconnue est traitée comme `off`, avec un avertissement unique en console. Les variables `EGEN_CTX_*` sont
+décrites dans `example.env` ; elles sont **autoritaires** (ni la configuration ni l'administration ne peuvent les
+contredire) et publiques (aucun secret). Le code qui les lit est **unique** : `src/kernel/deployment.ts` (verrouillé par
+un test d'architecture).
+
+> **Migration** : un déploiement qui utilisait déjà les sélecteurs d'Espace et de Site doit poser `EGEN_CTX_MODE=full`.
+
+Dossier de conception complet : `docs/architecture-espace-site/` (à la racine du dépôt).
+
 ## Sites : arbre à profondeur illimitée
 
 Les sites sont déclarés **à plat** : chacun référence son parent par `parentId`. Pas de structure imbriquée à maintenir,

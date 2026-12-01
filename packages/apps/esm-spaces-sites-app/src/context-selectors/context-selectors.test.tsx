@@ -4,9 +4,12 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { showSnackbar, useConfig, useExtensionSlotMeta } from '@egen-civitas/esm-framework';
 
-vi.mock('@egen-civitas/esm-framework', async () => (await import('../test-utils/framework-mock')).createFrameworkMock());
+vi.mock('@egen-civitas/esm-framework', async () =>
+  (await import('../test-utils/framework-mock')).createFrameworkMock(),
+);
 
 import { resetTestStores } from '../test-utils/framework-mock';
+import { clearContextMode, setContextMode } from '../test-utils/context-mode';
 import { getSpacesSitesStore } from '../store/spaces-sites.store';
 import ContextSelectors from './context-selectors.component';
 import SpaceMenu from '../spaces/space-menu.component';
@@ -25,6 +28,7 @@ const state = () => getSpacesSitesStore().getState();
 describe('<ContextSelectors />', () => {
   beforeEach(() => {
     resetTestStores();
+    setContextMode('full');
     Object.assign(window, { getEgenBase: () => '/', getEgenSpaBase: () => '/spa/' });
     vi.mocked(useConfig).mockReturnValue(baseConfig);
     vi.mocked(useExtensionSlotMeta).mockReturnValue({ 'site-dsi': { site: { id: 'dsi', name: 'DSI' } } });
@@ -47,7 +51,7 @@ describe('<ContextSelectors />', () => {
     expect(showSnackbar).toHaveBeenCalledWith(expect.objectContaining({ kind: 'success' }));
   });
 
-  it("affiche aussi la cascade de sites déclarés par les apps, et publie le registre", () => {
+  it('affiche aussi la cascade de sites déclarés par les apps, et publie le registre', () => {
     render(<ContextSelectors />);
 
     expect(screen.getByRole('combobox', { name: /Site selection/i })).toBeInTheDocument();
@@ -62,7 +66,7 @@ describe('<ContextSelectors />', () => {
     expect(screen.getByRole('combobox', { name: /Site selection/i })).toBeInTheDocument();
   });
 
-  it("peut masquer la cascade de sites, tout en gardant le registre publié pour les autres apps", () => {
+  it('peut masquer la cascade de sites, tout en gardant le registre publié pour les autres apps', () => {
     vi.mocked(useConfig).mockReturnValue({ ...baseConfig, selectors: { showSpaces: true, showSites: false } });
     render(<ContextSelectors />);
 
@@ -70,11 +74,14 @@ describe('<ContextSelectors />', () => {
     expect(state().sites).toEqual([{ id: 'dsi', name: 'DSI' }]);
   });
 
-  it("se met à jour à chaud quand la configuration change", () => {
+  it('se met à jour à chaud quand la configuration change', () => {
     const { rerender } = render(<ContextSelectors />);
     expect(screen.getAllByRole('option', { name: /Extranet/ })).toHaveLength(1);
 
-    vi.mocked(useConfig).mockReturnValue({ ...baseConfig, spaces: [...baseConfig.spaces, { id: 'partenaires', name: 'Partenaires', subtitle: '' }] });
+    vi.mocked(useConfig).mockReturnValue({
+      ...baseConfig,
+      spaces: [...baseConfig.spaces, { id: 'partenaires', name: 'Partenaires', subtitle: '' }],
+    });
     rerender(<ContextSelectors />);
 
     expect(screen.getByRole('option', { name: 'Partenaires' })).toBeInTheDocument();
@@ -90,6 +97,7 @@ describe('<ContextSelectors />', () => {
 
 describe('<SpaceMenu /> (panneau latéral)', () => {
   beforeEach(() => {
+    setContextMode('full');
     resetTestStores();
     vi.mocked(useConfig).mockReturnValue(baseConfig);
   });

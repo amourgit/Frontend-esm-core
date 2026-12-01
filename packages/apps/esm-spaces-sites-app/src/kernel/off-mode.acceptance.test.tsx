@@ -1,0 +1,136 @@
+import React from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import { defineConfigSchema, getConfig, useConfig, useExtensionSlotMeta } from '@egen-civitas/esm-framework';
+
+vi.mock('@egen-civitas/esm-framework', async () =>
+  (await import('../test-utils/framework-mock')).createFrameworkMock(),
+);
+
+import ContextSelectors from '../context-selectors/context-selectors.component';
+import SpaceMenu from '../spaces/space-menu.component';
+import { getSpacesSitesStore } from '../store/spaces-sites.store';
+import { clearContextMode, setContextMode } from '../test-utils/context-mode';
+import { resetTestStores } from '../test-utils/framework-mock';
+import { startContextSystem } from './boot';
+import { getContributionContextStore } from './contribution-context';
+
+const MODULE = '@egen-civitas/esm-spaces-sites-app';
+const config = {
+  spaces: [
+    { id: 'espace-a', name: 'Espace A', subtitle: '' },
+    { id: 'espace-b', name: 'Espace B', subtitle: '' },
+  ],
+  defaultSpaceId: 'espace-a',
+  sites: { items: [], route: '', listRoute: '' },
+  selectors: { showSpaces: true, showSites: true },
+};
+
+/**
+ * Test d'acceptation de l'INTERRUPTEUR MAÎTRE (docs/architecture-espace-site/05 §2) : éteint = rien n'est monté,
+ * rien n'est lu, rien n'est écouté. C'est la preuve que « désactivé » est réellement gratuit.
+ */
+describe('interrupteur maître EGEN_CTX_MODE', () => {
+  let fetchSpy: ReturnType<typeof vi.fn>;
+
+  beforeEach(() => {
+    resetTestStores();
+    clearContextMode();
+    fetchSpy = vi.fn();
+    vi.stubGlobal('fetch', fetchSpy);
+    vi.mocked(useConfig).mockReturnValue(config);
+    vi.mocked(getConfig).mockResolvedValue(config);
+    vi.mocked(useExtensionSlotMeta).mockReturnValue({});
+    Object.assign(window, { getEgenBase: () => '/', getEgenSpaBase: () => '/spa/' });
+  });
+
+  afterEach(() => {
+    clearContextMode();
+    vi.unstubAllGlobals();
+  });
+
+  describe.each([
+    ['sans variable (défaut de déploiement)', () => clearContextMode()],
+    ['EGEN_CTX_MODE=off', () => setContextMode('off')],
+  ])('éteint — %s', (_label, arrange) => {
+    beforeEach(() => arrange());
+
+    it('ne monte AUCUN nœud (ni sélecteurs, ni menu d’espace)', () => {
+      const { container: selectorsContainer } = render(<ContextSelectors />);
+      const { container: menuContainer } = render(<SpaceMenu />);
+      expect(selectorsContainer).toBeEmptyDOMElement();
+      expect(menuContainer).toBeEmptyDOMElement();
+      expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+    });
+
+    it('ne lit ni la configuration ni le registre de sites (aucun hook des enfants ne s’exécute)', () => {
+      render(<ContextSelectors />);
+      render(<SpaceMenu />);
+      expect(useConfig).not.toHaveBeenCalled();
+      expect(useExtensionSlotMeta).not.toHaveBeenCalled();
+    });
+
+    it('le démarrage ne définit pas le schéma de configuration et ne lit pas la configuration', async () => {
+      startContextSystem(MODULE);
+      await Promise.resolve();
+      expect(defineConfigSchema).not.toHaveBeenCalled();
+      expect(getConfig).not.toHaveBeenCalled();
+    });
+
+    it('publie l’état « éteint » dans le store neutre et laisse le store d’espaces vide', () => {
+      startContextSystem(MODULE);
+      const context = getContributionContextStore().getState();
+      expect(context.enabled).toBe(false);
+      expect(context.levels).toEqual({ spaces: false, sites: false });
+      expect(getSpacesSitesStore().getState().spaces).toEqual([]);
+      expect(getSpacesSitesStore().getState().spaceId).toBeNull();
+    });
+
+    it('ne déclenche aucune requête réseau', async () => {
+      startContextSystem(MODULE);
+      render(<ContextSelectors />);
+      await Promise.resolve();
+      expect(fetchSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('mode spaces (Espaces seuls)', () => {
+    beforeEach(() => setContextMode('spaces'));
+
+    it('affiche le sélecteur d’Espace mais ne lit PAS le registre de sites', () => {
+      render(<ContextSelectors />);
+      expect(screen.getByRole('combobox', { name: 'espace' })).toBeInTheDocument();
+      expect(useExtensionSlotMeta).not.toHaveBeenCalled();
+    });
+
+    it('définit le schéma, lit la configuration et publie les niveaux (sites désactivés)', async () => {
+      startContextSystem(MODULE);
+      await vi.waitFor(() => expect(getSpacesSitesStore().getState().spaceId).toBe('espace-a'));
+      expect(defineConfigSchema).toHaveBeenCalledTimes(1);
+      expect(getContributionContextStore().getState().levels).toEqual({ spaces: true, sites: false });
+      expect(getContributionContextStore().getState().enabled).toBe(true);
+    });
+  });
+
+  describe('mode full (Espaces + Sites)', () => {
+    beforeEach(() => setContextMode('full'));
+
+    it('affiche le sélecteur d’Espace et lit le registre de sites', () => {
+      render(<ContextSelectors />);
+      expect(screen.getByRole('combobox', { name: 'espace' })).toBeInTheDocument();
+      expect(useExtensionSlotMeta).toHaveBeenCalled();
+    });
+
+    it('publie les deux niveaux actifs', () => {
+      startContextSystem(MODULE);
+      expect(getContributionContextStore().getState().levels).toEqual({ spaces: true, sites: true });
+    });
+
+    it('utilise EGEN_CTX_DEFAULT_SPACE quand la configuration ne fixe pas d’espace par défaut', async () => {
+      setContextMode('full', { egenCtxDefaultSpace: 'espace-b' });
+      vi.mocked(getConfig).mockResolvedValue({ ...config, defaultSpaceId: '' });
+      startContextSystem(MODULE);
+      await vi.waitFor(() => expect(getSpacesSitesStore().getState().spaceId).toBe('espace-b'));
+    });
+  });
+});

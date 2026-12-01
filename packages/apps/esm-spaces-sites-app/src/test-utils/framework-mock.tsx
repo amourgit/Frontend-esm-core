@@ -45,11 +45,17 @@ type Children = { children?: React.ReactNode };
 
 const MorphSelectContext = React.createContext<{ value?: string; onValueChange?: (v: string) => void }>({});
 
-export const MorphSelect = ({ value, onValueChange, children }: Children & { value?: string; onValueChange?: (v: string) => void; className?: string }) => (
+export const MorphSelect = ({
+  value,
+  onValueChange,
+  children,
+}: Children & { value?: string; onValueChange?: (v: string) => void; className?: string }) => (
   <MorphSelectContext.Provider value={{ value, onValueChange }}>{children}</MorphSelectContext.Provider>
 );
 export const MorphSelectTrigger = ({ children }: Children) => <>{children}</>;
-export const MorphSelectValue = ({ placeholder }: { placeholder?: string }) => <span data-testid="space-placeholder">{placeholder}</span>;
+export const MorphSelectValue = ({ placeholder }: { placeholder?: string }) => (
+  <span data-testid="space-placeholder">{placeholder}</span>
+);
 export const MorphSelectContent = ({ children }: Children) => {
   const { value, onValueChange } = React.useContext(MorphSelectContext);
   return (
@@ -58,7 +64,9 @@ export const MorphSelectContent = ({ children }: Children) => {
     </select>
   );
 };
-export const MorphSelectItem = ({ value, label }: { value: string; label: string }) => <option value={value}>{label}</option>;
+export const MorphSelectItem = ({ value, label }: { value: string; label: string }) => (
+  <option value={value}>{label}</option>
+);
 
 interface ComboboxProps {
   items: Array<{ value: string; label: string }>;
@@ -92,6 +100,8 @@ export async function createFrameworkMock() {
     MorphSelectItem,
     Combobox,
     showSnackbar: vi.fn(),
+    // Espion : les tests de l'interrupteur maître vérifient que, éteint, le schéma n'est jamais défini.
+    defineConfigSchema: vi.fn(),
   };
 }
 

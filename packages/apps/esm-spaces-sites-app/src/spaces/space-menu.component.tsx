@@ -7,6 +7,7 @@ import {
   MorphSelectTrigger,
   MorphSelectValue,
 } from '@egen-civitas/esm-framework';
+import { ContextGate } from '../kernel/context-gate';
 import { setActiveSpace, useSpacesSites } from '../store/spaces-sites.store';
 import { useSpacesFromConfig } from './use-spaces-config';
 
@@ -22,7 +23,7 @@ interface SpaceMenuProps {
  * La section porte son propre titre et son propre padding (`showTitle: false` dans `routes.json` : le panneau
  * laisse le composant organiser son contenu comme il veut, comme les autres slots d'extension).
  */
-const SpaceMenu: React.FC<SpaceMenuProps> = ({ closeMenu }) => {
+const SpaceMenuContent: React.FC<SpaceMenuProps> = ({ closeMenu }) => {
   const { t } = useTranslation();
   useSpacesFromConfig();
   const { spaces, spaceId } = useSpacesSites();
@@ -55,5 +56,12 @@ const SpaceMenu: React.FC<SpaceMenuProps> = ({ closeMenu }) => {
     </section>
   );
 };
+
+/** Point d'entrée de l'extension : éteint (`EGEN_CTX_MODE=off`), rien n'est monté, aucun hook ne s'exécute. */
+const SpaceMenu: React.FC<SpaceMenuProps> = (props) => (
+  <ContextGate>
+    <SpaceMenuContent {...props} />
+  </ContextGate>
+);
 
 export default SpaceMenu;
