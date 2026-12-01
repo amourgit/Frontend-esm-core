@@ -41,7 +41,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkApproved, checkConfig, checkEmbedManifest, checkLimits } from './embed-apps.mjs';
+import { checkApproved, checkConfig, checkEmbedManifest, checkLimits, describeDeclarationDrift } from './embed-apps.mjs';
 import { LOCK_FILE, LOCK_VERSION, formatReport, isSafeSegment, loadExternalApps, sha256 } from './external-apps.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -123,7 +123,14 @@ async function check() {
         if (e.manifestSource === 'inline') continue; // déclaration écrite côté Core : pas de source distante à surveiller
         try {
           const cur = await readManifestSource(e.manifestSource);
-          if (e.manifestSourceSha256 && sha256(cur) !== e.manifestSourceSha256) { console.error(`  ✗ dérive : le manifeste de ${name} a changé depuis la synchronisation`); drift++; }
+          if (e.manifestSourceSha256 && sha256(cur) !== e.manifestSourceSha256) {
+            let changes = [];
+            try { changes = describeDeclarationDrift(JSON.parse(readFileSync(join(OUT, e.manifestFile), 'utf8')), JSON.parse(cur.toString('utf8'))); } catch { /* verrou ou déclaration illisible : le résumé est facultatif */ }
+            console.error(`  ✗ dérive : le manifeste de ${name} a changé depuis la synchronisation${changes.length ? ` (${changes.join(' ; ')})` : ''}`);
+            console.error('    Le Core applique encore l\'ancienne déclaration : l\'hôte ignore une app qui s\'annonce autrement (poignée de main muette, navigation partagée inactive).');
+            console.error('    → relancer « yarn external:sync » après toute reconstruction de l\'image de l\'app qui change sa déclaration.');
+            drift++;
+          }
         } catch (ex) { console.error(`  ✗ ${ex.message}`); drift++; }
         continue;
       }

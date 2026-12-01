@@ -6,7 +6,7 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { EMBED_APP_NAME, REMOVED_CAPABILITIES, allowedContributions, buildEmbedConfig, buildEmbedRegistry, checkApproved, checkConfig, checkEmbedManifest, checkExtensionDecls, checkIframe, IFRAME_ALLOW_TOKENS, IFRAME_SANDBOX_TOKENS, iframeReport, checkLimits, contributionsOf, embedWarnings, slotCovers } from './embed-apps.mjs';
+import { describeDeclarationDrift, EMBED_APP_NAME, REMOVED_CAPABILITIES, allowedContributions, buildEmbedConfig, buildEmbedRegistry, checkApproved, checkConfig, checkEmbedManifest, checkExtensionDecls, checkIframe, IFRAME_ALLOW_TOKENS, IFRAME_SANDBOX_TOKENS, iframeReport, checkLimits, contributionsOf, embedWarnings, slotCovers } from './embed-apps.mjs';
 import { LOCK_FILE, LOCK_VERSION, RESERVED_ROUTES, loadExternalApps, sha256 } from './external-apps.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -226,6 +226,31 @@ test('sync : écrit le manifeste figé et le verrou ; check conforme puis dériv
   const drift = runSync(root, '--check');
   assert.equal(drift.status, 1);
   assert.match(drift.stdout + drift.stderr, /dérive : le manifeste/);
+});
+
+test('dérive : le résumé nomme le nom du module en premier, puis ce qui a changé', () => {
+  const old = manifest({ name: '@civitas/esm-penpot-app', navigation: { mode: 'none' }, capabilities: {} });
+  const now = manifest({ name: 'penpot', navigation: { mode: 'history', basePath: '/' }, capabilities: { navigation: {} } });
+  const changes = describeDeclarationDrift(old, now);
+  assert.match(changes[0], /^name : « @civitas\/esm-penpot-app » → « penpot »$/);
+  assert.ok(changes.some((c) => c.startsWith('navigation : ')));
+  assert.ok(changes.some((c) => c.startsWith('capabilities : ')));
+  assert.deepEqual(describeDeclarationDrift(old, old), []);
+  assert.deepEqual(describeDeclarationDrift(undefined, undefined), []);
+  assert.match(describeDeclarationDrift(old, { ...old, iframe: { allow: ['fullscreen'] } })[0], /^iframe : absent → /);
+});
+
+test('check : une app reconstruite sous un autre nom est signalée avec la cause et le correctif (poignée de main muette)', () => {
+  const root = syncRoot({ embed: [{ manifest: './egen-config.json', grants: {} }] });
+  assert.equal(runSync(root).status, 0);
+  writeFileSync(join(root, 'egen-config.json'), JSON.stringify(manifest({ name: 'studio-renomme', navigation: { mode: 'history', basePath: '/' } })));
+  const r = runSync(root, '--check');
+  const out = r.stdout + r.stderr;
+  assert.equal(r.status, 1);
+  assert.match(out, /dérive : le manifeste de @civitas\/esm-studio-app a changé/);
+  assert.match(out, /name : « @civitas\/esm-studio-app » → « studio-renomme »/);
+  assert.match(out, /poignée de main muette/);
+  assert.match(out, /yarn external:sync/);
 });
 
 test('sync : manifeste invalide, doublon et plafond invalide refusés', () => {

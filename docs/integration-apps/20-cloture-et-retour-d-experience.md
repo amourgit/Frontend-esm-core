@@ -38,6 +38,17 @@ Versions publiées : `esm-embed-protocol` 0.5.1, `esm-embed-host` 0.5.0, `esm-em
 - **Plusieurs sessions en parallèle** : des changements concurrents (nettoyage IA, déclaration de Penpot) ont rendu une partie du travail local obsolète. Règle appliquée : `git pull` avant chaque étape, abandon d'un prototype plutôt que doublon.
 - **Environnement de travail sans `yarn`** : le lockfile du Core a dû être régénéré par un workflow temporaire. Un `yarn install` fonctionnel en local évite ce détour.
 
+## 3 bis. Diagnostic d'une intégration muette
+
+Une intégration qui ne fait rien doit le dire. Dans l'ordre :
+
+| Où | Signal | Cause et correction |
+|---|---|---|
+| console de l'iframe (`[egen-embed]`) | `aucune réponse du Shell en 5000 ms` | liste les quatre causes probables avec le nom et les origines utilisés |
+| console du **Core** | `l'app s'annonce « X » mais le Core attend « Y »` | verrou périmé après une reconstruction d'image : `yarn external:sync` |
+| console du **Core** | `l'iframe parle depuis A alors que le Core attend B` | l'app est ouverte depuis une autre URL que celle déclarée (`localhost` ≠ `127.0.0.1`) |
+| `yarn external:check` | `dérive : le manifeste de … a changé (name : … → …)` | même cause, détectée avant d'ouvrir le navigateur |
+
 ## 4. Reste à faire
 
 | Sujet | Détail |
