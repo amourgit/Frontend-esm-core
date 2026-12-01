@@ -307,6 +307,19 @@ export function buildEmbedConfig(embeds) {
   };
 }
 
+/**
+ * Résumé lisible des champs de la déclaration d'une app qui ont changé depuis la synchronisation. Le nom vient en premier :
+ * il conditionne la poignée de main (l'hôte ignore en silence une app qui s'annonce sous un autre nom que le verrou).
+ */
+export function describeDeclarationDrift(frozen, current) {
+  const show = (v) => (typeof v === 'string' ? `« ${v} »` : v === undefined ? 'absent' : JSON.stringify(v));
+  const out = [];
+  for (const k of ['name', 'route', 'navigation', 'capabilities', 'iframe', 'placement', 'extensions', 'version']) {
+    if (JSON.stringify(frozen?.[k]) !== JSON.stringify(current?.[k])) out.push(`${k} : ${show(frozen?.[k])} → ${show(current?.[k])}`);
+  }
+  return out;
+}
+
 /** Droits d'iframe demandés vs approuvés (journal opérateur, `external-apps.status.json`) ; l'effectif est calculé dans le navigateur. */
 export function iframeReport(manifest, approved = {}) {
   const req = manifest.iframe ?? {};
