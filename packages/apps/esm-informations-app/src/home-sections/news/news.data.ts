@@ -1,4 +1,4 @@
-import type { BlogArticle } from './blog-post-card.component';
+import type { BlogArticle } from './blog-section.component';
 
 // Source : esm-informations-app (NewsFeedView). Adapté à la forme `BlogArticle` de l'accueil.
 export const informationsNews: BlogArticle[] = [

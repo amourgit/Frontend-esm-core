@@ -1,7 +1,8 @@
 import React, { useState, useMemo } from 'react';
 import { Newspaper, Search, X, FolderTree, Tag as TagIcon, User, Sparkles, Eye, Heart } from 'lucide-react';
 import { playXboxSound } from '@egen-civitas/esm-framework';
-import { NewsArticleCard, type NewsArticle } from './news-article-card.component';
+import { type NewsArticle } from '../components/article-card.component';
+import { ArticleCardList } from '../components/article-card-list.component';
 import { NewsArticleReaderModal } from './news-article-reader-modal.component';
 import { type AudienceFilter, matchesAudience } from '../audience/audience';
 import {
@@ -265,7 +266,7 @@ export function NewsFeedView({ onShowNotification, audience = 'all' }: NewsFeedV
       const matchesSearch =
         !searchQuery ||
         art.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        art.summary.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (art.summary ?? art.description ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
         art.author.toLowerCase().includes(searchQuery.toLowerCase()) ||
         art.tags?.some((t) => t.toLowerCase().includes(searchQuery.toLowerCase()));
 
@@ -341,24 +342,19 @@ export function NewsFeedView({ onShowNotification, audience = 'all' }: NewsFeedV
         </div>
       </div>
 
-      {/* ── 2. Single Column Infinite Feed Grid (1 Article per line, 100% width) ── */}
-      <div className="w-full flex flex-col space-y-5 sm:space-y-6">
-        {filteredArticles.length > 0 ? (
-          filteredArticles.map((article) => (
-            <NewsArticleCard
-              key={article.id}
-              article={article}
-              isBookmarked={bookmarkedIds.includes(article.id)}
-              copiedId={copiedId}
-              onArticleClick={(art) => {
-                playXboxSound('select');
-                setSelectedArticle(art);
-              }}
-              onBookmark={handleBookmarkToggle}
-              onShare={handleShareArticle}
-            />
-          ))
-        ) : (
+      {/* ── 2. Single Column Infinite Feed (1 Article per line, 100% width) ── */}
+      <ArticleCardList
+        items={filteredArticles}
+        variant="horizontal"
+        isBookmarked={(article) => bookmarkedIds.includes(article.id)}
+        isCopied={(article) => copiedId === article.id}
+        onOpen={(article) => {
+          playXboxSound('select');
+          setSelectedArticle(article);
+        }}
+        onBookmark={handleBookmarkToggle}
+        onShare={handleShareArticle}
+        emptyState={
           <div className="w-full py-16 text-center space-y-3 rounded-2xl bg-card border border-border">
             <Newspaper className="w-10 h-10 text-muted-foreground mx-auto" />
             <div className="text-base font-bold text-foreground">Aucun article ne correspond à vos critères</div>
@@ -375,8 +371,8 @@ export function NewsFeedView({ onShowNotification, audience = 'all' }: NewsFeedV
               Réinitialiser les filtres
             </button>
           </div>
-        )}
-      </div>
+        }
+      />
 
       {/* ── 3. Full Article Reader Modal ── */}
       <NewsArticleReaderModal

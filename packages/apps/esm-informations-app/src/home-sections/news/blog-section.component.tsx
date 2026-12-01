@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Bookmark } from 'lucide-react';
-import { Section, SectionAction, SectionGrid } from '@egen-civitas/esm-framework';
-import { BlogPostCard, type BlogArticle } from './blog-post-card.component';
+import { Section, SectionAction } from '@egen-civitas/esm-framework';
+import { ArticleCardList } from '../../components/article-card-list.component';
+import { type ArticleCardItem, type ArticleCardOptions } from '../../components/article-card.component';
 import { BlogArticleModal } from './blog-article-modal.component';
 
 // =============================================================================
@@ -17,7 +18,18 @@ import { BlogArticleModal } from './blog-article-modal.component';
 //  squelette `Section` du framework : l'appelant ne l'enveloppe plus.
 // =============================================================================
 
-export type { BlogArticle };
+export type BlogArticle = ArticleCardItem;
+
+// Sections visibles sur les cartes « cover » de l'accueil : pas de badges sur le
+// visuel ni de pied de carte (stats / partage / CTA) — la carte entière ouvre l'article.
+const HOME_CARD_OPTIONS: ArticleCardOptions = {
+  showMediaBadges: false,
+  showFeaturedBadge: false,
+  showTags: false,
+  showStats: false,
+  showShareButton: false,
+  showOpenButton: false,
+};
 
 export interface BlogSectionProps {
   articles: BlogArticle[];
@@ -94,22 +106,19 @@ export function BlogSection({
         }
       >
         {' '}
-        {shown.length > 0 ? (
-          <SectionGrid columns={{ base: 1, sm: 2, lg: 3 }} gap="lg">
-            {' '}
-            {shown.map((article) => (
-              <BlogPostCard
-                key={article.id}
-                article={article}
-                isBookmarked={bookmarkedIds.includes(article.id)}
-                onOpen={setSelectedArticle}
-                onToggleBookmark={handleToggleBookmark}
-              />
-            ))}{' '}
-          </SectionGrid>
-        ) : (
-          <p className="m-0 py-8 text-center text-sm text-muted-foreground">Aucun article dans vos favoris.</p>
-        )}{' '}
+        <ArticleCardList
+          items={shown}
+          variant="cover"
+          columns={{ base: 1, sm: 2, lg: 3 }}
+          gap="lg"
+          cardOptions={HOME_CARD_OPTIONS}
+          isBookmarked={(article) => bookmarkedIds.includes(article.id)}
+          onOpen={setSelectedArticle}
+          onBookmark={handleToggleBookmark}
+          emptyState={
+            <p className="m-0 py-8 text-center text-sm text-muted-foreground">Aucun article dans vos favoris.</p>
+          }
+        />
       </Section>{' '}
       <BlogArticleModal
         article={selectedArticle}

@@ -2,7 +2,7 @@ import React, { useRef } from 'react';
 import { AudienceBadge } from '../audience/audience-badge.component';
 import { Bookmark, Share2, Check, Clock, Sparkles, Eye, Heart, Tag } from 'lucide-react';
 import { CardModal, playXboxSound } from '@egen-civitas/esm-framework';
-import { type NewsArticle } from './news-article-card.component';
+import { type NewsArticle } from '../components/article-card.component';
 
 interface NewsArticleReaderModalProps {
   article: NewsArticle | null;
@@ -81,7 +81,7 @@ export function NewsArticleReaderModal({
                     className="w-full h-full rounded-full object-cover"
                   />
                 ) : (
-                  article.author
+                  (article.author ?? '')
                     .split(' ')
                     .map((n) => n[0])
                     .join('')

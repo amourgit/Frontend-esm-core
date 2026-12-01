@@ -1,7 +1,7 @@
 import React, { useRef } from 'react';
 import { Bookmark, Share2, Check } from 'lucide-react';
 import { CardModal } from '@egen-civitas/esm-framework';
-import type { BlogArticle } from './blog-post-card.component';
+import type { BlogArticle } from './blog-section.component';
 import styles from './blog-section.module.css';
 
 export interface BlogArticleModalProps {
@@ -49,7 +49,7 @@ export function BlogArticleModal({
           />
           <div className={styles.modalBannerGradient} />
           <div className={styles.modalBannerMeta}>
-            <span className={styles.modalCategory}>{article.category}</span>
+            {article.category && <span className={styles.modalCategory}>{article.category}</span>}
             <h2 className={styles.modalTitle}>{article.title}</h2>
           </div>
         </div>
@@ -58,7 +58,7 @@ export function BlogArticleModal({
           <div className={styles.modalAuthorRow}>
             <div className={styles.modalAuthorLeft}>
               <div className={styles.modalAvatar}>
-                {article.author
+                {(article.author ?? '')
                   .split(' ')
                   .map((n) => n[0])
                   .join('')}
@@ -94,7 +94,7 @@ export function BlogArticleModal({
             </div>
           </div>
 
-          <p className={styles.modalLead}>« {article.description} »</p>
+          <p className={styles.modalLead}>« {article.description ?? article.summary} »</p>
 
           <div className={styles.modalContent}>
             {article.content?.map((paragraph, idx) => (
