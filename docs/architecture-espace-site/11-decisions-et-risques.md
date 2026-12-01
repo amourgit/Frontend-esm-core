@@ -1,0 +1,51 @@
+# 11 — Décisions (ADR) et risques
+
+> Décisions prises pour avancer sans blocage (principe : trancher selon les conventions du projet, rester réversible).
+> Chaque décision a un statut : **Retenue** (appliquée par le plan) ou **Ouverte** (à confirmer au moment indiqué).
+
+## 1. Décisions
+
+| # | Décision | Alternatives écartées | Raison | Statut |
+| --- | --- | --- | --- | --- |
+| D1 | Interrupteur `EGEN_CTX_MODE` ∈ `off`/`spaces`/`full`, **éteint par défaut** | Booléen simple ; un drapeau par niveau | Calqué sur `EGEN_TENANT_MODE` (cohérence, connu des équipes) ; 3 états couvrent les besoins | Retenue |
+| D2 | Réglages de déploiement (catégorie A) **autoritaires** ; structure (B) superposable | Tout fusionner dans une seule pile | Sinon l'administration rallume ce que l'exploitant a éteint | Retenue |
+| D3 | Appartenance **Site → Espaces** par `spaces: string[]` (défaut `['*']`), héritée par les enfants | `spaceId` unique obligatoire ; sites imbriqués sous l'espace | Un regroupement fonctionnel sert souvent plusieurs audiences ; compatibilité avec les sites existants | Retenue |
+| D4 | Sans site actif, **tout est visible** (vue « tous les sites ») | Masquer les contributions ciblées | Cohérent avec le sélecteur « tous » ; pas d'écran vide surprenant | Retenue |
+| D5 | Cibler un site couvre ses **descendants** par défaut (`sitesScope: 'subtree'`) | `self` par défaut | Évite de redéclarer tout le sous-arbre ; `self` reste disponible | Retenue |
+| D6 | Clé `meta.spaces` **alias additif** de `workspaces` (dépréciation douce) | Renommage cassant | Aucune app existante ne doit casser | Retenue |
+| D7 | Store neutre `egen-contribution-context` (contrat public) en plus de `egen-spaces-sites` | Le framework lit `egen-spaces-sites` | Le framework ne doit pas connaître la forme du store du Core | Retenue |
+| D8 | Visibilité = **fonction pure** du framework | Logique dans chaque app | Testable, partagée, générique | Retenue |
+| D9 | Administration **dans** `esm-spaces-sites-app`, isolée et lazy | App séparée dès le départ | Propriétaire naturel du contexte ; moins de coordination ; extraction possible (règle de dépendance) | Retenue |
+| D10 | L'administration **n'édite jamais** les `meta` d'un `routes.json` ; elle écrit des **affectations** (surcouche) | Édition des `meta` ; lecture seule pure | Une source de déclaration, une surcouche explicite (R3) | Retenue |
+| D11 | Application **immédiate** des changements d'admin (pas de brouillon en v1) | Brouillon/publication | Simplicité ; brouillon en horizon | Retenue |
+| D12 | Persistance via **adaptateurs** (`memory`, `local`, `http`) ; v1 livre `memory` + `local` + **contrat** `http` | Backend obligatoire | Le backend est hors périmètre ; le port rend son ajout trivial | Retenue |
+| D13 | « Supprimer » une entrée héritée d'une couche basse = **désactivation** (`enabled:false`) | Suppression de la couche basse | La fusion est une superposition | Retenue |
+| D14 | Gabarits : un seul intégré (`empty`) ; exemples hors paquet | Livrer des espaces par défaut | P3 : rien d'organisationnel dans le code | Retenue |
+| D15 | Gating admin : `privileges` + garde de page + rappel « pas une sécurité » | Seulement masquer l'entrée | P9 | Retenue |
+| D16 | Pas de paquet `esm-context*` ; vocabulaire « noyau de contexte » | Réutiliser `esm-context` | Collision avec l'`AppContext` du framework | Retenue |
+| D17 | `EGEN_CTX_TENANT_SCOPED` optionnel (préfixe tenant des clés) | Config par tenant depuis le backend | Besoin réel mais backend hors périmètre | Retenue |
+| D18 | Le Site actif est lu dans l'URL par le **gabarit de route** configuré (`sites.route`), l'Espace par un **paramètre** (`?space=`) | Espace dans le chemin (`/{espace}/…`) | Le préfixage des routes est un chantier lourd (horizon) ; le paramètre est additif et sans risque | Retenue |
+| D19 | Les icônes d'espace/site passent par la **liste blanche** d'icônes de la navigation | Icônes libres | Cohérence et sécurité (pas de chargement arbitraire) | Retenue |
+| D22 | **Affectations** de contributions (clé `<module>/<extension>`) dans la configuration, publiées dans le store neutre (`overrides`) | Valeurs d'espace dans les `routes.json` | Une app livrée ne connaît pas les `id` d'un client ; aucune valeur de client dans le dépôt | Retenue |
+| D23 | Aucun `id` d'espace/site de client dans un `routes.json` du dépôt (test 4.2) | Tolérance | P3 | Retenue |
+| D20 | Réutilisation de l'éditeur de config d'`esm-implementer-tools-app` pour les **paramètres génériques** : décision **après inventaire** (phase 6, 6.10) | Réécrire un éditeur | Ne pas dupliquer l'existant | **Ouverte** (6.10) |
+| D21 | Format et point d'accès du backend (`http`) | — | Dépend de l'équipe backend | **Ouverte** (phase 7, 7.6 : contrat proposé) |
+
+## 2. Risques
+
+| # | Risque | Prob. | Impact | Parade |
+| --- | --- | --- | --- | --- |
+| R1 | **Régression de déploiement** : défaut `off` retire des sélecteurs actuellement visibles | Élevée | Moyen | Note de migration + `example.env` + mention dans le CHANGELOG + `EGEN_CTX_MODE=full` dans l'`.env` local du Core de référence (10.7) |
+| R2 | Dérive des tables de pont `.env` | Moyenne | Élevé (variable ignorée en silence) | Test de dérive (1.7) |
+| R3 | **Double source de vérité** : `meta` des apps vs ce que l'admin affiche | Moyenne | Moyen | Lecture seule (D10) ; la config n'écrase jamais les `meta` d'une app |
+| R4 | Shell pré-compilé sans le helper du framework | Élevée | Élevé (TopBar) | Repli local identique + test des deux chemins |
+| R5 | Changements d'admin perdus (mémoire) | Élevée si mal compris | Moyen | Bandeau « non persisté », adaptateur `local`, export |
+| R6 | Boucle URL ↔ store | Moyenne | Moyen | Comparaison avant écriture + test |
+| R7 | Arbre de sites très profond/large : lenteur du sélecteur et de l'admin | Faible | Moyen | Résolution d'ancêtres mémoïsée, rendu virtualisé si > N nœuds (9.4) |
+| R8 | Confusion « masquage = sécurité » | Moyenne | Élevé | Mentions explicites (P9, bandeau d'admin, doc) |
+| R9 | Fuite de valeurs métier (tests, démos, traductions) | Moyenne | Faible/Moyen | Test d'architecture (10.4) |
+| R10 | Surcharge du framework (trop de notions) | Faible | Moyen | Revue « générique ? » à chaque PR framework ; test de généricité (3.2) |
+| R11 | Publication framework retardée → Core bloqué | Moyenne | Moyen | Phases ordonnées ; repli local ; étapes « publication » explicites |
+| R12 | Verrou `EGEN_CTX_LOCK` contourné par l'UI | Faible | Élevé | Le refus est dans le **noyau**, pas dans l'UI ; test |
+| R13 | Quota `localStorage` dépassé / navigateur privé | Moyenne | Faible | Gestion d'erreur + message ; repli mémoire |
+| R14 | Identifiants réutilisés après suppression | Faible | Moyen | `id` figé ; garde de suppression ; inventaire des références |

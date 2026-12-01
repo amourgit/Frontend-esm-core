@@ -1,0 +1,272 @@
+# Suivi d'avancement — Architecture Tenant → Espace → Site → Apps
+
+> **Point de reprise** : _aucune étape démarrée_. Prochaine étape : **0.1** (lecture du dossier).
+> **Règle** : mettre à jour ce fichier à **chaque** étape terminée (case, commit, décisions, pièges) **avant** de pousser.
+> Dossier de conception : [`00-LISEZ-MOI.md`](./00-LISEZ-MOI.md). Guide du développeur : [`10-guide-developpeur.md`](./10-guide-developpeur.md).
+
+## 1. Tableau de bord
+
+| Phase | Titre | Étapes | Faites | État |
+| --- | --- | --- | --- | --- |
+| 0 | [Cadrage, état de référence, branche](./phases/PHASE-00-cadrage.md) | 8 | 0 | À faire |
+| 1 | [Interrupteur maître et canal `.env` (`EGEN_CTX_*`)](./phases/PHASE-01-interrupteur-et-env.md) | 16 | 0 | À faire |
+| 2 | [Noyau de contexte (modèle, sources, store, URL)](./phases/PHASE-02-noyau-de-contexte.md) | 15 | 0 | À faire |
+| 3 | [Moteur de filtrage par Espace et par Site](./phases/PHASE-03-moteur-de-filtrage.md) | 13 | 0 | À faire |
+| 4 | [Déclarations par les apps (internes et externes) et affectations](./phases/PHASE-04-declarations-des-apps.md) | 12 | 0 | À faire |
+| 5 | [Reconstruction de l'app « Sites »](./phases/PHASE-05-app-sites.md) | 11 | 0 | À faire |
+| 6 | [Espace d'administration](./phases/PHASE-06-administration.md) | 16 | 0 | À faire |
+| 7 | [Persistance, import/export, audit](./phases/PHASE-07-persistance-et-audit.md) | 10 | 0 | À faire |
+| 8 | [Gabarits et amorçage](./phases/PHASE-08-gabarits-et-amorcage.md) | 7 | 0 | À faire |
+| 9 | [Durcissement : accessibilité, i18n, performance, sécurité, hors-ligne, multi-tenant](./phases/PHASE-09-durcissement.md) | 11 | 0 | À faire |
+| 10 | [Documentation, tests d'architecture, release, migration](./phases/PHASE-10-documentation-et-livraison.md) | 9 | 0 | À faire |
+| 11 | [Horizon (hors périmètre immédiat, cadré)](./phases/PHASE-11-horizon.md) | 0 | 0 | À faire |
+| **Total** | | **128** | **0** | |
+
+Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait · `[!]` bloqué (voir §5 Questions).
+
+## 2. Base de référence (à remplir à l'étape 0.2)
+
+| Commande | Résultat (vert/rouge) | Tests rouges connus (noms) | Date |
+| --- | --- | --- | --- |
+| `test` — `@egen/esm-spaces-sites-app` | | | |
+| `test` — `@egen/esm-sites-app` | | | |
+| `test` — `@egen/esm-navigation-app` | | | |
+| `build` — `@egen/esm-spaces-sites-app` | | | |
+| `typescript` — `@egen/esm-spaces-sites-app` | | | |
+| framework `esm-extensions` (test) | | | |
+| framework `esm-tenant` (test) | | | |
+
+## 3. Étapes (cocher au fur et à mesure ; ajouter le commit ou la PR)
+
+Format d'une ligne : `- [ ] **N.M** Titre — _commit/PR :_ — _notes :_`
+
+### Phase 0 — Cadrage, état de référence, branche
+
+- [ ] **0.1** Lire le dossier dans l'ordre — _commit/PR :_ — _notes :_
+- [ ] **0.2** Mesurer l'état de référence (avant de toucher à quoi que ce soit) — _commit/PR :_ — _notes :_
+- [ ] **0.3** Convention de branches et de publication — _commit/PR :_ — _notes :_
+- [ ] **0.4** Inventaire des usages existants (grep outillé) — _commit/PR :_ — _notes :_
+- [ ] **0.5** Comprendre le modèle à imiter : le système tenant — _commit/PR :_ — _notes :_
+- [ ] **0.6** Comprendre la configuration runtime du Core — _commit/PR :_ — _notes :_
+- [ ] **0.7** Confirmer les décisions ouvertes et figer — _commit/PR :_ — _notes :_
+- [ ] **0.8** Critères de sortie de la phase 0 — _commit/PR :_ — _notes :_
+
+### Phase 1 — Interrupteur maître et canal `.env` (`EGEN_CTX_*`)
+
+- [ ] **1.1** Déclarer les types `Window` — _commit/PR :_ — _notes :_
+- [ ] **1.2** Autoriser le préfixe public — _commit/PR :_ — _notes :_
+- [ ] **1.3** Défauts du framework — _commit/PR :_ — _notes :_
+- [ ] **1.4** Pont de build du shell — _commit/PR :_ — _notes :_
+- [ ] **1.5** Pont de dev (`egen develop`) — _commit/PR :_ — _notes :_
+- [ ] **1.6** Tests du pont du shell — _commit/PR :_ — _notes :_
+- [ ] **1.7** Test de dérive des tables — _commit/PR :_ — _notes :_
+- [ ] **1.8** Publier le framework — _commit/PR :_ — _notes :_
+- [ ] **1.9** Pont de production du Core — _commit/PR :_ — _notes :_
+- [ ] **1.10** Documenter dans `example.env` — _commit/PR :_ — _notes :_
+- [ ] **1.11** `kernel/deployment.ts` (le lecteur unique) — _commit/PR :_ — _notes :_
+- [ ] **1.12** Protéger le runtime par l'interrupteur — _commit/PR :_ — _notes :_
+- [ ] **1.13** Publier l'état « éteint » (écrivain unique, version minimale) — _commit/PR :_ — _notes :_
+- [ ] **1.14** Test d'acceptation de l'interrupteur (le « test qui prouve ») — _commit/PR :_ — _notes :_
+- [ ] **1.15** Vérification manuelle en développement — _commit/PR :_ — _notes :_
+- [ ] **1.16** Documentation et suivi — _commit/PR :_ — _notes :_
+
+### Phase 2 — Noyau de contexte (modèle, sources, store, URL)
+
+- [ ] **2.1** Fixtures et utilitaires de test neutres — _commit/PR :_ — _notes :_
+- [ ] **2.2** `kernel/model.ts` : types, identifiants, migrations — _commit/PR :_ — _notes :_
+- [ ] **2.3** Refonte de `config-schema.ts` (suppression des valeurs métier) — _commit/PR :_ — _notes :_
+- [ ] **2.4** `kernel/sources.ts` : fusion des couches — _commit/PR :_ — _notes :_
+- [ ] **2.5** Validation tolérante et tampon de diagnostic — _commit/PR :_ — _notes :_
+- [ ] **2.6** Lien Espace ↔ Site dans le registre — _commit/PR :_ — _notes :_
+- [ ] **2.7** `kernel/active-context.ts` : résolution du contexte actif — _commit/PR :_ — _notes :_
+- [ ] **2.8** URL et mémoire : entrées et sorties — _commit/PR :_ — _notes :_
+- [ ] **2.9** Étendre le store existant (sans le casser) — _commit/PR :_ — _notes :_
+- [ ] **2.10** Publier le store neutre complet — _commit/PR :_ — _notes :_
+- [ ] **2.11** Câblage dans `startupApp()` — _commit/PR :_ — _notes :_
+- [ ] **2.12** Sélecteurs : zéro élément, filtrage par espace — _commit/PR :_ — _notes :_
+- [ ] **2.13** Mode `spaces` : ignorer les sites — _commit/PR :_ — _notes :_
+- [ ] **2.14** Test d'intégration du noyau — _commit/PR :_ — _notes :_
+- [ ] **2.15** Documentation et suivi — _commit/PR :_ — _notes :_
+
+### Phase 3 — Moteur de filtrage par Espace et par Site
+
+- [ ] **3.1** Types de contribution — _commit/PR :_ — _notes :_
+- [ ] **3.2** `isContributionVisible` (la fonction pure) — _commit/PR :_ — _notes :_
+- [ ] **3.3** Lecture du contexte (getter + hook) — _commit/PR :_ — _notes :_
+- [ ] **3.4** Exports publics et mocks — _commit/PR :_ — _notes :_
+- [ ] **3.5** Test de généricité du framework — _commit/PR :_ — _notes :_
+- [ ] **3.6** Publier le framework — _commit/PR :_ — _notes :_
+- [ ] **3.7** Le noyau utilise le contrat du framework — _commit/PR :_ — _notes :_
+- [ ] **3.8** La navigation filtre par Espace **et** Site — _commit/PR :_ — _notes :_
+- [ ] **3.9** Réactivité — _commit/PR :_ — _notes :_
+- [ ] **3.10** Fil d'Ariane — _commit/PR :_ — _notes :_
+- [ ] **3.11** Inventaire des autres consommateurs de contributions — _commit/PR :_ — _notes :_
+- [ ] **3.12** Test d'intégration bout en bout — _commit/PR :_ — _notes :_
+- [ ] **3.13** Documentation et suivi — _commit/PR :_ — _notes :_
+
+### Phase 4 — Déclarations par les apps (internes et externes) et affectations
+
+- [ ] **4.1** Inventaire des `meta` de contexte existantes — _commit/PR :_ — _notes :_
+- [ ] **4.2** Étendre le test de cohérence des routes — _commit/PR :_ — _notes :_
+- [ ] **4.3** Sites déclarés par les apps : champ d'appartenance — _commit/PR :_ — _notes :_
+- [ ] **4.4** Modèle des affectations (configuration) — _commit/PR :_ — _notes :_
+- [ ] **4.5** Clé de contribution (identité stable) — _commit/PR :_ — _notes :_
+- [ ] **4.6** Publier les affectations dans le store neutre — _commit/PR :_ — _notes :_
+- [ ] **4.7** La navigation applique les affectations — _commit/PR :_ — _notes :_
+- [ ] **4.8** Migrer les apps internes (supprimer les valeurs de client) — _commit/PR :_ — _notes :_
+- [ ] **4.9** Apps externes : traversée sans altération — _commit/PR :_ — _notes :_
+- [ ] **4.10** Outillage d'échafaudage — _commit/PR :_ — _notes :_
+- [ ] **4.11** Guide pour les équipes d'apps — _commit/PR :_ — _notes :_
+- [ ] **4.12** Suivi — _commit/PR :_ — _notes :_
+
+### Phase 5 — Reconstruction de l'app « Sites »
+
+- [ ] **5.1** Inventaire de l'existant — _commit/PR :_ — _notes :_
+- [ ] **5.2** Concevoir la cible (décisions) — _commit/PR :_ — _notes :_
+- [ ] **5.3** Supprimer les données et les entrées en dur — _commit/PR :_ — _notes :_
+- [ ] **5.4** Page « Liste des sites » — _commit/PR :_ — _notes :_
+- [ ] **5.5** Page « Site actif » (hôte) — _commit/PR :_ — _notes :_
+- [ ] **5.6** Onglet « Applications » du site — _commit/PR :_ — _notes :_
+- [ ] **5.7** Slot `site-section-slot` et documentation — _commit/PR :_ — _notes :_
+- [ ] **5.8** `home-sections` — _commit/PR :_ — _notes :_
+- [ ] **5.9** Traductions et neutralité — _commit/PR :_ — _notes :_
+- [ ] **5.10** Tests de l'app — _commit/PR :_ — _notes :_
+- [ ] **5.11** Suivi — _commit/PR :_ — _notes :_
+
+### Phase 6 — Espace d'administration
+
+- [ ] **6.1** Inventaire de l'existant réutilisable — _commit/PR :_ — _notes :_
+- [ ] **6.2** Squelette : route, entrée de navigation, chargement différé, gating — _commit/PR :_ — _notes :_
+- [ ] **6.3** `kernel/commands.ts` : commandes sur les Espaces — _commit/PR :_ — _notes :_
+- [ ] **6.4** Commandes sur les Sites — _commit/PR :_ — _notes :_
+- [ ] **6.5** Commandes sur les réglages et les affectations — _commit/PR :_ — _notes :_
+- [ ] **6.6** Annuler / rétablir — _commit/PR :_ — _notes :_
+- [ ] **6.7** Verrou et diagnostic exposés à l'interface — _commit/PR :_ — _notes :_
+- [ ] **6.8** Coque de l'administration — _commit/PR :_ — _notes :_
+- [ ] **6.9** Écran « État / Diagnostic » — _commit/PR :_ — _notes :_
+- [ ] **6.10** Écran « Espaces » — _commit/PR :_ — _notes :_
+- [ ] **6.11** Écran « Sites » (arbre) — _commit/PR :_ — _notes :_
+- [ ] **6.12** Écran « Contributions » (inventaire + affectations) — _commit/PR :_ — _notes :_
+- [ ] **6.13** Écran « Paramètres » — _commit/PR :_ — _notes :_
+- [ ] **6.14** Internationalisation — _commit/PR :_ — _notes :_
+- [ ] **6.15** Tests d'ensemble — _commit/PR :_ — _notes :_
+- [ ] **6.16** Suivi — _commit/PR :_ — _notes :_
+
+### Phase 7 — Persistance, import/export, audit
+
+- [ ] **7.1** Le port de persistance — _commit/PR :_ — _notes :_
+- [ ] **7.2** Adaptateur `memory` — _commit/PR :_ — _notes :_
+- [ ] **7.3** Adaptateur `local` — _commit/PR :_ — _notes :_
+- [ ] **7.4** Lecture de la couche `persisted` au démarrage — _commit/PR :_ — _notes :_
+- [ ] **7.5** Chemin d'écriture et statut — _commit/PR :_ — _notes :_
+- [ ] **7.6** Contrat et adaptateur `http` — _commit/PR :_ — _notes :_
+- [ ] **7.7** Export / import avec prévisualisation du diff — _commit/PR :_ — _notes :_
+- [ ] **7.8** Journal d'audit — _commit/PR :_ — _notes :_
+- [ ] **7.9** Réinitialisation maîtrisée — _commit/PR :_ — _notes :_
+- [ ] **7.10** Suivi — _commit/PR :_ — _notes :_
+
+### Phase 8 — Gabarits et amorçage
+
+- [ ] **8.1** Gabarit intégré `empty` et chargeur — _commit/PR :_ — _notes :_
+- [ ] **8.2** Exemples de gabarits dans le dépôt — _commit/PR :_ — _notes :_
+- [ ] **8.3** Test de validité des exemples — _commit/PR :_ — _notes :_
+- [ ] **8.4** Corriger `egen-config.example.json` — _commit/PR :_ — _notes :_
+- [ ] **8.5** Écran d'accueil de l'administration (démarrage assisté) — _commit/PR :_ — _notes :_
+- [ ] **8.6** Préserver le comportement du déploiement de référence — _commit/PR :_ — _notes :_
+- [ ] **8.7** Documentation et suivi — _commit/PR :_ — _notes :_
+
+### Phase 9 — Durcissement : accessibilité, i18n, performance, sécurité, hors-ligne, multi-tenant
+
+- [ ] **9.1** Accessibilité — _commit/PR :_ — _notes :_
+- [ ] **9.2** Internationalisation — _commit/PR :_ — _notes :_
+- [ ] **9.3** Robustesse (aucun écran cassé) — _commit/PR :_ — _notes :_
+- [ ] **9.4** Performance — _commit/PR :_ — _notes :_
+- [ ] **9.5** Hors-ligne — _commit/PR :_ — _notes :_
+- [ ] **9.6** Multi-tenant (`EGEN_CTX_TENANT_SCOPED`) — _commit/PR :_ — _notes :_
+- [ ] **9.7** Revue de sécurité — _commit/PR :_ — _notes :_
+- [ ] **9.8** Journalisation et télémétrie — _commit/PR :_ — _notes :_
+- [ ] **9.9** Cas limites de navigation — _commit/PR :_ — _notes :_
+- [ ] **9.10** Responsive — _commit/PR :_ — _notes :_
+- [ ] **9.11** Suivi — _commit/PR :_ — _notes :_
+
+### Phase 10 — Documentation, tests d'architecture, release, migration
+
+- [ ] **10.1** Refonte du README de `esm-spaces-sites-app` — _commit/PR :_ — _notes :_
+- [ ] **10.2** Guides — _commit/PR :_ — _notes :_
+- [ ] **10.3** Schéma des routes — _commit/PR :_ — _notes :_
+- [ ] **10.4** Test d'architecture « aucune valeur en dur » — _commit/PR :_ — _notes :_
+- [ ] **10.5** Test d'architecture « dépendances » — _commit/PR :_ — _notes :_
+- [ ] **10.6** Test E2E léger — _commit/PR :_ — _notes :_
+- [ ] **10.7** Migration et compatibilité — _commit/PR :_ — _notes :_
+- [ ] **10.8** Check-list de livraison — _commit/PR :_ — _notes :_
+- [ ] **10.9** Clôture et retour d'expérience — _commit/PR :_ — _notes :_
+
+### Phase 11 — Horizon (hors périmètre immédiat, cadré)
+
+
+## 4. Tableaux à compléter pendant les phases
+
+### 4.1 Consommateurs du store `egen-spaces-sites` (étape 0.4)
+
+| App / fichier | Ce qu'il lit | Risque de casse |
+| --- | --- | --- |
+
+### 4.2 Contributions et `meta` de contexte existantes (étape 4.1)
+
+| App | Extension | Valeur de `workspaces`/`spaces` | Décision | Migrée |
+| --- | --- | --- | --- | --- |
+
+### 4.3 Consommateurs de listes de contributions (étape 3.11)
+
+| App | Liste | Décision (filtrer / non) | Raison |
+| --- | --- | --- | --- |
+
+### 4.4 Inventaire de `esm-sites-app` (étape 5.1)
+
+| Fichier | Rôle | Source de données | Décision |
+| --- | --- | --- | --- |
+
+### 4.5 Mesures de performance (étape 9.4)
+
+| Mesure | Jeu (2 000 sites / 8 niveaux) | Objectif | Résultat |
+| --- | --- | --- | --- |
+| Recalcul complet du noyau | | < 50 ms | |
+| Changement de site actif | | < 16 ms | |
+
+### 4.6 Revue de sécurité (étape 9.7) — preuves
+
+| Ligne de la check-list | Preuve (test / commit) |
+| --- | --- |
+
+## 5. Questions ouvertes (journal des blocages)
+
+Format : `date — étape — question — **proposition de décision** — statut`. Toujours proposer une décision et avancer avec.
+
+| Date | Étape | Question | Décision proposée | Statut |
+| --- | --- | --- | --- | --- |
+
+## 6. Décisions
+
+Les décisions de départ D1 à D23 sont dans [`11-decisions-et-risques.md`](./11-decisions-et-risques.md).
+Toute décision **modifiée ou ajoutée** en cours de route se note ici : `date — D? — ancien → nouveau — raison`.
+
+| Date | Décision | Changement | Raison |
+| --- | --- | --- | --- |
+
+Décisions **ouvertes** à trancher : **D20** (éditeur générique de paramètres, étape 6.1/6.13) · **D21** (contrat de persistance HTTP, étape 7.6).
+
+## 7. Pièges rencontrés (à alimenter)
+
+| Date | Étape | Piège | Parade |
+| --- | --- | --- | --- |
+
+## 8. Commits et publications
+
+| Étape(s) | Dépôt | Commit / PR | Version publiée (le cas échéant) |
+| --- | --- | --- | --- |
+
+## 9. Historique du dossier
+
+| Date | Modification |
+| --- | --- |
+| 2026-12-01 | Création du dossier de conception et du plan (phases 0 à 11), aucune étape exécutée. |
