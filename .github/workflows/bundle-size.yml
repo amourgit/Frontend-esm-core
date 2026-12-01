@@ -41,6 +41,8 @@ jobs:
         with:
           repo-token: "${{ secrets.GITHUB_TOKEN }}"
           minimum-change-threshold: 10000 # 10 KB
-          build-script: "turbo run build --color"
+          # `yarn turbo` : l'action exécute le script hors des scripts package.json,
+          # node_modules/.bin n'est pas dans le PATH — turbo serait introuvable.
+          build-script: "yarn turbo run build --color"
           # Yarn 4 : `--frozen-lockfile` (valeur par défaut de l'action) n'existe plus.
           install-script: "yarn install --immutable"
