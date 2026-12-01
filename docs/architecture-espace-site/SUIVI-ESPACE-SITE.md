@@ -1,6 +1,6 @@
 # Suivi d'avancement — Architecture Tenant → Espace → Site → Apps
 
-> **Point de reprise** : _aucune étape démarrée_. Prochaine étape : **0.1** (lecture du dossier).
+> **Point de reprise** : phase 0 terminée. Prochaine étape : **1.1** (framework : types `Window.egenCtx*`).
 > **Règle** : mettre à jour ce fichier à **chaque** étape terminée (case, commit, décisions, pièges) **avant** de pousser.
 > Dossier de conception : [`00-LISEZ-MOI.md`](./00-LISEZ-MOI.md). Guide du développeur : [`10-guide-developpeur.md`](./10-guide-developpeur.md).
 
@@ -8,7 +8,7 @@
 
 | Phase | Titre | Étapes | Faites | État |
 | --- | --- | --- | --- | --- |
-| 0 | [Cadrage, état de référence, branche](./phases/PHASE-00-cadrage.md) | 8 | 0 | À faire |
+| 0 | [Cadrage, état de référence, branche](./phases/PHASE-00-cadrage.md) | 8 | 8 | Terminée |
 | 1 | [Interrupteur maître et canal `.env` (`EGEN_CTX_*`)](./phases/PHASE-01-interrupteur-et-env.md) | 16 | 0 | À faire |
 | 2 | [Noyau de contexte (modèle, sources, store, URL)](./phases/PHASE-02-noyau-de-contexte.md) | 15 | 0 | À faire |
 | 3 | [Moteur de filtrage par Espace et par Site](./phases/PHASE-03-moteur-de-filtrage.md) | 13 | 0 | À faire |
@@ -20,7 +20,7 @@
 | 9 | [Durcissement : accessibilité, i18n, performance, sécurité, hors-ligne, multi-tenant](./phases/PHASE-09-durcissement.md) | 11 | 0 | À faire |
 | 10 | [Documentation, tests d'architecture, release, migration](./phases/PHASE-10-documentation-et-livraison.md) | 9 | 0 | À faire |
 | 11 | [Horizon (hors périmètre immédiat, cadré)](./phases/PHASE-11-horizon.md) | 0 | 0 | À faire |
-| **Total** | | **128** | **0** | |
+| **Total** | | **128** | **8** | |
 
 Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait · `[!]` bloqué (voir §5 Questions).
 
@@ -28,13 +28,16 @@ Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait · `[!]` bloqué (voir
 
 | Commande | Résultat (vert/rouge) | Tests rouges connus (noms) | Date |
 | --- | --- | --- | --- |
-| `test` — `@egen/esm-spaces-sites-app` | | | |
-| `test` — `@egen/esm-sites-app` | | | |
-| `test` — `@egen/esm-navigation-app` | | | |
-| `build` — `@egen/esm-spaces-sites-app` | | | |
-| `typescript` — `@egen/esm-spaces-sites-app` | | | |
-| framework `esm-extensions` (test) | | | |
-| framework `esm-tenant` (test) | | | |
+| `test` — `@egen/esm-spaces-sites-app` | vert | aucun | 2026-12-01 |
+| `test` — `@egen/esm-sites-app` | vert (13 tests) | aucun | 2026-12-01 |
+| `test` — `@egen/esm-navigation-app` | vert (51 tests) | aucun | 2026-12-01 |
+| `build` — `@egen/esm-spaces-sites-app` | vert | aucun | 2026-12-01 |
+| `typescript` — `@egen/esm-spaces-sites-app` | vert | aucun | 2026-12-01 |
+| framework `esm-extensions` (test) | à mesurer au démarrage de la phase 1 (framework non installé) | — | — |
+| framework `esm-tenant` (test) | à mesurer au démarrage de la phase 1 | — | — |
+| **Chaîne complète Core** `yarn verify` (checks + `turbo run lint test typescript`, 91 tâches) | **vert** avec `--concurrency=4` ; un test de `@egen/ui-kit` (AbortError « animation canceled ») échoue parfois en pleine charge, vert seul (2/2) | `@egen/ui-kit` : instabilité préexistante, non liée au chantier | 2026-12-01 |
+| `yarn test:tools` | vert (78/78) | aucun | 2026-12-01 |
+| `yarn deps:egen:check` | **rouge préexistant** : 3 plages et 2 entrées `yarn.lock` `@egen-civitas/*` en retard (ex. `esm-embed-host` 0.6.0 → 0.7.0) | à traiter hors chantier (ne pas mélanger) | 2026-12-01 |
 
 ## 3. Étapes (cocher au fur et à mesure ; ajouter le commit ou la PR)
 
@@ -42,14 +45,14 @@ Format d'une ligne : `- [ ] **N.M** Titre — _commit/PR :_ — _notes :_`
 
 ### Phase 0 — Cadrage, état de référence, branche
 
-- [ ] **0.1** Lire le dossier dans l'ordre — _commit/PR :_ — _notes :_
-- [ ] **0.2** Mesurer l'état de référence (avant de toucher à quoi que ce soit) — _commit/PR :_ — _notes :_
-- [ ] **0.3** Convention de branches et de publication — _commit/PR :_ — _notes :_
-- [ ] **0.4** Inventaire des usages existants (grep outillé) — _commit/PR :_ — _notes :_
-- [ ] **0.5** Comprendre le modèle à imiter : le système tenant — _commit/PR :_ — _notes :_
-- [ ] **0.6** Comprendre la configuration runtime du Core — _commit/PR :_ — _notes :_
-- [ ] **0.7** Confirmer les décisions ouvertes et figer — _commit/PR :_ — _notes :_
-- [ ] **0.8** Critères de sortie de la phase 0 — _commit/PR :_ — _notes :_
+- [x] **0.1** Lire le dossier dans l'ordre — _commit/PR :_ a7a866e — _notes :_ dossier rédigé puis relu (liens vérifiés, 0 cassé)
+- [x] **0.2** Mesurer l'état de référence (avant de toucher à quoi que ce soit) — _commit/PR :_ — — _notes :_ voir §2 ; chaîne complète 91/91 verte, 78/78 tests d'outils verts
+- [x] **0.3** Convention de branches et de publication — _commit/PR :_ — — _notes :_ hooks husky actifs après install : pre-commit = lint-staged + extract-translations ; pre-push = `yarn verify`. Plus aucun `--no-verify` (consigne du 2026-12-01)
+- [x] **0.4** Inventaire des usages existants (grep outillé) — _commit/PR :_ — — _notes :_ voir §4.1 et §4.2
+- [x] **0.5** Comprendre le modèle à imiter : le système tenant — _commit/PR :_ — — _notes :_ trajet suivi : serve-prod `BRIDGED` / shell `EGEN_TENANT_ENV_TO_WINDOW_KEY` → `window.egenTenant*` → `esm-tenant/src/config/env.ts`
+- [x] **0.6** Comprendre la configuration runtime du Core — _commit/PR :_ — — _notes :_ trajet suivi : `EGEN_CONFIG_URLS` (serve-prod) → `configUrls` → shell `run.ts createConfigLoader` → `provide` → `getConfig`. Essai manuel d'affichage non fait (pas de navigateur)
+- [x] **0.7** Confirmer les décisions ouvertes et figer — _commit/PR :_ — — _notes :_ D20 et D21 restent ouvertes (étapes 6.1/6.13 et 7.6)
+- [x] **0.8** Critères de sortie de la phase 0 — _commit/PR :_ — — _notes :_ phase 0 terminée
 
 ### Phase 1 — Interrupteur maître et canal `.env` (`EGEN_CTX_*`)
 
@@ -210,11 +213,20 @@ Format d'une ligne : `- [ ] **N.M** Titre — _commit/PR :_ — _notes :_`
 
 | App / fichier | Ce qu'il lit | Risque de casse |
 | --- | --- | --- |
+| `esm-navigation-app/src/hooks/useSpacesSitesState.ts` | Store `egen-spaces-sites` (espace/site actifs) | Élevé : alimente le filtrage de la navigation |
+| `esm-navigation-app/src/breadcrumb-context.ts` | Store `egen-spaces-sites` (chaîne de sites du fil d'Ariane) | Moyen |
+| `esm-spaces-sites-app/src/store/*` | Propriétaire (seul écrivain) | — |
+
+Autres inventaires (étape 0.4) : `sites-registry-slot` utilisé par `esm-sites-app` (`index.ts`, `routes.json`) et `esm-spaces-sites-app` (`site-registry.ts`, `config-schema.ts`) ; `isNavEntryInWorkspace` utilisé seulement par `esm-navigation-app` (`buildNavItemsFromSlot.ts` + 2 fichiers de test). Les occurrences de `workspaces` dans `packages/ui-kit` (blocs `sidebar-10/15`) sont **sans rapport** (composants copiés).
 
 ### 4.2 Contributions et `meta` de contexte existantes (étape 4.1)
 
 | App | Extension | Valeur de `workspaces`/`spaces` | Décision | Migrée |
 | --- | --- | --- | --- | --- |
+| `esm-informations-app` | 12 entrées de navigation | `["intranet"]` | à traiter (4.8) | non |
+| `esm-sites-app` | 5 entrées de navigation | `["intranet"]` | reconstruction (phase 5) | non |
+| `esm-annuaire-app` | 3 entrées de navigation | `["intranet"]` | à traiter (4.8) | non |
+| `esm-offline-tools-app` | 3 entrées de navigation | `["intranet"]` | à traiter (4.8) | non |
 
 ### 4.3 Consommateurs de listes de contributions (étape 3.11)
 
@@ -259,6 +271,9 @@ Décisions **ouvertes** à trancher : **D20** (éditeur générique de paramètr
 
 | Date | Étape | Piège | Parade |
 | --- | --- | --- | --- |
+| 2026-12-01 | 0.2 | `yarn` absent du PATH du bac à sable ; le yarn embarqué (`.yarn/releases`) plante (WASM `libzip`) | `npm i @yarnpkg/cli-dist@4.10.3` dans `/tmp`, wrapper `yarn` : l'installation passe, `yarn.lock` inchangé |
+| 2026-12-01 | 0.2 | `yarn verify` lancé en arrière-plan sans `setsid` : processus tué (SIGHUP, code 129) pris à tort pour un échec de `ui-kit#typescript` | Lancer en `setsid nohup`, relire le journal ; relancer la tâche seule pour trancher |
+| 2026-12-01 | 0.2 | Test `ui-kit` instable en forte parallélité (AbortError d'animation) | `--concurrency=4` ; ne pas l'attribuer au chantier |
 
 ## 8. Commits et publications
 
