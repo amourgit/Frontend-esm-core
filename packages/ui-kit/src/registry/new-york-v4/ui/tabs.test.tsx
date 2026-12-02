@@ -4,6 +4,10 @@ import { describe, expect, it, vi } from 'vitest';
 import '@testing-library/jest-dom/vitest';
 import { Tabs, TabsContent, TabsList, TabsTrigger, tabsFeels, tabsPalettes, type TabsListProps } from './tabs';
 
+// Assertions internes au composant (attributs data-*, feuille de style injectée,
+// goutte CSS de secours) : pas d'équivalent dans les requêtes Testing Library.
+/* eslint-disable testing-library/no-container, testing-library/no-node-access */
+
 // =============================================================================
 //  Tabs « Liquid Waterline » — contrat de configuration
 //  jsdom/happy-dom n'ont pas WebGL : le rendu passe par la goutte CSS de secours,
@@ -66,13 +70,13 @@ describe('Tabs — orientation', () => {
   });
 
   it('la goutte CSS suit l’axe : largeur en horizontal, hauteur en vertical', async () => {
-    const h = renderTabs({ renderer: 'css' }, { orientation: 'horizontal' });
-    const dropH = h.container.querySelector<HTMLElement>('.egen-liquid-drop')!;
+    const { container: containerH, unmount } = renderTabs({ renderer: 'css' }, { orientation: 'horizontal' });
+    const dropH = containerH.querySelector<HTMLElement>('.egen-liquid-drop')!;
     await waitFor(() => expect(dropH.style.transform).toContain('translateX'));
     expect(dropH.style.transform).toContain('scaleY');
-    h.unmount();
-    const v = renderTabs({ renderer: 'css' }, { orientation: 'vertical' });
-    const dropV = v.container.querySelector<HTMLElement>('.egen-liquid-drop')!;
+    unmount();
+    const { container: containerV } = renderTabs({ renderer: 'css' }, { orientation: 'vertical' });
+    const dropV = containerV.querySelector<HTMLElement>('.egen-liquid-drop')!;
     await waitFor(() => expect(dropV.style.transform).toContain('translateY'));
     expect(dropV.style.transform).toContain('scaleX');
   });
@@ -183,7 +187,7 @@ describe('TabsList — sticky', () => {
 
   it('la feuille de style porte la règle sticky', () => {
     renderTabs();
-    expect(document.getElementById('egen-tabs-styles')!.textContent).toContain(
+    expect(document.getElementById('egen-tabs-styles')!).toHaveTextContent(
       '[data-slot="tabs-list"][data-sticky="true"]{position:sticky',
     );
   });
