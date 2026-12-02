@@ -140,7 +140,13 @@ describe('bus d’événements (CustomEvent egen:event)', () => {
     const bus = createEventBridge(window);
     const got: Array<[unknown, any]> = [];
     (bus.subscribe as any)('app.x.m', (p: unknown, m: any) => got.push([p, m]));
-    bus.publish('app.x.m', { from: '@faux/app', meta: { source: 'shell' } }, { moduleName: '@a/b' }, { v: 2, correlationId: 'c1', to: '@c/d' } as any);
+    // Le 4ᵉ argument (`options`) est celui de ce pont ; le type `HostProviders['events']` de l'hôte publié (0.9.0) n'en déclare que 3.
+    (bus.publish as any)(
+      'app.x.m',
+      { from: '@faux/app', meta: { source: 'shell' } },
+      { moduleName: '@a/b' },
+      { v: 2, correlationId: 'c1', to: '@c/d' },
+    );
     window.dispatchEvent(new CustomEvent(EGEN_EVENT, { detail: { topic: 'app.x.m', payload: 'du-core' } }));
     expect(got[0]![1]).toMatchObject({ source: '@a/b', v: 2, correlationId: 'c1', to: '@c/d' });
     expect(typeof got[0]![1].id).toBe('string');
