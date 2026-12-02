@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Tabs, TabsList, TabsTrigger } from '@egen-civitas/esm-framework';
+import { Tabs, TabsList, TabsTrigger } from '@egen/ui-kit/components/autres/tabs';
 import { useTranslation } from 'react-i18next';
 import { Configuration } from '../configuration/configuration.component';
 import { FrontendModules } from '../frontend-modules/frontend-modules.component';
@@ -21,11 +21,7 @@ interface SwitcherItem {
   text: string;
 }
 
-export default function Popup({
-  frontendModules,
-  backendDependencies,
-  visibleTabIndex = 0,
-}: DevToolsPopupProps) {
+export default function Popup({ frontendModules, backendDependencies, visibleTabIndex = 0 }: DevToolsPopupProps) {
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState(visibleTabIndex ? visibleTabIndex : 0);
   const tabContent = useMemo(() => {
@@ -46,11 +42,19 @@ export default function Popup({
         <div className={styles.tabs}>
           <Tabs value={String(activeTab)} onValueChange={(value) => setActiveTab(Number(value))}>
             <TabsList className={styles.contentSwitcher}>
-            <TabsTrigger value="0" className="darkThemeSwitch">{t('configuration', 'Configuration')}</TabsTrigger>
-            <TabsTrigger value="1" className="darkThemeSwitch">{t('frontendModules', 'Frontend modules')}</TabsTrigger>
-            <TabsTrigger value="2" className="darkThemeSwitch">{t('backendModules', 'Backend modules')}</TabsTrigger>
-            <TabsTrigger value="3" className="darkThemeSwitch">{t('featureFlags', 'Feature flags')}</TabsTrigger>
-          </TabsList>
+              <TabsTrigger value="0" className="darkThemeSwitch">
+                {t('configuration', 'Configuration')}
+              </TabsTrigger>
+              <TabsTrigger value="1" className="darkThemeSwitch">
+                {t('frontendModules', 'Frontend modules')}
+              </TabsTrigger>
+              <TabsTrigger value="2" className="darkThemeSwitch">
+                {t('backendModules', 'Backend modules')}
+              </TabsTrigger>
+              <TabsTrigger value="3" className="darkThemeSwitch">
+                {t('featureFlags', 'Feature flags')}
+              </TabsTrigger>
+            </TabsList>
           </Tabs>
         </div>
       </div>
