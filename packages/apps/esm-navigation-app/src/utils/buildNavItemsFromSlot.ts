@@ -10,7 +10,10 @@ type Translate = (key: string, defaultValue: string) => string;
  * un shell antérieur à esm-framework 1.2 n'expose pas `isNavEntryInWorkspace`. On l'utilise quand il est là,
  * sinon on applique la même règle (absent, vide ou '*' = tous les espaces) plutôt que de faire planter la TopBar.
  */
-function visibleInWorkspace(meta: NavEntryMeta, workspaceId: string): boolean {
+function visibleInWorkspace(meta: NavEntryMeta, workspaceId: string | null): boolean {
+  // Aucun Espace actif (système de contexte éteint, ou aucun Espace configuré) : AUCUN filtrage par espace.
+  // Une entrée déclarée pour un Espace précis ne doit pas disparaître parce que le déploiement n'utilise pas d'Espaces.
+  if (!workspaceId) return true;
   if (typeof isNavEntryInWorkspace === 'function') return isNavEntryInWorkspace(meta, workspaceId);
   const list = meta.workspaces;
   return !list || list.length === 0 || list.includes('*') || list.includes(workspaceId);
@@ -34,7 +37,8 @@ interface SectionDraft {
  * `topbar-nav-slot`. Aucune donnée codée en dur : sans déclaration, la navigation est vide.
  *
  * - Filtrage par espace : une entrée n'est retenue que si `isNavEntryInWorkspace(meta, workspaceId)`.
- *   La section d'un espace est composée des seules entrées qui y sont visibles ; une section sans
+ *   SANS Espace actif (`workspaceId` nul ou vide : système de contexte éteint, ou aucun Espace configuré), rien n'est
+ *   filtré : tout s'affiche, comme si le système n'existait pas. La section d'un espace est composée des seules entrées qui y sont visibles ; une section sans
  *   entrée visible n'apparaît pas.
  * - Ordre : celui du slot (`order` dans routes.json) ; les sections sont ordonnées par leur première entrée.
  * - Une app peut contribuer à la section d'une autre app (même `section`).
@@ -43,7 +47,7 @@ interface SectionDraft {
  *   - sinon → menu déroulant ; les entrées sans `group` forment une colonne sans titre, en tête.
  *   - `sectionRoute` rend en plus le bouton de section cliquable (navigation) en plus de son menu.
  */
-export function buildNavItemsFromSlot(entries: SlotNavEntry[], workspaceId: string, t: Translate): NavItem[] {
+export function buildNavItemsFromSlot(entries: SlotNavEntry[], workspaceId: string | null, t: Translate): NavItem[] {
   const sections = new Map<string, SectionDraft>();
 
   for (const entry of entries) {
@@ -54,7 +58,7 @@ export function buildNavItemsFromSlot(entries: SlotNavEntry[], workspaceId: stri
     if (!section) {
       section = {
         key: e.section,
-        label: e.sectionLabelKey ? t(e.sectionLabelKey, e.sectionLabel ?? e.section) : e.sectionLabel ?? e.section,
+        label: e.sectionLabelKey ? t(e.sectionLabelKey, e.sectionLabel ?? e.section) : (e.sectionLabel ?? e.section),
         groups: new Map(),
         entries: [],
       };
@@ -62,7 +66,9 @@ export function buildNavItemsFromSlot(entries: SlotNavEntry[], workspaceId: stri
     }
     // Le libellé de la section vient de la première entrée qui en fournit un.
     if (section.label === e.section && (e.sectionLabel || e.sectionLabelKey)) {
-      section.label = e.sectionLabelKey ? t(e.sectionLabelKey, e.sectionLabel ?? e.section) : e.sectionLabel ?? e.section;
+      section.label = e.sectionLabelKey
+        ? t(e.sectionLabelKey, e.sectionLabel ?? e.section)
+        : (e.sectionLabel ?? e.section);
     }
     if (!section.sectionRoute && e.sectionRoute) section.sectionRoute = stripSlashes(e.sectionRoute);
     section.entries.push(entry);
@@ -71,7 +77,11 @@ export function buildNavItemsFromSlot(entries: SlotNavEntry[], workspaceId: stri
     let group = section.groups.get(groupKey);
     if (!group) {
       group = {
-        title: !e.group ? '' : e.groupLabelKey ? t(e.groupLabelKey, e.groupLabel ?? e.group) : e.groupLabel ?? e.group,
+        title: !e.group
+          ? ''
+          : e.groupLabelKey
+            ? t(e.groupLabelKey, e.groupLabel ?? e.group)
+            : (e.groupLabel ?? e.group),
         items: [],
       };
       section.groups.set(groupKey, group);

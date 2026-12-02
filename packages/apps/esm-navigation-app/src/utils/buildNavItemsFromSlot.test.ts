@@ -31,12 +31,15 @@ describe('buildNavItemsFromSlot', () => {
     expect(buildNavItemsFromSlot([], 'intranet', t)).toEqual([]);
   });
 
-  it('regroupe en section > colonnes > liens, dans l\'ordre du slot', () => {
+  it("regroupe en section > colonnes > liens, dans l'ordre du slot", () => {
     const out = buildNavItemsFromSlot(
       [
         entry({}, 'a-contacts'),
         entry({ label: 'Organigramme', route: 'annuaire/organigramme' }, 'a-orga'),
-        entry({ group: 'structures', groupLabel: 'Structures & Sites', label: 'Pôles', route: '/annuaire/structures' }, 'a-poles'),
+        entry(
+          { group: 'structures', groupLabel: 'Structures & Sites', label: 'Pôles', route: '/annuaire/structures' },
+          'a-poles',
+        ),
       ],
       'intranet',
       t,
@@ -53,9 +56,12 @@ describe('buildNavItemsFromSlot', () => {
     expect(annuaire.subMenus?.[1].items[0].route).toBe('annuaire/structures');
   });
 
-  it('une app peut contribuer à la section d\'une autre app', () => {
+  it("une app peut contribuer à la section d'une autre app", () => {
     const out = buildNavItemsFromSlot(
-      [entry({}, 'annuaire-app'), entry({ group: 'plus', groupLabel: 'Plus', label: 'Export', route: 'annuaire/export' }, 'autre-app')],
+      [
+        entry({}, 'annuaire-app'),
+        entry({ group: 'plus', groupLabel: 'Plus', label: 'Export', route: 'annuaire/export' }, 'autre-app'),
+      ],
       'intranet',
       t,
     );
@@ -65,22 +71,69 @@ describe('buildNavItemsFromSlot', () => {
 
   describe('contexte par espace', () => {
     const entries = [
-      entry({ section: 'informations', sectionLabel: 'Informations', group: 'news', label: 'À la Une', route: 'informations/news', workspaces: ['intranet'] }, 'info-1'),
-      entry({ section: 'partenaires', sectionLabel: 'Partenaires', group: 'projets', label: 'Projets', route: 'partenaires/projets', workspaces: ['extranet'] }, 'par-1'),
-      entry({ section: 'aide', sectionLabel: 'Aide', group: undefined, label: 'Aide', route: 'aide', workspaces: ['*'] }, 'aide-1'),
-      entry({ section: 'recherche', sectionLabel: 'Recherche', group: undefined, label: 'Recherche', route: 'recherche' }, 'rech-1'),
+      entry(
+        {
+          section: 'informations',
+          sectionLabel: 'Informations',
+          group: 'news',
+          label: 'À la Une',
+          route: 'informations/news',
+          workspaces: ['intranet'],
+        },
+        'info-1',
+      ),
+      entry(
+        {
+          section: 'partenaires',
+          sectionLabel: 'Partenaires',
+          group: 'projets',
+          label: 'Projets',
+          route: 'partenaires/projets',
+          workspaces: ['extranet'],
+        },
+        'par-1',
+      ),
+      entry(
+        { section: 'aide', sectionLabel: 'Aide', group: undefined, label: 'Aide', route: 'aide', workspaces: ['*'] },
+        'aide-1',
+      ),
+      entry(
+        { section: 'recherche', sectionLabel: 'Recherche', group: undefined, label: 'Recherche', route: 'recherche' },
+        'rech-1',
+      ),
     ];
 
-    it('ne retient que les entrées visibles dans l\'espace actif', () => {
-      expect(buildNavItemsFromSlot(entries, 'intranet', t).map((i) => i.sectionKey)).toEqual(['informations', 'aide', 'recherche']);
-      expect(buildNavItemsFromSlot(entries, 'extranet', t).map((i) => i.sectionKey)).toEqual(['partenaires', 'aide', 'recherche']);
+    it("ne retient que les entrées visibles dans l'espace actif", () => {
+      expect(buildNavItemsFromSlot(entries, 'intranet', t).map((i) => i.sectionKey)).toEqual([
+        'informations',
+        'aide',
+        'recherche',
+      ]);
+      expect(buildNavItemsFromSlot(entries, 'extranet', t).map((i) => i.sectionKey)).toEqual([
+        'partenaires',
+        'aide',
+        'recherche',
+      ]);
     });
+
+    it.each([null, ''])(
+      "SANS Espace actif (%j) rien n'est filtré : les entrées déclarées pour un espace précis restent visibles",
+      (noSpace) => {
+        // Système de contexte éteint, ou aucun Espace configuré : les apps ne doivent pas disparaître de la navigation.
+        expect(buildNavItemsFromSlot(entries, noSpace, t).map((i) => i.sectionKey)).toEqual([
+          'informations',
+          'partenaires',
+          'aide',
+          'recherche',
+        ]);
+      },
+    );
 
     it('un espace sans entrée déclarée a une navigation vide', () => {
       expect(buildNavItemsFromSlot([entries[0]], 'public', t)).toEqual([]);
     });
 
-    it('une section est composée des seules entrées visibles dans l\'espace', () => {
+    it("une section est composée des seules entrées visibles dans l'espace", () => {
       const mixed = [
         entry({ label: 'Contacts', route: 'annuaire/contacts', workspaces: ['intranet', 'extranet'] }, 'm-1'),
         entry({ label: 'Interne', route: 'annuaire/interne', workspaces: ['intranet'] }, 'm-2'),
@@ -93,7 +146,22 @@ describe('buildNavItemsFromSlot', () => {
 
   describe('forme du bouton de section', () => {
     it('une entrée unique sans groupe devient un bouton direct (pas de menu)', () => {
-      const [item] = buildNavItemsFromSlot([entry({ section: 'recherche', sectionLabel: 'Recherche', group: undefined, label: 'Recherche', route: '/recherche' }, 'r-1')], 'intranet', t);
+      const [item] = buildNavItemsFromSlot(
+        [
+          entry(
+            {
+              section: 'recherche',
+              sectionLabel: 'Recherche',
+              group: undefined,
+              label: 'Recherche',
+              route: '/recherche',
+            },
+            'r-1',
+          ),
+        ],
+        'intranet',
+        t,
+      );
       expect(item.subMenus).toBeUndefined();
       expect(item).toMatchObject({ link: '/recherche', route: 'recherche', entryName: 'r-1', sectionKey: 'recherche' });
     });
@@ -139,7 +207,18 @@ describe('buildNavItemsFromSlot', () => {
   it('traduit libellés et descriptions via les clés, avec repli sur le texte', () => {
     const tr = (key: string, fallback: string) => (key === 'k.label' ? 'Traduit' : fallback);
     const [item] = buildNavItemsFromSlot(
-      [entry({ labelKey: 'k.label', descriptionKey: 'k.missing', description: 'Défaut', sectionLabelKey: 'k.none', sectionLabel: 'Section' }, 'a-1')],
+      [
+        entry(
+          {
+            labelKey: 'k.label',
+            descriptionKey: 'k.missing',
+            description: 'Défaut',
+            sectionLabelKey: 'k.none',
+            sectionLabel: 'Section',
+          },
+          'a-1',
+        ),
+      ],
       'intranet',
       tr,
     );
@@ -147,9 +226,12 @@ describe('buildNavItemsFromSlot', () => {
     expect(item.subMenus?.[0].items[0]).toMatchObject({ label: 'Traduit', description: 'Défaut' });
   });
 
-  it('attribue des identifiants uniques et stables dans l\'ordre', () => {
+  it("attribue des identifiants uniques et stables dans l'ordre", () => {
     const out = buildNavItemsFromSlot(
-      [entry({ section: 'a', sectionLabel: 'A', group: undefined, route: 'a' }, 'e1'), entry({ section: 'b', sectionLabel: 'B', group: undefined, route: 'b' }, 'e2')],
+      [
+        entry({ section: 'a', sectionLabel: 'A', group: undefined, route: 'a' }, 'e1'),
+        entry({ section: 'b', sectionLabel: 'B', group: undefined, route: 'b' }, 'e2'),
+      ],
       'intranet',
       t,
     );

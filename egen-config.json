@@ -1,1 +1,12 @@
-{}
+{
+  "@egen-civitas/esm-spaces-sites-app": {
+    "schemaVersion": 1,
+    "spaces": [
+      { "id": "intranet", "name": "Intranet", "subtitle": "Portail interne, communauté et vie d'organisation", "order": 1 },
+      { "id": "extranet", "name": "Extranet", "subtitle": "Collaboration avec partenaires externes, filiales et prestataires", "order": 2 },
+      { "id": "public", "name": "Espace Public", "subtitle": "Diffusion d'informations publiques, décrets et transparence", "order": 3 },
+      { "id": "personnel", "name": "Espace Personnel", "subtitle": "Coffre-fort numérique individuel, documents privés et réglages", "order": 4 }
+    ],
+    "defaultSpaceId": "intranet"
+  }
+}

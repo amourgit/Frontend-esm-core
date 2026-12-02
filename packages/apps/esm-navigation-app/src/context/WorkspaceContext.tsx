@@ -39,9 +39,10 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     () => ({
       id: workspaceId,
       name: spaces.find((space) => space.id === workspaceId)?.name ?? workspaceId,
-      navItems: buildNavItemsFromSlot(slotEntries, workspaceId, t),
+      // `spaceId` (et non `workspaceId`, qui vaut '' sans Espace) : sans Espace actif, aucune entrée n'est filtrée.
+      navItems: buildNavItemsFromSlot(slotEntries, spaceId, t),
     }),
-    [workspaceId, spaces, slotEntries, t],
+    [workspaceId, spaceId, spaces, slotEntries, t],
   );
 
   const value = useMemo(

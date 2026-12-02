@@ -32,7 +32,7 @@
     "sync:shared": "bash tools/sync-shared.sh",
     "document": "turbo run document",
     "setup": "yarn install && turbo run build",
-    "start": "egen develop --sources \"packages/apps/*\"",
+    "start": "egen develop --sources \"packages/apps/*\" --config-file egen-config.json",
     "verify": "node tools/check-naming.mjs && node tools/check-nav-routes.mjs && node tools/check-no-carbon.mjs && node tools/check-framework-peer.mjs && turbo run lint test typescript",
     "verify:nav": "node tools/check-nav-routes.mjs",
     "verify:no-carbon": "node tools/check-no-carbon.mjs",
