@@ -13,48 +13,21 @@ import React, {
 import { motion } from 'motion/react';
 import { cn } from '../utils/cn';
 import { X } from 'lucide-react';
+import { Button } from '@egen/ui-kit/components/autres/button';
+import { Input } from '@egen/ui-kit/components/autres/input';
 
-function GooeyFilter({ filterId, blur }: { filterId: string; blur: number }) {
-  return (
-    <svg
-      className="pointer-events-none absolute -top-[9999px] -left-[9999px] w-0 h-0 opacity-0 overflow-hidden"
-      aria-hidden="true"
-    >
-      <defs>
-        <filter id={filterId} x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur in="SourceGraphic" stdDeviation={blur} result="blur" />
-          <feColorMatrix in="blur" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 19 -9" result="goo" />
-          {/* Bordure fine et délicate qui suit la forme liquide et le pont organique */}
-          <feMorphology in="goo" operator="dilate" radius="1" result="dilated" />
-          <feComposite in="dilated" in2="goo" operator="out" result="borderMask" />
-          <feColorMatrix
-            in="borderMask"
-            type="matrix"
-            values="0 0 0 0 1
-                    0 0 0 0 1
-                    0 0 0 0 1
-                    0 0 0 0.35 0"
-            result="border"
-          />
-          {/* Surface verre effet eau : 100% transparent, sans noir, reflets cristallins */}
-          <feColorMatrix
-            in="goo"
-            type="matrix"
-            values="0 0 0 0 1
-                    0 0 0 0 1
-                    0 0 0 0 1
-                    0 0 0 0.13 0"
-            result="fill"
-          />
-          <feMerge>
-            <feMergeNode in="fill" />
-            <feMergeNode in="border" />
-          </feMerge>
-        </filter>
-      </defs>
-    </svg>
-  );
-}
+// =============================================================================
+//  GooeyInput — champ de recherche de la TopBar (app esm-search-app)
+//
+//  Animations d'origine conservées : spring de largeur (capsule effondrée →
+//  étendue), morph `layoutId` de l'icône loupe entre la capsule et la bulle
+//  détachée, bulle qui se détache à l'ouverture.
+//
+//  Surface et contrôles : `Input` et `Button` « verre dépoli » de @egen/ui-kit
+//  — couleurs 100 % tokens du thème, héritées automatiquement (clair/sombre,
+//  surcharges runtime). La couche gooey SVG d'origine est retirée : le verre
+//  ui-kit la remplace.
+// =============================================================================
 
 function SearchIcon({ layoutId, className }: { layoutId: string; className?: string }) {
   return (
@@ -67,7 +40,7 @@ function SearchIcon({ layoutId, className }: { layoutId: string; className?: str
       strokeLinecap="round"
       strokeLinejoin="round"
       strokeWidth={2}
-      className={cn('size-3.5 sm:size-4 shrink-0', className)}
+      className={cn('shrink-0', className)}
     >
       <circle cx="11" cy="11" r="8" />
       <path d="m21 21-4.3-4.3" />
@@ -106,7 +79,7 @@ export interface GooeyInputProps {
   expandedWidth?: number;
   /** Horizontal offset when expanded (px), aligns detached bubble */
   expandedOffset?: number;
-  /** Gaussian blur amount for the gooey SVG filter */
+  /** @deprecated gooey SVG filter removed — prop kept for API compatibility. */
   gooeyBlur?: number;
   value?: string;
   defaultValue?: string;
@@ -126,7 +99,6 @@ export function GooeyInput({
   collapsedWidth = 115,
   expandedWidth = 220,
   expandedOffset = 40,
-  gooeyBlur = 4,
   value: valueProp,
   defaultValue = '',
   expanded: expandedProp,
@@ -139,7 +111,6 @@ export function GooeyInput({
 }: GooeyInputProps) {
   const reactId = useId();
   const safeId = reactId.replace(/:/g, '');
-  const filterId = `gooey-filter-${safeId}`;
   const iconLayoutId = `gooey-input-icon-${safeId}`;
 
   const inputRef = useRef<HTMLInputElement>(null);
@@ -242,6 +213,27 @@ export function GooeyInput({
     [onSubmit, searchText, setExpanded, onKeyDown],
   );
 
+  const handleBubbleClick = useCallback(() => {
+    if (searchText.trim()) {
+      onSubmit?.(searchText);
+    } else {
+      inputRef.current?.focus();
+    }
+  }, [searchText, onSubmit]);
+
+  const handleClear = useCallback(
+    (e: React.MouseEvent<HTMLButtonElement>) => {
+      e.stopPropagation();
+      if (searchText) {
+        setSearchText('');
+        inputRef.current?.focus();
+      } else {
+        setExpanded(false);
+      }
+    },
+    [searchText, setSearchText, setExpanded],
+  );
+
   return (
     <div
       className={cn(
@@ -250,72 +242,32 @@ export function GooeyInput({
         classNames?.root,
       )}
     >
-      <GooeyFilter filterId={filterId} blur={gooeyBlur} />
-
-      {/* COUCHE 1 : Formes liquides organiques Gooey filtrées (verre transparent effet eau) */}
-      <div
-        className={cn(
-          'absolute inset-0 pointer-events-none flex items-center overflow-visible',
-          classNames?.filterWrap,
-        )}
-        style={{ filter: `url(#${filterId})` }}
-      >
-        {/* Bulle liquide qui se détache */}
-        <motion.div
-          className={cn('absolute top-1/2 left-0 -translate-y-1/2 rounded-full', classNames?.bubble)}
-          variants={iconBubbleVariants}
-          initial="collapsed"
-          animate={isExpanded ? 'expanded' : 'collapsed'}
-          transition={transition}
-        >
-          <div className={cn('size-7 sm:size-8.5 rounded-full bg-card', classNames?.bubbleSurface)} />
-        </motion.div>
-
-        {/* Capsule liquide principale */}
-        <motion.div
-          className={cn('h-7 sm:h-8.5 rounded-full', classNames?.buttonRow)}
-          variants={buttonVariants}
-          initial="collapsed"
-          animate={isExpanded ? 'expanded' : 'collapsed'}
-          transition={transition}
-        >
-          <div className="h-full w-full rounded-full bg-card" />
-        </motion.div>
-      </div>
-
-      {/* COUCHE 2 : Contenu interactif net (icônes, texte, saisie) sans distorsion */}
-      <div className="relative flex h-7 sm:h-8.5 items-center overflow-visible">
-        {/* Bouton de la bulle détachée quand étendu */}
+      {/* Contenu interactif — Input et Button « verre dépoli » (@egen/ui-kit).
+          Aucune dimension fixe : le Input glass et les Button définissent
+          eux-mêmes leur boîte via les tokens du thème. */}
+      <div className="relative flex items-center overflow-visible">
+        {/* Bulle détachée : Button glass, icône animée par layoutId */}
         <motion.div
           className={cn(
-            'absolute top-1/2 left-0 -translate-y-1/2 flex size-7 sm:size-8.5 items-center justify-center cursor-pointer z-10',
+            'absolute top-1/2 left-0 -translate-y-1/2 flex items-center justify-center z-10',
             classNames?.bubble,
           )}
           variants={iconBubbleVariants}
           initial="collapsed"
           animate={isExpanded ? 'expanded' : 'collapsed'}
           transition={transition}
-          onClick={() => {
-            if (searchText.trim()) {
-              onSubmit?.(searchText);
-            } else {
-              inputRef.current?.focus();
-            }
-          }}
-          title="Rechercher"
         >
-          <SearchIcon
-            layoutId={iconLayoutId}
-            className="text-(--primary) drop-shadow-[0_1px_2px_var(--shadow-color)]"
-          />
+          <Button type="button" size="icon-sm" aria-label="Rechercher" title="Rechercher" onClick={handleBubbleClick}>
+            <SearchIcon
+              layoutId={iconLayoutId}
+              className="text-(--primary) drop-shadow-[0_1px_2px_var(--shadow-color)]"
+            />
+          </Button>
         </motion.div>
 
-        {/* Capsule interactive pour la saisie */}
+        {/* Capsule interactive : Input glass + bouton effacer */}
         <motion.div
-          className={cn(
-            'flex h-7 sm:h-8.5 items-center justify-center overflow-hidden rounded-full',
-            classNames?.buttonRow,
-          )}
+          className={cn('flex items-center justify-center overflow-visible', classNames?.buttonRow)}
           variants={buttonVariants}
           initial="collapsed"
           animate={isExpanded ? 'expanded' : 'collapsed'}
@@ -324,54 +276,56 @@ export function GooeyInput({
           <div
             data-testid="gooey-input-trigger"
             onClick={handleExpand}
-            className={cn(
-              'flex h-full w-full cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-xs font-medium outline-none',
-              classNames?.trigger,
-            )}
+            className={cn('flex w-full cursor-pointer items-center gap-1.5', classNames?.trigger)}
           >
-            {!isExpanded && (
-              <SearchIcon
-                layoutId={iconLayoutId}
-                className="text-(--primary) shrink-0 drop-shadow-[0_1px_2px_var(--shadow-color)]"
-              />
-            )}
+            {isSmallScreen && !isExpanded ? (
+              /* Mobile replié : bouton glass compact, l'icône fait le morph layoutId */
+              <Button type="button" size="icon-sm" aria-label="Rechercher" title="Rechercher" className="shrink-0">
+                <SearchIcon layoutId={iconLayoutId} />
+              </Button>
+            ) : (
+              <>
+                {!isExpanded && (
+                  <SearchIcon
+                    layoutId={iconLayoutId}
+                    className="size-3.5 text-(--primary) shrink-0 drop-shadow-[0_1px_2px_var(--shadow-color)] sm:size-4"
+                  />
+                )}
 
-            <input
-              ref={inputRef}
-              type="search"
-              enterKeyHint="search"
-              autoComplete="off"
-              value={searchText}
-              onChange={handleChange}
-              onBlur={handleBlur}
-              onKeyDown={handleKeyDownInternal}
-              disabled={disabled || !isExpanded}
-              placeholder={placeholder}
-              className={cn(
-                'h-full min-w-0 flex-1 bg-transparent text-xs text-(--foreground) placeholder-(--muted-foreground)/80 outline-none font-normal',
-                isExpanded ? 'cursor-text' : 'pointer-events-none select-none cursor-pointer',
-                isSmallScreen && !isExpanded ? 'hidden' : 'block',
-                classNames?.input,
-              )}
-            />
+                <Input
+                  ref={inputRef}
+                  type="search"
+                  enterKeyHint="search"
+                  autoComplete="off"
+                  value={searchText}
+                  onChange={handleChange}
+                  onBlur={handleBlur}
+                  onKeyDown={handleKeyDownInternal}
+                  disabled={disabled}
+                  readOnly={!isExpanded}
+                  tabIndex={isExpanded ? undefined : -1}
+                  placeholder={placeholder}
+                  wrapperClassName="egen-glass-input-wrap--sm h-full min-w-0 flex-1"
+                  className={cn(
+                    '[&::-webkit-search-cancel-button]:hidden',
+                    isExpanded ? 'cursor-text' : 'pointer-events-none select-none cursor-pointer',
+                    classNames?.input,
+                  )}
+                />
 
-            {isExpanded && (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (searchText) {
-                    setSearchText('');
-                    inputRef.current?.focus();
-                  } else {
-                    setExpanded(false);
-                  }
-                }}
-                className="p-0.5 text-(--muted-foreground) hover:text-(--foreground) transition-colors cursor-pointer shrink-0 rounded-full hover:bg-accent"
-                title={searchText ? 'Effacer' : 'Fermer la recherche'}
-              >
-                <X className="size-3.5" />
-              </button>
+                {isExpanded && (
+                  <Button
+                    type="button"
+                    size="icon-sm"
+                    onClick={handleClear}
+                    className="shrink-0"
+                    aria-label={searchText ? 'Effacer' : 'Fermer la recherche'}
+                    title={searchText ? 'Effacer' : 'Fermer la recherche'}
+                  >
+                    <X />
+                  </Button>
+                )}
+              </>
             )}
           </div>
         </motion.div>

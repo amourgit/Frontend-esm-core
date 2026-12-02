@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { interpolateUrl, navigate, useConfig } from '@egen-civitas/esm-framework';
 import { type ConfigSchema } from '../config-schema';
 import { GooeyInput } from './gooey-input.component';
+import { Button } from '@egen/ui-kit/components/autres/button';
 
 /**
  * État de la TopBar reçu en props (extension du slot `topbar-slot`). Chaque prop est facultative :
@@ -53,17 +54,18 @@ const Search: React.FC<SearchProps> = ({ searchOpen, setSearchOpen, closePanels,
         }}
       />
       {open && !isDesktop && (
-        <button
+        <Button
           type="button"
+          size="sm"
           onClick={() => {
             setQuery('');
             setOpen(false);
           }}
-          className="text-xs text-(--primary) hover:text-(--foreground) font-semibold px-3.5 py-1.5 rounded-full bg-muted hover:bg-accent border border-(--border) hover:border-(--primary)/25 shadow-(--shadow-sm) transition-all cursor-pointer shrink-0 whitespace-nowrap active:scale-95"
+          className="shrink-0 whitespace-nowrap"
           title={t('cancelSearch', 'Annuler la recherche')}
         >
           {t('cancel', 'Annuler')}
-        </button>
+        </Button>
       )}
     </div>
   );
