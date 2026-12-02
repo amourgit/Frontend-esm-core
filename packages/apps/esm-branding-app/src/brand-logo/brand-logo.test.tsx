@@ -30,7 +30,7 @@ describe('BrandLogo', () => {
     render(<BrandLogo />);
 
     const logo = screen.getByRole('img', { name: 'EGEN — Écosystème Gouvernemental de l’Économie Numérique' });
-    expect(logo).toHaveAttribute('src', expect.stringMatching(/egen-logo-full/));
+    expect(logo).toHaveAttribute('src', expect.stringMatching(/egen-logo-icon/));
   });
 
   it("affiche le logo et l'identité renseignés par l'entreprise", () => {
@@ -65,7 +65,7 @@ describe('BrandLogo', () => {
 
   it('se met à jour à chaud quand la configuration change, sans rien remonter', () => {
     const { rerender } = render(<BrandLogo />);
-    expect(screen.getByRole('img')).toHaveAttribute('src', expect.stringMatching(/egen-logo-full/));
+    expect(screen.getByRole('img')).toHaveAttribute('src', expect.stringMatching(/egen-logo-icon/));
 
     mockUseConfig.mockReturnValue(config({ logo: { src: '/assets/nouveau-logo.png' } }));
     rerender(<BrandLogo />);
