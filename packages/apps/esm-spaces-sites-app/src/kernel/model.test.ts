@@ -295,6 +295,13 @@ describe('withDefaults — configuration complète', () => {
     ]);
   });
 
+  it('conserve une route VIDE explicite (« le choix ne navigue pas ») au lieu de la remplacer par le défaut', () => {
+    const { sites } = withDefaults({ sites: { route: '', listRoute: '' } });
+    expect(sites.route).toBe('');
+    expect(sites.listRoute).toBe('');
+    expect(withDefaults({}).sites.route).toBe(DEFAULT_SITE_ROUTE);
+  });
+
   it('attribue l’origine « config » par défaut, ou celle posée par la fusion', () => {
     const config = withDefaults({
       spaces: [{ id: 'a' }, { id: 'b', origin: 'preset' }],

@@ -374,8 +374,8 @@ export function withDefaults(layer: ContextLayer): ContextConfig {
         origin: site.origin ?? 'config',
         extra: site.extra ?? {},
       })),
-      route: layer.sites?.route || DEFAULT_SITE_ROUTE,
-      listRoute: layer.sites?.listRoute || DEFAULT_SITE_LIST_ROUTE,
+      route: layer.sites?.route ?? DEFAULT_SITE_ROUTE,
+      listRoute: layer.sites?.listRoute ?? DEFAULT_SITE_LIST_ROUTE,
     },
     selectors: {
       showSpaces: layer.selectors?.showSpaces ?? true,
