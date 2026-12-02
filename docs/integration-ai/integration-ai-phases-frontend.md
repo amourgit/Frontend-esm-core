@@ -49,7 +49,7 @@
 | Phase | Objet | Dépôts | Statut |
 |---|---|---|---|
 | **F0** | Base saine : retrait radical de l'ancienne implémentation | Framework, Core | `[x]` **validée** (CI verte ; hors dépôt : F0.16, F0.17) |
-| **F1** | Contrats et squelettes | Framework | `[~]` — F1.1 à F1.6 faites ; **prochaine tâche : F1.7** (voir §20) |
+| **F1** | Contrats et squelettes | Framework | `[~]` — F1.1 à F1.7 faites ; **prochaine tâche : F1.8** (voir §20) |
 | **F2** | Canal de communication | Framework | `[ ]` |
 | **F3** | Interaction Runtime : le moteur | Framework | `[ ]` |
 | **F4** | Overlay visible : curseur, halos, bulles | Framework | `[ ]` |
@@ -264,10 +264,12 @@ git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$
   - **Fait (2026-12-01).** Framework, commit `107393a` sur `main`. Six paquets dans `packages/framework/` : `esm-agent-channel`, `-interaction`, `-overlay`, `-runs`, `-guide`, `-testing`. Conventions copiées de `esm-agent-protocol` : `package.json`, `tsconfig.json`, `tsconfig.build.json`, build `swc`, tests `vitest` (sans fichier de test : `--passWithNoTests`), ESLint, `src/index.ts` minimal (`export {};`) et `README.md`. Chaque README dit **responsabilité, ce que le paquet ne fait pas, API publique prévue** (avec l'étape de phase qui la construit) ; tout est tiré du tableau des composants (§ « Chaque composant a une responsabilité ») et des étapes F1.7, F2, F3, F4, F5 et F8, sans rien inventer. **Les six paquets sont `"private": true`** : voir I13.
   - **Preuve.** Suite **complète** du framework rejouée sur l'état exact poussé (après rebase sur le distant) : `yarn install --immutable` ; **build 43/43**, **tests 41/41**, **typage 36/36** ; nommage 0 ; `node --test scripts/*.test.mjs` vert ; `publint`, `attw` et `pack-install` à zéro erreur ; lint : 35/42, soit **les 7 échecs préexistants de I12 et aucun autre** (les 6 nouveaux paquets sont verts). `yarn.lock` : 90 lignes ajoutées (les 6 espaces de travail), **0 retirée**.
 
-- [ ] **F1.7 — Simulateur de canal `esm-agent-testing`**
+- [x] **F1.7 — Simulateur de canal `esm-agent-testing`**
   - **À faire.** Un faux serveur WebSocket (Node, bibliothèque `ws`) pilotable par script : envoyer des `tool.call` signés, des `run.event`, simuler coupure, latence, doublons, messages trop gros. Fournir aussi un **faux navigateur** (fabrique d'un `window`/DOM minimal) et des **faux connecteurs**.
   - **Résultat attendu.** Tout le frontend peut être testé sans backend.
   - **Vérification.** Un test de démonstration envoie un `tool.call` et reçoit un `tool.result` à travers le simulateur.
+  - **Fait (2026-12-01).** Framework, commit `87b7a3f` sur `main`, dans `packages/framework/esm-agent-testing/`. **Simulateur** (`simulator.ts`) : faux serveur WebSocket (`ws`) sur `127.0.0.1`, port libre ; `sendToolCall` émet des ordres **signés** (JWS ES256 compact ; claims `aud`, `sub`, `iat`, `exp` à 120 s, `jti` = `callId`, `runId`, `actionId` ; clés éphémères, `signing.ts`, par `node:crypto` seul) ; `sendRunEvent`, `sendToolCancel`, `send`, `sendRaw` ; pannes : `dropConnection` (coupure brutale), `closeConnection`, latence (`latencyMs`, `setLatency`), doublons (`sendDuplicate`), message trop gros (`sendOversized`, `maxClientMessageBytes`) ; réception validée par `validateEnvelope` (`received`, `invalid` avec la phrase d'erreur) ; `pong` automatique ; `waitFor`, `waitForConnection`, `waitForDisconnect` ; **`play`** = le « faux planificateur scripté » de l'architecture. **Faux navigateur** (`fake-browser.ts`) : `window` et DOM réels par `happy-dom`. **Faux connecteurs** (`fake-connectors.ts`) : plan Provider, descripteur validé à l'inscription, `ActionResult` normalisés, `retryable` tiré de l'annexe E. Dépendances : `ws`, `happy-dom` (déjà dans le lockfile) et `esm-agent-protocol` (résolu en **local**, pas vers le stub npm). **Non fait volontairement** : le refus d'un ticket de connexion déjà utilisé (c'est la vérification de **F2.3**, qui étendra le simulateur) et la réponse du serveur à `session.hello` (message non défini : I6).
+  - **Preuve.** Suite **complète** du framework sur l'état poussé : `install --immutable` ; build 43/43, tests 41/41 (dont **85** pour ce paquet), typage 36/36 ; nommage 0 ; `publint`, `attw`, `pack-install` à zéro erreur ; lint 35/42 = **les 7 échecs de I12, aucun autre**. Test de démonstration vert : `session.hello`, `tool.call` signé reçu, validé par `validateToolCall`, **signature vérifiée** par un code indépendant du signataire, `tool.result` renvoyé et reçu. Couverture du paquet : **98,9 % des lignes**. Stabilité : 3 exécutions consécutives identiques. **7 contrôles négatifs** (mauvais `aud`, `jti` ≠ `callId`, borne de taille non transmise, coupure propre au lieu de brutale, signature DER au lieu de r‖s, latence ignorée, `pong` ignoré) : chacun fait échouer au moins un test. Deux défauts de **mes tests** corrigés en route (code 1006 côté serveur lors d'un message trop gros ; aide de test qui lève sur du JSON invalide). Le paquet reste `"private": true` (I13).
 
 - [ ] **F1.8 — Changeset et publication de départ**
   - **À faire.** **Retirer `"private": true` des six paquets squelettes (I13)**, puis ajouter un changeset (`minor`) pour les nouveaux paquets en `0.1.0`. Les paquets restent en `0.x` tant que les contrats ne sont pas stabilisés.
@@ -298,6 +300,7 @@ git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$
   - **À faire.** Deux modes configurables : **cookie de session** (web) et **ticket court à usage unique** (natif, sans cookie) obtenu par une requête authentifiée avant d'ouvrir le WebSocket. Aucune valeur secrète n'est écrite dans les journaux ni dans l'adresse affichée.
   - **Résultat attendu.** Le canal s'ouvre sur web **et** sur mobile natif.
   - **Vérification.** Tests des deux modes ; test qu'un ticket déjà utilisé est refusé par le simulateur.
+  - **Note (F1.7).** Le simulateur ne gère pas encore les tickets : **F2.3 doit l'étendre** (émission d'un ticket à usage unique, refus du rejeu, refus d'un ticket absent) dans `esm-agent-testing`, avant d'écrire ce test.
 
 - [ ] **F2.4 — Vérification des ordres signés**
   - **À faire.** Vérifier la signature JWS de chaque `tool.call` avec la bibliothèque `jose` : algorithmes autorisés listés, clé issue du JWKS public, claims **`aud`** (destiné à ce frontend), **`sub`** (lié à cette session), **`iat`/`exp`** (fenêtre de 120 s par défaut), **`jti`** (unique : mémoire bornée des identifiants vus), **`runId`**, **`actionId`**. Trois modes : `off`, `warn`, `enforce`. Un ordre invalide n'atteint **jamais** un outil.
@@ -689,6 +692,7 @@ git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$
 | I11 | **Exemples incomplets de l'annexe B ; plan du run à compléter.** (a) Les deux descripteurs n'avaient pas de `description`, obligatoire dans l'annexe A. (b) F1.4 demande « un plan du run », que la documentation ne donne pas en entier : titres, ordre et modes viennent du scénario S4 et de l'annexe C, mais pas `intent` de s2, s3, s5, s6, ni `successCriteria` de s2, s3, s6. | (a) **Corrigé dans l'annexe B** (2026-11-30) : une `description` ajoutée à chaque exemple ; fixtures régénérées par le script. (b) Compléments **réduits au strict minimum**, **listés dans l'en-tête de `plan-run-s4.ts`** ; tout le reste est recoupé avec l'annexe C et l'annexe D par des tests. À confirmer. |
 | I12 | **Dette de lint préexistante dans le framework** (constatée le 2026-11-30 en rejouant toute la suite) : `yarn turbo run lint` échoue dans **7 paquets** au 2026-12-01 (`egen`, `esm-angular-utils`, `esm-app-shell`, `esm-embed-client`, `esm-embed-host`, `esm-styleguide`, `esm-vue-utils` ; il y en avait 8, `esm-embed-protocol` a été corrigé en amont), tous pour la règle `import/no-duplicates` (imports multiples d'un même module), dans des fichiers que ce chantier n'a pas modifiés (intersection avec les fichiers de nos 5 commits : **0**). La CI n'exécute pas le lint, donc rien n'est bloqué. | **Non corrigé** : hors du périmètre (« rien d'autre »). Signalé au propriétaire. Correctif probable : `eslint --fix` sur ces 8 paquets. Le paquet `esm-agent-protocol` passe le lint. |
 | I13 | **Publication automatique sur npm : les paquets neufs seraient publiés dès le push.** Le workflow `Release` s'exécute à chaque push sur `main` ; s'il n'y a aucun changeset en attente, il lance `changeset publish`, qui publie **tout paquet non privé dont la version est absente de npm**. Constat : `@egen-civitas/esm-agent-protocol` est déjà sur npm en `0.0.0` (`0.0.0-stage` puis `0.0.0`, créés le 2026-11-30 à 09:36 et 09:40, **avant** ce chantier), donc il n'a pas été republié et le code de F1.1 à F1.4 **n'est pas publié**. Les six paquets de F1.6, en `0.0.0` et absents du registre, auraient été publiés **publiquement et de façon irréversible**, alors que F1.8 prévoit que la PR de release les « crée » en `0.1.0`. | **Décision** (2026-12-01) : les six squelettes sont **`"private": true`** jusqu'à F1.8. Ils sont construits, typés et testés, mais `changeset publish`, `publint`, `attw` et `pack-install` les ignorent. **À F1.8** : retirer `"private": true` de chacun, ajouter le changeset `minor`, vérifier `publint`/`attw`/`pack-install` sur eux, puis fusionner la PR de release. Réversible en une ligne. **À confirmer par le propriétaire** ; s'il préfère des `0.0.0` de réservation, retirer `private` maintenant. |
+| I14 | **La liste des claims signés ne lie pas le contenu de l'ordre.** F2.4 liste `aud`, `sub`, `iat`, `exp`, `jti`, `runId`, `actionId` ; l'architecture ajoute « Ajout proposé : `runId` et `actionId` ». Ni `tool` ni `arguments` n'y figurent. Or le suivi et le type `ToolCallPayload` disent que « le contenu signé fait foi » : avec cette liste, **la signature ne couvre pas ce que l'ordre fait**, seulement son identité et son destinataire. Quiconque peut modifier la trame en transit pourrait changer `tool` ou `arguments` en gardant un `jws` valide. | **Non tranché : à décider avant F2.4**, car cela change ce que le canal vérifie. Le simulateur (F1.7) signe **exactement les claims documentés** et n'invente rien ; `claims` permet déjà d'en ajouter pour tester. **Recommandé** : ajouter à F2.4 une liaison au contenu (soit `tool` et `arguments` parmi les claims, soit une empreinte `argsHash` de `arguments`) et la vérifier. |
 
 ---
 
@@ -709,6 +713,7 @@ git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$
 | 2026-11-30 | **F1.5 faite** : contrôle de nommage à la racine des deux dépôts, branché sur les deux CI (framework `4e0db91`, Core `8bec8ae8`). |
 | 2026-12-01 | **Incident CI** : la CI du framework échoue sur `4e0db91` (« Run tests »). Cause : un test de **`esm-framework`** (`extension-config.test.tsx`) dépasse son délai de 5 s ; ce n'est pas un test de ce chantier, mais **seul le paquet `esm-agent-protocol` avait été validé avant le push, pas tout le dépôt**. Corrigé par le propriétaire (`460de15`). **Règle ajoutée** : avant tout push, rejouer toute la suite (§20.6). Suite complète rejouée sur `bcb4181` : build 36/36, tests 34/34, typage 29/29, scripts racine verts ; lint : I12. |
 | 2026-12-01 | **F1.6 faite** : six squelettes, privés jusqu'à F1.8 (I13), suite complète verte, hors la dette de lint I12 (framework `107393a`). |
+| 2026-12-01 | **F1.7 faite** : simulateur de canal, faux navigateur, faux connecteurs, 85 tests, suite complète verte hors I12 (framework `87b7a3f`). Réserve de sécurité I14 consignée. |
 
 ---
 
@@ -721,9 +726,9 @@ git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$
 | Élément | État |
 |---|---|
 | Phase **F0** (base saine) | **Terminée et validée.** |
-| Phase **F1** (contrats et squelettes) | **En cours.** F1.1 à F1.6 faites (paquet `esm-agent-protocol` complet ; contrôle de nommage dans les deux dépôts ; six squelettes privés). **Prochaine : F1.7.** |
+| Phase **F1** (contrats et squelettes) | **En cours.** F1.1 à F1.7 faites (paquet `esm-agent-protocol` complet ; nommage ; six paquets privés, dont le simulateur). **Prochaine : F1.8** (publication). |
 | `Frontend-esm-core` `main` | Dernier commit de suivi **poussé** (voir le journal). CI verte sur `98f0ac72`. |
-| `Frontend-esm-framework` `main` | `107393a` (F1.6), **poussé**. Aucun travail local non poussé. |
+| `Frontend-esm-framework` `main` | `87b7a3f` (F1.7), **poussé**. Aucun travail local non poussé. |
 | Tags de sauvegarde | `pre-retrait-assistance-2026-11-25` **poussé** dans les deux dépôts. |
 | Branches locales | Uniquement `main`, dans les deux dépôts. **Aucune branche locale en attente.** |
 | Documents | `integration-ai-interaction-agent.md` (architecture), `integration-ai-phases-frontend.md` (ce fichier : phases et suivi). Tous deux à jour. |
@@ -739,16 +744,17 @@ git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$
 | O3 | **Token GitHub** partagé dans la conversation | Propriétaire | À **révoquer** et à remplacer. Il n'est écrit nulle part dans les dépôts. |
 | O4 | Branches distantes **non fusionnées**, créées par d'autres chantiers | Propriétaire | Core : `feat/annuaire-welcome-banner`. Framework : `feature/ajustement-reforme`, `feature/bascule-tokiforge`. **Non touchées.** |
 
-### 20.3 Prochaine tâche exacte : F1.7
+### 20.3 Prochaine tâche exacte : F1.8
 
-**Simulateur de canal**, dans le paquet **existant** `packages/framework/esm-agent-testing/` (squelette de F1.6, privé : ne pas le recréer). Séquence de reprise :
+**Changeset et publication de départ.** C'est la **seule étape irréversible** de la phase : une fois publiée sur npm, une version ne se retire pas. Elle se fait en deux temps, dont le second appartient au propriétaire. Séquence de reprise :
 
-1. **Se mettre à jour** dans les deux dépôts (`git pull --rebase origin main`) ; en cas de conflit, **le distant fait foi**. Puis `yarn install` (voir §20.5).
-2. **Relire** F1.7 et le §13 de l'architecture (« Le package est livré avec un simulateur de canal… » ; modèle : `esm-embed-testing`), ainsi que F2.4 (forme des `tool.call` signés) pour savoir ce que le simulateur doit produire.
-3. **Écrire** : un faux serveur WebSocket Node (bibliothèque `ws`, première dépendance du paquet) **pilotable par script** : envoyer des `tool.call` signés et des `run.event` ; simuler coupure, latence, doublons, messages trop gros. Un **faux navigateur** (fabrique d'un `window` et d'un DOM minimaux) et de **faux connecteurs**. Utiliser les types, validateurs et fixtures de `esm-agent-protocol` (ajouter la dépendance interne).
-4. **Tester** : le test de démonstration demandé par F1.7 (un `tool.call` envoyé, un `tool.result` reçu à travers le simulateur) **et** un test par comportement simulé (coupure, latence, doublon, message trop gros). Contrôles négatifs.
-5. **Valider TOUT le dépôt** (§20.6), pas seulement ce paquet. `ws` change `yarn.lock` : vérifier `yarn install --immutable`. Le paquet reste `"private": true` (I13).
-6. **Pousser**, cocher **F1.7**, puis enchaîner **F1.8** (changeset et publication : lire d'abord I13).
+1. **Se mettre à jour** dans les deux dépôts (`git pull --rebase origin main`) ; en cas de conflit, **le distant fait foi**.
+2. **Relire I13** (publication automatique) et `.changeset/config.json` (accès public, paquets ignorés) ainsi que `.github/workflows/release.yml`. Constat : `esm-agent-protocol` est déjà sur npm en `0.0.0` ; les six autres n'y sont pas.
+3. **Retirer `"private": true`** des six paquets squelettes (`esm-agent-channel`, `-interaction`, `-overlay`, `-runs`, `-guide`, `-testing`).
+4. **Ajouter un changeset `minor`** couvrant les **sept** paquets `esm-agent-*` (`0.0.0` devient `0.1.0`). Respecter le format des changesets existants du dépôt.
+5. **Valider TOUT le dépôt avant de pousser** (§20.6), **y compris** `publint`, `attw` et `pack-install` : les six paquets y entrent dès qu'ils ne sont plus privés. Si un contrôle échoue sur un squelette vide, le corriger **avant** de pousser.
+6. **Pousser sur `main`.** Le workflow `Release` ouvre alors une **PR de release** (« chore: release packages ») ; **il ne publie pas** tant que cette PR n'est pas fusionnée. **Ne pas la fusionner : c'est le propriétaire qui décide** de la publication. Vérifier que la PR existe, qu'elle montre bien les sept paquets en `0.1.0`, puis le signaler.
+7. **Après fusion par le propriétaire** : `npm view @egen-civitas/esm-agent-protocol version` doit renvoyer `0.1.0` (vérification de F1.8) ; vérifier de même les six autres. Alors cocher **F1.8** et conclure la phase F1.
 
 ### 20.4 Décisions à prendre avant F1.3
 
@@ -769,6 +775,7 @@ git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$
 | Hooks `pre-commit` lourds (extraction des traductions) | Normal ; ne pas les contourner pour un commit. Pour pousser : `git push --no-verify`. |
 | Plusieurs sessions modifient les mêmes fichiers (`package.json`, `yarn.lock`, docs) : conflits au `rebase` | Prendre la version **amont** (`git checkout --ours`, qui désigne l'amont pendant un rebase), puis **réappliquer** ses retraits ; pour les `package.json` des apps, relancer `yarn deps:egen` puis `yarn install`. |
 | Publication d'une release | Un push sur `main` avec un changeset fait créer une PR « chore: release packages » ; **la fusionner publie** sur npm. Attendre la CI verte avant de la fusionner. |
+| Le shell des commandes est `/bin/sh` : pas de `<( … )`, pas de `{a,b}`, pas de `${PIPESTATUS[0]}` ; un `pkill -f` dont le motif figure dans sa propre commande tue le shell ; une commande dépasse la limite de 300 s si elle boucle sur des `sleep` | Écrire des commandes portables ; vérifier l'état en **une** requête et relancer plutôt que d'attendre en boucle. |
 | Lancer `build`, `lint`, `typescript` et `test` dans **une seule** commande turbo | Faux échecs « Failed to resolve import » : `test` ne dépend pas de `build`. Enchaîner les phases dans l'ordre de la CI (§20.6). |
 | Un test d'intégration de `esm-framework` expire à 5 s sur un runner lent (vu en CI le 2026-11-30) | Corrigé par le propriétaire (`460de15`, délai Vitest relevé). Si cela revient : ne pas relancer en boucle, **lire le test** et le délai. |
 | Le dossier `esm-embed-app` a un test sensible aux versions installées | Si `embed-frame.test.tsx` échoue en local alors que la CI est verte, réaligner `node_modules` (`yarn install`) sur le lockfile amont. |
