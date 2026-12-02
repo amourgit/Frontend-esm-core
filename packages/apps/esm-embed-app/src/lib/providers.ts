@@ -37,24 +37,49 @@ export const EGEN_EVENT = 'egen:event';
 export interface EventDetail {
   topic: string;
   payload?: unknown;
-  /** Module émetteur ; absent pour le Core lui-même. */
+  /** Module émetteur ; absent pour le Core lui-même (`meta.source` vaut alors `shell`). */
   from?: string;
+  /** Identifiant, date, version de schéma, corrélation et destinataire : posés par ce pont pour les apps, optionnels pour le Core. */
+  id?: string;
+  ts?: number;
+  v?: number;
+  correlationId?: string;
+  /** Module destinataire (ou `shell`) ; absent : tous les abonnés. */
+  to?: string;
 }
 
+let eventSeq = 0;
+const newEventId = (): string => {
+  const c = (globalThis as { crypto?: { randomUUID?: () => string } }).crypto;
+  return c?.randomUUID ? c.randomUUID() : `evt-${Date.now().toString(36)}-${(++eventSeq).toString(36)}`;
+};
+
 /**
- * Bus d'événements : un `CustomEvent` `egen:event` sur `window` (`detail: { topic, payload, from? }`).
+ * Bus d'événements : un `CustomEvent` `egen:event` sur `window` (`detail: { topic, payload, from?, id?, ts?, v?, correlationId?, to? }`).
  * Contrat ouvert : `window.dispatchEvent(new CustomEvent('egen:event', { detail: { topic: 'core.x', payload } }))`.
  * Les droits (publier sous `app.<route>.*`, écouter `core.*`…) sont appliqués par l'hôte selon les grants ; un abonné reçoit aussi ses propres publications.
+ * `meta.source` est posé ICI depuis la connexion approuvée (`ctx.moduleName`) : jamais depuis le message de l'app. Le ciblage `to`
+ * est appliqué par l'hôte à la livraison.
  */
 export function createEventBridge(win: Window = window): NonNullable<HostProviders['events']> {
   return {
-    publish(topic, payload, ctx) {
-      win.dispatchEvent(new CustomEvent<EventDetail>(EGEN_EVENT, { detail: { topic, payload, from: ctx.moduleName } }));
+    publish(topic, payload, ctx, options?: { to?: string; correlationId?: string; v?: number }) {
+      const detail: EventDetail = { topic, payload, from: ctx.moduleName, id: newEventId(), ts: Date.now(), ...options };
+      win.dispatchEvent(new CustomEvent<EventDetail>(EGEN_EVENT, { detail }));
     },
     subscribe(topic, cb) {
       const listener = (e: Event) => {
         const d = (e as CustomEvent<EventDetail>).detail;
-        if (d && d.topic === topic) cb(d.payload);
+        if (!d || d.topic !== topic) return;
+        const meta = {
+          id: d.id ?? newEventId(),
+          source: d.from ?? 'shell',
+          ts: d.ts ?? Date.now(),
+          ...(d.v !== undefined ? { v: d.v } : {}),
+          ...(d.correlationId !== undefined ? { correlationId: d.correlationId } : {}),
+          ...(d.to !== undefined ? { to: d.to } : {}),
+        };
+        (cb as (payload: unknown, meta?: object) => void)(d.payload, meta);
       };
       win.addEventListener(EGEN_EVENT, listener);
       return () => win.removeEventListener(EGEN_EVENT, listener);

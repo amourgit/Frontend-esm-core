@@ -136,6 +136,17 @@ describe('bus d’événements (CustomEvent egen:event)', () => {
     bus.publish('app.x.saved', { id: 3 }, { moduleName: '@a/b' });
     expect(got).toEqual([{ id: 1 }]);
   });
+  it('meta : source = module approuvé (jamais la charge), id, ts ; le Core publie en « shell »', () => {
+    const bus = createEventBridge(window);
+    const got: Array<[unknown, any]> = [];
+    (bus.subscribe as any)('app.x.m', (p: unknown, m: any) => got.push([p, m]));
+    bus.publish('app.x.m', { from: '@faux/app', meta: { source: 'shell' } }, { moduleName: '@a/b' }, { v: 2, correlationId: 'c1', to: '@c/d' } as any);
+    window.dispatchEvent(new CustomEvent(EGEN_EVENT, { detail: { topic: 'app.x.m', payload: 'du-core' } }));
+    expect(got[0]![1]).toMatchObject({ source: '@a/b', v: 2, correlationId: 'c1', to: '@c/d' });
+    expect(typeof got[0]![1].id).toBe('string');
+    expect(typeof got[0]![1].ts).toBe('number');
+    expect(got[1]![1]).toMatchObject({ source: 'shell' });
+  });
   it('le Core (ou une app interne) publie par un simple CustomEvent', () => {
     const bus = createEventBridge(window);
     const got: unknown[] = [];
