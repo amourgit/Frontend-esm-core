@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@egen-civitas/esm-framework', async () => (await import('../test-utils/framework-mock')).createFrameworkMock());
+vi.mock('@egen-civitas/esm-framework', async () =>
+  (await import('../test-utils/framework-mock')).createFrameworkMock(),
+);
 
 import { resetTestStores } from '../test-utils/framework-mock';
 import {
@@ -13,8 +15,8 @@ import {
 } from './spaces-sites.store';
 
 const spaces = [
-  { id: 'intranet', name: 'Intranet' },
-  { id: 'extranet', name: 'Extranet' },
+  { id: 'espace-a', name: 'Espace A' },
+  { id: 'espace-b', name: 'Espace B' },
 ];
 const state = () => getSpacesSitesStore().getState();
 
@@ -28,60 +30,66 @@ describe('store du contexte Espace / Site', () => {
 
   describe('initializeSpaces', () => {
     it("active l'Espace par défaut demandé", () => {
-      initializeSpaces(spaces, 'extranet');
-      expect(state().spaceId).toBe('extranet');
+      initializeSpaces(spaces, 'espace-b');
+      expect(state().spaceId).toBe('espace-b');
     });
 
     it("retombe sur le premier Espace si le défaut n'existe pas", () => {
       initializeSpaces(spaces, 'inconnu');
-      expect(state().spaceId).toBe('intranet');
+      expect(state().spaceId).toBe('espace-a');
     });
 
     it("conserve l'Espace déjà actif quand la liste est republiée", () => {
-      initializeSpaces(spaces, 'intranet');
-      setActiveSpace('extranet');
-      initializeSpaces(spaces, 'intranet');
-      expect(state().spaceId).toBe('extranet');
+      initializeSpaces(spaces, 'espace-a');
+      setActiveSpace('espace-b');
+      initializeSpaces(spaces, 'espace-a');
+      expect(state().spaceId).toBe('espace-b');
     });
 
-    it("quitte un Espace actif retiré de la configuration", () => {
-      initializeSpaces(spaces, 'intranet');
-      setActiveSpace('extranet');
-      initializeSpaces([spaces[0]], 'intranet');
-      expect(state().spaceId).toBe('intranet');
+    it('quitte un Espace actif retiré de la configuration', () => {
+      initializeSpaces(spaces, 'espace-a');
+      setActiveSpace('espace-b');
+      initializeSpaces([spaces[0]], 'espace-a');
+      expect(state().spaceId).toBe('espace-a');
     });
 
-    it("ignore les Espaces invalides et les doublons", () => {
-      initializeSpaces([{ id: '', name: 'x' }, { id: 'a', name: 'A' }, { id: 'a', name: 'Doublon' }, null, { id: 'b' }], 'a');
+    it('ignore les Espaces invalides et les doublons', () => {
+      initializeSpaces(
+        [{ id: '', name: 'x' }, { id: 'a', name: 'A' }, { id: 'a', name: 'Doublon' }, null, { id: 'b' }],
+        'a',
+      );
       expect(state().spaces).toEqual([{ id: 'a', name: 'A' }]);
     });
 
     it('sans Espace valide, aucun Espace actif', () => {
-      initializeSpaces([], 'intranet');
+      initializeSpaces([], 'espace-a');
       expect(state().spaceId).toBeNull();
     });
 
     it("est idempotent : sans changement, le store n'est pas notifié", () => {
-      initializeSpaces(spaces, 'intranet');
+      initializeSpaces(spaces, 'espace-a');
       const listener = vi.fn();
       getSpacesSitesStore().subscribe(listener);
-      initializeSpaces([...spaces.map((s) => ({ ...s }))], 'intranet');
+      initializeSpaces([...spaces.map((s) => ({ ...s }))], 'espace-a');
       expect(listener).not.toHaveBeenCalled();
     });
   });
 
   describe('setActiveSpace', () => {
     it("change d'Espace connu, ignore l'inconnu", () => {
-      initializeSpaces(spaces, 'intranet');
-      setActiveSpace('extranet');
-      expect(state().spaceId).toBe('extranet');
+      initializeSpaces(spaces, 'espace-a');
+      setActiveSpace('espace-b');
+      expect(state().spaceId).toBe('espace-b');
       setActiveSpace('nimporte-quoi');
-      expect(state().spaceId).toBe('extranet');
+      expect(state().spaceId).toBe('espace-b');
     });
   });
 
   describe('sites', () => {
-    const sites = [{ id: 'dsi', name: 'DSI' }, { id: 'dsi-infra', parentId: 'dsi', name: 'Infra' }];
+    const sites = [
+      { id: 'dsi', name: 'DSI' },
+      { id: 'dsi-infra', parentId: 'dsi', name: 'Infra' },
+    ];
 
     it('publie le registre et laisse activer un site de n’importe quel niveau', () => {
       setSites(sites);
