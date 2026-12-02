@@ -1,6 +1,6 @@
 # @egen/esm-spaces-sites-app
 
-Les **Espaces** (intranet, extranet, public, personnel…) et les **sites** (un arbre à **profondeur illimitée**) : leurs
+Les **Espaces** (les audiences que l'organisation définit : interne, externe, public…) et les **sites** (un arbre à **profondeur illimitée**) : leurs
 sélecteurs dans la TopBar, le contexte actif partagé avec les autres apps, et le registre des sites. La TopBar, elle, ne
 connaît ni la liste des Espaces ni celle des sites : c'est un squelette neutre.
 
@@ -86,15 +86,22 @@ dans le fil d'Ariane.
 
 Clé de config : `@egen-civitas/esm-spaces-sites-app`. Tout est modifiable à chaud (`useConfig` est réactif).
 
+**Par défaut, la structure est vide : aucun Espace, aucun site.** Le système fonctionne ainsi (sélecteurs masqués) et se
+construit entièrement par configuration. Les exemples de structure sont des gabarits optionnels, jamais des défauts du code.
+Cette configuration ne porte que la **structure** ; les réglages de **déploiement** (`EGEN_CTX_*`) sont décrits plus haut et ne
+peuvent pas être contredits ici.
+
 | Clé | Défaut | Rôle |
 | --- | --- | --- |
-| `spaces` | intranet, extranet, public, personnel | Liste **ouverte** des Espaces (`id`, `name`, `subtitle`) |
-| `defaultSpaceId` | `intranet` | Espace actif au premier chargement (sinon le premier de la liste) |
-| `sites.items` | `[]` | Sites du déploiement, à plat (`id`, `parentId`, `name`, `shortName`, `category`, `description`, `order`) |
+| `schemaVersion` | `1` | Version du **format** de la configuration (migrations) |
+| `spaces` | `[]` | Liste **ouverte** des Espaces (`id`, `name`, `nameKey`, `subtitle`, `icon`, `order`, `enabled`, `privileges`) |
+| `defaultSpaceId` | `''` | Espace actif quand rien d'autre ne le détermine (sinon le premier Espace activé) |
+| `sites.items` | `[]` | Sites du déploiement, à plat (`id`, `parentId`, `spaces`, `name`, `nameKey`, `shortName`, `category`, `description`, `icon`, `order`, `enabled`). `spaces` : Espaces d'appartenance, `['*']` = tous ; les enfants héritent de leur parent |
 | `sites.route` | `${egenSpaBase}/sites/{siteId}/applications` | Où mène le choix d'un site ; sert aussi à reconnaître le site actif depuis l'URL. Vide : pas de navigation |
 | `sites.listRoute` | `${egenSpaBase}/sites` | Où mène « tous les sites » depuis le premier niveau. Vide : pas de navigation |
 | `selectors.showSpaces` | `true` | Affiche le sélecteur d'Espace dans la TopBar |
 | `selectors.showSites` | `true` | Affiche la cascade de sites (le registre reste publié pour les autres apps) |
+| `administration.spaceId` | `''` | Espace où l'entrée d'administration du contexte est proposée ; vide : tous les Espaces (aux personnes habilitées) |
 
 Le site actif suit aussi l'URL : sur une route qui contient l'identifiant d'un site (à tout niveau), ce site devient actif.
 

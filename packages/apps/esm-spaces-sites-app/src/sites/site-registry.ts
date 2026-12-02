@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import { useConfig, useExtensionSlotMeta } from '@egen-civitas/esm-framework';
-import { type ConfigSchema } from '../config-schema';
+import { type ConfigSchema, type ConfigSite } from '../config-schema';
 import { setSites, type SiteNode } from '../store/spaces-sites.store';
 import { buildSiteTree, isValidSite, mergeSiteSources, type SiteTree } from './site-tree';
 
@@ -18,7 +18,8 @@ export function sitesFromDeclarations(declared: Record<string, unknown> | undefi
 }
 
 /** Les sites de la configuration du déploiement (les champs vides sont ignorés). */
-export function sitesFromConfig(items: ConfigSchema['sites']['items'] | undefined): SiteNode[] {
+/** Accepte des éléments partiels : le framework applique les défauts du schéma, mais les tests et les gabarits peuvent n'en fournir qu'une partie. */
+export function sitesFromConfig(items: ReadonlyArray<Partial<ConfigSite> & { id: string }> | undefined): SiteNode[] {
   return (items ?? []).filter(isValidSite).map(({ parentId, shortName, category, description, order, ...site }) => ({
     ...site,
     ...(parentId ? { parentId } : {}),

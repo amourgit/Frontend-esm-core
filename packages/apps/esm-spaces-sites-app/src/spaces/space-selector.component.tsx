@@ -11,7 +11,7 @@ import {
 import { setActiveSpace, useSpacesSites } from '../store/spaces-sites.store';
 import styles from '../context-selectors/context-selectors.module.css';
 
-/** Choix de l'Espace actif (intranet, extranet…). La liste vient de la configuration du déploiement. */
+/** Choix de l'Espace actif. La liste vient de la configuration du déploiement (aucun Espace par défaut). */
 export const SpaceSelector: React.FC = () => {
   const { t } = useTranslation();
   const { spaces, spaceId } = useSpacesSites();

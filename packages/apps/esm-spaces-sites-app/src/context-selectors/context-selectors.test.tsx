@@ -16,10 +16,10 @@ import SpaceMenu from '../spaces/space-menu.component';
 
 const baseConfig = {
   spaces: [
-    { id: 'intranet', name: 'Intranet', subtitle: '' },
-    { id: 'extranet', name: 'Extranet', subtitle: '' },
+    { id: 'espace-a', name: 'Espace A', subtitle: '' },
+    { id: 'espace-b', name: 'Espace B', subtitle: '' },
   ],
-  defaultSpaceId: 'intranet',
+  defaultSpaceId: 'espace-a',
   sites: { items: [], route: '', listRoute: '' },
   selectors: { showSpaces: true, showSites: true },
 };
@@ -37,17 +37,17 @@ describe('<ContextSelectors />', () => {
   it("initialise les Espaces depuis la configuration et active l'Espace par défaut", () => {
     render(<ContextSelectors />);
 
-    expect(state().spaces.map((s) => s.id)).toEqual(['intranet', 'extranet']);
-    expect(state().spaceId).toBe('intranet');
-    expect(screen.getByRole('combobox', { name: 'espace' })).toHaveValue('intranet');
+    expect(state().spaces.map((s) => s.id)).toEqual(['espace-a', 'espace-b']);
+    expect(state().spaceId).toBe('espace-a');
+    expect(screen.getByRole('combobox', { name: 'espace' })).toHaveValue('espace-a');
   });
 
   it("change d'Espace : met à jour le store partagé et prévient l'utilisateur", async () => {
     render(<ContextSelectors />);
 
-    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'espace' }), 'extranet');
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'espace' }), 'espace-b');
 
-    expect(state().spaceId).toBe('extranet');
+    expect(state().spaceId).toBe('espace-b');
     expect(showSnackbar).toHaveBeenCalledWith(expect.objectContaining({ kind: 'success' }));
   });
 
@@ -76,7 +76,7 @@ describe('<ContextSelectors />', () => {
 
   it('se met à jour à chaud quand la configuration change', () => {
     const { rerender } = render(<ContextSelectors />);
-    expect(screen.getAllByRole('option', { name: /Extranet/ })).toHaveLength(1);
+    expect(screen.getAllByRole('option', { name: /Espace B/ })).toHaveLength(1);
 
     vi.mocked(useConfig).mockReturnValue({
       ...baseConfig,
@@ -105,11 +105,11 @@ describe('<SpaceMenu /> (panneau latéral)', () => {
   it("partage l'Espace actif avec la TopBar et referme le panneau après un changement", async () => {
     const closeMenu = vi.fn();
     render(<SpaceMenu closeMenu={closeMenu} />);
-    expect(screen.getByRole('combobox', { name: 'espace' })).toHaveValue('intranet');
+    expect(screen.getByRole('combobox', { name: 'espace' })).toHaveValue('espace-a');
 
-    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'espace' }), 'extranet');
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'espace' }), 'espace-b');
 
-    expect(state().spaceId).toBe('extranet');
+    expect(state().spaceId).toBe('espace-b');
     expect(closeMenu).toHaveBeenCalledTimes(1);
   });
 
@@ -117,7 +117,7 @@ describe('<SpaceMenu /> (panneau latéral)', () => {
     const closeMenu = vi.fn();
     render(<SpaceMenu closeMenu={closeMenu} />);
 
-    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'espace' }), 'intranet');
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'espace' }), 'espace-a');
 
     expect(closeMenu).not.toHaveBeenCalled();
   });
