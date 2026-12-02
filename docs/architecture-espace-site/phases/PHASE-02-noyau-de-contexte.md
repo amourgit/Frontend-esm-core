@@ -28,10 +28,14 @@
   3. `CURRENT_SCHEMA_VERSION = 1` ; `migrateToCurrent(raw)` : applique, dans l'ordre, les `migrate_n_to_n+1` pures ;
      `raw` sans `schemaVersion` → traité comme `1` ; version **supérieure** → renvoie
      `{ ok:false, error:'SCHEMA_TOO_NEW' }` (pas d'exception).
-  4. `normalizeConfig(raw)` : remplit les défauts (`enabled:true`, `order:0`, `spaces:['*']`…), **sans** inventer de
-     contenu ; ignore les champs inconnus (les conserve dans `extra` pour ne pas les perdre à l'export).
-- **Tests** : ids valides/invalides (majuscules, espace, vide, 65 caractères, `_` en tête) ; migration identité ;
-  version future → erreur ; défauts appliqués ; champs inconnus conservés.
+  4. **Deux fonctions** (décision D24, voir suivi) : `normalizeLayer(raw)` contrôle la FORME d'une couche
+     (types des champs) **sans inventer de contenu** — un champ absent reste absent, car pour la fusion « absent » veut
+     dire « cette couche n'a pas d'avis » — et renvoie `{ layer, issues }` ; `withDefaults(layer)` applique les défauts
+     **après** la fusion (`enabled:true`, `order:0`, `spaces:['*']`…). Les champs inconnus sont conservés dans `extra`
+     (jamais les clés `__proto__`/`constructor`/`prototype`).
+- **Tests** : ids valides/invalides (majuscules, espace, vide, 65 caractères, `_` en tête) ; migration identité et chaîne ;
+  version future / invalide → erreur ; forme (types, éléments mal formés, listes non tableaux) ; défauts ; champs inconnus
+  conservés ; clés dangereuses refusées ; aucune mutation de l'entrée.
 - **Piège** : n'importer **ni React ni le framework** dans ce fichier (règle de dépendance `04` §5) : fonctions pures.
 
 ### Étape 2.3 — Refonte de `config-schema.ts` (suppression des valeurs métier)
