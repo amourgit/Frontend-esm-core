@@ -44,6 +44,8 @@ export interface SpaceItem {
   order?: number;
   enabled?: boolean;
   privileges?: string[];
+  /** Posé par la fusion : la couche qui a défini l'élément en dernier. */
+  origin?: Origin;
   /** Champs inconnus conservés pour ne pas être perdus à l'export. */
   extra?: Record<string, unknown>;
 }
@@ -61,6 +63,8 @@ export interface SiteItem {
   icon?: string;
   order?: number;
   enabled?: boolean;
+  /** Posé par la fusion : la couche qui a défini l'élément en dernier. */
+  origin?: Origin;
   extra?: Record<string, unknown>;
 }
 
@@ -71,6 +75,8 @@ export interface AssignmentItem {
   sites?: string[];
   sitesScope?: SitesScope;
   enabled?: boolean;
+  /** Posé par la fusion : la couche qui a défini l'élément en dernier. */
+  origin?: Origin;
 }
 
 export interface ContextLayer {
@@ -95,6 +101,7 @@ export interface SpaceConfig {
   order: number;
   enabled: boolean;
   privileges: string[];
+  origin: Origin;
   extra: Record<string, unknown>;
 }
 
@@ -110,6 +117,7 @@ export interface SiteConfig {
   icon: string;
   order: number;
   enabled: boolean;
+  origin: Origin;
   extra: Record<string, unknown>;
 }
 
@@ -119,6 +127,7 @@ export interface AssignmentConfig {
   sites?: string[];
   sitesScope?: SitesScope;
   enabled: boolean;
+  origin: Origin;
 }
 
 export interface ContextConfig {
@@ -345,6 +354,7 @@ export function withDefaults(layer: ContextLayer): ContextConfig {
       order: space.order ?? 0,
       enabled: space.enabled ?? true,
       privileges: space.privileges ?? [],
+      origin: space.origin ?? 'config',
       extra: space.extra ?? {},
     })),
     defaultSpaceId: layer.defaultSpaceId ?? '',
@@ -361,6 +371,7 @@ export function withDefaults(layer: ContextLayer): ContextConfig {
         icon: site.icon ?? '',
         order: site.order ?? 0,
         enabled: site.enabled ?? true,
+        origin: site.origin ?? 'config',
         extra: site.extra ?? {},
       })),
       route: layer.sites?.route || DEFAULT_SITE_ROUTE,
@@ -374,6 +385,7 @@ export function withDefaults(layer: ContextLayer): ContextConfig {
     assignments: (layer.assignments ?? []).map((assignment) => ({
       ...assignment,
       enabled: assignment.enabled ?? true,
+      origin: assignment.origin ?? 'config',
     })),
     extra: layer.extra ?? {},
   };

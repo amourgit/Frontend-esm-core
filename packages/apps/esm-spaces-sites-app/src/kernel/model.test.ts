@@ -255,6 +255,7 @@ describe('withDefaults — configuration complète', () => {
       order: 0,
       enabled: true,
       privileges: [],
+      origin: 'config',
       extra: {},
     });
   });
@@ -289,7 +290,20 @@ describe('withDefaults — configuration complète', () => {
     expect(config.sites.route).toBe('/r/{siteId}');
     expect(config.selectors).toEqual({ showSpaces: false, showSites: true });
     expect(config.administration.spaceId).toBe('espace-b');
-    expect(config.assignments).toEqual([{ contribution: 'm/e', spaces: ['espace-b'], enabled: true }]);
+    expect(config.assignments).toEqual([
+      { contribution: 'm/e', spaces: ['espace-b'], enabled: true, origin: 'config' },
+    ]);
+  });
+
+  it('attribue l’origine « config » par défaut, ou celle posée par la fusion', () => {
+    const config = withDefaults({
+      spaces: [{ id: 'a' }, { id: 'b', origin: 'preset' }],
+      sites: { items: [{ id: 's', origin: 'app:@x/y' }] },
+      assignments: [{ contribution: 'm/e', origin: 'admin' }],
+    });
+    expect(config.spaces.map((s) => s.origin)).toEqual(['config', 'preset']);
+    expect(config.sites.items[0].origin).toBe('app:@x/y');
+    expect(config.assignments[0].origin).toBe('admin');
   });
 
   it('ne partage pas de tableaux mutables entre deux appels', () => {

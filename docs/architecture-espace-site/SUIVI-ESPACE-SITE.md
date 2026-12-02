@@ -1,6 +1,6 @@
 # Suivi d'avancement — Architecture Tenant → Espace → Site → Apps
 
-> **Point de reprise** : phase 2 en cours, 2.1 à 2.3 faites. Prochaine étape : **2.4** (`kernel/sources.ts` : fusion des couches).
+> **Point de reprise** : phase 2 en cours, 2.1 à 2.4 faites. Prochaine étape : **2.5** (validation tolérante + tampon de diagnostic).
 > **Règle** : mettre à jour ce fichier à **chaque** étape terminée (case, commit, décisions, pièges) **avant** de pousser.
 > Dossier de conception : [`00-LISEZ-MOI.md`](./00-LISEZ-MOI.md). Guide du développeur : [`10-guide-developpeur.md`](./10-guide-developpeur.md).
 
@@ -10,7 +10,7 @@
 | --- | --- | --- | --- | --- |
 | 0 | [Cadrage, état de référence, branche](./phases/PHASE-00-cadrage.md) | 8 | 8 | Terminée |
 | 1 | [Interrupteur maître et canal `.env` (`EGEN_CTX_*`)](./phases/PHASE-01-interrupteur-et-env.md) | 16 | 15 | En cours |
-| 2 | [Noyau de contexte (modèle, sources, store, URL)](./phases/PHASE-02-noyau-de-contexte.md) | 15 | 3 | En cours |
+| 2 | [Noyau de contexte (modèle, sources, store, URL)](./phases/PHASE-02-noyau-de-contexte.md) | 15 | 4 | En cours |
 | 3 | [Moteur de filtrage par Espace et par Site](./phases/PHASE-03-moteur-de-filtrage.md) | 13 | 0 | À faire |
 | 4 | [Déclarations par les apps (internes et externes) et affectations](./phases/PHASE-04-declarations-des-apps.md) | 12 | 0 | À faire |
 | 5 | [Reconstruction de l'app « Sites »](./phases/PHASE-05-app-sites.md) | 11 | 0 | À faire |
@@ -20,7 +20,7 @@
 | 9 | [Durcissement : accessibilité, i18n, performance, sécurité, hors-ligne, multi-tenant](./phases/PHASE-09-durcissement.md) | 11 | 0 | À faire |
 | 10 | [Documentation, tests d'architecture, release, migration](./phases/PHASE-10-documentation-et-livraison.md) | 9 | 0 | À faire |
 | 11 | [Horizon (hors périmètre immédiat, cadré)](./phases/PHASE-11-horizon.md) | 0 | 0 | À faire |
-| **Total** | | **128** | **26** | |
+| **Total** | | **128** | **27** | |
 
 Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait · `[!]` bloqué (voir §5 Questions).
 
@@ -79,7 +79,7 @@ Format d'une ligne : `- [ ] **N.M** Titre — _commit/PR :_ — _notes :_`
 - [x] **2.1** Fixtures et utilitaires de test neutres — _commit/PR :_ Core, voir §8 — _notes :_ `src/test-utils/context-fixtures.ts` (+ test : aucun terme interdit, arbre cohérent, ids conformes, objets neufs à chaque appel) ; 140 tests de l'app verts
 - [x] **2.2** `kernel/model.ts` : types, identifiants, migrations — _commit/PR :_ Core, voir §8 — _notes :_ `kernel/model.ts` + `kernel/issues.ts` + 62 tests (202 au total, build/lint/typecheck verts). **D24** : `normalizeLayer` (forme, sans défauts) + `withDefaults` (après fusion) au lieu d'un seul `normalizeConfig` — nécessaire pour que la fusion distingue « non défini » de « défaut ». `schemaVersion: null` refusé (`INVALID_VERSION`), seule l'absence vaut v1
 - [x] **2.3** Refonte de `config-schema.ts` (suppression des valeurs métier) — _commit/PR :_ Core, voir §8 — _notes :_ `config-schema.ts` refondu : défauts vides (`spaces`, `sites.items`, `defaultSpaceId`), nouveaux champs (`schemaVersion`, `nameKey`, `icon`, `order`, `enabled`, `privileges`, `spaces` du site, `administration.spaceId`), descriptions neutres ; `config-schema.test.ts` (9 tests : aucun terme interdit, défauts vides, descriptions, id seul champ sans défaut) ; tests existants passés aux fixtures neutres ; `sitesFromConfig` accepte des éléments partiels ; README mis à jour. 211 tests verts. **Limite connue (D25)** : le framework remplit les défauts des éléments de config, donc une couche `config` ne distingue pas « non défini » de « défaut » pour les booléens (`selectors.*`) et les chaînes vides ; la fusion (2.4) traite `''` comme non défini et remplace un élément ENTIER par id (l'administration écrit des éléments complets)
-- [ ] **2.4** `kernel/sources.ts` : fusion des couches — _commit/PR :_ — _notes :_
+- [x] **2.4** `kernel/sources.ts` : fusion des couches — _commit/PR :_ Core, voir §8 — _notes :_ `kernel/sources.ts` : `layersFromSources` (ordre imposé preset < config < persisted < admin) + `mergeLayers` (fusion par `id`/`contribution`, remplacement entier de l'élément en gardant sa place, ajout des nouveaux, désactivation par `enabled:false`, scalaires « plus haute définie gagne », `''` = non défini pour `defaultSpaceId`/`administration.spaceId` mais valeur propre pour les routes, `extra` fusionné, origine par élément, aucune mutation ni tableau partagé) ; `origin` ajouté au modèle (`withDefaults` : `config` par défaut) ; 23 tests (234 au total, chaîne verte)
 - [ ] **2.5** Validation tolérante et tampon de diagnostic — _commit/PR :_ — _notes :_
 - [ ] **2.6** Lien Espace ↔ Site dans le registre — _commit/PR :_ — _notes :_
 - [ ] **2.7** `kernel/active-context.ts` : résolution du contexte actif — _commit/PR :_ — _notes :_
