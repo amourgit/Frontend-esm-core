@@ -10,10 +10,13 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 const entry: UiKitComponentEntry = {
   group: 'examples',
   name: 'tabs-demo',
-  description: 'À documenter.',
+  description:
+    'Exemple shadcn : deux onglets (Account / Password) dans des cartes, sur la base « Liquid Waterline ». La fiche `tabs` détaille toutes les variantes et props.',
   component: TabsDemo as unknown as React.ComponentType<Record<string, unknown>>,
   defaultProps: {},
-  usage: '<TabsDemo />',
+  usage: `import { TabsDemo } from '@egen/ui-kit/components/autres/tabs-demo';
+
+<TabsDemo />`,
   propsDoc: [],
 };
 
