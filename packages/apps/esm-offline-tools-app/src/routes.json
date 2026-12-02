@@ -99,7 +99,11 @@
       "slot": "app-menu-slot",
       "component": "offlineToolsLink",
       "online": true,
-      "offline": true
+      "offline": true,
+      "meta": {
+        "title": "Outils hors ligne",
+        "icon": "Radio"
+      }
     },
     {
       "name": "offline-tools-dashboard-entities-card",

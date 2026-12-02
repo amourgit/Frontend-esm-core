@@ -1,9 +1,10 @@
 import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ExternalLink } from 'lucide-react';
-import { ExtensionSlot, useAssignedExtensions, useConfig } from '@egen-civitas/esm-framework';
+import { Extension, ExtensionSlot, useAssignedExtensions, useConfig } from '@egen-civitas/esm-framework';
 import { StaggeredDropdown } from '@egen/ui-kit';
 import { type ConfigSchema } from '../config-schema';
+import { AppMenuTile } from './app-menu-tile.component';
 import { OptionButton } from './option-button.component';
 import styles from './launcher.module.css';
 
@@ -74,7 +75,13 @@ const Launcher: React.FC<TopBarState> = ({ isActivePanel, togglePanel, searchOpe
             {t('applications', 'Applications')}
           </span>
           <div className={styles.grid} role="menu" aria-label={t('applications', 'Applications')}>
-            <ExtensionSlot className={styles.gridSlot} name="app-menu-slot" />
+            <ExtensionSlot className={styles.gridSlot} name="app-menu-slot">
+              {(extension, state) => (
+                <AppMenuTile key={extension.id} meta={extension.meta} name={extension.name}>
+                  <Extension state={state} />
+                </AppMenuTile>
+              )}
+            </ExtensionSlot>
             {externalLinks.map((link) => (
               <a
                 key={link.redirect}
