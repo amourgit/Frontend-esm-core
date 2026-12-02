@@ -17,6 +17,7 @@ import { getTenantStoreState, storeHeaderTenantId, useTenant, useTenantMode } fr
 import { getThemeMode } from '@egen-civitas/esm-theme';
 import { type ConfigSchema } from '../config-schema';
 import { cn } from '../utils/cn';
+import { Input } from '@egen/ui-kit/components/autres/input';
 import { BlurFade } from './ui/blur-fade.component';
 import { Confetti, type ConfettiRef } from './ui/confetti.component';
 import { GlassButton } from './ui/glass-button.component';
@@ -34,8 +35,6 @@ const SUCCESS_REDIRECT_DELAY_MS = 900;
 
 const titleClassName = 'font-serif text-4xl font-light tracking-tight text-balance text-foreground sm:text-5xl';
 const floatingLabelClassName = 'absolute -top-6 left-4 z-10 text-xs font-semibold text-muted-foreground';
-const inputClassName =
-  'relative z-10 h-full w-0 flex-grow bg-transparent text-base text-foreground placeholder:text-muted-foreground focus:outline-none md:text-sm';
 
 const Login: React.FC = () => {
   const {
@@ -381,52 +380,52 @@ const Login: React.FC = () => {
                     {t('username', 'Username')}
                   </span>
                 )}
-                <div className="glass-input-wrap w-full">
-                  <div className="glass-input">
-                    <span className="glass-input-text-area" />
-                    <div
-                      className={cn(
-                        'relative z-10 flex flex-shrink-0 items-center justify-center overflow-hidden transition-all duration-300 ease-in-out',
-                        username.length > 20 && !showPasswordField ? 'w-0 px-0' : 'w-10 pl-2',
-                      )}
-                    >
-                      <User className="h-5 w-5 flex-shrink-0 text-muted-foreground" />
-                    </div>
-                    <input
-                      id="username"
-                      name="username"
-                      type="text"
-                      autoComplete="username"
-                      aria-label={t('username', 'Username')}
-                      placeholder={t('username', 'Username')}
-                      value={username}
-                      onChange={changeUsername}
-                      ref={usernameInputRef}
-                      autoFocus
-                      className={inputClassName}
-                    />
-                    {twoStep && !showPasswordField && (
-                      <div
-                        className={cn(
-                          'relative z-10 flex-shrink-0 overflow-hidden transition-all duration-300 ease-in-out',
-                          hasUsername ? 'w-10 pr-1' : 'w-0',
-                        )}
-                      >
-                        <GlassButton
-                          type="button"
-                          onClick={continueLogin}
-                          size="icon"
-                          disabled={!isLoginEnabled}
-                          tabIndex={hasUsername ? 0 : -1}
-                          aria-label={t('continue', 'Continue')}
-                          contentClassName="text-muted-foreground hover:text-foreground"
-                        >
-                          <ArrowRight className="h-5 w-5" />
-                        </GlassButton>
-                      </div>
-                    )}
-                  </div>
+                <Input
+                  id="username"
+                  name="username"
+                  type="text"
+                  autoComplete="username"
+                  aria-label={t('username', 'Username')}
+                  placeholder={t('username', 'Username')}
+                  value={username}
+                  onChange={changeUsername}
+                  ref={usernameInputRef}
+                  autoFocus
+                  style={{
+                    paddingLeft: 'calc(var(--spacing, 0.25rem) * 10)',
+                    ...(twoStep && !showPasswordField && hasUsername
+                      ? { paddingRight: 'calc(var(--spacing, 0.25rem) * 12)' }
+                      : {}),
+                  }}
+                />
+                <div
+                  className={cn(
+                    'pointer-events-none absolute top-1/2 left-3 z-20 flex -translate-y-1/2 items-center justify-center overflow-hidden transition-all duration-300 ease-in-out',
+                    username.length > 20 && !showPasswordField ? 'w-0' : 'w-6',
+                  )}
+                >
+                  <User className="h-5 w-5 flex-shrink-0 text-muted-foreground" />
                 </div>
+                {twoStep && !showPasswordField && (
+                  <div
+                    className={cn(
+                      'absolute right-2 top-1/2 z-20 -translate-y-1/2 overflow-hidden transition-all duration-300 ease-in-out',
+                      hasUsername ? 'w-10' : 'w-0',
+                    )}
+                  >
+                    <GlassButton
+                      type="button"
+                      onClick={continueLogin}
+                      size="icon"
+                      disabled={!isLoginEnabled}
+                      tabIndex={hasUsername ? 0 : -1}
+                      aria-label={t('continue', 'Continue')}
+                      contentClassName="text-muted-foreground hover:text-foreground"
+                    >
+                      <ArrowRight className="h-5 w-5" />
+                    </GlassButton>
+                  </div>
+                )}
               </div>
             </BlurFade>
 
@@ -445,62 +444,58 @@ const Login: React.FC = () => {
                     {t('password', 'Password')}
                   </span>
                 )}
-                <div className="glass-input-wrap w-full">
-                  <div className="glass-input">
-                    <span className="glass-input-text-area" />
-                    <div className="relative z-10 flex w-10 flex-shrink-0 items-center justify-center pl-2">
-                      {hasPassword ? (
-                        <button
-                          type="button"
-                          aria-label={t('showPassword', 'Show password')}
-                          onClick={() => setShowPasswordText((v) => !v)}
-                          className="rounded-(--field-radius) p-1 text-muted-foreground transition-colors hover:text-foreground"
-                        >
-                          {showPasswordText ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-                        </button>
-                      ) : (
-                        <Lock className="h-5 w-5 flex-shrink-0 text-muted-foreground" />
-                      )}
-                    </div>
-                    <input
-                      id="password"
-                      name="password"
-                      type={showPasswordText ? 'text' : 'password'}
-                      autoComplete="current-password"
-                      aria-label={t('password', 'Password')}
-                      placeholder={t('password', 'Password')}
-                      value={password}
-                      onChange={changePassword}
-                      ref={passwordInputRef}
-                      aria-hidden={!passwordRevealed}
-                      tabIndex={passwordRevealed ? 0 : -1}
-                      className={inputClassName}
-                    />
-                    {passwordRevealed && (
-                      <div
-                        className={cn(
-                          'relative z-10 flex-shrink-0 overflow-hidden transition-all duration-300 ease-in-out',
-                          hasPassword ? 'w-10 pr-1' : 'w-0',
-                        )}
-                      >
-                        <GlassButton
-                          type="submit"
-                          size="icon"
-                          disabled={!isLoginEnabled || isLoggingIn}
-                          tabIndex={hasPassword ? 0 : -1}
-                          aria-label={t('login', 'Log in')}
-                          contentClassName="text-muted-foreground hover:text-foreground"
-                        >
-                          {isLoggingIn ? (
-                            <Loader className="h-5 w-5 animate-spin" />
-                          ) : (
-                            <ArrowRight className="h-5 w-5" />
-                          )}
-                        </GlassButton>
-                      </div>
-                    )}
-                  </div>
+                <Input
+                  id="password"
+                  name="password"
+                  type={showPasswordText ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  aria-label={t('password', 'Password')}
+                  placeholder={t('password', 'Password')}
+                  value={password}
+                  onChange={changePassword}
+                  ref={passwordInputRef}
+                  aria-hidden={!passwordRevealed}
+                  tabIndex={passwordRevealed ? 0 : -1}
+                  style={{
+                    paddingLeft: 'calc(var(--spacing, 0.25rem) * 10)',
+                    ...(passwordRevealed && hasPassword ? { paddingRight: 'calc(var(--spacing, 0.25rem) * 12)' } : {}),
+                  }}
+                />
+                <div className="absolute left-2 top-1/2 z-20 flex -translate-y-1/2 items-center">
+                  {hasPassword ? (
+                    <button
+                      type="button"
+                      aria-label={t('showPassword', 'Show password')}
+                      onClick={() => setShowPasswordText((v) => !v)}
+                      className="rounded-(--field-radius) p-1 text-muted-foreground transition-colors hover:text-foreground"
+                    >
+                      {showPasswordText ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                    </button>
+                  ) : (
+                    <span className="p-1">
+                      <Lock className="h-5 w-5 flex-shrink-0 text-muted-foreground" />
+                    </span>
+                  )}
                 </div>
+                {passwordRevealed && (
+                  <div
+                    className={cn(
+                      'absolute right-2 top-1/2 z-20 -translate-y-1/2 overflow-hidden transition-all duration-300 ease-in-out',
+                      hasPassword ? 'w-10' : 'w-0',
+                    )}
+                  >
+                    <GlassButton
+                      type="submit"
+                      size="icon"
+                      disabled={!isLoginEnabled || isLoggingIn}
+                      tabIndex={hasPassword ? 0 : -1}
+                      aria-label={t('login', 'Log in')}
+                      contentClassName="text-muted-foreground hover:text-foreground"
+                    >
+                      {isLoggingIn ? <Loader className="h-5 w-5 animate-spin" /> : <ArrowRight className="h-5 w-5" />}
+                    </GlassButton>
+                  </div>
+                )}
               </div>
             </div>
 
