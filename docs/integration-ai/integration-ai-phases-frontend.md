@@ -49,7 +49,7 @@
 | Phase | Objet | Dépôts | Statut |
 |---|---|---|---|
 | **F0** | Base saine : retrait radical de l'ancienne implémentation | Framework, Core | `[x]` **validée** (CI verte ; hors dépôt : F0.16, F0.17) |
-| **F1** | Contrats et squelettes | Framework | `[~]` — F1.1 à F1.7 faites ; **prochaine tâche : F1.8** (voir §20) |
+| **F1** | Contrats et squelettes | Framework | `[~]` — F1.1 à F1.7 faites ; **F1.8 : côté dépôt faite, en attente de la fusion de la PR de release #196 par le propriétaire** (voir §20) |
 | **F2** | Canal de communication | Framework | `[ ]` |
 | **F3** | Interaction Runtime : le moteur | Framework | `[ ]` |
 | **F4** | Overlay visible : curseur, halos, bulles | Framework | `[ ]` |
@@ -275,6 +275,8 @@ git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$
   - **À faire.** **Retirer `"private": true` des six paquets squelettes (I13)**, puis ajouter un changeset (`minor`) pour les nouveaux paquets en `0.1.0`. Les paquets restent en `0.x` tant que les contrats ne sont pas stabilisés.
   - **Résultat attendu.** La PR de release crée les paquets, et la publication npm réussit.
   - **Vérification.** `npm view @egen-civitas/esm-agent-protocol version` renvoie `0.1.0`.
+  - **État (2026-12-02) : côté dépôt FAIT, publication EN ATTENTE. La case reste décochée** tant que la vérification ci-dessus n'est pas vraie. Framework, commit `7b19390` sur `main` : `"private": true` retiré des six paquets ; changeset `minor` `.changeset/agent-f1-contrats-et-squelettes.md` pour les **sept** paquets `esm-agent-*`. **Aperçu simulé** (`changeset version`, puis tout rétabli) : les sept passent en `0.1.0`, la dépendance de `esm-agent-testing` sur `esm-agent-protocol` devient `^0.1.0`, les changelogs sont générés. **La PR de release #196** (« chore: release packages ») est ouverte, fusionnable, et contient les sept `package.json` `esm-agent-*` en `0.1.0` **avec** les montées de version du propriétaire (`sdk`, `esm-embed-*`) : la publier publie donc aussi ces paquets-là. **Je ne l'ai pas fusionnée** : sa fusion déclenche la publication, irréversible.
+  - **Preuve (avant le push).** Suite complète sur l'état poussé : build 43/43, tests 41/41, typage 36/36, nommage 0 ; lint 35/42 = les 7 échecs de I12 ; **`publint`, `attw` et `pack-install` à zéro erreur, avec les sept paquets examinés** (`OK` pour chacun dans `pack-install`). Après le push : workflow `Release` vert, **aucune publication** (`esm-agent-protocol` toujours en `0.0.0`, les six autres en 404).
 
 **Sortie de phase F1.** Contrats gelés en `0.1.x`, simulateur disponible, CI verte, test de nommage actif.
 
@@ -714,6 +716,7 @@ git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$
 | 2026-12-01 | **Incident CI** : la CI du framework échoue sur `4e0db91` (« Run tests »). Cause : un test de **`esm-framework`** (`extension-config.test.tsx`) dépasse son délai de 5 s ; ce n'est pas un test de ce chantier, mais **seul le paquet `esm-agent-protocol` avait été validé avant le push, pas tout le dépôt**. Corrigé par le propriétaire (`460de15`). **Règle ajoutée** : avant tout push, rejouer toute la suite (§20.6). Suite complète rejouée sur `bcb4181` : build 36/36, tests 34/34, typage 29/29, scripts racine verts ; lint : I12. |
 | 2026-12-01 | **F1.6 faite** : six squelettes, privés jusqu'à F1.8 (I13), suite complète verte, hors la dette de lint I12 (framework `107393a`). |
 | 2026-12-01 | **F1.7 faite** : simulateur de canal, faux navigateur, faux connecteurs, 85 tests, suite complète verte hors I12 (framework `87b7a3f`). Réserve de sécurité I14 consignée. |
+| 2026-12-02 | **F1.8 côté dépôt** : paquets non privés, changeset `minor` ; PR de release #196 ouverte avec les sept paquets en `0.1.0` ; **publication en attente de la décision du propriétaire** (framework `7b19390`). |
 
 ---
 
@@ -726,9 +729,9 @@ git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$
 | Élément | État |
 |---|---|
 | Phase **F0** (base saine) | **Terminée et validée.** |
-| Phase **F1** (contrats et squelettes) | **En cours.** F1.1 à F1.7 faites (paquet `esm-agent-protocol` complet ; nommage ; six paquets privés, dont le simulateur). **Prochaine : F1.8** (publication). |
+| Phase **F1** (contrats et squelettes) | **Presque terminée.** F1.1 à F1.7 faites ; F1.8 faite côté dépôt, **publication en attente** de la fusion de la PR #196 par le propriétaire. |
 | `Frontend-esm-core` `main` | Dernier commit de suivi **poussé** (voir le journal). CI verte sur `98f0ac72`. |
-| `Frontend-esm-framework` `main` | `87b7a3f` (F1.7), **poussé**. Aucun travail local non poussé. |
+| `Frontend-esm-framework` `main` | `7b19390` (F1.8, côté dépôt), **poussé**. Aucun travail local non poussé. |
 | Tags de sauvegarde | `pre-retrait-assistance-2026-11-25` **poussé** dans les deux dépôts. |
 | Branches locales | Uniquement `main`, dans les deux dépôts. **Aucune branche locale en attente.** |
 | Documents | `integration-ai-interaction-agent.md` (architecture), `integration-ai-phases-frontend.md` (ce fichier : phases et suivi). Tous deux à jour. |
@@ -744,17 +747,15 @@ git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$
 | O3 | **Token GitHub** partagé dans la conversation | Propriétaire | À **révoquer** et à remplacer. Il n'est écrit nulle part dans les dépôts. |
 | O4 | Branches distantes **non fusionnées**, créées par d'autres chantiers | Propriétaire | Core : `feat/annuaire-welcome-banner`. Framework : `feature/ajustement-reforme`, `feature/bascule-tokiforge`. **Non touchées.** |
 
-### 20.3 Prochaine tâche exacte : F1.8
+### 20.3 Prochaine tâche exacte : conclure F1.8, puis ouvrir la phase F2
 
-**Changeset et publication de départ.** C'est la **seule étape irréversible** de la phase : une fois publiée sur npm, une version ne se retire pas. Elle se fait en deux temps, dont le second appartient au propriétaire. Séquence de reprise :
+**Rien à coder pour conclure F1.8 : la suite appartient au propriétaire.** Séquence de reprise :
 
 1. **Se mettre à jour** dans les deux dépôts (`git pull --rebase origin main`) ; en cas de conflit, **le distant fait foi**.
-2. **Relire I13** (publication automatique) et `.changeset/config.json` (accès public, paquets ignorés) ainsi que `.github/workflows/release.yml`. Constat : `esm-agent-protocol` est déjà sur npm en `0.0.0` ; les six autres n'y sont pas.
-3. **Retirer `"private": true`** des six paquets squelettes (`esm-agent-channel`, `-interaction`, `-overlay`, `-runs`, `-guide`, `-testing`).
-4. **Ajouter un changeset `minor`** couvrant les **sept** paquets `esm-agent-*` (`0.0.0` devient `0.1.0`). Respecter le format des changesets existants du dépôt.
-5. **Valider TOUT le dépôt avant de pousser** (§20.6), **y compris** `publint`, `attw` et `pack-install` : les six paquets y entrent dès qu'ils ne sont plus privés. Si un contrôle échoue sur un squelette vide, le corriger **avant** de pousser.
-6. **Pousser sur `main`.** Le workflow `Release` ouvre alors une **PR de release** (« chore: release packages ») ; **il ne publie pas** tant que cette PR n'est pas fusionnée. **Ne pas la fusionner : c'est le propriétaire qui décide** de la publication. Vérifier que la PR existe, qu'elle montre bien les sept paquets en `0.1.0`, puis le signaler.
-7. **Après fusion par le propriétaire** : `npm view @egen-civitas/esm-agent-protocol version` doit renvoyer `0.1.0` (vérification de F1.8) ; vérifier de même les six autres. Alors cocher **F1.8** et conclure la phase F1.
+2. **Regarder si la PR de release a été fusionnée** : `npm view @egen-civitas/esm-agent-protocol version`. Si le résultat est encore `0.0.0`, **ne rien publier soi-même** ; rappeler au propriétaire que la PR #196 attend (elle publie aussi `sdk` et `esm-embed-*`).
+3. **Si c'est `0.1.0`** : vérifier de même les six autres paquets (`esm-agent-channel`, `-interaction`, `-overlay`, `-runs`, `-guide`, `-testing`), contrôler que la CI et `Release` sont vertes, puis **cocher F1.8**, cocher la **sortie de phase F1** et passer à la phase F2.
+4. **Avant d'ouvrir F2, trancher avec le propriétaire** : I14 (les claims signés ne lient pas le contenu de l'ordre : décision **avant F2.4**), I6 (messages manquants dont la réponse à `session.hello`, **avant F2.2**), I10 (format des scripts, **avant F8**), et confirmer I5, I9, I11, I13.
+5. **Phase F2** : première étape **F2.1** (`AgentChannel` dans `esm-agent-channel`). Lire la phase F2 en entier, puis `esm-agent-protocol` (messages, validateurs) et `esm-agent-testing` (simulateur, qui sera étendu en F2.3). **Valider tout le dépôt avant chaque push** (§20.6).
 
 ### 20.4 Décisions à prendre avant F1.3
 
