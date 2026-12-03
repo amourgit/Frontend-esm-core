@@ -24,7 +24,6 @@
   display: flex;
   flex-direction: column;
   gap: 2.5rem;
-  max-width: 960px;
 }
 
 .section {
@@ -224,10 +223,10 @@
 }
 
 .variantsGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 1rem;
-  align-items: start;
+  align-items: flex-start;
 }
 
 .variantsStack {
@@ -243,7 +242,9 @@
   padding: 0.875rem;
   border-radius: var(--radius-md);
   border: 1px dashed var(--border);
-  min-width: 0;
+  flex: 0 1 auto;
+  min-width: min(100%, 16.25rem);
+  max-width: 100%;
 }
 
 .variantCardTall {
@@ -261,6 +262,7 @@
 .variantOutput {
   font-size: var(--text-xs);
   color: var(--muted-foreground);
+  overflow-x: auto;
 }
 
 .stageCenter {
