@@ -1,5 +1,5 @@
 import { ThemeStylesRuntime } from '@egen-civitas/esm-theme';
-import { baseThemeDocument, flattenTokens } from './local-theme';
+import { baseThemeDocument, flattenTokens, withDerivedThemeVars } from './local-theme';
 import {
   clearStoredThemeOverride,
   readStoredThemeOverride,
@@ -33,8 +33,12 @@ export function buildOverrideStyles(doc: ThemeOverrideDocument): {
   dark: Record<string, string>;
 } {
   return {
-    light: { ...toStringMap(doc.light), ...flattenTokens(doc.tokens) },
-    dark: toStringMap(doc.dark),
+    light: withDerivedThemeVars(
+      { ...toStringMap(doc.light), ...flattenTokens(doc.tokens) },
+      'light',
+      baseThemeDocument.light as Record<string, string>,
+    ),
+    dark: withDerivedThemeVars(toStringMap(doc.dark), 'dark', baseThemeDocument.dark as Record<string, string>),
   };
 }
 
