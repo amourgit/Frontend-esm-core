@@ -1864,8 +1864,22 @@ Vidéo, captures et fiche fonctionnent partout. Le **guide** et le **revivre** s
 
 **Le nouveau canal reprend ce mécanisme** (phase F2.4) et la garde locale (phase F3.5).
 
-**Exigence de ce document** : le mode **`enforce`** est **obligatoire en production** pour tout ordre du plan Interface. [PROPOSITION]
-**Ajout proposé** : inclure `runId` et `actionId` parmi les claims signés, pour qu'un ordre soit lié à **son** run et à **son** action. [PROPOSITION]
+**Exigence de ce document** : le mode **`enforce`** est **obligatoire en production** pour tout ordre du plan Interface. [DÉCIDÉ]
+
+**Le contenu de l'ordre est signé** [DÉCIDÉ, 2026-12-02]. Une signature qui ne couvrirait que l'identité et le destinataire d'un ordre laisserait un attaquant, capable de modifier la trame en transit, changer l'action tout en gardant une signature valide. Les claims signés sont donc :
+
+| Claim | Rôle |
+|---|---|
+| `aud` | Destinataire : `egen-agent:frontend`. |
+| `sub` | Session du canal : le `sessionId` annoncé par `session.welcome`. |
+| `iat`, `exp` | Émission et expiration (secondes). Durée de vie de **120 secondes** au plus. |
+| `jti` | Identifiant unique de l'ordre, égal au `callId` : protège contre le rejeu. |
+| `tool` | La capacité à exécuter. |
+| `arguments` | Ses paramètres, **tels qu'ils seront exécutés**. |
+| `timeoutMs` | Délai de l'ordre, s'il y en a un. |
+| `runId`, `actionId` | Le run et l'action auxquels l'ordre est lié. |
+
+Règles de vérification (RFC 8725) : (1) le frontend **exécute les claims signés**, jamais les champs en clair du message ; (2) si le message porte aussi ces champs, ils doivent être **identiques** aux claims, sinon l'ordre est **refusé** (signe d'une altération) ; (3) l'en-tête déclare le type dédié `egen-agent-call+jwt` (un autre jeton du système ne peut pas servir d'ordre) ; (4) liste blanche d'algorithmes : `ES256` ; jamais `none`, jamais `HS*` ; (5) un ordre est **récent** (âge maximal 120 secondes, tolérance de dérive d'horloge 30 secondes) et **unique** (`jti` déjà vu : refusé). Un contenu trop gros pour tenir dans un JWS (64 Ko) se transmet **par référence**, jamais en clair à côté.
 
 ## 21.2 Le tableau des menaces
 
@@ -2815,6 +2829,26 @@ interface CapabilityDescriptor {
   sensitiveParams?: string[];
 }
 
+type ScriptCondition = 'ui-field-absent';   // le champ est absent de l'interface (§9.4)
+
+interface ScriptAction {
+  capability: string;
+  target?: Target;
+  params: Record<string, unknown>;           // {{nom}} renvoie à un ScriptParameter déclaré
+  onlyIf?: ScriptCondition;                  // action de repli
+}
+
+interface ScriptStep {                       // sans `state` : un script décrit une procédure, pas une exécution
+  stepId: string;
+  title: string;
+  intent: string;
+  mode: ExecutionMode;
+  modeLocked?: boolean;
+  style?: PresentationStyle;
+  successCriteria?: Observation;
+  actions: ScriptAction[];
+}
+
 interface Script {
   scriptId: string;
   version: number;
@@ -2823,7 +2857,7 @@ interface Script {
   visibility: 'private' | 'team' | 'tenant';
   needsReview?: boolean;
   parameters: ScriptParameter[];
-  steps: Step[];               // avec cibles à critères multiples
+  steps: ScriptStep[];         // avec cibles à critères multiples
   meta: { apps: string[]; runtimeVersion: string; createdAt: string; appVersions?: Record<string, string> };
 }
 
@@ -2835,7 +2869,7 @@ interface ScriptParameter {
   default?: unknown;
   validation?: object;
   sample?: unknown;            // valeur fictive pour les tutoriels
-  sensitive?: boolean;
+  sensitive?: boolean;         // si vrai : ni `default` ni `sample` (un secret n'est jamais écrit dans un script)
 }
 
 type TutorialFormat = 'live' | 'guide' | 'sheet' | 'shots' | 'video';
@@ -2866,6 +2900,22 @@ interface Envelope<T> {
 ```
 
 `CapabilityDescriptor.parameters` est un schéma JSON dont la **racine est `type: 'object'`** (forme fixée en F1.3).
+
+Claims d'un ordre signé (`tool.call` avec `jws`), voir §21.1 :
+
+```ts
+interface ToolCallClaims {
+  aud: string;                          // 'egen-agent:frontend'
+  sub: string;                          // sessionId annoncé par session.welcome
+  iat: number; exp: number;             // secondes ; exp - iat <= 120
+  jti: string;                          // = callId
+  tool: string;
+  arguments: Record<string, unknown>;
+  timeoutMs?: number;
+  runId?: string;
+  actionId?: string;
+}
+```
 
 ## Annexe B — Exemples de descripteurs de capacité
 
@@ -2957,6 +3007,8 @@ Les événements sont abrégés ; les valeurs sensibles sont masquées.
   "scriptId": "scr_inscription_vacataire",
   "version": 1,
   "title": "Inscrire un vacataire",
+  "owner": "u_awa",
+  "visibility": "private",
   "parameters": [
     { "name": "lastname", "label": "Nom", "type": "text", "required": true, "sample": "Dupont" },
     { "name": "department", "label": "Département", "type": "choice", "required": true, "sample": "Mathématiques" }
@@ -2979,7 +3031,8 @@ Les événements sont abrégés ; les valeurs sensibles sont masquées.
         { "capability": "personnes.vacataire.set_department", "params": { "department": "{{department}}" }, "onlyIf": "ui-field-absent" }
       ]
     }
-  ]
+  ],
+  "meta": { "apps": ["app-personnes"], "runtimeVersion": "1.0.0", "createdAt": "2026-11-25T10:42:17Z" }
 }
 ```
 
