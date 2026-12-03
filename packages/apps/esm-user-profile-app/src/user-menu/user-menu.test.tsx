@@ -48,7 +48,7 @@ describe('UserMenu', () => {
     expect(screen.getByRole('button')).toHaveTextContent('?');
   });
 
-  describe("piloté par la TopBar (ouverture exclusive des panneaux)", () => {
+  describe('piloté par la TopBar (ouverture exclusive des panneaux)', () => {
     it("lit son état d'ouverture et le bascule via la TopBar, sous l'identifiant « userMenu »", async () => {
       const togglePanel = vi.fn();
       const isActivePanel = vi.fn(() => false);
@@ -61,18 +61,16 @@ describe('UserMenu', () => {
       expect(screen.queryByRole('menu')).not.toBeInTheDocument();
     });
 
-    it("affiche le panneau quand la TopBar le déclare actif : identité + slots du panneau", () => {
+    it('affiche le panneau quand la TopBar le déclare actif : slots du panneau (identité incluse via user-panel-slot)', () => {
       render(<UserMenu isActivePanel={(id) => id === 'userMenu'} togglePanel={vi.fn()} />);
 
       expect(screen.getByRole('button')).toHaveAttribute('aria-expanded', 'true');
       expect(screen.getByRole('menu', { name: 'Menu utilisateur' })).toBeInTheDocument();
-      expect(screen.getByText('Awa Ndong')).toBeInTheDocument();
-      expect(screen.getByText('EG-0042')).toBeInTheDocument();
       const slots = vi.mocked(ExtensionSlot).mock.calls.map(([props]) => (props as { name: string }).name);
       expect(slots).toEqual(['user-panel-slot', 'user-panel-bottom-slot']);
     });
 
-    it("se masque quand la recherche est ouverte sur un écran tactile (la place revient à la recherche)", () => {
+    it('se masque quand la recherche est ouverte sur un écran tactile (la place revient à la recherche)', () => {
       const { container } = render(<UserMenu searchOpen isDesktop={false} />);
       expect(container).toBeEmptyDOMElement();
     });

@@ -7,9 +7,9 @@ import styles from './user-menu.module.css';
 // =============================================================================
 //  MENU UTILISATEUR — extension de la TopBar
 //
-//  Avatar (initiale du nom) qui ouvre un panneau : identité de la session + extensions des slots `user-panel-slot` et
-//  `user-panel-bottom-slot` (déconnexion, langue…), que d'autres apps alimentent. Rien d'autre n'est affiché si aucune
-//  extension n'y est attachée.
+//  Avatar (initiale du nom) qui ouvre un panneau entièrement alimenté par les slots `user-panel-slot`
+//  et `user-panel-bottom-slot` : identité de la session (`default-user-panel`), options et déconnexion
+//  (déconnexion, langue…), que d'autres apps contribuent. Rien n'est affiché si aucune extension n'y est attachée.
 //
 //  La TopBar passe à toute extension un `state` (reçu ici comme props) : ouverture exclusive des panneaux, recherche
 //  ouverte, type d'écran. Monté hors d'une TopBar (props absentes), le menu gère lui-même son ouverture.
@@ -36,7 +36,6 @@ const UserMenu: React.FC<TopBarState> = ({ isActivePanel, togglePanel, searchOpe
   const toggle = () => (togglePanel ? togglePanel(PANEL_ID) : setLocalOpen((value) => !value));
 
   const displayName = session?.user?.person?.display ?? session?.user?.display ?? '';
-  const systemId = session?.user?.systemId ?? session?.user?.username ?? '';
   const initial = useMemo(() => (displayName ? displayName.trim().charAt(0).toUpperCase() : '?'), [displayName]);
 
   // Recherche ouverte sur un écran tactile : la place revient à la recherche.
@@ -66,27 +65,22 @@ const UserMenu: React.FC<TopBarState> = ({ isActivePanel, togglePanel, searchOpe
           panelOnly
           defaultOpen
           anchorRef={buttonRef}
-          panelClassName="z-[9999] w-[calc(100vw-16px)] max-w-xs p-2.5 sm:w-64"
+          panelClassName="z-[9999] w-[calc(100vw-16px)] max-w-xs p-2 sm:w-72"
         >
-          <div className="flex items-center gap-2.5" role="menu" aria-label={t('userMenu', 'Menu utilisateur')}>
-            <div className="relative w-9 h-9 rounded-full flex items-center justify-center shrink-0 text-card-foreground text-sm font-bold border border-border shadow-xs bg-card">
-              {initial}
-              <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-(--success) ring-1 ring-(--background)" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="font-bold text-popover-foreground text-xs truncate">{displayName}</p>
-              {systemId && <p className="text-[10px] text-(--muted-foreground) truncate">{systemId}</p>}
-            </div>
+          {/* Tout le contenu du panneau vient des slots : l'identité de session est la
+              contribution `default-user-panel` (user-panel-slot), les options des autres apps
+              suivent, la déconnexion ferme via user-panel-bottom-slot. Rien n'est codé en dur ici. */}
+          <div role="menu" aria-label={t('userMenu', 'Menu utilisateur')}>
+            <MenuList
+              role="list"
+              className={styles.switcher}
+              aria-label={t('userMenuOptions', 'Options du menu utilisateur')}
+            >
+              <ExtensionSlot className={styles.fullWidth} name="user-panel-slot" />
+              {bottomItems.length > 0 && <MenuDivider className={styles.divider} aria-hidden="true" />}
+              <ExtensionSlot className={styles.fullWidth} name="user-panel-bottom-slot" />
+            </MenuList>
           </div>
-          <MenuList
-            role="list"
-            className={styles.switcher}
-            aria-label={t('userMenuOptions', 'Options du menu utilisateur')}
-          >
-            <ExtensionSlot className={styles.fullWidth} name="user-panel-slot" />
-            <MenuDivider className={styles.divider} aria-hidden="true" />
-            <ExtensionSlot className={styles.fullWidth} name="user-panel-bottom-slot" />
-          </MenuList>
         </StaggeredDropdown>
       )}
     </div>
