@@ -216,7 +216,7 @@ export function StaggeredDropdown({
       }}
       aria-hidden={!open}
       className={cn(
-        'flex w-48 flex-col gap-2 overflow-hidden rounded-lg border border-border bg-popover p-2 text-popover-foreground shadow-xl',
+        'flex w-48 flex-col gap-2 overflow-hidden rounded-lg border border-border bg-popover p-2 text-popover-foreground [box-shadow:var(--shadow-component-dropdown,var(--shadow-xl))]',
         panelClassName,
       )}
     >
