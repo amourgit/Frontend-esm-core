@@ -32,6 +32,9 @@ l'adaptateur de persistance en lecture seule, avec leur provenance (« défini p
 - Indicateur **« non persisté »** si l'adaptateur est `memory` et qu'il y a des changements en attente.
 
 ### 3.2 Espaces
+- **Entité système** : l'Espace par défaut apparaît dans la liste comme les autres (badge « système ») ; on le **renomme**, on le
+  réordonne, on peut le désactiver **dès qu'un autre Espace est activé** (invariant `14` §3.2).
+- **Définir comme Espace par défaut** : change le pointeur `defaultSpaceId` ; les contributions non déclarées suivent (`14` §4).
 - Liste ordonnée : réordonner (glisser-déposer **et** boutons haut/bas au clavier), renommer, sous-titre, icône,
   activer/désactiver, **espace par défaut**, privileges de visibilité.
 - Création : formulaire (nom → `id` proposé en slug, modifiable **avant** création, **figé après**).
@@ -39,6 +42,7 @@ l'adaptateur de persistance en lecture seule, avec leur provenance (« défini p
   proposée) ; règle d'origine (`06` §2.1).
 
 ### 3.3 Sites (si niveau `sites` actif)
+- Le **Site par défaut** (entité système) existe toujours ; **Définir comme Site par défaut** change `defaultSiteId`.
 - **Arborescence** éditable : créer (racine / enfant), renommer, réordonner, **re-parenter**, désactiver, supprimer.
 - L'interface **empêche** les cycles (on ne peut pas déposer un nœud dans son propre sous-arbre) : `site-tree.ts`
   les *corrige* après coup, l'UI les *prévient*.

@@ -14,8 +14,10 @@ contredire).
 ## 2. Les sources de la structure (catégorie B), de la plus basse à la plus haute
 
 ```
- 1. Valeurs par défaut du code           vide : aucun espace, aucun site        (jamais de valeur métier)
- 2. EGEN_CTX_DEFAULT_SPACE (.env)        seul champ de structure admis dans l'.env
+ 0. Couche SYSTÈME (origin `system`)     l'Espace par défaut et, en mode full, le Site par défaut (id `default`, noms
+                                         traduits) + les pointeurs `defaultSpaceId`/`defaultSiteId` ; jamais de valeur métier
+ 1. Valeurs par défaut du code           aucune autre structure : ni espace, ni site
+ 2. EGEN_CTX_DEFAULT_SPACE (.env)        seul champ de structure admis dans l'.env : désigne l'Espace par défaut (un `id`)
  3. Gabarit d'amorçage                   EGEN_CTX_BOOTSTRAP_URL, sinon EGEN_CTX_PRESET
  4. Configuration runtime                clé @egen-civitas/esm-spaces-sites-app de egen-config.json / configUrls
  5. Couche persistée                     ce que l'adaptateur de persistance a conservé (phase 7)

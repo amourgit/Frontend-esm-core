@@ -1,5 +1,7 @@
 # 01 — Vision et principes directeurs
 
+> **Règle d'amorçage (prime sur ce qui suit en cas de contradiction)** : voir [`14-espaces-et-sites-par-defaut.md`](./14-espaces-et-sites-par-defaut.md) — au déploiement il n'existe que l'**Espace par défaut** et le **Site par défaut** ; toutes les apps y sont rattachées ; tout le reste est configuré à chaud.
+
 ## 1. La vision
 
 Une organisation qui déploie la plateforme doit pouvoir, **uniquement par configuration et par l'interface
@@ -34,8 +36,9 @@ Le **framework** fournit des *mécanismes* (slots, stores, helpers de visibilit�
 
 - Aucun libellé d'organisation dans le code, les tests (hors fixtures clairement neutres), les `routes.json` ni les
   traductions par défaut.
-- **Par défaut, la configuration est vide** : zéro espace, zéro site. Le système doit fonctionner ainsi (aucun écran
-  cassé), puis se construire entièrement par configuration.
+- **Par défaut, aucune structure d'organisation n'existe** : seulement l'**Espace par défaut** et (en mode `full`) le **Site par
+  défaut**, entités techniques à l'identifiant neutre et au nom traduit, renommables à chaud (`14`). Toutes les apps y sont
+  rattachées ; le reste se construit entièrement par configuration et par l'administration.
 - Les exemples (« Interne », « Public », « Direction X ») vivent dans des **gabarits** optionnels (`12-gabarits-exemples.md`),
   jamais dans les valeurs par défaut du code.
 - Aucune donnée personnelle fictive dans le dépôt (noms de personnes, etc.).
@@ -66,8 +69,8 @@ n'importe quelle app **sans dépendance de code**.
 
 ### P8 — Dégradation gracieuse
 
-Une contribution sans déclaration est visible partout. Un site supprimé ne casse pas la page courante (repli). Un
-espace vide est valide. Un shell plus ancien que le framework attendu ne plante pas (repli local, voir phase 3).
+Une contribution sans déclaration appartient à l'Espace et au Site **par défaut** (`14` §4). Un site supprimé ne casse pas
+la page courante (repli) ; il existe toujours au moins un Espace (et un Site en mode `full`) activé. Un shell plus ancien que le framework attendu ne plante pas (repli local, voir phase 3).
 
 ### P9 — Le frontend n'est pas une barrière de sécurité
 
@@ -90,7 +93,8 @@ pont `.env` synchronisées…). Une règle qui n'est pas testée finit par être
 
 1. `EGEN_CTX_MODE=off` (ou absent) : plateforme identique à l'état « sans contexte », **aucun** élément de contexte
    visible, aucune erreur console, aucun appel réseau supplémentaire.
-2. Mode actif avec **zéro** espace et **zéro** site : tout fonctionne, les sélecteurs sont masqués proprement.
+2. Mode actif **sans aucune structure configurée** : seul existent l'Espace par défaut (et le Site par défaut en `full`), toutes les
+   apps y sont, le sélecteur d'Espace est visible (on sait où l'on est). Tout se renomme, se crée et se réaffecte à chaud.
 3. Une organisation crée espaces et sites **sans toucher au code** (config + administration).
 4. Une app (interne ou externe) participe au contexte en ajoutant `meta` dans son `routes.json`, **rien d'autre**.
 5. Le framework ne connaît ni « Espace de travail » ni « DSI » : seulement des mécanismes génériques.

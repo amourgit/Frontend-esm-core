@@ -48,8 +48,8 @@ requires? }` et un composant ; l'hôte les rend en onglets **filtrés** par `isC
 - **Faire** : lire le registre via `useSpacesSites()` ; afficher `sitesVisibleInSpace(...)` sous forme d'**arbre**
   navigable (réutiliser les composants existants si adaptés) ; états **vides propres** :
   - mode inactif (`off`/`spaces`) → message « Les sites ne sont pas activés » (clé de traduction), aucun bouton d'action ;
-  - aucun site → message neutre + (si privilège d'administration) lien vers l'administration ;
-  - un site → liste simple.
+  - le **Site par défaut existe toujours** en mode `full` : la liste n'est jamais vide ; un seul site → liste simple, avec (si
+    privilège d'administration) un lien vers l'administration pour en créer d'autres ;
   Clic sur un site : `setActiveSite(id)` **et** navigation vers la route configurée (`sites.route`).
 - **Tests** : états vides (3), arbre, clic.
 

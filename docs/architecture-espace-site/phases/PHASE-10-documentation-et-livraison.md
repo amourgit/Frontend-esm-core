@@ -30,7 +30,7 @@
 
 - **Où** : `packages/apps/esm-spaces-sites-app/src/architecture/no-hardcoded-context.architecture.test.ts`
   (et équivalent léger dans `esm-sites-app` et `esm-navigation-app`).
-- **Faire** : lire récursivement `src/**/*.{ts,tsx,json}` et `translations/*.json` (hors `*.test.*` et fixtures
+- **Faire** : lire récursivement `src/**/*.{ts,tsx,json}`, `translations/*.json` **et `egen-config.json` du Core** (aucun Espace ni Site d'organisation) (hors `*.test.*` et fixtures
   nommées explicitement) ; échouer sur tout terme de `02` §4 : `intranet`, `extranet`, `personnel`, `direction`,
   `dsi`, `drh`, `srv-`, noms de personnes connus de la liste noire du test. Chaque exception est une **entrée
   nommée** dans une liste d'autorisation du test, **avec justification**.

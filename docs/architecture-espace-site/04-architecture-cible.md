@@ -45,7 +45,7 @@ framework, c'est qu'elle a été mal découpée : la remonter dans le journal du
 ```jsonc
 {
   "schemaVersion": 1,                     // version du FORMAT (migrations, phase 7)
-  "spaces": [                             // défaut : []  (aucun espace)
+  "spaces": [                             // défaut : [] côté configuration — l'Espace par défaut est fourni par le système (14)
     {
       "id": "…",                           // slug stable
       "name": "…",                         // libellé affiché (ou nameKey pour i18n)
@@ -57,7 +57,8 @@ framework, c'est qu'elle a été mal découpée : la remonter dans le journal du
       "privileges": []                     // privilèges requis pour VOIR l'espace (affichage seulement, cf. P9)
     }
   ],
-  "defaultSpaceId": "",                   // défaut : '' (premier espace actif)
+  "defaultSpaceId": "",                   // pointeur ; vide = résolu par les couches basses (EGEN_CTX_DEFAULT_SPACE, puis l'entité système)
+  "defaultSiteId": "",                    // idem pour le Site (mode full)                   // défaut : '' (premier espace actif)
   "sites": {
     "items": [                            // défaut : []  (aucun site)
       {
@@ -110,8 +111,10 @@ interface ContributionContext {
   enabled: boolean;
   /** Niveaux actifs selon le mode : permet `meta.requires`. */
   levels: { spaces: boolean; sites: boolean };
-  /** Valeur active par axe ; null = « aucun » (tous). */
+  /** Valeur active par axe ; toujours définie quand le niveau est actif (null seulement si le niveau est éteint). */
   active: { spaces: string | null; sites: string | null };
+  /** Éléments par défaut : appartenance des contributions non déclarées (null si le niveau est éteint). */
+  defaults: { spaces: string | null; sites: string | null };
   /** Chaîne d'ancêtres de l'élément actif, du plus proche au plus lointain, élément actif inclus. */
   ancestors: { sites: string[] };
   /** Affectations actives : clé de contribution → axes qui remplacent ceux déclarés par l'app. */
@@ -124,7 +127,7 @@ interface ContributionContext {
 - **Écrivain unique** : le noyau de contexte.
 - **Lecteurs** : n'importe qui, via `getContributionContext()` / `useContributionContext()` exportés par le framework,
   ou `getGlobalStore('egen-contribution-context')` sans dépendance de code.
-- Système éteint : `{ enabled:false, levels:{spaces:false,sites:false}, active:{spaces:null,sites:null}, ancestors:{sites:[]}, overrides:{}, version:1 }`.
+- Système éteint : `{ enabled:false, levels:{spaces:false,sites:false}, active:{spaces:null,sites:null}, ancestors:{sites:[]}, defaults:{spaces:null,sites:null}, overrides:{}, version:1 }`.
 
 Le store `egen-spaces-sites` (existant) reste l'**état complet** (listes d'espaces et de sites, etc.) ; le store neutre
 est la **vue minimale** pour filtrer. On ne fait pas lire le premier par le framework (il connaîtrait le Core).
@@ -138,22 +141,24 @@ isContributionVisible(meta, ctx?, key?) :
   1. si meta.requires contient un niveau (spaces|sites) :
        si ctx absent OU ctx.levels[niveau] faux  → MASQUÉE.
   2. si ctx absent OU ctx.enabled faux           → VISIBLE (le système n'existe pas : tout s'affiche).
-  3. axe « spaces » : lire meta.spaces (sinon meta.workspaces) ;
-       déclaré vide/absent/'*'                   → passe
-       ctx.active.spaces nul                     → passe
-       sinon                                     → passe si la liste contient ctx.active.spaces
-  4. axe « sites » : lire meta.sites ;
-       déclaré vide/absent/'*'                   → passe
-       ctx.active.sites nul                      → passe   (vue « tous les sites »)
-       sitesScope = 'self'                       → passe si la liste contient ctx.active.sites
+  3. axe « spaces » : liste = meta.spaces (sinon meta.workspaces) ;
+       liste absente ou vide                     → liste = [ctx.defaults.spaces]   (appartenance PAR DÉFAUT, D27)
+       liste contient '*'                        → passe
+       sinon                                     → passe si la liste contient (ctx.active.spaces ?? ctx.defaults.spaces)
+  4. axe « sites » (seulement si ctx.levels.sites ; sinon l'axe est ignoré) : liste = meta.sites ;
+       liste absente ou vide                     → liste = [ctx.defaults.sites]
+       liste contient '*'                        → passe
+       sitesScope = 'self'                       → passe si la liste contient le site actif
        sitesScope = 'subtree' (défaut)           → passe si la liste contient un élément de ctx.ancestors.sites
+                                                    (le site actif est toujours défini en mode full, D30)
   5. VISIBLE ⇔ axe spaces passe ET axe sites passe  (combinaison en ET).
 ```
 
 Points à retenir :
 
-- **Un axe non déclaré ne filtre pas.** Une contribution sans `meta` de contexte est visible partout.
-- **Sans site actif, on voit tout** (vue « tous les sites ») : choix D4, cohérent avec le sélecteur qui propose « tous ».
+- **Un axe non déclaré rattache la contribution à l'élément PAR DÉFAUT** (D27) : sans `meta`, une app est dans l'Espace par défaut
+  et le Site par défaut — et nulle part ailleurs tant qu'on ne l'a pas affectée ou déclarée `'*'`.
+- **L'Espace actif (mode ≠ off) et le Site actif (mode full) sont toujours définis** (D30) : il n'y a plus de vue « tous les sites ».
 - **Sous-arbre par défaut** : cibler un site couvre ses descendants (D5) ; `sitesScope:'self'` pour restreindre.
 - La fonction est **pure** et **sans I/O** : testable exhaustivement, réutilisable par tout composant.
 

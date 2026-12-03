@@ -27,12 +27,15 @@
 ### Étape 3.2 — `isContributionVisible` (la fonction pure)
 
 - **Où** : `esm-extensions/src/contribution-context.ts` + `contribution-context.test.ts`.
-- **Faire** : implémenter **exactement** l'algorithme de `04` §4 :
+- **Faire** : implémenter **exactement** l'algorithme de `04` §4 (appartenance **par défaut** : une contribution non déclarée est dans l'élément
+  par défaut de l'axe, `14` §4) :
   `isContributionVisible(meta: ContributionContextMeta, ctx?: ContributionContext, key?: string): boolean`
   (le 3ᵉ paramètre active la surcouche des affectations, étape 0 de l'algorithme ; sans `key`, pas d'affectation).
   Réécrire `isNavEntryInWorkspace(meta, id)` comme **cas particulier** (même résultat qu'avant sur tous les cas
   existants) pour ne casser personne ; lire `spaces` puis `workspaces`.
-- **Tests (table, `09` §2.2)** : écrire le tableau **à la main** avec la valeur attendue pour chaque combinaison
+- **Tests (table, `09` §2.2)** — le store de test porte `defaults` ; **cas clés** : non déclaré visible dans l'Espace/Site par défaut et
+  **invisible** ailleurs ; `'*'` visible partout ; changer `defaults` déplace les contributions non déclarées ; mode `spaces` ignore l'axe Sites.
+  Écrire le tableau **à la main** avec la valeur attendue pour chaque combinaison
   (≥ 60 lignes) : ctx absent/éteint/actif × spaces × sites (hit site actif, hit ancêtre, miss, `self`/`subtree`) ×
   requires × site actif nul. Ajouter : « aucune mutation de `meta` », « `meta` vide → visible », « tableaux vides ».
 - **Vérifier** : couverture de branches de la fonction à 100 % (`yarn coverage` du paquet).

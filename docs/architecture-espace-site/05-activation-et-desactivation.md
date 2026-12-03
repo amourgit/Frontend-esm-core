@@ -28,8 +28,8 @@ Toute autre valeur (faute de frappe) → **`off`** + un avertissement console **
 | Store `egen-contribution-context` | `enabled:false` | `levels.sites:false` | tout actif |
 | Store `egen-spaces-sites` | état initial vide, jamais alimenté | espaces seulement | complet |
 | Registre de sites (`sites-registry-slot`) | **non lu** (aucun abonnement) | non lu | lu |
-| Filtrage `meta.spaces` / `meta.workspaces` | **inactif** (tout visible) | actif | actif |
-| Filtrage `meta.sites` | inactif | inactif | actif |
+| Filtrage `meta.spaces` / `meta.workspaces` | **inactif** (tout visible) | actif : non déclaré = Espace par défaut | actif : idem |
+| Filtrage `meta.sites` | inactif | inactif | actif : non déclaré = Site par défaut |
 | Contributions avec `meta.requires` | masquées | masquées si elles exigent `sites` | visibles |
 | Page et navigation de l'app « Sites » | masquées / « non disponible » | masquées | visibles |
 | Administration du contexte | **absente** | présente (Espaces) | présente (Espaces + Sites) |
@@ -38,7 +38,7 @@ Toute autre valeur (faute de frappe) → **`off`** + un avertissement console **
 | Requêtes réseau dues au système | **aucune** | aucune (sauf adaptateur `http`) | idem |
 
 \* sous réserve de `selectors.showSpaces` / `selectors.showSites` (config de structure) et d'au moins un élément à
-afficher (zéro espace → sélecteur masqué).
+afficher. En mode ≠ `off` il existe toujours au moins l'Espace par défaut (`14`) : le sélecteur d'Espace est donc **visible même avec un seul Espace**.
 
 **Test d'acceptation de l'interrupteur** (phase 1, étape 1.9) : avec `EGEN_CTX_MODE=off`, un test de rendu vérifie que
 *aucun* nœud du système n'est monté, qu'aucun abonnement n'est créé et que `getContributionContext().enabled === false`.

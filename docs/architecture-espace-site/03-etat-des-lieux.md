@@ -63,6 +63,9 @@ consommateur → `process.env`. Côté runtime, le tenant lit `window.egenTenant
 | E13 | **Shell pré-compilé** : le shell est livré avec SA version du framework | Commentaire de `buildNavItemsFromSlot.ts` | Un helper récent du framework peut manquer au runtime : prévoir un repli | Phases 3 et 10 |
 | E14 | **Risque de collision de nom** : le framework possède déjà `esm-context` (AppContext) | `packages/framework/esm-context` | Confusion avec « contexte organisationnel » | Nommage : ne **jamais** créer de paquet `esm-context*` ; préfixe `ctx` pour l'env, « noyau de contexte » dans le Core |
 
+| E15 | **Aucune entité par défaut** : sans configuration, le système n'avait ni Espace ni Site (après la suppression des 4 Espaces codés en dur) | Constaté en navigateur le 2 décembre 2026 : plus de sélecteurs ; entrées `workspaces:["intranet"]` filtrées | Un déploiement vide n'avait nulle part où mettre les apps | `14` ; phase 2, étape 2.16 |
+| E16 | **Valeurs d'organisation dans les `routes.json`** (`workspaces: ["intranet"]` sur 4 apps) | `esm-informations-app`, `esm-sites-app`, `esm-annuaire-app`, `esm-offline-tools-app` | Violent la règle « rien en dur » ; casseraient l'appartenance par défaut | Phase 4, étape 4.8 (avancée) |
+
 ## 4. Ce qu'il ne faut PAS refaire
 
 - Ne pas réécrire le registre de sites ni `site-tree.ts` : ils corrigent déjà les cycles et incohérences ; on **étend**.

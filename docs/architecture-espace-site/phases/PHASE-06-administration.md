@@ -109,7 +109,8 @@
 
 ### Étape 6.10 — Écran « Espaces »
 
-- **Faire** : liste ordonnée ; réordonner **au clavier** (boutons haut/bas) **et** par glisser-déposer ; formulaire de
+- **Faire** : liste ordonnée ; **action « Définir comme Espace par défaut »** (écrit `defaultSpaceId` ; les contributions non
+  déclarées suivent, `14` §4) ; renommer l'**entité système** comme toute autre ; réordonner **au clavier** (boutons haut/bas) **et** par glisser-déposer ; formulaire de
   création (nom → `id` proposé en slug **modifiable avant** création, figé après) ; édition (nom, sous-titre, icône
   depuis la liste blanche, activer/désactiver, privilèges de visibilité) ; espace par défaut ; suppression avec
   modale du styleguide et message précis selon l'erreur de commande.
@@ -118,7 +119,7 @@
 
 ### Étape 6.11 — Écran « Sites » (arbre)
 
-- **Faire** : arbre éditable (rôles ARIA `tree`/`treeitem`, flèches/Entrée/Espace) : créer racine/enfant, renommer,
+- **Faire** : **action « Définir comme Site par défaut »** (`defaultSiteId`) ; arbre éditable (rôles ARIA `tree`/`treeitem`, flèches/Entrée/Espace) : créer racine/enfant, renommer,
   re-parenter (déplacement **refusé visuellement** dans son propre sous-arbre), activer/désactiver, supprimer ;
   panneau de détails (nom, sigle, catégorie, description, icône, ordre, **appartenance aux espaces** : « tous » ou
   sélection multiple). Badge d'origine (`config`, `app:<nom>`…).

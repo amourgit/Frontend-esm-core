@@ -1,6 +1,6 @@
 # Suivi d'avancement — Architecture Tenant → Espace → Site → Apps
 
-> **Point de reprise** : phase 2 en cours, 2.1 à 2.5 faites. Prochaine étape : **2.6** (lien Espace ↔ Site dans le registre : `sitesVisibleInSpace`, `ancestorsOf`).
+> **Point de reprise** : règle d'amorçage `14` documentée ; **reprise du code en cours** (étape 2.16 : entités par défaut, nettoyage des `routes.json`, `egen-config.json`). Puis 2.6.
 > **Règle** : mettre à jour ce fichier à **chaque** étape terminée (case, commit, décisions, pièges) **avant** de pousser.
 > Dossier de conception : [`00-LISEZ-MOI.md`](./00-LISEZ-MOI.md). Guide du développeur : [`10-guide-developpeur.md`](./10-guide-developpeur.md).
 
@@ -10,9 +10,9 @@
 | --- | --- | --- | --- | --- |
 | 0 | [Cadrage, état de référence, branche](./phases/PHASE-00-cadrage.md) | 8 | 8 | Terminée |
 | 1 | [Interrupteur maître et canal `.env` (`EGEN_CTX_*`)](./phases/PHASE-01-interrupteur-et-env.md) | 16 | 15 | En cours |
-| 2 | [Noyau de contexte (modèle, sources, store, URL)](./phases/PHASE-02-noyau-de-contexte.md) | 15 | 5 | En cours |
+| 2 | [Noyau de contexte (modèle, sources, store, URL)](./phases/PHASE-02-noyau-de-contexte.md) | 16 | 5 | En cours |
 | 3 | [Moteur de filtrage par Espace et par Site](./phases/PHASE-03-moteur-de-filtrage.md) | 13 | 0 | À faire |
-| 4 | [Déclarations par les apps (internes et externes) et affectations](./phases/PHASE-04-declarations-des-apps.md) | 12 | 0 | À faire |
+| 4 | [Déclarations par les apps (internes et externes) et affectations](./phases/PHASE-04-declarations-des-apps.md) | 13 | 0 | À faire |
 | 5 | [Reconstruction de l'app « Sites »](./phases/PHASE-05-app-sites.md) | 11 | 0 | À faire |
 | 6 | [Espace d'administration](./phases/PHASE-06-administration.md) | 16 | 0 | À faire |
 | 7 | [Persistance, import/export, audit](./phases/PHASE-07-persistance-et-audit.md) | 10 | 0 | À faire |
@@ -20,7 +20,7 @@
 | 9 | [Durcissement : accessibilité, i18n, performance, sécurité, hors-ligne, multi-tenant](./phases/PHASE-09-durcissement.md) | 11 | 0 | À faire |
 | 10 | [Documentation, tests d'architecture, release, migration](./phases/PHASE-10-documentation-et-livraison.md) | 9 | 0 | À faire |
 | 11 | [Horizon (hors périmètre immédiat, cadré)](./phases/PHASE-11-horizon.md) | 0 | 0 | À faire |
-| **Total** | | **128** | **28** | |
+| **Total** | | **130** | **28** | |
 
 Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait · `[!]` bloqué (voir §5 Questions).
 
@@ -91,6 +91,7 @@ Format d'une ligne : `- [ ] **N.M** Titre — _commit/PR :_ — _notes :_`
 - [ ] **2.13** Mode `spaces` : ignorer les sites — _commit/PR :_ — _notes :_
 - [ ] **2.14** Test d'intégration du noyau — _commit/PR :_ — _notes :_
 - [ ] **2.15** Documentation et suivi — _commit/PR :_ — _notes :_
+- [ ] **2.16** Entités par défaut du système (Espace par défaut, Site par défaut ; reprise de 2.3, 2.4, 2.5, 2.7) — _commit/PR :_ — _notes :_
 
 ### Phase 3 — Moteur de filtrage par Espace et par Site
 
@@ -122,6 +123,7 @@ Format d'une ligne : `- [ ] **N.M** Titre — _commit/PR :_ — _notes :_`
 - [ ] **4.10** Outillage d'échafaudage — _commit/PR :_ — _notes :_
 - [ ] **4.11** Guide pour les équipes d'apps — _commit/PR :_ — _notes :_
 - [ ] **4.12** Suivi — _commit/PR :_ — _notes :_
+- [ ] **4.13** Apps « globales » : déclarer `*` — _commit/PR :_ — _notes :_
 
 ### Phase 5 — Reconstruction de l'app « Sites »
 
@@ -265,6 +267,7 @@ Toute décision **modifiée ou ajoutée** en cours de route se note ici : `date 
 
 | Date | Décision | Changement | Raison |
 | --- | --- | --- | --- |
+| 2026-12-02 | **D27 à D32** (nouvelles) ; **D4 caduque** ; **D26 remplacée par D32** | Règle d'amorçage `14` : Espace par défaut et Site par défaut fournis par le système ; contribution non déclarée = élément par défaut ; Espace/Site actifs toujours définis ; aucune structure d'organisation dans le dépôt | Consigne du propriétaire du produit : « 100 % configuré, pas de données en dur ; au déploiement seulement l'Espace et le Site par défaut, toutes les apps dedans, tout modifiable à chaud » |
 | 2026-12-02 | D26 (nouvelle) | La structure du déploiement de référence (4 Espaces d'origine, `defaultSpaceId`) est portée par `egen-config.json` du Core, chargé par `yarn start` (`--config-file egen-config.json`) ; en production, `EGEN_CONFIG_FILE` | Le Core pilote tout : les variables de déploiement dans ses `.env*`, la structure dans sa configuration runtime ; avance l'étape 8.6 pour corriger la régression de la phase 2.3 |
 | 2026-12-01 | D25 (nouvelle) | Fusion : un élément d'une couche haute REMPLACE l'élément de même `id` en entier ; une chaîne vide vaut « non défini » pour les scalaires ; `selectors.*` de la couche `config` sont toujours « définis » (défauts du framework) | Les défauts du schéma sont appliqués par le framework avant que le noyau ne voie la couche ; les gabarits ne devraient donc pas porter `selectors` |
 | 2026-12-01 | D24 (nouvelle) | `normalizeConfig` unique (plan 2.2) → `normalizeLayer` (forme, sans défauts) + `withDefaults` (après fusion) | La fusion par couches doit distinguer un champ non défini d'une valeur par défaut |
@@ -305,3 +308,4 @@ Décisions **ouvertes** à trancher : **D20** (éditeur générique de paramètr
 | Date | Modification |
 | --- | --- |
 | 2026-12-01 | Création du dossier de conception et du plan (phases 0 à 11), aucune étape exécutée. |
+| 2026-12-02 | Ajout de `14-espaces-et-sites-par-defaut.md` ; correction de 00 à 12 et des phases 2, 3, 4, 5, 6, 8, 10 ; nouvelles étapes 2.16 et 4.13 ; 4.8 avancée. |

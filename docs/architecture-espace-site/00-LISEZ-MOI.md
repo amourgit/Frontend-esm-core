@@ -20,8 +20,9 @@ Trois exigences gouvernent tout le reste :
 
 1. **Activable et désactivable.** Tout le monde ne veut pas organiser son déploiement en espaces et en sites.
    Système éteint = comportement strictement identique à « sans contexte », zéro surcoût, rien d'affiché.
-2. **Zéro valeur codée en dur.** Aucun nom d'espace, de site, de direction, de personne dans le code. Le code pose un
-   **socle** ; tout le reste est **configuration** (`.env`, fichiers runtime, interface d'administration).
+2. **Zéro valeur codée en dur.** Aucun nom d'espace, de site, de direction, de personne dans le code, ni dans les données du
+   dépôt. Le code pose un **socle** et deux entités techniques (l'Espace par défaut, le Site par défaut) ; tout le reste est
+   **configuration** (`.env`, fichiers runtime, interface d'administration), à chaud.
 3. **Contrôle total depuis le Core**, par une interface d'administration, sans toucher au code ni au framework.
 
 ## 2. Comment lire ce dossier (ordre conseillé)
@@ -40,6 +41,7 @@ Trois exigences gouvernent tout le reste :
 | 10 | [`10-guide-developpeur.md`](./10-guide-developpeur.md) | **Développeur novice : à lire avant la première étape.** |
 | 11 | [`11-decisions-et-risques.md`](./11-decisions-et-risques.md) | Tout le monde. Décisions prises (ADR) et risques. |
 | 12 | [`12-gabarits-exemples.md`](./12-gabarits-exemples.md) | Exemples de gabarits de configuration (jamais des défauts du code). |
+| 14 | [`14-espaces-et-sites-par-defaut.md`](./14-espaces-et-sites-par-defaut.md) | **Règle d'amorçage : Espace par défaut et Site par défaut. À lire en premier avec le 01.** |
 | 13 | [`13-contrat-persistance-http.md`](./13-contrat-persistance-http.md) | Contrat proposé pour une persistance serveur (équipe backend). |
 | — | [`phases/`](./phases/) | **Le plan d'exécution** : une fiche par phase, étape par étape. |
 | — | [`SUIVI-ESPACE-SITE.md`](./SUIVI-ESPACE-SITE.md) | Le tableau de bord d'avancement. |

@@ -89,11 +89,12 @@
 - **Tests** : une entrée **sans** `meta` de contexte, affectée à `espace-b` → visible seulement dans `espace-b` ;
   une entrée déclarée pour `espace-a` par l'app, affectée à `espace-b` → seulement `espace-b` (remplacement).
 
-### Étape 4.8 — Migrer les apps internes (supprimer les valeurs de client)
+### Étape 4.8 — Migrer les apps internes (supprimer les valeurs de client) — **avancée au 2 décembre 2026**
 
 - **Faire**, pour **chaque** ligne du tableau de 4.1 :
-  1. Retirer la valeur propre à un déploiement du `routes.json` (l'entrée devient visible partout), **ou** la
-     remplacer par `'*'`.
+  1. Retirer la valeur propre à un déploiement du `routes.json` : l'entrée n'a plus de déclaration, donc elle appartient à
+     l'**Espace par défaut** (règle `14` §4) — elle reste visible au déploiement. Si l'app doit apparaître **dans tous les Espaces**,
+     la remplacer par `"*"` (voir 4.13).
   2. Si le comportement actuel du déploiement de référence doit être **préservé**, ajouter l'affectation
      correspondante dans le **gabarit de ce déploiement** (phase 8) — jamais dans le code.
   3. Mettre à jour le test `routes.test.ts` de l'app.
@@ -116,6 +117,13 @@
 - **Où** : `tools/scaffold-app.py`.
 - **Faire** : ne **pas** ajouter de `meta` de contexte au gabarit généré (règle : une app neuve est visible
   partout). Ajouter un commentaire/lien de documentation vers `08` dans le README généré.
+
+### Étape 4.13 — Apps « globales » : déclarer `*`
+
+- **Faire** : passer en revue **chaque** entrée de navigation et extension des 29 apps et décider : *propre au défaut* (aucune
+  déclaration) ou *globale* (`"spaces": ["*"]`, et `"sites": ["*"]` si pertinent) — typiquement aide, recherche, notifications, profil,
+  apparence. Consigner un tableau « app / entrée / décision / raison » dans le suivi. Seul le `routes.json` change.
+- **Vérifier** : avec un second Espace créé, les entrées globales y apparaissent, les autres non (test d'intégration de la navigation).
 
 ### Étape 4.11 — Guide pour les équipes d'apps
 

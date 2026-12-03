@@ -19,6 +19,7 @@
 | **Registre** | La liste des Espaces et des Sites connus, avec leurs sources (config, apps, administration). | `registry` | Le registre d'apps externes |
 | **Sélecteur** | Composant d'interface qui change l'Espace ou le Site actif. | `selector` | — |
 | **Administration** | L'interface qui pilote la configuration du contexte (et plus largement des paramètres). | `administration` | Les droits « admin » du backend |
+| **Espace par défaut / Site par défaut** | Entités **système** fournies au déploiement (id technique `default`, nom traduit), auxquelles toute contribution non déclarée est rattachée. Renommables, remplaçables comme défaut. Voir `14`. | `default space` / `default site` | Un Espace « principal » codé en dur (aucun nom d'organisation) |
 | **Gabarit** | Un fichier de configuration **d'exemple ou d'amorçage** (jamais un défaut du code). | `preset` | Un thème, un template d'UI |
 | **Noyau de contexte** | Le module du Core qui possède le modèle, les sources, le store et l'URL. | `context kernel` | — |
 | **Interrupteur maître** | La variable `EGEN_CTX_MODE` qui active ou éteint le système. | `master switch` | Un « feature flag » utilisateur |
@@ -30,6 +31,7 @@
   réutilisé après suppression sans migration, jamais affiché. Exemple de forme : `ma-direction`. Les libellés
   (`name`) peuvent changer librement, les `id` non.
 - **Valeur joker** : `'*'` = « tous ». Exemple : `meta.spaces: ['*']`.
+- **Identifiant réservé** : `default` désigne l'entité système de chaque niveau (Espace par défaut, Site par défaut). C'est une constante technique, pas une valeur d'organisation.
 - **Clés de configuration** : `camelCase` (comme le reste des schémas de config du Core).
 - **Variables d'environnement** : `EGEN_CTX_<NOM>` en `MAJUSCULES_AVEC_SOUS_TIRETS`.
 - **Globals runtime** : `window.egenCtx<Nom>` (même convention que `window.egenTenantMode`).
@@ -40,9 +42,9 @@
 
 | Clé | Type | Sens | Remarque |
 | --- | --- | --- | --- |
-| `spaces` | `string[]` | Espaces cibles | Absent, vide ou `'*'` = tous |
+| `spaces` | `string[]` | Espaces cibles | `'*'` = tous ; **absent ou vide = l'Espace par défaut** (`14` §4) |
 | `workspaces` | `string[]` | **Ancienne clé**, alias de `spaces` | Conservée (compatibilité), dépréciation douce |
-| `sites` | `string[]` | Sites cibles | Absent, vide ou `'*'` = tous |
+| `sites` | `string[]` | Sites cibles | `'*'` = tous ; **absent ou vide = le Site par défaut** (et ses descendants) |
 | `sitesScope` | `'self' \| 'subtree'` | Un site ciblé couvre-t-il ses descendants ? | Défaut `subtree` |
 | `requires` | `('spaces' \| 'sites')[]` | Niveaux de contexte **indispensables** à la contribution | Masquée si un niveau requis est désactivé |
 

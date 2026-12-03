@@ -1,7 +1,9 @@
 # Phase 2 — Noyau de contexte (modèle, sources, store, URL)
 
 > **Objectif** : un **contexte actif fiable** (Espace + Site) fabriqué par un noyau sans React, testable seul, dont la
-> configuration **ne contient plus aucune valeur métier**, avec lien Espace ↔ Site et Espace actif dans l'URL.
+> configuration **ne contient plus aucune valeur métier**, avec lien Espace ↔ Site, Espace actif dans l'URL, et — règle
+> d'amorçage `14` — **l'Espace par défaut et le Site par défaut** fournis par le système (étape **2.16**).
+> ⚠ Les étapes 2.3, 2.4, 2.5, 2.7, 2.12 et 2.13 ont été **ajustées** après la consigne du 2 décembre 2026 : lire `14` d'abord.
 > **Dépôt** : Core uniquement (`packages/apps/esm-spaces-sites-app`). **Prérequis** : phase 1 (au moins 1.11-1.14).
 > **Livrables** : dossier `kernel/` complet ; schéma de config refondu ; store neutre alimenté ; tests.
 > **Rappel** : toutes les commandes ci-dessous se lancent depuis `packages/apps/esm-spaces-sites-app` (ou avec
@@ -53,7 +55,7 @@
 - **Vérifier** : `yarn test` du paquet vert ; `grep -rniE "intranet|extranet|personnel" src translations` ne renvoie
   plus rien (hors commentaires qui expliquent la migration — à supprimer aussi).
 - **Piège** : cette étape **change le comportement** d'un déploiement sans config (plus d'espaces). C'est voulu
-  (E2) et signalé dans la note de migration (10.7). Garder le système fonctionnel avec **zéro espace** (étape 2.12).
+  (E2) et signalé dans la note de migration (10.7). Le système doit fonctionner **sans aucune structure configurée** : l'Espace par défaut et le Site par défaut viennent de la couche système (étape 2.16).
 
 ### Étape 2.4 — `kernel/sources.ts` : fusion des couches
 
@@ -102,13 +104,13 @@
 
 - **Où** : `src/kernel/active-context.ts` + test.
 - **Faire** : fonction pure `resolveActive({ spaces, sites, fromUrl, remembered, defaults })` :
-  - **Espace** : `fromUrl.space` s'il est valide **et** activé > `remembered.space` valide > `defaultSpaceId` valide
-    > premier espace activé > `null`.
-  - **Site** : `fromUrl.site` (reconnu via le gabarit de route `sites.route`) s'il est visible dans l'espace actif >
-    `null` (« tous »). **Jamais** de site mémorisé (le site est piloté par la navigation).
-  - Un site actif qui n'est **plus visible** dans le nouvel espace est remis à `null`.
-- **Tests** : table de priorités (URL valide, URL invalide, mémoire, défaut, premier) ; zéro espace → `null` ; espace
-  désactivé non retenu ; changement d'espace efface un site hors espace.
+  - **Espace** (mode ≠ off) : `fromUrl.space` s'il est valide **et** activé > `remembered.space` valide > `defaultSpaceId` >
+    premier espace activé. **Toujours défini** (D30) ; `null` seulement si le niveau est éteint.
+  - **Site** (mode full) : `fromUrl.site` (reconnu via le gabarit de route `sites.route`) s'il est visible dans l'espace actif >
+    **`defaultSiteId`** > premier site visible. **Toujours défini** (plus de « tous les sites »). **Jamais** de site mémorisé.
+  - Un site actif qui n'est **plus visible** dans le nouvel espace est remplacé par le **Site par défaut**.
+- **Tests** : table de priorités (URL valide, URL invalide, mémoire, défaut, premier) ; espace désactivé non retenu ;
+  changement d'espace : un site hors espace est remplacé par le Site par défaut ; **jamais `null`** en mode actif.
 - **Piège** : pas de `window`/`localStorage` ici (fonction pure) ; la lecture de l'URL et de la mémoire se fait en 2.8.
 
 ### Étape 2.8 — URL et mémoire : entrées et sorties
@@ -167,12 +169,13 @@
 
 - **Où** : `src/context-selectors/`, `src/spaces/`, `src/sites/site-cascade.component.tsx` (+ leurs tests).
 - **Faire** :
-  1. **Zéro espace** (liste vide) : sélecteur d'Espace **non rendu** ; **zéro site visible** : cascade non rendue.
+  1. **Sélecteur d'Espace toujours rendu** en mode ≠ off (au moins l'Espace par défaut existe : on sait où l'on est, D31) ;
+     cascade de sites rendue en mode `full` (au moins le Site par défaut). Libellés : `nameKey` traduit, sinon `name`, sinon `id`.
   2. La cascade ne propose que `sitesVisibleInSpace(sites, spaceId)`.
   3. Respecter `selectors.showSpaces` / `selectors.showSites`.
   4. Libellés : `nameKey` traduit si la clé existe, sinon `name`.
-- **Tests** : zéro espace ; un seul espace (sélecteur non rendu ou rendu inerte — **décision** : un seul espace =
-  sélecteur masqué, noter la décision dans le suivi) ; filtrage de la cascade selon l'espace ; flags.
+- **Tests** : structure sans configuration (Espace et Site par défaut seuls, sélecteurs visibles) ; un seul espace (visible,
+  D31) ; filtrage de la cascade selon l'espace ; flags `selectors.*`.
 - **Piège** : ne pas changer l'API publique des composants (utilisés par les extensions).
 
 ### Étape 2.13 — Mode `spaces` : ignorer les sites
@@ -193,9 +196,37 @@
 - README de l'app : sections « Modèle », « Sources de configuration », « Contexte actif », « URL ». Cocher dans le
   suivi (une ligne par étape, avec les commits).
 
+### Étape 2.16 — Entités par défaut du système (reprise de 2.3, 2.4, 2.5, 2.7)
+
+> Étape ajoutée le 2 décembre 2026 (règle `14`). À exécuter **avant** 2.11 ; elle corrige ce que 2.3 à 2.5 avaient posé.
+
+- **Où** : `src/kernel/defaults.ts` (nouveau), `model.ts`, `sources.ts`, `validate.ts`, `config-schema.ts`, `boot.ts`, `kernel/structure.ts`
+  (nouveau), `spaces/use-spaces-config.ts`, `sites/site-registry.ts`, traductions `fr.json`/`en.json`.
+- **Faire** :
+  1. `defaults.ts` : constantes `DEFAULT_SPACE_ID = 'default'`, `DEFAULT_SITE_ID = 'default'` (identifiants **techniques**, aucune
+     notion d'organisation) et `systemLayer(deployment)` : une couche d'origine `system` portant l'Espace par défaut
+     (`nameKey: 'ctx.defaults.space.name'`), en mode `full` le Site par défaut (`spaces:['*']`, racine, `nameKey: 'ctx.defaults.site.name'`),
+     et les pointeurs `defaultSpaceId` (= `EGEN_CTX_DEFAULT_SPACE` si défini, sinon `default`) et `defaultSiteId` (`default`).
+  2. Modèle : `Origin` += `'system'` ; clé `defaultSiteId` (couche, configuration complète, schéma, fusion : le plus haut non vide gagne).
+  3. `layersFromSources` : la couche `system` est **la plus basse**.
+  4. Validation (`validateRuntimeConfig(config, levels)`) : garantir les **invariants** de `14` §3.2 — au moins un Espace activé
+     (sinon réactiver l'entité système, `NO_ENABLED_SPACE`), `defaultSpaceId`/`defaultSiteId` désignant un élément existant et
+     activé (sinon repli sur le premier activé), au moins un Site activé en mode full (`NO_ENABLED_SITE`). **Plus jamais** de
+     `defaultSpaceId` vide en sortie.
+  5. `structure.ts` : `resolveStructure(config, deployment)` = `layersFromSources` → `mergeLayers` → `withDefaults` → `validateRuntimeConfig`
+     (un seul chemin, utilisé par `boot.ts`, `useSpacesFromConfig` et le registre de sites).
+  6. Traductions : `ctx.defaults.space.name`, `ctx.defaults.site.name` (fr : « Espace par défaut », « Site par défaut » ; en : « Default space »,
+     « Default site »). **Seuls** libellés livrés ; ils sont remplacés dès qu'on renomme l'entité (le `name` saisi prime sur la clé).
+- **Vérifier** : déploiement **vide** (aucune configuration) : mode `spaces` ⇒ un seul Espace, actif ; mode `full` ⇒ un Espace et un Site,
+  actifs ; mode `off` ⇒ rien. Aucun terme d'organisation dans `defaults.ts` ni dans les traductions.
+- **Tests** : couche système par mode ; `EGEN_CTX_DEFAULT_SPACE` pointant un Espace de la configuration ; défaut désactivé ⇒ repli + issue ;
+  aucun Espace activé ⇒ entité système réactivée ; le défaut se change par une couche haute ; l'entité système se renomme (couche haute
+  même `id`).
+- **Piège** : ne **pas** écrire d'entité système dans le store avant la fusion : toujours passer par `resolveStructure`.
+
 ## Critères de sortie de la phase 2
 
-- [ ] `config-schema.ts` sans aucune valeur métier ; système fonctionnel avec **zéro** espace.
+- [ ] `config-schema.ts` sans aucune valeur métier ; système fonctionnel **sans aucune structure configurée** (Espace et Site par défaut).
 - [ ] `kernel/` couvert par des tests purs ; aucune dépendance React dans `kernel/`.
 - [ ] Contexte actif = URL > mémoire > défaut > premier ; Espace actif dans l'URL sans boucle.
 - [ ] Lien Espace ↔ Site (héritage) opérationnel ; ancêtres calculés.

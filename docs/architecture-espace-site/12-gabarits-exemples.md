@@ -7,7 +7,7 @@
 ## 1. `empty` (le seul gabarit intégré au code)
 
 ```json
-{ "schemaVersion": 1, "meta": { "name": "empty", "description": "Structure vide : aucun espace, aucun site." },
+{ "schemaVersion": 1, "meta": { "name": "empty", "description": "Aucune structure ajoutée : seuls l'Espace par défaut et le Site par défaut du système existent." },
   "spaces": [], "defaultSpaceId": "", "sites": { "items": [] } }
 ```
 

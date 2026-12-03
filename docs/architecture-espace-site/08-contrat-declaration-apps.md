@@ -5,7 +5,8 @@
 
 ## 1. Participer au contexte : le minimum
 
-Rien à faire : une contribution **sans** `meta` de contexte est visible partout. On ne déclare que pour **restreindre**.
+Rien à faire : une contribution **sans** `meta` de contexte appartient à l'**Espace par défaut** et au **Site par défaut** (`14` §4).
+On ne déclare que pour **sortir de ce défaut** : `"*"` pour apparaître partout, ou des `id` précis.
 
 ## 2. Restreindre à des Espaces
 
@@ -29,7 +30,7 @@ Rien à faire : une contribution **sans** `meta` de contexte est visible partout
 
 - `sitesScope: "subtree"` (défaut) : visible dans le site ciblé **et** ses descendants.
 - `sitesScope: "self"` : visible uniquement dans le site ciblé.
-- Sans site actif (« tous les sites »), la contribution est visible.
+- Sans déclaration `sites`, la contribution appartient au Site par défaut (et à ses descendants). `"*"` : tous les Sites.
 
 ## 4. Exiger un niveau de contexte
 
@@ -60,7 +61,7 @@ champ `spaces` (appartenance) est décidé en phase 4, étape 4.3.
 - `meta.spaces` / `meta.sites` / `meta.sitesScope` / `meta.requires` sont transmis **tels quels** par la chaîne
   d'intégration (`tools/external-apps.mjs`, `tools/sync-external-apps.mjs`, snapshot de routes de `serve-prod`) —
   **à vérifier et à verrouiller par un test** (phase 4, étape 4.6).
-- Une app externe qui ne déclare rien est visible partout, comme une interne.
+- Une app externe qui ne déclare rien appartient à l'Espace et au Site par défaut, comme une interne.
 - Parité complète (contexte transmis à l'app embarquée par le protocole d'embed) : **horizon** (phase 11).
 
 ## 8. Validation automatique

@@ -29,6 +29,12 @@ ancêtre, miss, `self` vs `subtree`) × (`requires` : absent, `sites`, `spaces`,
 Ajouter la dimension **affectation** (`key` absente / présente sans override / override partiel / override complet / override `enabled:false`).
 Chaque ligne a une valeur attendue écrite à la main (pas calculée par le code testé).
 
+### 2.2bis Entités par défaut (phase 2.16)
+- Déploiement vide par mode : `off` rien ; `spaces` un Espace actif ; `full` un Espace et un Site actifs ; sélecteurs visibles.
+- Invariants : défaut désactivé/inconnu ⇒ repli + issue ; aucun Espace activé ⇒ entité système réactivée.
+- Changer le défaut déplace les contributions non déclarées ; renommer l'entité système.
+- Aucune structure d'organisation dans le dépôt (`egen-config.json`, `routes.json`, `src/`, traductions).
+
 ### 2.3 Noyau (phase 2)
 - Fusion de couches : ordre, fusion par `id`, désactivation, sites d'apps vs config, `schemaVersion`.
 - Validation : chaque ligne du tableau `06` §6.

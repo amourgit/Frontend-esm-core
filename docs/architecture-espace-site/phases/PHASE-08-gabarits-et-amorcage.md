@@ -44,19 +44,21 @@
 
 ### Étape 8.5 — Écran d'accueil de l'administration (démarrage assisté)
 
-- **Faire** : quand **aucun espace** n'existe (structure vide), l'onglet État affiche un panneau « Commencer » :
-  (a) **créer le premier espace** (formulaire de 6.10) ; (b) **importer** un fichier (7.7) ; (c) rappeler la variable
+- **Faire** : tant que la structure ne contient **que les entités par défaut** du système, l'onglet État affiche un panneau
+  « Commencer » : (a) **renommer l'Espace par défaut / créer un deuxième espace** (formulaire de 6.10) ; (b) **importer** un fichier (7.7) ; (c) rappeler la variable
   `EGEN_CTX_PRESET` / `EGEN_CTX_BOOTSTRAP_URL` pour un amorçage au déploiement. **Aucun** bouton « charger les
   exemples » qui injecterait des libellés d'organisation : les exemples s'**importent** depuis un fichier choisi.
 - **Tests** : panneau visible si vide ; masqué sinon ; verrou → lecture seule.
 
-### Étape 8.6 — Préserver le comportement du déploiement de référence
+### Étape 8.6 — Aucune structure d'organisation dans le dépôt (révisée le 2 décembre 2026)
 
-- **Faire** : créer, **dans la configuration de ce déploiement** (pas dans le code), la structure équivalente à
-  l'ancien comportement : copier `internal-external` dans `egen-config.json` et y ajouter les **affectations**
-  nécessaires (4.8) ; poser `EGEN_CTX_MODE=full` dans son `.env`. Vérifier que la navigation est **identique** à
-  l'état d'avant le chantier (comparaison manuelle espace par espace, consignée dans le suivi).
-- **Vérifier** : liste « avant/après » des entrées visibles par espace identique.
+- **Principe** (`14`, D32) : le dépôt ne porte **aucune** structure d'organisation. Le déploiement de référence démarre comme tous les
+  autres : avec l'Espace par défaut et le Site par défaut ; ses Espaces et Sites se créent **par l'administration** (persistée) ou par un
+  gabarit d'amorçage **externe au dépôt** (`EGEN_CTX_BOOTSTRAP_URL`).
+- **Faire** : (a) `egen-config.json` du Core ne contient **aucun** Espace ni Site (test d'architecture : il n'a pas d'élément `spaces`
+  ni `sites.items` pour le module) ; (b) les gabarits d'exemple (`config/presets/`) restent des **exemples** copiables, jamais chargés par défaut ;
+  (c) consigner dans le suivi comment le déploiement de référence recrée sa structure par l'interface.
+- **Vérifier** : `grep` des identifiants d'organisation connus sur `egen-config.json`, `routes.json`, `src/`, traductions : aucun résultat.
 
 ### Étape 8.7 — Documentation et suivi
 

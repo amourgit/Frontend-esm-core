@@ -10,7 +10,7 @@
 | D1 | Interrupteur `EGEN_CTX_MODE` ∈ `off`/`spaces`/`full`, **éteint par défaut** | Booléen simple ; un drapeau par niveau | Calqué sur `EGEN_TENANT_MODE` (cohérence, connu des équipes) ; 3 états couvrent les besoins | Retenue |
 | D2 | Réglages de déploiement (catégorie A) **autoritaires** ; structure (B) superposable | Tout fusionner dans une seule pile | Sinon l'administration rallume ce que l'exploitant a éteint | Retenue |
 | D3 | Appartenance **Site → Espaces** par `spaces: string[]` (défaut `['*']`), héritée par les enfants | `spaceId` unique obligatoire ; sites imbriqués sous l'espace | Un regroupement fonctionnel sert souvent plusieurs audiences ; compatibilité avec les sites existants | Retenue |
-| D4 | Sans site actif, **tout est visible** (vue « tous les sites ») | Masquer les contributions ciblées | Cohérent avec le sélecteur « tous » ; pas d'écran vide surprenant | Retenue |
+| D4 | ~~Sans site actif, tout est visible~~ | — | **Caduque** : remplacée par D30 (un Site est toujours actif en mode full) | Caduque |
 | D5 | Cibler un site couvre ses **descendants** par défaut (`sitesScope: 'subtree'`) | `self` par défaut | Évite de redéclarer tout le sous-arbre ; `self` reste disponible | Retenue |
 | D6 | Clé `meta.spaces` **alias additif** de `workspaces` (dépréciation douce) | Renommage cassant | Aucune app existante ne doit casser | Retenue |
 | D7 | Store neutre `egen-contribution-context` (contrat public) en plus de `egen-spaces-sites` | Le framework lit `egen-spaces-sites` | Le framework ne doit pas connaître la forme du store du Core | Retenue |
@@ -28,6 +28,12 @@
 | D19 | Les icônes d'espace/site passent par la **liste blanche** d'icônes de la navigation | Icônes libres | Cohérence et sécurité (pas de chargement arbitraire) | Retenue |
 | D22 | **Affectations** de contributions (clé `<module>/<extension>`) dans la configuration, publiées dans le store neutre (`overrides`) | Valeurs d'espace dans les `routes.json` | Une app livrée ne connaît pas les `id` d'un client ; aucune valeur de client dans le dépôt | Retenue |
 | D23 | Aucun `id` d'espace/site de client dans un `routes.json` du dépôt (test 4.2) | Tolérance | P3 | Retenue |
+| D27 | Une contribution sans déclaration appartient à l'**élément par défaut** de l'axe (pas à tous) ; `'*'` = tous | « Visible partout par défaut » | Consigne produit : au déploiement toutes les apps sont dans l'Espace/Site par défaut ; un nouvel Espace démarre vide | Retenue (voir `14`) |
+| D28 | Espace par défaut (mode ≠ off) et Site par défaut (mode full) : entités **système** réelles, id technique `default`, noms traduits, renommables | Structure vide ; entités non modifiables | Aucune donnée d'organisation en dur, mais un point de départ réel et éditable | Retenue |
+| D29 | `defaultSpaceId` / `defaultSiteId` : pointeurs résolus par couches ; `EGEN_CTX_DEFAULT_SPACE` en donne la base | Id figé | Le défaut doit pouvoir changer à chaud | Retenue |
+| D30 | Espace actif et Site actif toujours définis ; « tous les sites » supprimé | Garder la vue « tous » | Cohérence avec D27 | Retenue |
+| D31 | Sélecteur d'Espace visible même avec un seul Espace | Le masquer | Savoir où l'on est ; l'incident de navigation du 2 décembre | Retenue |
+| D32 | Aucune structure d'organisation versionnée dans le dépôt (code, `routes.json`, `egen-config.json`) | Structure de référence dans `egen-config.json` | Consigne produit ; remplace D26 | Retenue |
 | D20 | Réutilisation de l'éditeur de config d'`esm-implementer-tools-app` pour les **paramètres génériques** : décision **après inventaire** (phase 6, 6.10) | Réécrire un éditeur | Ne pas dupliquer l'existant | **Ouverte** (6.10) |
 | D21 | Format et point d'accès du backend (`http`) | — | Dépend de l'équipe backend | **Ouverte** (phase 7, 7.6 : contrat proposé) |
 
