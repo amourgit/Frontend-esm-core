@@ -133,6 +133,7 @@ export const GLASS_CSS = `
     oklch(from var(--background) l c h / 5%)
   );
   box-shadow:
+    var(--shadow-sm, 0 0 0 transparent),
     inset 0 0.125em 0.125em oklch(from var(--foreground) l c h / 5%),
     inset 0 -0.125em 0.125em oklch(from var(--background) l c h / 50%),
     0 0.25em 0.125em -0.125em oklch(from var(--foreground) l c h / 20%),
@@ -152,6 +153,7 @@ export const GLASS_CSS = `
   -webkit-backdrop-filter: blur(0.01em);
   backdrop-filter: blur(0.01em);
   box-shadow:
+    var(--shadow-sm, 0 0 0 transparent),
     inset 0 0.125em 0.125em oklch(from var(--foreground) l c h / 5%),
     inset 0 -0.125em 0.125em oklch(from var(--background) l c h / 50%),
     0 0.15em 0.05em -0.1em oklch(from var(--foreground) l c h / 25%),
@@ -340,6 +342,7 @@ export const GLASS_CSS = `
 .egen-glass-button-wrap:has(.egen-glass-button:active) .egen-glass-button {
   text-shadow: 0.025em 0.25em 0.05em oklch(from var(--egen-gb-ink) l c h / 12%);
   box-shadow:
+    var(--shadow-sm, 0 0 0 transparent),
     inset 0 0.125em 0.125em oklch(from var(--foreground) l c h / 5%),
     inset 0 -0.125em 0.125em oklch(from var(--background) l c h / 50%),
     0 0.125em 0.125em -0.125em oklch(from var(--foreground) l c h / 20%),
@@ -431,6 +434,7 @@ export const GLASS_CSS = `
     oklch(from var(--background) l c h / 5%)
   );
   box-shadow:
+    var(--shadow-sm, 0 0 0 transparent),
     inset 0 0.125em 0.125em oklch(from var(--foreground) l c h / 5%),
     inset 0 -0.125em 0.125em oklch(from var(--background) l c h / 50%),
     0 0.25em 0.125em -0.125em oklch(from var(--foreground) l c h / 20%),
@@ -457,6 +461,7 @@ export const GLASS_CSS = `
 .egen-glass-select:hover,
 .egen-glass-select:focus-visible {
   box-shadow:
+    var(--shadow-sm, 0 0 0 transparent),
     inset 0 0.125em 0.125em oklch(from var(--foreground) l c h / 5%),
     inset 0 -0.125em 0.125em oklch(from var(--background) l c h / 50%),
     0 0.15em 0.05em -0.1em oklch(from var(--foreground) l c h / 25%),
@@ -578,6 +583,7 @@ export const GLASS_CSS = `
     oklch(from var(--background) l c h / 5%)
   );
   box-shadow:
+    var(--shadow-sm, 0 0 0 transparent),
     inset 0 0.125em 0.125em oklch(from var(--foreground) l c h / 5%),
     inset 0 -0.125em 0.125em oklch(from var(--background) l c h / 50%),
     0 0.25em 0.125em -0.125em oklch(from var(--foreground) l c h / 20%),
@@ -606,6 +612,7 @@ export const GLASS_CSS = `
 .egen-glass-control[data-state='checked'],
 .egen-glass-control[data-state='on'] {
   box-shadow:
+    var(--shadow-sm, 0 0 0 transparent),
     inset 0 0.125em 0.125em oklch(from var(--foreground) l c h / 5%),
     inset 0 -0.125em 0.125em oklch(from var(--background) l c h / 50%),
     0 0.15em 0.05em -0.1em oklch(from var(--foreground) l c h / 25%),
@@ -634,6 +641,7 @@ export const GLASS_CSS = `
     oklch(from var(--background) l c h / 5%)
   );
   box-shadow:
+    var(--shadow-sm, 0 0 0 transparent),
     inset 0 0.125em 0.125em oklch(from var(--foreground) l c h / 5%),
     inset 0 -0.125em 0.125em oklch(from var(--background) l c h / 50%),
     0 0.25em 0.125em -0.125em oklch(from var(--foreground) l c h / 20%),
@@ -644,6 +652,7 @@ export const GLASS_CSS = `
 .egen-glass-input-wrap:hover .egen-glass-input,
 .egen-glass-input-wrap:focus-within .egen-glass-input {
   box-shadow:
+    var(--shadow-sm, 0 0 0 transparent),
     inset 0 0.125em 0.125em oklch(from var(--foreground) l c h / 5%),
     inset 0 -0.125em 0.125em oklch(from var(--background) l c h / 50%),
     0 0.15em 0.05em -0.1em oklch(from var(--foreground) l c h / 25%),
