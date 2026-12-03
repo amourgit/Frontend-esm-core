@@ -25,7 +25,14 @@ describe('store du contexte Espace / Site', () => {
 
   it("s'appelle `egen-spaces-sites` : le contrat que les autres apps lisent sans dépendance de code", () => {
     expect(SPACES_SITES_STORE).toBe('egen-spaces-sites');
-    expect(state()).toEqual({ spaces: [], spaceId: null, sites: [], siteId: null });
+    expect(state()).toEqual({
+      spaces: [],
+      spaceId: null,
+      defaultSpaceId: null,
+      sites: [],
+      siteId: null,
+      defaultSiteId: null,
+    });
   });
 
   describe('initializeSpaces', () => {
@@ -87,14 +94,14 @@ describe('store du contexte Espace / Site', () => {
 
   describe('sites', () => {
     const sites = [
-      { id: 'dsi', name: 'DSI' },
-      { id: 'dsi-infra', parentId: 'dsi', name: 'Infra' },
+      { id: 'site-1', name: 'Site 1' },
+      { id: 'site-1-1', parentId: 'site-1', name: 'Infra' },
     ];
 
     it('publie le registre et laisse activer un site de n’importe quel niveau', () => {
       setSites(sites);
-      setActiveSite('dsi-infra');
-      expect(state().siteId).toBe('dsi-infra');
+      setActiveSite('site-1-1');
+      expect(state().siteId).toBe('site-1-1');
       setActiveSite(null);
       expect(state().siteId).toBeNull();
     });
@@ -107,11 +114,73 @@ describe('store du contexte Espace / Site', () => {
 
     it("réinitialise le site actif s'il disparaît du registre, le garde sinon", () => {
       setSites(sites);
-      setActiveSite('dsi-infra');
+      setActiveSite('site-1-1');
       setSites([...sites, { id: 'drh', name: 'DRH' }]);
-      expect(state().siteId).toBe('dsi-infra');
+      expect(state().siteId).toBe('site-1-1');
       setSites([{ id: 'drh', name: 'DRH' }]);
       expect(state().siteId).toBeNull();
     });
+  });
+});
+
+describe('Espace et Site par défaut (pointeurs du store)', () => {
+  beforeEach(() => resetTestStores());
+
+  it("initializeSpaces publie l'Espace par défaut (existant, sinon le premier)", () => {
+    initializeSpaces(
+      [
+        { id: 'a', name: 'A' },
+        { id: 'b', name: 'B' },
+      ],
+      'b',
+    );
+    expect(state().defaultSpaceId).toBe('b');
+    initializeSpaces(
+      [
+        { id: 'a', name: 'A' },
+        { id: 'b', name: 'B' },
+      ],
+      'inconnu',
+    );
+    expect(state().defaultSpaceId).toBe('a');
+  });
+
+  it('en mode complet un site est TOUJOURS actif : à défaut, le Site par défaut', () => {
+    setSites(
+      [
+        { id: 's1', name: 'S1' },
+        { id: 'default', name: 'D' },
+      ],
+      'default',
+    );
+    expect(state().siteId).toBe('default');
+    expect(state().defaultSiteId).toBe('default');
+  });
+
+  it("conserve le site actif tant qu'il existe, et retombe sur le Site par défaut quand il disparaît", () => {
+    setSites(
+      [
+        { id: 's1', name: 'S1' },
+        { id: 'default', name: 'D' },
+      ],
+      'default',
+    );
+    setActiveSite('s1');
+    setSites(
+      [
+        { id: 's1', name: 'S1' },
+        { id: 'default', name: 'D' },
+      ],
+      'default',
+    );
+    expect(state().siteId).toBe('s1');
+    setSites([{ id: 'default', name: 'D' }], 'default');
+    expect(state().siteId).toBe('default');
+  });
+
+  it("un Site par défaut inconnu du registre n'active rien", () => {
+    setSites([{ id: 's1', name: 'S1' }], 'inconnu');
+    expect(state().siteId).toBeNull();
+    expect(state().defaultSiteId).toBeNull();
   });
 });

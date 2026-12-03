@@ -57,13 +57,20 @@ export const configSchema = {
       },
     },
     _default: [],
-    _description: 'Les Espaces proposés. Liste ouverte, vide par défaut : ajoutez, retirez ou renommez librement.',
+    _description:
+      "Les Espaces que l'organisation ajoute à l'Espace par défaut du système. Liste ouverte, vide par défaut : ajoutez, retirez ou renommez librement.",
   },
   defaultSpaceId: {
     _type: Type.String,
     _default: '',
     _description:
-      "Espace actif quand rien d'autre ne le détermine (URL, mémoire). Vide ou inconnu : le premier Espace activé est utilisé.",
+      "Espace par défaut : y sont rattachées les contributions des apps qui ne déclarent pas d'Espace, et il est actif quand rien d'autre ne le détermine (URL, mémoire). Vide : l'Espace par défaut du système (ou celui désigné par EGEN_CTX_DEFAULT_SPACE) ; inconnu ou désactivé : le premier Espace activé.",
+  },
+  defaultSiteId: {
+    _type: Type.String,
+    _default: '',
+    _description:
+      "Site par défaut (mode complet) : y sont rattachées les contributions qui ne déclarent pas de site, et il est actif tant qu'aucun autre site n'est choisi. Vide : le Site par défaut du système ; inconnu ou désactivé : le premier site activé.",
   },
   sites: {
     items: {
@@ -154,6 +161,7 @@ export interface ConfigSchema {
   schemaVersion: number;
   spaces: ConfigSpace[];
   defaultSpaceId: string;
+  defaultSiteId: string;
   sites: { items: ConfigSite[]; route: string; listRoute: string };
   selectors: { showSpaces: boolean; showSites: boolean };
   administration: { spaceId: string };

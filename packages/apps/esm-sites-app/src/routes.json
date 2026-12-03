@@ -17,9 +17,6 @@
       "offline": false,
       "order": 540,
       "meta": {
-        "workspaces": [
-          "intranet"
-        ],
         "section": "sites",
         "sectionLabel": "Sites",
         "sectionRoute": "sites",
@@ -39,9 +36,6 @@
       "offline": false,
       "order": 541,
       "meta": {
-        "workspaces": [
-          "intranet"
-        ],
         "section": "sites",
         "sectionLabel": "Sites",
         "sectionRoute": "sites",
@@ -61,9 +55,6 @@
       "offline": false,
       "order": 542,
       "meta": {
-        "workspaces": [
-          "intranet"
-        ],
         "section": "sites",
         "sectionLabel": "Sites",
         "sectionRoute": "sites",
@@ -83,9 +74,6 @@
       "offline": false,
       "order": 543,
       "meta": {
-        "workspaces": [
-          "intranet"
-        ],
         "section": "sites",
         "sectionLabel": "Sites",
         "sectionRoute": "sites",
@@ -105,9 +93,6 @@
       "offline": false,
       "order": 544,
       "meta": {
-        "workspaces": [
-          "intranet"
-        ],
         "section": "sites",
         "sectionLabel": "Sites",
         "sectionRoute": "sites",

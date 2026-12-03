@@ -33,6 +33,8 @@ export interface ContributionContext {
   levels: { spaces: boolean; sites: boolean };
   /** Valeur active par axe ; `null` = « aucun » (tout est visible sur cet axe). */
   active: { spaces: string | null; sites: string | null };
+  /** Éléments par défaut : y sont rattachées les contributions non déclarées (docs 14 §4) ; `null` si le niveau est éteint. */
+  defaults: { spaces: string | null; sites: string | null };
   /** Chaîne d'ancêtres du site actif, du plus proche au plus lointain, site actif inclus. */
   ancestors: { sites: string[] };
   /** Affectations actives : clé de contribution → axes qui remplacent ceux déclarés par l'app. */
@@ -46,6 +48,7 @@ export const DISABLED_CONTEXT: ContributionContext = {
   enabled: false,
   levels: { spaces: false, sites: false },
   active: { spaces: null, sites: null },
+  defaults: { spaces: null, sites: null },
   ancestors: { sites: [] },
   overrides: {},
   version: 1,
@@ -60,6 +63,20 @@ export function contextFromDeployment(deployment: DeploymentConfig): Contributio
     ...DISABLED_CONTEXT,
     enabled: deployment.mode !== 'off',
     levels: { ...deployment.levels },
+  };
+}
+
+/** Le même contexte, avec les éléments par défaut de la structure résolue (un niveau éteint n'a pas de défaut). */
+export function withDefaultsFrom(
+  context: ContributionContext,
+  structure: { defaultSpaceId: string; defaultSiteId: string },
+): ContributionContext {
+  return {
+    ...context,
+    defaults: {
+      spaces: context.levels.spaces ? structure.defaultSpaceId || null : null,
+      sites: context.levels.sites ? structure.defaultSiteId || null : null,
+    },
   };
 }
 

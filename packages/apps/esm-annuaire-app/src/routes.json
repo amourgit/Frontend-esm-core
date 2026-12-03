@@ -38,10 +38,7 @@
         "label": "Tous les Contacts",
         "description": "Recherche par nom, poste, email et téléphone",
         "icon": "Contact",
-        "route": "annuaire/contacts",
-        "workspaces": [
-          "intranet"
-        ]
+        "route": "annuaire/contacts"
       }
     },
     {
@@ -59,10 +56,7 @@
         "label": "Organigramme",
         "description": "Structure hiérarchique et directions",
         "icon": "Layers",
-        "route": "annuaire/organigramme",
-        "workspaces": [
-          "intranet"
-        ]
+        "route": "annuaire/organigramme"
       }
     },
     {
@@ -80,10 +74,7 @@
         "label": "Pôles & Directions",
         "description": "Départements administratifs et opérationnels",
         "icon": "Building2",
-        "route": "annuaire/structures",
-        "workspaces": [
-          "intranet"
-        ]
+        "route": "annuaire/structures"
       }
     },
     {

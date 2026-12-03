@@ -6,9 +6,10 @@ import { CURRENT_SCHEMA_VERSION, DEFAULT_SITE_LIST_ROUTE, DEFAULT_SITE_ROUTE, ID
 const FORBIDDEN = /intranet|extranet|personnel|direction|\bdsi\b|\bdrh\b|srv-|workspace/i;
 
 describe('schéma de configuration du contexte — aucune valeur en dur', () => {
-  it('ne livre AUCUN espace ni site par défaut : le système fonctionne vide', () => {
+  it('ne livre AUCUN espace ni site dans les défauts du schéma (les entités par défaut viennent du système)', () => {
     expect(configSchema.spaces._default).toEqual([]);
     expect(configSchema.defaultSpaceId._default).toBe('');
+    expect(configSchema.defaultSiteId._default).toBe('');
     expect(configSchema.sites.items._default).toEqual([]);
     expect(configSchema.administration.spaceId._default).toBe('');
   });

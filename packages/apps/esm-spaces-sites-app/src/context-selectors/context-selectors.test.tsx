@@ -31,14 +31,16 @@ describe('<ContextSelectors />', () => {
     setContextMode('full');
     Object.assign(window, { getEgenBase: () => '/', getEgenSpaBase: () => '/spa/' });
     vi.mocked(useConfig).mockReturnValue(baseConfig);
-    vi.mocked(useExtensionSlotMeta).mockReturnValue({ 'site-dsi': { site: { id: 'dsi', name: 'DSI' } } });
+    vi.mocked(useExtensionSlotMeta).mockReturnValue({ 'site-decl-1': { site: { id: 'site-1', name: 'Site 1' } } });
   });
 
   it("initialise les Espaces depuis la configuration et active l'Espace par défaut", () => {
     render(<ContextSelectors />);
 
-    expect(state().spaces.map((s) => s.id)).toEqual(['espace-a', 'espace-b']);
+    // L'Espace par défaut du système est toujours là, à côté de ceux de la configuration.
+    expect(state().spaces.map((s) => s.id)).toEqual(['default', 'espace-a', 'espace-b']);
     expect(state().spaceId).toBe('espace-a');
+    expect(state().defaultSpaceId).toBe('espace-a');
     expect(screen.getByRole('combobox', { name: 'espace' })).toHaveValue('espace-a');
   });
 
@@ -55,7 +57,11 @@ describe('<ContextSelectors />', () => {
     render(<ContextSelectors />);
 
     expect(screen.getByRole('combobox', { name: /Site selection/i })).toBeInTheDocument();
-    expect(state().sites).toEqual([{ id: 'dsi', name: 'DSI' }]);
+    expect(
+      state()
+        .sites.map((site) => site.id)
+        .sort(),
+    ).toEqual(['default', 'site-1']);
   });
 
   it("peut masquer le sélecteur d'Espace (déploiement à Espace unique)", () => {
@@ -71,7 +77,11 @@ describe('<ContextSelectors />', () => {
     render(<ContextSelectors />);
 
     expect(screen.queryByRole('combobox', { name: /Site selection/i })).not.toBeInTheDocument();
-    expect(state().sites).toEqual([{ id: 'dsi', name: 'DSI' }]);
+    expect(
+      state()
+        .sites.map((site) => site.id)
+        .sort(),
+    ).toEqual(['default', 'site-1']);
   });
 
   it('se met à jour à chaud quand la configuration change', () => {
@@ -87,11 +97,50 @@ describe('<ContextSelectors />', () => {
     expect(screen.getByRole('option', { name: 'Partenaires' })).toBeInTheDocument();
   });
 
-  it("n'affiche aucun Espace quand la configuration n'en déclare pas", () => {
-    vi.mocked(useConfig).mockReturnValue({ ...baseConfig, spaces: [] });
+  it("DÉPLOIEMENT VIDE (aucun Espace configuré) : l'Espace par défaut du système existe et le sélecteur est visible", () => {
+    vi.mocked(useConfig).mockReturnValue({ ...baseConfig, spaces: [], defaultSpaceId: '' });
     render(<ContextSelectors />);
 
-    expect(screen.queryByRole('combobox', { name: 'espace' })).not.toBeInTheDocument();
+    // On sait toujours dans quel Espace on se trouve, même s'il n'y en a qu'un (D31).
+    expect(screen.getByRole('combobox', { name: 'espace' })).toHaveValue('default');
+    expect(state().spaces.map((s) => s.id)).toEqual(['default']);
+    expect(state().defaultSpaceId).toBe('default');
+    expect(screen.getByRole('option', { name: 'Default space' })).toBeInTheDocument();
+  });
+
+  it('DÉPLOIEMENT VIDE en mode complet : le Site par défaut existe et est actif', () => {
+    vi.mocked(useConfig).mockReturnValue({ ...baseConfig, spaces: [], defaultSpaceId: '' });
+    vi.mocked(useExtensionSlotMeta).mockReturnValue({});
+    render(<ContextSelectors />);
+
+    expect(state().sites.map((site) => site.id)).toEqual(['default']);
+    expect(state().defaultSiteId).toBe('default');
+    expect(state().siteId).toBe('default');
+  });
+
+  it("renomme l'Espace par défaut du système : le nom saisi remplace la clé de traduction", () => {
+    vi.mocked(useConfig).mockReturnValue({
+      ...baseConfig,
+      spaces: [
+        { id: 'default', name: 'Espace commun', nameKey: '', subtitle: '', order: 0, enabled: true, privileges: [] },
+      ],
+      defaultSpaceId: '',
+    });
+    render(<ContextSelectors />);
+
+    expect(screen.getByRole('option', { name: 'Espace commun' })).toBeInTheDocument();
+    expect(screen.queryByRole('option', { name: 'Default space' })).not.toBeInTheDocument();
+  });
+
+  it("l'Espace par défaut change à chaud : l'Espace actif reste celui que l'utilisateur a choisi", () => {
+    const { rerender } = render(<ContextSelectors />);
+    expect(state().defaultSpaceId).toBe('espace-a');
+
+    vi.mocked(useConfig).mockReturnValue({ ...baseConfig, defaultSpaceId: 'espace-b' });
+    rerender(<ContextSelectors />);
+
+    expect(state().defaultSpaceId).toBe('espace-b');
+    expect(state().spaceId).toBe('espace-a');
   });
 });
 

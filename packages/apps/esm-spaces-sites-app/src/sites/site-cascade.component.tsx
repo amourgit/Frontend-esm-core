@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Building2, FolderTree } from 'lucide-react';
 import { Combobox, showSnackbar, useConfig, type ComboboxItemData } from '@egen-civitas/esm-framework';
 import { type ConfigSchema } from '../config-schema';
+import { useEntityLabel } from '../labels/entity-label.component';
 import { setActiveSite, useSpacesSites, type SiteNode } from '../store/spaces-sites.store';
 import styles from '../context-selectors/context-selectors.module.css';
 import { goTo, goToSite } from './site-route';
@@ -42,14 +43,16 @@ export function buildCascadeLevels(tree: SiteTree, activeSiteId: string | null):
 export const SiteCascade: React.FC<{ tree: SiteTree }> = ({ tree }) => {
   const { t } = useTranslation();
   const { sites: sitesConfig } = useConfig<ConfigSchema>();
-  const { siteId } = useSpacesSites();
+  const { siteId, defaultSiteId } = useSpacesSites();
+  const label = useEntityLabel();
   const levels = useMemo(() => buildCascadeLevels(tree, siteId), [tree, siteId]);
   if (levels.length === 0) return null;
 
   const handleChange = (level: CascadeLevel, value: string) => {
     // Le Combobox renvoie '' quand on re-sélectionne le site courant : c'est « tout ce niveau » (retour au parent).
     if (!value) {
-      setActiveSite(level.parent?.id ?? null);
+      // « Tout ce niveau » : retour au parent ; au premier niveau, retour au Site PAR DÉFAUT (un site est toujours actif).
+      setActiveSite(level.parent?.id ?? defaultSiteId);
       if (!level.parent) {
         goTo(sitesConfig?.listRoute);
         showSnackbar({ isLowContrast: true, kind: 'info', title: t('siteFilterReset', 'Site filter reset') });
@@ -63,7 +66,7 @@ export const SiteCascade: React.FC<{ tree: SiteTree }> = ({ tree }) => {
       showSnackbar({
         isLowContrast: true,
         kind: 'success',
-        title: t('siteActivated', 'Site activated: {{name}}', { name: site.name }),
+        title: t('siteActivated', 'Site activated: {{name}}', { name: label(site) }),
       });
     }
   };
@@ -73,12 +76,12 @@ export const SiteCascade: React.FC<{ tree: SiteTree }> = ({ tree }) => {
       {levels.map((level) => (
         <Combobox
           key={level.parent?.id ?? 'roots'}
-          items={toComboboxItems(tree, level.items)}
+          items={toComboboxItems(tree, level.items, label)}
           value={level.selected?.id ?? ''}
           onValueChange={(value: string) => handleChange(level, value)}
           placeholder={
             level.parent
-              ? t('allOf', 'All of {{name}}', { name: level.parent.shortName || level.parent.name })
+              ? t('allOf', 'All of {{name}}', { name: level.parent.shortName || label(level.parent) })
               : t('allSites', 'All sites')
           }
           searchPlaceholder={t('searchSite', 'Search a site...')}
@@ -97,14 +100,14 @@ export const SiteCascade: React.FC<{ tree: SiteTree }> = ({ tree }) => {
 };
 
 /** Items du Combobox, groupés par catégorie (les items d'un même groupe doivent être consécutifs : tri stable). */
-function toComboboxItems(tree: SiteTree, sites: SiteNode[]): ComboboxItemData[] {
+function toComboboxItems(tree: SiteTree, sites: SiteNode[], label: (site: SiteNode) => string): ComboboxItemData[] {
   return [...sites]
     .sort((a, b) => (a.category ?? '').localeCompare(b.category ?? '', 'fr'))
     .map((site) => {
       const hasChildren = getChildren(tree, site.id).length > 0;
       return {
         value: site.id,
-        label: site.name,
+        label: label(site),
         description: [site.shortName, site.category].filter(Boolean).join(' · ') || undefined,
         group: site.category || undefined,
         icon: hasChildren ? <FolderTree aria-hidden /> : <Building2 aria-hidden />,

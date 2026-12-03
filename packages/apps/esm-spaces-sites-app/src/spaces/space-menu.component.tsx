@@ -8,6 +8,7 @@ import {
   MorphSelectValue,
 } from '@egen-civitas/esm-framework';
 import { ContextGate } from '../kernel/context-gate';
+import { useEntityLabel } from '../labels/entity-label.component';
 import { setActiveSpace, useSpacesSites } from '../store/spaces-sites.store';
 import { useSpacesFromConfig } from './use-spaces-config';
 
@@ -27,6 +28,7 @@ const SpaceMenuContent: React.FC<SpaceMenuProps> = ({ closeMenu }) => {
   const { t } = useTranslation();
   useSpacesFromConfig();
   const { spaces, spaceId } = useSpacesSites();
+  const label = useEntityLabel();
 
   if (spaces.length === 0 || !spaceId) return null;
 
@@ -47,8 +49,8 @@ const SpaceMenuContent: React.FC<SpaceMenuProps> = ({ closeMenu }) => {
         </MorphSelectTrigger>
         <MorphSelectContent>
           {spaces.map((space) => (
-            <MorphSelectItem key={space.id} value={space.id} label={space.name}>
-              {space.name}
+            <MorphSelectItem key={space.id} value={space.id} label={label(space)}>
+              {label(space)}
             </MorphSelectItem>
           ))}
         </MorphSelectContent>

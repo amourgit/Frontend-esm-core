@@ -1,6 +1,6 @@
 # Suivi d'avancement — Architecture Tenant → Espace → Site → Apps
 
-> **Point de reprise** : règle d'amorçage `14` documentée ; **reprise du code en cours** (étape 2.16 : entités par défaut, nettoyage des `routes.json`, `egen-config.json`). Puis 2.6.
+> **Point de reprise** : phase 2 en cours (2.1 à 2.5 et 2.16 faites) ; règle d'amorçage `14` appliquée au code (entités par défaut, appartenance par défaut dans la navigation, `routes.json` et `egen-config.json` sans valeur d'organisation). Prochaine étape : **2.6** (lien Espace ↔ Site : `sitesVisibleInSpace`, `ancestorsOf`).
 > **Règle** : mettre à jour ce fichier à **chaque** étape terminée (case, commit, décisions, pièges) **avant** de pousser.
 > Dossier de conception : [`00-LISEZ-MOI.md`](./00-LISEZ-MOI.md). Guide du développeur : [`10-guide-developpeur.md`](./10-guide-developpeur.md).
 
@@ -10,9 +10,9 @@
 | --- | --- | --- | --- | --- |
 | 0 | [Cadrage, état de référence, branche](./phases/PHASE-00-cadrage.md) | 8 | 8 | Terminée |
 | 1 | [Interrupteur maître et canal `.env` (`EGEN_CTX_*`)](./phases/PHASE-01-interrupteur-et-env.md) | 16 | 15 | En cours |
-| 2 | [Noyau de contexte (modèle, sources, store, URL)](./phases/PHASE-02-noyau-de-contexte.md) | 16 | 5 | En cours |
+| 2 | [Noyau de contexte (modèle, sources, store, URL)](./phases/PHASE-02-noyau-de-contexte.md) | 16 | 6 | En cours |
 | 3 | [Moteur de filtrage par Espace et par Site](./phases/PHASE-03-moteur-de-filtrage.md) | 13 | 0 | À faire |
-| 4 | [Déclarations par les apps (internes et externes) et affectations](./phases/PHASE-04-declarations-des-apps.md) | 13 | 0 | À faire |
+| 4 | [Déclarations par les apps (internes et externes) et affectations](./phases/PHASE-04-declarations-des-apps.md) | 13 | 0 | En cours |
 | 5 | [Reconstruction de l'app « Sites »](./phases/PHASE-05-app-sites.md) | 11 | 0 | À faire |
 | 6 | [Espace d'administration](./phases/PHASE-06-administration.md) | 16 | 0 | À faire |
 | 7 | [Persistance, import/export, audit](./phases/PHASE-07-persistance-et-audit.md) | 10 | 0 | À faire |
@@ -20,7 +20,7 @@
 | 9 | [Durcissement : accessibilité, i18n, performance, sécurité, hors-ligne, multi-tenant](./phases/PHASE-09-durcissement.md) | 11 | 0 | À faire |
 | 10 | [Documentation, tests d'architecture, release, migration](./phases/PHASE-10-documentation-et-livraison.md) | 9 | 0 | À faire |
 | 11 | [Horizon (hors périmètre immédiat, cadré)](./phases/PHASE-11-horizon.md) | 0 | 0 | À faire |
-| **Total** | | **130** | **28** | |
+| **Total** | | **130** | **29** | |
 
 Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait · `[!]` bloqué (voir §5 Questions).
 
@@ -91,7 +91,7 @@ Format d'une ligne : `- [ ] **N.M** Titre — _commit/PR :_ — _notes :_`
 - [ ] **2.13** Mode `spaces` : ignorer les sites — _commit/PR :_ — _notes :_
 - [ ] **2.14** Test d'intégration du noyau — _commit/PR :_ — _notes :_
 - [ ] **2.15** Documentation et suivi — _commit/PR :_ — _notes :_
-- [ ] **2.16** Entités par défaut du système (Espace par défaut, Site par défaut ; reprise de 2.3, 2.4, 2.5, 2.7) — _commit/PR :_ — _notes :_
+- [x] **2.16** Entités par défaut du système (Espace par défaut, Site par défaut ; reprise de 2.3, 2.4, 2.5, 2.7) — _commit/PR :_ Core, voir §8 — _notes :_ `kernel/defaults.ts` (ids techniques `default`, noms par clés, `systemLayer`), `kernel/structure.ts` (`resolveStructure` : UN chemin système < gabarit < config < persistée < admin → fusion → défauts → validation), invariants (`NO_ENABLED_SPACE/SITE`, pointeurs jamais vides, repli), `defaultSiteId` partout (modèle, schéma, fusion), `externalSiteIds` (parent déclaré par une app), store (`defaultSpaceId`, `defaultSiteId`, site actif = Site par défaut), mappers qui publient des noms affichables, `useEntityLabel` (clé de traduction ou nom saisi), `useStructure`, `boot.ts` branché, cascade qui retombe sur le Site par défaut, traductions `ctx.defaults.*`, store neutre : `defaults`. Navigation : règle locale d'appartenance par défaut (non déclaré = Espace par défaut seulement). **4.8 faite par anticipation** : 23 valeurs `workspaces:["intranet"]` retirées des `routes.json` ; `egen-config.json` vidé ; test d'architecture `no-org-structure` ; chaîne verte sur les 6 apps touchées (26/26)
 
 ### Phase 3 — Moteur de filtrage par Espace et par Site
 
@@ -118,7 +118,7 @@ Format d'une ligne : `- [ ] **N.M** Titre — _commit/PR :_ — _notes :_`
 - [ ] **4.5** Clé de contribution (identité stable) — _commit/PR :_ — _notes :_
 - [ ] **4.6** Publier les affectations dans le store neutre — _commit/PR :_ — _notes :_
 - [ ] **4.7** La navigation applique les affectations — _commit/PR :_ — _notes :_
-- [ ] **4.8** Migrer les apps internes (supprimer les valeurs de client) — _commit/PR :_ — _notes :_
+- [~] **4.8** Migrer les apps internes (supprimer les valeurs de client) — _commit/PR :_ Core, voir §8 — _notes :_ valeurs d'organisation retirées des `routes.json` (23 occurrences, 4 apps) ; reste : tableau 4.2 du suivi, `check-nav-routes` (4.2) et décision des apps « globales » (4.13)
 - [ ] **4.9** Apps externes : traversée sans altération — _commit/PR :_ — _notes :_
 - [ ] **4.10** Outillage d'échafaudage — _commit/PR :_ — _notes :_
 - [ ] **4.11** Guide pour les équipes d'apps — _commit/PR :_ — _notes :_
@@ -278,6 +278,9 @@ Décisions **ouvertes** à trancher : **D20** (éditeur générique de paramètr
 
 | Date | Étape | Piège | Parade |
 | --- | --- | --- | --- |
+| 2026-12-02 | 2.16 | Activer l'Espace par défaut AVANT la lecture de la configuration l'empêche ensuite d'en désigner un autre (le store conserve l'Espace actif existant) | `boot.ts` n'applique la structure qu'après `getConfig` (et en repli si elle échoue) |
+| 2026-12-02 | 2.16 | Valider les sites de la configuration seuls rattachait à la racine un site dont le PARENT est déclaré par une app | `externalSiteIds` passé à la validation (le registre connaît les deux sources) |
+| 2026-12-02 | 2.16 | Les autres apps lisent `name` dans le store : une clé de traduction non résolue s'affichait « default » | Les mappers publient le **nom affichable** (clé résolue par `useEntityLabel`), la clé reste disponible |
 | 2026-12-02 | 1.12 / 2.3 | **Régression constatée en navigateur** : plus de sélecteurs d'Espace/Site et des apps disparues de la navigation. Cause 1 : `EGEN_CTX_MODE` éteint par défaut (voulu) sans que l'environnement du développeur le pose ; cause 2 : `WorkspaceProvider` passait `spaceId ?? ''` et le filtre par Espace masquait donc toute entrée déclarée `workspaces:["intranet"]` (informations, annuaire, sites, outils hors-ligne) dès qu'aucun Espace n'était actif ; cause 3 : le retrait des 4 Espaces par défaut (2.3) sans structure de remplacement dans le Core | (1) `buildNavItemsFromSlot` ne filtre plus quand aucun Espace n'est actif (testé) ; (2) la structure de référence du Core vit dans `egen-config.json`, chargée par `yarn start` (`--config-file`) ; (3) `EGEN_CTX_MODE=full` déjà dans `.env.development` ; (4) à retenir pour la phase 3 : « pas d'Espace actif = rien n'est filtré » est une règle de `isContributionVisible` |
 | 2026-12-02 | 1.15 | Serveur de développement complet impossible dans l'environnement de l'assistant (4 Go de RAM : processus tué) ; `pkill -f "egen develop"` tue aussi le shell appelant | Vérification en navigateur à faire par un développeur ; ne jamais `pkill -f` avec un motif présent dans sa propre ligne de commande |
 | 2026-12-01 | 2.4 | Après un `git pull`, un `node_modules` périmé fait échouer des apps voisines (ex. `esm-login-app#typescript` : nouveau lien de workspace dans `yarn.lock`) — faux rouge au pre-push | `yarn install` après tout pull qui touche `yarn.lock` |

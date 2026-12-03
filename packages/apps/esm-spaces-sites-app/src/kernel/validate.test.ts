@@ -82,6 +82,13 @@ describe('validateRuntimeConfig — arbre des sites', () => {
     ]);
   });
 
+  it('accepte un parent déclaré par une app (identifiant externe connu) sans le rattacher à la racine', () => {
+    const config = build({ sites: { items: [{ id: 's', name: 'S', parentId: 'site-d-app' }] } });
+    const { config: validated, issues } = validateRuntimeConfig(config, { externalSiteIds: new Set(['site-d-app']) });
+    expect(validated.sites.items[0].parentId).toBe('site-d-app');
+    expect(issues).toEqual([]);
+  });
+
   it('fait d’un site son propre parent une racine', () => {
     const { config, issues } = validateRuntimeConfig(
       build({ sites: { items: [{ id: 's', name: 'S', parentId: 's' }] } }),

@@ -129,6 +129,61 @@ describe('buildNavItemsFromSlot', () => {
       },
     );
 
+    describe("appartenance PAR DÉFAUT d'une entrée sans déclaration (docs 14 §4)", () => {
+      // Entrées de l'exemple : `info-1` → intranet, `par-1` → extranet, `aide-1` → '*', `rech-1` → AUCUNE déclaration.
+      const sections = (space: string | null, defaultSpace: string | null) =>
+        buildNavItemsFromSlot(entries, space, t, defaultSpace).map((i) => i.sectionKey);
+
+      it("une entrée non déclarée appartient à l'Espace par défaut", () => {
+        expect(sections('intranet', 'intranet')).toContain('recherche');
+      });
+
+      it("…et PAS aux autres Espaces : un Espace créé ensuite démarre vide jusqu'à l'affectation", () => {
+        expect(sections('extranet', 'intranet')).not.toContain('recherche');
+      });
+
+      it("l'entrée déclarée '*' est dans tous les Espaces", () => {
+        expect(sections('intranet', 'intranet')).toContain('aide');
+        expect(sections('extranet', 'intranet')).toContain('aide');
+      });
+
+      it("changer l'Espace par défaut déplace d'un coup toutes les entrées non déclarées", () => {
+        expect(sections('extranet', 'extranet')).toContain('recherche');
+        expect(sections('intranet', 'extranet')).not.toContain('recherche');
+      });
+
+      it("les entrées déclarées pour un Espace précis n'en dépendent pas", () => {
+        expect(sections('intranet', 'extranet')).toContain('informations');
+        expect(sections('extranet', 'intranet')).toContain('partenaires');
+      });
+
+      it("sans Espace par défaut connu, une entrée non déclarée reste visible (aucun filtrage à l'aveugle)", () => {
+        expect(sections('extranet', null)).toContain('recherche');
+      });
+
+      it("la clé `spaces` est lue, et prime sur l'ancienne `workspaces`", () => {
+        const both = [
+          entry(
+            {
+              section: 's',
+              sectionLabel: 'S',
+              label: 'L',
+              route: 's',
+              spaces: ['extranet'],
+              workspaces: ['intranet'],
+            } as never,
+            'x',
+          ),
+        ];
+        expect(buildNavItemsFromSlot(both, 'extranet', t, 'intranet')).toHaveLength(1);
+        expect(buildNavItemsFromSlot(both, 'intranet', t, 'intranet')).toHaveLength(0);
+      });
+
+      it("système éteint (aucun Espace actif) : tout s'affiche, déclaré ou non", () => {
+        expect(sections(null, null)).toEqual(['informations', 'partenaires', 'aide', 'recherche']);
+      });
+    });
+
     it('un espace sans entrée déclarée a une navigation vide', () => {
       expect(buildNavItemsFromSlot([entries[0]], 'public', t)).toEqual([]);
     });

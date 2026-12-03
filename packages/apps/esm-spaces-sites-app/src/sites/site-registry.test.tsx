@@ -2,7 +2,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderHook } from '@testing-library/react';
 import { useConfig, useExtensionSlotMeta } from '@egen-civitas/esm-framework';
 
-vi.mock('@egen-civitas/esm-framework', async () => (await import('../test-utils/framework-mock')).createFrameworkMock());
+vi.mock('@egen-civitas/esm-framework', async () =>
+  (await import('../test-utils/framework-mock')).createFrameworkMock(),
+);
 
 import { resetTestStores } from '../test-utils/framework-mock';
 import { getSpacesSitesStore } from '../store/spaces-sites.store';
@@ -14,13 +16,13 @@ const mockUseExtensionSlotMeta = vi.mocked(useExtensionSlotMeta);
 describe('sitesFromDeclarations', () => {
   it('lit `meta.site` de chaque extension et ignore les déclarations invalides', () => {
     const sites = sitesFromDeclarations({
-      'site-dsi': { site: { id: 'dsi', name: 'DSI' } },
+      'site-decl-1': { site: { id: 'site-1', name: 'Site 1' } },
       'site-sans-nom': { site: { id: 'x' } },
       'sans-site': { section: 'autre' },
       'meta-vide': null,
     });
 
-    expect(sites).toEqual([{ id: 'dsi', name: 'DSI' }]);
+    expect(sites).toEqual([{ id: 'site-1', name: 'Site 1' }]);
   });
 
   it('accepte aucune déclaration', () => {
@@ -50,38 +52,66 @@ describe('useSiteRegistry', () => {
     mockUseExtensionSlotMeta.mockReturnValue({});
   });
 
-  it("lit le slot de données `sites-registry-slot`", () => {
+  it('lit le slot de données `sites-registry-slot`', () => {
     renderHook(() => useSiteRegistry());
     expect(mockUseExtensionSlotMeta).toHaveBeenCalledWith(SITES_REGISTRY_SLOT);
     expect(SITES_REGISTRY_SLOT).toBe('sites-registry-slot');
   });
 
-  it("assemble les sites des apps ET ceux de la configuration en un seul arbre, et les publie dans le store", () => {
+  it('assemble les sites des apps ET ceux de la configuration en un seul arbre, et les publie dans le store', () => {
     mockUseExtensionSlotMeta.mockReturnValue({
-      'site-dsi': { site: { id: 'dsi', name: 'DSI' } },
+      'site-decl-1': { site: { id: 'site-1', name: 'Site 1' } },
       'site-drh': { site: { id: 'drh', name: 'DRH' } },
     });
     mockUseConfig.mockReturnValue({
-      sites: { items: [{ id: 'dsi-infra', parentId: 'dsi', name: 'Infra', shortName: '', category: '', description: '', order: 0 }], route: '', listRoute: '' },
+      sites: {
+        items: [
+          { id: 'site-1-1', parentId: 'site-1', name: 'Infra', shortName: '', category: '', description: '', order: 0 },
+        ],
+        route: '',
+        listRoute: '',
+      },
     });
 
     const { result } = renderHook(() => useSiteRegistry());
 
-    expect(result.current.sites.map((s) => s.id)).toEqual(['dsi', 'drh', 'dsi-infra']);
-    expect(result.current.tree.childrenOf.get('dsi')?.map((s) => s.id)).toEqual(['dsi-infra']);
-    expect(getSpacesSitesStore().getState().sites.map((s) => s.id)).toEqual(['dsi', 'drh', 'dsi-infra']);
+    expect(result.current.sites.map((s) => s.id)).toEqual(['site-1', 'drh', 'site-1-1']);
+    expect(result.current.tree.childrenOf.get('site-1')?.map((s) => s.id)).toEqual(['site-1-1']);
+    expect(
+      getSpacesSitesStore()
+        .getState()
+        .sites.map((s) => s.id),
+    ).toEqual(['site-1', 'drh', 'site-1-1']);
   });
 
   it("la configuration du déploiement complète une déclaration d'app (même identifiant)", () => {
-    mockUseExtensionSlotMeta.mockReturnValue({ 'site-dsi': { site: { id: 'dsi', name: 'DSI', shortName: 'DSI' } } });
-    mockUseConfig.mockReturnValue({ sites: { items: [{ id: 'dsi', parentId: '', name: 'Direction numérique', shortName: '', category: '', description: '', order: 0 }], route: '', listRoute: '' } });
+    mockUseExtensionSlotMeta.mockReturnValue({
+      'site-decl-1': { site: { id: 'site-1', name: 'Site 1', shortName: 'Site 1' } },
+    });
+    mockUseConfig.mockReturnValue({
+      sites: {
+        items: [
+          {
+            id: 'site-1',
+            parentId: '',
+            name: 'Direction numérique',
+            shortName: '',
+            category: '',
+            description: '',
+            order: 0,
+          },
+        ],
+        route: '',
+        listRoute: '',
+      },
+    });
 
     const { result } = renderHook(() => useSiteRegistry());
 
-    expect(result.current.sites).toEqual([{ id: 'dsi', name: 'Direction numérique', shortName: 'DSI' }]);
+    expect(result.current.sites).toEqual([{ id: 'site-1', name: 'Direction numérique', shortName: 'Site 1' }]);
   });
 
-  it("signale les anomalies corrigées dans la console", () => {
+  it('signale les anomalies corrigées dans la console', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     mockUseExtensionSlotMeta.mockReturnValue({ orphelin: { site: { id: 'x', parentId: 'absent', name: 'X' } } });
 
@@ -91,7 +121,7 @@ describe('useSiteRegistry', () => {
   });
 
   it("ne change pas la référence de l'arbre à chaque rendu (pas de boucle de rendu)", () => {
-    const declared = { 'site-dsi': { site: { id: 'dsi', name: 'DSI' } } };
+    const declared = { 'site-decl-1': { site: { id: 'site-1', name: 'Site 1' } } };
     mockUseExtensionSlotMeta.mockReturnValue(declared);
 
     const { result, rerender } = renderHook(() => useSiteRegistry());

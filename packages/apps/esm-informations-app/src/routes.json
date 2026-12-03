@@ -38,10 +38,7 @@
         "label": "À la Une",
         "description": "Les grands titres, reportages et actualités phares",
         "icon": "Star",
-        "route": "informations/news",
-        "workspaces": [
-          "intranet"
-        ]
+        "route": "informations/news"
       }
     },
     {
@@ -59,10 +56,7 @@
         "label": "Articles & Dossiers",
         "description": "Analyses de fond, retours d'expérience et tribunes",
         "icon": "BookOpen",
-        "route": "informations/news",
-        "workspaces": [
-          "intranet"
-        ]
+        "route": "informations/news"
       }
     },
     {
@@ -80,10 +74,7 @@
         "label": "Toutes les Publications",
         "description": "Flux complet des publications internes",
         "icon": "Newspaper",
-        "route": "informations/news",
-        "workspaces": [
-          "intranet"
-        ]
+        "route": "informations/news"
       }
     },
     {
@@ -101,10 +92,7 @@
         "label": "Revue de Presse",
         "description": "Veille médiatique, secteur public et écosystème",
         "icon": "Globe",
-        "route": "informations/news",
-        "workspaces": [
-          "intranet"
-        ]
+        "route": "informations/news"
       }
     },
     {
@@ -122,10 +110,7 @@
         "label": "Salle des Annonces",
         "description": "Tableau officiel d'affichage et communiqués",
         "icon": "Megaphone",
-        "route": "informations/annonces",
-        "workspaces": [
-          "intranet"
-        ]
+        "route": "informations/annonces"
       }
     },
     {
@@ -143,10 +128,7 @@
         "label": "Communiqués Officiels",
         "description": "Notes de la Direction et décrets institutionnels",
         "icon": "FileCheck",
-        "route": "informations/annonces",
-        "workspaces": [
-          "intranet"
-        ]
+        "route": "informations/annonces"
       }
     },
     {
@@ -164,10 +146,7 @@
         "label": "Flash Info Entreprise",
         "description": "Alertes prioritaires et alertes météo / sécurité",
         "icon": "Radio",
-        "route": "informations/annonces",
-        "workspaces": [
-          "intranet"
-        ]
+        "route": "informations/annonces"
       }
     },
     {
@@ -185,10 +164,7 @@
         "label": "Directives & Circulaires",
         "description": "Instructions de service et règlements internes",
         "icon": "FileText",
-        "route": "informations/annonces",
-        "workspaces": [
-          "intranet"
-        ]
+        "route": "informations/annonces"
       }
     },
     {
@@ -206,10 +182,7 @@
         "label": "Calendrier d'Équipe",
         "description": "Planning partagé et réunions de travail",
         "icon": "CalendarCheck",
-        "route": "informations/agenda",
-        "workspaces": [
-          "intranet"
-        ]
+        "route": "informations/agenda"
       }
     },
     {
@@ -227,10 +200,7 @@
         "label": "Événements & Séminaires",
         "description": "Conférences, salons, webinaires et ateliers",
         "icon": "Calendar",
-        "route": "informations/agenda",
-        "workspaces": [
-          "intranet"
-        ]
+        "route": "informations/agenda"
       }
     },
     {
@@ -248,10 +218,7 @@
         "label": "Réservation de Salles",
         "description": "Salles de conférence, visioconférences et véhicules",
         "icon": "Compass",
-        "route": "informations/agenda",
-        "workspaces": [
-          "intranet"
-        ]
+        "route": "informations/agenda"
       }
     },
     {
@@ -269,10 +236,7 @@
         "label": "Jalons & Comités",
         "description": "Comités de pilotage et échéances réglementaires",
         "icon": "Zap",
-        "route": "informations/agenda",
-        "workspaces": [
-          "intranet"
-        ]
+        "route": "informations/agenda"
       }
     },
     {

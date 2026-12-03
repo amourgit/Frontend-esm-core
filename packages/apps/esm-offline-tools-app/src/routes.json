@@ -46,10 +46,7 @@
         "labelKey": "home",
         "description": "Vue d'ensemble des données et actions hors ligne",
         "icon": "House",
-        "route": "offline-tools",
-        "workspaces": [
-          "intranet"
-        ]
+        "route": "offline-tools"
       }
     },
     {
@@ -67,10 +64,7 @@
         "labelKey": "offlineEntities",
         "description": "Données disponibles hors ligne par type d'entité",
         "icon": "Folder",
-        "route": "offline-tools/entities",
-        "workspaces": [
-          "intranet"
-        ]
+        "route": "offline-tools/entities"
       }
     },
     {
@@ -88,10 +82,7 @@
         "labelKey": "offlineActions",
         "description": "Actions en attente de synchronisation",
         "icon": "ListTree",
-        "route": "offline-tools/actions",
-        "workspaces": [
-          "intranet"
-        ]
+        "route": "offline-tools/actions"
       }
     },
     {

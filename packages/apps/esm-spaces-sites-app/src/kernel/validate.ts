@@ -1,10 +1,12 @@
 import { buildSiteTree } from '../sites/site-tree';
+import { systemDefaultSite, systemDefaultSpace } from './defaults';
 import { makeIssue, type Issue } from './issues';
 import {
   DEFAULT_SITE_LIST_ROUTE,
   DEFAULT_SITE_ROUTE,
   WILDCARD,
   isValidId,
+  withDefaults,
   type ContextConfig,
   type ContextLayer,
   type SiteConfig,
@@ -84,7 +86,12 @@ function validateSiteSpaces(site: SiteConfig, knownSpaces: Set<string>, issues: 
   return valid;
 }
 
-function validateSites(sites: SiteConfig[], knownSpaces: Set<string>, issues: Issue[]): SiteConfig[] {
+function validateSites(
+  sites: SiteConfig[],
+  knownSpaces: Set<string>,
+  issues: Issue[],
+  externalSiteIds: ReadonlySet<string> = new Set(),
+): SiteConfig[] {
   const valid: SiteConfig[] = [];
   for (const site of sites) {
     if (!isValidId(site.id)) {
@@ -103,7 +110,9 @@ function validateSites(sites: SiteConfig[], knownSpaces: Set<string>, issues: Is
 
   return valid.map((site) => {
     const declaredParent = site.parentId;
-    const effectiveParent = tree.parentOf.get(site.id) ?? null;
+    // Un parent déclaré par une app est valide : le registre (qui voit les deux sources) rattachera le site.
+    const external = declaredParent !== null && !ids.has(declaredParent) && externalSiteIds.has(declaredParent);
+    const effectiveParent = external ? declaredParent : (tree.parentOf.get(site.id) ?? null);
     if (declaredParent && declaredParent !== effectiveParent) {
       const code = declaredParent === site.id ? 'SELF_PARENT' : !ids.has(declaredParent) ? 'PARENT_NOT_FOUND' : 'CYCLE';
       issues.push(makeIssue(code, `site:${site.id}`, { site: site.id, parent: declaredParent }));
@@ -125,19 +134,97 @@ function validateRoute(name: 'route' | 'listRoute', value: string, fallback: str
   return fallback;
 }
 
+/** Niveaux de contexte actifs : quand ils sont fournis, les INVARIANTS des entités par défaut sont garantis (`14` §3.2). */
+export interface ValidationOptions {
+  levels?: { spaces: boolean; sites: boolean };
+  /**
+   * Identifiants de sites déclarés AILLEURS (les apps, via `sites-registry-slot`) : un site de la configuration peut avoir
+   * un tel site pour parent, ce n'est pas un « parent introuvable ».
+   */
+  externalSiteIds?: ReadonlySet<string>;
+}
+
+/** Premier élément activé, par `order` puis par position (stable) : l'élément de repli quand le défaut est inutilisable. */
+function firstEnabled<T extends { enabled: boolean; order: number }>(items: T[]): T | undefined {
+  return items
+    .map((item, index) => ({ item, index }))
+    .filter(({ item }) => item.enabled)
+    .sort((a, b) => a.item.order - b.item.order || a.index - b.index)[0]?.item;
+}
+
+/** Réactive (ou ajoute) l'entité système quand plus aucun élément n'est activé : il en faut toujours au moins un. */
+function ensureEnabled<T extends { id: string; enabled: boolean }>(items: T[], system: T): T[] {
+  const existing = items.find((item) => item.id === system.id);
+  if (existing) return items.map((item) => (item.id === system.id ? { ...item, enabled: true } : item));
+  return [...items, system];
+}
+
+/** Le pointeur « défaut » doit désigner un élément existant et activé ; sinon repli sur le premier activé. Jamais vide. */
+function resolveDefaultPointer<T extends { id: string; enabled: boolean; order: number }>(
+  pointer: string,
+  items: T[],
+  kind: 'space' | 'site',
+  issues: Issue[],
+): string {
+  const target = items.find((item) => item.id === pointer);
+  if (pointer !== '' && !target) {
+    issues.push(
+      makeIssue(
+        kind === 'space' ? 'UNKNOWN_DEFAULT_SPACE' : 'UNKNOWN_DEFAULT_SITE',
+        kind === 'space' ? 'defaultSpaceId' : 'defaultSiteId',
+        { [kind]: pointer },
+      ),
+    );
+  } else if (target && !target.enabled) {
+    issues.push(
+      makeIssue(
+        kind === 'space' ? 'DEFAULT_SPACE_DISABLED' : 'DEFAULT_SITE_DISABLED',
+        kind === 'space' ? 'defaultSpaceId' : 'defaultSiteId',
+        { [kind]: pointer },
+      ),
+    );
+  } else if (target) {
+    return pointer;
+  }
+  return firstEnabled(items)?.id ?? '';
+}
+
 /**
  * Valide et corrige une configuration complète. Ne lève jamais : toute anomalie est corrigée et rapportée.
  * Les listes sont des COPIES (l'entrée n'est jamais mutée).
+ *
+ * Avec `options.levels`, garantit les invariants des entités par défaut (`docs/architecture-espace-site/14` §3.2) :
+ * au moins un Espace activé (un Site en mode `full`) et des pointeurs `defaultSpaceId` / `defaultSiteId` jamais vides.
  */
-export function validateRuntimeConfig(config: ContextConfig): { config: ContextConfig; issues: Issue[] } {
+export function validateRuntimeConfig(
+  config: ContextConfig,
+  options: ValidationOptions = {},
+): { config: ContextConfig; issues: Issue[] } {
   const issues: Issue[] = [];
+  const { levels } = options;
 
-  const spaces = validateSpaces(config.spaces, issues);
+  let spaces = validateSpaces(config.spaces, issues);
+  if (levels?.spaces && !spaces.some((space) => space.enabled)) {
+    issues.push(makeIssue('NO_ENABLED_SPACE', 'spaces', {}));
+    spaces = ensureEnabled(
+      spaces,
+      withDefaults({ spaces: [{ ...systemDefaultSpace(), origin: 'system' as const }] }).spaces[0],
+    );
+  }
   const knownSpaces = new Set(spaces.map((space) => space.id));
-  const sites = validateSites(config.sites.items, knownSpaces, issues);
+  let sites = validateSites(config.sites.items, knownSpaces, issues, options.externalSiteIds);
+  if (levels?.sites && !sites.some((site) => site.enabled)) {
+    issues.push(makeIssue('NO_ENABLED_SITE', 'sites', {}));
+    sites = ensureEnabled(
+      sites,
+      withDefaults({ sites: { items: [{ ...systemDefaultSite(), origin: 'system' as const }] } }).sites.items[0],
+    );
+  }
 
   let defaultSpaceId = config.defaultSpaceId;
-  if (defaultSpaceId !== '') {
+  if (levels?.spaces) {
+    defaultSpaceId = resolveDefaultPointer(defaultSpaceId, spaces, 'space', issues);
+  } else if (defaultSpaceId !== '') {
     const target = spaces.find((space) => space.id === defaultSpaceId);
     if (!target) {
       issues.push(makeIssue('UNKNOWN_DEFAULT_SPACE', 'defaultSpaceId', { space: defaultSpaceId }));
@@ -147,12 +234,14 @@ export function validateRuntimeConfig(config: ContextConfig): { config: ContextC
       defaultSpaceId = '';
     }
   }
+  const defaultSiteId = levels?.sites ? resolveDefaultPointer(config.defaultSiteId, sites, 'site', issues) : '';
 
   return {
     config: {
       ...config,
       spaces,
       defaultSpaceId,
+      defaultSiteId,
       sites: {
         items: sites,
         route: validateRoute('route', config.sites.route, DEFAULT_SITE_ROUTE, issues),

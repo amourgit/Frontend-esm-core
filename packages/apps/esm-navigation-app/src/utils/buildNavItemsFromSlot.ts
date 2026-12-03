@@ -1,4 +1,4 @@
-import { isNavEntryInWorkspace, type NavEntryMeta } from '@egen-civitas/esm-framework';
+import { type NavEntryMeta } from '@egen-civitas/esm-framework';
 import { type NavItem, type NavSubMenu, type NavSubMenuItem } from '../components/shell/DropdownNavigation';
 import { resolveNavIcon } from '../data/navIcons';
 import { type SlotNavEntry } from '../hooks/useSlotNavEntries';
@@ -6,17 +6,20 @@ import { type SlotNavEntry } from '../hooks/useSlotNavEntries';
 type Translate = (key: string, defaultValue: string) => string;
 
 /**
- * Visibilité d'une entrée dans un espace. Le shell est livré pré-compilé avec SA version du framework :
- * un shell antérieur à esm-framework 1.2 n'expose pas `isNavEntryInWorkspace`. On l'utilise quand il est là,
- * sinon on applique la même règle (absent, vide ou '*' = tous les espaces) plutôt que de faire planter la TopBar.
+ * Visibilité d'une entrée dans un Espace (règle d'amorçage, docs/architecture-espace-site/14 §4) :
+ *  - sans Espace actif (système éteint) : AUCUN filtrage, tout s'affiche ;
+ *  - entrée qui déclare `'*'` : tous les Espaces ; qui déclare des Espaces : ceux-là ;
+ *  - entrée SANS déclaration : elle appartient à l'Espace PAR DÉFAUT (et seulement lui). Au déploiement toutes les apps y
+ *    sont ; un Espace créé ensuite démarre vide jusqu'à ce qu'on y affecte des apps.
+ * Clé `spaces` ; l'ancienne `workspaces` reste lue (la nouvelle prime).
+ * Règle locale volontairement : la fonction du framework (`isNavEntryInWorkspace`) traite « non déclaré » comme « tous »
+ * et sera remplacée par `isContributionVisible` à la phase 3.
  */
-function visibleInWorkspace(meta: NavEntryMeta, workspaceId: string | null): boolean {
-  // Aucun Espace actif (système de contexte éteint, ou aucun Espace configuré) : AUCUN filtrage par espace.
-  // Une entrée déclarée pour un Espace précis ne doit pas disparaître parce que le déploiement n'utilise pas d'Espaces.
+function visibleInWorkspace(meta: NavEntryMeta, workspaceId: string | null, defaultSpaceId: string | null): boolean {
   if (!workspaceId) return true;
-  if (typeof isNavEntryInWorkspace === 'function') return isNavEntryInWorkspace(meta, workspaceId);
-  const list = meta.workspaces;
-  return !list || list.length === 0 || list.includes('*') || list.includes(workspaceId);
+  const declared = (meta as NavEntryMeta & { spaces?: string[] }).spaces ?? meta.workspaces;
+  if (!declared || declared.length === 0) return defaultSpaceId ? workspaceId === defaultSpaceId : true;
+  return declared.includes('*') || declared.includes(workspaceId);
 }
 
 const stripSlashes = (route: string) => route.replace(/^\/+|\/+$/g, '');
@@ -47,12 +50,17 @@ interface SectionDraft {
  *   - sinon → menu déroulant ; les entrées sans `group` forment une colonne sans titre, en tête.
  *   - `sectionRoute` rend en plus le bouton de section cliquable (navigation) en plus de son menu.
  */
-export function buildNavItemsFromSlot(entries: SlotNavEntry[], workspaceId: string | null, t: Translate): NavItem[] {
+export function buildNavItemsFromSlot(
+  entries: SlotNavEntry[],
+  workspaceId: string | null,
+  t: Translate,
+  defaultSpaceId: string | null = null,
+): NavItem[] {
   const sections = new Map<string, SectionDraft>();
 
   for (const entry of entries) {
     const e = entry.meta;
-    if (!visibleInWorkspace(e, workspaceId)) continue;
+    if (!visibleInWorkspace(e, workspaceId, defaultSpaceId)) continue;
 
     let section = sections.get(e.section);
     if (!section) {

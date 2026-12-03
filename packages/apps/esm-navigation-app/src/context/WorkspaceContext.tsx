@@ -29,7 +29,7 @@ interface WorkspaceContextType {
 const WorkspaceContext = createContext<WorkspaceContextType | null>(null);
 
 export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
-  const { spaceId, spaces } = useSpacesSitesState();
+  const { spaceId, defaultSpaceId, spaces } = useSpacesSitesState();
   const workspaceId = spaceId ?? '';
 
   const { t } = useTranslation();
@@ -40,9 +40,9 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       id: workspaceId,
       name: spaces.find((space) => space.id === workspaceId)?.name ?? workspaceId,
       // `spaceId` (et non `workspaceId`, qui vaut '' sans Espace) : sans Espace actif, aucune entrée n'est filtrée.
-      navItems: buildNavItemsFromSlot(slotEntries, spaceId, t),
+      navItems: buildNavItemsFromSlot(slotEntries, spaceId, t, defaultSpaceId),
     }),
-    [workspaceId, spaceId, spaces, slotEntries, t],
+    [workspaceId, spaceId, defaultSpaceId, spaces, slotEntries, t],
   );
 
   const value = useMemo(

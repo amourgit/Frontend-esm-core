@@ -8,6 +8,7 @@ import {
   MorphSelectValue,
   showSnackbar,
 } from '@egen-civitas/esm-framework';
+import { useEntityLabel } from '../labels/entity-label.component';
 import { setActiveSpace, useSpacesSites } from '../store/spaces-sites.store';
 import styles from '../context-selectors/context-selectors.module.css';
 
@@ -15,6 +16,7 @@ import styles from '../context-selectors/context-selectors.module.css';
 export const SpaceSelector: React.FC = () => {
   const { t } = useTranslation();
   const { spaces, spaceId } = useSpacesSites();
+  const label = useEntityLabel();
 
   if (spaces.length === 0 || !spaceId) return null;
 
@@ -25,7 +27,7 @@ export const SpaceSelector: React.FC = () => {
     showSnackbar({
       isLowContrast: true,
       kind: 'success',
-      title: t('spaceActivated', 'Space activated: {{name}}', { name: space.name }),
+      title: t('spaceActivated', 'Space activated: {{name}}', { name: label(space) }),
     });
   };
 
@@ -36,8 +38,8 @@ export const SpaceSelector: React.FC = () => {
       </MorphSelectTrigger>
       <MorphSelectContent>
         {spaces.map((space) => (
-          <MorphSelectItem key={space.id} value={space.id} label={space.name}>
-            {space.name}
+          <MorphSelectItem key={space.id} value={space.id} label={label(space)}>
+            {label(space)}
           </MorphSelectItem>
         ))}
       </MorphSelectContent>

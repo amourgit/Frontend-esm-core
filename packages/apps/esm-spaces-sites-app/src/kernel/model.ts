@@ -31,7 +31,7 @@ export const WILDCARD = '*';
 export type SitesScope = 'self' | 'subtree';
 
 /** D'où vient un élément fusionné (traçabilité, droit de modification). */
-export type Origin = 'preset' | 'config' | 'persisted' | 'admin' | `app:${string}`;
+export type Origin = 'system' | 'preset' | 'config' | 'persisted' | 'admin' | `app:${string}`;
 
 // ── Éléments d'une couche (partiels) ─────────────────────────────────────────
 
@@ -83,6 +83,8 @@ export interface ContextLayer {
   schemaVersion?: number;
   spaces?: SpaceItem[];
   defaultSpaceId?: string;
+  /** Site par défaut (mode `full`). */
+  defaultSiteId?: string;
   sites?: { items?: SiteItem[]; route?: string; listRoute?: string };
   selectors?: { showSpaces?: boolean; showSites?: boolean };
   administration?: { spaceId?: string };
@@ -134,6 +136,7 @@ export interface ContextConfig {
   schemaVersion: number;
   spaces: SpaceConfig[];
   defaultSpaceId: string;
+  defaultSiteId: string;
   sites: { items: SiteConfig[]; route: string; listRoute: string };
   selectors: { showSpaces: boolean; showSites: boolean };
   administration: { spaceId: string };
@@ -224,6 +227,7 @@ const LAYER_KEYS = [
   'schemaVersion',
   'spaces',
   'defaultSpaceId',
+  'defaultSiteId',
   'sites',
   'selectors',
   'administration',
@@ -322,6 +326,7 @@ export function normalizeLayer(raw: unknown): { layer: ContextLayer; issues: Iss
     schemaVersion: asNumber(raw.schemaVersion),
     spaces: normalizeList(raw.spaces, 'spaces', normalizeSpace, issues),
     defaultSpaceId: asString(raw.defaultSpaceId),
+    defaultSiteId: asString(raw.defaultSiteId),
     sites: sitesRaw
       ? defined({
           items: normalizeList(sitesRaw.items, 'sites.items', normalizeSite, issues),
@@ -358,6 +363,7 @@ export function withDefaults(layer: ContextLayer): ContextConfig {
       extra: space.extra ?? {},
     })),
     defaultSpaceId: layer.defaultSpaceId ?? '',
+    defaultSiteId: layer.defaultSiteId ?? '',
     sites: {
       items: (layer.sites?.items ?? []).map((site) => ({
         id: site.id,

@@ -86,16 +86,20 @@ dans le fil d'Ariane.
 
 Clé de config : `@egen-civitas/esm-spaces-sites-app`. Tout est modifiable à chaud (`useConfig` est réactif).
 
-**Par défaut, la structure est vide : aucun Espace, aucun site.** Le système fonctionne ainsi (sélecteurs masqués) et se
-construit entièrement par configuration. Les exemples de structure sont des gabarits optionnels, jamais des défauts du code.
-Cette configuration ne porte que la **structure** ; les réglages de **déploiement** (`EGEN_CTX_*`) sont décrits plus haut et ne
-peuvent pas être contredits ici.
+**Au déploiement il n'existe que l'Espace par défaut et, en mode `full`, le Site par défaut.** Ce sont deux entités du
+système (identifiant technique `default`, nom traduit), auxquelles **toutes les apps sont rattachées** tant que rien n'est
+configuré ; aucune structure d'organisation n'est dans le code ni dans le dépôt. Tout le reste se crée par configuration et
+par l'administration, à chaud : renommer ces entités, en ajouter, **changer lequel est le défaut** (`defaultSpaceId`,
+`defaultSiteId`). Une contribution sans déclaration appartient à l'Espace et au Site **par défaut** ; `"*"` = tous (voir
+`docs/architecture-espace-site/14-espaces-et-sites-par-defaut.md`). Cette configuration ne porte que la **structure** ; les
+réglages de **déploiement** (`EGEN_CTX_*`) sont décrits plus haut et ne peuvent pas être contredits ici.
 
 | Clé | Défaut | Rôle |
 | --- | --- | --- |
 | `schemaVersion` | `1` | Version du **format** de la configuration (migrations) |
 | `spaces` | `[]` | Liste **ouverte** des Espaces (`id`, `name`, `nameKey`, `subtitle`, `icon`, `order`, `enabled`, `privileges`) |
-| `defaultSpaceId` | `''` | Espace actif quand rien d'autre ne le détermine (sinon le premier Espace activé) |
+| `defaultSpaceId` | `''` | Espace **par défaut** (pointeur) : y sont rattachées les contributions non déclarées ; actif quand rien d'autre ne le détermine. Vide : l'Espace du système (ou `EGEN_CTX_DEFAULT_SPACE`) |
+| `defaultSiteId` | `''` | Site **par défaut** (mode `full`) : idem pour les sites ; actif tant qu'aucun autre n'est choisi |
 | `sites.items` | `[]` | Sites du déploiement, à plat (`id`, `parentId`, `spaces`, `name`, `nameKey`, `shortName`, `category`, `description`, `icon`, `order`, `enabled`). `spaces` : Espaces d'appartenance, `['*']` = tous ; les enfants héritent de leur parent |
 | `sites.route` | `${egenSpaBase}/sites/{siteId}/applications` | Où mène le choix d'un site ; sert aussi à reconnaître le site actif depuis l'URL. Vide : pas de navigation |
 | `sites.listRoute` | `${egenSpaBase}/sites` | Où mène « tous les sites » depuis le premier niveau. Vide : pas de navigation |

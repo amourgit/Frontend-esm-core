@@ -232,11 +232,12 @@ describe('normalizeLayer — forme d’une couche', () => {
 });
 
 describe('withDefaults — configuration complète', () => {
-  it('une couche vide donne la configuration vide : zéro espace, zéro site, aucune valeur métier', () => {
+  it('une couche vide donne une configuration sans aucune structure (les entités par défaut viennent du système, pas des défauts)', () => {
     expect(withDefaults({})).toEqual({
       schemaVersion: CURRENT_SCHEMA_VERSION,
       spaces: [],
       defaultSpaceId: '',
+      defaultSiteId: '',
       sites: { items: [], route: DEFAULT_SITE_ROUTE, listRoute: DEFAULT_SITE_LIST_ROUTE },
       selectors: { showSpaces: true, showSites: true },
       administration: { spaceId: '' },

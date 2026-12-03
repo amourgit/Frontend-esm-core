@@ -19,6 +19,8 @@ export const SPACES_SITES_STORE = 'egen-spaces-sites';
 export interface Space {
   id: string;
   name: string;
+  /** Clé de traduction du nom (prime sur `name` quand elle est renseignée : voir `useEntityLabel`). */
+  nameKey?: string;
   subtitle?: string;
 }
 
@@ -27,6 +29,8 @@ export interface SiteNode {
   /** Parent dans l'arbre ; absent, `null` ou vide : site racine. */
   parentId?: string | null;
   name: string;
+  /** Clé de traduction du nom (prime sur `name` quand elle est renseignée). */
+  nameKey?: string;
   shortName?: string;
   category?: string;
   description?: string;
@@ -37,11 +41,22 @@ export interface SiteNode {
 export interface SpacesSitesState {
   spaces: Space[];
   spaceId: string | null;
+  /** Espace par défaut : y sont rattachées les contributions non déclarées (docs 14). */
+  defaultSpaceId: string | null;
   sites: SiteNode[];
   siteId: string | null;
+  /** Site par défaut (mode `full`) : il est actif tant qu'aucun autre site n'est choisi. */
+  defaultSiteId: string | null;
 }
 
-const INITIAL_STATE: SpacesSitesState = { spaces: [], spaceId: null, sites: [], siteId: null };
+const INITIAL_STATE: SpacesSitesState = {
+  spaces: [],
+  spaceId: null,
+  defaultSpaceId: null,
+  sites: [],
+  siteId: null,
+  defaultSiteId: null,
+};
 
 export const getSpacesSitesStore = () => getGlobalStore<SpacesSitesState>(SPACES_SITES_STORE, INITIAL_STATE);
 
@@ -65,12 +80,12 @@ export function initializeSpaces(spaces: unknown[], defaultSpaceId?: string): vo
   const seen = new Set<string>();
   const valid = spaces.filter(isValidSpace).filter((space) => !seen.has(space.id) && !!seen.add(space.id));
   const { spaceId } = store.getState();
-  const next =
-    valid.find((s) => s.id === spaceId)?.id ?? valid.find((s) => s.id === defaultSpaceId)?.id ?? valid[0]?.id ?? null;
+  const defaultId = valid.find((s) => s.id === defaultSpaceId)?.id ?? valid[0]?.id ?? null;
+  const next = valid.find((s) => s.id === spaceId)?.id ?? defaultId;
 
   const state = store.getState();
-  if (isEqual(state.spaces, valid) && state.spaceId === next) return;
-  store.setState({ spaces: valid, spaceId: next });
+  if (isEqual(state.spaces, valid) && state.spaceId === next && state.defaultSpaceId === defaultId) return;
+  store.setState({ spaces: valid, spaceId: next, defaultSpaceId: defaultId });
 }
 
 /** Change d'Espace. Un identifiant inconnu ou déjà actif est ignoré. */
@@ -81,13 +96,23 @@ export function setActiveSpace(id: string): void {
   store.setState({ spaceId: id });
 }
 
-/** Publie le registre des sites. Le site actif est conservé tant qu'il existe, sinon réinitialisé. */
-export function setSites(sites: SiteNode[]): void {
+/**
+ * Publie le registre des sites. Le site actif est conservé tant qu'il existe ; sinon on retombe sur le Site par défaut
+ * (`defaultSiteId`, s'il existe dans le registre) — en mode `full` un site est toujours actif —, sinon `null`.
+ */
+export function setSites(sites: SiteNode[], defaultSiteId?: string | null): void {
   const store = getSpacesSitesStore();
   const state = store.getState();
-  if (isEqual(state.sites, sites)) return;
-  const siteId = state.siteId && sites.some((s) => s.id === state.siteId) ? state.siteId : null;
-  store.setState({ sites, siteId });
+  const defaultId =
+    defaultSiteId !== undefined
+      ? sites.some((s) => s.id === defaultSiteId)
+        ? defaultSiteId
+        : null
+      : state.defaultSiteId;
+  const keep = state.siteId && sites.some((s) => s.id === state.siteId) ? state.siteId : null;
+  const siteId = keep ?? defaultId;
+  if (isEqual(state.sites, sites) && state.siteId === siteId && state.defaultSiteId === defaultId) return;
+  store.setState({ sites, siteId, defaultSiteId: defaultId });
 }
 
 /** Change de site actif (n'importe quel niveau) ; `null` = tous les sites. Un site inconnu est ignoré. */

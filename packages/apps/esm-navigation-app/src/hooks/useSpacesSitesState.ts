@@ -25,11 +25,13 @@ export interface SiteInfo {
 export interface SpacesSitesState {
   spaces: SpaceInfo[];
   spaceId: string | null;
+  /** Espace par défaut : y sont rattachées les contributions non déclarées (docs 14). */
+  defaultSpaceId: string | null;
   sites: SiteInfo[];
   siteId: string | null;
 }
 
-const INITIAL_STATE: SpacesSitesState = { spaces: [], spaceId: null, sites: [], siteId: null };
+const INITIAL_STATE: SpacesSitesState = { spaces: [], spaceId: null, defaultSpaceId: null, sites: [], siteId: null };
 
 export function useSpacesSitesState(): SpacesSitesState {
   return useStore(getGlobalStore<SpacesSitesState>(SPACES_SITES_STORE, INITIAL_STATE));

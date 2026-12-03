@@ -1,8 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { type SiteNode } from '../store/spaces-sites.store';
-import { buildSiteTree, findSiteInPathname, getChildren, getSitePath, isValidSite, mergeSiteSources } from './site-tree';
+import {
+  buildSiteTree,
+  findSiteInPathname,
+  getChildren,
+  getSitePath,
+  isValidSite,
+  mergeSiteSources,
+} from './site-tree';
 
-const site = (id: string, parentId?: string | null, extra: Partial<SiteNode> = {}): SiteNode => ({ id, parentId, name: `Site ${id}`, ...extra });
+const site = (id: string, parentId?: string | null, extra: Partial<SiteNode> = {}): SiteNode => ({
+  id,
+  parentId,
+  name: `Site ${id}`,
+  ...extra,
+});
 const ids = (nodes: SiteNode[]) => nodes.map((n) => n.id);
 
 describe('buildSiteTree', () => {
@@ -16,7 +28,7 @@ describe('buildSiteTree', () => {
     expect(tree.warnings).toEqual([]);
   });
 
-  it("trie les frères par `order`, puis par nom (ordre français)", () => {
+  it('trie les frères par `order`, puis par nom (ordre français)', () => {
     const tree = buildSiteTree([
       site('z', null, { name: 'Zèbre' }),
       site('e', null, { name: 'Étoile' }),
@@ -39,7 +51,7 @@ describe('buildSiteTree', () => {
     expect(tree.warnings).toEqual([]);
   });
 
-  it("un parent introuvable fait du site une racine, avec un avertissement", () => {
+  it('un parent introuvable fait du site une racine, avec un avertissement', () => {
     const tree = buildSiteTree([site('orphan', 'fantome')]);
 
     expect(ids(getChildren(tree, null))).toEqual(['orphan']);
@@ -62,14 +74,14 @@ describe('buildSiteTree', () => {
     expect(getSitePath(tree, 'b').length).toBeGreaterThan(0);
   });
 
-  it("un identifiant déclaré deux fois : la première déclaration est conservée", () => {
+  it('un identifiant déclaré deux fois : la première déclaration est conservée', () => {
     const tree = buildSiteTree([site('a', null, { name: 'Premier' }), site('a', null, { name: 'Second' })]);
 
     expect(tree.byId.get('a')?.name).toBe('Premier');
     expect(tree.warnings).toEqual([expect.stringContaining('plusieurs fois')]);
   });
 
-  it("traite un parentId vide comme « racine »", () => {
+  it('traite un parentId vide comme « racine »', () => {
     const tree = buildSiteTree([site('a', ''), site('b', '  ')]);
 
     expect(ids(getChildren(tree, null))).toEqual(['a', 'b']);
@@ -91,8 +103,11 @@ describe('getSitePath', () => {
 });
 
 describe('mergeSiteSources', () => {
-  it("la source suivante complète et remplace la précédente, champ par champ, par identifiant", () => {
-    const merged = mergeSiteSources([site('a', null, { name: 'Déclaré', shortName: 'DEC' }), site('b')], [site('a', null, { name: 'Renommé' }), site('c')]);
+  it('la source suivante complète et remplace la précédente, champ par champ, par identifiant', () => {
+    const merged = mergeSiteSources(
+      [site('a', null, { name: 'Déclaré', shortName: 'DEC' }), site('b')],
+      [site('a', null, { name: 'Renommé' }), site('c')],
+    );
 
     expect(ids(merged)).toEqual(['a', 'b', 'c']);
     expect(merged[0]).toMatchObject({ name: 'Renommé', shortName: 'DEC' });
@@ -100,16 +115,21 @@ describe('mergeSiteSources', () => {
 });
 
 describe('findSiteInPathname', () => {
-  const tree = buildSiteTree([site('dsi'), site('dsi-infra', 'dsi'), site('dsi-infra-reseau', 'dsi-infra'), site('drh')]);
+  const tree = buildSiteTree([
+    site('site-1'),
+    site('site-1-1', 'site-1'),
+    site('site-1-1-reseau', 'site-1-1'),
+    site('drh'),
+  ]);
 
   it("trouve le site le PLUS PROFOND dont l'identifiant figure dans le chemin", () => {
-    expect(findSiteInPathname(tree, '/spa/sites/dsi-infra-reseau/applications')?.id).toBe('dsi-infra-reseau');
-    expect(findSiteInPathname(tree, '/spa/sites/dsi/dsi-infra')?.id).toBe('dsi-infra');
+    expect(findSiteInPathname(tree, '/spa/sites/site-1-1-reseau/applications')?.id).toBe('site-1-1-reseau');
+    expect(findSiteInPathname(tree, '/spa/sites/site-1/site-1-1')?.id).toBe('site-1-1');
   });
 
   it('ignore la casse et ne confond pas un segment partiel', () => {
     expect(findSiteInPathname(tree, '/spa/sites/DRH')?.id).toBe('drh');
-    expect(findSiteInPathname(tree, '/spa/sites/dsi-infrastructure')).toBeUndefined();
+    expect(findSiteInPathname(tree, '/spa/sites/site-1-1structure')).toBeUndefined();
   });
 
   it("n'invente rien hors d'un site", () => {

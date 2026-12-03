@@ -12,7 +12,10 @@ import {
 //
 //  De la plus basse à la plus haute (docs/architecture-espace-site/06 §2) :
 //
-//    gabarit (preset)  <  configuration runtime (config)  <  couche persistée (persisted)  <  administration (admin)
+//    système  <  gabarit (preset)  <  configuration runtime (config)  <  couche persistée (persisted)  <  administration (admin)
+//
+//  La couche SYSTÈME porte l'Espace par défaut et le Site par défaut (`defaults.ts`, règle `14`) : c'est la seule
+//  « structure » que le code fournit, et toute couche supérieure peut la renommer, la remplacer ou changer le défaut.
 //
 //  (Les sites déclarés par les apps ne passent pas ici : ils s'ajoutent au registre, la configuration gagnant à
 //  identifiant égal.)  Une couche est PARTIELLE : un champ absent veut dire « pas d'avis ». Le résultat est lui aussi
@@ -36,6 +39,8 @@ export interface SourceLayer {
 
 /** Les quatre sources de structure, de la plus basse à la plus haute. Toutes facultatives. */
 export interface StructureSources {
+  /** Entités par défaut du système (`defaults.ts`) : la couche la plus basse. */
+  system?: ContextLayer | null;
   preset?: ContextLayer | null;
   config?: ContextLayer | null;
   persisted?: ContextLayer | null;
@@ -45,6 +50,7 @@ export interface StructureSources {
 /** Impose l'ordre des couches et ignore celles qui sont absentes. */
 export function layersFromSources(sources: StructureSources): SourceLayer[] {
   const ordered: Array<[Origin, ContextLayer | null | undefined]> = [
+    ['system', sources.system],
     ['preset', sources.preset],
     ['config', sources.config],
     ['persisted', sources.persisted],
@@ -102,6 +108,7 @@ export function mergeLayers(layers: SourceLayer[]): ContextLayer {
   let sites: SiteItem[] | undefined;
   let assignments: AssignmentItem[] | undefined;
   let defaultSpaceId: string | undefined;
+  let defaultSiteId: string | undefined;
   let route: string | undefined;
   let listRoute: string | undefined;
   let showSpaces: boolean | undefined;
@@ -115,6 +122,7 @@ export function mergeLayers(layers: SourceLayer[]): ContextLayer {
     assignments = mergeByKey(assignments, layer.assignments?.map(cloneAssignment), (item) => item.contribution, origin);
 
     defaultSpaceId = nonEmpty(layer.defaultSpaceId) ?? defaultSpaceId;
+    defaultSiteId = nonEmpty(layer.defaultSiteId) ?? defaultSiteId;
     route = layer.sites?.route ?? route;
     listRoute = layer.sites?.listRoute ?? listRoute;
     showSpaces = layer.selectors?.showSpaces ?? showSpaces;
@@ -126,6 +134,7 @@ export function mergeLayers(layers: SourceLayer[]): ContextLayer {
   const merged: ContextLayer = { schemaVersion: CURRENT_SCHEMA_VERSION };
   if (spaces) merged.spaces = spaces;
   if (defaultSpaceId !== undefined) merged.defaultSpaceId = defaultSpaceId;
+  if (defaultSiteId !== undefined) merged.defaultSiteId = defaultSiteId;
   if (sites || route !== undefined || listRoute !== undefined) {
     merged.sites = {
       ...(sites ? { items: sites } : {}),
