@@ -1,8 +1,10 @@
 import React, { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, PasswordIcon, showModal } from '@egen-civitas/esm-framework';
-import styles from './change-password.module.css';
+import { PasswordIcon, showModal } from '@egen-civitas/esm-framework';
+import { PanelItem } from '@egen/ui-kit';
+import { ChevronRight } from 'lucide-react';
 
+/** Option « Mot de passe » du panneau utilisateur (slot `user-panel-slot`) : ouvre la modale de changement. */
 const ChangePasswordLink: React.FC = () => {
   const { t } = useTranslation();
 
@@ -14,15 +16,13 @@ const ChangePasswordLink: React.FC = () => {
   }, []);
 
   return (
-    <li role="none" aria-label={t('changePassword', 'ChangePassword')} className={`${styles.panelItemContainer} flex items-center justify-between gap-2 px-4 py-1 text-sm`}>
-      <div>
-        <PasswordIcon size={20} />
-        <p>{t('password', 'Password')}</p>
-      </div>
-      <Button variant="ghost" onClick={launchChangePasswordModal}>
-        {t('change', 'Change')}
-      </Button>
-    </li>
+    <PanelItem
+      aria-label={t('changePassword', 'ChangePassword')}
+      icon={PasswordIcon}
+      label={t('password', 'Password')}
+      onSelect={launchChangePasswordModal}
+      trailing={<ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" />}
+    />
   );
 };
 

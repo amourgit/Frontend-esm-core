@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { capitalize } from 'lodash-es';
-import { Button, TranslateIcon, useSession } from '@egen-civitas/esm-framework';
+import { ChevronRightIcon, TranslateIcon, useSession } from '@egen-civitas/esm-framework';
+import { PanelItem } from '@egen/ui-kit';
 import { ChangeLanguageCardModal } from './change-language-card-modal.component';
-import styles from './change-language-link.module.css';
 
 /**
  * Normalizes an Egen locale string to a valid BCP 47 language tag.
@@ -15,7 +15,7 @@ function toBCP47(locale: string): string {
   return locale.replace(/_/g, '-');
 }
 
-/** The user menu item that shows the current language and has a button to change the language */
+/** Option « Langue » du panneau utilisateur (slot `user-panel-slot`) : valeur courante + modale de changement. */
 function ChangeLanguageLink() {
   const { t } = useTranslation();
   const session = useSession();
@@ -33,20 +33,17 @@ function ChangeLanguageLink() {
   }
 
   return (
-    <li
-      role="none"
-      className={`${styles.panelItemContainer} flex items-center justify-between gap-2 px-4 py-1 text-sm`}
-      aria-label={t('changeLanguage', 'Change language')}
-    >
-      <div>
-        <TranslateIcon size={20} />
-        <p>{displayName}</p>
-      </div>
-      <Button variant="ghost" size="sm" onClick={() => setModalOpen(true)}>
-        {t('change', 'Change')}
-      </Button>
+    <>
+      <PanelItem
+        aria-label={t('changeLanguage', 'Change language')}
+        icon={TranslateIcon}
+        label={t('changeLanguage', 'Change language')}
+        value={displayName}
+        onSelect={() => setModalOpen(true)}
+        trailing={<ChevronRightIcon className="size-4 text-muted-foreground" aria-hidden="true" />}
+      />
       <ChangeLanguageCardModal open={modalOpen} onOpenChange={setModalOpen} />
-    </li>
+    </>
   );
 }
 

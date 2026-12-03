@@ -13,8 +13,8 @@ describe('ChangePasswordLink', () => {
 
     render(<ChangePasswordLink />);
 
-    const changePasswordLink = screen.getByRole('button', {
-      name: /Change/i,
+    const changePasswordLink = screen.getByRole('menuitem', {
+      name: /Password/i,
     });
 
     await user.click(changePasswordLink);

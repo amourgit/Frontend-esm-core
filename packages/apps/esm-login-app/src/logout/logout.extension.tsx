@@ -1,8 +1,10 @@
 import React, { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, navigate } from '@egen-civitas/esm-framework';
-import styles from './logout.module.css';
+import { navigate } from '@egen-civitas/esm-framework';
+import { PanelItem } from '@egen/ui-kit';
+import { LogOut } from 'lucide-react';
 
+/** Option « Déconnexion » du panneau utilisateur (slot `user-panel-bottom-slot`). */
 const Logout: React.FC = () => {
   const { t } = useTranslation();
 
@@ -11,11 +13,13 @@ const Logout: React.FC = () => {
   }, []);
 
   return (
-    <li role="none" aria-label={t('logout', 'Logout')} className="flex items-center justify-between gap-2 px-4 py-1 text-sm">
-      <Button className={styles.logout} onClick={handleLogout} variant="ghost">
-        {t('logout', 'Logout')}
-      </Button>
-    </li>
+    <PanelItem
+      aria-label={t('logout', 'Logout')}
+      icon={LogOut}
+      label={t('logout', 'Logout')}
+      destructive
+      onSelect={handleLogout}
+    />
   );
 };
 

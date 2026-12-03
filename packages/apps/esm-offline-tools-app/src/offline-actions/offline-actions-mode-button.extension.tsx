@@ -1,14 +1,11 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Switch } from '@egen-civitas/esm-framework';
+import { PanelItem } from '@egen/ui-kit';
 import { NetworkIcon as Network_3 } from 'lucide-react';
 import { getCurrentOfflineMode, setCurrentOfflineMode } from '@egen-civitas/esm-framework/src/internal';
-import styles from './offline-actions-mode-button.module.css';
 
-function doNotCloseMenu(ev: React.SyntheticEvent) {
-  ev.stopPropagation();
-}
-
+/** Option « Mode hors ligne » du panneau utilisateur (slot `user-panel-slot`) : interrupteur dans le trailing. */
 const OfflineActionsModeButton: React.FC = () => {
   const { t } = useTranslation();
   const [active, setActive] = React.useState(() => getCurrentOfflineMode().active);
@@ -21,25 +18,19 @@ const OfflineActionsModeButton: React.FC = () => {
   }, []);
 
   return (
-    <li
-      role="none"
-      className={`${styles.panelItemContainer} flex items-center justify-between gap-2 px-4 py-1 text-sm`}
+    <PanelItem
       aria-label="Offline mode"
-    >
-      <div>
-        <Network_3 size={20} />
-        <p onClick={doNotCloseMenu} role="none">
-          {t('offlineReady', 'Offline Ready')}
-        </p>
-      </div>
-      <Switch
-        className={styles.toggle}
-        id="offlineModeSwitch"
-        aria-label={t('offlineReady', 'Offline Ready')}
-        checked={active}
-        onCheckedChange={toggle}
-      />
-    </li>
+      icon={Network_3}
+      label={t('offlineReady', 'Offline Ready')}
+      trailing={
+        <Switch
+          id="offlineModeSwitch"
+          aria-label={t('offlineReady', 'Offline Ready')}
+          checked={active}
+          onCheckedChange={toggle}
+        />
+      }
+    />
   );
 };
 
