@@ -2,6 +2,7 @@
   display: flex;
   align-items: center;
   flex: 0 0 auto;
+  padding-block: 1rem;
   text-decoration: none;
   transition: opacity 150ms;
 }
@@ -24,5 +25,12 @@
 @media (min-width: 640px) {
   .image {
     height: var(--logo-height, 44px);
+  }
+}
+
+/* Mobile (<640 px) : dimensions d'origine — logo compact, sans padding vertical. */
+@media (max-width: 639.98px) {
+  .logo {
+    padding-block: 0;
   }
 }

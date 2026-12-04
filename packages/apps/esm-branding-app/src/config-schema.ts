@@ -45,7 +45,7 @@ export const configSchema = {
     },
     height: {
       _type: Type.Number,
-      _default: 44,
+      _default: 64,
       _description:
         'Hauteur du logo en pixels dès 640 px de large ; la largeur suit (le rapport du logo est conservé).',
       _validators: [validators.inRange(16, 96)],
