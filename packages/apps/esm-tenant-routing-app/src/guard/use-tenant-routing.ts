@@ -41,7 +41,7 @@ export type RoutingDecision =
   | { action: 'idle' }
   | { action: 'skip'; reason: string }
   | { action: 'redirect-global-landing' }
-  | { action: 'redirect-login'; tenantSlug: string };
+  | { action: 'redirect-login'; tenantSlug?: string };
 
 const PUBLIC_ROUTE_SEGMENTS = ['login', 'logout'];
 
@@ -92,8 +92,14 @@ export function useTenantRouting(): RoutingDecision {
       return { action: 'idle' };
     }
 
-    // 3. Dev / environnement sans domaine réel → laisser passer.
+    // 3. Dev / environnement sans domaine réel → pas de logique tenant, MAIS
+    //    un utilisateur non authentifié doit quand même être renvoyé vers
+    //    /login : en mode multi, SessionGuard se tait (il délègue à ce guard)
+    //    et sans cette branche personne ne protège les routes sur localhost.
     if (analysis.isLocalhost) {
+      if (!isAuthenticated) {
+        return { action: 'redirect-login', tenantSlug: tenantId ?? undefined };
+      }
       return { action: 'skip', reason: 'localhost' };
     }
 
@@ -139,7 +145,7 @@ export function useTenantRoutingNavigator(decision: RoutingDecision, config: Con
       case 'redirect-login': {
         navigatedRef.current = key;
         const loginBase = interpolateUrl(config.loginUrl);
-        const urlWithTenant = buildLoginUrlWithTenant(loginBase, decision.tenantSlug);
+        const urlWithTenant = decision.tenantSlug ? buildLoginUrlWithTenant(loginBase, decision.tenantSlug) : loginBase;
         navigate({ to: urlWithTenant });
         break;
       }
