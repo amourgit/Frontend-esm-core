@@ -162,3 +162,49 @@ describe('bus d’événements (CustomEvent egen:event)', () => {
     expect(got).toEqual(['dark']);
   });
 });
+
+describe('capacités facultatives servies par le Core', () => {
+  const ctx = { moduleName: '@acme/app' };
+
+  it('sans setLocale / getEnvironment / alert : non servies (jamais simulées)', () => {
+    const p = createCoreProviders(fakeCore());
+    expect(p.locale!.set).toBeUndefined();
+    expect(p.environment).toBeUndefined();
+    expect(p.dialogs!.alert).toBeUndefined();
+  });
+
+  it('locale.set, config.environment et dialogs.alert délèguent au Core', async () => {
+    const setLocale = vi.fn(async () => undefined);
+    const alert = vi.fn(async () => undefined);
+    const env = { name: 'production' as const, appBaseUrl: 'https://egen.example/' };
+    const p = createCoreProviders(fakeCore({ setLocale, alert, getEnvironment: () => env }));
+    await p.locale!.set!('en', ctx);
+    expect(setLocale).toHaveBeenCalledWith('en');
+    expect(await p.environment!()).toEqual(env);
+    await p.dialogs!.alert!({ title: 't', message: 'm' }, ctx);
+    expect(alert).toHaveBeenCalledWith({ title: 't', message: 'm' });
+  });
+
+  it('notification : closed/dismiss du Core transmis à l’hôte', async () => {
+    const dismiss = vi.fn();
+    const closed = Promise.resolve('user' as const);
+    const p = createCoreProviders(fakeCore({ notify: vi.fn(() => ({ closed, dismiss })) }));
+    const r = (await (p.notifications!.show as any)({ kind: 'info', title: 'x' }, ctx)) as any;
+    expect(r).toMatchObject({ displayed: true, closed, dismiss });
+  });
+
+  it('notification avec action : le clic publie le sujet, attribué à l’app (jamais « shell »)', async () => {
+    const win = new EventTarget() as unknown as Window;
+    const seen: any[] = [];
+    win.addEventListener(EGEN_EVENT, (e) => seen.push((e as CustomEvent).detail));
+    let onClick: (() => void) | undefined;
+    const notify = vi.fn((n: any) => void (onClick = n.action.onClick));
+    const p = createCoreProviders(fakeCore({ notify }), {}, win);
+    await (p.notifications!.show as any)({ kind: 'info', title: 'x', action: { label: 'Annuler', topic: 'app.acme.undo' } }, ctx);
+    expect(notify.mock.calls[0]![0].action.label).toBe('Annuler');
+    expect(seen).toHaveLength(0);
+    onClick!();
+    expect(seen).toHaveLength(1);
+    expect(seen[0]).toMatchObject({ topic: 'app.acme.undo', from: '@acme/app' });
+  });
+});

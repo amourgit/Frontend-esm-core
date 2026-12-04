@@ -32,6 +32,10 @@ const EmbedFrame: React.FC<Props> = ({ entry, core, view }) => {
       // Contrat « page introuvable » : l'app signale, le Core affiche SA 404 (jamais celle de l'app). Une vue d'extension
       // (widget dans un slot) ne détourne pas la page hôte : l'appel y est sans effet.
       ...(view ? { minHeight: view.height ?? 48 } : { onNotFound: ({ path }: { path: string | null }) => redirectToCoreNotFound(m.route, path) }),
+      // Langues gérées par l'app (`locales` du manifeste v2) : restreignent `locale.fallbackChain`.
+      locales: m.locales,
+      // Table des routes du Core : `navigation.exists` et `NOT_FOUND` sur `navigate` (absente : non servie).
+      ...(core.routeExists ? { routeExists: core.routeExists.bind(core) } : {}),
       limits: entry.limits,
       title: view ? `${m.title}` : m.title,
     });

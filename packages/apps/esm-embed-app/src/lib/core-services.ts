@@ -9,7 +9,10 @@ import {
   showSnackbar,
   userHasAccess,
 } from '@egen-civitas/esm-framework';
-import { confirmDialog } from './confirm';
+import { alertDialog, confirmDialog } from './confirm';
+import { restBaseUrl, egenFetch } from '@egen-civitas/esm-framework/src/internal';
+import { checkActivityFunctions } from 'single-spa';
+import type { EnvironmentInfo } from '@egen-civitas/esm-embed-protocol';
 import type { CoreServices, ExtensionInfo } from './providers';
 
 /** Clone JSON-sûr (une `meta` d'extension peut contenir des valeurs non transmissibles par postMessage). */
@@ -43,6 +46,43 @@ export function listExtensions(slot: string): ExtensionInfo[] {
     }));
 }
 
+/** Base du Shell avec `/` final. */
+const spaPrefix = (): string => {
+  const base = typeof window.getEgenSpaBase === 'function' ? window.getEgenSpaBase() : '/';
+  return base.endsWith('/') ? base : `${base}/`;
+};
+
+/**
+ * Une page du Core répond-elle à ce chemin ? Même principe que la 404 du Core : single-spa sait quelles apps sont actives pour une URL ;
+ * on retranche celles actives sur une URL sonde (apps « toujours actives »). Écart vide : aucune page ne revendique le chemin.
+ */
+export function coreRouteExists(path: string): boolean {
+  const pathOnly = path.split(/[?#]/, 1)[0]!.replace(/^\/+/, '');
+  const at = (p: string) => new URL(`${spaPrefix()}${p}`, window.location.origin) as unknown as Location;
+  const always = new Set(checkActivityFunctions(at('__egen-route-probe__')));
+  return checkActivityFunctions(at(pathOnly)).some((name) => !always.has(name));
+}
+
+/** Environnement du Shell : clés fermées. `test` est vu comme `development` ; `staging` n'est pas distingué par le Shell. */
+export function getCoreEnvironment(): EnvironmentInfo {
+  return { name: window.spaEnv === 'production' ? 'production' : 'development', appBaseUrl: new URL(spaPrefix(), window.location.origin).href };
+}
+
+/** Langues acceptées par le Core pour l'utilisateur courant : sans liste, aucun changement n'est accepté. */
+function allowedLocales(): string[] {
+  const s = getSessionStore().getState();
+  return s.loaded ? ((s.session as { allowedLocales?: string[] }).allowedLocales ?? []) : [];
+}
+
+/** Même mécanisme que le sélecteur de langue du Core : langue de session côté serveur, puis rechargement. */
+export async function setCoreLocale(tag: string): Promise<void> {
+  const wanted = tag.replace(/_/g, '-').toLowerCase();
+  const match = allowedLocales().find((l) => l.replace(/_/g, '-').toLowerCase() === wanted);
+  if (!match) throw new Error(`Langue non autorisée : ${tag}`);
+  await egenFetch(`${restBaseUrl}/session`, { method: 'POST', body: { locale: match.replace(/-/g, '_') }, headers: { 'Content-Type': 'application/json' } });
+  window.location.reload();
+}
+
 /** Branchement réel sur les services du Core (esm-framework). */
 export const coreServices: CoreServices = {
   getLocale: () => getLocale(),
@@ -61,8 +101,19 @@ export const coreServices: CoreServices = {
   },
   getTenantId: () => getTenantId(),
   isFeatureEnabled: (name) => getFeatureFlag(name),
-  notify: (n) => showSnackbar({ title: n.title, subtitle: n.subtitle, kind: n.kind, timeoutInMs: n.timeoutMs }),
+  notify: (n) =>
+    showSnackbar({
+      title: n.title,
+      subtitle: n.subtitle,
+      kind: n.kind,
+      timeoutInMs: n.timeoutMs,
+      ...(n.action ? { actionButtonLabel: n.action.label, onActionButtonClick: n.action.onClick } : {}),
+    }),
   confirm: (d) => confirmDialog(d),
+  alert: (d) => alertDialog(d),
+  setLocale: setCoreLocale,
+  getEnvironment: getCoreEnvironment,
+  routeExists: coreRouteExists,
   log(level, message, ctx, from) {
     // eslint-disable-next-line no-console
     (console[level] ?? console.log)(`[embed:${from}] ${message}`, ctx ?? '');

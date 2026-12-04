@@ -1,5 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+const activity = vi.hoisted(() => vi.fn());
+const egenFetchMock = vi.hoisted(() => vi.fn(async () => ({})));
+vi.mock('single-spa', () => ({ checkActivityFunctions: activity }));
+vi.mock('@egen-civitas/esm-framework/src/internal', () => ({ egenFetch: egenFetchMock, restBaseUrl: '/rest/v1' }));
 vi.mock('@egen-civitas/esm-framework', () => ({
   getAssignedExtensions: vi.fn(),
   getExtensionRegistration: vi.fn(),
@@ -13,7 +17,7 @@ vi.mock('@egen-civitas/esm-framework', () => ({
 }));
 
 import * as fw from '@egen-civitas/esm-framework';
-import { coreServices, listExtensions } from './core-services';
+import { coreRouteExists, coreServices, getCoreEnvironment, listExtensions, setCoreLocale } from './core-services';
 
 const m = <T>(f: unknown) => f as ReturnType<typeof vi.fn> & T;
 
@@ -111,8 +115,46 @@ describe('services du Core', () => {
     m(fw.getTenantId).mockReturnValue('acme');
     coreServices.notify({ kind: 'warning', title: 'T', subtitle: 'S', timeoutMs: 3000 });
     expect(fw.showSnackbar).toHaveBeenCalledWith({ title: 'T', subtitle: 'S', kind: 'warning', timeoutInMs: 3000 });
+    const onClick = vi.fn();
+    coreServices.notify({ kind: 'info', title: 'T', action: { label: 'Annuler', onClick } });
+    expect(fw.showSnackbar).toHaveBeenLastCalledWith(expect.objectContaining({ actionButtonLabel: 'Annuler', onActionButtonClick: onClick }));
     expect(coreServices.getLocale()).toBe('en');
     expect(coreServices.getTenantId()).toBe('acme');
     expect(coreServices.isFeatureEnabled('x')).toBe(true);
+  });
+});
+
+describe('routeExists (même principe que la 404 du Core)', () => {
+  const win = window as unknown as { getEgenSpaBase?: () => string };
+  beforeEach(() => {
+    win.getEgenSpaBase = () => '/egen';
+    activity.mockReset();
+  });
+  it('vrai si une app est active sur ce chemin en plus des apps toujours actives', () => {
+    activity.mockImplementation((loc: Location) => (loc.pathname === '/egen/projets' ? ['footer', 'projets'] : ['footer']));
+    expect(coreRouteExists('/projets?x=1#h')).toBe(true);
+    expect(coreRouteExists('/inconnue')).toBe(false);
+  });
+});
+
+describe('environnement et langue du Core', () => {
+  it('environnement : clés fermées, test vu comme development', () => {
+    const w = window as unknown as { getEgenSpaBase?: () => string; spaEnv?: string };
+    w.getEgenSpaBase = () => '/egen';
+    w.spaEnv = 'production';
+    expect(getCoreEnvironment()).toEqual({ name: 'production', appBaseUrl: `${window.location.origin}/egen/` });
+    w.spaEnv = 'test';
+    expect(getCoreEnvironment().name).toBe('development');
+  });
+
+  it('setLocale : refusée hors liste autorisée ; sinon langue de session côté serveur', async () => {
+    const reload = vi.fn();
+    Object.defineProperty(window, 'location', { value: { ...window.location, reload }, configurable: true });
+    m(fw.getSessionStore).mockImplementation(() => ({ getState: () => ({ loaded: true, session: { allowedLocales: ['fr', 'en_GB'] } }) }));
+    await expect(setCoreLocale('de')).rejects.toThrow(/non autorisée/);
+    expect(egenFetchMock).not.toHaveBeenCalled();
+    await setCoreLocale('en-gb');
+    expect(egenFetchMock).toHaveBeenCalledWith('/rest/v1/session', expect.objectContaining({ method: 'POST', body: { locale: 'en_GB' } }));
+    expect(reload).toHaveBeenCalled();
   });
 });

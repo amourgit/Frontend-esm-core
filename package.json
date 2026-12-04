@@ -47,7 +47,7 @@
     "verify:naming": "node tools/check-naming.mjs && node --test tools/check-naming.test.mjs"
   },
   "devDependencies": {
-    "@egen-civitas/egen": "^3.3.0",
+    "@egen-civitas/egen": "^3.3.1",
     "@egen-civitas/esm-app-shell": "^4.4.0",
     "@egen-civitas/rspack-config": "^3.1.0",
     "@playwright/test": "^1.65.1",

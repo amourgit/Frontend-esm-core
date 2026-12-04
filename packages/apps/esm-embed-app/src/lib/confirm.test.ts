@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { confirmDialog } from './confirm';
+import { alertDialog, confirmDialog } from './confirm';
 
 afterEach(() => document.body.replaceChildren());
 const buttons = () => Array.from(document.querySelectorAll<HTMLButtonElement>('dialog[data-egen-embed-confirm] button'));
@@ -31,6 +31,23 @@ describe('confirmDialog', () => {
     expect(document.querySelector('dialog script')).toBeNull();
     expect(document.querySelector('dialog')).toHaveTextContent('<script>alert(2)</script>');
     buttons()[0].click();
+    await p;
+  });
+});
+
+describe('alertDialog', () => {
+  it('OK résout, le dialogue est retiré du DOM', async () => {
+    const p = alertDialog({ title: 'Info', message: 'À lire' });
+    expect(document.querySelector('dialog[data-egen-embed-alert]')).toHaveTextContent('À lire');
+    document.querySelector<HTMLButtonElement>('dialog[data-egen-embed-alert] button')!.click();
+    await expect(p).resolves.toBeUndefined();
+    expect(document.querySelector('dialog')).toBeNull();
+  });
+  it('le texte d’une app tierce n’est jamais interprété comme du HTML', async () => {
+    const p = alertDialog({ title: '<img src=x onerror=alert(1)>', message: '<script>alert(2)</script>' });
+    expect(document.querySelector('dialog img')).toBeNull();
+    expect(document.querySelector('dialog script')).toBeNull();
+    document.querySelector<HTMLButtonElement>('dialog button')!.click();
     await p;
   });
 });

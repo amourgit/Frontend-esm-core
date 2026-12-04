@@ -1,4 +1,5 @@
-import type { ExtensionInfo, HostProviders, Unsub } from '@egen-civitas/esm-embed-host';
+import type { ExtensionInfo, HostProviders, NotificationShown, Unsub } from '@egen-civitas/esm-embed-host';
+import type { EnvironmentInfo } from '@egen-civitas/esm-embed-protocol';
 
 export type { ExtensionInfo };
 
@@ -12,14 +13,28 @@ export interface CoreServices {
   subscribeLocale?(cb: (locale: string) => void): Unsub;
   getTenantId(): string | undefined;
   isFeatureEnabled(name: string): boolean;
+  /**
+   * Affiche le toast. `action.onClick` est appelé au clic du bouton (le Core y publie le sujet demandé, jamais de code de l'app).
+   * Retourner `closed`/`dismiss` (quand le composant de toast sait les fournir) permet à l'app de suivre et fermer son toast ;
+   * sinon l'hôte estime la fermeture au délai.
+   */
   notify(n: {
     kind: 'info' | 'success' | 'warning' | 'error';
     title: string;
     subtitle?: string;
     timeoutMs?: number;
-  }): void;
+    action?: { label: string; onClick(): void };
+  }): void | Pick<NotificationShown, 'closed' | 'dismiss'>;
   /** Dialogue de confirmation du Core (le Core garde la maîtrise de l'interface). */
   confirm(d: { title: string; message: string; danger?: boolean }): Promise<boolean>;
+  /** Information à acquitter (un seul bouton). Absente : `dialogs.alert` n'est pas servie. */
+  alert?(d: { title: string; message: string }): Promise<void>;
+  /** Change la langue du Core (le Core reste la source : session, rechargement). Absente : `locale.set` n'est pas servie. */
+  setLocale?(tag: string): Promise<void>;
+  /** Environnement du Shell pour `config.environment()` (clés fermées). Absent : non servi. */
+  getEnvironment?(): EnvironmentInfo;
+  /** Une page du Core répond-elle à ce chemin (relatif à la base du Shell) ? Absent : `navigation.exists` n'est pas servie. */
+  routeExists?(path: string): boolean;
   log(
     level: 'debug' | 'info' | 'warn' | 'error',
     message: string,
@@ -87,6 +102,12 @@ export function createEventBridge(win: Window = window): NonNullable<HostProvide
   };
 }
 
+/** Publie le sujet du bouton d'un toast, attribué à l'app qui a affiché le toast. */
+function publishAction(win: Window, topic: string, from: string): void {
+  const detail: EventDetail = { topic, from, id: newEventId(), ts: Date.now() };
+  win.dispatchEvent(new CustomEvent<EventDetail>(EGEN_EVENT, { detail }));
+}
+
 /** Fenêtre de dédoublonnage des toasts d'une même app portant le même `id` (ms). */
 export const TOAST_DEDUPE_MS = 5000;
 const recentToasts = new Map<string, number>();
@@ -119,9 +140,11 @@ export function createCoreProviders(
     locale: {
       get: () => core.getLocale(),
       subscribe: core.subscribeLocale ? (cb) => core.subscribeLocale!(cb) : undefined,
+      ...(core.setLocale ? { set: (tag: string) => core.setLocale!(tag) } : {}),
     },
     tenant: { get: () => ({ id: core.getTenantId() ?? null }) },
     config: { get: () => entry.config ?? {} },
+    ...(core.getEnvironment ? { environment: () => core.getEnvironment!() } : {}),
     flags: { isEnabled: (name) => core.isFeatureEnabled(name) },
     events: createEventBridge(win),
     // Le Core est l'afficheur : toast attribué à son app d'origine (anti-usurpation : une iframe ne peut pas se faire passer pour le Core)
@@ -130,16 +153,22 @@ export function createCoreProviders(
       // Le booléen retourné est lu par l'hôte (`{ displayed }`) : `true` affiché, `false` doublon.
       show: (n, ctx) => {
         if (!isFreshToast(ctx.moduleName, n.id)) return false;
-        const { id: _id, ...toast } = n;
+        const { id: _id, action, ...toast } = n;
         const source = entry.title?.trim();
-        core.notify({
+        const shown = core.notify({
           ...toast,
           subtitle: source ? (toast.subtitle ? `${source} · ${toast.subtitle}` : source) : toast.subtitle,
+          // Le bouton publie le sujet sur le bus : jamais de code exécuté. `meta.source` reste l'app d'origine (aucune usurpation de « shell »).
+          ...(action ? { action: { label: action.label, onClick: () => publishAction(win, action.topic, ctx.moduleName) } } : {}),
         });
-        return true;
+        // Sans suivi fourni par le Core : `true` (affiché), comme avant ; sinon `closed`/`dismiss` sont transmis à l'hôte.
+        return shown ? { displayed: true, ...shown } : true;
       },
     },
-    dialogs: { confirm: (d) => core.confirm(d) },
+    dialogs: {
+      confirm: (d) => core.confirm(d),
+      ...(core.alert ? { alert: (d: { title: string; message: string }) => core.alert!(d) } : {}),
+    },
     extensions: {
       list: (slot) => core.listExtensions(slot),
       subscribe: (slot, cb) => core.subscribeExtensions(slot, () => cb(core.listExtensions(slot))),
