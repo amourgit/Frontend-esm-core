@@ -348,6 +348,10 @@ describe('Card — feuille de style', () => {
     expect(document.querySelectorAll('#egen-card-styles')).toHaveLength(1);
   });
 
+  it("aucun pseudo-élément n'est écrit à l'intérieur d'un :where() (règle invalide, ignorée en silence par les navigateurs)", () => {
+    expect(css()).not.toMatch(/:where\([^)]*::/);
+  });
+
   it('toutes les règles de sélecteur sont en :where() (spécificité 0 : les classes Tailwind du consommateur gagnent)', () => {
     const offenders = css()
       .split('\n')
