@@ -98,6 +98,7 @@
     "@egen-civitas/esm-translations": "^1.0.5",
     "@egen-civitas/esm-utils": "^2.0.0",
     "@egen/ui-kit": "workspace:*",
+    "@tabler/icons-react": "^3.54.0",
     "dayjs": "^1.11.10",
     "rxjs": "^7.8.1",
     "single-spa": "^6.0.0",

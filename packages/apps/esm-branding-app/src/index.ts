@@ -2,6 +2,7 @@ import { defineConfigSchema, getSyncLifecycle } from '@egen-civitas/esm-framewor
 import { configSchema } from './config-schema';
 import BrandLogoComponent from './brand-logo/brand-logo.component';
 import LoadingScreenComponent from './loading-screen/loading-screen.component';
+import SocialLinksComponent from './social-links/social-links.component';
 
 export const importTranslation = require.context('../translations', false, /.json$/, 'lazy');
 
@@ -23,3 +24,7 @@ export const brandLogo = getSyncLifecycle(BrandLogoComponent, options);
 // Écran de chargement glass : extension du slot `loading-screen-slot` du shell (routes.json). Le shell conserve
 // son pictogramme SVG en repli tant qu'aucune app ne contribue au slot.
 export const loadingScreen = getSyncLifecycle(LoadingScreenComponent, options);
+
+// Réseaux sociaux de l'entreprise : extension du slot `staggered-menu-slot` en zone `bottom` (routes.json) —
+// section en pied du panneau latéral, sous les liens de navigation et le bloc social du panneau.
+export const socialLinks = getSyncLifecycle(SocialLinksComponent, options);

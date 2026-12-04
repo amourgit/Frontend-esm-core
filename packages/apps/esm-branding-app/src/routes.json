@@ -28,6 +28,21 @@
       "meta": {
         "global": true
       }
+    },
+    {
+      "name": "social-links",
+      "slot": "staggered-menu-slot",
+      "component": "socialLinks",
+      "online": true,
+      "offline": true,
+      "order": 0,
+      "meta": {
+        "global": true,
+        "title": "Réseaux sociaux",
+        "titleKey": "socialLinks",
+        "area": "bottom",
+        "showTitle": false
+      }
     }
   ]
 }
