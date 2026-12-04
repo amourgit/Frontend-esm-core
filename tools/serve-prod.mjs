@@ -78,6 +78,8 @@ const BRIDGED = [
   // (esm-app-shell/rspack.config.js). Verrouillé par tools/env-bridge-drift.test.mjs.
   ['EGEN_CTX_MODE', 'egenCtxMode', 'string'],
   ['EGEN_CTX_DEFAULT_SPACE', 'egenCtxDefaultSpace', 'string'],
+  ['EGEN_CTX_DEFAULT_SPACE_NAME', 'egenCtxDefaultSpaceName', 'string'],
+  ['EGEN_CTX_DEFAULT_SITE_NAME', 'egenCtxDefaultSiteName', 'string'],
   ['EGEN_CTX_PRESET', 'egenCtxPreset', 'string'],
   ['EGEN_CTX_BOOTSTRAP_URL', 'egenCtxBootstrapUrl', 'string'],
   ['EGEN_CTX_ADMIN', 'egenCtxAdmin', 'string'],

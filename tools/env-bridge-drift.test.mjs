@@ -3,7 +3,7 @@
  * Lancer : node --test tools/env-bridge-drift.test.mjs
  *
  * `serve-prod.mjs` recopie à la main la liste des variables relayées au navigateur (`BRIDGED`). Une variable
- * oubliée serait ignorée EN SILENCE. Ce test vérifie que la liste contient exactement les 13 couples
+ * oubliée serait ignorée EN SILENCE. Ce test vérifie que la liste contient exactement les 15 couples
  * `EGEN_CTX_* -> egenCtx*` attendus, dans l'ordre, et que chaque clé `window` est typée dans le paquet publié
  * `@egen-civitas/esm-globals` (donc connue du framework). Le serveur démarre à l'import : on lit donc le fichier.
  */
@@ -15,10 +15,12 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
-/** Les 13 variables du système de contexte (docs/architecture-espace-site/05-activation-et-desactivation.md §3). */
+/** Les 15 variables du système de contexte (docs/architecture-espace-site/05-activation-et-desactivation.md §3). */
 const EXPECTED = [
   ['EGEN_CTX_MODE', 'egenCtxMode'],
   ['EGEN_CTX_DEFAULT_SPACE', 'egenCtxDefaultSpace'],
+  ['EGEN_CTX_DEFAULT_SPACE_NAME', 'egenCtxDefaultSpaceName'],
+  ['EGEN_CTX_DEFAULT_SITE_NAME', 'egenCtxDefaultSiteName'],
   ['EGEN_CTX_PRESET', 'egenCtxPreset'],
   ['EGEN_CTX_BOOTSTRAP_URL', 'egenCtxBootstrapUrl'],
   ['EGEN_CTX_ADMIN', 'egenCtxAdmin'],
@@ -36,7 +38,7 @@ const source = readFileSync(resolve(ROOT, 'tools/serve-prod.mjs'), 'utf8');
 const bridged = [...source.matchAll(/^\s*\['(EGEN_[A-Z_]+)',\s*'(egen[A-Za-z]+)',\s*'(string|boolean)'\],$/gm)];
 const ctx = bridged.filter((m) => m[1].startsWith('EGEN_CTX_'));
 
-test('serve-prod : la liste BRIDGED relaie exactement les 13 variables EGEN_CTX_*, dans l’ordre', () => {
+test('serve-prod : la liste BRIDGED relaie exactement les 15 variables EGEN_CTX_*, dans l’ordre', () => {
   assert.deepEqual(
     ctx.map((m) => [m[1], m[2]]),
     EXPECTED,
