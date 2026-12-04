@@ -1,7 +1,7 @@
 import React from 'react';
 import { interpolateUrl, navigate, useConfig } from '@egen-civitas/esm-framework';
 import type { ConfigSchema } from '../config-schema';
-import defaultLogo from '../default-logo';
+import { logoDefaultFull } from '../default-logo';
 import styles from './brand-logo.module.css';
 
 const isExternal = (url: string) => /^[a-z][a-z0-9+.-]*:\/\//i.test(url);
@@ -21,7 +21,7 @@ const BrandLogo: React.FC = () => {
       alt={logo.alt || label}
       className={styles.image}
       referrerPolicy="no-referrer"
-      src={logo.src || defaultLogo}
+      src={logo.src || logoDefaultFull}
       style={
         {
           '--logo-height': `${logo.height}px`,

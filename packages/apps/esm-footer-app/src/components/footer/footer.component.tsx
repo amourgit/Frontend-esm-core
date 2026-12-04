@@ -1,7 +1,7 @@
 import React, { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useConfig } from '@egen-civitas/esm-framework';
-import civitasLogoFull from '../../../../../../branding/civitas-logo-full.png';
+import { civitasLogoFull } from '../../../../esm-branding-app/src/default-logo';
 import { type ConfigSchema } from '../../config-schema';
 
 /**

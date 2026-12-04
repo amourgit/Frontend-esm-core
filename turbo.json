@@ -1,6 +1,10 @@
 {
   "$schema": "https://turborepo.org/schema.json",
   "ui": "stream",
+  "globalDependencies": [
+    "branding/**",
+    "packages/apps/esm-branding-app/src/default-logo.ts"
+  ],
   "tasks": {
     "build": {
       "dependsOn": [

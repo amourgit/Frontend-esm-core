@@ -56,23 +56,26 @@ régénérer les dérivés, mais ne doivent pas finir dans un bundle.
 
 ## Utiliser un logo dans une app du core
 
-Chaque app qui affiche un logo a un petit module `src/brand.ts` qui ré-exporte les
-fichiers de ce dossier. Importer **toujours** depuis ce module, jamais le PNG
-directement, et ne jamais en copier un dans une app :
+**`esm-branding-app/src/default-logo.ts` est le seul point d'entrée** pour tous les
+logos du projet : toute app (et la vitrine ui-kit) qui affiche un logo l'importe
+depuis ce module, jamais le PNG directement, et ne jamais en copier un dans une app :
 
 ```ts
-import { egenLogoFull, egenLogoIcon, civitasLogoFull, civitasWebsite } from '../brand'; // chemin relatif au fichier
+// Depuis une app : packages/apps/<app>/src/… — chemin relatif vers esm-branding-app
+import { logoDefaultFull, logoDefaultIcon, civitasLogoFull } from '../../esm-branding-app/src/default-logo';
 
-<img src={egenLogoFull} alt="EGEN" className="h-11 w-auto" />
+<img src={logoDefaultFull} alt="EGEN" className="h-11 w-auto" />
 ```
 
-Apps concernées aujourd'hui : `esm-branding-app` (logo EGEN complet, par défaut du logo de la TopBar ;
-l'entreprise peut le remplacer par la config) et
-`esm-login-app` (logo EGEN complet, et logo CIVITAS complet + `civitasWebsite` pour le pied de page). Pour en ajouter une, créer son `src/brand.ts`
-en ne ré-exportant **que les variantes utilisées** (chaque import est embarqué dans le
-bundle de l'app). Le chemin relatif vers `branding/` est toujours `../../../../branding/`
-depuis `packages/apps/<app>/src/`. L'app doit aussi déclarer `*.png` dans son
-`src/declarations.d.ts`.
+Variantes exposées : `logoDefaultFull` (logo + « EGEN » écrit : TopBar, connexion,
+en-têtes), `logoDefaultIcon` (mascotte seule : favicon, petites zones, écrans de
+chargement), `civitasLogoFull` (crédit éditeur). Chaque consommateur n'importe que
+les variantes utilisées (chacune est embarquée dans son bundle).
+
+Consommateurs : `esm-branding-app` (TopBar, écran de chargement), `esm-login-app`
+(via son `src/brand.ts`, qui ré-exporte depuis `default-logo`), `esm-footer-app`
+(crédit CIVITAS), `esm-ui-kit-app` (vitrine du composant `loading-glass-logo`, qui
+reçoit le logo en prop — `@egen/ui-kit` reste neutre et n'importe aucun logo).
 
 ## Favicon et icône PWA (app-shell du framework)
 

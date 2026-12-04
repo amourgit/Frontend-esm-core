@@ -3,9 +3,9 @@
 import * as React from 'react';
 
 import { cn } from 'cn';
-// Source unique des logos : <racine du dépôt>/branding/ (voir branding/README.md).
-// La profondeur est identique depuis src/ et dist/ (miroir sans le dossier src/).
-import egenLogoIcon from '../../../../../../branding/egen-logo-icon.png';
+// Le logo n'est pas importé ici : la bibliothèque reste neutre. Chaque app injecte
+// le sien via la prop `logo` — dans le core, depuis `esm-branding-app/src/default-logo`
+// (source unique : <racine du dépôt>/branding/, voir branding/README.md).
 
 /*
  * Glass Reveal — logo EGEN (mascotte) : la marque reste un moment contre le bord d'une
@@ -1215,19 +1215,19 @@ function startEngine(
 /* ------------------------------------------------------------------ *
  * GlassLogoReveal — preset EGEN
  * ------------------------------------------------------------------ */
-export type GlassLogoRevealProps = Omit<GlassIconRevealProps, 'logo'>;
+export type GlassLogoRevealProps = GlassIconRevealProps;
 
 /**
- * Révélation « verre » du logo produit EGEN (mascotte, `branding/egen-logo-icon.png`).
- * Toutes les props sont optionnelles et surchargent le rendu intégré ; `tuning`
- * fusionne dans le preset. La mascotte garde ses couleurs (`originalColors`) :
- * c'est une marque, pas une silhouette.
+ * Révélation « verre » du logo de l'entreprise : preset de rendu (teintes,
+ * `originalColors`, `transparent`, `logoScale`, `tuning` fusionné) autour du
+ * moteur `GlassIconReveal`. Le logo est **fourni par l'appelant** via la prop
+ * `logo` (URL d'image ou markup SVG) — la bibliothèque ne connaît aucune
+ * identité : dans le core, les apps le prennent dans
+ * `esm-branding-app/src/default-logo`.
  */
 export function GlassLogoReveal({ tuning, ...props }: GlassLogoRevealProps) {
   return (
     <GlassIconReveal
-      logo={egenLogoIcon}
-      label="EGEN"
       originalColors
       transparent
       logoScale={0.72}

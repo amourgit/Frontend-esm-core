@@ -1,42 +1,54 @@
 import type React from 'react';
 import { LoadingGlassLogo } from '@egen/ui-kit/components/autres/loading-glass-logo';
+import { logoDefaultIcon } from '../../../../../../esm-branding-app/src/default-logo';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================
-//  loading-glass-logo — révélation « verre » du logo EGEN (@egen/ui-kit)
+//  loading-glass-logo — révélation « verre » du logo (@egen/ui-kit)
 //
-//  Mascotte EGEN (branding/egen-logo-icon.png) révélée par une dalle de verre
-//  WebGL2 : la marque reste un moment contre le bord, le verre la déforme en
-//  couleur aux coins, puis la lâche. Moteur auto-contenu (porté depuis
-//  zanwei/glass-icon-reveal, MIT), aucune dépendance.
+//  Logo de l'entreprise (ici `logoDefaultIcon` depuis esm-branding-app, la
+//  source unique) révélé par une dalle de verre WebGL2 : la marque reste un
+//  moment contre le bord, le verre la déforme en couleur aux coins, puis la
+//  lâche. Moteur auto-contenu (porté depuis zanwei/glass-icon-reveal, MIT),
+//  aucune dépendance.
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
   group: 'loading',
   name: 'loading-glass-logo',
   description:
-    'Révélation animée du logo EGEN dans une dalle de verre (WebGL2). Thinkers : écran de chargement, splash, marque.',
+    'Révélation animée du logo de l’entreprise dans une dalle de verre (WebGL2). Thinkers : écran de chargement, splash, marque.',
   component: LoadingGlassLogo as unknown as React.ComponentType<Record<string, unknown>>,
   defaultProps: {
     className: 'h-44 w-44',
     loop: true,
+    logo: logoDefaultIcon,
+    label: 'EGEN',
   },
   variants: [
-    { name: 'Clair', props: { look: 'light', className: 'h-44 w-44' } },
-    { name: 'Sombre', props: { look: 'dark', className: 'h-44 w-44' } },
-    { name: 'Sans boucle', props: { loop: false, className: 'h-44 w-44' } },
-    { name: 'Plaque conservée', props: { keepPlate: true, look: 'dark', className: 'h-44 w-44' } },
-    { name: 'Avec fond', props: { transparent: false, look: 'light', className: 'h-44 w-44' } },
+    { name: 'Clair', props: { logo: logoDefaultIcon, label: 'EGEN', look: 'light', className: 'h-44 w-44' } },
+    { name: 'Sombre', props: { logo: logoDefaultIcon, label: 'EGEN', look: 'dark', className: 'h-44 w-44' } },
+    { name: 'Sans boucle', props: { logo: logoDefaultIcon, label: 'EGEN', loop: false, className: 'h-44 w-44' } },
+    {
+      name: 'Plaque conservée',
+      props: { logo: logoDefaultIcon, label: 'EGEN', keepPlate: true, look: 'dark', className: 'h-44 w-44' },
+    },
+    {
+      name: 'Avec fond',
+      props: { logo: logoDefaultIcon, label: 'EGEN', transparent: false, look: 'light', className: 'h-44 w-44' },
+    },
   ],
   usage: `import { LoadingGlassLogo } from '@egen/ui-kit/components/autres/loading-glass-logo';
+import { logoDefaultIcon } from '<chemin vers esm-branding-app>/src/default-logo';
 
-<LoadingGlassLogo className="h-44 w-44" look="dark" loop />`,
+<LoadingGlassLogo logo={logoDefaultIcon} label="EGEN" className="h-44 w-44" look="dark" loop />`,
   propsDoc: [
     {
       name: 'logo',
       type: 'string',
-      description: 'Chemin du logo (fixé : mascotte EGEN)',
-      defaultValue: 'egen-logo-icon.png',
+      description:
+        'Logo à révéler : URL d’image ou markup SVG (injecté par l’app, ex. logoDefaultIcon de esm-branding-app)',
+      defaultValue: '—',
     },
     {
       name: 'look',

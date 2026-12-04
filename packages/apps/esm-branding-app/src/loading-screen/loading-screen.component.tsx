@@ -1,6 +1,6 @@
 import React from 'react';
 import { useConfig } from '@egen-civitas/esm-framework';
-import egenLogoIcon from '../../../../../branding/egen-logo-icon.png';
+import { logoDefaultIcon } from '../default-logo';
 // Feuille globale (.tw.css = non hashée) : floute le fond de l'overlay de
 // chargement du shell avec une transition propre à la fermeture.
 import './loading-screen.tw.css';
@@ -55,12 +55,18 @@ const LoadingScreen: React.FC<LoadingScreenProps> = ({ source }) => {
           <img
             alt=""
             aria-hidden="true"
-            src={egenLogoIcon}
+            src={logoDefaultIcon}
             style={{ width: '55%', height: '55%', objectFit: 'contain' }}
           />
         }
       >
-        <LoadingGlassLogo loop={loading.loop} className="cursor-wait" style={{ width: '100%', height: '100%' }} />
+        <LoadingGlassLogo
+          logo={logoDefaultIcon}
+          label="EGEN"
+          loop={loading.loop}
+          className="cursor-wait"
+          style={{ width: '100%', height: '100%' }}
+        />
       </React.Suspense>
     </div>
   );

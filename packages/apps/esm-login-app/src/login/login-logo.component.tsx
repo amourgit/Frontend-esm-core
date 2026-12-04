@@ -1,7 +1,7 @@
 import React from 'react';
 import { type TFunction } from 'i18next';
 import { interpolateUrl, useConfig } from '@egen-civitas/esm-framework';
-import { egenLogoFull } from '../brand';
+import { logoDefaultFull } from '../brand';
 import { type ConfigSchema } from '../config-schema';
 
 /** Logo de la page de connexion : image configurée (`logo.src`) ou logo EGEN par défaut. */
@@ -14,7 +14,7 @@ export const LoginLogo: React.FC<{ t: TFunction }> = ({ t }) => {
     <img
       alt={alt}
       className="h-10 w-auto max-w-40 object-contain"
-      src={logo.src ? interpolateUrl(logo.src) : egenLogoFull}
+      src={logo.src ? interpolateUrl(logo.src) : logoDefaultFull}
     />
   );
 };
