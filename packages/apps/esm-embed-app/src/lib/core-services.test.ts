@@ -17,7 +17,7 @@ vi.mock('@egen-civitas/esm-framework', () => ({
 }));
 
 import * as fw from '@egen-civitas/esm-framework';
-import { coreRouteExists, coreServices, getCoreEnvironment, listExtensions, setCoreLocale } from './core-services';
+import { toNotificationShown, coreRouteExists, coreServices, getCoreEnvironment, listExtensions, setCoreLocale } from './core-services';
 
 const m = <T>(f: unknown) => f as ReturnType<typeof vi.fn> & T;
 
@@ -156,5 +156,26 @@ describe('environnement et langue du Core', () => {
     await setCoreLocale('en-gb');
     expect(egenFetchMock).toHaveBeenCalledWith('/rest/v1/session', expect.objectContaining({ method: 'POST', body: { locale: 'en_GB' } }));
     expect(reload).toHaveBeenCalled();
+  });
+});
+
+describe('toNotificationShown — handle du snackbar vers le suivi de l’hôte', () => {
+  const handle = (r: any) => ({ id: 1, closed: Promise.resolve(r), close: vi.fn() });
+  it('sans handle (titre invalide) : rien à suivre', () => {
+    expect(toNotificationShown(undefined)).toBeUndefined();
+  });
+  it.each([
+    ['user', 'user'],
+    ['timeout', 'timeout'],
+    ['api', 'api'],
+    ['action', 'user'],
+    ['replaced', 'deduplicated'],
+  ])('cause %s → %s', async (from, to) => {
+    await expect(toNotificationShown(handle(from))!.closed).resolves.toBe(to);
+  });
+  it('dismiss ferme le snackbar', () => {
+    const h = handle('api');
+    toNotificationShown(h)!.dismiss();
+    expect(h.close).toHaveBeenCalledTimes(1);
   });
 });

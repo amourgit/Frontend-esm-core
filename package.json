@@ -11,8 +11,8 @@
     "@types/react": "18.3.25",
     "csstype": "3.2.3",
     "@egen-civitas/esm-framework": "^6.1.0",
-    "@egen-civitas/esm-styleguide": "^7.6.1",
-    "@egen-civitas/esm-app-shell": "^4.4.0",
+    "@egen-civitas/esm-styleguide": "^7.7.0",
+    "@egen-civitas/esm-app-shell": "^4.4.1",
     "@egen-civitas/esm-theme": "^2.0.0",
     "@egen-civitas/rspack-config": "^3.1.0"
   },
@@ -48,7 +48,7 @@
   },
   "devDependencies": {
     "@egen-civitas/egen": "^3.3.1",
-    "@egen-civitas/esm-app-shell": "^4.4.0",
+    "@egen-civitas/esm-app-shell": "^4.4.1",
     "@egen-civitas/rspack-config": "^3.1.0",
     "@playwright/test": "^1.65.1",
     "@rspack/cli": "2.3.4",

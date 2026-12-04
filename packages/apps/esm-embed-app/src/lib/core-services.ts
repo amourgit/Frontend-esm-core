@@ -12,7 +12,8 @@ import {
 import { alertDialog, confirmDialog } from './confirm';
 import { restBaseUrl, egenFetch } from '@egen-civitas/esm-framework/src/internal';
 import { checkActivityFunctions } from 'single-spa';
-import type { EnvironmentInfo } from '@egen-civitas/esm-embed-protocol';
+import type { EnvironmentInfo, NotificationCloseReason } from '@egen-civitas/esm-embed-protocol';
+import type { SnackbarCloseReason, SnackbarHandle } from '@egen-civitas/esm-styleguide';
 import type { CoreServices, ExtensionInfo } from './providers';
 
 /** Clone JSON-sûr (une `meta` d'extension peut contenir des valeurs non transmissibles par postMessage). */
@@ -44,6 +45,16 @@ export function listExtensions(slot: string): ExtensionInfo[] {
       order: getExtensionRegistration(e.id)?.order,
       meta: jsonSafe(e.meta as Record<string, unknown>),
     }));
+}
+
+/**
+ * Handle du snackbar → suivi attendu par l'hôte. Causes : le bouton d'action est un geste de l'utilisateur (`user`) ;
+ * un snackbar remplacé par son doublon exact est `deduplicated` ; `timeout` et `api` passent tels quels.
+ */
+export function toNotificationShown(handle: SnackbarHandle | undefined): { closed: Promise<NotificationCloseReason>; dismiss: () => void } | undefined {
+  if (!handle) return undefined;
+  const reason = (r: SnackbarCloseReason): NotificationCloseReason => (r === 'action' ? 'user' : r === 'replaced' ? 'deduplicated' : r);
+  return { closed: handle.closed.then(reason), dismiss: () => handle.close() };
 }
 
 /** Base du Shell avec `/` final. */
@@ -102,13 +113,15 @@ export const coreServices: CoreServices = {
   getTenantId: () => getTenantId(),
   isFeatureEnabled: (name) => getFeatureFlag(name),
   notify: (n) =>
-    showSnackbar({
-      title: n.title,
-      subtitle: n.subtitle,
-      kind: n.kind,
-      timeoutInMs: n.timeoutMs,
-      ...(n.action ? { actionButtonLabel: n.action.label, onActionButtonClick: n.action.onClick } : {}),
-    }),
+    toNotificationShown(
+      showSnackbar({
+        title: n.title,
+        subtitle: n.subtitle,
+        kind: n.kind,
+        timeoutInMs: n.timeoutMs,
+        ...(n.action ? { actionButtonLabel: n.action.label, onActionButtonClick: n.action.onClick } : {}),
+      }),
+    ),
   confirm: (d) => confirmDialog(d),
   alert: (d) => alertDialog(d),
   setLocale: setCoreLocale,
