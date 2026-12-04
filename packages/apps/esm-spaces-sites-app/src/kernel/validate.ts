@@ -138,7 +138,7 @@ function validateRoute(name: 'route' | 'listRoute', value: string, fallback: str
 export interface ValidationOptions {
   levels?: { spaces: boolean; sites: boolean };
   /**
-   * Identifiants de sites déclarés AILLEURS (les apps, via `sites-registry-slot`) : un site de la configuration peut avoir
+   * Identifiants de sites déclarés par les apps (via `sites-registry-slot`) : un site de la configuration peut avoir
    * un tel site pour parent, ce n'est pas un « parent introuvable ».
    */
   externalSiteIds?: ReadonlySet<string>;

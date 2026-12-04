@@ -1,8 +1,16 @@
 {
   "allOf": "All of {{name}}",
   "allSites": "All sites",
-  "ctx.defaults.site.name": "Default site",
-  "ctx.defaults.space.name": "Default space",
+  "ctx": {
+    "defaults": {
+      "site": {
+        "name": "Default site"
+      },
+      "space": {
+        "name": "Default space"
+      }
+    }
+  },
   "noSiteFound": "No site found.",
   "searchSite": "Search a site...",
   "siteActivated": "Site activated: {{name}}",
