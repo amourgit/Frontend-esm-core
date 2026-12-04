@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { navigate, setUserLanguage, useConfig, useConnectivity, useSession } from '@egen-civitas/esm-framework';
 import { clearHistory } from '@egen-civitas/esm-framework/src/internal';
 import { type ConfigSchema } from '../config-schema';
-import { performLogout } from './logout.resource';
+import { performLogout, performOidcLogout } from './logout.resource';
 
 const RedirectLogout: React.FC = () => {
   const config = useConfig<ConfigSchema>();
@@ -20,7 +20,8 @@ const RedirectLogout: React.FC = () => {
         navigate({ to: '${egenSpaBase}/login' });
       }
     } else {
-      performLogout()
+      const logout = config.provider.type === 'oidc' ? performOidcLogout : performLogout;
+      logout()
         .then(() => {
           const defaultLanguage = document.documentElement.getAttribute('data-default-lang');
 

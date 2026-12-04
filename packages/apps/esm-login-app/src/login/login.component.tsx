@@ -16,6 +16,7 @@ import {
 import { getTenantStoreState, storeHeaderTenantId, useTenant, useTenantMode } from '@egen-civitas/esm-tenant';
 import { getThemeMode } from '@egen-civitas/esm-theme';
 import { type ConfigSchema } from '../config-schema';
+import { oidcPasswordLogin } from '../oidc/keycloak-auth';
 import { cn } from '../utils/cn';
 import { Input } from '@egen/ui-kit/components/autres/input';
 import { BlurFade } from './ui/blur-fade.component';
@@ -47,7 +48,7 @@ const Login: React.FC = () => {
 
   const isLoginEnabled = useConnectivity();
   const { t } = useTranslation();
-  const { user } = useSession();
+  const { user, authenticated } = useSession();
   const location = useLocation() as unknown as Omit<Location, 'state'> & {
     state: LoginReferrer;
   };
@@ -106,6 +107,29 @@ const Login: React.FC = () => {
   }, []);
 
   useEffect(() => () => clearTimeout(redirectTimerRef.current), []);
+
+  // Cible de redirection post-login : lien configuré, sinon la home du SPA.
+  // Un éventuel referrer (state de navigation) a priorité.
+  const resolveSuccessTarget = useCallback(() => {
+    let to = loginLinks?.loginSuccess || '${egenSpaBase}/';
+    const referrer = location?.state?.referrer;
+    if (referrer) {
+      to = referrer.startsWith('/') ? `\${egenSpaBase}${referrer}` : referrer;
+    }
+    return to;
+  }, [loginLinks, location]);
+
+  // Session déjà authentifiée (ex. retour sur /login après un refresh alors
+  // que les jetons OIDC sont encore valides, restaurés par le bootstrap
+  // inline ou initOidcAuth) : entrer directement dans l'app au lieu d'afficher
+  // le formulaire. Ignoré pendant un login en cours et après un succès
+  // (la redirection différée du formulaire gère alors la navigation).
+  useEffect(() => {
+    if (!authenticated || isLoggingIn || modalStatus !== 'closed') {
+      return;
+    }
+    egenNavigate({ to: resolveSuccessTarget() });
+  }, [authenticated, isLoggingIn, modalStatus, resolveSuccessTarget]);
 
   useEffect(() => {
     if (!user) {
@@ -226,6 +250,8 @@ const Login: React.FC = () => {
 
         if (bypassSession) {
           sessionStore = bypassSession;
+        } else if (loginProvider.type === 'oidc') {
+          sessionStore = await oidcPasswordLogin(currentUsername, currentPassword, loginProvider);
         } else {
           sessionStore = await refetchCurrentUser(currentUsername, currentPassword);
         }
@@ -242,14 +268,7 @@ const Login: React.FC = () => {
 
           // TODO(EGEN): La condition sur sessionLocation était liée à Egen.
           // Dans EGEN, on navigue directement vers la route de succès.
-          let to = loginLinks?.loginSuccess || '${egenSpaBase}/';
-          if (location?.state?.referrer) {
-            if (location.state.referrer.startsWith('/')) {
-              to = `\${egenSpaBase}${location.state.referrer}`;
-            } else {
-              to = location.state.referrer;
-            }
-          }
+          const to = resolveSuccessTarget();
 
           setModalStatus('success');
           redirectTimerRef.current = setTimeout(() => egenNavigate({ to }), SUCCESS_REDIRECT_DELAY_MS);
@@ -269,17 +288,16 @@ const Login: React.FC = () => {
       password,
       showPasswordOnSeparateScreen,
       showPasswordField,
-      loginLinks,
-      location,
       t,
       continueLogin,
       failLogin,
       isMultiTenant,
       effectiveTenantSlug,
+      resolveSuccessTarget,
     ],
   );
 
-  if (loginProvider && loginProvider.type !== 'basic') {
+  if (loginProvider && loginProvider.type !== 'basic' && loginProvider.type !== 'oidc') {
     return null;
   }
 

@@ -8,7 +8,10 @@ export const mockConfig: ConfigSchema = {
   },
   provider: {
     type: 'basic',
+    clientId: '',
     loginUrl: '',
+    scope: 'openid profile email',
+    tokenUrl: '',
   },
   logo: {
     src: null,

@@ -6,9 +6,26 @@ export const configSchema = {
       _type: Type.String,
       _default: 'basic',
       _description:
-        "Selects the login mechanism to use. Choices are 'basic', 'oauth2' and 'custom'. On log out, the user is redirected to the login Url in 'custom' mode, but NOT in 'oauth2' mode. " +
-        "For 'custom' and 'oauth2', you'll also need to set the 'loginUrl' property.",
-      _validators: [validators.oneOf(['basic', 'custom', 'oauth2'])],
+        "Selects the login mechanism to use. Choices are 'basic', 'oauth2', 'custom' and 'oidc'. On log out, the user is redirected to the login Url in 'custom' mode, but NOT in 'oauth2' mode. " +
+        "For 'custom' and 'oauth2', you'll also need to set the 'loginUrl' property. " +
+        "'oidc' keeps the SPA login form and calls the OIDC provider token endpoint directly (Resource Owner Password Credentials) — set 'tokenUrl' and 'clientId'.",
+      _validators: [validators.oneOf(['basic', 'custom', 'oauth2', 'oidc'])],
+    },
+    tokenUrl: {
+      _type: Type.String,
+      _default: '',
+      _description:
+        "OIDC token endpoint (e.g. 'https://auth.example.org/realms/myrealm/protocol/openid-connect/token'). Only used when provider.type is 'oidc'.",
+    },
+    clientId: {
+      _type: Type.String,
+      _default: '',
+      _description: "OIDC public client id registered at the provider. Only used when provider.type is 'oidc'.",
+    },
+    scope: {
+      _type: Type.String,
+      _default: 'openid profile email',
+      _description: "Scopes requested during the OIDC password grant. Only used when provider.type is 'oidc'.",
     },
     loginUrl: {
       _type: Type.String,
@@ -27,6 +44,15 @@ export const configSchema = {
       },
       (provider: { type: string }) =>
         `Provider type '${provider.type}' requires an explicit loginUrl that is not the default SPA login route.`,
+    ),
+    validator(
+      (provider: { type: string; tokenUrl: string; clientId: string }) => {
+        if (provider.type === 'oidc') {
+          return provider.tokenUrl !== '' && provider.clientId !== '';
+        }
+        return true;
+      },
+      (provider: { type: string }) => `Provider type '${provider.type}' requires 'tokenUrl' and 'clientId' to be set.`,
     ),
   ],
   links: {
@@ -161,8 +187,11 @@ export interface ConfigSchema {
     src: string;
   };
   provider: {
+    clientId: string;
     loginUrl: string;
-    type: 'basic' | 'oauth2' | 'custom';
+    scope: string;
+    tokenUrl: string;
+    type: 'basic' | 'oauth2' | 'custom' | 'oidc';
   };
   showPasswordOnSeparateScreen: boolean;
 }

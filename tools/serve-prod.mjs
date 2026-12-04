@@ -232,10 +232,19 @@ const SHELL = env.EGEN_SHELL_DIR
   ? resolve(env.EGEN_SHELL_DIR)
   : resolve(dirname(require.resolve('@egen-civitas/esm-app-shell/package.json')), 'dist');
 const BRAND = env.EGEN_BRAND_DIR ? resolve(ROOT, env.EGEN_BRAND_DIR) : null;
+// Bootstrap OIDC inline : doit s'exécuter AVANT le bundle shell pour que le
+// premier GET /session (setupApiModule → refetchCurrentUser) soit répondu
+// depuis les jetons sessionStorage au lieu de taper le backend. No-op sans
+// session OIDC persistée. Ne doit pas contenir la séquence "</script>".
+const oidcBootstrapJs = readFileSync(join(ROOT, 'tools', 'oidc-bootstrap.js'), 'utf8');
+if (oidcBootstrapJs.includes('</script')) {
+  console.error('[egen-prod] tools/oidc-bootstrap.js contient "</script>" — injection HTML impossible');
+  process.exit(1);
+}
 const indexHtml = readFileSync(join(SHELL, 'index.html'), 'utf8')
   .replace(
     /<script>initializeSpa\([\s\S\n]*<\/script>/m,
-    `<script>Object.assign(window, ${JSON.stringify(overrides)});initializeSpa({apiUrl:${JSON.stringify(API)},spaPath:${JSON.stringify(SPA)},env:"production",offline:${OFFLINE},serviceWorker:${SERVICE_WORKER && existsSync(join(SHELL, 'service-worker.js'))},configUrls:${JSON.stringify(CONFIG_URLS)}});</script>`,
+    `<script>${oidcBootstrapJs}</script><script>Object.assign(window, ${JSON.stringify(overrides)});initializeSpa({apiUrl:${JSON.stringify(API)},spaPath:${JSON.stringify(SPA)},env:"production",offline:${OFFLINE},serviceWorker:${SERVICE_WORKER && existsSync(join(SHELL, 'service-worker.js'))},configUrls:${JSON.stringify(CONFIG_URLS)}});</script>`,
   )
   .replace(/(href|src)="\/egen-civitas\/spa/g, `$1="${SPA}`)
   .replace(/(href|src)="\/egen\/spa/g, `$1="${SPA}`);

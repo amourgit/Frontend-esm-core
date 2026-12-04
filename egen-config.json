@@ -1,1 +1,15 @@
-{}
+{
+  "@egen-civitas/esm-api": {
+    "redirectAuthFailure": {
+      "errors": [401, 502, 503, 504]
+    }
+  },
+  "@egen-civitas/esm-login-app": {
+    "provider": {
+      "type": "oidc",
+      "tokenUrl": "http://auth.localhost:98/authentification/realms/master/protocol/openid-connect/token",
+      "clientId": "esm-core",
+      "scope": "openid profile email"
+    }
+  }
+}
