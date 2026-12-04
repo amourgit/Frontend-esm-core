@@ -96,7 +96,7 @@ describe('GridMenu', () => {
   it('divided=false passe les cases en tuiles arrondies', () => {
     renderMenu({}, { divided: false });
     const link = screen.getByRole('link', { name: 'Premier' });
-    expect(link).toHaveClass('rounded-[max(0px,calc(var(--radius,0.625rem)');
+    expect(link).toHaveClass('rounded-[max(0px,calc(var(--radius,0.625rem)_-_4px))]');
     expect(link).toHaveClass('bg-card');
   });
 
