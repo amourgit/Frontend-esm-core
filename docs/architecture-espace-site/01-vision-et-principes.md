@@ -37,7 +37,7 @@ Le **framework** fournit des *mécanismes* (slots, stores, helpers de visibilit�
 - Aucun libellé d'organisation dans le code, les tests (hors fixtures clairement neutres), les `routes.json` ni les
   traductions par défaut.
 - **Par défaut, aucune structure d'organisation n'existe** : seulement l'**Espace par défaut** et (en mode `full`) le **Site par
-  défaut**, entités techniques à l'identifiant neutre et au nom traduit, renommables à chaud (`14`). Toutes les apps y sont
+  défaut**, entités techniques à l'identifiant neutre et au **nom fourni par le `.env` du Core** (obligatoire dès que le système est actif), renommables à chaud (`14`). Toutes les apps y sont
   rattachées ; le reste se construit entièrement par configuration et par l'administration.
 - Les exemples (« Interne », « Public », « Direction X ») vivent dans des **gabarits** optionnels (`12-gabarits-exemples.md`),
   jamais dans les valeurs par défaut du code.

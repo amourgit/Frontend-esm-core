@@ -205,7 +205,7 @@
 - **Faire** :
   1. `defaults.ts` : constantes `DEFAULT_SPACE_ID = 'default'`, `DEFAULT_SITE_ID = 'default'` (identifiants **techniques**, aucune
      notion d'organisation) et `systemLayer(deployment)` : une couche d'origine `system` portant l'Espace par défaut
-     (`nameKey: 'ctx.defaults.space.name'`), en mode `full` le Site par défaut (`spaces:['*']`, racine, `nameKey: 'ctx.defaults.site.name'`),
+     (nom = `EGEN_CTX_DEFAULT_SPACE_NAME`), en mode `full` le Site par défaut (`spaces:['*']`, racine, nom = `EGEN_CTX_DEFAULT_SITE_NAME`),
      et les pointeurs `defaultSpaceId` (= `EGEN_CTX_DEFAULT_SPACE` si défini, sinon `default`) et `defaultSiteId` (`default`).
   2. Modèle : `Origin` += `'system'` ; clé `defaultSiteId` (couche, configuration complète, schéma, fusion : le plus haut non vide gagne).
   3. `layersFromSources` : la couche `system` est **la plus basse**.
@@ -215,8 +215,10 @@
      `defaultSpaceId` vide en sortie.
   5. `structure.ts` : `resolveStructure(config, deployment)` = `layersFromSources` → `mergeLayers` → `withDefaults` → `validateRuntimeConfig`
      (un seul chemin, utilisé par `boot.ts`, `useSpacesFromConfig` et le registre de sites).
-  6. Traductions : `ctx.defaults.space.name`, `ctx.defaults.site.name` (fr : « Espace par défaut », « Site par défaut » ; en : « Default space »,
-     « Default site »). **Seuls** libellés livrés ; ils sont remplacés dès qu'on renomme l'entité (le `name` saisi prime sur la clé).
+  6. **Noms par défaut = déploiement** (D33) : `deployment.ts` lit `egenCtxDefaultSpaceName` / `egenCtxDefaultSiteName`, calcule `problems` et fournit
+     `assertDeploymentValid` ; `boot.ts` **refuse de démarrer** (`DeploymentError`) si le système est actif sans ses noms. Côté serveur,
+     `tools/ctx-env.mjs` (branché sur `yarn start` et `serve-prod.mjs`) fait de même avec un rapport explicite. Parité des deux règles testée.
+     **Aucune clé de traduction** pour ces noms : le code ne porte aucun libellé.
 - **Vérifier** : déploiement **vide** (aucune configuration) : mode `spaces` ⇒ un seul Espace, actif ; mode `full` ⇒ un Espace et un Site,
   actifs ; mode `off` ⇒ rien. Aucun terme d'organisation dans `defaults.ts` ni dans les traductions.
 - **Tests** : couche système par mode ; `EGEN_CTX_DEFAULT_SPACE` pointant un Espace de la configuration ; défaut désactivé ⇒ repli + issue ;

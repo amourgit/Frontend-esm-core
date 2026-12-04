@@ -28,6 +28,7 @@ import { createReadStream, existsSync, readFileSync, readdirSync, statSync } fro
 import { basename, dirname, extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { formatReport, loadExternalApps } from './external-apps.mjs';
+import { assertCtxEnv } from './ctx-env.mjs';
 import { EMBED_APP_NAME, buildEmbedConfig } from './embed-apps.mjs';
 import { RuntimeConfigError, buildConfigUrls, loadRuntimeConfig } from './runtime-config.mjs';
 
@@ -46,6 +47,8 @@ loadDotenv(resolve(ROOT, '.env.production'));
 loadDotenv(resolve(ROOT, '.env'));
 
 const env = process.env;
+// Système de contexte activé sans ses noms par défaut (ou réglage invalide) : le serveur REFUSE de démarrer, message explicite.
+assertCtxEnv(env, { source: 'process.env, .env.production et .env' });
 const trim = (s) => s.replace(/\/+$/, '');
 const PORT = Number(env.PORT || 8080);
 const HOST = env.HOST || '0.0.0.0';

@@ -50,7 +50,9 @@ Toutes **optionnelles**. Lues côté build/serveur, relayées au navigateur par 
 | Variable | Global `window` | Valeurs | Défaut | Rôle |
 | --- | --- | --- | --- | --- |
 | `EGEN_CTX_MODE` | `egenCtxMode` | `off` \| `spaces` \| `full` | `off` | Interrupteur maître |
-| `EGEN_CTX_DEFAULT_SPACE` | `egenCtxDefaultSpace` | un `id` | *(vide)* | Espace actif si rien d'autre ne le détermine (surchargeable par la config de structure) |
+| `EGEN_CTX_DEFAULT_SPACE` | `egenCtxDefaultSpace` | un `id` | *(vide)* | Espace **par défaut** (pointeur) quand la configuration n'en désigne pas d'autre (surchargeable par la config de structure) |
+| `EGEN_CTX_DEFAULT_SPACE_NAME` | `egenCtxDefaultSpaceName` | texte (≤ 80, sans `<` `>` ni contrôle) | *(aucun)* | **OBLIGATOIRE** si mode ≠ off : nom de l'Espace par défaut du système |
+| `EGEN_CTX_DEFAULT_SITE_NAME` | `egenCtxDefaultSiteName` | texte (mêmes règles) | *(aucun)* | **OBLIGATOIRE** si mode = full : nom du Site par défaut du système |
 | `EGEN_CTX_PRESET` | `egenCtxPreset` | nom de gabarit intégré | *(vide)* | Gabarit d'amorçage chargé comme **couche la plus basse** de structure (ex. `empty`) |
 | `EGEN_CTX_BOOTSTRAP_URL` | `egenCtxBootstrapUrl` | URL/chemin d'un JSON | *(vide)* | Gabarit d'amorçage externe (prime sur `EGEN_CTX_PRESET`) |
 | `EGEN_CTX_ADMIN` | `egenCtxAdmin` | `on` \| `off` | `on` si mode ≠ off | Autorise ou supprime l'administration du contexte |
@@ -85,6 +87,11 @@ Du plus fort au plus faible :
 
 La configuration de **structure** (espaces, sites, sélecteurs — catégorie B) suit **une autre** hiérarchie, décrite
 dans `06-configuration.md` §3.
+
+## 4bis. Démarrage refusé (fail-fast)
+
+Activé (`spaces` ou `full`) **sans** les noms par défaut — ou avec un réglage fourni mais invalide —, le serveur **ne démarre pas** et affiche un
+rapport explicite (variable, problème, valeur lue, valeur à définir, où, comment désactiver). Règles et lignes de défense : `14` §3.3.
 
 ## 5. Mise en œuvre du canal `.env` (liste exhaustive des endroits à toucher)
 

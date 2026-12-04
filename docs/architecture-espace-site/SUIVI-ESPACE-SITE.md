@@ -1,6 +1,6 @@
 # Suivi d'avancement — Architecture Tenant → Espace → Site → Apps
 
-> **Point de reprise** : phase 2 en cours (2.1 à 2.5 et 2.16 faites) ; règle d'amorçage `14` appliquée au code (entités par défaut, appartenance par défaut dans la navigation, `routes.json` et `egen-config.json` sans valeur d'organisation). Prochaine étape : **2.6** (lien Espace ↔ Site : `sitesVisibleInSpace`, `ancestorsOf`).
+> **Point de reprise** : 2.16 faite localement, **en attente de la publication du framework** (PR #204 fusionnée ; PR de release #208 à fusionner) puis `yarn deps:egen` et push. Ensuite : **2.6**.
 > **Règle** : mettre à jour ce fichier à **chaque** étape terminée (case, commit, décisions, pièges) **avant** de pousser.
 > Dossier de conception : [`00-LISEZ-MOI.md`](./00-LISEZ-MOI.md). Guide du développeur : [`10-guide-developpeur.md`](./10-guide-developpeur.md).
 
@@ -10,7 +10,7 @@
 | --- | --- | --- | --- | --- |
 | 0 | [Cadrage, état de référence, branche](./phases/PHASE-00-cadrage.md) | 8 | 8 | Terminée |
 | 1 | [Interrupteur maître et canal `.env` (`EGEN_CTX_*`)](./phases/PHASE-01-interrupteur-et-env.md) | 16 | 15 | En cours |
-| 2 | [Noyau de contexte (modèle, sources, store, URL)](./phases/PHASE-02-noyau-de-contexte.md) | 16 | 6 | En cours |
+| 2 | [Noyau de contexte (modèle, sources, store, URL)](./phases/PHASE-02-noyau-de-contexte.md) | 16 | 5 | En cours |
 | 3 | [Moteur de filtrage par Espace et par Site](./phases/PHASE-03-moteur-de-filtrage.md) | 13 | 0 | À faire |
 | 4 | [Déclarations par les apps (internes et externes) et affectations](./phases/PHASE-04-declarations-des-apps.md) | 13 | 0 | En cours |
 | 5 | [Reconstruction de l'app « Sites »](./phases/PHASE-05-app-sites.md) | 11 | 0 | À faire |
@@ -20,7 +20,7 @@
 | 9 | [Durcissement : accessibilité, i18n, performance, sécurité, hors-ligne, multi-tenant](./phases/PHASE-09-durcissement.md) | 11 | 0 | À faire |
 | 10 | [Documentation, tests d'architecture, release, migration](./phases/PHASE-10-documentation-et-livraison.md) | 9 | 0 | À faire |
 | 11 | [Horizon (hors périmètre immédiat, cadré)](./phases/PHASE-11-horizon.md) | 0 | 0 | À faire |
-| **Total** | | **130** | **29** | |
+| **Total** | | **130** | **28** | |
 
 Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait · `[!]` bloqué (voir §5 Questions).
 
@@ -91,7 +91,7 @@ Format d'une ligne : `- [ ] **N.M** Titre — _commit/PR :_ — _notes :_`
 - [ ] **2.13** Mode `spaces` : ignorer les sites — _commit/PR :_ — _notes :_
 - [ ] **2.14** Test d'intégration du noyau — _commit/PR :_ — _notes :_
 - [ ] **2.15** Documentation et suivi — _commit/PR :_ — _notes :_
-- [x] **2.16** Entités par défaut du système (Espace par défaut, Site par défaut ; reprise de 2.3, 2.4, 2.5, 2.7) — _commit/PR :_ Core, voir §8 — _notes :_ `kernel/defaults.ts` (ids techniques `default`, noms par clés, `systemLayer`), `kernel/structure.ts` (`resolveStructure` : UN chemin système < gabarit < config < persistée < admin → fusion → défauts → validation), invariants (`NO_ENABLED_SPACE/SITE`, pointeurs jamais vides, repli), `defaultSiteId` partout (modèle, schéma, fusion), `externalSiteIds` (parent déclaré par une app), store (`defaultSpaceId`, `defaultSiteId`, site actif = Site par défaut), mappers qui publient des noms affichables, `useEntityLabel` (clé de traduction ou nom saisi), `useStructure`, `boot.ts` branché, cascade qui retombe sur le Site par défaut, traductions `ctx.defaults.*`, store neutre : `defaults`. Navigation : règle locale d'appartenance par défaut (non déclaré = Espace par défaut seulement). **4.8 faite par anticipation** : 23 valeurs `workspaces:["intranet"]` retirées des `routes.json` ; `egen-config.json` vidé ; test d'architecture `no-org-structure` ; chaîne verte sur les 6 apps touchées (26/26)
+- [~] **2.16** Entités par défaut du système (Espace par défaut, Site par défaut ; reprise de 2.3, 2.4, 2.5, 2.7) — _commit/PR :_ Core (local, en attente de la release framework) — _notes :_ Reprise D33 : noms par défaut = `.env` obligatoires (`tools/ctx-env.mjs` branché sur `yarn start` et `serve-prod`, 17 tests dont refus de `serve-prod` ; `deployment.ts` : `problems`, `assertDeploymentValid`, `DeploymentError` ; `boot.ts` refuse de démarrer ; parité serveur/navigateur testée sur 150+ combinaisons ; plus de clé de traduction pour les entités par défaut). Reste : publication framework #208, `yarn deps:egen`, chaîne complète, push
 
 ### Phase 3 — Moteur de filtrage par Espace et par Site
 
@@ -267,6 +267,7 @@ Toute décision **modifiée ou ajoutée** en cours de route se note ici : `date 
 
 | Date | Décision | Changement | Raison |
 | --- | --- | --- | --- |
+| 2026-12-02 | **D33** (nouvelle) | Noms de l'Espace et du Site par défaut fournis par le `.env` (`EGEN_CTX_DEFAULT_SPACE_NAME`, `EGEN_CTX_DEFAULT_SITE_NAME`), obligatoires dès que le système est actif ; démarrage REFUSÉ sinon (serveur : `tools/ctx-env.mjs` ; application : `DeploymentError`) ; remplace les noms par clés de traduction | Consigne du propriétaire du produit |
 | 2026-12-02 | **D27 à D32** (nouvelles) ; **D4 caduque** ; **D26 remplacée par D32** | Règle d'amorçage `14` : Espace par défaut et Site par défaut fournis par le système ; contribution non déclarée = élément par défaut ; Espace/Site actifs toujours définis ; aucune structure d'organisation dans le dépôt | Consigne du propriétaire du produit : « 100 % configuré, pas de données en dur ; au déploiement seulement l'Espace et le Site par défaut, toutes les apps dedans, tout modifiable à chaud » |
 | 2026-12-02 | D26 (nouvelle) | La structure du déploiement de référence (4 Espaces d'origine, `defaultSpaceId`) est portée par `egen-config.json` du Core, chargé par `yarn start` (`--config-file egen-config.json`) ; en production, `EGEN_CONFIG_FILE` | Le Core pilote tout : les variables de déploiement dans ses `.env*`, la structure dans sa configuration runtime ; avance l'étape 8.6 pour corriger la régression de la phase 2.3 |
 | 2026-12-01 | D25 (nouvelle) | Fusion : un élément d'une couche haute REMPLACE l'élément de même `id` en entier ; une chaîne vide vaut « non défini » pour les scalaires ; `selectors.*` de la couche `config` sont toujours « définis » (défauts du framework) | Les défauts du schéma sont appliqués par le framework avant que le noyau ne voie la couche ; les gabarits ne devraient donc pas porter `selectors` |
@@ -278,6 +279,9 @@ Décisions **ouvertes** à trancher : **D20** (éditeur générique de paramètr
 
 | Date | Étape | Piège | Parade |
 | --- | --- | --- | --- |
+| 2026-12-02 | 2.16 | Le pont `.env` est dans le framework : ajouter 2 variables exige une release du framework AVANT toute mise en ligne du Core (sinon `window.egenCtxDefault*Name` est vide et l'application refuse de démarrer) | PR framework #204 fusionnée ; le Core n'est poussé qu'après la publication (#208) et `yarn deps:egen` |
+| 2026-12-02 | 2.16 | Le motif de contrôle `/[\u0000-\u001f]/` est refusé par ESLint (`no-control-regex`) | Test par code de caractère (`codePointAt`), identique côté serveur |
+| 2026-12-02 | 2.16 | `i18next` utilise « . » comme séparateur de clés : l'extracteur écrit `ctx.defaults.x` en JSON IMBRIQUÉ ; `fr.json` à la main doit l'être aussi | Plus de clé pour les noms par défaut (D33) ; pour toute autre clé à points, JSON imbriqué |
 | 2026-12-02 | 2.16 | Activer l'Espace par défaut AVANT la lecture de la configuration l'empêche ensuite d'en désigner un autre (le store conserve l'Espace actif existant) | `boot.ts` n'applique la structure qu'après `getConfig` (et en repli si elle échoue) |
 | 2026-12-02 | 2.16 | Valider les sites de la configuration seuls rattachait à la racine un site dont le PARENT est déclaré par une app | `externalSiteIds` passé à la validation (le registre connaît les deux sources) |
 | 2026-12-02 | 2.16 | Les autres apps lisent `name` dans le store : une clé de traduction non résolue s'affichait « default » | Les mappers publient le **nom affichable** (clé résolue par `useEntityLabel`), la clé reste disponible |

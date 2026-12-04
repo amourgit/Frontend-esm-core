@@ -30,6 +30,10 @@ décrites dans `example.env` ; elles sont **autoritaires** (ni la configuration 
 contredire) et publiques (aucun secret). Le code qui les lit est **unique** : `src/kernel/deployment.ts` (verrouillé par
 un test d'architecture).
 
+> **Noms par défaut obligatoires** : dès que le mode n'est pas `off`, le `.env` du Core doit définir `EGEN_CTX_DEFAULT_SPACE_NAME`
+> (mode `spaces`) ou `EGEN_CTX_DEFAULT_SPACE_NAME` et `EGEN_CTX_DEFAULT_SITE_NAME` (mode `full`). Sans eux le serveur **refuse de
+> démarrer** avec un message explicite (`tools/ctx-env.mjs`, et `DeploymentError` côté application).
+
 > **Migration** : un déploiement qui utilisait déjà les sélecteurs d'Espace et de Site doit poser `EGEN_CTX_MODE=full`.
 
 Dossier de conception complet : `docs/architecture-espace-site/` (à la racine du dépôt).

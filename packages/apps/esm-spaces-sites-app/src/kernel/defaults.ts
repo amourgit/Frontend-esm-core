@@ -11,10 +11,10 @@ import { WILDCARD, type ContextLayer } from './model';
 //    - l'Espace par défaut (dès que le système de contexte est actif) ;
 //    - le Site par défaut   (en mode `full` uniquement).
 //
-//  Ce sont de vraies entrées du registre (couche `system`, la plus basse) : on les renomme, les réordonne, les désactive
-//  comme les autres, et le « défaut » est un POINTEUR qu'on peut déplacer à chaud (`defaultSpaceId`, `defaultSiteId`).
-//
-//  Rien ici ne nomme une organisation : l'identifiant est technique, les noms sont des clés de traduction.
+//  Leurs NOMS viennent du déploiement (`EGEN_CTX_DEFAULT_SPACE_NAME`, `EGEN_CTX_DEFAULT_SITE_NAME`, définis dans le .env du
+//  Core) : obligatoires dès que le système est actif — sans eux le serveur refuse de démarrer. Le code ne porte donc AUCUN
+//  libellé. Ces entités sont de vraies entrées du registre (couche `system`, la plus basse) : on les renomme, les
+//  réordonne, les désactive comme les autres, et le « défaut » est un POINTEUR qu'on déplace à chaud.
 // =============================================================================
 
 /** Identifiant technique (non métier) de l'Espace par défaut. */
@@ -22,27 +22,25 @@ export const DEFAULT_SPACE_ID = 'default';
 /** Identifiant technique (non métier) du Site par défaut. */
 export const DEFAULT_SITE_ID = 'default';
 
-/** Clés de traduction des noms par défaut (remplacées dès qu'on renomme l'entité : voir `entity-label`). */
-export const DEFAULT_SPACE_NAME_KEY = 'ctx.defaults.space.name';
-export const DEFAULT_SITE_NAME_KEY = 'ctx.defaults.site.name';
-
 /** L'Espace par défaut du système, tel qu'il est matérialisé dans la couche `system`. */
-export const systemDefaultSpace = () => ({
+export const systemDefaultSpace = (name: string) => ({
   id: DEFAULT_SPACE_ID,
-  nameKey: DEFAULT_SPACE_NAME_KEY,
+  name,
   order: 0,
   enabled: true,
 });
 
 /** Le Site par défaut du système : à la racine, disponible dans tous les Espaces. */
-export const systemDefaultSite = () => ({
+export const systemDefaultSite = (name: string) => ({
   id: DEFAULT_SITE_ID,
   parentId: null,
   spaces: [WILDCARD],
-  nameKey: DEFAULT_SITE_NAME_KEY,
+  name,
   order: 0,
   enabled: true,
 });
+
+type SystemLayerInput = Pick<DeploymentConfig, 'levels' | 'defaultSpaceId' | 'defaultSpaceName' | 'defaultSiteName'>;
 
 /**
  * La couche `system` pour un déploiement donné.
@@ -52,14 +50,14 @@ export const systemDefaultSite = () => ({
  * `EGEN_CTX_DEFAULT_SPACE` (déploiement) peut désigner un autre Espace par défaut — un Espace défini dans la
  * configuration ; s'il n'existe pas, la validation retombe sur un Espace activé (jamais d'erreur bloquante).
  */
-export function systemLayer(deployment: Pick<DeploymentConfig, 'levels' | 'defaultSpaceId'>): ContextLayer {
+export function systemLayer(deployment: SystemLayerInput): ContextLayer {
   if (!deployment.levels.spaces) return {};
   const layer: ContextLayer = {
-    spaces: [systemDefaultSpace()],
+    spaces: [systemDefaultSpace(deployment.defaultSpaceName)],
     defaultSpaceId: deployment.defaultSpaceId || DEFAULT_SPACE_ID,
   };
   if (deployment.levels.sites) {
-    layer.sites = { items: [systemDefaultSite()] };
+    layer.sites = { items: [systemDefaultSite(deployment.defaultSiteName)] };
     layer.defaultSiteId = DEFAULT_SITE_ID;
   }
   return layer;

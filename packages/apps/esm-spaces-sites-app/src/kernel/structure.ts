@@ -17,7 +17,7 @@ import { validateRuntimeConfig, type ValidationOptions } from './validate';
  */
 export function resolveStructure(
   sources: Omit<StructureSources, 'system'> & { configRaw?: unknown },
-  deployment: Pick<DeploymentConfig, 'levels' | 'defaultSpaceId'>,
+  deployment: Pick<DeploymentConfig, 'levels' | 'defaultSpaceId' | 'defaultSpaceName' | 'defaultSiteName'>,
   options: Pick<ValidationOptions, 'externalSiteIds'> = {},
 ): { config: ContextConfig; issues: Issue[] } {
   const { configRaw, ...layers } = sources;
@@ -32,6 +32,7 @@ export function resolveStructure(
   const { config: validated, issues } = validateRuntimeConfig(withDefaults(merged), {
     levels: deployment.levels,
     externalSiteIds: options.externalSiteIds,
+    defaultNames: { space: deployment.defaultSpaceName, site: deployment.defaultSiteName },
   });
   return { config: validated, issues: [...shapeIssues, ...issues] };
 }

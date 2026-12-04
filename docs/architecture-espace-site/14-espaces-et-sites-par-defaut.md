@@ -31,7 +31,7 @@ les apps. Aucun redéploiement.
 | --- | --- | --- |
 | Nature | **Système** (`origin: 'system'`), couche la plus basse de la structure | Ce sont de vraies entrées du registre : on les renomme, les réordonne, les désactive comme les autres |
 | Identifiant | `default` (constante technique, **non métier**) pour l'Espace et pour le Site | Un identifiant stable est nécessaire ; il ne nomme rien d'une organisation |
-| Nom affiché | Clés de traduction `ctx.defaults.space.name` / `ctx.defaults.site.name` (« Espace par défaut », « Site par défaut ») | Aucun libellé d'organisation ; traduit selon la langue ; **renommable à chaud** (le nom saisi remplace la clé) |
+| Nom affiché | **Fourni par le déploiement** : `EGEN_CTX_DEFAULT_SPACE_NAME` / `EGEN_CTX_DEFAULT_SITE_NAME`, dans le `.env` du Core | Le code ne porte **aucun** libellé ; le nom de départ est choisi par l'exploitant ; **renommable à chaud** depuis l'administration |
 | Appartenance | Le Site par défaut appartient à **tous** les Espaces (`['*']`), à la racine | Il est disponible dans tout Espace |
 | Variable de déploiement | `EGEN_CTX_DEFAULT_SPACE` (déjà existante) : **désigne** l'Espace par défaut (un `id`) ; vide = l'Espace système | Le Core, par son `.env`, peut pointer d'emblée un Espace défini dans sa configuration |
 
@@ -53,6 +53,28 @@ système n'est pas supprimée pour autant : elle devient un Espace ordinaire (re
    avertissement de diagnostic. S'il n'en reste aucun, l'entité système est **réactivée** (`NO_ENABLED_SPACE`).
 3. Idem pour `defaultSiteId` et les Sites (`NO_ENABLED_SITE`).
 4. L'Espace actif est **toujours défini** en mode ≠ `off` (jamais « aucun »). Le Site actif l'est toujours en mode `full`.
+
+### 3.3 Les noms par défaut sont OBLIGATOIRES — sinon le serveur refuse de démarrer (D33)
+
+| Mode | Variables exigées |
+| --- | --- |
+| `off` (ou absent) | aucune |
+| `spaces` | `EGEN_CTX_DEFAULT_SPACE_NAME` |
+| `full` | `EGEN_CTX_DEFAULT_SPACE_NAME` **et** `EGEN_CTX_DEFAULT_SITE_NAME` |
+
+- **Règles d'un nom** : non vide après `trim`, 80 caractères au maximum, ni caractère de contrôle ni `<` `>` (le nom est injecté dans
+  une page HTML par le pont du shell : on le contraint plutôt que de compter sur l'échappement).
+- **Qui refuse** (deux lignes de défense, une seule règle — un test de **parité** les verrouille) :
+  1. **le serveur** : `tools/ctx-env.mjs`, exécuté par `yarn start` (développement) et au démarrage de `tools/serve-prod.mjs`
+     (production). Code de sortie 1 et un rapport qui dit **quelle variable**, **pourquoi**, **la valeur lue**, **quoi définir**,
+     **où** la définir et **comment désactiver** le système (`EGEN_CTX_MODE=off`) ;
+  2. **l'application** : `startContextSystem` lève `DeploymentError` avec le même contenu (protège un déploiement lancé par un autre
+     chemin que `yarn start`).
+- Un réglage `EGEN_CTX_*` **fourni mais invalide** (mode inconnu, identifiant, privilège, paramètre d'URL, persistance, URL de
+  persistance dangereuse ou portant des identifiants) refuse aussi le démarrage : jamais corrigé en silence quand le système est actif.
+  Les booléens ambigus ne donnent qu'un avertissement.
+- **Sécurité** : ces variables sont **publiques** (servies au navigateur) : jamais de secret ; l'URL de persistance ne doit pas
+  contenir d'identifiants.
 
 ## 4. Appartenance par défaut des contributions (règle D27)
 
@@ -89,7 +111,7 @@ Conséquences à connaître :
 | Élément | Où | Nature |
 | --- | --- | --- |
 | Identifiant technique `default` | code (`kernel/defaults.ts`) | constante technique, aucune notion d'organisation |
-| « Espace par défaut », « Site par défaut » | traductions du module (`ctx.defaults.*`) | libellés neutres, **remplacés** dès qu'on renomme |
+| Noms de départ de l'Espace et du Site par défaut | `.env` du Core : `EGEN_CTX_DEFAULT_SPACE_NAME`, `EGEN_CTX_DEFAULT_SITE_NAME` | **obligatoires** dès que le système est actif ; **remplacés** dès qu'on renomme à chaud |
 | Toute autre structure (Espaces, Sites, noms, ordre, défaut choisi) | configuration, persistance, **administration** | 100 % configurée |
 | Structure d'une organisation dans le dépôt | **interdite** (`egen-config.json` du Core ne porte aucun Espace ni Site) | test d'architecture |
 
@@ -102,6 +124,7 @@ Conséquences à connaître :
 | **D29** | `defaultSpaceId` / `defaultSiteId` sont des **pointeurs** résolus par couches ; `EGEN_CTX_DEFAULT_SPACE` en fournit la base côté déploiement. |
 | **D30** | L'Espace actif (mode ≠ off) et le Site actif (mode `full`) sont **toujours définis** ; « tous les sites » est supprimé (D4 caduque). |
 | **D31** | Le sélecteur d'Espace est **visible même avec un seul Espace** (on doit savoir où l'on est et pouvoir basculer dès qu'il y en a deux). |
+| **D33** | Les **noms** de l'Espace et du Site par défaut viennent du `.env` (`EGEN_CTX_DEFAULT_SPACE_NAME`, `EGEN_CTX_DEFAULT_SITE_NAME`) ; obligatoires dès que le système est actif (Espace en `spaces`, Espace et Site en `full`), sinon le **serveur refuse de démarrer** avec un message explicite. Remplace les noms par clés de traduction. |
 | **D32** | Aucune structure d'organisation n'est versionnée dans le dépôt (ni code, ni `routes.json`, ni `egen-config.json`). |
 
 ## 8. Impact sur le plan (où c'est repris)

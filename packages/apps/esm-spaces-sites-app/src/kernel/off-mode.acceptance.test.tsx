@@ -133,4 +133,36 @@ describe('interrupteur maître EGEN_CTX_MODE', () => {
       await vi.waitFor(() => expect(getSpacesSitesStore().getState().spaceId).toBe('espace-b'));
     });
   });
+
+  describe('démarrage REFUSÉ quand le système est activé sans ses noms par défaut', () => {
+    it('mode spaces sans EGEN_CTX_DEFAULT_SPACE_NAME : le démarrage échoue, message explicite', () => {
+      clearContextMode();
+      Object.assign(window, { egenCtxMode: 'spaces' });
+      expect(() => startContextSystem(MODULE)).toThrow(/EGEN_CTX_DEFAULT_SPACE_NAME/);
+      expect(defineConfigSchema).not.toHaveBeenCalled();
+    });
+
+    it('mode full : les DEUX noms sont exigés (les deux variables sont citées)', () => {
+      clearContextMode();
+      Object.assign(window, { egenCtxMode: 'full' });
+      expect(() => startContextSystem(MODULE)).toThrow(/EGEN_CTX_DEFAULT_SPACE_NAME[\s\S]*EGEN_CTX_DEFAULT_SITE_NAME/);
+    });
+
+    it('mode full avec le seul nom de l’Espace : le nom du Site manque', () => {
+      clearContextMode();
+      Object.assign(window, { egenCtxMode: 'full', egenCtxDefaultSpaceName: 'E' });
+      expect(() => startContextSystem(MODULE)).toThrow(/EGEN_CTX_DEFAULT_SITE_NAME/);
+    });
+
+    it('mode spaces : le nom du Site n’est PAS exigé', () => {
+      clearContextMode();
+      Object.assign(window, { egenCtxMode: 'spaces', egenCtxDefaultSpaceName: 'E' });
+      expect(() => startContextSystem(MODULE)).not.toThrow();
+    });
+
+    it('éteint : aucune exigence, aucun refus', () => {
+      clearContextMode();
+      expect(() => startContextSystem(MODULE)).not.toThrow();
+    });
+  });
 });

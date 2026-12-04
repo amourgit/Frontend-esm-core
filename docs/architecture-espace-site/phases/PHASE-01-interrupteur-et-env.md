@@ -5,6 +5,9 @@
 > **Dépôts** : framework (pont) **puis** Core (lecture, gating). **Prérequis** : phase 0.
 > **Livrables** : variables `EGEN_CTX_*` documentées et relayées ; `kernel/deployment.ts` ; extensions protégées ;
 > tests (dont dérive et mode off).
+> ⚠ **Mise à jour du 2 décembre 2026** : le canal compte désormais **15 variables** (ajout de `EGEN_CTX_DEFAULT_SPACE_NAME` et
+> `EGEN_CTX_DEFAULT_SITE_NAME`, obligatoires dès que le système est actif — décision D33, `14` §3.3). Framework : PR #204 ; Core : `tools/ctx-env.mjs`.
+>
 > **Ordre impératif** : 1.1 → 1.7 (framework) → **1.8 publication** → 1.9 → 1.16 (Core).
 
 ---

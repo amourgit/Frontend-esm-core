@@ -5,6 +5,8 @@ import { resolveStructure } from './structure';
 const deployment = (mode: 'off' | 'spaces' | 'full', defaultSpaceId = '') => ({
   levels: { spaces: mode !== 'off', sites: mode === 'full' },
   defaultSpaceId,
+  defaultSpaceName: 'Espace de départ',
+  defaultSiteName: 'Site de départ',
 });
 const ids = (items: Array<{ id: string }>) => items.map((i) => i.id);
 
@@ -21,7 +23,7 @@ describe('resolveStructure — déploiement VIDE (aucune configuration)', () => 
   it('mode spaces : l’Espace par défaut seul, actif et pointé comme défaut', () => {
     const { config, issues } = resolveStructure({}, deployment('spaces'));
     expect(ids(config.spaces)).toEqual(['default']);
-    expect(config.spaces[0]).toMatchObject({ enabled: true, nameKey: 'ctx.defaults.space.name', origin: 'system' });
+    expect(config.spaces[0]).toMatchObject({ enabled: true, name: 'Espace de départ', origin: 'system' });
     expect(config.defaultSpaceId).toBe('default');
     expect(config.sites.items).toEqual([]);
     expect(config.defaultSiteId).toBe('');
@@ -32,7 +34,12 @@ describe('resolveStructure — déploiement VIDE (aucune configuration)', () => 
     const { config, issues } = resolveStructure({}, deployment('full'));
     expect(ids(config.spaces)).toEqual(['default']);
     expect(ids(config.sites.items)).toEqual(['default']);
-    expect(config.sites.items[0]).toMatchObject({ parentId: null, spaces: ['*'], origin: 'system' });
+    expect(config.sites.items[0]).toMatchObject({
+      parentId: null,
+      spaces: ['*'],
+      name: 'Site de départ',
+      origin: 'system',
+    });
     expect(config.defaultSpaceId).toBe('default');
     expect(config.defaultSiteId).toBe('default');
     expect(issues).toEqual([]);
@@ -65,10 +72,10 @@ describe('resolveStructure — le défaut se configure à chaud', () => {
 
   it('l’entité système se RENOMME par une couche haute de même identifiant', () => {
     const { config } = resolveStructure(
-      { admin: { spaces: [{ id: 'default', name: 'Mon espace', nameKey: '' }] } },
+      { admin: { spaces: [{ id: 'default', name: 'Mon espace' }] } },
       deployment('spaces'),
     );
-    expect(config.spaces[0]).toMatchObject({ id: 'default', name: 'Mon espace', nameKey: '', origin: 'admin' });
+    expect(config.spaces[0]).toMatchObject({ id: 'default', name: 'Mon espace', origin: 'admin' });
   });
 
   it('EGEN_CTX_DEFAULT_SPACE désigne un Espace de la configuration comme défaut du déploiement', () => {

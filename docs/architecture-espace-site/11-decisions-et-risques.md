@@ -34,6 +34,7 @@
 | D30 | Espace actif et Site actif toujours définis ; « tous les sites » supprimé | Garder la vue « tous » | Cohérence avec D27 | Retenue |
 | D31 | Sélecteur d'Espace visible même avec un seul Espace | Le masquer | Savoir où l'on est ; l'incident de navigation du 2 décembre | Retenue |
 | D32 | Aucune structure d'organisation versionnée dans le dépôt (code, `routes.json`, `egen-config.json`) | Structure de référence dans `egen-config.json` | Consigne produit ; remplace D26 | Retenue |
+| D33 | Noms par défaut fournis par le `.env`, **obligatoires** dès que le système est actif ; démarrage refusé sinon (serveur : `tools/ctx-env.mjs` ; application : `DeploymentError`) ; règles de forme communes, testées en parité | Noms traduits dans le code ; valeurs par défaut en dur | Consigne produit : « sans cela, le serveur doit planter, de façon flexible et sécurisée » | Retenue (voir `14` §3.3) |
 | D20 | Réutilisation de l'éditeur de config d'`esm-implementer-tools-app` pour les **paramètres génériques** : décision **après inventaire** (phase 6, 6.10) | Réécrire un éditeur | Ne pas dupliquer l'existant | **Ouverte** (6.10) |
 | D21 | Format et point d'accès du backend (`http`) | — | Dépend de l'équipe backend | **Ouverte** (phase 7, 7.6 : contrat proposé) |
 

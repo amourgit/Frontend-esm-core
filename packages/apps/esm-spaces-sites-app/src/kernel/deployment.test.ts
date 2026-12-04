@@ -1,9 +1,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { isContextEnabled, readDeployment, resetDeploymentCache } from './deployment';
+import {
+  DeploymentError,
+  NAME_MAX_LENGTH,
+  assertDeploymentValid,
+  isContextEnabled,
+  nameProblem,
+  readDeployment,
+  resetDeploymentCache,
+} from './deployment';
 
 const WINDOW_KEYS = [
   'egenCtxMode',
   'egenCtxDefaultSpace',
+  'egenCtxDefaultSpaceName',
+  'egenCtxDefaultSiteName',
   'egenCtxPreset',
   'egenCtxBootstrapUrl',
   'egenCtxAdmin',
@@ -38,6 +48,9 @@ describe('readDeployment — réglages de déploiement du système de contexte',
         mode: 'off',
         levels: { spaces: false, sites: false },
         defaultSpaceId: '',
+        defaultSpaceName: '',
+        defaultSiteName: '',
+        problems: [],
         preset: '',
         bootstrapUrl: '',
         adminEnabled: false,
@@ -226,6 +239,71 @@ describe('readDeployment — réglages de déploiement du système de contexte',
       expect(readDeployment().mode).toBe('full');
       resetDeploymentCache();
       expect(readDeployment().mode).toBe('off');
+    });
+  });
+
+  describe('noms par défaut — OBLIGATOIRES dès que le système est actif', () => {
+    const variables = (d: ReturnType<typeof readDeployment>) => d.problems.map((p) => p.variable);
+
+    it('éteint : rien n’est exigé', () => {
+      expect(readDeployment().problems).toEqual([]);
+      setWindow({ egenCtxMode: 'off' });
+      expect(readDeployment({}).problems).toEqual([]);
+    });
+
+    it('mode spaces : seul le nom de l’Espace est exigé', () => {
+      setWindow({ egenCtxMode: 'spaces' });
+      expect(variables(readDeployment())).toEqual(['EGEN_CTX_DEFAULT_SPACE_NAME']);
+      setWindow({ egenCtxDefaultSpaceName: 'Mon espace' });
+      expect(readDeployment({}).problems).toEqual([]);
+      expect(readDeployment({}).defaultSpaceName).toBe('Mon espace');
+    });
+
+    it('mode full : le nom de l’Espace ET celui du Site sont exigés', () => {
+      setWindow({ egenCtxMode: 'full' });
+      expect(variables(readDeployment())).toEqual(['EGEN_CTX_DEFAULT_SPACE_NAME', 'EGEN_CTX_DEFAULT_SITE_NAME']);
+      setWindow({ egenCtxDefaultSpaceName: 'E' });
+      expect(variables(readDeployment({}))).toEqual(['EGEN_CTX_DEFAULT_SITE_NAME']);
+      setWindow({ egenCtxDefaultSiteName: 'S' });
+      expect(readDeployment({}).problems).toEqual([]);
+    });
+
+    it('un nom blanc, trop long ou contenant des caractères interdits est un problème', () => {
+      expect(nameProblem('   ')).toBe('absente ou vide');
+      expect(nameProblem('x'.repeat(NAME_MAX_LENGTH + 1))).toMatch(/trop longue/);
+      expect(nameProblem('a<b')).toMatch(/interdit/);
+      expect(nameProblem('a\nb')).toMatch(/interdit/);
+      expect(nameProblem('Zone « partagée » d’équipe')).toBeNull();
+      expect(nameProblem('x'.repeat(NAME_MAX_LENGTH))).toBeNull();
+    });
+
+    it('les surcharges peuvent fournir les noms', () => {
+      setWindow({ egenCtxMode: 'full' });
+      const d = readDeployment({ defaultSpaceName: 'E', defaultSiteName: 'S' });
+      expect(d.problems).toEqual([]);
+      expect(d.defaultSiteName).toBe('S');
+    });
+
+    it('assertDeploymentValid refuse de démarrer avec la liste EXACTE des variables en cause', () => {
+      setWindow({ egenCtxMode: 'full' });
+      expect(() => assertDeploymentValid(readDeployment())).toThrow(DeploymentError);
+      try {
+        assertDeploymentValid(readDeployment());
+      } catch (error) {
+        const message = (error as Error).message;
+        expect(message).toContain('DÉMARRAGE REFUSÉ');
+        expect(message).toContain('EGEN_CTX_MODE=full');
+        expect(message).toContain('EGEN_CTX_DEFAULT_SPACE_NAME');
+        expect(message).toContain('EGEN_CTX_DEFAULT_SITE_NAME');
+        expect(message).toContain('EGEN_CTX_MODE=off');
+        expect((error as DeploymentError).problems).toHaveLength(2);
+      }
+    });
+
+    it('assertDeploymentValid ne fait rien quand tout est fourni, ni quand le système est éteint', () => {
+      setWindow({ egenCtxMode: 'full', egenCtxDefaultSpaceName: 'E', egenCtxDefaultSiteName: 'S' });
+      expect(() => assertDeploymentValid(readDeployment())).not.toThrow();
+      expect(() => assertDeploymentValid(readDeployment({ mode: 'off' }))).not.toThrow();
     });
   });
 });

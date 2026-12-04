@@ -19,7 +19,7 @@
 | **Registre** | La liste des Espaces et des Sites connus, avec leurs sources (config, apps, administration). | `registry` | Le registre d'apps externes |
 | **Sélecteur** | Composant d'interface qui change l'Espace ou le Site actif. | `selector` | — |
 | **Administration** | L'interface qui pilote la configuration du contexte (et plus largement des paramètres). | `administration` | Les droits « admin » du backend |
-| **Espace par défaut / Site par défaut** | Entités **système** fournies au déploiement (id technique `default`, nom traduit), auxquelles toute contribution non déclarée est rattachée. Renommables, remplaçables comme défaut. Voir `14`. | `default space` / `default site` | Un Espace « principal » codé en dur (aucun nom d'organisation) |
+| **Espace par défaut / Site par défaut** | Entités **système** fournies au déploiement (id technique `default`, nom fourni par `EGEN_CTX_DEFAULT_SPACE_NAME` / `EGEN_CTX_DEFAULT_SITE_NAME`), auxquelles toute contribution non déclarée est rattachée. Renommables, remplaçables comme défaut. Voir `14`. | `default space` / `default site` | Un Espace « principal » codé en dur (aucun nom d'organisation) |
 | **Gabarit** | Un fichier de configuration **d'exemple ou d'amorçage** (jamais un défaut du code). | `preset` | Un thème, un template d'UI |
 | **Noyau de contexte** | Le module du Core qui possède le modèle, les sources, le store et l'URL. | `context kernel` | — |
 | **Interrupteur maître** | La variable `EGEN_CTX_MODE` qui active ou éteint le système. | `master switch` | Un « feature flag » utilisateur |

@@ -142,6 +142,8 @@ export interface ValidationOptions {
    * un tel site pour parent, ce n'est pas un « parent introuvable ».
    */
   externalSiteIds?: ReadonlySet<string>;
+  /** Noms des entités par défaut (déploiement), pour réactiver l'entité système quand plus rien n'est activé. */
+  defaultNames?: { space: string; site: string };
 }
 
 /** Premier élément activé, par `order` puis par position (stable) : l'élément de repli quand le défaut est inutilisable. */
@@ -208,7 +210,9 @@ export function validateRuntimeConfig(
     issues.push(makeIssue('NO_ENABLED_SPACE', 'spaces', {}));
     spaces = ensureEnabled(
       spaces,
-      withDefaults({ spaces: [{ ...systemDefaultSpace(), origin: 'system' as const }] }).spaces[0],
+      withDefaults({
+        spaces: [{ ...systemDefaultSpace(options.defaultNames?.space ?? ''), origin: 'system' as const }],
+      }).spaces[0],
     );
   }
   const knownSpaces = new Set(spaces.map((space) => space.id));
@@ -217,7 +221,9 @@ export function validateRuntimeConfig(
     issues.push(makeIssue('NO_ENABLED_SITE', 'sites', {}));
     sites = ensureEnabled(
       sites,
-      withDefaults({ sites: { items: [{ ...systemDefaultSite(), origin: 'system' as const }] } }).sites.items[0],
+      withDefaults({
+        sites: { items: [{ ...systemDefaultSite(options.defaultNames?.site ?? ''), origin: 'system' as const }] },
+      }).sites.items[0],
     );
   }
 

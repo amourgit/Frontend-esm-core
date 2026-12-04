@@ -14,9 +14,8 @@ describe('useEntityLabel — libellé d’un Espace ou d’un site', () => {
     expect(label()({ id: 'a', name: '' })).toBe('a');
   });
 
-  it('traduit les noms des entités par défaut du système (clés, aucun libellé d’organisation)', () => {
-    expect(label()({ id: 'default', nameKey: 'ctx.defaults.space.name' })).toBe('Default space');
-    expect(label()({ id: 'default', nameKey: 'ctx.defaults.site.name' })).toBe('Default site');
+  it('les entités par défaut du système sont nommées par le déploiement : un nom ordinaire, aucun libellé dans le code', () => {
+    expect(label()({ id: 'default', name: 'Nom du déploiement' })).toBe('Nom du déploiement');
   });
 
   it('une clé inconnue retombe sur le nom, puis sur l’identifiant', () => {
@@ -24,7 +23,7 @@ describe('useEntityLabel — libellé d’un Espace ou d’un site', () => {
     expect(label()({ id: 'a', nameKey: 'cle.inconnue' })).toBe('a');
   });
 
-  it('RENOMMER une entité (clé vidée) remplace le libellé par défaut par le nom saisi', () => {
+  it('RENOMMER une entité (clé vidée) : le nom saisi prend le relais', () => {
     expect(label()({ id: 'default', name: 'Espace commun', nameKey: '' })).toBe('Espace commun');
   });
 });

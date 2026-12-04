@@ -6,7 +6,13 @@ import { resetDeploymentCache } from '../kernel/deployment';
  */
 export function setContextMode(mode: 'off' | 'spaces' | 'full', extra: Record<string, string> = {}): void {
   clearContextMode();
-  Object.assign(window, { egenCtxMode: mode, ...extra });
+  // Les noms par défaut sont OBLIGATOIRES dès que le système est actif (sinon le démarrage est refusé) : valeurs de test neutres.
+  Object.assign(window, {
+    egenCtxMode: mode,
+    egenCtxDefaultSpaceName: 'Default space',
+    egenCtxDefaultSiteName: 'Default site',
+    ...extra,
+  });
   resetDeploymentCache();
 }
 
