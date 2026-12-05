@@ -1,6 +1,6 @@
 # Suivi d'avancement — Architecture Tenant → Espace → Site → Apps
 
-> **Point de reprise** : 2.16 faite localement, **en attente de la publication du framework** (PR #204 fusionnée ; PR de release #208 à fusionner) puis `yarn deps:egen` et push. Ensuite : **2.6**.
+> **Point de reprise** : phase 2 en cours (2.1 à 2.6 et 2.16 faites). Prochaine étape : **2.7** (`kernel/active-context.ts` : résolution du contexte actif, toujours défini).
 > **Règle** : mettre à jour ce fichier à **chaque** étape terminée (case, commit, décisions, pièges) **avant** de pousser.
 > Dossier de conception : [`00-LISEZ-MOI.md`](./00-LISEZ-MOI.md). Guide du développeur : [`10-guide-developpeur.md`](./10-guide-developpeur.md).
 
@@ -10,7 +10,7 @@
 | --- | --- | --- | --- | --- |
 | 0 | [Cadrage, état de référence, branche](./phases/PHASE-00-cadrage.md) | 8 | 8 | Terminée |
 | 1 | [Interrupteur maître et canal `.env` (`EGEN_CTX_*`)](./phases/PHASE-01-interrupteur-et-env.md) | 16 | 15 | En cours |
-| 2 | [Noyau de contexte (modèle, sources, store, URL)](./phases/PHASE-02-noyau-de-contexte.md) | 16 | 5 | En cours |
+| 2 | [Noyau de contexte (modèle, sources, store, URL)](./phases/PHASE-02-noyau-de-contexte.md) | 16 | 7 | En cours |
 | 3 | [Moteur de filtrage par Espace et par Site](./phases/PHASE-03-moteur-de-filtrage.md) | 13 | 0 | À faire |
 | 4 | [Déclarations par les apps (internes et externes) et affectations](./phases/PHASE-04-declarations-des-apps.md) | 13 | 0 | En cours |
 | 5 | [Reconstruction de l'app « Sites »](./phases/PHASE-05-app-sites.md) | 11 | 0 | À faire |
@@ -20,7 +20,7 @@
 | 9 | [Durcissement : accessibilité, i18n, performance, sécurité, hors-ligne, multi-tenant](./phases/PHASE-09-durcissement.md) | 11 | 0 | À faire |
 | 10 | [Documentation, tests d'architecture, release, migration](./phases/PHASE-10-documentation-et-livraison.md) | 9 | 0 | À faire |
 | 11 | [Horizon (hors périmètre immédiat, cadré)](./phases/PHASE-11-horizon.md) | 0 | 0 | À faire |
-| **Total** | | **130** | **28** | |
+| **Total** | | **130** | **30** | |
 
 Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait · `[!]` bloqué (voir §5 Questions).
 
@@ -81,7 +81,7 @@ Format d'une ligne : `- [ ] **N.M** Titre — _commit/PR :_ — _notes :_`
 - [x] **2.3** Refonte de `config-schema.ts` (suppression des valeurs métier) — _commit/PR :_ Core, voir §8 — _notes :_ `config-schema.ts` refondu : défauts vides (`spaces`, `sites.items`, `defaultSpaceId`), nouveaux champs (`schemaVersion`, `nameKey`, `icon`, `order`, `enabled`, `privileges`, `spaces` du site, `administration.spaceId`), descriptions neutres ; `config-schema.test.ts` (9 tests : aucun terme interdit, défauts vides, descriptions, id seul champ sans défaut) ; tests existants passés aux fixtures neutres ; `sitesFromConfig` accepte des éléments partiels ; README mis à jour. 211 tests verts. **Limite connue (D25)** : le framework remplit les défauts des éléments de config, donc une couche `config` ne distingue pas « non défini » de « défaut » pour les booléens (`selectors.*`) et les chaînes vides ; la fusion (2.4) traite `''` comme non défini et remplace un élément ENTIER par id (l'administration écrit des éléments complets)
 - [x] **2.4** `kernel/sources.ts` : fusion des couches — _commit/PR :_ Core, voir §8 — _notes :_ `kernel/sources.ts` : `layersFromSources` (ordre imposé preset < config < persisted < admin) + `mergeLayers` (fusion par `id`/`contribution`, remplacement entier de l'élément en gardant sa place, ajout des nouveaux, désactivation par `enabled:false`, scalaires « plus haute définie gagne », `''` = non défini pour `defaultSpaceId`/`administration.spaceId` mais valeur propre pour les routes, `extra` fusionné, origine par élément, aucune mutation ni tableau partagé) ; `origin` ajouté au modèle (`withDefaults` : `config` par défaut) ; 23 tests (234 au total, chaîne verte)
 - [x] **2.5** Validation tolérante et tampon de diagnostic — _commit/PR :_ Core, voir §8 — _notes :_ `kernel/validate.ts` (`validateRuntimeConfig` : ids invalides, noms manquants → id, parent introuvable / son propre parent / cycle via `buildSiteTree` réutilisé, espace par défaut inconnu ou désactivé, références d'espaces inconnues → « tous », routes dangereuses refusées — `findDuplicateIds` pour les doublons d'une même couche) + `kernel/diagnostics.ts` (tampon par source, console une seule fois par code+cible, abonnements) + `kernel/issues.ts` ; 54 tests dont 11 entrées absurdes et 300 configurations pseudo-aléatoires (graine fixe), chaîne de 5 000 niveaux ; 288 tests au total. Correctif au passage : `withDefaults` conserve une route vide explicite (`??` au lieu de `||`)
-- [ ] **2.6** Lien Espace ↔ Site dans le registre — _commit/PR :_ — _notes :_
+- [x] **2.6** Lien Espace ↔ Site dans le registre — _commit/PR :_ Core, voir §8 — _notes :_ `kernel/registry.ts` : `sitesVisibleInSpace` (appartenance `spaces`, héritage du parent, `*`/vide = tous, parent inconnu n'masque pas l'enfant, cycles tolérés, 5 000 niveaux) et `ancestorsOf` (plus proche → plus lointain, site inclus) ; `SiteNode.spaces` ; sites déclarés par les apps : `spaces` valide conservé, invalide ignoré (avance 4.3) ; `useSiteRegistry` : sélecteurs filtrés par l'Espace actif, registre PUBLIÉ complet, site actif invisible remplacé par le Site par défaut au changement d'Espace ; mode `spaces` : registre non lu (déjà garanti par `ContextGate`). 450 tests
 - [ ] **2.7** `kernel/active-context.ts` : résolution du contexte actif — _commit/PR :_ — _notes :_
 - [ ] **2.8** URL et mémoire : entrées et sorties — _commit/PR :_ — _notes :_
 - [ ] **2.9** Étendre le store existant (sans le casser) — _commit/PR :_ — _notes :_
@@ -91,7 +91,7 @@ Format d'une ligne : `- [ ] **N.M** Titre — _commit/PR :_ — _notes :_`
 - [ ] **2.13** Mode `spaces` : ignorer les sites — _commit/PR :_ — _notes :_
 - [ ] **2.14** Test d'intégration du noyau — _commit/PR :_ — _notes :_
 - [ ] **2.15** Documentation et suivi — _commit/PR :_ — _notes :_
-- [~] **2.16** Entités par défaut du système (Espace par défaut, Site par défaut ; reprise de 2.3, 2.4, 2.5, 2.7) — _commit/PR :_ Core (local, en attente de la release framework) — _notes :_ Reprise D33 : noms par défaut = `.env` obligatoires (`tools/ctx-env.mjs` branché sur `yarn start` et `serve-prod`, 17 tests dont refus de `serve-prod` ; `deployment.ts` : `problems`, `assertDeploymentValid`, `DeploymentError` ; `boot.ts` refuse de démarrer ; parité serveur/navigateur testée sur 150+ combinaisons ; plus de clé de traduction pour les entités par défaut). Reste : publication framework #208, `yarn deps:egen`, chaîne complète, push
+- [x] **2.16** Entités par défaut du système (Espace par défaut, Site par défaut ; reprise de 2.3, 2.4, 2.5, 2.7) — _commit/PR :_ Core 7dac60d, 714d67c ; framework PR #204 (release : esm-app-shell 4.4.1, esm-globals 2.8.0, egen 3.3.1) — _notes :_ Entités par défaut (D27-D32) + noms par défaut fournis par le `.env` et démarrage refusé sinon (D33) : `tools/ctx-env.mjs` (17 tests), `DeploymentError`, parité serveur/navigateur ; framework aligné ; tools 102/102 ; chaîne complète 91/91
 
 ### Phase 3 — Moteur de filtrage par Espace et par Site
 
@@ -308,7 +308,10 @@ Décisions **ouvertes** à trancher : **D20** (éditeur générique de paramètr
 | --- | --- | --- | --- |
 | 0.1 à 0.8 | Core | 632f7f1 | — |
 | 1.1 à 1.8 | Framework | aea1faa → PR #191 (3ddd89f) ; release PR #193 | esm-globals 2.6.0, rspack-config 3.1.0, esm-app-shell 4.3.0, egen 3.1.0 |
-| 1.9 à 1.16 | Core | (commit « phase 1 Core », voir `git log`) | — |
+| 1.9 à 1.16 | Core | 08f7d31 | — |
+| 2.1 à 2.5 | Core | 0d71a4b, cad859b, 87bc944, 32ce32c, 9e203d9… | — |
+| 2.16 | Core | c186e65, 4949d78, 7dac60d, 714d67c | framework : esm-app-shell 4.4.1, esm-globals 2.8.0, egen 3.3.1 |
+| 2.6 | Core | (voir `git log`) | — |
 
 ## 9. Historique du dossier
 

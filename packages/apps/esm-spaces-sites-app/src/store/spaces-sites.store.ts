@@ -36,6 +36,8 @@ export interface SiteNode {
   description?: string;
   /** Ordre parmi les sites du même parent (défaut 0) ; à égalité : par nom. */
   order?: number;
+  /** Espaces auxquels le site appartient ; absent, vide ou `['*']` : tous. Les enfants héritent de leur parent. */
+  spaces?: string[];
 }
 
 export interface SpacesSitesState {

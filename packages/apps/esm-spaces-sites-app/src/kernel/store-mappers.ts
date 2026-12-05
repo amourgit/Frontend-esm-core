@@ -35,5 +35,6 @@ export function toSiteNodes(sites: SiteConfig[], label: Label = plain): SiteNode
       ...(site.category ? { category: site.category } : {}),
       ...(site.description ? { description: site.description } : {}),
       ...(site.order ? { order: site.order } : {}),
+      ...(site.spaces.length > 0 && !site.spaces.includes('*') ? { spaces: site.spaces } : {}),
     }));
 }
