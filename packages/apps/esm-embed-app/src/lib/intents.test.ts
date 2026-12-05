@@ -2,13 +2,19 @@ import { describe, expect, it } from 'vitest';
 import { parseEmbedConfig } from './entries';
 import { resolveIntent } from './intents';
 
-const table = { 'dossier-ouvrir': { app: '@civitas/dossiers', route: 'dossiers', path: '/dossiers/:id' }, 'accueil-ouvrir': { app: '@civitas/dossiers', route: 'dossiers', path: '/' } };
+const table = { 'dossier-ouvrir': { app: '@civitas/dossiers', route: 'dossiers', path: '/dossiers/:id', query: ['onglet'] }, 'accueil-ouvrir': { app: '@civitas/dossiers', route: 'dossiers', path: '/', query: [] } };
 
 describe('resolveIntent', () => {
   it('chemin du Shell = route de l’app fournisseuse + chemin déclaré, paramètres remplis et encodés', () => {
     expect(resolveIntent(table, 'dossier-ouvrir', { id: 42 })).toBe('/dossiers/dossiers/42');
     expect(resolveIntent(table, 'dossier-ouvrir', { id: '../admin' })).toBe('/dossiers/dossiers/..%2Fadmin');
     expect(resolveIntent(table, 'accueil-ouvrir', {})).toBe('/dossiers');
+  });
+  it('paramètres de requête : seuls ceux déclarés par le fournisseur passent', () => {
+    expect(resolveIntent(table, 'dossier-ouvrir', { id: 7, onglet: 'historique', token: 'x', autre: 1 })).toBe('/dossiers/dossiers/7?onglet=historique');
+    expect(resolveIntent(table, 'dossier-ouvrir', { id: 7 })).toBe('/dossiers/dossiers/7');
+    expect(resolveIntent(table, 'accueil-ouvrir', { onglet: 'x' })).toBe('/dossiers');
+    expect(() => resolveIntent(table, 'dossier-ouvrir', { id: 7, onglet: {} })).toThrowError(expect.objectContaining({ code: 'INVALID_ARGS' }));
   });
   it('intent inconnu (dont les noms du prototype) : null', () => {
     expect(resolveIntent(table, 'autre-chose', {})).toBeNull();

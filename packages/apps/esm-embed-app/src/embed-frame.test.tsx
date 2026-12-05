@@ -54,7 +54,7 @@ describe('EmbedFrame : contrat « page introuvable »', () => {
 });
 
 describe('EmbedFrame : intents approuvés par l’opérateur', () => {
-  const intents = { 'dossier-ouvrir': { app: 'dossiers', route: 'dossiers', path: '/dossiers/:id' } };
+  const intents = { 'dossier-ouvrir': { app: 'dossiers', route: 'dossiers', path: '/dossiers/:id', query: [] } };
 
   it('page avec table : navigation.intent est servie et résout vers la page de l’app fournisseuse', async () => {
     render(<EmbedFrame entry={entry} core={core} intents={intents} />);

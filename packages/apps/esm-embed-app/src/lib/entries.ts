@@ -22,6 +22,8 @@ export interface EmbedIntent {
   route: string;
   /** Chemin interne de l'app (`provides[].path`, ex. `/dossiers/:id`). */
   path: string;
+  /** Paramètres de requête acceptés par le fournisseur (`provides[].query`) ; liste fermée, vide par défaut. */
+  query: string[];
 }
 
 export interface EmbedConfig {
@@ -37,7 +39,7 @@ const isObj = (v: unknown): v is Record<string, unknown> => v !== null && typeof
 function parseIntents(raw: Record<string, unknown>): Record<string, EmbedIntent> {
   const out: Record<string, EmbedIntent> = {};
   for (const [slug, v] of Object.entries(raw)) {
-    if (isObj(v) && typeof v.app === 'string' && typeof v.route === 'string' && typeof v.path === 'string') out[slug] = { app: v.app, route: v.route, path: v.path };
+    if (isObj(v) && typeof v.app === 'string' && typeof v.route === 'string' && typeof v.path === 'string') out[slug] = { app: v.app, route: v.route, path: v.path, query: Array.isArray(v.query) ? v.query.filter((q): q is string => typeof q === 'string') : [] };
   }
   return out;
 }

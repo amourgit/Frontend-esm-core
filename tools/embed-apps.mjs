@@ -51,6 +51,9 @@ const TECHS = ['nextjs', 'react', 'vue', 'angular', 'svelte', 'vanilla', 'static
 const INTEGRATIONS = ['embedded', 'native', 'webcomponent'];
 /** Champs additifs de la v2 : refusés en v1, validés en v2 (même règle que `validateManifest` du protocole). */
 const V2_ONLY = ['description', 'publisher', 'integration', 'entry', 'sdk', 'provides', 'configSchema', 'locales'];
+/** Paramètres jamais transportés dans une adresse : MÊME liste que `DEFAULT_SENSITIVE_PARAMS` du protocole (parité testée). */
+export const SENSITIVE_PARAMS = ['token', 'access_token', 'id_token', 'refresh_token', 'code', 'state', 'password', 'secret', 'otp', 'session', 'sessionid', 'auth', 'key', 'api_key', 'apikey'];
+const QUERY_PARAM_RE = /^[A-Za-z][A-Za-z0-9_.-]{0,63}$/;
 export const INTENT_RE = /^[a-z0-9]+(-[a-z0-9]+)+$/;
 const LOCALE_RE = /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/;
 const SDK_RANGE_RE = /^(\^|~|>=|<=|>|<)?\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$|^\*$/;
@@ -136,6 +139,7 @@ export function checkV2Fields(m, allowHttp = false) {
         else if (seen.has(it.intent)) errors.push(`provides[${i}].intent : doublon « ${it.intent} »`);
         else seen.add(it.intent);
         if (!isObj(it) || !isInternalPath(it.path)) errors.push(`provides[${i}].path : chemin interne attendu`);
+        if (isObj(it) && it.query !== undefined) errors.push(...checkIntentQuery(it.query, `provides[${i}].query`, typeof it.path === 'string' ? it.path : '', m.navigation));
       });
     }
   }
@@ -144,6 +148,25 @@ export function checkV2Fields(m, allowHttp = false) {
     else if (JSON.stringify(m.configSchema).length > 8 * 1024) errors.push('configSchema : ≤ 8 Ko');
   }
   if (m.locales !== undefined && !(Array.isArray(m.locales) && m.locales.length <= 50 && m.locales.every((l) => typeof l === 'string' && LOCALE_RE.test(l)))) errors.push('locales : tableau de codes BCP 47');
+  return errors;
+}
+
+/** `provides[].query` : mêmes règles que `validateManifest` du protocole (liste fermée, ni sensible, ni doublon, ni nom du chemin). */
+function checkIntentQuery(query, at, path, navigation) {
+  if (!Array.isArray(query) || query.length > 20) return [`${at} : tableau de noms (≤ 20) attendu`];
+  const errors = [];
+  const extra = isObj(navigation) && Array.isArray(navigation.sensitiveParams) ? navigation.sensitiveParams.filter((x) => typeof x === 'string') : [];
+  const sensitive = new Set([...SENSITIVE_PARAMS, ...extra].map((x) => x.toLowerCase()));
+  const inPath = new Set([...path.matchAll(/:([A-Za-z_][A-Za-z0-9_]*)/g)].map((m) => m[1].toLowerCase()));
+  const seen = new Set();
+  query.forEach((name, j) => {
+    const here = `${at}[${j}]`;
+    if (typeof name !== 'string' || !QUERY_PARAM_RE.test(name)) errors.push(`${here} : nom de paramètre attendu (lettre puis lettres, chiffres, _ . -, ≤ 64)`);
+    else if (sensitive.has(name.toLowerCase())) errors.push(`${here} : « ${name} » est un paramètre sensible, jamais transporté dans une adresse`);
+    else if (inPath.has(name.toLowerCase())) errors.push(`${here} : « ${name} » est déjà un paramètre du chemin`);
+    else if (seen.has(name.toLowerCase())) errors.push(`${here} : doublon « ${name} »`);
+    else seen.add(name.toLowerCase());
+  });
   return errors;
 }
 
@@ -181,7 +204,7 @@ export function resolveIntents(table, embeds) {
     if (!app) issues.push({ level: 'error', message: `intent « ${slug} » : fournisseur « ${v?.provider} » inconnu ou rejeté` });
     else if (!decl) issues.push({ level: 'error', message: `intent « ${slug} » : ${app.name} ne le déclare pas dans « provides » (refusé)` });
     else {
-      active[slug] = { app: app.name, route: app.manifest.route, path: decl.path };
+      active[slug] = { app: app.name, route: app.manifest.route, path: decl.path, query: decl.query ?? [] };
       for (const other of (providersOf.get(slug) ?? []).filter((n) => n !== app.name)) issues.push({ level: 'warn', message: `intent « ${slug} » : déclaré aussi par ${other}, ignoré (fournisseur approuvé : ${app.name})` });
     }
   }

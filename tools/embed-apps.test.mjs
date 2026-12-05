@@ -6,7 +6,7 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { describeDeclarationDrift, EMBED_APP_NAME, REMOVED_CAPABILITIES, allowedContributions, buildEmbedConfig, buildEmbedRegistry, checkApproved, checkConfig, checkEmbedManifest, checkExtensionDecls, checkIframe, checkIntentTable, resolveIntents, checkV2Fields, isInternalPath, IFRAME_ALLOW_TOKENS, IFRAME_SANDBOX_TOKENS, iframeReport, checkLimits, contributionsOf, embedWarnings, slotCovers } from './embed-apps.mjs';
+import { describeDeclarationDrift, EMBED_APP_NAME, REMOVED_CAPABILITIES, allowedContributions, buildEmbedConfig, buildEmbedRegistry, checkApproved, checkConfig, checkEmbedManifest, checkExtensionDecls, checkIframe, checkIntentTable, resolveIntents, SENSITIVE_PARAMS, checkV2Fields, isInternalPath, IFRAME_ALLOW_TOKENS, IFRAME_SANDBOX_TOKENS, iframeReport, checkLimits, contributionsOf, embedWarnings, slotCovers } from './embed-apps.mjs';
 import { LOCK_FILE, LOCK_VERSION, RESERVED_ROUTES, loadExternalApps, sha256 } from './external-apps.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -234,7 +234,7 @@ test('sync : la table d’intents de l’opérateur est figée dans le verrou et
   assert.equal(r.status, 0, r.stdout + r.stderr);
   const lock = JSON.parse(readFileSync(join(root, 'external-apps', LOCK_FILE), 'utf8'));
   assert.deepEqual(lock.intents, { 'dossier-ouvrir': { provider: '@civitas/esm-studio-app' } });
-  assert.deepEqual(load(join(root, 'external-apps')).intents['dossier-ouvrir'], { app: '@civitas/esm-studio-app', route: 'studio', path: '/dossiers/:id' });
+  assert.deepEqual(load(join(root, 'external-apps')).intents['dossier-ouvrir'], { app: '@civitas/esm-studio-app', route: 'studio', path: '/dossiers/:id', query: [] });
   assert.equal(runSync(syncRoot({ embed: [{ manifest: './egen-config.json', grants: {} }], intents: { Mauvais: { provider: 'x' } } }, v2())).status, 1);
   // un intent approuvé que le fournisseur ne déclare pas : le verrou est écrit mais l'app est signalée (mode strict : échec)
   const strict = runSync(syncRoot({ embed: [{ manifest: './egen-config.json', grants: {} }], intents: { 'autre-chose': { provider: '@civitas/esm-studio-app' } } }, v2()), '--strict');
@@ -393,6 +393,26 @@ test('parité : le manifeste v1/v2 reçoit le même verdict que le protocole pub
   for (const p of ['/x', '/x/:id', 'x', '//x', '/\\x', '/http:x', '/a b', '', '/']) assert.equal(isInternalPath(p), proto.isInternalPath(p), JSON.stringify(p));
 });
 
+test('provides[].query : liste fermée, ni sensible, ni doublon, ni nom du chemin ; publiée avec l’intent', () => {
+  const q = (query, extra = {}) => checkEmbedManifest(v2({ provides: [{ intent: 'dossier-ouvrir', path: '/dossiers/:id', query }], ...extra })).filter((e) => e.startsWith('provides[0].query'));
+  assert.deepEqual(q(['onglet', 'page']), []);
+  for (const bad of ['onglet', {}, [1], ['1a'], ['a b'], ['a=b'], [''], ['onglet', 'Onglet'], ['id'], ['token'], ['Code'], Array.from({ length: 21 }, (_, i) => `p${i}`)]) assert.ok(q(bad).length > 0, JSON.stringify(bad));
+  assert.ok(q(['dossierSecret'], { navigation: { mode: 'history', sensitiveParams: ['dossierSecret'] } }).length > 0);
+  const dir = fixture([{ manifest: v2({ provides: [{ intent: 'dossier-ouvrir', path: '/dossiers/:id', query: ['onglet'] }] }) }], { 'dossier-ouvrir': { provider: '@civitas/esm-studio-app' } });
+  assert.deepEqual(load(dir).intents['dossier-ouvrir'].query, ['onglet']);
+});
+
+test('parité : la liste des paramètres sensibles est celle du protocole', async (t) => {
+  let proto;
+  try {
+    proto = await import('@egen-civitas/esm-embed-protocol');
+  } catch {
+    return t.skip('@egen-civitas/esm-embed-protocol non installé (yarn install)');
+  }
+  if (!proto.DEFAULT_SENSITIVE_PARAMS) return t.skip('protocole installé trop ancien (sans DEFAULT_SENSITIVE_PARAMS) : yarn deps:egen');
+  assert.deepEqual([...SENSITIVE_PARAMS], [...proto.DEFAULT_SENSITIVE_PARAMS]);
+});
+
 test('table d’intents de l’opérateur : forme', () => {
   assert.deepEqual(checkIntentTable(undefined), []);
   assert.deepEqual(checkIntentTable({ 'dossier-ouvrir': { provider: '@civitas/esm-studio-app' } }), []);
@@ -404,7 +424,7 @@ test('table d’intents de l’opérateur : forme', () => {
 test('intents : actif seulement si l’opérateur l’approuve ET que le fournisseur le déclare', () => {
   const dir = fixture([{ manifest: v2() }], { 'dossier-ouvrir': { provider: '@civitas/esm-studio-app' } });
   const r = load(dir);
-  assert.deepEqual(r.intents, { 'dossier-ouvrir': { app: '@civitas/esm-studio-app', route: 'studio', path: '/dossiers/:id' } });
+  assert.deepEqual(r.intents, { 'dossier-ouvrir': { app: '@civitas/esm-studio-app', route: 'studio', path: '/dossiers/:id', query: [] } });
   assert.equal(r.apps.some((a) => a.kind === 'intents'), false, 'aucun constat');
   assert.deepEqual(JSON.parse(JSON.stringify(buildEmbedConfig(r.embed, r.intents))).intents, r.intents);
 });

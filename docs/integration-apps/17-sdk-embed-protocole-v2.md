@@ -176,6 +176,17 @@ Adaptateurs en production : tweakcn (routeur Next, mode `history`), Character Fa
 
 **Apps dont la page ne tient que dans la query-string : `egen.navigation.bindHistory(options?)`** (client ≥ 0.6.0). Cas de Penpot : l'app reste à la racine, seul `screen` (et ses paramètres : `team-id`, `file-id`, `page-id`…) change d'une page à l'autre. Pour toute app routée par l'API History, la **page est le chemin ET la query-string** ; le SDK observe `pushState`/`replaceState`/`popstate`, ouvre une page demandée par le Core par `replaceState` + `popstate` (aucune entrée d'historique ajoutée par l'app) et n'a besoin d'aucun code propre à l'app. `ignoreParams` / `pageParams` écartent les paramètres qui ne définissent pas la page (zoom, panneau…) : les modifier n'est pas une navigation, et ils sont conservés quand le Core demande une page. Côté Core, le chemin annoncé `/?screen=…` donne l'URL `<base>/<route>/?screen=…` (paramètres sensibles retirés), restaurée telle quelle à l'actualisation et au retour/avance.
 
+**Ce qui est partagé, dans les deux sens (routes, paramètres, fragment).** Le Core garde l'adresse complète `<base>/<route>/<chemin>?requête#fragment` : le chemin, la requête et le fragment annoncés par l'app y figurent tels quels, et le Core les rend à l'app à l'ouverture d'un lien, à l'actualisation et au retour/avance.
+
+| Élément | App → Core (`report`) | Core → app (ouverture, `goto`) |
+|---|---|---|
+| Chemin (`/dossiers/42`) | oui | oui |
+| Requête (`?onglet=historique`) | oui (hors paramètres sensibles) | oui |
+| Fragment (`#haut`, ou `#/chemin` en mode `hash`) | oui | oui |
+| Paramètres sensibles (`token`, `code`, `state`… + `sensitiveParams`) | **retirés** de l'adresse du Core | jamais renvoyés (ils n'y sont pas) |
+| Paramètres qui ne définissent pas la page (zoom, panneau) | `ignoreParams` / `pageParams` du `bindHistory` : non annoncés, conservés au `goto` | — |
+| Limites | chemin ≤ 2000, interne uniquement (jamais `//hôte`, schéma, espace) ; annonces limitées en fréquence | idem |
+
 > ⚠️ **Piège constaté en conditions réelles (2026-11-29).** Avant d'écrire un adaptateur, lire **comment le routeur de l'app écrit l'URL**. Penpot a d'abord été déclaré en mode `hash` (hypothèse tirée d'anciennes versions) alors que ce fork range la page dans la query-string : le client n'écoutait que `hashchange`, rien ne bougeait dans l'URL du Core. `pushState`/`replaceState` sont silencieux : un adaptateur doit les observer (ou s'abonner au routeur de l'app), pas seulement écouter `hashchange`/`popstate`.
 
 **Page introuvable : l'app délègue au Core.** Une app embarquée ne rend **jamais sa propre 404**. Quand elle ne connaît pas un chemin (route inconnue de son routeur, `goto` d'un chemin qu'elle ne sait pas rendre), elle appelle `egen.navigation.notFound(chemin?)` :
@@ -198,11 +209,12 @@ Implémentation : protocole `navigation.notFound` (≥ 0.6.0), hôte `onNotFound
 Une app appelle `navigation.intent('dossier-ouvrir', { id: 42 })` : elle exprime ce qu'elle veut (`objet-action`), jamais où ça se trouve.
 Le Shell choisit la destination ; l'app appelante ne peut ni la nommer ni la détourner.
 
-- **Déclaration (app fournisseuse, manifeste v2)** : `"provides": [{ "intent": "dossier-ouvrir", "path": "/dossiers/:id" }]`. Le chemin est interne à l'app ; `:nom` est remplacé par le paramètre du même nom (valeur texte non vide ou nombre, encodée : une valeur ne sort jamais de son segment).
+- **Déclaration (app fournisseuse, manifeste v2)** : `"provides": [{ "intent": "dossier-ouvrir", "path": "/dossiers/:id", "query": ["onglet"] }]`. Le chemin est interne à l'app ; `:nom` est remplacé par le paramètre du même nom (valeur texte non vide ou nombre, encodée : une valeur ne sort jamais de son segment).
+- **Paramètres de requête (`query`, D-06b)** : liste **fermée** des paramètres que le fournisseur accepte en plus du chemin. `navigation.intent('dossier-ouvrir', { id: 42, onglet: 'historique' })` donne `/dossiers/dossiers/42?onglet=historique`. Règles : ≤ 20 noms, sans doublon (casse ignorée), jamais un paramètre sensible (`token`, `code`… ni `navigation.sensitiveParams` de l'app : ils seraient retirés de l'adresse), jamais un nom déjà présent dans le chemin ; absent ou `null` : omis ; type autre que texte/nombre : `INVALID_ARGS`. Pourquoi une liste déclarée : une adresse fuit (historique, journaux, liens copiés) et le fournisseur doit rester maître de ce qu'il reçoit.
 - **Approbation (opérateur)** : `external-apps.json` → `"intents": { "dossier-ouvrir": { "provider": "@civitas/esm-dossiers-app" } }`. Un intent n'existe que si l'opérateur l'approuve ET que le fournisseur le déclare. Un slug a un seul fournisseur (clé d'objet) : en cas de collision entre deux apps, seul le fournisseur approuvé est servi, l'autre est signalé.
 - **Cas signalés au chargement** (`yarn sync:external`, `--strict` pour échouer) : intent déclaré mais non approuvé (sans effet, avertissement) ; approuvé mais non déclaré, ou fournisseur inconnu/rejeté (refusé, erreur) ; table invalide (refusée en bloc).
-- **Chemin résultant** : `/<route du fournisseur><chemin>` (ex. `/dossiers/dossiers/42`), puis navigation comme `navigation.navigate`. Intent inconnu : `NOT_FOUND` ; paramètre manquant : `INVALID_ARGS`. Paramètres fournis mais absents du chemin : ignorés.
-- **Publication** : `embed-apps.json` porte `intents: { slug: { app, route, path } }`. Absente (ancien fichier), `navigation.intent` n'est pas servie ; en vue d'extension (widget dans un slot), elle ne l'est jamais.
+- **Chemin résultant** : `/<route du fournisseur><chemin>` (ex. `/dossiers/dossiers/42`), puis navigation comme `navigation.navigate`. Intent inconnu : `NOT_FOUND` ; paramètre manquant : `INVALID_ARGS`. Paramètres fournis ni dans le chemin ni dans `query` : écartés (jamais dans l'adresse).
+- **Publication** : `embed-apps.json` porte `intents: { slug: { app, route, path, query } }`. Absente (ancien fichier), `navigation.intent` n'est pas servie ; en vue d'extension (widget dans un slot), elle ne l'est jamais.
 
 ## 6. Sécurité
 
