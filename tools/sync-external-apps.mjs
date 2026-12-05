@@ -41,7 +41,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkApproved, checkConfig, checkEmbedManifest, checkLimits, describeDeclarationDrift } from './embed-apps.mjs';
+import { checkApproved, checkConfig, checkEmbedManifest, checkIntentTable, checkLimits, describeDeclarationDrift } from './embed-apps.mjs';
 import { LOCK_FILE, LOCK_VERSION, formatReport, isSafeSegment, loadExternalApps, sha256 } from './external-apps.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -88,7 +88,9 @@ function readConfig() {
     const bad = [...checkApproved(e.grants), ...checkLimits(e.limits), ...checkConfig(e.config)];
     if (bad.length) fail(`embed[${i}] : ${bad.join(' ; ')}`);
   }
-  return { registry: cfg.registry, apps, remote, embed };
+  const badIntents = checkIntentTable(cfg.intents);
+  if (badIntents.length) fail(badIntents.join(' ; '));
+  return { registry: cfg.registry, apps, remote, embed, intents: cfg.intents ?? {} };
 }
 
 // ── récupération réseau (apps distantes) ────────────────────────────────────
@@ -154,7 +156,7 @@ async function sync() {
   const cfg = readConfig();
   rmSync(OUT, { recursive: true, force: true });
   mkdirSync(OUT, { recursive: true });
-  const lock = { lockVersion: LOCK_VERSION, generatedAt: new Date().toISOString(), apps: {} };
+  const lock = { lockVersion: LOCK_VERSION, generatedAt: new Date().toISOString(), apps: {}, ...(Object.keys(cfg.intents).length ? { intents: cfg.intents } : {}) };
 
   // 1) Apps hébergées : egen assemble (npm / file: / https tarball)
   const names = Object.keys(cfg.apps);

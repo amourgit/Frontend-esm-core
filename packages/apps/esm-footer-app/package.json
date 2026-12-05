@@ -80,7 +80,7 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "@egen-civitas/esm-api": "^3.0.1",
+    "@egen-civitas/esm-api": "^3.1.0",
     "@egen-civitas/esm-config": "^2.0.0",
     "@egen-civitas/esm-context": "^1.0.3",
     "@egen-civitas/esm-data-api": "^3.0.0",

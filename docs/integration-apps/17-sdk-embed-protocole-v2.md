@@ -193,6 +193,17 @@ Adaptateurs en production : tweakcn (routeur Next, mode `history`), Character Fa
 
 Implémentation : protocole `navigation.notFound` (≥ 0.6.0), hôte `onNotFound({ path })`, client `egen.navigation.notFound()` ; côté Core `esm-embed-app` (`lib/not-found.ts`, `EmbedFrame`) et `RESERVED_ROUTES` (`tools/external-apps.mjs`).
 
+## 5 quinquies. Intents : ouvrir une page d'une autre app sans la connaître
+
+Une app appelle `navigation.intent('dossier-ouvrir', { id: 42 })` : elle exprime ce qu'elle veut (`objet-action`), jamais où ça se trouve.
+Le Shell choisit la destination ; l'app appelante ne peut ni la nommer ni la détourner.
+
+- **Déclaration (app fournisseuse, manifeste v2)** : `"provides": [{ "intent": "dossier-ouvrir", "path": "/dossiers/:id" }]`. Le chemin est interne à l'app ; `:nom` est remplacé par le paramètre du même nom (valeur texte non vide ou nombre, encodée : une valeur ne sort jamais de son segment).
+- **Approbation (opérateur)** : `external-apps.json` → `"intents": { "dossier-ouvrir": { "provider": "@civitas/esm-dossiers-app" } }`. Un intent n'existe que si l'opérateur l'approuve ET que le fournisseur le déclare. Un slug a un seul fournisseur (clé d'objet) : en cas de collision entre deux apps, seul le fournisseur approuvé est servi, l'autre est signalé.
+- **Cas signalés au chargement** (`yarn sync:external`, `--strict` pour échouer) : intent déclaré mais non approuvé (sans effet, avertissement) ; approuvé mais non déclaré, ou fournisseur inconnu/rejeté (refusé, erreur) ; table invalide (refusée en bloc).
+- **Chemin résultant** : `/<route du fournisseur><chemin>` (ex. `/dossiers/dossiers/42`), puis navigation comme `navigation.navigate`. Intent inconnu : `NOT_FOUND` ; paramètre manquant : `INVALID_ARGS`. Paramètres fournis mais absents du chemin : ignorés.
+- **Publication** : `embed-apps.json` porte `intents: { slug: { app, route, path } }`. Absente (ancien fichier), `navigation.intent` n'est pas servie ; en vue d'extension (widget dans un slot), elle ne l'est jamais.
+
 ## 6. Sécurité
 
 1. **Règle d'or** (§2.0) : aucune identité, aucun jeton, aucun droit, aucun thème ni appel API ne transite par le Core.

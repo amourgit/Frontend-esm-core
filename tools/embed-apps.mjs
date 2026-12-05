@@ -47,7 +47,21 @@ export const IFRAME_ALLOW_TOKENS = [
 const NAME_RE = /^(@[a-z0-9-~][a-z0-9-._~]*\/)?[a-z0-9-~][a-z0-9-._~]*$/;
 const ROUTE_RE = /^[a-z0-9][a-z0-9-]{0,63}$/;
 const VERSION_RE = /^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/;
-const TECHS = ['nextjs', 'react', 'vue', 'angular', 'static', 'other'];
+const TECHS = ['nextjs', 'react', 'vue', 'angular', 'svelte', 'vanilla', 'static', 'other'];
+const INTEGRATIONS = ['embedded', 'native', 'webcomponent'];
+/** Champs additifs de la v2 : refusés en v1, validés en v2 (même règle que `validateManifest` du protocole). */
+const V2_ONLY = ['description', 'publisher', 'integration', 'entry', 'sdk', 'provides', 'configSchema', 'locales'];
+export const INTENT_RE = /^[a-z0-9]+(-[a-z0-9]+)+$/;
+const LOCALE_RE = /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/;
+const SDK_RANGE_RE = /^(\^|~|>=|<=|>|<)?\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$|^\*$/;
+
+/** Chemin interne d'une app (`/…`) : mêmes règles que `isInternalPath` du protocole (pas de `//`, d'espaces, de `\\` ni de schéma). */
+export function isInternalPath(p) {
+  if (typeof p !== 'string' || p.length === 0 || p.length > 2000) return false;
+  if (p[0] !== '/' || p[1] === '/' || p[1] === '\\') return false;
+  // eslint-disable-next-line no-control-regex
+  return !/[\s\u0000-\u001f\u007f\\]/.test(p) && !/^\/[a-z][a-z0-9+.-]*:/i.test(p);
+}
 const MODES = ['none', 'history', 'hash'];
 const LIMIT_KEYS = ['maxMessageBytes', 'requestsPerSecond', 'callTimeoutMs', 'maxSubscriptions', 'eventsPerSecond', 'handshakeTimeoutMs', 'pingIntervalMs'];
 
@@ -69,7 +83,7 @@ function validUrl(u, allowHttp) {
 export function checkEmbedManifest(m, { allowHttp = false } = {}) {
   const errors = [];
   if (!isObj(m)) return ['le manifeste doit être un objet'];
-  if (m.manifestVersion !== 1) errors.push('manifestVersion : 1 attendu');
+  if (m.manifestVersion !== 1 && m.manifestVersion !== 2) errors.push('manifestVersion : 1 ou 2 attendu');
   if (typeof m.name !== 'string' || !NAME_RE.test(m.name) || m.name.length > 214) errors.push('name : nom de paquet valide attendu');
   if (typeof m.version !== 'string' || !VERSION_RE.test(m.version)) errors.push('version : semver attendu');
   if (typeof m.title !== 'string' || !m.title.trim() || m.title.length > 100) errors.push('title : texte non vide ≤ 100 attendu');
@@ -93,7 +107,89 @@ export function checkEmbedManifest(m, { allowHttp = false } = {}) {
   }
   errors.push(...checkIframe(m.iframe, 'iframe'), ...checkConfig(m.config));
   if (m.extensions !== undefined) errors.push(...checkExtensionDecls(m.extensions, typeof m.url === 'string' ? m.url : undefined));
+  errors.push(...checkV2Fields(m, allowHttp));
   return errors;
+}
+
+/** Champs additifs de la v2 : refusés en v1 (pas d'usage silencieux), validés en v2. */
+export function checkV2Fields(m, allowHttp = false) {
+  const errors = [];
+  if (m.manifestVersion !== 2) {
+    for (const k of V2_ONLY) if (m[k] !== undefined) errors.push(`${k} : champ réservé à manifestVersion 2`);
+    return errors;
+  }
+  if (m.description !== undefined && !(typeof m.description === 'string' && m.description.length <= 500)) errors.push('description : texte ≤ 500 attendu');
+  if (m.publisher !== undefined) {
+    const p = m.publisher;
+    if (!isObj(p) || typeof p.name !== 'string' || !p.name.trim() || p.name.length > 100) errors.push('publisher.name : texte non vide ≤ 100 attendu');
+    else if (p.url !== undefined && !validUrl(p.url, allowHttp)) errors.push('publisher.url : https attendue');
+  }
+  if (m.integration !== undefined && !INTEGRATIONS.includes(m.integration)) errors.push(`integration : ${INTEGRATIONS.join(' | ')}`);
+  if (m.entry !== undefined && !isInternalPath(m.entry)) errors.push('entry : chemin interne attendu');
+  if (m.sdk !== undefined && !(isObj(m.sdk) && typeof m.sdk.range === 'string' && SDK_RANGE_RE.test(m.sdk.range))) errors.push('sdk.range : contrainte semver attendue (ex. ^0.8.0)');
+  if (m.provides !== undefined) {
+    if (!Array.isArray(m.provides) || m.provides.length > 50) errors.push('provides : tableau (≤ 50) attendu');
+    else {
+      const seen = new Set();
+      m.provides.forEach((it, i) => {
+        if (!isObj(it) || typeof it.intent !== 'string' || !INTENT_RE.test(it.intent) || it.intent.length > 100) errors.push(`provides[${i}].intent : « objet-action » attendu (minuscules, chiffres, tirets)`);
+        else if (seen.has(it.intent)) errors.push(`provides[${i}].intent : doublon « ${it.intent} »`);
+        else seen.add(it.intent);
+        if (!isObj(it) || !isInternalPath(it.path)) errors.push(`provides[${i}].path : chemin interne attendu`);
+      });
+    }
+  }
+  if (m.configSchema !== undefined) {
+    if (!isObj(m.configSchema)) errors.push('configSchema : objet attendu');
+    else if (JSON.stringify(m.configSchema).length > 8 * 1024) errors.push('configSchema : ≤ 8 Ko');
+  }
+  if (m.locales !== undefined && !(Array.isArray(m.locales) && m.locales.length <= 50 && m.locales.every((l) => typeof l === 'string' && LOCALE_RE.test(l)))) errors.push('locales : tableau de codes BCP 47');
+  return errors;
+}
+
+/**
+ * Table d'intents de l'OPÉRATEUR (`intents` de external-apps.json) : `{ "objet-action": { "provider": "<nom de l'app>" } }`.
+ * Seule l'opérateur approuve un intent ; l'app ne fait que le déclarer (`provides`). Un slug ne peut avoir qu'un fournisseur (clé d'objet).
+ */
+export function checkIntentTable(table) {
+  if (table === undefined) return [];
+  if (!isObj(table)) return ['intents : objet { "objet-action": { "provider": "<app>" } } attendu'];
+  const entries = Object.entries(table);
+  if (entries.length > 200) return ['intents : 200 entrées au maximum'];
+  const errors = [];
+  for (const [slug, v] of entries) {
+    if (!INTENT_RE.test(slug) || slug.length > 100) errors.push(`intents.${slug.slice(0, 40)} : slug « objet-action » attendu (minuscules, chiffres, tirets)`);
+    else if (!isObj(v) || typeof v.provider !== 'string' || !NAME_RE.test(v.provider)) errors.push(`intents.${slug} : { "provider": "<nom de l'app>" } attendu`);
+    else if (Object.keys(v).some((k) => k !== 'provider')) errors.push(`intents.${slug} : clé inconnue (provider)`);
+  }
+  return errors;
+}
+
+/**
+ * Applique la table de l'opérateur aux apps embarquées ACCEPTÉES. Un intent n'est actif que si l'opérateur l'approuve ET que son
+ * fournisseur le déclare dans `provides`. Retourne la table publiée `{ slug: { app, route, path } }` et les constats.
+ */
+export function resolveIntents(table, embeds) {
+  const active = {};
+  const issues = [];
+  const entries = isObj(table) ? Object.entries(table) : [];
+  const providersOf = new Map();
+  for (const e of embeds) for (const it of e.manifest.provides ?? []) providersOf.set(it.intent, [...(providersOf.get(it.intent) ?? []), e.name]);
+  for (const [slug, v] of entries) {
+    const app = embeds.find((e) => e.name === v?.provider);
+    const decl = app?.manifest.provides?.find((it) => it.intent === slug);
+    if (!app) issues.push({ level: 'error', message: `intent « ${slug} » : fournisseur « ${v?.provider} » inconnu ou rejeté` });
+    else if (!decl) issues.push({ level: 'error', message: `intent « ${slug} » : ${app.name} ne le déclare pas dans « provides » (refusé)` });
+    else {
+      active[slug] = { app: app.name, route: app.manifest.route, path: decl.path };
+      for (const other of (providersOf.get(slug) ?? []).filter((n) => n !== app.name)) issues.push({ level: 'warn', message: `intent « ${slug} » : déclaré aussi par ${other}, ignoré (fournisseur approuvé : ${app.name})` });
+    }
+  }
+  for (const [slug, names] of providersOf) {
+    if (Object.hasOwn(active, slug) || entries.some(([s]) => s === slug)) continue;
+    issues.push({ level: 'warn', message: `intent « ${slug} » déclaré par ${names.join(', ')} mais non approuvé (intents) : sans effet` });
+  }
+  return { intents: active, issues };
 }
 
 /** Politique des toasts (`exclusive`, `rate`) : mêmes règles que `validateNotificationConfig` du protocole. */
@@ -300,9 +396,10 @@ export function buildEmbedRegistry(embeds) {
 }
 
 /** Contenu de `<spa>/embed-apps.json` lu par l'app générique (publié par serve-prod, jamais écrit sur disque). */
-export function buildEmbedConfig(embeds) {
+export function buildEmbedConfig(embeds, intents = {}) {
   return {
     version: 1,
+    intents,
     apps: embeds.map((e) => ({ name: e.name, version: e.version, route: e.manifest.route, manifest: e.manifest, approved: e.approved, limits: e.limits, config: e.config, contributions: e.contributions })),
   };
 }
@@ -314,7 +411,7 @@ export function buildEmbedConfig(embeds) {
 export function describeDeclarationDrift(frozen, current) {
   const show = (v) => (typeof v === 'string' ? `« ${v} »` : v === undefined ? 'absent' : JSON.stringify(v));
   const out = [];
-  for (const k of ['name', 'route', 'navigation', 'capabilities', 'iframe', 'placement', 'extensions', 'version']) {
+  for (const k of ['name', 'route', 'navigation', 'capabilities', 'iframe', 'placement', 'extensions', 'provides', 'version']) {
     if (JSON.stringify(frozen?.[k]) !== JSON.stringify(current?.[k])) out.push(`${k} : ${show(frozen?.[k])} → ${show(current?.[k])}`);
   }
   return out;

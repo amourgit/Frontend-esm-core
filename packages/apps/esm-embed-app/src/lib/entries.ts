@@ -16,12 +16,31 @@ export interface EmbedEntry {
   contributions: EmbedExtensionDecl[];
 }
 
+/** Intent approuvé par l'opérateur (`intents` de external-apps.json), résolu par serve-prod vers l'app qui le fournit. */
+export interface EmbedIntent {
+  app: string;
+  route: string;
+  /** Chemin interne de l'app (`provides[].path`, ex. `/dossiers/:id`). */
+  path: string;
+}
+
 export interface EmbedConfig {
   version: 1;
   apps: EmbedEntry[];
+  /** Table d'intents ; absente d'un ancien `embed-apps.json` (alors `navigation.intent` n'est pas servie). */
+  intents?: Record<string, EmbedIntent>;
 }
 
 const isObj = (v: unknown): v is Record<string, unknown> => v !== null && typeof v === 'object' && !Array.isArray(v);
+
+/** Garde les intents de forme valide ; une entrée tronquée est ignorée (jamais de résolution à moitié). */
+function parseIntents(raw: Record<string, unknown>): Record<string, EmbedIntent> {
+  const out: Record<string, EmbedIntent> = {};
+  for (const [slug, v] of Object.entries(raw)) {
+    if (isObj(v) && typeof v.app === 'string' && typeof v.route === 'string' && typeof v.path === 'string') out[slug] = { app: v.app, route: v.route, path: v.path };
+  }
+  return out;
+}
 
 /** Valide la forme minimale de chaque entrée : le serveur est de confiance, mais un fichier tronqué ne doit pas faire planter la page. */
 export function parseEmbedConfig(raw: unknown): EmbedConfig {
@@ -32,6 +51,7 @@ export function parseEmbedConfig(raw: unknown): EmbedConfig {
   );
   return {
     version: 1,
+    ...(isObj(raw.intents) ? { intents: parseIntents(raw.intents) } : {}),
     apps: apps.map((a) => ({
       ...a,
       limits: isObj(a.limits) ? (a.limits as Record<string, number>) : {},

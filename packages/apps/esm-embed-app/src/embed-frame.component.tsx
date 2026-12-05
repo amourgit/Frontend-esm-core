@@ -2,18 +2,21 @@ import React, { useEffect, useRef } from 'react';
 import { createEmbedHost } from '@egen-civitas/esm-embed-host';
 import { effectiveGrants, effectiveIframe } from '@egen-civitas/esm-embed-protocol';
 import { createCoreProviders, type CoreServices } from './lib/providers';
-import type { EmbedEntry } from './lib/entries';
+import type { EmbedConfig, EmbedEntry } from './lib/entries';
+import { resolveIntent } from './lib/intents';
 import { redirectToCoreNotFound } from './lib/not-found';
 
 interface Props {
   entry: EmbedEntry;
   core: CoreServices;
+  /** Intents approuvés par l'opérateur (page entière uniquement) : absents, `navigation.intent` n'est pas servie. */
+  intents?: EmbedConfig['intents'];
   /** Vue d'extension : page de l'app affichée DANS un slot (sans navigation partagée avec l'URL du Core). */
   view?: { path: string; height?: number };
 }
 
 /** Monte l'hôte `esm-embed-host` d'une app embarquée (page ou vue d'extension) ; démonte proprement (iframe, abonnements, canal RPC). */
-const EmbedFrame: React.FC<Props> = ({ entry, core, view }) => {
+const EmbedFrame: React.FC<Props> = ({ entry, core, view, intents }) => {
   const container = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!container.current) return;
@@ -36,6 +39,8 @@ const EmbedFrame: React.FC<Props> = ({ entry, core, view }) => {
       locales: m.locales,
       // Table des routes du Core : `navigation.exists` et `NOT_FOUND` sur `navigate` (absente : non servie).
       ...(core.routeExists ? { routeExists: core.routeExists.bind(core) } : {}),
+      // Table d'intents de l'opérateur : `navigation.intent(slug, params)` → page de l'app fournisseuse (jamais choisie par l'appelante).
+      ...(intents && !view ? { intents: (slug: string, params: Record<string, unknown>) => resolveIntent(intents, slug, params) } : {}),
       limits: entry.limits,
       title: view ? `${m.title}` : m.title,
     });
@@ -46,7 +51,7 @@ const EmbedFrame: React.FC<Props> = ({ entry, core, view }) => {
       host.iframe.style.height = '100%';
     }
     return () => host.destroy();
-  }, [entry, core, view]);
+  }, [entry, core, view, intents]);
   // `data-egen-fill` sur la racine : le shell donne alors height:100% au conteneur single-spa
   // (#egen-apps-container > div:has(> [data-egen-fill])), ce qui rend la hauteur résolvable jusqu'à l'iframe.
   // Absente pour les vues d'extension : le slot gère la hauteur via navigation.resize.

@@ -6,7 +6,7 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { describeDeclarationDrift, EMBED_APP_NAME, REMOVED_CAPABILITIES, allowedContributions, buildEmbedConfig, buildEmbedRegistry, checkApproved, checkConfig, checkEmbedManifest, checkExtensionDecls, checkIframe, IFRAME_ALLOW_TOKENS, IFRAME_SANDBOX_TOKENS, iframeReport, checkLimits, contributionsOf, embedWarnings, slotCovers } from './embed-apps.mjs';
+import { describeDeclarationDrift, EMBED_APP_NAME, REMOVED_CAPABILITIES, allowedContributions, buildEmbedConfig, buildEmbedRegistry, checkApproved, checkConfig, checkEmbedManifest, checkExtensionDecls, checkIframe, checkIntentTable, resolveIntents, checkV2Fields, isInternalPath, IFRAME_ALLOW_TOKENS, IFRAME_SANDBOX_TOKENS, iframeReport, checkLimits, contributionsOf, embedWarnings, slotCovers } from './embed-apps.mjs';
 import { LOCK_FILE, LOCK_VERSION, RESERVED_ROUTES, loadExternalApps, sha256 } from './external-apps.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -30,7 +30,7 @@ const manifest = (over = {}) => ({
 const APPROVED = { notifications: {}, events: { publish: ['app.*'] }, extensions: { contribute: ['topbar-nav-slot', 'shell-rail-left-slot', 'topbar-actions-slot'] } };
 
 /** Dossier externe + verrou contenant une ou plusieurs apps embarquées. */
-function fixture(entries) {
+function fixture(entries, intents) {
   const dir = tmp();
   mkdirSync(join(dir, 'embed', 'manifests'), { recursive: true });
   const apps = {};
@@ -41,7 +41,7 @@ function fixture(entries) {
     writeFileSync(join(dir, file), e.rawOverride ?? raw);
     apps[e.lockName ?? m.name] = { kind: 'embed', version: m.version, manifestFile: file, manifestSha256: e.sha ?? sha256(raw), approved: e.approved ?? APPROVED, ...(e.limits ? { limits: e.limits } : {}), ...(e.config ? { config: e.config } : {}) };
   });
-  writeFileSync(join(dir, LOCK_FILE), JSON.stringify({ lockVersion: LOCK_VERSION, apps }));
+  writeFileSync(join(dir, LOCK_FILE), JSON.stringify({ lockVersion: LOCK_VERSION, apps, ...(intents !== undefined ? { intents } : {}) }));
   return dir;
 }
 const load = (dir, extra = {}) => loadExternalApps({ dir, spaPath: SPA, ...extra });
@@ -228,6 +228,20 @@ test('sync : écrit le manifeste figé et le verrou ; check conforme puis dériv
   assert.match(drift.stdout + drift.stderr, /dérive : le manifeste/);
 });
 
+test('sync : la table d’intents de l’opérateur est figée dans le verrou et appliquée au chargement ; une table invalide fait échouer', () => {
+  const root = syncRoot({ embed: [{ manifest: './egen-config.json', grants: { notifications: {} } }], intents: { 'dossier-ouvrir': { provider: '@civitas/esm-studio-app' } } }, v2());
+  const r = runSync(root);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const lock = JSON.parse(readFileSync(join(root, 'external-apps', LOCK_FILE), 'utf8'));
+  assert.deepEqual(lock.intents, { 'dossier-ouvrir': { provider: '@civitas/esm-studio-app' } });
+  assert.deepEqual(load(join(root, 'external-apps')).intents['dossier-ouvrir'], { app: '@civitas/esm-studio-app', route: 'studio', path: '/dossiers/:id' });
+  assert.equal(runSync(syncRoot({ embed: [{ manifest: './egen-config.json', grants: {} }], intents: { Mauvais: { provider: 'x' } } }, v2())).status, 1);
+  // un intent approuvé que le fournisseur ne déclare pas : le verrou est écrit mais l'app est signalée (mode strict : échec)
+  const strict = runSync(syncRoot({ embed: [{ manifest: './egen-config.json', grants: {} }], intents: { 'autre-chose': { provider: '@civitas/esm-studio-app' } } }, v2()), '--strict');
+  assert.equal(strict.status, 1);
+  assert.match(strict.stdout + strict.stderr, /ne le déclare pas/);
+});
+
 test('dérive : le résumé nomme le nom du module en premier, puis ce qui a changé', () => {
   const old = manifest({ name: '@civitas/esm-penpot-app', navigation: { mode: 'none' }, capabilities: {} });
   const now = manifest({ name: 'penpot', navigation: { mode: 'history', basePath: '/' }, capabilities: { navigation: {} } });
@@ -350,6 +364,82 @@ test('parité : les listes blanches d’iframe de l’outillage sont celles du p
   for (const iframe of [IFRAME_REQ, { sandbox: ['allow-top-navigation'] }, { allow: ['usb'] }, { sandbox: ['allow-downloads', 'allow-downloads'] }, { autre: [] }, [], 'x']) {
     assert.equal(checkIframe(iframe).length > 0, proto.validateIframeRights(iframe).length > 0, JSON.stringify(iframe));
   }
+});
+
+// ── manifeste v2 et intents (lot C4, docs/reforme-sdk-egen) ─────────────────
+const v2 = (over = {}) => manifest({ manifestVersion: 2, description: 'Dossiers', publisher: { name: 'Civitas', url: 'https://civitas.example' }, provides: [{ intent: 'dossier-ouvrir', path: '/dossiers/:id' }], ...over });
+
+test('manifeste v2 : accepté, champs v2 validés ; en v1 ils sont refusés', () => {
+  assert.deepEqual(checkEmbedManifest(v2()), []);
+  assert.deepEqual(checkEmbedManifest(v2({ technology: 'svelte' })), []);
+  assert.match(checkEmbedManifest(manifest({ provides: [{ intent: 'a-b', path: '/x' }] })).join(' '), /réservé à manifestVersion 2/);
+  assert.match(checkEmbedManifest(manifest({ manifestVersion: 3 })).join(' '), /1 ou 2 attendu/);
+  for (const bad of [{ provides: [{ intent: 'Dossier', path: '/x' }] }, { provides: [{ intent: 'dossier', path: '/x' }] }, { provides: [{ intent: 'a-b', path: 'x' }] }, { provides: [{ intent: 'a-b', path: '/x' }, { intent: 'a-b', path: '/y' }] }, { sdk: { range: 'latest' } }, { locales: ['fr_FR'] }, { integration: 'iframe' }, { entry: '//evil' }, { publisher: { name: '' } }]) {
+    assert.ok(checkEmbedManifest(v2(bad)).length > 0, JSON.stringify(bad));
+  }
+});
+
+test('parité : le manifeste v1/v2 reçoit le même verdict que le protocole publié', async (t) => {
+  let proto;
+  try {
+    proto = await import('@egen-civitas/esm-embed-protocol');
+  } catch {
+    return t.skip('@egen-civitas/esm-embed-protocol non installé (yarn install)');
+  }
+  const corpus = [manifest(), v2(), v2({ technology: 'vanilla' }), manifest({ provides: [] }), manifest({ manifestVersion: 3 }), v2({ provides: [{ intent: 'a-b', path: '/x' }, { intent: 'a-b', path: '/y' }] }), v2({ provides: [{ intent: 'a-b', path: 'x' }] }), v2({ provides: [{ intent: 'ab', path: '/x' }] }), v2({ sdk: { range: '^0.9.0' } }), v2({ sdk: { range: 'x' } }), v2({ locales: ['fr', 'en-GB'] }), v2({ locales: ['fr_FR'] }), v2({ entry: '/app' }), v2({ entry: 'app' }), v2({ integration: 'native' }), v2({ integration: 'x' }), v2({ configSchema: { type: 'object' } }), v2({ configSchema: 'x' })];
+  for (const m of corpus) {
+    assert.equal(checkEmbedManifest(m).length > 0, !proto.validateManifest(m).ok, JSON.stringify(m).slice(0, 160));
+  }
+  for (const p of ['/x', '/x/:id', 'x', '//x', '/\\x', '/http:x', '/a b', '', '/']) assert.equal(isInternalPath(p), proto.isInternalPath(p), JSON.stringify(p));
+});
+
+test('table d’intents de l’opérateur : forme', () => {
+  assert.deepEqual(checkIntentTable(undefined), []);
+  assert.deepEqual(checkIntentTable({ 'dossier-ouvrir': { provider: '@civitas/esm-studio-app' } }), []);
+  for (const bad of [[], 'x', { Dossier: { provider: 'a' } }, { 'dossier-ouvrir': 'a' }, { 'dossier-ouvrir': {} }, { 'dossier-ouvrir': { provider: 'a', autre: 1 } }, { 'dossier-ouvrir': { provider: 'A B' } }]) {
+    assert.ok(checkIntentTable(bad).length > 0, JSON.stringify(bad));
+  }
+});
+
+test('intents : actif seulement si l’opérateur l’approuve ET que le fournisseur le déclare', () => {
+  const dir = fixture([{ manifest: v2() }], { 'dossier-ouvrir': { provider: '@civitas/esm-studio-app' } });
+  const r = load(dir);
+  assert.deepEqual(r.intents, { 'dossier-ouvrir': { app: '@civitas/esm-studio-app', route: 'studio', path: '/dossiers/:id' } });
+  assert.equal(r.apps.some((a) => a.kind === 'intents'), false, 'aucun constat');
+  assert.deepEqual(JSON.parse(JSON.stringify(buildEmbedConfig(r.embed, r.intents))).intents, r.intents);
+});
+
+test('intents : déclaré mais non approuvé = sans effet (réserve) ; approuvé mais non déclaré = refusé (erreur)', () => {
+  const notApproved = load(fixture([{ manifest: v2() }]));
+  assert.deepEqual(notApproved.intents, {});
+  assert.match(notApproved.apps.find((a) => a.kind === 'intents').warnings.join(' '), /non approuvé/);
+
+  const undeclared = load(fixture([{ manifest: v2({ provides: [] }) }], { 'dossier-ouvrir': { provider: '@civitas/esm-studio-app' } }));
+  assert.deepEqual(undeclared.intents, {});
+  const rec = undeclared.apps.find((a) => a.kind === 'intents');
+  assert.equal(rec.status, 'rejected');
+  assert.match(rec.errors.join(' '), /ne le déclare pas/);
+
+  const unknown = load(fixture([{ manifest: v2() }], { 'dossier-ouvrir': { provider: '@autre/app' } }));
+  assert.match(unknown.apps.find((a) => a.kind === 'intents').errors.join(' '), /inconnu ou rejeté/);
+});
+
+test('intents : collision — deux apps déclarent le même intent, seul le fournisseur approuvé est servi', () => {
+  const a = v2();
+  const b = v2({ name: '@civitas/esm-autre-app', route: 'autre', url: 'https://autre.exemple.org' });
+  const dir = fixture([{ manifest: a }, { manifest: b }], { 'dossier-ouvrir': { provider: '@civitas/esm-autre-app' } });
+  const r = load(dir);
+  assert.equal(r.intents['dossier-ouvrir'].app, '@civitas/esm-autre-app');
+  assert.equal(r.intents['dossier-ouvrir'].route, 'autre');
+  assert.match(r.apps.find((x) => x.kind === 'intents').warnings.join(' '), /ignoré \(fournisseur approuvé : @civitas\/esm-autre-app\)/);
+});
+
+test('intents : un fournisseur dont l’app est rejetée ne sert rien ; une table invalide est refusée en bloc', () => {
+  const rejected = load(fixture([{ manifest: v2({ route: 'not-found' }) }], { 'dossier-ouvrir': { provider: '@civitas/esm-studio-app' } }));
+  assert.deepEqual(rejected.intents, {});
+  const bad = load(fixture([{ manifest: v2() }], { Dossier: { provider: 'x' } }));
+  assert.deepEqual(bad.intents, {});
+  assert.equal(bad.apps.find((x) => x.kind === 'intents').status, 'rejected');
 });
 
 test('contrat « page introuvable » : la route `not-found` est réservée au Core (sa page 404), aucune app ne peut la prendre', () => {

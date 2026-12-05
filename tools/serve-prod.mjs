@@ -166,7 +166,7 @@ function publishRegistries() {
         pages: [...(base.pages ?? []), ...ext.embedRegistry.pages],
         extensions: [...(base.extensions ?? []), ...ext.embedRegistry.extensions],
       };
-      embedConfigJson = JSON.stringify(buildEmbedConfig(ext.embed));
+      embedConfigJson = JSON.stringify(buildEmbedConfig(ext.embed, ext.intents));
     }
   }
   routesJson = JSON.stringify(merged);

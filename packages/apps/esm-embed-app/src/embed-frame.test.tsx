@@ -52,3 +52,21 @@ describe('EmbedFrame : contrat « page introuvable »', () => {
     expect(created[0].onNotFound).toBeUndefined();
   });
 });
+
+describe('EmbedFrame : intents approuvés par l’opérateur', () => {
+  const intents = { 'dossier-ouvrir': { app: 'dossiers', route: 'dossiers', path: '/dossiers/:id' } };
+
+  it('page avec table : navigation.intent est servie et résout vers la page de l’app fournisseuse', async () => {
+    render(<EmbedFrame entry={entry} core={core} intents={intents} />);
+    expect(typeof created[0].intents).toBe('function');
+    expect(await created[0].intents('dossier-ouvrir', { id: 7 })).toBe('/dossiers/dossiers/7');
+    expect(await created[0].intents('autre-chose', {})).toBeNull();
+  });
+
+  it('sans table (ancien embed-apps.json) ou en vue d’extension : non servie', () => {
+    render(<EmbedFrame entry={entry} core={core} />);
+    render(<EmbedFrame entry={entry} core={core} intents={intents} view={{ path: '/_egen/chip' }} />);
+    expect(created[0].intents).toBeUndefined();
+    expect(created[1].intents).toBeUndefined();
+  });
+});

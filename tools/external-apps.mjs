@@ -24,7 +24,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { EMBED_APP_NAME, allowedContributions, buildEmbedRegistry, checkApproved, checkConfig, checkEmbedManifest, checkLimits, embedWarnings, iframeReport } from './embed-apps.mjs';
+import { EMBED_APP_NAME, allowedContributions, buildEmbedRegistry, checkApproved, checkConfig, checkEmbedManifest, checkIntentTable, checkLimits, embedWarnings, iframeReport, resolveIntents } from './embed-apps.mjs';
 
 export const LOCK_FILE = 'external-apps.lock.json';
 export const LOCK_VERSION = 1;
@@ -153,7 +153,7 @@ function readJson(file) {
 export const RESERVED_ROUTES = new Set(['not-found']);
 
 export function loadExternalApps({ dir, spaPath, internalNames = new Set(), allowHttp = false, reservedRoutes = new Set() }) {
-  const out = { importMap: {}, routes: {}, mounts: new Map(), apps: [], embed: [], embedRegistry: { pages: [], extensions: [] } };
+  const out = { importMap: {}, routes: {}, mounts: new Map(), apps: [], embed: [], embedRegistry: { pages: [], extensions: [] }, intents: {} };
   const embedRoutes = new Set();
   const lockFile = join(dir, LOCK_FILE);
   if (!existsSync(lockFile)) return out;
@@ -280,6 +280,15 @@ export function loadExternalApps({ dir, spaPath, internalNames = new Set(), allo
     out.apps.push(rec);
   }
   out.embedRegistry = buildEmbedRegistry(out.embed);
+  // Intents (lot C4) : table de l'opérateur ∩ `provides` des apps embarquées acceptées. Les refus sont des erreurs du verrou, pas des apps.
+  const tableErrors = checkIntentTable(lock.intents);
+  const resolved = tableErrors.length ? { intents: {}, issues: tableErrors.map((message) => ({ level: 'error', message })) } : resolveIntents(lock.intents, out.embed);
+  out.intents = resolved.intents;
+  if (resolved.issues.length) {
+    const errors = resolved.issues.filter((i) => i.level === 'error').map((i) => i.message);
+    const warnings = resolved.issues.filter((i) => i.level === 'warn').map((i) => i.message);
+    out.apps.push({ name: 'intents', kind: 'intents', status: errors.length ? 'rejected' : 'accepted-with-warnings', errors, warnings });
+  }
   return out;
 }
 

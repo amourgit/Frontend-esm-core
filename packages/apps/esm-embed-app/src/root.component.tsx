@@ -2,9 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import EmbedFrame from './embed-frame.component';
 import { coreServices } from './lib/core-services';
-import { findEntry, getEmbedConfig, type EmbedEntry } from './lib/entries';
+import { findEntry, getEmbedConfig, type EmbedConfig, type EmbedEntry } from './lib/entries';
 
-type State = { status: 'loading' } | { status: 'ready'; entry: EmbedEntry } | { status: 'error'; message: string };
+type State = { status: 'loading' } | { status: 'ready'; entry: EmbedEntry; intents: EmbedConfig['intents'] } | { status: 'error'; message: string };
 
 /** Page d'une app embarquée : retrouve l'entrée dont la route correspond à l'URL du Core, puis monte son hôte. */
 const Root: React.FC = () => {
@@ -18,7 +18,7 @@ const Root: React.FC = () => {
       .then((config) => {
         const entry = findEntry(config, window.location.pathname, base);
         if (cancelled) return;
-        setState(entry ? { status: 'ready', entry } : { status: 'error', message: t('embedNotFound', "Cette application embarquée n'est pas déclarée.") });
+        setState(entry ? { status: 'ready', entry, intents: config.intents } : { status: 'error', message: t('embedNotFound', "Cette application embarquée n'est pas déclarée.") });
       })
       .catch(() => !cancelled && setState({ status: 'error', message: t('embedLoadError', "Impossible de charger la configuration des applications embarquées.") }));
     return () => {
@@ -28,7 +28,7 @@ const Root: React.FC = () => {
 
   if (state.status === 'loading') return <div role="status">{t('embedLoading', 'Chargement…')}</div>;
   if (state.status === 'error') return <div role="alert">{state.message}</div>;
-  return <EmbedFrame entry={state.entry} core={coreServices} />;
+  return <EmbedFrame entry={state.entry} core={coreServices} intents={state.intents} />;
 };
 
 export default Root;
