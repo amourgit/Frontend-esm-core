@@ -1,6 +1,6 @@
 # Suivi d'avancement — Architecture Tenant → Espace → Site → Apps
 
-> **Point de reprise** : phase 2 en cours (2.1 à 2.7 et 2.16 faites). Prochaine étape : **2.8** (URL et mémoire : lecture/écriture de `?space=`, anti-boucle).
+> **Point de reprise** : phase 2 en cours (2.1 à 2.8 et 2.16 faites). Prochaine étape : **2.9** (étendre le store existant : `enabled`, `levels`, `version`, `setSpaces`).
 > **Règle** : mettre à jour ce fichier à **chaque** étape terminée (case, commit, décisions, pièges) **avant** de pousser.
 > Dossier de conception : [`00-LISEZ-MOI.md`](./00-LISEZ-MOI.md). Guide du développeur : [`10-guide-developpeur.md`](./10-guide-developpeur.md).
 
@@ -10,7 +10,7 @@
 | --- | --- | --- | --- | --- |
 | 0 | [Cadrage, état de référence, branche](./phases/PHASE-00-cadrage.md) | 8 | 8 | Terminée |
 | 1 | [Interrupteur maître et canal `.env` (`EGEN_CTX_*`)](./phases/PHASE-01-interrupteur-et-env.md) | 16 | 15 | En cours |
-| 2 | [Noyau de contexte (modèle, sources, store, URL)](./phases/PHASE-02-noyau-de-contexte.md) | 16 | 8 | En cours |
+| 2 | [Noyau de contexte (modèle, sources, store, URL)](./phases/PHASE-02-noyau-de-contexte.md) | 16 | 9 | En cours |
 | 3 | [Moteur de filtrage par Espace et par Site](./phases/PHASE-03-moteur-de-filtrage.md) | 13 | 0 | À faire |
 | 4 | [Déclarations par les apps (internes et externes) et affectations](./phases/PHASE-04-declarations-des-apps.md) | 13 | 0 | En cours |
 | 5 | [Reconstruction de l'app « Sites »](./phases/PHASE-05-app-sites.md) | 11 | 0 | À faire |
@@ -20,7 +20,7 @@
 | 9 | [Durcissement : accessibilité, i18n, performance, sécurité, hors-ligne, multi-tenant](./phases/PHASE-09-durcissement.md) | 11 | 0 | À faire |
 | 10 | [Documentation, tests d'architecture, release, migration](./phases/PHASE-10-documentation-et-livraison.md) | 9 | 0 | À faire |
 | 11 | [Horizon (hors périmètre immédiat, cadré)](./phases/PHASE-11-horizon.md) | 0 | 0 | À faire |
-| **Total** | | **130** | **31** | |
+| **Total** | | **130** | **32** | |
 
 Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait · `[!]` bloqué (voir §5 Questions).
 
@@ -83,7 +83,7 @@ Format d'une ligne : `- [ ] **N.M** Titre — _commit/PR :_ — _notes :_`
 - [x] **2.5** Validation tolérante et tampon de diagnostic — _commit/PR :_ Core, voir §8 — _notes :_ `kernel/validate.ts` (`validateRuntimeConfig` : ids invalides, noms manquants → id, parent introuvable / son propre parent / cycle via `buildSiteTree` réutilisé, espace par défaut inconnu ou désactivé, références d'espaces inconnues → « tous », routes dangereuses refusées — `findDuplicateIds` pour les doublons d'une même couche) + `kernel/diagnostics.ts` (tampon par source, console une seule fois par code+cible, abonnements) + `kernel/issues.ts` ; 54 tests dont 11 entrées absurdes et 300 configurations pseudo-aléatoires (graine fixe), chaîne de 5 000 niveaux ; 288 tests au total. Correctif au passage : `withDefaults` conserve une route vide explicite (`??` au lieu de `||`)
 - [x] **2.6** Lien Espace ↔ Site dans le registre — _commit/PR :_ Core, voir §8 — _notes :_ `kernel/registry.ts` : `sitesVisibleInSpace` (appartenance `spaces`, héritage du parent, `*`/vide = tous, parent inconnu n'masque pas l'enfant, cycles tolérés, 5 000 niveaux) et `ancestorsOf` (plus proche → plus lointain, site inclus) ; `SiteNode.spaces` ; sites déclarés par les apps : `spaces` valide conservé, invalide ignoré (avance 4.3) ; `useSiteRegistry` : sélecteurs filtrés par l'Espace actif, registre PUBLIÉ complet, site actif invisible remplacé par le Site par défaut au changement d'Espace ; mode `spaces` : registre non lu (déjà garanti par `ContextGate`). 450 tests
 - [x] **2.7** `kernel/active-context.ts` : résolution du contexte actif — _commit/PR :_ Core, voir §8 — _notes :_ `kernel/active-context.ts` : `resolveActive` pure — Espace : URL > courant > mémoire > défaut > premier ; Site : URL > courant > Site par défaut > premier visible, jamais mémorisé ; choix invalides écartés ; **jamais « aucun »** en mode actif (D30) ; niveaux éteints → `null` ; 18 tests (table de priorités, invariant, pureté). Pas encore branchée au store (étape 2.11)
-- [ ] **2.8** URL et mémoire : entrées et sorties — _commit/PR :_ — _notes :_
+- [x] **2.8** URL et mémoire : entrées et sorties — _commit/PR :_ Core, voir §8 — _notes :_ `kernel/url-sync.ts` (`readSpaceFromUrl` : valeur d'URL = entrée non fiable, id valide seulement ; `urlWithSpace` préserve chemin/paramètres/ancre et retourne `null` si déjà correct = anti-boucle ; `writeSpaceToUrl` en `replaceState` jamais `pushState`, état d'historique conservé ; `subscribeUrl` popstate + routage single-spa ; `EGEN_CTX_URL_SYNC`/`EGEN_CTX_SPACE_PARAM`) + `kernel/remember.ts` (`localStorage`, jamais le site, clé `egen:ctx:space` ou préfixée tenant, stockage qui lève → jamais d'exception, valeur altérée ignorée, `EGEN_CTX_REMEMBER`) ; 26 tests. Pas encore branchés au démarrage (2.11)
 - [ ] **2.9** Étendre le store existant (sans le casser) — _commit/PR :_ — _notes :_
 - [ ] **2.10** Publier le store neutre complet — _commit/PR :_ — _notes :_
 - [ ] **2.11** Câblage dans `startupApp()` — _commit/PR :_ — _notes :_
