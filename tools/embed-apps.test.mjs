@@ -372,7 +372,7 @@ async function waitFor(url, tries = 50) {
 async function withServer({ embedAppBuilt }, fn) {
   const root = tmp();
   mkdirSync(join(root, 'tools'));
-  for (const f of ['serve-prod.mjs', 'external-apps.mjs', 'embed-apps.mjs', 'runtime-config.mjs', 'oidc-bootstrap.js']) cpSync(join(HERE, f), join(root, 'tools', f));
+  for (const f of ['serve-prod.mjs', 'ctx-env.mjs', 'external-apps.mjs', 'embed-apps.mjs', 'runtime-config.mjs', 'oidc-bootstrap.js']) cpSync(join(HERE, f), join(root, 'tools', f));
   const mkApp = (dir, name, pages) => {
     mkdirSync(join(root, 'packages/apps', dir, 'dist'), { recursive: true });
     mkdirSync(join(root, 'packages/apps', dir, 'src'), { recursive: true });
