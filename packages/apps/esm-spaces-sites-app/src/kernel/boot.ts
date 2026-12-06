@@ -1,7 +1,7 @@
 import { defineConfigSchema, getConfig } from '@egen-civitas/esm-framework';
 import { configSchema } from '../config-schema';
 import { initializeSpaces, setContextLevels } from '../store/spaces-sites.store';
-import { contextFromDeployment, publishContributionContext, withDefaultsFrom } from './contribution-context';
+import { contextFromDeployment, publishContributionContext, startContextPublisher } from './contribution-context';
 import { assertDeploymentValid, readDeployment } from './deployment';
 import { setIssues } from './diagnostics';
 import { toStoreSpaces } from './store-mappers';
@@ -28,6 +28,8 @@ export function startContextSystem(moduleName: string): void {
   assertDeploymentValid(deployment);
 
   defineConfigSchema(moduleName, configSchema);
+  // Le store neutre suit le store principal (Espace/Site actifs, défauts, ancêtres) : lecteurs sans dépendance de code.
+  startContextPublisher();
 
   // Dès le chargement de l'app, avant même que la TopBar monte les sélecteurs : la navigation n'a pas à attendre
   // pour savoir dans quel Espace elle se trouve et quel est l'Espace par défaut.
@@ -35,7 +37,6 @@ export function startContextSystem(moduleName: string): void {
     const { config: structure, issues } = resolveStructure({ configRaw: raw }, deployment);
     setIssues('config', issues);
     initializeSpaces(toStoreSpaces(structure.spaces), structure.defaultSpaceId);
-    publishContributionContext(withDefaultsFrom(contextFromDeployment(deployment), structure));
   };
 
   // La configuration est lue une fois ; si elle est illisible, la structure du système suffit (l'Espace par défaut existe

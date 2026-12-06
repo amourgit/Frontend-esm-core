@@ -1,6 +1,8 @@
 import { getGlobalStore } from '@egen-civitas/esm-framework';
 import { isEqual } from 'lodash-es';
+import { getSpacesSitesStore, type SpacesSitesState } from '../store/spaces-sites.store';
 import { type DeploymentConfig } from './deployment';
+import { ancestorsOf } from './registry';
 
 // =============================================================================
 //  STORE NEUTRE `egen-contribution-context`
@@ -66,18 +68,45 @@ export function contextFromDeployment(deployment: DeploymentConfig): Contributio
   };
 }
 
-/** Le même contexte, avec les éléments par défaut de la structure résolue (un niveau éteint n'a pas de défaut). */
-export function withDefaultsFrom(
-  context: ContributionContext,
-  structure: { defaultSpaceId: string; defaultSiteId: string },
-): ContributionContext {
+/** Les ancêtres du site actif, mémoïsés sur (registre, site actif) : le calcul n'est refait que si l'un des deux change. */
+let ancestorsMemo: { sites: SpacesSitesState['sites']; siteId: string | null; chain: string[] } | null = null;
+function memoizedAncestors(sites: SpacesSitesState['sites'], siteId: string | null): string[] {
+  if (ancestorsMemo && ancestorsMemo.sites === sites && ancestorsMemo.siteId === siteId) return ancestorsMemo.chain;
+  const chain = ancestorsOf(sites, siteId);
+  ancestorsMemo = { sites, siteId, chain };
+  return chain;
+}
+
+/**
+ * Le contexte de contribution qui découle de l'état du store principal : niveaux actifs, Espace et Site ACTIFS, éléments
+ * PAR DÉFAUT et chaîne d'ancêtres du site actif. Un niveau éteint n'a ni valeur active, ni défaut, ni ancêtre.
+ * Les affectations (`overrides`) sont conservées telles quelles (elles viennent de la configuration, phase 4).
+ */
+export function deriveContributionContext(state: SpacesSitesState, previous: ContributionContext): ContributionContext {
+  const { spaces: spacesOn, sites: sitesOn } = state.levels;
   return {
-    ...context,
-    defaults: {
-      spaces: context.levels.spaces ? structure.defaultSpaceId || null : null,
-      sites: context.levels.sites ? structure.defaultSiteId || null : null,
-    },
+    enabled: state.enabled,
+    levels: { spaces: spacesOn, sites: sitesOn },
+    active: { spaces: spacesOn ? state.spaceId : null, sites: sitesOn ? state.siteId : null },
+    defaults: { spaces: spacesOn ? state.defaultSpaceId : null, sites: sitesOn ? state.defaultSiteId : null },
+    ancestors: { sites: sitesOn ? memoizedAncestors(state.sites, state.siteId) : [] },
+    overrides: previous.overrides,
+    version: 1,
   };
+}
+
+/**
+ * Tient le store neutre À JOUR : à chaque changement du store principal (Espace actif, site actif, registre, défauts),
+ * le contexte de contribution est recalculé et republié — seulement s'il a réellement changé (idempotent).
+ * Retourne la fonction d'arrêt. Le noyau en est l'UNIQUE écrivain.
+ */
+export function startContextPublisher(): () => void {
+  const source = getSpacesSitesStore();
+  const sync = (state: SpacesSitesState) =>
+    publishContributionContext(deriveContributionContext(state, getContributionContextStore().getState()));
+  sync(source.getState());
+  // L'état est relu dans l'écouteur (on n'en dépend pas de ses arguments : ils varient selon l'implémentation du store).
+  return source.subscribe(() => sync(source.getState()));
 }
 
 /**
