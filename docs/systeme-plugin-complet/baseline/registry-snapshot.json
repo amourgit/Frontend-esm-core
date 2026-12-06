@@ -1,0 +1,1532 @@
+{
+  "schema": 1,
+  "totals": {
+    "apps": 29,
+    "pages": 18,
+    "extensions": 86,
+    "modals": 3,
+    "slots": 19
+  },
+  "apps": {
+    "@egen/esm-annuaire-app": {
+      "dir": "esm-annuaire-app",
+      "pages": [
+        {
+          "component": "root",
+          "route": "annuaire",
+          "online": true,
+          "offline": false
+        }
+      ],
+      "extensions": [
+        {
+          "name": "annuaire-rail",
+          "slot": "shell-rail-left-slot",
+          "component": "railPanel",
+          "order": 10,
+          "online": true,
+          "offline": false,
+          "meta": {
+            "title": "Annuaire",
+            "icon": "Users",
+            "order": 10,
+            "global": true
+          }
+        },
+        {
+          "name": "annuaire-nav-contacts",
+          "slot": "topbar-nav-slot",
+          "component": "navEntry",
+          "order": 510,
+          "online": true,
+          "offline": false,
+          "meta": {
+            "section": "annuaire",
+            "sectionLabel": "Annuaire",
+            "group": "collaborateurs",
+            "groupLabel": "Collaborateurs",
+            "label": "Tous les Contacts",
+            "description": "Recherche par nom, poste, email et téléphone",
+            "icon": "Contact",
+            "route": "annuaire/contacts"
+          }
+        },
+        {
+          "name": "annuaire-nav-organigramme",
+          "slot": "topbar-nav-slot",
+          "component": "navEntry",
+          "order": 520,
+          "online": true,
+          "offline": false,
+          "meta": {
+            "section": "annuaire",
+            "sectionLabel": "Annuaire",
+            "group": "collaborateurs",
+            "groupLabel": "Collaborateurs",
+            "label": "Organigramme",
+            "description": "Structure hiérarchique et directions",
+            "icon": "Layers",
+            "route": "annuaire/organigramme"
+          }
+        },
+        {
+          "name": "annuaire-nav-structures",
+          "slot": "topbar-nav-slot",
+          "component": "navEntry",
+          "order": 530,
+          "online": true,
+          "offline": false,
+          "meta": {
+            "section": "annuaire",
+            "sectionLabel": "Annuaire",
+            "group": "structures",
+            "groupLabel": "Structures & Sites",
+            "label": "Pôles & Directions",
+            "description": "Départements administratifs et opérationnels",
+            "icon": "Building2",
+            "route": "annuaire/structures"
+          }
+        },
+        {
+          "name": "annuaire-home-directory-section",
+          "slot": "home-sections",
+          "component": "homeDirectorySection",
+          "order": 50,
+          "online": true,
+          "offline": false,
+          "meta": {
+            "title": "Annuaire"
+          }
+        }
+      ],
+      "modals": []
+    },
+    "@egen/esm-appearance-app": {
+      "dir": "esm-appearance-app",
+      "pages": [],
+      "extensions": [
+        {
+          "name": "fullscreen-toggle",
+          "slot": "topbar-slot",
+          "component": "fullscreenToggle",
+          "order": 60,
+          "online": true,
+          "offline": true,
+          "meta": {
+            "global": true,
+            "topbar": {
+              "level": "main",
+              "rank": 10,
+              "region": "right",
+              "order": 60
+            }
+          }
+        },
+        {
+          "name": "theme-toggle",
+          "slot": "topbar-slot",
+          "component": "themeToggle",
+          "order": 70,
+          "online": true,
+          "offline": true,
+          "meta": {
+            "global": true,
+            "topbar": {
+              "level": "main",
+              "rank": 10,
+              "region": "right",
+              "order": 70,
+              "persistent": true
+            }
+          }
+        }
+      ],
+      "modals": []
+    },
+    "@egen/esm-branding-app": {
+      "dir": "esm-branding-app",
+      "pages": [],
+      "extensions": [
+        {
+          "name": "brand-logo",
+          "slot": "topbar-slot",
+          "component": "brandLogo",
+          "order": 0,
+          "online": true,
+          "offline": true,
+          "meta": {
+            "global": true,
+            "topbar": {
+              "level": "main",
+              "rank": 10,
+              "region": "left",
+              "order": 0
+            }
+          }
+        },
+        {
+          "name": "loading-screen",
+          "slot": "loading-screen-slot",
+          "component": "loadingScreen",
+          "order": 0,
+          "online": true,
+          "offline": true,
+          "meta": {
+            "global": true
+          }
+        },
+        {
+          "name": "social-links",
+          "slot": "staggered-menu-slot",
+          "component": "socialLinks",
+          "order": 0,
+          "online": true,
+          "offline": true,
+          "meta": {
+            "global": true,
+            "title": "Réseaux sociaux",
+            "titleKey": "socialLinks",
+            "area": "bottom",
+            "showTitle": false
+          }
+        }
+      ],
+      "modals": []
+    },
+    "@egen/esm-clock-app": {
+      "dir": "esm-clock-app",
+      "pages": [],
+      "extensions": [
+        {
+          "name": "clock",
+          "slot": "topbar-slot",
+          "component": "clock",
+          "order": 100,
+          "online": true,
+          "offline": true,
+          "meta": {
+            "global": true,
+            "topbar": {
+              "level": "main",
+              "rank": 10,
+              "region": "right",
+              "order": 100
+            }
+          }
+        }
+      ],
+      "modals": []
+    },
+    "@egen/esm-devtools-app": {
+      "dir": "esm-devtools-app",
+      "pages": [],
+      "extensions": [],
+      "modals": [
+        {
+          "name": "importmap-override-modal",
+          "component": "importmapOverrideModal"
+        }
+      ]
+    },
+    "@egen/esm-embed-app": {
+      "dir": "esm-embed-app",
+      "pages": [],
+      "extensions": [],
+      "modals": []
+    },
+    "@egen/esm-footer-app": {
+      "dir": "esm-footer-app",
+      "pages": [
+        {
+          "component": "root",
+          "online": true,
+          "offline": true
+        }
+      ],
+      "extensions": [],
+      "modals": []
+    },
+    "@egen/esm-help-menu-app": {
+      "dir": "esm-help-menu-app",
+      "pages": [],
+      "extensions": [
+        {
+          "name": "help",
+          "slot": "shell-rail-bottom-slot",
+          "component": "helpPanel",
+          "order": 90,
+          "online": true,
+          "offline": true,
+          "meta": {
+            "title": "Aide",
+            "titleKey": "help",
+            "icon": "CircleHelp",
+            "order": 90,
+            "global": true,
+            "rail": "right"
+          }
+        },
+        {
+          "name": "release-notes",
+          "slot": "help-menu-slot",
+          "component": "releaseNotes",
+          "online": true,
+          "offline": true
+        },
+        {
+          "name": "docs",
+          "slot": "help-menu-slot",
+          "component": "docs",
+          "online": true,
+          "offline": true
+        },
+        {
+          "name": "contact-us",
+          "slot": "help-menu-slot",
+          "component": "contact",
+          "online": true,
+          "offline": true
+        }
+      ],
+      "modals": []
+    },
+    "@egen/esm-home-app": {
+      "dir": "esm-home-app",
+      "pages": [
+        {
+          "component": "root",
+          "route": "home",
+          "online": true,
+          "offline": false
+        }
+      ],
+      "extensions": [
+        {
+          "name": "home-nav-accueil",
+          "slot": "topbar-nav-slot",
+          "component": "navEntry",
+          "order": 0,
+          "online": true,
+          "offline": false,
+          "meta": {
+            "section": "home",
+            "sectionLabel": "Accueil",
+            "label": "Accueil",
+            "route": "home"
+          }
+        },
+        {
+          "name": "home-app-toolbar",
+          "slot": "topbar-slot",
+          "component": "appToolbar",
+          "order": 0,
+          "online": true,
+          "offline": false,
+          "meta": {
+            "topbar": {
+              "level": "navigation",
+              "rank": 20,
+              "region": "left",
+              "order": 0
+            }
+          }
+        },
+        {
+          "name": "home-social-links-section",
+          "slot": "home-sections",
+          "component": "homeSocialLinksSection",
+          "order": 90,
+          "online": true,
+          "offline": false,
+          "meta": {
+            "title": "Nous suivre"
+          }
+        }
+      ],
+      "modals": []
+    },
+    "@egen/esm-implementer-tools-app": {
+      "dir": "esm-implementer-tools-app",
+      "pages": [
+        {
+          "component": "implementerTools",
+          "route": true
+        }
+      ],
+      "extensions": [
+        {
+          "name": "implementer-tools",
+          "slot": "shell-rail-bottom-slot",
+          "component": "implementerToolsPanel",
+          "order": 20,
+          "online": true,
+          "offline": true,
+          "meta": {
+            "title": "Implementer Tools",
+            "titleKey": "implementerTools",
+            "iconUrl": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z'/%3E%3C/svg%3E",
+            "order": 20,
+            "global": true,
+            "rail": "right"
+          }
+        }
+      ],
+      "modals": []
+    },
+    "@egen/esm-informations-app": {
+      "dir": "esm-informations-app",
+      "pages": [
+        {
+          "component": "root",
+          "route": "informations",
+          "online": true,
+          "offline": false
+        }
+      ],
+      "extensions": [
+        {
+          "name": "informations-rail",
+          "slot": "shell-rail-left-slot",
+          "component": "railPanel",
+          "order": 20,
+          "online": true,
+          "offline": false,
+          "meta": {
+            "title": "News",
+            "icon": "Newspaper",
+            "order": 20,
+            "global": true
+          }
+        },
+        {
+          "name": "informations-nav-news-1",
+          "slot": "topbar-nav-slot",
+          "component": "navEntry",
+          "order": 10,
+          "online": true,
+          "offline": false,
+          "meta": {
+            "section": "informations",
+            "sectionLabel": "Informations",
+            "group": "news",
+            "groupLabel": "News et Publications",
+            "label": "À la Une",
+            "description": "Les grands titres, reportages et actualités phares",
+            "icon": "Star",
+            "route": "informations/news"
+          }
+        },
+        {
+          "name": "informations-nav-news-2",
+          "slot": "topbar-nav-slot",
+          "component": "navEntry",
+          "order": 20,
+          "online": true,
+          "offline": false,
+          "meta": {
+            "section": "informations",
+            "sectionLabel": "Informations",
+            "group": "news",
+            "groupLabel": "News et Publications",
+            "label": "Articles & Dossiers",
+            "description": "Analyses de fond, retours d'expérience et tribunes",
+            "icon": "BookOpen",
+            "route": "informations/news"
+          }
+        },
+        {
+          "name": "informations-nav-news-3",
+          "slot": "topbar-nav-slot",
+          "component": "navEntry",
+          "order": 30,
+          "online": true,
+          "offline": false,
+          "meta": {
+            "section": "informations",
+            "sectionLabel": "Informations",
+            "group": "news",
+            "groupLabel": "News et Publications",
+            "label": "Toutes les Publications",
+            "description": "Flux complet des publications internes",
+            "icon": "Newspaper",
+            "route": "informations/news"
+          }
+        },
+        {
+          "name": "informations-nav-news-4",
+          "slot": "topbar-nav-slot",
+          "component": "navEntry",
+          "order": 40,
+          "online": true,
+          "offline": false,
+          "meta": {
+            "section": "informations",
+            "sectionLabel": "Informations",
+            "group": "news",
+            "groupLabel": "News et Publications",
+            "label": "Revue de Presse",
+            "description": "Veille médiatique, secteur public et écosystème",
+            "icon": "Globe",
+            "route": "informations/news"
+          }
+        },
+        {
+          "name": "informations-nav-annonces-1",
+          "slot": "topbar-nav-slot",
+          "component": "navEntry",
+          "order": 50,
+          "online": true,
+          "offline": false,
+          "meta": {
+            "section": "informations",
+            "sectionLabel": "Informations",
+            "group": "annonces",
+            "groupLabel": "Annonces",
+            "label": "Salle des Annonces",
+            "description": "Tableau officiel d'affichage et communiqués",
+            "icon": "Megaphone",
+            "route": "informations/annonces"
+          }
+        },
+        {
+          "name": "informations-nav-annonces-2",
+          "slot": "topbar-nav-slot",
+          "component": "navEntry",
+          "order": 60,
+          "online": true,
+          "offline": false,
+          "meta": {
+            "section": "informations",
+            "sectionLabel": "Informations",
+            "group": "annonces",
+            "groupLabel": "Annonces",
+            "label": "Communiqués Officiels",
+            "description": "Notes de la Direction et décrets institutionnels",
+            "icon": "FileCheck",
+            "route": "informations/annonces"
+          }
+        },
+        {
+          "name": "informations-nav-annonces-3",
+          "slot": "topbar-nav-slot",
+          "component": "navEntry",
+          "order": 70,
+          "online": true,
+          "offline": false,
+          "meta": {
+            "section": "informations",
+            "sectionLabel": "Informations",
+            "group": "annonces",
+            "groupLabel": "Annonces",
+            "label": "Flash Info Entreprise",
+            "description": "Alertes prioritaires et alertes météo / sécurité",
+            "icon": "Radio",
+            "route": "informations/annonces"
+          }
+        },
+        {
+          "name": "informations-nav-annonces-4",
+          "slot": "topbar-nav-slot",
+          "component": "navEntry",
+          "order": 80,
+          "online": true,
+          "offline": false,
+          "meta": {
+            "section": "informations",
+            "sectionLabel": "Informations",
+            "group": "annonces",
+            "groupLabel": "Annonces",
+            "label": "Directives & Circulaires",
+            "description": "Instructions de service et règlements internes",
+            "icon": "FileText",
+            "route": "informations/annonces"
+          }
+        },
+        {
+          "name": "informations-nav-agenda-1",
+          "slot": "topbar-nav-slot",
+          "component": "navEntry",
+          "order": 90,
+          "online": true,
+          "offline": false,
+          "meta": {
+            "section": "informations",
+            "sectionLabel": "Informations",
+            "group": "agenda",
+            "groupLabel": "Agenda",
+            "label": "Calendrier d'Équipe",
+            "description": "Planning partagé et réunions de travail",
+            "icon": "CalendarCheck",
+            "route": "informations/agenda"
+          }
+        },
+        {
+          "name": "informations-nav-agenda-2",
+          "slot": "topbar-nav-slot",
+          "component": "navEntry",
+          "order": 100,
+          "online": true,
+          "offline": false,
+          "meta": {
+            "section": "informations",
+            "sectionLabel": "Informations",
+            "group": "agenda",
+            "groupLabel": "Agenda",
+            "label": "Événements & Séminaires",
+            "description": "Conférences, salons, webinaires et ateliers",
+            "icon": "Calendar",
+            "route": "informations/agenda"
+          }
+        },
+        {
+          "name": "informations-nav-agenda-3",
+          "slot": "topbar-nav-slot",
+          "component": "navEntry",
+          "order": 110,
+          "online": true,
+          "offline": false,
+          "meta": {
+            "section": "informations",
+            "sectionLabel": "Informations",
+            "group": "agenda",
+            "groupLabel": "Agenda",
+            "label": "Réservation de Salles",
+            "description": "Salles de conférence, visioconférences et véhicules",
+            "icon": "Compass",
+            "route": "informations/agenda"
+          }
+        },
+        {
+          "name": "informations-nav-agenda-4",
+          "slot": "topbar-nav-slot",
+          "component": "navEntry",
+          "order": 120,
+          "online": true,
+          "offline": false,
+          "meta": {
+            "section": "informations",
+            "sectionLabel": "Informations",
+            "group": "agenda",
+            "groupLabel": "Agenda",
+            "label": "Jalons & Comités",
+            "description": "Comités de pilotage et échéances réglementaires",
+            "icon": "Zap",
+            "route": "informations/agenda"
+          }
+        },
+        {
+          "name": "informations-home-hero-section",
+          "slot": "home-sections",
+          "component": "homeHeroSection",
+          "order": 10,
+          "online": true,
+          "offline": false,
+          "meta": {
+            "title": "À la une"
+          }
+        },
+        {
+          "name": "informations-home-news-section",
+          "slot": "home-sections",
+          "component": "homeNewsSection",
+          "order": 20,
+          "online": true,
+          "offline": false,
+          "meta": {
+            "title": "Actualités"
+          }
+        },
+        {
+          "name": "informations-home-announcements-section",
+          "slot": "home-sections",
+          "component": "homeAnnouncementsSection",
+          "order": 30,
+          "online": true,
+          "offline": false,
+          "meta": {
+            "title": "Annonces"
+          }
+        },
+        {
+          "name": "informations-home-events-section",
+          "slot": "home-sections",
+          "component": "homeEventsSection",
+          "order": 40,
+          "online": true,
+          "offline": false,
+          "meta": {
+            "title": "Événements à venir"
+          }
+        }
+      ],
+      "modals": []
+    },
+    "@egen/esm-language-app": {
+      "dir": "esm-language-app",
+      "pages": [],
+      "extensions": [
+        {
+          "name": "language-switcher",
+          "slot": "topbar-slot",
+          "component": "languageSwitcher",
+          "order": 10,
+          "online": true,
+          "offline": true,
+          "meta": {
+            "global": true,
+            "topbar": {
+              "level": "main",
+              "rank": 10,
+              "region": "right",
+              "order": 10
+            }
+          }
+        },
+        {
+          "name": "change-language",
+          "slot": "user-panel-slot",
+          "component": "changeLanguageLink",
+          "order": 1,
+          "online": true,
+          "offline": true
+        }
+      ],
+      "modals": []
+    },
+    "@egen/esm-launcher-app": {
+      "dir": "esm-launcher-app",
+      "pages": [],
+      "extensions": [
+        {
+          "name": "topbar-divider",
+          "slot": "topbar-slot",
+          "component": "divider",
+          "order": 20,
+          "online": true,
+          "offline": true,
+          "meta": {
+            "global": true,
+            "topbar": {
+              "level": "main",
+              "rank": 10,
+              "region": "right",
+              "order": 20
+            }
+          }
+        },
+        {
+          "name": "app-launcher",
+          "slot": "topbar-slot",
+          "component": "launcher",
+          "order": 30,
+          "online": true,
+          "offline": true,
+          "meta": {
+            "global": true,
+            "topbar": {
+              "level": "main",
+              "rank": 10,
+              "region": "right",
+              "order": 30
+            }
+          }
+        }
+      ],
+      "modals": []
+    },
+    "@egen/esm-login-app": {
+      "dir": "esm-login-app",
+      "pages": [
+        {
+          "component": "root",
+          "route": "login",
+          "online": true,
+          "offline": true
+        },
+        {
+          "component": "root",
+          "route": "logout",
+          "online": true,
+          "offline": true
+        },
+        {
+          "component": "root",
+          "route": "change-password",
+          "online": true,
+          "offline": true
+        }
+      ],
+      "extensions": [
+        {
+          "name": "logout-button",
+          "slot": "user-panel-bottom-slot",
+          "component": "logoutButton",
+          "online": true,
+          "offline": true
+        },
+        {
+          "name": "password-changer",
+          "slot": "user-panel-slot",
+          "component": "changePasswordLink",
+          "online": true,
+          "offline": true
+        }
+      ],
+      "modals": [
+        {
+          "name": "change-password-modal",
+          "component": "changePasswordModal"
+        }
+      ]
+    },
+    "@egen/esm-logs-app": {
+      "dir": "esm-logs-app",
+      "pages": [
+        {
+          "component": "root",
+          "online": true,
+          "offline": true
+        }
+      ],
+      "extensions": [
+        {
+          "name": "logs",
+          "slot": "shell-rail-bottom-slot",
+          "component": "logsPanel",
+          "order": 10,
+          "online": true,
+          "offline": true,
+          "meta": {
+            "title": "Logs système",
+            "titleKey": "logs",
+            "icon": "Terminal",
+            "order": 10,
+            "global": true,
+            "rail": "left"
+          }
+        }
+      ],
+      "modals": []
+    },
+    "@egen/esm-navigation-app": {
+      "dir": "esm-navigation-app",
+      "pages": [],
+      "extensions": [
+        {
+          "name": "topbar-navigation",
+          "slot": "topbar-slot",
+          "component": "navigation",
+          "order": 0,
+          "online": true,
+          "offline": true,
+          "meta": {
+            "global": true,
+            "topbar": {
+              "level": "navigation",
+              "rank": 20,
+              "region": "center",
+              "order": 0
+            }
+          }
+        },
+        {
+          "name": "link",
+          "component": "linkComponent",
+          "online": true,
+          "offline": true
+        },
+        {
+          "name": "breadcrumb-item",
+          "component": "breadcrumbItem",
+          "online": true,
+          "offline": true
+        }
+      ],
+      "modals": []
+    },
+    "@egen/esm-not-found-app": {
+      "dir": "esm-not-found-app",
+      "pages": [
+        {
+          "component": "root",
+          "online": true,
+          "offline": false
+        }
+      ],
+      "extensions": [],
+      "modals": []
+    },
+    "@egen/esm-notifications-app": {
+      "dir": "esm-notifications-app",
+      "pages": [
+        {
+          "component": "root",
+          "online": true,
+          "offline": true
+        }
+      ],
+      "extensions": [
+        {
+          "name": "notifications",
+          "slot": "shell-rail-right-slot",
+          "component": "notificationsPanel",
+          "order": 10,
+          "online": true,
+          "offline": true,
+          "meta": {
+            "title": "Notifications",
+            "titleKey": "notifications",
+            "icon": "Bell",
+            "order": 10
+          }
+        }
+      ],
+      "modals": []
+    },
+    "@egen/esm-offline-tools-app": {
+      "dir": "esm-offline-tools-app",
+      "pages": [
+        {
+          "component": "offlineTools",
+          "route": "offline-tools",
+          "online": true,
+          "offline": true
+        }
+      ],
+      "extensions": [
+        {
+          "name": "offline-tools-rail",
+          "slot": "shell-rail-left-slot",
+          "component": "offlineToolsRail",
+          "order": 30,
+          "online": true,
+          "offline": true,
+          "meta": {
+            "title": "Outils hors ligne",
+            "titleKey": "offlineToolsAppMenuLink",
+            "icon": "Radio",
+            "order": 30,
+            "compartment": {
+              "height": 40,
+              "minHeight": 20,
+              "maxHeight": 70
+            }
+          }
+        },
+        {
+          "name": "offline-tools-nav-home",
+          "slot": "topbar-nav-slot",
+          "component": "offlineToolsNavEntry",
+          "order": 600,
+          "online": true,
+          "offline": true,
+          "meta": {
+            "section": "offline-tools",
+            "sectionLabel": "Outils hors ligne",
+            "sectionLabelKey": "offlineToolsAppMenuLink",
+            "label": "Accueil",
+            "labelKey": "home",
+            "description": "Vue d'ensemble des données et actions hors ligne",
+            "icon": "House",
+            "route": "offline-tools"
+          }
+        },
+        {
+          "name": "offline-tools-nav-entities",
+          "slot": "topbar-nav-slot",
+          "component": "offlineToolsNavEntry",
+          "order": 610,
+          "online": true,
+          "offline": true,
+          "meta": {
+            "section": "offline-tools",
+            "sectionLabel": "Outils hors ligne",
+            "sectionLabelKey": "offlineToolsAppMenuLink",
+            "label": "Entités hors ligne",
+            "labelKey": "offlineEntities",
+            "description": "Données disponibles hors ligne par type d'entité",
+            "icon": "Folder",
+            "route": "offline-tools/entities"
+          }
+        },
+        {
+          "name": "offline-tools-nav-actions",
+          "slot": "topbar-nav-slot",
+          "component": "offlineToolsNavEntry",
+          "order": 620,
+          "online": true,
+          "offline": true,
+          "meta": {
+            "section": "offline-tools",
+            "sectionLabel": "Outils hors ligne",
+            "sectionLabelKey": "offlineToolsAppMenuLink",
+            "label": "Actions hors ligne",
+            "labelKey": "offlineActions",
+            "description": "Actions en attente de synchronisation",
+            "icon": "ListTree",
+            "route": "offline-tools/actions"
+          }
+        },
+        {
+          "name": "offline-tools-link",
+          "slot": "app-menu-slot",
+          "component": "offlineToolsLink",
+          "online": true,
+          "offline": true,
+          "meta": {
+            "title": "Outils hors ligne",
+            "icon": "Radio"
+          }
+        },
+        {
+          "name": "offline-tools-dashboard-entities-card",
+          "slot": "offline-tools-dashboard-cards",
+          "component": "offlineToolsEntitiesCard",
+          "order": 0,
+          "online": true,
+          "offline": true
+        },
+        {
+          "name": "offline-tools-dashboard-actions-card",
+          "slot": "offline-tools-dashboard-cards",
+          "component": "offlineToolsActionsCard",
+          "order": 2,
+          "online": true,
+          "offline": true
+        },
+        {
+          "name": "offline-tools-page-entities",
+          "slot": "offline-tools-page-slot",
+          "component": "offlineToolsNavEntry",
+          "online": true,
+          "offline": true,
+          "meta": {
+            "name": "entities",
+            "slot": "offline-tools-page-offline-entities-slot"
+          }
+        },
+        {
+          "name": "offline-tools-page-offline-actions-link",
+          "slot": "offline-tools-page-slot",
+          "component": "offlineToolsNavEntry",
+          "online": true,
+          "offline": true,
+          "meta": {
+            "name": "actions",
+            "slot": "offline-tools-page-offline-actions-slot"
+          }
+        },
+        {
+          "name": "offline-tools-page-offline-actions",
+          "slot": "offline-tools-page-offline-actions-slot",
+          "component": "offlineToolsPageActions",
+          "online": true,
+          "offline": true
+        },
+        {
+          "name": "offline-tools-page-offline-entities",
+          "slot": "offline-tools-page-offline-entities-slot",
+          "component": "offlineToolsEntities",
+          "online": true,
+          "offline": true
+        },
+        {
+          "name": "offline-tools-opt-in-offline-mode-button",
+          "slot": "user-panel-slot",
+          "component": "offlineToolsOptInButton",
+          "order": 1,
+          "online": true,
+          "offline": true
+        }
+      ],
+      "modals": [
+        {
+          "name": "offline-tools-confirmation-modal",
+          "component": "offlineToolsConfirmationModal"
+        }
+      ]
+    },
+    "@egen/esm-primary-navigation-app": {
+      "dir": "esm-primary-navigation-app",
+      "pages": [
+        {
+          "component": "root",
+          "online": true,
+          "offline": true
+        }
+      ],
+      "extensions": [],
+      "modals": []
+    },
+    "@egen/esm-quick-access-app": {
+      "dir": "esm-quick-access-app",
+      "pages": [],
+      "extensions": [
+        {
+          "name": "quick-access",
+          "slot": "shell-rail-right-slot",
+          "component": "quickAccessPanel",
+          "order": 20,
+          "online": true,
+          "offline": true,
+          "meta": {
+            "title": "Accès rapide",
+            "titleKey": "quickAccess",
+            "icon": "Zap",
+            "order": 20
+          }
+        },
+        {
+          "name": "quick-access-profile",
+          "slot": "quick-access-section-slot",
+          "component": "profileSection",
+          "order": 0,
+          "online": true,
+          "offline": true
+        },
+        {
+          "name": "quick-access-glance",
+          "slot": "quick-access-section-slot",
+          "component": "glanceSection",
+          "order": 1,
+          "online": true,
+          "offline": true
+        },
+        {
+          "name": "quick-access-shortcuts",
+          "slot": "quick-access-section-slot",
+          "component": "shortcutsSection",
+          "order": 2,
+          "online": true,
+          "offline": true
+        },
+        {
+          "name": "quick-access-calendar",
+          "slot": "quick-access-section-slot",
+          "component": "calendarSection",
+          "order": 3,
+          "online": true,
+          "offline": true
+        },
+        {
+          "name": "quick-access-documents",
+          "slot": "quick-access-section-slot",
+          "component": "documentsSection",
+          "order": 4,
+          "online": true,
+          "offline": true
+        }
+      ],
+      "modals": []
+    },
+    "@egen/esm-search-app": {
+      "dir": "esm-search-app",
+      "pages": [],
+      "extensions": [
+        {
+          "name": "search",
+          "slot": "topbar-slot",
+          "component": "search",
+          "order": 0,
+          "online": true,
+          "offline": true,
+          "meta": {
+            "global": true,
+            "topbar": {
+              "level": "main",
+              "rank": 10,
+              "region": "right",
+              "order": 0
+            }
+          }
+        }
+      ],
+      "modals": []
+    },
+    "@egen/esm-settings-app": {
+      "dir": "esm-settings-app",
+      "pages": [],
+      "extensions": [
+        {
+          "name": "settings",
+          "slot": "shell-rail-right-slot",
+          "component": "settingsPanel",
+          "order": 90,
+          "online": true,
+          "offline": true,
+          "meta": {
+            "title": "Paramètres",
+            "titleKey": "settings",
+            "icon": "Settings",
+            "order": 90
+          }
+        },
+        {
+          "name": "settings-appearance",
+          "slot": "global-settings-slot",
+          "component": "appearanceSection",
+          "order": 0,
+          "online": true,
+          "offline": true
+        },
+        {
+          "name": "settings-language",
+          "slot": "global-settings-slot",
+          "component": "languageSection",
+          "order": 1,
+          "online": true,
+          "offline": true
+        }
+      ],
+      "modals": []
+    },
+    "@egen/esm-side-panel-app": {
+      "dir": "esm-side-panel-app",
+      "pages": [],
+      "extensions": [
+        {
+          "name": "side-panel",
+          "slot": "topbar-slot",
+          "component": "sidePanel",
+          "order": 110,
+          "online": true,
+          "offline": true,
+          "meta": {
+            "global": true,
+            "topbar": {
+              "level": "main",
+              "rank": 10,
+              "region": "right",
+              "order": 110
+            }
+          }
+        }
+      ],
+      "modals": []
+    },
+    "@egen/esm-sites-app": {
+      "dir": "esm-sites-app",
+      "pages": [
+        {
+          "component": "root",
+          "route": "sites",
+          "online": true,
+          "offline": false
+        }
+      ],
+      "extensions": [
+        {
+          "name": "sites-nav-all",
+          "slot": "topbar-nav-slot",
+          "component": "navEntry",
+          "order": 540,
+          "online": true,
+          "offline": false,
+          "meta": {
+            "section": "sites",
+            "sectionLabel": "Sites",
+            "sectionRoute": "sites",
+            "group": "sites",
+            "groupLabel": "Sites",
+            "label": "Tous les sites",
+            "description": "Choisir un site ou une direction et accéder à son espace de travail",
+            "icon": "Building2",
+            "route": "sites"
+          }
+        },
+        {
+          "name": "sites-nav-dsi",
+          "slot": "topbar-nav-slot",
+          "component": "navEntry",
+          "order": 541,
+          "online": true,
+          "offline": false,
+          "meta": {
+            "section": "sites",
+            "sectionLabel": "Sites",
+            "sectionRoute": "sites",
+            "group": "directions",
+            "groupLabel": "Directions",
+            "label": "DSI — Direction des Systèmes d'Information",
+            "description": "Responsable : M. Jean-Luc BIKANGA",
+            "icon": "Building2",
+            "route": "sites/srv-8f92a10b/applications"
+          }
+        },
+        {
+          "name": "sites-nav-drh",
+          "slot": "topbar-nav-slot",
+          "component": "navEntry",
+          "order": 542,
+          "online": true,
+          "offline": false,
+          "meta": {
+            "section": "sites",
+            "sectionLabel": "Sites",
+            "sectionRoute": "sites",
+            "group": "directions",
+            "groupLabel": "Directions",
+            "label": "DRH — Direction des Ressources Humaines",
+            "description": "Responsable : Mme Marie-Claire MBUYI",
+            "icon": "Building2",
+            "route": "sites/srv-3c71e92d/applications"
+          }
+        },
+        {
+          "name": "sites-nav-dlb",
+          "slot": "topbar-nav-slot",
+          "component": "navEntry",
+          "order": 543,
+          "online": true,
+          "offline": false,
+          "meta": {
+            "section": "sites",
+            "sectionLabel": "Sites",
+            "sectionRoute": "sites",
+            "group": "directions",
+            "groupLabel": "Directions",
+            "label": "DLB — Direction de la Logistique & Bâtiments",
+            "description": "Responsable : M. Serge KABEYA",
+            "icon": "Building2",
+            "route": "sites/srv-6a10f44e/applications"
+          }
+        },
+        {
+          "name": "sites-nav-dfc",
+          "slot": "topbar-nav-slot",
+          "component": "navEntry",
+          "order": 544,
+          "online": true,
+          "offline": false,
+          "meta": {
+            "section": "sites",
+            "sectionLabel": "Sites",
+            "sectionRoute": "sites",
+            "group": "directions",
+            "groupLabel": "Directions",
+            "label": "DFC — Direction Financière & Comptabilité",
+            "description": "Responsable : Mme Patricia TSHILOMBA",
+            "icon": "Building2",
+            "route": "sites/srv-9d82b51c/applications"
+          }
+        },
+        {
+          "name": "sites-registry-dsi",
+          "slot": "sites-registry-slot",
+          "component": "siteDeclaration",
+          "online": true,
+          "offline": true,
+          "meta": {
+            "site": {
+              "id": "srv-8f92a10b",
+              "name": "Direction des Systèmes d'Information",
+              "shortName": "DSI",
+              "category": "Technologies & Infras",
+              "description": "Infrastructures cloud, sécurité IAM, réseaux d'entreprise, support utilisateur et gouvernance GED."
+            }
+          }
+        },
+        {
+          "name": "sites-registry-drh",
+          "slot": "sites-registry-slot",
+          "component": "siteDeclaration",
+          "online": true,
+          "offline": true,
+          "meta": {
+            "site": {
+              "id": "srv-3c71e92d",
+              "name": "Direction des Ressources Humaines",
+              "shortName": "DRH",
+              "category": "Administration & Personnel",
+              "description": "Gestion des talents, paie, mobilités internes, carrières et formations professionnelles."
+            }
+          }
+        },
+        {
+          "name": "sites-registry-dlb",
+          "slot": "sites-registry-slot",
+          "component": "siteDeclaration",
+          "online": true,
+          "offline": true,
+          "meta": {
+            "site": {
+              "id": "srv-6a10f44e",
+              "name": "Direction de la Logistique & Bâtiments",
+              "shortName": "DLB",
+              "category": "Moyens Généraux",
+              "description": "Gestion des véhicules, approvisionnements, maintenance du patrimoine et accès physiques."
+            }
+          }
+        },
+        {
+          "name": "sites-registry-dfc",
+          "slot": "sites-registry-slot",
+          "component": "siteDeclaration",
+          "online": true,
+          "offline": true,
+          "meta": {
+            "site": {
+              "id": "srv-9d82b51c",
+              "name": "Direction Financière & Comptabilité",
+              "shortName": "DFC",
+              "category": "Finances & Budget",
+              "description": "Engagements budgétaires, trésorerie, facturation, contrôle de gestion et audits financiers."
+            }
+          }
+        },
+        {
+          "name": "sites-home-sites-section",
+          "slot": "home-sections",
+          "component": "homeSitesSection",
+          "order": 60,
+          "online": true,
+          "offline": false,
+          "meta": {
+            "title": "Nos sites"
+          }
+        }
+      ],
+      "modals": []
+    },
+    "@egen/esm-spaces-sites-app": {
+      "dir": "esm-spaces-sites-app",
+      "pages": [],
+      "extensions": [
+        {
+          "name": "context-selectors",
+          "slot": "topbar-slot",
+          "component": "contextSelectors",
+          "order": 10,
+          "online": true,
+          "offline": true,
+          "meta": {
+            "global": true,
+            "topbar": {
+              "level": "main",
+              "rank": 10,
+              "region": "left",
+              "after": "brand-logo"
+            }
+          }
+        },
+        {
+          "name": "space-selector-menu",
+          "slot": "staggered-menu-slot",
+          "component": "spaceMenu",
+          "online": true,
+          "offline": true,
+          "meta": {
+            "title": "Espace",
+            "area": "top",
+            "order": 0,
+            "priority": 100,
+            "global": true,
+            "showTitle": false
+          }
+        }
+      ],
+      "modals": []
+    },
+    "@egen/esm-tenant-routing-app": {
+      "dir": "esm-tenant-routing-app",
+      "pages": [
+        {
+          "component": "root",
+          "online": true,
+          "offline": false
+        }
+      ],
+      "extensions": [],
+      "modals": []
+    },
+    "@egen/esm-ui-kit-app": {
+      "dir": "esm-ui-kit-app",
+      "pages": [
+        {
+          "component": "root",
+          "route": "ui-kit",
+          "online": true,
+          "offline": false
+        }
+      ],
+      "extensions": [
+        {
+          "name": "ui-kit-nav-entry",
+          "slot": "topbar-nav-slot",
+          "component": "navEntry",
+          "order": 0,
+          "online": true,
+          "offline": false,
+          "meta": {
+            "section": "ui-kit",
+            "sectionLabel": "UI Kit",
+            "label": "UI Kit",
+            "route": "ui-kit"
+          }
+        },
+        {
+          "name": "ui-kit-rail",
+          "slot": "shell-rail-right-slot",
+          "component": "railPanel",
+          "order": 40,
+          "online": true,
+          "offline": false,
+          "meta": {
+            "title": "UI Kit",
+            "icon": "Grid",
+            "order": 40,
+            "compartment": {
+              "height": 50,
+              "minHeight": 25,
+              "maxHeight": 80
+            }
+          }
+        }
+      ],
+      "modals": []
+    },
+    "@egen/esm-user-profile-app": {
+      "dir": "esm-user-profile-app",
+      "pages": [
+        {
+          "component": "sessionGuard",
+          "online": true,
+          "offline": true
+        },
+        {
+          "component": "rootRedirect",
+          "online": true,
+          "offline": true
+        }
+      ],
+      "extensions": [
+        {
+          "name": "user-menu",
+          "slot": "topbar-slot",
+          "component": "userMenu",
+          "order": 90,
+          "online": true,
+          "offline": true,
+          "meta": {
+            "global": true,
+            "topbar": {
+              "level": "main",
+              "rank": 10,
+              "region": "right",
+              "order": 90
+            }
+          }
+        },
+        {
+          "name": "default-user-panel",
+          "slot": "user-panel-slot",
+          "component": "userPanel",
+          "order": 0,
+          "online": true,
+          "offline": true
+        }
+      ],
+      "modals": []
+    }
+  }
+}
