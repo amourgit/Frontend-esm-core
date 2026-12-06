@@ -808,6 +808,27 @@ La Gateway **émet elle-même** `mode.switched`. L'agent n'a pas à y penser, do
 - Une **approbation** (`approve`) est liée à un `approvalId` **et** à l'empreinte de l'action approuvée (§18.5).
 - Les ordres d'exécution à l'écran continuent d'utiliser **`tool.call` signé** (nouveau canal, phase F2) : on ne crée pas un second chemin.
 
+### Poignée de main et session [DÉCIDÉ, 2026-12-02]
+
+À **chaque** ouverture de la connexion, reconnexions comprises, le client envoie `session.hello` et attend `session.welcome`.
+
+| Message | Contenu |
+|---|---|
+| `session.hello` (client → serveur) | `clientId` ; `protocol` (version parlée) ; `locale` (facultatif) ; `capabilities` (les capacités demandées, ex. `agent-runs.v1`) ; `resumeSessionId` (facultatif : la dernière session annoncée, à reprendre). |
+| `session.welcome` (serveur → client) | `sessionId` ; `protocol` ; `capabilities` **retenues** ; `heartbeatMs` (facultatif). |
+
+Règles, que le client applique et que les tests vérifient :
+
+1. **Prêt seulement après `session.welcome`.** Avant, le client n'envoie aucun message applicatif et **écarte** tout message applicatif reçu. Le `sessionId` annoncé est le `sub` des ordres signés (§21.1).
+2. **Seule l'intersection est utilisable** : les capacités demandées **et** retenues. Un serveur ne peut pas imposer une capacité qu'on n'a pas demandée. Un serveur ancien qui refuse tout reste utilisable : la session existe, sans capacité.
+3. **Délai** : sans `session.welcome` sous 5 secondes, la connexion est coupée et rétablie. Un `session.welcome` mal formé, ou un second `session.welcome` sur une connexion déjà établie, ne remplace jamais la session.
+4. **Protocole incompatible** : si `protocol` diffère, le client ferme **sans reconnexion** (un serveur incompatible ne changera pas en réessayant).
+5. **Reprise** : le client propose sa dernière session à chaque reconnexion ; il sait si le serveur l'a reprise. La session est **effacée à chaque coupure** : le client n'est pas prêt tant que la nouvelle poignée de main n'est pas faite.
+6. **Battement** : si le serveur annonce `heartbeatMs`, le client ne dépasse jamais cet intervalle, **borné à une seconde au plus bas et à une heure au plus haut** : un serveur ne peut pas faire marteler le client. Aucun `ping` avant `session.welcome`.
+7. **Compatibilité** : un type de message inconnu est ignoré sans erreur ; l'ajout futur d'un message ne casse aucun client.
+
+Client et serveur valident ces deux messages avec les **mêmes** fonctions (`validateSessionHello`, `validateSessionWelcome`, paquet `esm-agent-protocol`).
+
 ## 12.6 Idempotence et « au plus une fois »
 
 Une **écriture** ne doit **jamais** être exécutée deux fois par accident (coupure réseau, nouvel essai).
