@@ -1,4 +1,4 @@
-import { ThemeStylesRuntime, buildShadowMap, defaultThemeStyles } from '@egen-civitas/esm-theme';
+import { ThemeStylesRuntime, buildShadowMap, defaultThemeStyles, loadThemeFonts } from '@egen-civitas/esm-theme';
 import theme from './local-theme.json';
 
 // Thème de démarrage par défaut (document déposé dans local-theme.json).
@@ -84,6 +84,10 @@ export function applyLocalTheme(): void {
       light: withDerivedThemeVars({ ...theme.light, ...rootTokens }, 'light'),
       dark: withDerivedThemeVars(theme.dark, 'dark'),
     });
+    // setOverride n'écrit que des variables : les polices nommées par le thème
+    // (ex. font-sans: 'Architects Daughter') doivent être téléchargées ici,
+    // sinon le navigateur retombe sur la famille générique de la pile.
+    loadThemeFonts({ light: theme.light, dark: theme.dark, tokens: theme.tokens });
   } catch {
     if (attempts++ < 40) setTimeout(applyLocalTheme, 250);
     // au-delà : valeurs refusées par la grammaire de sécurité ou DOM absent — sans effet.

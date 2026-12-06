@@ -1,4 +1,4 @@
-import { ThemeStylesRuntime } from '@egen-civitas/esm-theme';
+import { ThemeStylesRuntime, loadThemeFonts } from '@egen-civitas/esm-theme';
 import { baseThemeDocument, flattenTokens, withDerivedThemeVars } from './local-theme';
 import {
   clearStoredThemeOverride,
@@ -51,6 +51,14 @@ export function applyStoredThemeOverride(): void {
   const styles = checked?.ok ? buildOverrideStyles(checked.document) : { light: {}, dark: {} };
   try {
     new ThemeStylesRuntime().setOverride(THEME_OVERRIDE_ID, styles);
+    // Comme pour le thème de base : setOverride n'écrit que des variables, les polices
+    // nommées par la surcharge doivent être téléchargées pour s'afficher réellement.
+    if (checked?.ok)
+      loadThemeFonts({
+        light: toStringMap(checked.document.light),
+        dark: toStringMap(checked.document.dark),
+        tokens: checked.document.tokens,
+      });
     attempts = 0;
   } catch {
     if (attempts++ < 40) setTimeout(applyStoredThemeOverride, 250);
