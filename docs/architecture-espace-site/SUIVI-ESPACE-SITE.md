@@ -1,6 +1,6 @@
 # Suivi d'avancement — Architecture Tenant → Espace → Site → Apps
 
-> **Point de reprise** : phase 2 en cours (2.1 à 2.10 et 2.16 faites). Prochaine étape : **2.11** (câblage complet dans `startupApp` : URL + mémoire + résolution du contexte actif).
+> **Point de reprise** : phase 2 en cours (2.1 à 2.11 et 2.16 faites). Prochaine étape : **2.12** (sélecteurs : déjà largement faits avec 2.16 ; reste filtrage par Espace de la cascade et flags).
 > **Règle** : mettre à jour ce fichier à **chaque** étape terminée (case, commit, décisions, pièges) **avant** de pousser.
 > Dossier de conception : [`00-LISEZ-MOI.md`](./00-LISEZ-MOI.md). Guide du développeur : [`10-guide-developpeur.md`](./10-guide-developpeur.md).
 
@@ -10,7 +10,7 @@
 | --- | --- | --- | --- | --- |
 | 0 | [Cadrage, état de référence, branche](./phases/PHASE-00-cadrage.md) | 8 | 8 | Terminée |
 | 1 | [Interrupteur maître et canal `.env` (`EGEN_CTX_*`)](./phases/PHASE-01-interrupteur-et-env.md) | 16 | 15 | En cours |
-| 2 | [Noyau de contexte (modèle, sources, store, URL)](./phases/PHASE-02-noyau-de-contexte.md) | 16 | 11 | En cours |
+| 2 | [Noyau de contexte (modèle, sources, store, URL)](./phases/PHASE-02-noyau-de-contexte.md) | 16 | 12 | En cours |
 | 3 | [Moteur de filtrage par Espace et par Site](./phases/PHASE-03-moteur-de-filtrage.md) | 13 | 0 | À faire |
 | 4 | [Déclarations par les apps (internes et externes) et affectations](./phases/PHASE-04-declarations-des-apps.md) | 13 | 0 | En cours |
 | 5 | [Reconstruction de l'app « Sites »](./phases/PHASE-05-app-sites.md) | 11 | 0 | À faire |
@@ -20,7 +20,7 @@
 | 9 | [Durcissement : accessibilité, i18n, performance, sécurité, hors-ligne, multi-tenant](./phases/PHASE-09-durcissement.md) | 11 | 0 | À faire |
 | 10 | [Documentation, tests d'architecture, release, migration](./phases/PHASE-10-documentation-et-livraison.md) | 9 | 0 | À faire |
 | 11 | [Horizon (hors périmètre immédiat, cadré)](./phases/PHASE-11-horizon.md) | 0 | 0 | À faire |
-| **Total** | | **130** | **34** | |
+| **Total** | | **130** | **35** | |
 
 Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait · `[!]` bloqué (voir §5 Questions).
 
@@ -86,7 +86,7 @@ Format d'une ligne : `- [ ] **N.M** Titre — _commit/PR :_ — _notes :_`
 - [x] **2.8** URL et mémoire : entrées et sorties — _commit/PR :_ Core, voir §8 — _notes :_ `kernel/url-sync.ts` (`readSpaceFromUrl` : valeur d'URL = entrée non fiable, id valide seulement ; `urlWithSpace` préserve chemin/paramètres/ancre et retourne `null` si déjà correct = anti-boucle ; `writeSpaceToUrl` en `replaceState` jamais `pushState`, état d'historique conservé ; `subscribeUrl` popstate + routage single-spa ; `EGEN_CTX_URL_SYNC`/`EGEN_CTX_SPACE_PARAM`) + `kernel/remember.ts` (`localStorage`, jamais le site, clé `egen:ctx:space` ou préfixée tenant, stockage qui lève → jamais d'exception, valeur altérée ignorée, `EGEN_CTX_REMEMBER`) ; 26 tests. Pas encore branchés au démarrage (2.11)
 - [x] **2.9** Étendre le store existant (sans le casser) — _commit/PR :_ Core, voir §8 — _notes :_ Store `egen-spaces-sites` étendu **sans rien renommer** : `enabled`, `levels`, `version: 1` (état initial éteint), `setContextLevels` (idempotent, aucune référence partagée), `setSpaces` (conserve Espace actif et défaut tant qu'ils existent) ; `boot.ts` publie les niveaux dès le démarrage ; tous les tests existants du store passent (états initiaux adaptés) ; 503 tests
 - [x] **2.10** Publier le store neutre complet — _commit/PR :_ Core, voir §8 — _notes :_ `deriveContributionContext` (niveaux, Espace/Site ACTIFS, défauts, ancêtres du site actif mémoïsés sur (registre, site), niveau éteint = neutre, `overrides` conservés) + `startContextPublisher` (suit le store principal, republie seulement si changé — idempotent ; relit l'état dans l'écouteur car les arguments varient selon l'implémentation du store) ; `boot.ts` le démarre ; `withDefaultsFrom` supprimé ; 510 tests
-- [ ] **2.11** Câblage dans `startupApp()` — _commit/PR :_ — _notes :_
+- [x] **2.11** Câblage dans `startupApp()` — _commit/PR :_ Core, voir §8 — _notes :_ `kernel/space-sync.ts` : `applyInitialSpace` (URL > mémoire > défaut ; le choix « courant » du store n'est PAS consulté au démarrage car il ne contient que le défaut posé par l'initialisation et masquerait la mémoire) + `startSpaceSync` (store → URL/mémoire en `replaceState` une seule écriture ; URL → store si l'Espace existe ; anti-boucle ; arrêt propre) ; `boot.ts` : la synchronisation ne démarre QU'APRÈS la résolution initiale (sinon la pose du défaut écrasait `?space=` avant lecture) ; tests de bout en bout (URL, mémoire, défaut, éteint) ; 532 tests. Les sites restent suivis par `useSiteFromUrl` (route `/sites/{id}`) et le Site par défaut par le registre
 - [ ] **2.12** Sélecteurs : zéro élément, filtrage par espace — _commit/PR :_ — _notes :_
 - [ ] **2.13** Mode `spaces` : ignorer les sites — _commit/PR :_ — _notes :_
 - [ ] **2.14** Test d'intégration du noyau — _commit/PR :_ — _notes :_
@@ -279,6 +279,9 @@ Décisions **ouvertes** à trancher : **D20** (éditeur générique de paramètr
 
 | Date | Étape | Piège | Parade |
 | --- | --- | --- | --- |
+| 2026-12-02 | 2.11 | Démarrer la synchronisation store → URL AVANT la résolution initiale : l'initialisation du store pose l'Espace par défaut, l'écouteur l'écrit dans l'URL et efface `?space=` avant qu'on le lise | `syncStarted ||= (startSpaceSync(...), true)` seulement après `applyInitialSpace` |
+| 2026-12-02 | 2.11 | Les écouteurs du store reçoivent des arguments différents selon l'implémentation (mock sans argument, store réel avec état) | Toujours relire `store.getState()` dans l'écouteur |
+| 2026-12-02 | 2.4 | Le push est bloqué par une instabilité de `@egen/ui-kit` (test) ou par des commits distants qui invalident le cache turbo en cours de route | `yarn verify --concurrency=3` en tranches (`timeout 295`) pour remplir le cache, `git pull --rebase`, puis `git push` immédiat |
 | 2026-12-02 | 2.16 | Le pont `.env` est dans le framework : ajouter 2 variables exige une release du framework AVANT toute mise en ligne du Core (sinon `window.egenCtxDefault*Name` est vide et l'application refuse de démarrer) | PR framework #204 fusionnée ; le Core n'est poussé qu'après la publication (#208) et `yarn deps:egen` |
 | 2026-12-02 | 2.16 | Le motif de contrôle `/[\u0000-\u001f]/` est refusé par ESLint (`no-control-regex`) | Test par code de caractère (`codePointAt`), identique côté serveur |
 | 2026-12-02 | 2.16 | `i18next` utilise « . » comme séparateur de clés : l'extracteur écrit `ctx.defaults.x` en JSON IMBRIQUÉ ; `fr.json` à la main doit l'être aussi | Plus de clé pour les noms par défaut (D33) ; pour toute autre clé à points, JSON imbriqué |

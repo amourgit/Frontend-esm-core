@@ -4,6 +4,7 @@ import { initializeSpaces, setContextLevels } from '../store/spaces-sites.store'
 import { contextFromDeployment, publishContributionContext, startContextPublisher } from './contribution-context';
 import { assertDeploymentValid, readDeployment } from './deployment';
 import { setIssues } from './diagnostics';
+import { applyInitialSpace, startSpaceSync } from './space-sync';
 import { toStoreSpaces } from './store-mappers';
 import { resolveStructure } from './structure';
 
@@ -33,10 +34,16 @@ export function startContextSystem(moduleName: string): void {
 
   // Dès le chargement de l'app, avant même que la TopBar monte les sélecteurs : la navigation n'a pas à attendre
   // pour savoir dans quel Espace elle se trouve et quel est l'Espace par défaut.
+  let syncStarted = false;
   const apply = (raw: unknown) => {
     const { config: structure, issues } = resolveStructure({ configRaw: raw }, deployment);
     setIssues('config', issues);
     initializeSpaces(toStoreSpaces(structure.spaces), structure.defaultSpaceId);
+    // L'Espace actif : URL > courant > mémoire > défaut ; reflété dans l'URL et la mémoire (jamais « aucun »).
+    applyInitialSpace(deployment);
+    // La synchronisation ne démarre QU'APRÈS la résolution initiale : sinon la pose de l'Espace par défaut dans le store
+    // écraserait l'Espace désigné par l'URL avant même qu'on la lise.
+    syncStarted ||= (startSpaceSync(deployment), true);
   };
 
   // La configuration est lue une fois ; si elle est illisible, la structure du système suffit (l'Espace par défaut existe

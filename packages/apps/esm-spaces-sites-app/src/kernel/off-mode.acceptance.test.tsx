@@ -36,6 +36,9 @@ describe('interrupteur maître EGEN_CTX_MODE', () => {
   beforeEach(() => {
     resetTestStores();
     clearContextMode();
+    // Le démarrage lit et écrit l'URL et la mémoire : chaque test repart d'un navigateur vierge.
+    window.localStorage.clear();
+    window.history.replaceState(null, '', '/');
     fetchSpy = vi.fn();
     vi.stubGlobal('fetch', fetchSpy);
     vi.mocked(useConfig).mockReturnValue(config);
@@ -163,6 +166,47 @@ describe('interrupteur maître EGEN_CTX_MODE', () => {
     it('éteint : aucune exigence, aucun refus', () => {
       clearContextMode();
       expect(() => startContextSystem(MODULE)).not.toThrow();
+    });
+  });
+
+  describe('démarrage de bout en bout : URL, mémoire et défaut', () => {
+    beforeEach(() => {
+      window.localStorage.clear();
+      window.history.replaceState(null, '', '/spa/home');
+      setContextMode('spaces');
+    });
+    afterEach(() => {
+      window.localStorage.clear();
+      window.history.replaceState(null, '', '/');
+    });
+
+    it('l’URL désigne l’Espace actif ; le store neutre le publie', async () => {
+      window.history.replaceState(null, '', '/spa/home?space=espace-b');
+      startContextSystem(MODULE);
+      await vi.waitFor(() => expect(getSpacesSitesStore().getState().spaceId).toBe('espace-b'));
+      expect(getContributionContextStore().getState().active.spaces).toBe('espace-b');
+      expect(window.location.search).toBe('?space=espace-b');
+    });
+
+    it('sans URL ni mémoire : l’Espace par défaut de la configuration, reflété dans l’URL', async () => {
+      startContextSystem(MODULE);
+      await vi.waitFor(() => expect(getSpacesSitesStore().getState().spaceId).toBe('espace-a'));
+      expect(window.location.search).toBe('?space=espace-a');
+      expect(getContributionContextStore().getState().defaults.spaces).toBe('espace-a');
+    });
+
+    it('la mémoire du navigateur est reprise', async () => {
+      window.localStorage.setItem('egen:ctx:space', 'espace-b');
+      startContextSystem(MODULE);
+      await vi.waitFor(() => expect(getSpacesSitesStore().getState().spaceId).toBe('espace-b'));
+    });
+
+    it('éteint : l’URL n’est jamais touchée', () => {
+      setContextMode('off');
+      window.history.replaceState(null, '', '/spa/home?space=espace-b');
+      startContextSystem(MODULE);
+      expect(window.location.search).toBe('?space=espace-b');
+      expect(getSpacesSitesStore().getState().spaceId).toBeNull();
     });
   });
 });
