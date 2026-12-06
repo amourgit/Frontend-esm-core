@@ -1,6 +1,6 @@
 import { defineConfigSchema, getConfig } from '@egen-civitas/esm-framework';
 import { configSchema } from '../config-schema';
-import { initializeSpaces } from '../store/spaces-sites.store';
+import { initializeSpaces, setContextLevels } from '../store/spaces-sites.store';
 import { contextFromDeployment, publishContributionContext, withDefaultsFrom } from './contribution-context';
 import { assertDeploymentValid, readDeployment } from './deployment';
 import { setIssues } from './diagnostics';
@@ -20,6 +20,7 @@ import { resolveStructure } from './structure';
 export function startContextSystem(moduleName: string): void {
   const deployment = readDeployment();
   publishContributionContext(contextFromDeployment(deployment));
+  setContextLevels(deployment.levels);
   if (deployment.mode === 'off') return;
 
   // Activé sans ses noms par défaut (ou nom invalide) : on REFUSE de démarrer, avec la liste exacte des variables en cause.

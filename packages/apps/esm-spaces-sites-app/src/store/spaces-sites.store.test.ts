@@ -8,6 +8,8 @@ import { resetTestStores } from '../test-utils/framework-mock';
 import {
   getSpacesSitesStore,
   initializeSpaces,
+  setContextLevels,
+  setSpaces,
   setActiveSite,
   setActiveSpace,
   setSites,
@@ -26,6 +28,9 @@ describe('store du contexte Espace / Site', () => {
   it("s'appelle `egen-spaces-sites` : le contrat que les autres apps lisent sans dépendance de code", () => {
     expect(SPACES_SITES_STORE).toBe('egen-spaces-sites');
     expect(state()).toEqual({
+      enabled: false,
+      levels: { spaces: false, sites: false },
+      version: 1,
       spaces: [],
       spaceId: null,
       defaultSpaceId: null,
@@ -182,5 +187,69 @@ describe('Espace et Site par défaut (pointeurs du store)', () => {
     setSites([{ id: 's1', name: 'S1' }], 'inconnu');
     expect(state().siteId).toBeNull();
     expect(state().defaultSiteId).toBeNull();
+  });
+});
+
+describe('niveaux actifs et version du store', () => {
+  beforeEach(() => resetTestStores());
+
+  it('démarre ÉTEINT : aucun niveau actif, version 1', () => {
+    expect(state().enabled).toBe(false);
+    expect(state().levels).toEqual({ spaces: false, sites: false });
+    expect(state().version).toBe(1);
+  });
+
+  it.each([
+    [{ spaces: false, sites: false }, false],
+    [{ spaces: true, sites: false }, true],
+    [{ spaces: true, sites: true }, true],
+  ])('setContextLevels(%j) → enabled=%s', (levels, enabled) => {
+    setContextLevels(levels);
+    expect(state().levels).toEqual(levels);
+    expect(state().enabled).toBe(enabled);
+  });
+
+  it('est idempotent : republier les mêmes niveaux ne touche pas le store', () => {
+    setContextLevels({ spaces: true, sites: true });
+    const listener = vi.fn();
+    getSpacesSitesStore().subscribe(listener);
+    setContextLevels({ spaces: true, sites: true });
+    expect(listener).not.toHaveBeenCalled();
+  });
+
+  it('ne partage pas de référence avec l’argument', () => {
+    const levels = { spaces: true, sites: false };
+    setContextLevels(levels);
+    levels.sites = true;
+    expect(state().levels.sites).toBe(false);
+  });
+});
+
+describe('setSpaces — remplacement de la liste des Espaces', () => {
+  beforeEach(() => resetTestStores());
+  const a = { id: 'a', name: 'A' };
+  const b = { id: 'b', name: 'B' };
+  const c = { id: 'c', name: 'C' };
+
+  it("conserve l'Espace actif et le défaut tant qu'ils existent", () => {
+    initializeSpaces([a, b], 'a');
+    setActiveSpace('b');
+    setSpaces([a, b, c]);
+    expect(state().spaceId).toBe('b');
+    expect(state().defaultSpaceId).toBe('a');
+    expect(state().spaces.map((s) => s.id)).toEqual(['a', 'b', 'c']);
+  });
+
+  it("retombe sur l'Espace par défaut quand l'Espace actif disparaît", () => {
+    initializeSpaces([a, b, c], 'a');
+    setActiveSpace('c');
+    setSpaces([a, b]);
+    expect(state().spaceId).toBe('a');
+  });
+
+  it("change l'Espace par défaut quand on le demande", () => {
+    initializeSpaces([a, b], 'a');
+    setSpaces([a, b], 'b');
+    expect(state().defaultSpaceId).toBe('b');
   });
 });

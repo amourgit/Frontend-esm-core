@@ -41,6 +41,12 @@ export interface SiteNode {
 }
 
 export interface SpacesSitesState {
+  /** Le système de contexte est-il actif ? (`EGEN_CTX_MODE` différent de `off`) : éteint, rien n'est publié dans ce store. */
+  enabled: boolean;
+  /** Niveaux actifs selon le mode : `sites` n'est vrai qu'en mode `full`. */
+  levels: { spaces: boolean; sites: boolean };
+  /** Version du contrat de ce store (évolutions compatibles). */
+  version: 1;
   spaces: Space[];
   spaceId: string | null;
   /** Espace par défaut : y sont rattachées les contributions non déclarées (docs 14). */
@@ -52,6 +58,9 @@ export interface SpacesSitesState {
 }
 
 const INITIAL_STATE: SpacesSitesState = {
+  enabled: false,
+  levels: { spaces: false, sites: false },
+  version: 1,
   spaces: [],
   spaceId: null,
   defaultSpaceId: null,
@@ -128,4 +137,23 @@ export function setActiveSite(id: string | null): void {
 /** Remet le store à zéro (tests). */
 export function resetSpacesSitesStore(): void {
   getSpacesSitesStore().setState(INITIAL_STATE);
+}
+
+/** Publie le mode du système de contexte (niveaux actifs). Idempotent. */
+export function setContextLevels(levels: { spaces: boolean; sites: boolean }): void {
+  const store = getSpacesSitesStore();
+  const state = store.getState();
+  const next = { spaces: levels.spaces, sites: levels.sites };
+  const enabled = next.spaces;
+  if (state.enabled === enabled && isEqual(state.levels, next)) return;
+  store.setState({ enabled, levels: next });
+}
+
+/**
+ * Remplace la liste des Espaces (ex. après une modification d'administration). L'Espace actif est conservé tant qu'il
+ * existe encore ; l'Espace par défaut courant aussi, sauf si `defaultSpaceId` en désigne un autre.
+ */
+export function setSpaces(spaces: Space[], defaultSpaceId?: string | null): void {
+  const state = getSpacesSitesStore().getState();
+  initializeSpaces(spaces, defaultSpaceId === undefined ? state.defaultSpaceId : defaultSpaceId);
 }
