@@ -53,7 +53,7 @@ export type SkinResolver = (position: LevelPosition) => LevelSkin;
 
 /** Peau d'une rangée compacte (barre d'outils). Peau par défaut de toutes les rangées. */
 export const COMPACT_SKIN: LevelSkin = {
-  row: 'relative z-30 flex h-10 w-full items-center gap-1 bg-transparent px-2 sm:h-11 sm:px-4 md:px-6 lg:px-7',
+  row: 'relative z-30 flex h-10 w-full items-center gap-1 bg-transparent px-0.5 sm:h-11 sm:px-1 md:px-2 lg:px-3',
   left: 'peer flex shrink-0 items-center gap-1',
   center: 'flex min-w-0 flex-1 items-center justify-between gap-2',
   right: 'flex shrink-0 items-center',

@@ -8,10 +8,14 @@ import { cn } from 'cn';
 //
 //  Bouton déclencheur + panneau d'options : le panneau se déplie (`scaleY`),
 //  chaque option apparaît en cascade (`staggerChildren`) avec son icône, et le
-//  chevron du déclencheur pivote. Comportement fidèle au composant de référence
-//  « StaggeredDropDown » (motion + icônes par option), habillé aux tokens du
-//  thème (`bg-popover`, `hover:bg-accent`…) : il suit le thème clair/sombre et
-//  les surcharges à l'exécution, sans valeur en dur.
+//  chevron du déclencheur pivote. Comportement fidèle au composant de
+//  référence « StaggeredDropDown » (motion + icônes par option).
+//
+//  Le composant ne porte AUCUN design de surface : il fournit uniquement
+//  l'enveloppe animée (100 % en x/y) et le contenu. C'est le consommateur qui
+//  habille le panneau via `renderPanel` — typiquement un Card du registry
+//  (`variant`, dimensions, padding de son choix) — ce qui rend le composant
+//  réutilisable tel quel partout sans copie dédiée.
 //
 //  Usage :
 //    <StaggeredDropdown
@@ -85,7 +89,17 @@ export interface StaggeredDropdownProps {
   anchorRef?: React.RefObject<HTMLElement | null>;
   children?: React.ReactNode;
   className?: string;
-  /** Classes du panneau (ex. largeur `w-64`). */
+  /**
+   * Surface du panneau : fonction recevant le contenu (liste `items` ou
+   * `children`) et retournant l'enveloppe visuelle — typiquement un Card du
+   * registry, avec la variante, le padding et les dimensions voulus
+   * (`w-fit` pour épouser le contenu, tailles explicites sinon). Le composant
+   * ne définit ni surface ni taille : tout vient du consommateur.
+   * Sans `renderPanel`, le contenu est rendu dans une enveloppe neutre
+   * occupant 100 % en x et y de son parent.
+   */
+  renderPanel?: (content: React.ReactNode) => React.ReactNode;
+  /** Classes de l'enveloppe animée (ex. `z-[9999]`) — pas de la surface. */
   panelClassName?: string;
   /** Classes de chaque option. */
   itemClassName?: string;
@@ -140,6 +154,7 @@ export function StaggeredDropdown({
   anchorRef,
   children,
   className,
+  renderPanel,
   panelClassName,
   itemClassName,
 }: StaggeredDropdownProps) {
@@ -205,8 +220,66 @@ export function StaggeredDropdown({
   const anchored = panelOnly && anchorRef !== undefined;
   if (anchored && open && anchorBox === null) return null;
 
+  // Contenu du panneau : `children` prime sur la liste `items` (mode panelOnly).
+  const body = children ? (
+    <>
+      {header && <div className="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-primary">{header}</div>}
+      {children}
+    </>
+  ) : (
+    <ul className="flex w-full flex-col gap-2 text-popover-foreground">
+      {header && <li className="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-primary">{header}</li>}
+      {items.map((item) => {
+        const Icon = item.icon;
+        const heading = item.group && item.group !== lastGroup ? item.group : null;
+        lastGroup = item.group;
+        return (
+          <React.Fragment key={item.key}>
+            {heading && (
+              <li className="px-2 pb-0.5 pt-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                {heading}
+              </li>
+            )}
+            <motion.li
+              variants={itemVariants}
+              onClick={() => {
+                if (item.disabled) return;
+                setOpen(false);
+                item.onSelect?.();
+              }}
+              aria-current={item.current ? 'page' : undefined}
+              style={item.depth ? { paddingLeft: `${8 + item.depth * 12}px` } : undefined}
+              className={cn(
+                'flex w-full items-center gap-2 whitespace-nowrap rounded-md p-2 text-xs font-medium transition-colors',
+                item.disabled
+                  ? 'cursor-default opacity-50'
+                  : 'cursor-pointer hover:bg-accent hover:text-accent-foreground',
+                item.current && 'bg-accent font-semibold text-primary',
+                itemClassName,
+              )}
+            >
+              {Icon && (
+                <motion.span variants={actionIconVariants} className="flex shrink-0">
+                  <Icon className="h-3.5 w-3.5" />
+                </motion.span>
+              )}
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="truncate">{item.label}</span>
+                {item.description && (
+                  <span className="truncate text-[10px] font-normal text-muted-foreground">{item.description}</span>
+                )}
+              </span>
+            </motion.li>
+          </React.Fragment>
+        );
+      })}
+    </ul>
+  );
+
+  // Enveloppe animée neutre : aucune surface ni taille imposée — le
+  // consommateur les fournit via `renderPanel` (Card du registry, etc.).
   const panel = (
-    <motion.ul
+    <motion.div
       initial="closed"
       animate={open ? 'open' : 'closed'}
       variants={wrapperVariants}
@@ -215,58 +288,10 @@ export function StaggeredDropdown({
         ...(anchorBox ? { position: 'fixed' as const, top: anchorBox.top, right: anchorBox.right } : {}),
       }}
       aria-hidden={!open}
-      className={cn(
-        'flex w-48 flex-col gap-2 overflow-hidden rounded-lg border border-border bg-popover p-2 text-popover-foreground [box-shadow:var(--shadow-component-dropdown,var(--shadow-xl))]',
-        panelClassName,
-      )}
+      className={panelClassName}
     >
-      {header && <li className="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-primary">{header}</li>}
-      {children ??
-        items.map((item) => {
-          const Icon = item.icon;
-          const heading = item.group && item.group !== lastGroup ? item.group : null;
-          lastGroup = item.group;
-          return (
-            <React.Fragment key={item.key}>
-              {heading && (
-                <li className="px-2 pb-0.5 pt-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                  {heading}
-                </li>
-              )}
-              <motion.li
-                variants={itemVariants}
-                onClick={() => {
-                  if (item.disabled) return;
-                  setOpen(false);
-                  item.onSelect?.();
-                }}
-                aria-current={item.current ? 'page' : undefined}
-                style={item.depth ? { paddingLeft: `${8 + item.depth * 12}px` } : undefined}
-                className={cn(
-                  'flex w-full items-center gap-2 whitespace-nowrap rounded-md p-2 text-xs font-medium transition-colors',
-                  item.disabled
-                    ? 'cursor-default opacity-50'
-                    : 'cursor-pointer hover:bg-accent hover:text-accent-foreground',
-                  item.current && 'bg-accent font-semibold text-primary',
-                  itemClassName,
-                )}
-              >
-                {Icon && (
-                  <motion.span variants={actionIconVariants} className="flex shrink-0">
-                    <Icon className="h-3.5 w-3.5" />
-                  </motion.span>
-                )}
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate">{item.label}</span>
-                  {item.description && (
-                    <span className="truncate text-[10px] font-normal text-muted-foreground">{item.description}</span>
-                  )}
-                </span>
-              </motion.li>
-            </React.Fragment>
-          );
-        })}
-    </motion.ul>
+      {renderPanel ? renderPanel(body) : <div className="h-full w-full">{body}</div>}
+    </motion.div>
   );
 
   // Panneau seul : l'hôte gère positionnement, portail et ouverture.

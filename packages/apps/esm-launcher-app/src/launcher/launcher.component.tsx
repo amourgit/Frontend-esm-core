@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ExternalLink } from 'lucide-react';
 import { Extension, ExtensionSlot, useAssignedExtensions, useConfig } from '@egen-civitas/esm-framework';
 import { StaggeredDropdown } from '@egen/ui-kit';
+import { Card } from '@egen/ui-kit/components/autres/card';
 import { type ConfigSchema } from '../config-schema';
 import { AppMenuTile } from './app-menu-tile.component';
 import { OptionButton } from './option-button.component';
@@ -69,7 +70,12 @@ const Launcher: React.FC<TopBarState> = ({ isActivePanel, togglePanel, searchOpe
           panelOnly
           defaultOpen
           anchorRef={buttonRef}
-          panelClassName="z-[9999] w-[calc(100vw-16px)] p-3 sm:w-80"
+          panelClassName="z-[9999]"
+          renderPanel={(content: React.ReactNode) => (
+            <Card variant="glass" padding={12} gap="none" className="w-[calc(100vw-16px)] sm:w-80">
+              {content}
+            </Card>
+          )}
         >
           <span className="font-semibold text-sm text-foreground tracking-tight">
             {t('applications', 'Applications')}

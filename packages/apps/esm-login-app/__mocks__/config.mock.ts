@@ -11,6 +11,8 @@ export const mockConfig: ConfigSchema = {
     clientId: '',
     loginUrl: '',
     scope: 'openid profile email',
+    sessionCheckIntervalMs: 60000,
+    postLogoutRedirectUri: '',
     tokenUrl: '',
   },
   logo: {

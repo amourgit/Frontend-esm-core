@@ -2,6 +2,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ExtensionSlot, MenuDivider, MenuList, useAssignedExtensions, useSession } from '@egen-civitas/esm-framework';
 import { StaggeredDropdown } from '@egen/ui-kit';
+import { Card } from '@egen/ui-kit/components/autres/card';
 import styles from './user-menu.module.css';
 
 // =============================================================================
@@ -65,7 +66,12 @@ const UserMenu: React.FC<TopBarState> = ({ isActivePanel, togglePanel, searchOpe
           panelOnly
           defaultOpen
           anchorRef={buttonRef}
-          panelClassName="z-[9999] w-[calc(100vw-16px)] max-w-xs p-2 sm:w-72"
+          panelClassName="z-[9999]"
+          renderPanel={(content: React.ReactNode) => (
+            <Card variant="glass" padding="xs" gap="none" className="w-fit min-w-64 max-w-[calc(100vw-16px)]">
+              {content}
+            </Card>
+          )}
         >
           {/* Tout le contenu du panneau vient des slots : l'identité de session est la
               contribution `default-user-panel` (user-panel-slot), les options des autres apps

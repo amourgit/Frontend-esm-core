@@ -2,6 +2,7 @@ import type React from 'react';
 import { Pencil, Share2, Copy, Trash2 } from 'lucide-react';
 import { showToast } from '@egen-civitas/esm-framework';
 import { StaggeredDropdown, type StaggeredDropdownItem } from '@egen/ui-kit';
+import { Card } from '@egen/ui-kit/components/autres/card';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================
@@ -20,18 +21,27 @@ const DEMO_ITEMS: StaggeredDropdownItem[] = [
   { key: 'remove', label: 'Supprimer', icon: Trash2, onSelect: notify('Action : Supprimer') },
 ];
 
+// Surface du panneau : le consommateur fournit la Card (variante, padding,
+// dimensions) — ici `w-fit` pour épouser le contenu.
+const demoPanel = (content: React.ReactNode) => (
+  <Card variant="default" padding="xs" gap="none" className="w-fit">
+    {content}
+  </Card>
+);
+
 const entry: UiKitComponentEntry = {
   name: 'staggered-dropdown',
   description:
     'Menu déroulant à apparition en cascade (@egen/ui-kit) : panneau scaleY + options en stagger, icônes et états par item. Déclencheur par défaut ou sur mesure, ouverture au survol possible.',
   component: StaggeredDropdown as unknown as React.ComponentType<Record<string, unknown>>,
-  defaultProps: { label: 'Actions', items: DEMO_ITEMS },
+  defaultProps: { label: 'Actions', items: DEMO_ITEMS, renderPanel: demoPanel },
   variants: [
     {
       name: 'Aligné à gauche, sans icônes',
       props: {
         label: 'Navigation',
         align: 'left',
+        renderPanel: demoPanel,
         items: [
           { key: 'accueil', label: 'Accueil', depth: 0, onSelect: notify('Accueil') },
           { key: 'section', label: 'Section', depth: 0, onSelect: notify('Section') },
@@ -42,13 +52,21 @@ const entry: UiKitComponentEntry = {
     },
     {
       name: 'Ouverture au survol',
-      props: { label: 'Survol', items: DEMO_ITEMS, openOnHover: true },
+      props: { label: 'Survol', items: DEMO_ITEMS, openOnHover: true, renderPanel: demoPanel },
     },
   ],
   usage: `import { StaggeredDropdown } from '@egen/ui-kit';
+import { Card } from '@egen/ui-kit/components/autres/card';
 
+// Le panneau n'a ni surface ni taille : le consommateur les fournit via
+// renderPanel — ici une Card glass à largeur fluide (w-fit).
 <StaggeredDropdown
   label="Actions"
+  renderPanel={(content) => (
+    <Card variant="glass" padding="xs" gap="none" className="w-fit">
+      {content}
+    </Card>
+  )}
   items={[
     { key: 'edit', label: 'Modifier', icon: Pencil, onSelect: edit },
     { key: 'share', label: 'Partager', icon: Share2, onSelect: share },
@@ -62,6 +80,7 @@ const entry: UiKitComponentEntry = {
   onOpenChange={setOpen}
   align="left"
   items={items}
+  renderPanel={(content) => <Card className="w-64">{content}</Card>}
   trigger={({ open, toggle }) => <button onClick={toggle}>…</button>}
 />`,
   propsDoc: [
@@ -87,6 +106,13 @@ const entry: UiKitComponentEntry = {
       defaultValue: '—',
     },
     { name: 'header', type: 'ReactNode', description: 'En-tête affiché en haut du panneau.', defaultValue: '—' },
+    {
+      name: 'renderPanel',
+      type: '(content: ReactNode) => ReactNode',
+      description:
+        'Surface du panneau : fonction recevant le contenu et retournant l’enveloppe visuelle (ex. Card du registry avec variante et dimensions). Sans elle, enveloppe neutre 100 %.',
+      defaultValue: '—',
+    },
     {
       name: 'align',
       type: "'left' | 'center' | 'right'",

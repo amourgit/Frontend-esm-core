@@ -5,6 +5,8 @@ export interface OidcProviderSettings {
   tokenUrl: string;
   clientId: string;
   scope?: string;
+  /** URL de retour post-logout (RP-Initiated Logout), si configurée. */
+  postLogoutRedirectUri?: string;
 }
 
 export interface OidcTokenSet {

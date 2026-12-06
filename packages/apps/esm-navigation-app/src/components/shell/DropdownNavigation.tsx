@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { ChevronDown } from 'lucide-react';
 import { RandomLetterSwap } from '../ui/random-letter-swap';
 import { StaggeredDropdown } from '@egen/ui-kit';
+import { Card } from '@egen/ui-kit/components/autres/card';
 
 export type NavSubMenuItem = {
   label: string;
@@ -343,7 +344,16 @@ export function DropdownNavigation({ navItems }: Props) {
                   panelOnly
                   defaultOpen
                   header={sub.title || undefined}
-                  panelClassName="w-auto min-w-[130px] max-w-[185px] max-h-[60vh] overflow-y-auto"
+                  renderPanel={(content: React.ReactNode) => (
+                    <Card
+                      variant="glass"
+                      padding="xs"
+                      gap="none"
+                      className="w-auto min-w-[130px] max-w-[185px] max-h-[60vh] overflow-y-auto"
+                    >
+                      {content}
+                    </Card>
+                  )}
                   items={sub.items.map((item, itemIdx) => ({
                     key: item.entryName ?? `${item.label}-${itemIdx}`,
                     label: item.label,

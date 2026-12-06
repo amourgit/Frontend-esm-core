@@ -27,6 +27,19 @@ export const configSchema = {
       _default: 'openid profile email',
       _description: "Scopes requested during the OIDC password grant. Only used when provider.type is 'oidc'.",
     },
+    sessionCheckIntervalMs: {
+      _type: Type.Number,
+      _default: 60000,
+      _validators: [validators.inRange(0, 3_600_000)],
+      _description:
+        'OIDC only: interval (ms) between session revalidation probes. The watchdog exercises the refresh-token grant — the only call the provider validates server-side — so a revoked session is detected even while the access token is still valid. `0` disables the probe; default 60000. Bound the remaining window by also keeping the realm access-token lifespan short.',
+    },
+    postLogoutRedirectUri: {
+      _type: Type.String,
+      _default: '',
+      _description:
+        "OIDC only: URL the provider redirects to after ending the SSO session (RP-Initiated Logout). Must be registered in the client's 'Valid post logout redirect URIs'. Empty = derived from the current origin + SPA base + '/login'.",
+    },
     loginUrl: {
       _type: Type.String,
       _default: '${egenSpaBase}/login',
@@ -189,7 +202,9 @@ export interface ConfigSchema {
   provider: {
     clientId: string;
     loginUrl: string;
+    postLogoutRedirectUri: string;
     scope: string;
+    sessionCheckIntervalMs: number;
     tokenUrl: string;
     type: 'basic' | 'oauth2' | 'custom' | 'oidc';
   };

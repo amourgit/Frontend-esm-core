@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Check, ChevronDown, Copy } from 'lucide-react';
 import { StaggeredDropdown } from '@egen/ui-kit';
+import { Card } from '@egen/ui-kit/components/autres/card';
 import { Breadcrumb, BreadcrumbList, BreadcrumbSeparator } from '../ui/breadcrumb';
 import { useWorkspace } from '../../context/WorkspaceContext';
 import { bindNavSelection } from '../../utils/navSelection';
@@ -269,7 +270,16 @@ export function BreadcrumbNav({ onToggleFullMenu }: Props) {
           open={openKey === crumb.key}
           onOpenChange={(next) => setOpenKey(next ? crumb.key : null)}
           align="left"
-          panelClassName="max-h-[60vh] w-auto min-w-[220px] max-w-[18rem] overflow-y-auto"
+          renderPanel={(content: React.ReactNode) => (
+            <Card
+              variant="glass"
+              padding="xs"
+              gap="none"
+              className="max-h-[60vh] w-auto min-w-[220px] max-w-[18rem] overflow-y-auto"
+            >
+              {content}
+            </Card>
+          )}
           header={crumb.menuTitle ?? crumb.label}
           items={crumb.options.map((opt) => ({
             key: opt.key,
@@ -333,7 +343,11 @@ export function BreadcrumbNav({ onToggleFullMenu }: Props) {
                       onOpenChange={(next) => setOpenKey(next ? 'ellipsis' : null)}
                       openOnHover
                       align="left"
-                      panelClassName="w-auto min-w-[200px] max-w-[18rem]"
+                      renderPanel={(content: React.ReactNode) => (
+                        <Card variant="glass" padding="xs" gap="none" className="w-auto min-w-[200px] max-w-[18rem]">
+                          {content}
+                        </Card>
+                      )}
                       header="Niveaux masqués"
                       items={hidden.map((h, depth) => ({
                         key: h.key,

@@ -28,6 +28,23 @@ interface TokenResponse {
   error_description?: string;
 }
 
+/** Erreur du token endpoint porteuse du code OAuth (`invalid_grant`, …). */
+class OidcTokenError extends Error {
+  readonly code?: string;
+  constructor(message: string, code?: string) {
+    super(message);
+    this.name = 'OidcTokenError';
+    this.code = code;
+  }
+}
+
+/** Codes OAuth qui signifient « session/moyen de rafraîchissement définitivement mort ». */
+const DEFINITIVE_AUTH_ERRORS = new Set(['invalid_grant', 'invalid_client', 'unauthorized_client']);
+
+function isDefinitiveAuthError(err: unknown): boolean {
+  return err instanceof OidcTokenError && err.code !== undefined && DEFINITIVE_AUTH_ERRORS.has(err.code);
+}
+
 interface JwtClaims {
   sub?: string;
   preferred_username?: string;
@@ -66,7 +83,10 @@ async function requestTokens(provider: OidcProviderConfig, params: Record<string
   });
   const data = (await response.json().catch(() => ({}))) as TokenResponse;
   if (!response.ok || !data.access_token) {
-    throw new Error(data.error_description ?? data.error ?? `OIDC token request failed (${response.status})`);
+    throw new OidcTokenError(
+      data.error_description ?? data.error ?? `OIDC token request failed (${response.status})`,
+      data.error,
+    );
   }
   return {
     accessToken: data.access_token,
@@ -144,12 +164,30 @@ export async function oidcPasswordLogin(
   });
   saveTokens({
     ...tokens,
-    provider: { tokenUrl: provider.tokenUrl, clientId: provider.clientId, scope: provider.scope },
+    provider: {
+      tokenUrl: provider.tokenUrl,
+      clientId: provider.clientId,
+      scope: provider.scope,
+      postLogoutRedirectUri: provider.postLogoutRedirectUri,
+    },
   });
   return injectSession(sessionFromIdToken(tokens.idToken, username));
 }
 
-async function refreshTokens(provider: OidcProviderConfig): Promise<OidcTokenSet> {
+// Anti-recouvrement : le watchdog, le refresh à l'expiration de l'access token
+// et le retry 401 d'egenFetch peuvent tous demander un refresh en même temps.
+// Avec rotation des refresh tokens, deux grants concurrents feraient échouer le
+// second (jeton déjà consommé) → faux logout. On partage une seule promesse.
+let refreshInFlight: Promise<OidcTokenSet> | null = null;
+
+function refreshTokens(provider: OidcProviderConfig): Promise<OidcTokenSet> {
+  refreshInFlight ??= doRefreshTokens(provider).finally(() => {
+    refreshInFlight = null;
+  });
+  return refreshInFlight;
+}
+
+async function doRefreshTokens(provider: OidcProviderConfig): Promise<OidcTokenSet> {
   const stored = loadTokens();
   if (!stored?.refreshToken) {
     throw new Error('No OIDC refresh token available');
@@ -171,12 +209,79 @@ async function refreshTokens(provider: OidcProviderConfig): Promise<OidcTokenSet
 }
 
 /**
- * Logout local : efface les jetons et repasse sessionStore en non authentifié.
- * Aucun appel réseau — le fournisseur n'est pas notifié (pas de session
- * serveur à fermer côté SPA).
+ * Logout OIDC : efface les jetons et repasse sessionStore en non authentifié,
+ * puis notifie le fournisseur via son end_session_endpoint (RP-Initiated
+ * Logout) — la session SSO meurt côté serveur au lieu de survivre jusqu'au
+ * timeout realm. Le fournisseur redirige ensuite vers post_logout_redirect_uri.
  */
 export function oidcLogout(): void {
+  const tokens = loadTokens();
   resetSession();
+  notifyProviderLogout(tokens);
+}
+
+function defaultPostLogoutRedirectUri(): string {
+  try {
+    const spaBase =
+      typeof (window as { getEgenSpaBase?: () => string }).getEgenSpaBase === 'function'
+        ? (window as { getEgenSpaBase: () => string }).getEgenSpaBase()
+        : '';
+    return `${window.location.origin}${spaBase.replace(/\/$/, '')}/login`;
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * Déclenche le RP-Initiated Logout auprès du fournisseur (navigation pleine
+ * page — l'endpoint répond par une redirection). Best-effort : toute erreur
+ * est ignorée, le logout local a déjà eu lieu.
+ */
+function notifyProviderLogout(tokens: OidcTokenSet | null): void {
+  const provider = tokens?.provider;
+  if (!tokens?.idToken || !provider?.tokenUrl || typeof window === 'undefined') return;
+
+  try {
+    const endSession = new URL(provider.tokenUrl);
+    endSession.pathname = endSession.pathname.replace(/\/token\/?$/, '/logout');
+    endSession.search = '';
+    endSession.hash = '';
+
+    const params = new URLSearchParams({ id_token_hint: tokens.idToken, client_id: provider.clientId });
+    const redirectUri = provider.postLogoutRedirectUri || defaultPostLogoutRedirectUri();
+    if (redirectUri) params.set('post_logout_redirect_uri', redirectUri);
+
+    window.location.assign(`${endSession.origin}${endSession.pathname}?${params.toString()}`);
+  } catch {
+    // best-effort : le logout local a déjà eu lieu
+  }
+}
+
+// ─── Watchdog de session OIDC ────────────────────────────────────────────────
+//
+//  Les access tokens OIDC sont des JWT autonomes : révoquer la session chez le
+//  fournisseur n'invalide PAS les jetons déjà émis — ils restent acceptés
+//  jusqu'à `exp`. Le refresh token grant, lui, est validé côté serveur à
+//  chaque appel : c'est donc le SEUL moyen de détecter une révocation avant
+//  l'expiration de l'access token. Ce watchdog tente un refresh
+//  périodiquement : `invalid_grant` → session locale terminée → les gardes
+//  redirigent vers le login. Une panne réseau ne déconnecte pas (le prochain
+//  tick réessaie).
+
+/** Intervalle par défaut du watchdog (ms) — surchargeable via `provider.sessionCheckIntervalMs`. */
+const DEFAULT_SESSION_CHECK_INTERVAL_MS = 60_000;
+
+function startOidcSessionWatchdog(provider: OidcProviderConfig, intervalMs: number): void {
+  // `<= 0` désactive explicitement la vérification périodique.
+  if (!Number.isFinite(intervalMs) || intervalMs <= 0 || typeof window === 'undefined') return;
+
+  setInterval(() => {
+    const tokens = loadTokens();
+    if (!tokens?.refreshToken) return;
+    refreshTokens(provider).catch((err: unknown) => {
+      if (isDefinitiveAuthError(err)) resetSession();
+    });
+  }, intervalMs);
 }
 
 // ─── Interception du session endpoint ────────────────────────────────────────
@@ -287,6 +392,10 @@ async function installOidcAuth(provider: OidcProviderConfig): Promise<void> {
       }
     },
   });
+
+  // Détection de révocation : tant que l'access token est valide, /session est
+  // répondu localement — le watchdog sonde le fournisseur via le refresh grant.
+  startOidcSessionWatchdog(provider, provider.sessionCheckIntervalMs ?? DEFAULT_SESSION_CHECK_INTERVAL_MS);
 
   const tokens = loadTokens();
   if (!tokens) return;

@@ -2,6 +2,11 @@
   "@egen-civitas/esm-api": {
     "redirectAuthFailure": {
       "errors": [401, 502, 503, 504]
+    },
+    "sessionSync": {
+      "enabled": true,
+      "intervalMs": 3000,
+      "pauseWhenHidden": true
     }
   },
   "@egen-civitas/esm-login-app": {
@@ -9,7 +14,14 @@
       "type": "oidc",
       "tokenUrl": "http://auth.localhost:98/authentification/realms/master/protocol/openid-connect/token",
       "clientId": "esm-core",
-      "scope": "openid profile email"
+      "scope": "openid profile email",
+      "sessionCheckIntervalMs": 3000
+    }
+  },
+  "@egen-civitas/esm-branding-app": {
+    "logo": {
+      "height": 40,
+      "compactHeight": 32
     }
   }
 }
