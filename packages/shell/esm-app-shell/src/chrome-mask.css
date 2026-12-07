@@ -1,0 +1,66 @@
+/*
+ * Masque de chrome (docs/shell-core/chrome-mask.md).
+ *
+ * Les apps posent des attributs `data-egen-hide-*` sur <html> via
+ * `@egen/ui-kit/hooks/chrome-mask` ; `data-egen-chrome-mask` marque qu'au moins
+ * une partie est masquée. Cette feuille est concaténée APRÈS la feuille globale
+ * (styles.css du styleguide) dans egen.css : à spécificité égale, nos
+ * grid-template-* gagnent.
+ *
+ * Stratégie : les conteneurs masqués passent en `display: none` et les variables
+ * `--egen-l-*` (lues par le grid-template redéfini ci-dessous) ramènent leur
+ * colonne/ligne à 0. Sans attribut `data-egen-l-*`, chaque variable retombe sur
+ * la variable d'origine (--egen-rail-width, --egen-zone-*, --egen-footer-height)
+ * → le plan de travail est strictement identique à celui du shell de base.
+ */
+
+html[data-egen-hide-rail-left] {
+  --egen-l-rail-left: 0px;
+}
+html[data-egen-hide-rail-right] {
+  --egen-l-rail-right: 0px;
+}
+html[data-egen-hide-zone-left] {
+  --egen-l-zone-left: 0px;
+}
+html[data-egen-hide-zone-right] {
+  --egen-l-zone-right: 0px;
+}
+html[data-egen-hide-zone-bottom] {
+  --egen-l-zone-bottom: 0px;
+}
+html[data-egen-hide-workspaces] {
+  --egen-l-workspaces: 0px;
+}
+html[data-egen-hide-footer] {
+  --egen-l-footer: 0px;
+}
+html[data-egen-hide-top-nav] {
+  --egen-l-top-nav: 0px;
+}
+
+html[data-egen-chrome-mask] body {
+  grid-template-columns:
+    var(--egen-l-rail-left, var(--egen-rail-width, 2.5rem))
+    var(--egen-l-zone-left, var(--egen-zone-left-width, 0px))
+    minmax(0, 1fr)
+    var(--egen-l-zone-right, var(--egen-zone-right-width, 0px))
+    var(--egen-l-rail-right, var(--egen-rail-width, 2.5rem))
+    var(--egen-l-workspaces, min-content);
+  grid-template-rows:
+    var(--egen-l-top-nav, auto)
+    minmax(0, 1fr)
+    var(--egen-l-zone-bottom, var(--egen-zone-bottom-height, 0px))
+    var(--egen-l-footer, var(--egen-footer-height, 0px));
+}
+
+html[data-egen-hide-rail-left] #egen-rail-left-container,
+html[data-egen-hide-rail-right] #egen-rail-right-container,
+html[data-egen-hide-zone-left] #egen-zone-left-container,
+html[data-egen-hide-zone-right] #egen-zone-right-container,
+html[data-egen-hide-zone-bottom] #egen-zone-bottom-container,
+html[data-egen-hide-workspaces] #egen-workspaces-container,
+html[data-egen-hide-footer] #egen-footer-app-container,
+html[data-egen-hide-top-nav] #egen-top-nav-app-container {
+  display: none;
+}
