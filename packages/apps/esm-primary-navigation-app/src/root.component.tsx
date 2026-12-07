@@ -19,7 +19,7 @@ import styles from './root.module.css';
 //    /change-password/*    Changement de mot de passe
 //
 //  Routes authentifiées (Navbar rendue) :
-//    /*                    Toutes les autres routes (espaces tenant), y
+//    /*                    Toutes les autres routes (espace authentifié), y
 //                           compris /home — désormais l'écran d'accueil
 //                           authentifié (@egen-civitas/esm-home-app), plus une
 //                           landing page publique.
@@ -34,7 +34,7 @@ const Root: React.FC = () => {
         <Route path="logout/*" element={null} />
         <Route path="change-password/*" element={null} />
 
-        {/* ── Toutes les autres routes — espace tenant authentifié ── */}
+        {/* ── Toutes les autres routes — espace authentifié ── */}
         <Route
           path="*"
           element={

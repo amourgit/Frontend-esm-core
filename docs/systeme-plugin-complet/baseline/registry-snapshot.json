@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "totals": {
-    "apps": 29,
-    "pages": 18,
+    "apps": 28,
+    "pages": 17,
     "extensions": 86,
     "modals": 3,
     "slots": 19
@@ -1425,18 +1425,6 @@
           }
         }
       ],
-      "modals": []
-    },
-    "@egen/esm-tenant-routing-app": {
-      "dir": "esm-tenant-routing-app",
-      "pages": [
-        {
-          "component": "root",
-          "online": true,
-          "offline": false
-        }
-      ],
-      "extensions": [],
       "modals": []
     },
     "@egen/esm-ui-kit-app": {

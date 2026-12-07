@@ -202,12 +202,10 @@ un jour devenir sa propre app sans réécriture (voir phase 11).
 3. Les composants (sélecteurs, administration) lisent le mode : mode off → ils rendent `null`.
 ```
 
-## 7. Interactions avec le tenant
+## 7. Instance dédiée
 
-- Tenant éteint ou actif : **indépendant** du contexte (aucune condition croisée).
-- Option `EGEN_CTX_TENANT_SCOPED=true` : les clés de persistance et la mémoire de l'Espace actif sont **préfixées par
-  l'identifiant du tenant actif**, pour qu'un changement de tenant ne mélange pas les structures (phase 9, étape 9.6).
-- La configuration *par tenant* depuis un backend est un **horizon** (phase 11), pas un prérequis.
+- Une instance EGEN est dédiée à une organisation (ADR-21 du framework) : le contexte Espace/Site organise l'intérieur d'une instance et ne dépend d'aucune notion de tenant.
+- La configuration de la structure depuis un backend reste un **horizon** (phase 11), pas un prérequis.
 
 ## 8. Ce qui ne change pas
 

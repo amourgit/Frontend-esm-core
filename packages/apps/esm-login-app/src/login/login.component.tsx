@@ -13,7 +13,6 @@ import {
   useConnectivity,
   useSession,
 } from '@egen-civitas/esm-framework';
-import { getTenantStoreState, storeHeaderTenantId, useTenant, useTenantMode } from '@egen-civitas/esm-tenant';
 import { getThemeMode } from '@egen-civitas/esm-theme';
 import { type ConfigSchema } from '../config-schema';
 import { oidcPasswordLogin } from '../oidc/keycloak-auth';
@@ -53,23 +52,6 @@ const Login: React.FC = () => {
     state: LoginReferrer;
   };
   const navigate = useNavigate();
-
-  // ── Contexte multi-tenant ─────────────────────────────────────────────────
-  // En mode multi-tenant, on récupère le tenant résolu depuis l'URL (sous-domaine
-  // ou query param ?tenant= injecté par l'app de routage) pour l'inclure dans
-  // la requête d'authentification et l'en-tête X-Tenant-ID.
-  const tenantMode = useTenantMode();
-  const activeTenant = useTenant();
-  const isMultiTenant = tenantMode === 'multi';
-
-  // Lire le tenant depuis le query param (fallback quand pas de sous-domaine en dev)
-  const tenantFromQuery = useMemo(() => {
-    const params = new URLSearchParams(location.search);
-    return params.get('tenant') ?? params.get('tenantId') ?? null;
-  }, [location.search]);
-
-  // Tenant effectif : activeTenant (résolu par sous-domaine) > query param
-  const effectiveTenantSlug = isMultiTenant ? (activeTenant ?? tenantFromQuery ?? null) : null;
 
   const [errorMessage, setErrorMessage] = useState('');
   const [isLoggingIn, setIsLoggingIn] = useState(false);
@@ -259,13 +241,6 @@ const Login: React.FC = () => {
         const authenticated = sessionStore?.session?.authenticated;
 
         if (authenticated) {
-          // ── Persistance du tenant après login (mode multi-tenant) ──────────────
-          // Persiste le tenant actif en localStorage pour que les prochains
-          // rechargements le retrouvent via la stratégie 'header'.
-          if (isMultiTenant && effectiveTenantSlug) {
-            storeHeaderTenantId(effectiveTenantSlug, getTenantStoreState().config.storageKey ?? 'egen:tenant:active');
-          }
-
           // TODO(EGEN): La condition sur sessionLocation était liée à Egen.
           // Dans EGEN, on navigue directement vers la route de succès.
           const to = resolveSuccessTarget();
@@ -291,8 +266,6 @@ const Login: React.FC = () => {
       t,
       continueLogin,
       failLogin,
-      isMultiTenant,
-      effectiveTenantSlug,
       resolveSuccessTarget,
     ],
   );
@@ -375,16 +348,6 @@ const Login: React.FC = () => {
                       : t('loginSinglePrompt', 'Sign in to your account')}
                 </p>
               </BlurFade>
-
-              {/* Badge tenant — uniquement en mode multi-tenant si un tenant est résolu */}
-              {isMultiTenant && effectiveTenantSlug && (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-muted-foreground">
-                  <svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
-                    <circle cx="6" cy="6" r="4" />
-                  </svg>
-                  {effectiveTenantSlug}
-                </span>
-              )}
             </motion.div>
           </AnimatePresence>
 

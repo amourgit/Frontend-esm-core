@@ -21,8 +21,7 @@ dans ces slots, le menu n'est pas affiché.
 Logique reprise à l'identique de l'ancienne TopBar :
 
 - utilisateur **authentifié** (session authentifiée *et* personne connue) : rien ;
-- mode **multi-tenant** : rien, le garde du tenant redirige déjà (jamais deux navigations concurrentes) ;
-- mode **single** ou **off** : redirection vers `session.loginRoute`, en conservant la page demandée (`referrer`) pour y
+- sinon : redirection vers `session.loginRoute`, en conservant la page demandée (`referrer`) pour y
   revenir après la connexion.
 
 La page `rootRedirect` ne fait **strictement rien** tant que la session n'est pas authentifiée : le garde décide seul du

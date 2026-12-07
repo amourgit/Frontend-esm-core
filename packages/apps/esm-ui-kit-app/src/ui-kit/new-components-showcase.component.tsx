@@ -43,7 +43,7 @@ const ROLES: ComboboxItemData[] = [
   {
     value: 'admin',
     label: 'Administrateur',
-    description: 'Gère le tenant',
+    description: 'Gère l’espace',
     group: 'Gouvernance',
     icon: '🛡️',
     keywords: ['root'],

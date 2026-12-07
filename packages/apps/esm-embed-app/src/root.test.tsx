@@ -7,7 +7,6 @@ vi.mock('./lib/core-services', () => ({
     getSession: () => ({ authenticated: true }),
     subscribeSession: () => () => undefined,
     getLocale: () => 'fr',
-    getTenantId: () => undefined,
     isFeatureEnabled: () => false,
     userHasAccess: () => false,
     notify: () => undefined,
@@ -19,14 +18,35 @@ import Root from './root.component';
 import { resetEmbedConfigCache } from './lib/entries';
 
 const manifest = (over: Record<string, unknown> = {}) => ({
-  manifestVersion: 1, name: '@civitas/esm-studio-app', version: '1.0.0', title: 'Studio', url: 'https://studio.exemple.org', route: 'studio', technology: 'nextjs',
-  navigation: { mode: 'history' }, capabilities: { locale: {}, notifications: {} }, ...over,
+  manifestVersion: 1,
+  name: '@civitas/esm-studio-app',
+  version: '1.0.0',
+  title: 'Studio',
+  url: 'https://studio.exemple.org',
+  route: 'studio',
+  technology: 'nextjs',
+  navigation: { mode: 'history' },
+  capabilities: { locale: {}, notifications: {} },
+  ...over,
 });
 const config = (apps: unknown[]) => ({ version: 1, apps });
-const entry = (over: Record<string, unknown> = {}) => ({ name: '@civitas/esm-studio-app', version: '1.0.0', route: 'studio', manifest: manifest(), approved: { notifications: {} }, limits: {}, config: {}, contributions: [], ...over });
+const entry = (over: Record<string, unknown> = {}) => ({
+  name: '@civitas/esm-studio-app',
+  version: '1.0.0',
+  route: 'studio',
+  manifest: manifest(),
+  approved: { notifications: {} },
+  limits: {},
+  config: {},
+  contributions: [],
+  ...over,
+});
 
 function mockFetch(body: unknown, status = 200) {
-  vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(body), { status })));
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => new Response(JSON.stringify(body), { status })),
+  );
 }
 
 beforeEach(() => {
@@ -49,15 +69,30 @@ describe('Root (app générique)', () => {
 
   it('droits d’iframe : demande ∩ plafond de l’opérateur, jamais plus que le plafond', async () => {
     const asked = { sandbox: ['allow-downloads', 'allow-modals'], allow: ['clipboard-write', 'camera'] };
-    mockFetch(config([entry({ manifest: manifest({ iframe: asked }), approved: { notifications: {}, iframe: { sandbox: ['allow-downloads'], allow: ['clipboard-write', 'fullscreen'] } } })]));
+    mockFetch(
+      config([
+        entry({
+          manifest: manifest({ iframe: asked }),
+          approved: {
+            notifications: {},
+            iframe: { sandbox: ['allow-downloads'], allow: ['clipboard-write', 'fullscreen'] },
+          },
+        }),
+      ]),
+    );
     render(<Root />);
     const iframe = await screen.findByTitle('Studio');
-    expect(iframe).toHaveAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-downloads');
+    expect(iframe).toHaveAttribute(
+      'sandbox',
+      'allow-scripts allow-same-origin allow-forms allow-popups allow-downloads',
+    );
     expect(iframe).toHaveAttribute('allow', 'clipboard-write');
   });
 
   it('droits d’iframe demandés mais non approuvés : socle seul, aucun attribut allow', async () => {
-    mockFetch(config([entry({ manifest: manifest({ iframe: { sandbox: ['allow-modals'], allow: ['fullscreen'] } }) })]));
+    mockFetch(
+      config([entry({ manifest: manifest({ iframe: { sandbox: ['allow-modals'], allow: ['fullscreen'] } }) })]),
+    );
     render(<Root />);
     const iframe = await screen.findByTitle('Studio');
     expect(iframe).toHaveAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups');

@@ -14,7 +14,6 @@ const deployment = (patch: Partial<Parameters<typeof applyInitialSpace>[0]> = {}
   urlSync: true,
   spaceParam: 'space',
   remember: true,
-  tenantScoped: false,
   ...patch,
 });
 const SPACES = [

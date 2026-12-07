@@ -79,7 +79,7 @@ export function CardShowcase({
   sample = 'status',
   withAction = false,
   withFooter = false,
-  title = 'Statut du tenant',
+  title = "Statut de l'espace",
   description = 'Actif depuis 3 mois',
   ...cardProps
 }: CardShowcaseProps) {

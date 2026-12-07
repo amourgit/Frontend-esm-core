@@ -60,8 +60,7 @@ git clone https://github.com/amourgit/Frontend-esm-framework.git
 ## 5. Quand on est bloqué
 
 1. Relire l'étape et le document de référence qu'elle cite.
-2. Chercher la même mécanique dans le **système tenant** (c'est le modèle) :
-   `framework/packages/framework/esm-tenant`.
+2. Chercher la même mécanique dans un paquet existant du framework (ex. `esm-runtime-config`).
 3. Consulter `docs/integration-apps/` et `docs/guide-montage-apps-rails-zones.md`.
 4. Toujours bloqué : écrire dans le journal du suivi (« Question ») **avec une proposition de décision** et continuer
    avec elle (choix le plus simple, le plus conforme aux principes `01`, réversible). Ne pas attendre sans rien faire.

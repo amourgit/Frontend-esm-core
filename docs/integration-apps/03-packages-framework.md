@@ -18,7 +18,7 @@ Source : `package.json` et code de chaque paquet de `fw/packages/{framework,shel
 | --- | --- | --- |
 | api, config, dynamic-loading, data-api, error-handling, expression-evaluator, extensions, feature-flags, globals, navigation, offline, platform, react-utils, state, styleguide, translations, utils | ✅ | ✅ |
 | `esm-routes` | ❌ | ✅ |
-| `esm-context`, `esm-tenant` | ✅ | ❌ |
+| `esm-context` | ✅ | ❌ |
 
 - À la compilation, `rspack-config` remplace `@egen-civitas/esm-framework` par `@egen-civitas/esm-framework/src/internal` (alias) et le Shell partage cette copie, qu'il enregistre aussi sous la clé `@egen-civitas/esm-framework` du share scope (`esm-app-shell/src/index.ts`, `initializeSpa`). 🟡 **Conséquence probable** : un symbole exporté **seulement** par `index` (tenant, context) importé depuis `'@egen-civitas/esm-framework'` ne serait pas fourni par la copie `internal`. Le Core contourne le problème **en important `esm-tenant` directement** (6 fichiers) ; aucun import direct d'`esm-context` n'existe dans le Core. 💡 À importer directement depuis leur propre paquet.
 - `@egen-civitas/esm-framework/mock` : mock pour les tests (utilisé par `setup-tests.ts` des apps).
@@ -72,7 +72,6 @@ Voir [13](13-extension-multi-technologies.md). Pour une app autonome en iframe, 
 | --- | --- | --- |
 | `esm-styleguide` (5.2.4 consommé par le Core) | Composants d'UI **et rendu des conteneurs du Shell** (toasts, notifications, workbench, modales, workspaces) | Le Shell l'importe (`run.ts`). En 5.x : sans Carbone ni SCSS. |
 | `esm-theme` | Runtime de thème : contrat Tweakcn (variables CSS sémantiques), mode clair/sombre par la classe `.dark`, client du backend du Core (`GET /api/theme`, même origine), instance partagée (`setupTheme`, `getTheme`, `toggleThemeMode`…) | Dépendance du **Shell** dans le Framework (aucune app ne l'a en peer dans le Framework) ; **le Core, lui, l'a en peer dans 10 apps** |
-| `esm-tenant` (1.1.0) | Capture du tenant (sous-domaine/chemin/requête/JWT) → store global + en-tête `X-Tenant-ID` | Aucune validation côté frontend (commentaire de `run.ts`). Variables `EGEN_TENANT_*`. |
 | `tailwind-preset` (2.0.0) | Point d'entrée Tailwind v4 partagé | Les fichiers `*.tw.css` sont traités par `rspack-config` |
 
 ### 3.4 Couche d'assistance (retirée)

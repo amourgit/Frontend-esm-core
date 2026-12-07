@@ -12,7 +12,7 @@ export const configSchema = {
       _type: Type.String,
       _default: '/login',
       _description:
-        "Route de connexion (relative à la base du SPA) où est renvoyé l'utilisateur sans session authentifiée (modes single/off ; en mode multi-tenant, c'est le garde du tenant qui renvoie).",
+        "Route de connexion (relative à la base du SPA) où est renvoyé l'utilisateur sans session authentifiée.",
     },
     homeRoute: {
       _type: Type.String,

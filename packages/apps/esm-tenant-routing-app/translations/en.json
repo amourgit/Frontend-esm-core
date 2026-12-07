@@ -1,9 +1,0 @@
-{
-  "suspendedBadge": "Space suspended",
-  "suspendedContact": "For any reactivation request, contact:",
-  "suspendedDefaultMsg": "This space is temporarily unavailable. Please contact the platform administrator.",
-  "suspendedGoHome": "Back to home",
-  "suspendedTenantId": "Reference:",
-  "suspendedTitle": "Space temporarily suspended",
-  "suspendedTitleWith": "{{name}} is temporarily suspended"
-}

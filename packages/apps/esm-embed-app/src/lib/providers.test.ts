@@ -18,7 +18,6 @@ import {
 function fakeCore(over: Partial<CoreServices> = {}): CoreServices {
   return {
     getLocale: () => 'fr',
-    getTenantId: () => 'tenant-1',
     isFeatureEnabled: (n) => n === 'beta',
     notify: vi.fn(),
     confirm: vi.fn(async () => true),
@@ -30,11 +29,10 @@ function fakeCore(over: Partial<CoreServices> = {}): CoreServices {
 }
 
 describe('createCoreProviders (seulement ce dont le Core est la source)', () => {
-  it('langue, tenant, configuration de l’app, drapeaux, notifications, dialogues', async () => {
+  it('langue, configuration de l’app, drapeaux, notifications, dialogues', async () => {
     const core = fakeCore();
     const p = createCoreProviders(core, { config: { studioApi: 'https://api.exemple.org' } });
     expect(await p.locale!.get()).toBe('fr');
-    expect(await p.tenant!.get()).toEqual({ id: 'tenant-1' });
     expect(await p.config!.get()).toEqual({ studioApi: 'https://api.exemple.org' });
     expect(await p.flags!.isEnabled('beta')).toBe(true);
     expect(await p.flags!.isEnabled('autre')).toBe(false);
@@ -43,9 +41,8 @@ describe('createCoreProviders (seulement ce dont le Core est la source)', () => 
     await expect(p.dialogs!.confirm({ title: 't', message: 'm' }, { moduleName: 'm' })).resolves.toBe(true);
   });
 
-  it('tenant absent : id null ; configuration absente : objet vide', async () => {
-    const p = createCoreProviders(fakeCore({ getTenantId: () => undefined }));
-    expect(await p.tenant!.get()).toEqual({ id: null });
+  it('configuration absente : objet vide', async () => {
+    const p = createCoreProviders(fakeCore());
     expect(await p.config!.get()).toEqual({});
   });
 
@@ -67,10 +64,10 @@ describe('createCoreProviders (seulement ce dont le Core est la source)', () => 
     expect(core.log).toHaveBeenCalledWith('warn', 'msg', { a: 1 }, '@a/b');
   });
 
-  it('les 11 capacités du SDK sont servies, et seulement elles (aucune promesse non tenue, aucune capacité retirée)', () => {
+  it('les 10 capacités du SDK sont servies, et seulement elles (aucune promesse non tenue, aucune capacité retirée)', () => {
     const avail = availableCapabilities(createCoreProviders(fakeCore()));
     expect([...avail].sort()).toEqual([...CAPABILITY_IDS].sort());
-    expect(CAPABILITY_IDS).toHaveLength(11);
+    expect(CAPABILITY_IDS).toHaveLength(10);
     const providers = createCoreProviders(fakeCore()) as Record<string, unknown>;
     for (const removed of ['session', 'permissions', 'theme', 'api']) expect(providers[removed]).toBeUndefined();
   });
@@ -200,7 +197,10 @@ describe('capacités facultatives servies par le Core', () => {
     let onClick: (() => void) | undefined;
     const notify = vi.fn((n: any) => void (onClick = n.action.onClick));
     const p = createCoreProviders(fakeCore({ notify }), {}, win);
-    await (p.notifications!.show as any)({ kind: 'info', title: 'x', action: { label: 'Annuler', topic: 'app.acme.undo' } }, ctx);
+    await (p.notifications!.show as any)(
+      { kind: 'info', title: 'x', action: { label: 'Annuler', topic: 'app.acme.undo' } },
+      ctx,
+    );
     expect(notify.mock.calls[0]![0].action.label).toBe('Annuler');
     expect(seen).toHaveLength(0);
     onClick!();

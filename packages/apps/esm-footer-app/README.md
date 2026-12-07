@@ -8,7 +8,7 @@ copyright, liens secondaires optionnels).
 
 Le footer est monté via la même règle de routage que la barre de navigation
 primaire (`esm-primary-navigation-app`) : il est exclu des routes publiques
-(`login`, `logout`, `home`, `change-password`, `tenant-suspended`) et
+(`login`, `logout`, `home`, `change-password`) et
 présent sur **toutes les pages authentifiées**, donc sur exactement les
 mêmes pages que la navbar.
 
@@ -36,7 +36,7 @@ Tout le contenu est piloté par `config-schema.ts` (aucune valeur en dur) :
 }
 ```
 
-Une surcharge par tenant peut personnaliser librement chacune de ces clés
+Une surcharge de configuration peut personnaliser librement chacune de ces clés
 (nom d'entreprise en marque blanche, liens différents, etc.), suivant le même
 mécanisme générique que le reste du thème/config EGEN.
 
@@ -52,5 +52,4 @@ Ce composant vit dans le flux normal du document, en bas de page (ce n'est pas u
 
 `Footer` (dans `components/footer/footer.component.tsx`) ne rend rien tant
 que `useSession()` n'indique pas un utilisateur authentifié. Il ne redirige
-jamais — cette responsabilité reste exclusivement à `TopBar` et aux guards de
-tenant, le footer est un composant purement passif.
+jamais — cette responsabilité reste exclusivement à `TopBar` et aux guards, le footer est un composant purement passif.

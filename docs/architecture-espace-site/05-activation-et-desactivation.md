@@ -1,6 +1,5 @@
 # 05 — Activation et désactivation (l'interrupteur maître)
 
-> Modèle à imiter : le système tenant (`EGEN_TENANT_MODE`, `framework/packages/framework/esm-tenant/src/config/env.ts`).
 > Même philosophie : **éteint par défaut, zéro surcoût, une variable `.env`, un global `window`, une priorité claire.**
 
 ## 1. Les modes
@@ -63,9 +62,8 @@ Toutes **optionnelles**. Lues côté build/serveur, relayées au navigateur par 
 | `EGEN_CTX_REMEMBER` | `egenCtxRemember` | `true` \| `false` | `true` | Mémoriser l'Espace actif entre deux visites |
 | `EGEN_CTX_URL_SYNC` | `egenCtxUrlSync` | `true` \| `false` | `true` | Refléter l'Espace actif dans l'URL (`?space=`) |
 | `EGEN_CTX_SPACE_PARAM` | `egenCtxSpaceParam` | nom de paramètre | `space` | Nom du paramètre d'URL de l'Espace |
-| `EGEN_CTX_TENANT_SCOPED` | `egenCtxTenantScoped` | `true` \| `false` | `false` | Préfixer clés de persistance et mémoire par le tenant actif |
 
-Règles de lecture (proches de `esm-tenant`) : valeur absente ou vide → défaut ; booléens : `false`, `0`, `no` et `off`
+Règles de lecture : valeur absente ou vide → défaut ; booléens : `false`, `0`, `no` et `off`
 (casse indifférente) = faux, tout le reste = vrai ; énumérations : valeur inconnue → défaut + avertissement unique.
 
 ## 4. Priorité des réglages de déploiement (catégorie A)
@@ -83,7 +81,6 @@ Du plus fort au plus faible :
 5. Valeurs par défaut internes (colonne « Défaut » ci-dessus).
 
 > Remarque : 2 et 3 décrivent le **même** chemin (la variable d'environnement devient le global). Le tableau
-> reprend la hiérarchie du tenant pour rester lisible par ceux qui la connaissent.
 
 La configuration de **structure** (espaces, sites, sélecteurs — catégorie B) suit **une autre** hiérarchie, décrite
 dans `06-configuration.md` §3.
@@ -102,11 +99,11 @@ Une famille de variables ajoutée = **plusieurs** modifications réparties sur d
 | 1 | framework | `packages/tooling/rspack-config/src/index.ts` | `PUBLIC_ENV_PREFIXES` += `'EGEN_CTX_'` |
 | 2 | framework | `packages/tooling/rspack-config/.env.defaults` | Bloc commenté `EGEN_CTX_*` (défauts sûrs, mode `off`) |
 | 3 | framework | `packages/shell/esm-app-shell/rspack.config.js` | Table `EGEN_CTX_ENV_TO_WINDOW_KEY`, `assertSafeBridgeKeys('EGEN_CTX_*', …)`, passage au rendu `index.ejs` et à `buildHeadBootstrap({ bridges })` |
-| 3b | framework | `packages/shell/esm-app-shell/src/index.ejs` | Bloc `Object.assign(window, <%= egenCtxConfigDef %>)` (calqué sur le bloc tenant) |
+| 3b | framework | `packages/shell/esm-app-shell/src/index.ejs` | Bloc `Object.assign(window, <%= egenCtxConfigDef %>)` |
 | 4 | framework | `packages/tooling/egen/src/commands/develop.ts` | Lignes `{ envKey, windowKey, type }` correspondantes + log d'information du mode |
 | 5 | framework | `packages/framework/esm-globals/src/types.ts` | `Window.egenCtx*` (types, JSDoc) |
 | 6 | core | `tools/serve-prod.mjs` | Entrées dans la liste `BRIDGED` |
-| 7 | core | `example.env` | Documentation du bloc `EGEN_CTX_*` (voir la section tenant : même style) |
+| 7 | core | `example.env` | Documentation du bloc `EGEN_CTX_*` |
 
 **Tests de dérive** : côté framework (phase 1, étape 1.7), un test vérifie que les tables 3 et 4 contiennent exactement
 les mêmes couples `variable → global`, que chaque variable commence par un préfixe de la liste 1 et que chaque global

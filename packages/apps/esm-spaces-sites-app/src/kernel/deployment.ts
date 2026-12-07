@@ -54,8 +54,6 @@ export interface DeploymentConfig {
   urlSync: boolean;
   /** Nom du paramètre d'URL de l'Espace actif. */
   spaceParam: string;
-  /** Préfixer les clés de stockage par le tenant actif. */
-  tenantScoped: boolean;
 }
 
 /** Valeurs prioritaires sur `window` (tests, intégrations). Les niveaux sont toujours dérivés du mode. */
@@ -174,7 +172,6 @@ function readFromWindow(): DeploymentConfig {
     remember: parseBoolean(readWindow('egenCtxRemember'), true),
     urlSync: parseBoolean(readWindow('egenCtxUrlSync'), true),
     spaceParam,
-    tenantScoped: parseBoolean(readWindow('egenCtxTenantScoped'), false),
   };
   return { ...base, problems: computeProblems(base) };
 }

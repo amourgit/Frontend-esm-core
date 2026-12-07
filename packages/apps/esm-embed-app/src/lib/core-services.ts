@@ -5,7 +5,6 @@ import {
   getFeatureFlag,
   getLocale,
   getSessionStore,
-  getTenantId,
   showSnackbar,
   userHasAccess,
 } from '@egen-civitas/esm-framework';
@@ -51,9 +50,12 @@ export function listExtensions(slot: string): ExtensionInfo[] {
  * Handle du snackbar → suivi attendu par l'hôte. Causes : le bouton d'action est un geste de l'utilisateur (`user`) ;
  * un snackbar remplacé par son doublon exact est `deduplicated` ; `timeout` et `api` passent tels quels.
  */
-export function toNotificationShown(handle: SnackbarHandle | undefined): { closed: Promise<NotificationCloseReason>; dismiss: () => void } | undefined {
+export function toNotificationShown(
+  handle: SnackbarHandle | undefined,
+): { closed: Promise<NotificationCloseReason>; dismiss: () => void } | undefined {
   if (!handle) return undefined;
-  const reason = (r: SnackbarCloseReason): NotificationCloseReason => (r === 'action' ? 'user' : r === 'replaced' ? 'deduplicated' : r);
+  const reason = (r: SnackbarCloseReason): NotificationCloseReason =>
+    r === 'action' ? 'user' : r === 'replaced' ? 'deduplicated' : r;
   return { closed: handle.closed.then(reason), dismiss: () => handle.close() };
 }
 
@@ -76,7 +78,10 @@ export function coreRouteExists(path: string): boolean {
 
 /** Environnement du Shell : clés fermées. `test` est vu comme `development` ; `staging` n'est pas distingué par le Shell. */
 export function getCoreEnvironment(): EnvironmentInfo {
-  return { name: window.spaEnv === 'production' ? 'production' : 'development', appBaseUrl: new URL(spaPrefix(), window.location.origin).href };
+  return {
+    name: window.spaEnv === 'production' ? 'production' : 'development',
+    appBaseUrl: new URL(spaPrefix(), window.location.origin).href,
+  };
 }
 
 /** Langues acceptées par le Core pour l'utilisateur courant : sans liste, aucun changement n'est accepté. */
@@ -90,7 +95,11 @@ export async function setCoreLocale(tag: string): Promise<void> {
   const wanted = tag.replace(/_/g, '-').toLowerCase();
   const match = allowedLocales().find((l) => l.replace(/_/g, '-').toLowerCase() === wanted);
   if (!match) throw new Error(`Langue non autorisée : ${tag}`);
-  await egenFetch(`${restBaseUrl}/session`, { method: 'POST', body: { locale: match.replace(/-/g, '_') }, headers: { 'Content-Type': 'application/json' } });
+  await egenFetch(`${restBaseUrl}/session`, {
+    method: 'POST',
+    body: { locale: match.replace(/-/g, '_') },
+    headers: { 'Content-Type': 'application/json' },
+  });
   window.location.reload();
 }
 
@@ -110,7 +119,6 @@ export const coreServices: CoreServices = {
     i18n.on('languageChanged', cb);
     return () => i18n.off!('languageChanged', cb);
   },
-  getTenantId: () => getTenantId(),
   isFeatureEnabled: (name) => getFeatureFlag(name),
   notify: (n) =>
     toNotificationShown(

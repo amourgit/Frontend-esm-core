@@ -1,7 +1,7 @@
 # @egen/esm-primary-navigation-app
 
 Rend la topbar principale de l'application EGEN : la barre de navigation
-persistante affichée en haut de tous les espaces tenant authentifiés.
+persistante affichée en haut de tous les espaces authentifiés.
 
 ## Architecture — des niveaux déclarés par les apps, trois régions chacun
 

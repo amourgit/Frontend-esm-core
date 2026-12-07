@@ -10,8 +10,8 @@
  *    rappeler ici (singleton), utiliser `getThemeMode()`/`toggleThemeMode()` ;
  *  - applications externes (Storybook…) : appeler `setupUiKitTheme()` une
  *    fois au démarrage. Si l'app est servie à la même origine que le Core,
- *    `GET /api/theme` renvoie le thème résolu de la session (tenant,
- *    utilisateur, surcharges) — exactement le thème courant. Sinon, le thème
+ *    `GET /api/theme` renvoie le thème résolu de la session (utilisateur,
+ *    surcharges) — exactement le thème courant. Sinon, le thème
  *    de repli embarqué dans esm-theme s'applique en attendant.
  */
 import { setupTheme, type SetupThemeOptions } from '@egen-civitas/esm-theme';

@@ -14,14 +14,10 @@ import { readSpaceFromUrl, subscribeUrl, writeSpaceToUrl, type UrlSyncOptions } 
 //  Anti-boucle : chaque sens ne fait RIEN quand l'autre côté porte déjà la bonne valeur.
 // =============================================================================
 
-type SyncDeployment = Pick<DeploymentConfig, 'levels' | 'urlSync' | 'spaceParam' | 'remember' | 'tenantScoped'>;
+type SyncDeployment = Pick<DeploymentConfig, 'levels' | 'urlSync' | 'spaceParam' | 'remember'>;
 
 const urlOptions = (d: SyncDeployment): UrlSyncOptions => ({ enabled: d.urlSync, param: d.spaceParam });
-const memoryScope = (d: SyncDeployment, tenantId: string | null) => ({
-  enabled: d.remember,
-  tenantScoped: d.tenantScoped,
-  tenantId,
-});
+const memoryScope = (d: SyncDeployment) => ({ enabled: d.remember });
 
 /**
  * Résout l'Espace actif à PARTIR DE L'URL, DE LA MÉMOIRE ET DU DÉFAUT, le POSE dans le store et le reflète dans l'URL et la
@@ -30,7 +26,7 @@ const memoryScope = (d: SyncDeployment, tenantId: string | null) => ({
  * Le choix « courant » du store n'est volontairement pas consulté : à ce stade le store ne contient que l'Espace par défaut
  * que `initializeSpaces` y a posé, pas un choix de l'utilisateur — il masquerait la mémoire du navigateur.
  */
-export function applyInitialSpace(deployment: SyncDeployment, tenantId: string | null = null): void {
+export function applyInitialSpace(deployment: SyncDeployment): void {
   if (!deployment.levels.spaces) return;
   const state = getSpacesSitesStore().getState();
   const { spaceId } = resolveActive({
@@ -38,22 +34,22 @@ export function applyInitialSpace(deployment: SyncDeployment, tenantId: string |
     spaceIds: state.spaces.map((space) => space.id),
     sites: [],
     fromUrl: { space: readSpaceFromUrl(window.location, urlOptions(deployment)) },
-    remembered: { space: readRememberedSpace(memoryScope(deployment, tenantId)) },
+    remembered: { space: readRememberedSpace(memoryScope(deployment)) },
     defaults: { space: state.defaultSpaceId },
   });
   if (spaceId !== null && spaceId !== state.spaceId) setActiveSpace(spaceId);
-  reflect(spaceId, deployment, tenantId);
+  reflect(spaceId, deployment);
 }
 
-function reflect(spaceId: string | null, deployment: SyncDeployment, tenantId: string | null): void {
+function reflect(spaceId: string | null, deployment: SyncDeployment): void {
   writeSpaceToUrl(spaceId, urlOptions(deployment));
-  rememberSpace(spaceId, memoryScope(deployment, tenantId));
+  rememberSpace(spaceId, memoryScope(deployment));
 }
 
 /**
  * Maintient la synchronisation après le démarrage (store → URL/mémoire, URL → store). Retourne la fonction d'arrêt.
  */
-export function startSpaceSync(deployment: SyncDeployment, tenantId: string | null = null): () => void {
+export function startSpaceSync(deployment: SyncDeployment): () => void {
   if (!deployment.levels.spaces) return () => undefined;
   const store = getSpacesSitesStore();
   let lastSpace = store.getState().spaceId;
@@ -63,7 +59,7 @@ export function startSpaceSync(deployment: SyncDeployment, tenantId: string | nu
     const { spaceId } = store.getState();
     if (spaceId === lastSpace) return;
     lastSpace = spaceId;
-    reflect(spaceId, deployment, tenantId);
+    reflect(spaceId, deployment);
   });
 
   // URL → store
@@ -73,7 +69,7 @@ export function startSpaceSync(deployment: SyncDeployment, tenantId: string | nu
     if (fromUrl && fromUrl !== state.spaceId && state.spaces.some((space) => space.id === fromUrl)) {
       lastSpace = fromUrl; // l'URL porte déjà la valeur : inutile de la réécrire
       setActiveSpace(fromUrl);
-      rememberSpace(fromUrl, memoryScope(deployment, tenantId));
+      rememberSpace(fromUrl, memoryScope(deployment));
     }
   });
 

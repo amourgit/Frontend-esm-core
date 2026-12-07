@@ -2,7 +2,6 @@
   "meta": {
     "name": "cmxb42gds000901oedqxpcuof",
     "version": "1.0.0",
-    "tenantId": "default",
     "priority": 1,
     "extends": null,
     "naming": "tokens.<groupe>.<chemin> → --<groupe>-<chemin> (kebab-case) ; les clés de light/dark → --<clé>."

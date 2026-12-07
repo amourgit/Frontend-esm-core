@@ -11,7 +11,6 @@ export type { ExtensionInfo };
 export interface CoreServices {
   getLocale(): string;
   subscribeLocale?(cb: (locale: string) => void): Unsub;
-  getTenantId(): string | undefined;
   isFeatureEnabled(name: string): boolean;
   /**
    * Affiche le toast. `action.onClick` est appelé au clic du bouton (le Core y publie le sujet demandé, jamais de code de l'app).
@@ -79,7 +78,14 @@ const newEventId = (): string => {
 export function createEventBridge(win: Window = window): NonNullable<HostProviders['events']> {
   return {
     publish(topic, payload, ctx, options?: { to?: string; correlationId?: string; v?: number }) {
-      const detail: EventDetail = { topic, payload, from: ctx.moduleName, id: newEventId(), ts: Date.now(), ...options };
+      const detail: EventDetail = {
+        topic,
+        payload,
+        from: ctx.moduleName,
+        id: newEventId(),
+        ts: Date.now(),
+        ...options,
+      };
       win.dispatchEvent(new CustomEvent<EventDetail>(EGEN_EVENT, { detail }));
     },
     subscribe(topic, cb) {
@@ -128,7 +134,7 @@ export function resetToastDedupe(): void {
 }
 
 /**
- * Les 11 capacités du SDK sont servies : langue, tenant, drapeaux, événements, notifications, dialogues, configuration publique
+ * Les capacités du SDK servies par le Core : langue, drapeaux, événements, notifications, dialogues, configuration publique
  * de l'app, extensions (découverte), télémétrie, navigation et cycle de vie (ces deux dernières par l'hôte).
  */
 export function createCoreProviders(
@@ -142,7 +148,6 @@ export function createCoreProviders(
       subscribe: core.subscribeLocale ? (cb) => core.subscribeLocale!(cb) : undefined,
       ...(core.setLocale ? { set: (tag: string) => core.setLocale!(tag) } : {}),
     },
-    tenant: { get: () => ({ id: core.getTenantId() ?? null }) },
     config: { get: () => entry.config ?? {} },
     ...(core.getEnvironment ? { environment: () => core.getEnvironment!() } : {}),
     flags: { isEnabled: (name) => core.isFeatureEnabled(name) },
@@ -159,7 +164,9 @@ export function createCoreProviders(
           ...toast,
           subtitle: source ? (toast.subtitle ? `${source} · ${toast.subtitle}` : source) : toast.subtitle,
           // Le bouton publie le sujet sur le bus : jamais de code exécuté. `meta.source` reste l'app d'origine (aucune usurpation de « shell »).
-          ...(action ? { action: { label: action.label, onClick: () => publishAction(win, action.topic, ctx.moduleName) } } : {}),
+          ...(action
+            ? { action: { label: action.label, onClick: () => publishAction(win, action.topic, ctx.moduleName) } }
+            : {}),
         });
         // Sans suivi fourni par le Core : `true` (affiché), comme avant ; sinon `closed`/`dismiss` sont transmis à l'hôte.
         return shown ? { displayed: true, ...shown } : true;

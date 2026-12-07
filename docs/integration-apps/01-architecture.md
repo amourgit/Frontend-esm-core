@@ -26,7 +26,7 @@ Chaque maillon est détaillé ci-dessous avec sa preuve.
 
 1. `setupPaths` (`window.spaBase`, `getEgenSpaBase()`, `egenBase`, `spaEnv`) puis `<base href>` et `__webpack_public_path__`.
 2. `__webpack_init_sharing__('default')` : initialise le **share scope** Module Federation ; alias runtime `@egen-civitas/esm-framework` → `…/src/internal`.
-3. `setupImportMapOverrides()`, thème, i18n, tenant (`setupTenantSystem`), styleguide, rendu des conteneurs (toasts, workbench, modales, notifications…).
+3. `setupImportMapOverrides()`, thème, i18n, styleguide, rendu des conteneurs (toasts, workbench, modales, notifications…).
 4. `registerPlatformCapabilities()` (capacités natives, utile au filtre `requiredCapabilities`).
 5. **`setupApps()`** : `setupRouteMapOverrides()` puis `getCurrentRouteMap()` puis, **pour chaque entrée du registry**, `registerApp(nom, routes)`.
 6. **`finishRegisteringAllApps()`** : crée un `<div id="single-spa-application:<app>-page-<i>">` dans le conteneur de chaque page, puis `registerApplication(...)` Single-SPA.
@@ -101,7 +101,7 @@ Chaque dépendance partagée est : `singleton: true`, `strictVersion: false`, `r
 
 ### Côté Shell (`fw/packages/shell/esm-app-shell/dependencies.json`, HEAD `3.0.2`)
 
-`i18next, dayjs, react, react-dom, react-router-dom, react-i18next, @egen-civitas/esm-framework/src/internal, esm-api, esm-config, esm-react-utils, esm-platform, esm-state, esm-tenant, rxjs, single-spa, swr`. Les versions 2.x du Shell partageaient aussi `@carbon/react` ; le Core consomme maintenant le Shell **3.0.6**, qui ne le partage plus.
+`i18next, dayjs, react, react-dom, react-router-dom, react-i18next, @egen-civitas/esm-framework/src/internal, esm-api, esm-config, esm-react-utils, esm-platform, esm-state, rxjs, single-spa, swr`. Les versions 2.x du Shell partageaient aussi `@carbon/react` ; le Core consomme maintenant le Shell **3.0.6**, qui ne le partage plus.
 
 🟡 Les autres paquets `@egen-civitas/*` listés dans les `peerDependencies` des apps (`esm-extensions`, `esm-data-api`, `esm-navigation`…) ne sont pas dans cette liste du Shell. Le comportement standard de Module Federation est que le premier conteneur qui en a besoin fournit sa copie au share scope et que les suivants la réutilisent (`singleton`). Ce n'est **pas** vérifié par exécution : voir 08.
 
