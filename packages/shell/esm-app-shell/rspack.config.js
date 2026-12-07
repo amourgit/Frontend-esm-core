@@ -484,7 +484,7 @@ module.exports = (env, argv = []) => {
     },
     resolve: {
       mainFields: ['module', 'main'],
-      extensions: ['.ts', '.tsx', '.js', '.jsx', '.css', '.scss'],
+      extensions: ['.ts', '.tsx', '.js', '.jsx', '.css'],
       extensionAlias: {
         '.js': ['.ts', '.tsx', '.js'],
       },

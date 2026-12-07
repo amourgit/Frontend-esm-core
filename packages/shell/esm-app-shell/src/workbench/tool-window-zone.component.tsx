@@ -38,7 +38,7 @@ const ZONE_SIZE_VARIABLES: Readonly<Record<ToolWindowAnchor, string>> = {
 /** Durée de fermeture/ouverture : alignée sur --egen-motion-zone (`styles.css`). */
 const MOTION_MS = 300;
 
-/** Classes d'animation héritées (animations/_animations.scss) selon l'ancre de la zone. */
+/** Classes d'animation héritées du shell selon l'ancre de la zone. */
 const ENTER_CLASS: Readonly<Record<ToolWindowAnchor, string>> = {
   left: 'egen-anim-slide-in-from-left',
   right: 'egen-anim-slide-in-from-right',
