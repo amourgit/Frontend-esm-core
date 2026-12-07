@@ -1,5 +1,5 @@
 import React from 'react';
-import { SectionSlot } from '@egen-civitas/esm-framework';
+import { SectionSlot } from '@egen/ui-kit';
 import { HomeBackground } from './background/home-background.component';
 import styles from './home.module.css';
 

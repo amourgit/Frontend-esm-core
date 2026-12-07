@@ -197,10 +197,7 @@ const ComponentShowcasePage: React.FC = () => {
         {
           id: 'egen-suite',
           label: 'Suite EGEN',
-          children: [
-            { id: 'esm-styleguide', label: 'esm-styleguide', path: '#' },
-            { id: 'esm-tenant', label: 'esm-tenant', path: '#' },
-          ],
+          children: [{ id: 'esm-styleguide', label: 'esm-styleguide', path: '#' }],
         },
       ],
     },
@@ -404,7 +401,7 @@ const ComponentShowcasePage: React.FC = () => {
     },
     {
       id: 2,
-      testimonial: 'Déploiement multi-tenant en quelques jours seulement.',
+      testimonial: 'Déploiement en quelques jours seulement.',
       author: 'Jean-Pierre O.',
     },
     {
@@ -415,18 +412,18 @@ const ComponentShowcasePage: React.FC = () => {
   ];
 
   // ── Démo : Select (@egen-civitas/esm-styleguide/selections/select-popover) ─────────
-  const demoTenants: SelectOption[] = [
+  const demoOrganizations: SelectOption[] = [
     {
       id: 'eigen-national',
       name: 'EIGEN — Gabon (national)',
       plan: 'Établissement',
-      logo: 'https://picsum.photos/seed/tenant-eigen/64',
+      logo: 'https://picsum.photos/seed/org-eigen/64',
     },
-    { id: 'iam-central', name: 'IAM Central', plan: 'Plateforme', logo: 'https://picsum.photos/seed/tenant-iam/64' },
-    { id: 'civitas', name: 'CIVITAS', plan: 'Entreprise', logo: 'https://picsum.photos/seed/tenant-civitas/64' },
+    { id: 'iam-central', name: 'IAM Central', plan: 'Plateforme', logo: 'https://picsum.photos/seed/org-iam/64' },
+    { id: 'civitas', name: 'CIVITAS', plan: 'Entreprise', logo: 'https://picsum.photos/seed/org-civitas/64' },
     { id: 'edugabon', name: 'EDUGABON', plan: 'Établissement' },
   ];
-  const [selectedTenantId, setSelectedTenantId] = useState('eigen-national');
+  const [selectedOrganizationId, setSelectedOrganizationId] = useState('eigen-national');
 
   // ── Démo : DecoratedCard (@egen-civitas/esm-styleguide/cards/decorated-card) ────────
   const cardVariants: CardVariant[] = [
@@ -673,7 +670,7 @@ const ComponentShowcasePage: React.FC = () => {
                   variant: 'actions',
                   duration: 0,
                   title: 'Nouvelle demande de rôle',
-                  description: 'Amour Ngoua demande le rôle « Administrateur tenant ».',
+                  description: 'Amour Ngoua demande le rôle « Administrateur ».',
                   actions: [
                     {
                       label: 'Refuser',
@@ -781,7 +778,7 @@ const ComponentShowcasePage: React.FC = () => {
             {' '}
             <DecoratedCard
               variant={selectedCardVariant}
-              title="Statut du tenant"
+              title="Statut de l'espace"
               description="EIGEN — Gabon (national)"
             >
               {' '}
@@ -972,12 +969,12 @@ const ComponentShowcasePage: React.FC = () => {
             )}
           </p>
           <Select
-            options={demoTenants}
-            selectedOptionId={selectedTenantId}
-            onOptionChange={(o) => setSelectedTenantId(o.id)}
+            options={demoOrganizations}
+            selectedOptionId={selectedOrganizationId}
+            onOptionChange={(o) => setSelectedOrganizationId(o.id)}
           >
             <SelectTrigger />
-            <SelectContent title="Tenants" searchable searchPlaceholder="Rechercher un tenant…" />
+            <SelectContent title="Organisations" searchable searchPlaceholder="Rechercher une organisation…" />
           </Select>
         </section>
 

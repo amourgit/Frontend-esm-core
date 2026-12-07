@@ -1,7 +1,6 @@
 import React from 'react';
 import { BrowserRouter, Navigate } from 'react-router-dom';
 import { interpolateUrl, useConfig, useSession } from '@egen-civitas/esm-framework';
-import { useTenantMode } from '@egen-civitas/esm-tenant';
 import type { ConfigSchema } from '../config-schema';
 
 // =============================================================================
@@ -10,8 +9,7 @@ import type { ConfigSchema } from '../config-schema';
 //  Renvoie vers la connexion l'utilisateur sans session authentifiée. N'affiche rien : la TopBar n'en sait rien.
 //
 //  - Authentifié : rien.
-//  - Mode MULTI : rien — le TenantRoutingGuard redirige déjà ; une seconde navigation serait contradictoire.
-//  - Mode SINGLE / OFF : redirige vers `session.loginRoute`, en gardant la page demandée (`referrer`) pour y revenir
+//  - Sinon : redirige vers `session.loginRoute`, en gardant la page demandée (`referrer`) pour y revenir
 //    après la connexion.
 //
 //  Monté par un routeRegex qui exclut déjà login, logout et change-password ; la vérification de chemin ci-dessous
@@ -22,14 +20,14 @@ const PUBLIC_ROUTES = /^\/?(?:login|logout|change-password)(?:\/|$)/;
 
 const SessionGuard: React.FC = () => {
   const session = useSession();
-  const tenantMode = useTenantMode();
   const { session: sessionConfig } = useConfig<ConfigSchema>();
   const egenSpaBase = window.getEgenSpaBase();
 
-  const currentRoute = window.location.pathname.slice(window.location.pathname.indexOf(egenSpaBase) + egenSpaBase.length - 1);
+  const currentRoute = window.location.pathname.slice(
+    window.location.pathname.indexOf(egenSpaBase) + egenSpaBase.length - 1,
+  );
 
   if (session?.authenticated && session?.user?.person) return null;
-  if (tenantMode === 'multi') return null;
   if (PUBLIC_ROUTES.test(currentRoute)) return null;
 
   return (

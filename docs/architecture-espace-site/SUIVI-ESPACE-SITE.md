@@ -1,4 +1,4 @@
-# Suivi d'avancement — Architecture Tenant → Espace → Site → Apps
+# Suivi d'avancement — Architecture Espace → Site → Apps
 
 > **Point de reprise** : **REPRISE : lire `15-guide-de-reprise.md`** (état exact, boucle de travail, principes et gabarits de tests). Core `main` = `f9515d7`, tout est poussé, aucune branche en attente. Phase 0 : faite ; phase 1 : faite sauf 1.15 (vérification manuelle en navigateur) ; phase 2 : 2.1 à 2.11 et 2.16 faites. **Prochaine tâche précise : tests de l'étape 2.12 (`context-selectors.test.tsx`), puis 2.13, 2.14 (`kernel/kernel.integration.test.ts`), 2.15 (README), puis phase 3 (framework d'abord).**
 > **Règle** : mettre à jour ce fichier à **chaque** étape terminée (case, commit, décisions, pièges) **avant** de pousser.
@@ -8,8 +8,8 @@
 
 | Question | Réponse |
 | --- | --- |
-| Où en est-on ? | Phase 2, étape **2.12** (code en place, **tests à écrire**). Dernier commit poussé : `f9515d7`. |
-| Qu'est-ce qui reste de la phase 2 ? | Tests 2.12 et 2.13, test d'intégration 2.14, README 2.15. |
+| Où en est-on ? | Phase 2, étape **2.13** (2.12 faite). |
+| Qu'est-ce qui reste de la phase 2 ? | Test 2.13, test d'intégration 2.14, README 2.15. |
 | Et après ? | **Phase 3** : framework d'abord (3.1 → 3.6), **publication par le propriétaire**, puis Core (3.7 → 3.13). |
 | Comment travailler ? | `15-guide-de-reprise.md` §3 (environnement), §4 (boucle, push **sans** `--no-verify`), §5 (principes et gabarits de tests), §6 (tests restants). |
 | Fond à ne pas oublier | `14-espaces-et-sites-par-defaut.md` : Espace/Site par défaut, noms dans le `.env` (obligatoires), non déclaré = élément par défaut, aucune structure d'organisation dans le dépôt. |
@@ -28,7 +28,7 @@
 | 6 | [Espace d'administration](./phases/PHASE-06-administration.md) | 16 | 0 | À faire |
 | 7 | [Persistance, import/export, audit](./phases/PHASE-07-persistance-et-audit.md) | 10 | 0 | À faire |
 | 8 | [Gabarits et amorçage](./phases/PHASE-08-gabarits-et-amorcage.md) | 7 | 0 | À faire |
-| 9 | [Durcissement : accessibilité, i18n, performance, sécurité, hors-ligne, multi-tenant](./phases/PHASE-09-durcissement.md) | 11 | 0 | À faire |
+| 9 | [Durcissement : accessibilité, i18n, performance, sécurité, hors-ligne](./phases/PHASE-09-durcissement.md) | 11 | 0 | À faire |
 | 10 | [Documentation, tests d'architecture, release, migration](./phases/PHASE-10-documentation-et-livraison.md) | 9 | 0 | À faire |
 | 11 | [Horizon (hors périmètre immédiat, cadré)](./phases/PHASE-11-horizon.md) | 0 | 0 | À faire |
 | **Total** | | **130** | **35** | |
@@ -98,7 +98,7 @@ Format d'une ligne : `- [ ] **N.M** Titre — _commit/PR :_ — _notes :_`
 - [x] **2.9** Étendre le store existant (sans le casser) — _commit/PR :_ Core, voir §8 — _notes :_ Store `egen-spaces-sites` étendu **sans rien renommer** : `enabled`, `levels`, `version: 1` (état initial éteint), `setContextLevels` (idempotent, aucune référence partagée), `setSpaces` (conserve Espace actif et défaut tant qu'ils existent) ; `boot.ts` publie les niveaux dès le démarrage ; tous les tests existants du store passent (états initiaux adaptés) ; 503 tests
 - [x] **2.10** Publier le store neutre complet — _commit/PR :_ Core, voir §8 — _notes :_ `deriveContributionContext` (niveaux, Espace/Site ACTIFS, défauts, ancêtres du site actif mémoïsés sur (registre, site), niveau éteint = neutre, `overrides` conservés) + `startContextPublisher` (suit le store principal, republie seulement si changé — idempotent ; relit l'état dans l'écouteur car les arguments varient selon l'implémentation du store) ; `boot.ts` le démarre ; `withDefaultsFrom` supprimé ; 510 tests
 - [x] **2.11** Câblage dans `startupApp()` — _commit/PR :_ Core, voir §8 — _notes :_ `kernel/space-sync.ts` : `applyInitialSpace` (URL > mémoire > défaut ; le choix « courant » du store n'est PAS consulté au démarrage car il ne contient que le défaut posé par l'initialisation et masquerait la mémoire) + `startSpaceSync` (store → URL/mémoire en `replaceState` une seule écriture ; URL → store si l'Espace existe ; anti-boucle ; arrêt propre) ; `boot.ts` : la synchronisation ne démarre QU'APRÈS la résolution initiale (sinon la pose du défaut écrasait `?space=` avant lecture) ; tests de bout en bout (URL, mémoire, défaut, éteint) ; 532 tests. Les sites restent suivis par `useSiteFromUrl` (route `/sites/{id}`) et le Site par défaut par le registre
-- [~] **2.12** Sélecteurs : zéro élément, filtrage par espace — _commit/PR :_ — — _notes :_ CODE EN PLACE (avec 2.6 et 2.16) : sélecteur d'Espace toujours rendu (D31), cascade filtrée par l'Espace actif, libellés `useEntityLabel`, flags `selectors.*`, retour au Site par défaut. **RESTE : les tests de composants** (liste exacte dans `15-guide-de-reprise.md` §2 « 2.12 »)
+- [x] **2.12** Sélecteurs : zéro élément, filtrage par espace — _commit/PR :_ voir `git log` (test 2.12) — _notes :_ code en place avec 2.6 et 2.16 ; tests ajoutés dans `context-selectors.test.tsx` : cascade filtrée par l'Espace actif (changement d'Espace), `showSpaces=false` masque le sélecteur mais publie les Espaces, « tous les sites » revient au Site par défaut (jamais `null`) ; `showSites=false` et Espace unique déjà couverts.
 - [~] **2.13** Mode `spaces` : ignorer les sites — _commit/PR :_ — — _notes :_ CODE EN PLACE : `ContextGate level="sites"` ⇒ en mode `spaces` le registre n'est jamais lu, `levels.sites:false`. **RESTE : un test explicite avec des sites dans la config** (`15` §2 « 2.13 »)
 - [ ] **2.14** Test d'intégration du noyau — _commit/PR :_ — _notes :_
 - [ ] **2.15** Documentation et suivi — _commit/PR :_ — _notes :_
@@ -192,14 +192,14 @@ Format d'une ligne : `- [ ] **N.M** Titre — _commit/PR :_ — _notes :_`
 - [ ] **8.6** Préserver le comportement du déploiement de référence — _commit/PR :_ — _notes :_
 - [ ] **8.7** Documentation et suivi — _commit/PR :_ — _notes :_
 
-### Phase 9 — Durcissement : accessibilité, i18n, performance, sécurité, hors-ligne, multi-tenant
+### Phase 9 — Durcissement : accessibilité, i18n, performance, sécurité, hors-ligne
 
 - [ ] **9.1** Accessibilité — _commit/PR :_ — _notes :_
 - [ ] **9.2** Internationalisation — _commit/PR :_ — _notes :_
 - [ ] **9.3** Robustesse (aucun écran cassé) — _commit/PR :_ — _notes :_
 - [ ] **9.4** Performance — _commit/PR :_ — _notes :_
 - [ ] **9.5** Hors-ligne — _commit/PR :_ — _notes :_
-- [ ] **9.6** Multi-tenant (`EGEN_CTX_TENANT_SCOPED`) — _commit/PR :_ — _notes :_
+- [x] **9.6** ~~Multi-tenant~~ RETIRÉE (D34) — _commit/PR :_ c9fb04e2 — _notes :_ plus de tenant dans le framework ni dans le Core
 - [ ] **9.7** Revue de sécurité — _commit/PR :_ — _notes :_
 - [ ] **9.8** Journalisation et télémétrie — _commit/PR :_ — _notes :_
 - [ ] **9.9** Cas limites de navigation — _commit/PR :_ — _notes :_
@@ -278,6 +278,7 @@ Toute décision **modifiée ou ajoutée** en cours de route se note ici : `date 
 
 | Date | Décision | Changement | Raison |
 | --- | --- | --- | --- |
+| 2026-12-07 | **D34** (nouvelle) | Le tenant n'existe plus (ADR-21 du framework) : chaîne **Espace → Site → Apps** ; `EGEN_CTX_TENANT_SCOPED` / `tenantScoped` supprimés (14 variables `EGEN_CTX_*`) ; clé de mémoire unique `egen:ctx:space` ; **étape 9.6 retirée** ; D17 caduque | Le framework a supprimé `esm-tenant` ; retrait côté Core fait par Samuel (c9fb04e2) |
 | 2026-12-02 | **D33** (nouvelle) | Noms de l'Espace et du Site par défaut fournis par le `.env` (`EGEN_CTX_DEFAULT_SPACE_NAME`, `EGEN_CTX_DEFAULT_SITE_NAME`), obligatoires dès que le système est actif ; démarrage REFUSÉ sinon (serveur : `tools/ctx-env.mjs` ; application : `DeploymentError`) ; remplace les noms par clés de traduction | Consigne du propriétaire du produit |
 | 2026-12-02 | **D27 à D32** (nouvelles) ; **D4 caduque** ; **D26 remplacée par D32** | Règle d'amorçage `14` : Espace par défaut et Site par défaut fournis par le système ; contribution non déclarée = élément par défaut ; Espace/Site actifs toujours définis ; aucune structure d'organisation dans le dépôt | Consigne du propriétaire du produit : « 100 % configuré, pas de données en dur ; au déploiement seulement l'Espace et le Site par défaut, toutes les apps dedans, tout modifiable à chaud » |
 | 2026-12-02 | D26 (nouvelle) | La structure du déploiement de référence (4 Espaces d'origine, `defaultSpaceId`) est portée par `egen-config.json` du Core, chargé par `yarn start` (`--config-file egen-config.json`) ; en production, `EGEN_CONFIG_FILE` | Le Core pilote tout : les variables de déploiement dans ses `.env*`, la structure dans sa configuration runtime ; avance l'étape 8.6 pour corriger la régression de la phase 2.3 |
@@ -333,3 +334,4 @@ Décisions **ouvertes** à trancher : **D20** (éditeur générique de paramètr
 | --- | --- |
 | 2026-12-01 | Création du dossier de conception et du plan (phases 0 à 11), aucune étape exécutée. |
 | 2026-12-02 | Ajout de `14-espaces-et-sites-par-defaut.md` ; correction de 00 à 12 et des phases 2, 3, 4, 5, 6, 8, 10 ; nouvelles étapes 2.16 et 4.13 ; 4.8 avancée. |
+| 2026-12-07 | Amendement D34 : retrait du tenant (chaîne Espace → Site), étape 9.6 retirée ; documents 00, 02, 09, 11, 13 et phases 2, 7, 9, 11 mis à jour ; les mentions restantes (phases 0 et 1, 03, 10) décrivent la construction historique et ne font plus foi. |

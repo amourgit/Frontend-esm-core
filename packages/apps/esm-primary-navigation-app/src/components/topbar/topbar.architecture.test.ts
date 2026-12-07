@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 // extension. Ces tests verrouillent la règle contre une réintroduction accidentelle.
 
 const read = (relative: string) => readFileSync(resolve(__dirname, '../..', relative), 'utf8');
-const SESSION_LOGIC = /useSession|useTenantMode|getSessionStore|<Navigate\b|refetchCurrentUser/;
+const SESSION_LOGIC = /useSession|getSessionStore|<Navigate\b|refetchCurrentUser/;
 
 describe('TopBar : aucune logique de session ni de profil', () => {
   it.each([
@@ -35,7 +35,7 @@ describe('TopBar : aucune logique de session ni de profil', () => {
     expect((routes.extensions ?? []).map((e) => e.name)).not.toContain('default-user-panel');
   });
 
-  it("ne déclare aucune extension : navigation, lanceur, recherche… sont injectés par les apps dédiées", () => {
+  it('ne déclare aucune extension : navigation, lanceur, recherche… sont injectés par les apps dédiées', () => {
     const routes = JSON.parse(read('routes.json')) as { extensions?: unknown[] };
     expect(routes.extensions ?? []).toEqual([]);
   });

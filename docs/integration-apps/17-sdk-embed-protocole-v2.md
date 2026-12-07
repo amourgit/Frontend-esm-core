@@ -37,11 +37,11 @@ Le Core affiche une interface et rend des services d'interface ; il n'est **ni**
 | Droits, rôles, privilèges | Jeton Keycloak + backends | **Non** (`permissions` retirée) | Claims du jeton, vérifiés par **son** backend |
 | Thème | Source de thèmes décentralisée | **Non** (`theme` retirée) | Directement auprès du service de thèmes |
 | Appels API authentifiés | Backends, avec le jeton de l'app | **Non** (`api` retirée) | `fetch` avec **son** jeton Keycloak ; le Core ne relaie pas |
-| Langue, tenant, drapeaux, config de l'app | État d'interface et configuration du **Core** | Oui | Capacités `locale`, `tenant`, `flags`, `config` |
+| Langue, drapeaux, config de l'app | État d'interface et configuration du **Core** | Oui | Capacités `locale`, `flags`, `config` |
 | Événements, notifications, dialogues, navigation, cycle de vie | Interface du **Core** | Oui | Capacités du même nom |
 | Extensions (contribuer / découvrir) | Système d'extensions du **Core** | Oui | Capacité `extensions` + `extensions[]` du manifeste |
 
-Une demande de capacité retirée est **rejetée avec la raison et la voie à suivre** (`REMOVED_CAPABILITIES`), jamais ignorée en silence. `tenant` reste informatif et non autoritatif : le backend valide le tenant comme pour le Core (modèle « capture seule »).
+Une demande de capacité retirée est **rejetée avec la raison et la voie à suivre** (`REMOVED_CAPABILITIES`), jamais ignorée en silence. La capacité `tenant` a été supprimée avec le multitenancy applicatif : une instance EGEN est dédiée à une organisation.
 
 ### 2.1 Choix de la couche RPC (justifié)
 
@@ -92,7 +92,6 @@ Limites par défaut (surchargeables par l'opérateur) : message ≤ 256 Kio · 1
 
 | Capacité | Méthodes (app → hôte) | Événements (hôte → app) | Grant par défaut |
 | --- | --- | --- | --- |
-| `tenant` | `get()` → `{ id }` (informatif, non autoritatif) | `change` | accordé |
 | `locale` | `get()` | `change` | accordé |
 | `navigation` | `report(path, {replace,title})` · `navigate(to)` (chemin interne du Core) · `setTitle` · `resize(h)` | `goto { path, seq }` | accordé (reprend le protocole 1.1) |
 | `config` | `get()` → configuration publique de l'app fixée par l'opérateur (`embed[].config`) | `change` | accordé |
@@ -307,8 +306,8 @@ Règles :
 
 | Paquet | Dépôt | Rôle | Dépendances |
 | --- | --- | --- | --- |
-| `@egen-civitas/esm-embed-protocol` | Framework | types, enveloppes, catalogue de 11 capacités (+ `REMOVED_CAPABILITIES`), validateurs, manifeste et contributions d'extension, négociation, moteur RPC pur | aucune |
-| `@egen-civitas/esm-embed-client` | Framework | côté app : `connectToEgen()`, façades typées par capacité, mode autonome, liaison `/react` (`useEgenLocale`, `useEgenTenant`, `useEgenExtensions`, `useEgenEvent`) | protocole |
+| `@egen-civitas/esm-embed-protocol` | Framework | types, enveloppes, catalogue de 10 capacités (+ `REMOVED_CAPABILITIES`), validateurs, manifeste et contributions d'extension, négociation, moteur RPC pur | aucune |
+| `@egen-civitas/esm-embed-client` | Framework | côté app : `connectToEgen()`, façades typées par capacité, mode autonome, liaison `/react` (`useEgenLocale`, `useEgenExtensions`, `useEgenEvent`) | protocole |
 | `@egen-civitas/esm-embed-host` | Framework | côté Core : iframe, poignée de main, application des grants, interfaces de fournisseurs (`HostProviders`), navigation partagée, compatibilité du pont 1.1 (sans session) | protocole |
 | `@egen-civitas/esm-embed-testing` | Framework | hôte de test en mémoire, suite de conformité, simulateur (`egen-embed-sim`), vérificateur (`egen-embed-check`) | protocole, client, host |
 | `@egen/esm-embed-app` | Core | app générique : page, vues d'extension, panneau de rail, entrée de navigation ; adaptateurs sur les services du Core | host, protocole |
@@ -323,7 +322,6 @@ Ces éléments ne viennent pas du Core ; une app embarquée les obtient **à leu
 2. **Droits.** Rôles et privilèges sont des claims du jeton ; le **backend de l'app** valide le jeton (signature, audience, expiration) et applique les droits. L'iframe n'est jamais une source de vérité.
 3. **Thème.** L'app interroge directement le service de thèmes (source décentralisée) ; elle n'attend pas qu'on le lui transmette.
 4. **Appels API.** Avec **son** jeton Keycloak. Le Core ne relaie aucun appel authentifié.
-5. **Tenant.** La capacité `tenant` informe l'interface ; le backend valide le tenant à partir du jeton/de la requête, comme le Core.
 
 ## 10. Qualité et vérification
 

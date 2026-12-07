@@ -162,7 +162,6 @@ export function validateCtxEnv(env) {
     'EGEN_CTX_LOCK',
     'EGEN_CTX_REMEMBER',
     'EGEN_CTX_URL_SYNC',
-    'EGEN_CTX_TENANT_SCOPED',
   ]) {
     const value = get(key).toLowerCase();
     if (value !== '' && !BOOLEANS.includes(value)) {

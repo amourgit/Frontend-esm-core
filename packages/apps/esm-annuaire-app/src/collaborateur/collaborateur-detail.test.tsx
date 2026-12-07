@@ -9,7 +9,6 @@ import { installBrowserStubs } from '../test-utils/setup';
 import { mountShellBackground } from '../test-utils/shell-background';
 
 vi.mock('@egen-civitas/esm-framework', async () => (await import('../test-utils/framework-mock')).frameworkMock());
-vi.mock('@egen-civitas/tailwind-preset/tailwind.tw.css', () => ({}));
 
 import { showToast } from '@egen-civitas/esm-framework';
 import Root from '../root.component';
@@ -37,7 +36,7 @@ describe('fiche collaborateur', () => {
     expect(screen.getByText('Annuaire des Collaborateurs')).toBeInTheDocument();
   });
 
-  it('« suivant » / « précédent » passent au voisin en conservant l\'onglet', () => {
+  it("« suivant » / « précédent » passent au voisin en conservant l'onglet", () => {
     open(2, 'wishlist');
     fireEvent.click(screen.getByTitle('Collaborateur suivant'));
     expect(window.location.pathname).toBe(`/annuaire/${uuidOf(3)}/wishlist`);
@@ -63,7 +62,7 @@ describe('fiche collaborateur', () => {
     ['Insight', 'insight'],
     ['Activity', 'activity'],
     ['Review', 'review'],
-  ])('l\'onglet « %s » met l\'URL à jour', (label, key) => {
+  ])("l'onglet « %s » met l'URL à jour", (label, key) => {
     open(1, key === 'review' ? 'wishlist' : 'review');
     fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${label}`) }));
     expect(window.location.pathname).toBe(`/annuaire/${uuidOf(1)}/${key}`);
@@ -78,17 +77,19 @@ describe('fiche collaborateur', () => {
     });
   });
 
-  it('« Options supplémentaires » déclenche un toast d\'information', () => {
+  it("« Options supplémentaires » déclenche un toast d'information", () => {
     open(4);
     fireEvent.click(screen.getByTitle('Options supplémentaires'));
     expect(showToast).toHaveBeenCalledWith(expect.objectContaining({ kind: 'info' }));
   });
 
-  it("changer de collaborateur change aussi la photo de couverture", async () => {
+  it('changer de collaborateur change aussi la photo de couverture', async () => {
     open(2);
     fireEvent.click(screen.getByTitle('Collaborateur suivant'));
     await waitFor(() =>
-      expect(shellBg.querySelector(`img[alt="Photo de couverture de ${DIRECTORY_EMPLOYEES[3].fullName}"]`)).not.toBeNull(),
+      expect(
+        shellBg.querySelector(`img[alt="Photo de couverture de ${DIRECTORY_EMPLOYEES[3].fullName}"]`),
+      ).not.toBeNull(),
     );
   });
 });

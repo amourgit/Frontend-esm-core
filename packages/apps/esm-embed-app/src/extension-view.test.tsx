@@ -10,20 +10,53 @@ vi.mock('@egen-civitas/esm-framework', async () => {
   };
 });
 vi.mock('./lib/core-services', () => ({
-  coreServices: { getLocale: () => 'fr', getTenantId: () => undefined, isFeatureEnabled: () => false, notify: () => undefined, confirm: async () => true, log: () => undefined, listExtensions: () => [], subscribeExtensions: () => () => undefined },
+  coreServices: {
+    getLocale: () => 'fr',
+    isFeatureEnabled: () => false,
+    notify: () => undefined,
+    confirm: async () => true,
+    log: () => undefined,
+    listExtensions: () => [],
+    subscribeExtensions: () => () => undefined,
+  },
 }));
 
 import { ComponentContext, getExtensionRegistration } from '@egen-civitas/esm-framework';
 import ExtensionView from './extension-view.component';
 import { resetEmbedConfigCache } from './lib/entries';
 
-const manifest = { manifestVersion: 1, name: '@civitas/esm-studio-app', version: '1.0.0', title: 'Studio', url: 'https://studio.exemple.org', route: 'studio', technology: 'nextjs', navigation: { mode: 'history' }, capabilities: { locale: {} } };
-const entry = (contributions: unknown[]) => ({ name: '@civitas/esm-studio-app', version: '1.0.0', route: 'studio', manifest, approved: {}, limits: {}, config: {}, contributions });
+const manifest = {
+  manifestVersion: 1,
+  name: '@civitas/esm-studio-app',
+  version: '1.0.0',
+  title: 'Studio',
+  url: 'https://studio.exemple.org',
+  route: 'studio',
+  technology: 'nextjs',
+  navigation: { mode: 'history' },
+  capabilities: { locale: {} },
+};
+const entry = (contributions: unknown[]) => ({
+  name: '@civitas/esm-studio-app',
+  version: '1.0.0',
+  route: 'studio',
+  manifest,
+  approved: {},
+  limits: {},
+  config: {},
+  contributions,
+});
 
 function withExtension(meta: unknown) {
   vi.mocked(getExtensionRegistration).mockReturnValue(meta === undefined ? undefined : ({ meta } as never));
   return render(
-    <ComponentContext.Provider value={{ moduleName: 'm', featureName: 'f', extension: { extensionId: 'ext-1', extensionSlotName: 's', extensionSlotModuleName: 'sm' } }}>
+    <ComponentContext.Provider
+      value={{
+        moduleName: 'm',
+        featureName: 'f',
+        extension: { extensionId: 'ext-1', extensionSlotName: 's', extensionSlotModuleName: 'sm' },
+      }}
+    >
       <ExtensionView />
     </ComponentContext.Provider>,
   );
@@ -32,7 +65,11 @@ function withExtension(meta: unknown) {
 beforeEach(() => resetEmbedConfigCache());
 afterEach(() => void vi.unstubAllGlobals());
 
-const stubConfig = (apps: unknown[]) => vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ version: 1, apps }), { status: 200 })));
+const stubConfig = (apps: unknown[]) =>
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => new Response(JSON.stringify({ version: 1, apps }), { status: 200 })),
+  );
 
 describe('ExtensionView', () => {
   it('affiche la vue de l’app dans le slot : iframe sur manifest.url + view, hauteur minimale de la contribution', async () => {
@@ -60,7 +97,10 @@ describe('ExtensionView', () => {
   });
 
   it('configuration indisponible : slot vide, pas d’exception', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => new Response('', { status: 503 })));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('', { status: 503 })),
+    );
     const { container } = withExtension({ embed: { app: '@civitas/esm-studio-app', ext: 'chip' } });
     await waitFor(() => expect(fetch).toHaveBeenCalled());
     expect(container).toBeEmptyDOMElement();

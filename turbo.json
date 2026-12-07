@@ -25,7 +25,8 @@
         "dependencies.json"
       ],
       "outputs": [
-        "dist/**"
+        "dist/**",
+        "lib/**"
       ]
     },
     "build:development": {
@@ -47,7 +48,8 @@
         "dependencies.json"
       ],
       "outputs": [
-        "dist/**"
+        "dist/**",
+        "lib/**"
       ]
     },
     "document": {

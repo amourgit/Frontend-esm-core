@@ -49,7 +49,7 @@ Chaque ligne a une valeur attendue écrite à la main (pas calculée par le code
 - Import/export : aller-retour sans perte, diff, version trop récente.
 
 ### 2.4bis Persistance
-- Adaptateur `memory` (perd au rechargement : attendu), `local` (clé, préfixe tenant, quota dépassé → message),
+- Adaptateur `memory` (perd au rechargement : attendu), `local` (clé, quota dépassé → message),
   `http` (succès, échec réseau, 401/403, conflit de version).
 
 ## 3. Données de test : règles

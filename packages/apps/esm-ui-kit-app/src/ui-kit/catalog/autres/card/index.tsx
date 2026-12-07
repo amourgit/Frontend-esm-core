@@ -316,7 +316,7 @@ const entry: UiKitComponentEntry = {
   usage: `import { Card, CardHeader, CardTitle, CardDescription, CardAction, CardContent, CardFooter } from '@egen/ui-kit/components/autres/card';
 
 // Par props — la carte s'adapte à son contenu
-<Card variant="lifted" title="Statut du tenant" description="Actif depuis 3 mois">
+<Card variant="lifted" title="Statut de l'espace" description="Actif depuis 3 mois">
   <StatusBadge status="active" />
 </Card>
 

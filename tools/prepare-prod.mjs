@@ -21,8 +21,10 @@ import { spawn } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
 import { RuntimeConfigError, loadRuntimeConfig } from './runtime-config.mjs';
 
+const require = createRequire(import.meta.url);
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const TOOLS = join(ROOT, 'tools');
 
@@ -127,6 +129,15 @@ const steps = [
         const shown = missing.slice(0, 6).join(', ');
         warn(`${missing.length} app(s) sans dist/, ignorées au démarrage : ${shown}${missing.length > 6 ? ` … et ${missing.length - 6} autre(s)` : ''}`);
         info('Pour les inclure :  yarn build:prod');
+      }
+      // Le shell (packages/shell/*) n'est pas une app mais son dist/ est indispensable :
+      // serve-prod.mjs et egen le servent directement. Même résolution que serve-prod.
+      try {
+        const shellDist = join(dirname(require.resolve('@egen-civitas/esm-app-shell/package.json')), 'dist');
+        const files = readdirSync(shellDist);
+        files.length ? ok(`shell compilé (${files.length} fichiers dans dist/)`) : warn('shell sans dist/ : la page ne pourra pas être servie');
+      } catch {
+        warn('shell introuvable ou dist/ absent : lancer yarn build:prod');
       }
       return `${built.length}/${apps.length} apps`;
     },

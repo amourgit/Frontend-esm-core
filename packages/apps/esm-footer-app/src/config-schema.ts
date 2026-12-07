@@ -4,7 +4,7 @@ import { Type, validators } from '@egen-civitas/esm-framework';
 //  CONFIG SCHEMA — App Footer
 //
 //  Toute l'information affichée est pilotable par configuration (globale ou
-//  surchargée par tenant), rien n'est en dur dans les composants — même
+//  surchargée), rien n'est en dur dans les composants — même
 //  logique que `logo` / `externalRefLinks` dans esm-primary-navigation-app.
 // =============================================================================
 

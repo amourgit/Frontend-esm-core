@@ -30,10 +30,10 @@
 
 ### Étape 7.3 — Adaptateur `local`
 
-- **Faire** : `localStorage`, clé `egen:ctx:config` (préfixée par le tenant si `tenantScoped`) ; contenu =
+- **Faire** : `localStorage`, clé `egen:ctx:config` (jamais préfixée, D34) ; contenu =
   JSON **avec** `schemaVersion` ; `durability:'browser'` ; `QUOTA` sur dépassement ; indisponible (navigation privée) →
   `UNAVAILABLE` et **repli mémoire** avec bandeau.
-- **Tests** : clé tenant-scoped ; JSON corrompu → `INVALID` + ignoré (on repart de la couche de config, pas de
+- **Tests** : clé unique ; JSON corrompu → `INVALID` + ignoré (on repart de la couche de config, pas de
   plantage) ; quota simulé.
 - **Rappel affiché** : « visible seulement sur ce navigateur » — c'est le **bandeau** (6.8), pas une option cachée.
 

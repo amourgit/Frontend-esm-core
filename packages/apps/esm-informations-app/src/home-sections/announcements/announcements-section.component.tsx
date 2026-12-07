@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { BadgeCheck, Info, TriangleAlert } from 'lucide-react';
-import { Section, SectionAction, SectionCard, SectionCardTitleButton, SectionGrid } from '@egen-civitas/esm-framework';
+import { Section, SectionAction, SectionCard, SectionCardTitleButton, SectionGrid } from '@egen/ui-kit';
 import { cx } from '../shared/cx';
 
 // =============================================================================

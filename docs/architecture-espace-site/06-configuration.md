@@ -4,7 +4,7 @@
 
 | Catégorie | Contenu | Autorité | Canaux |
 | --- | --- | --- | --- |
-| **A — Déploiement** | Interrupteur, administration on/off, privilège, verrou, adaptateur de persistance, mémoire, URL, tenant-scoped | **L'exploitant** : non modifiable depuis l'interface | `.env` uniquement (`05`) |
+| **A — Déploiement** | Interrupteur, administration on/off, privilège, verrou, adaptateur de persistance, mémoire, URL | **L'exploitant** : non modifiable depuis l'interface | `.env` uniquement (`05`) |
 | **B — Structure et paramètres** | Espaces, sites, sélecteurs, espace par défaut, espace d'administration, appartenance, ordres, icônes | **L'organisation** : modifiable à chaud | gabarit, config runtime, administration |
 
 Cette séparation lève une ambiguïté du plan d'origine : le `.env` est « le plus bas » pour la **structure** (simple

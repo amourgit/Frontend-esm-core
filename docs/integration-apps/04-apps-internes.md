@@ -54,7 +54,7 @@ Une app **interne** vit dans `core/packages/apps/<nom>/`, est un *workspace* Yar
 
 **Plage du peer `@egen-civitas/esm-framework` (✅ resserrée)** : les 28 apps déclarent `^5.0.1`. Raison : (1) `rspack-config` la copie dans `dist/routes.json` (`frameworkRange`) et le Shell écarte l'app si sa propre version du framework ne la satisfait pas ; (2) `5.0.1` est le plancher **garanti** pour ce que les apps importent (`TextLink`, présent dans `esm-styleguide` ≥ 5.2.2, exigé par `esm-framework` ≥ 5.0.1 via `^5.2.4`, alors que 5.0.0 accepte `^5.0.0`) ; (3) les Shells publiés 3.0.6 et 3.0.7 ont `FRAMEWORK_VERSION = "5.0.1"`. Effet vérifié avec la vraie `isVersionSatisfied` : Shell 5.0.1 et 5.3.0 → app chargée ; Shell 4.1.0, 5.0.0 et 6.0.0 → app écartée (avec l'ancien `>=3.0.0`, un Shell 6.0.0 aurait tout chargé). Règle imposée par `tools/check-framework-peer.mjs` (lancé par `yarn verify`) : forme `^M.m.p`, même majeure que `resolutions` du `package.json` racine, satisfaisable par elle. À relever à chaque montée de majeure du framework, en même temps que `resolutions`.
 
-**Peers dans le Core** : 22 peers sont **communs aux 28 apps** (`esm-api, esm-config, esm-context, esm-data-api, esm-dynamic-loading, esm-error-handling, esm-extensions, esm-feature-flags, esm-framework, esm-globals, esm-navigation, esm-react-utils, esm-routes, esm-state, esm-tenant, esm-utils, dayjs, react, react-dom, react-i18next, rxjs, swr`). Les autres sont propres à certaines apps : `single-spa`, `react-router-dom`, `i18next`, `esm-styleguide`, `esm-theme` (runtime de thème, déclaré par 10 apps), `embla-carousel`, `lucide-react`.
+**Peers dans le Core** : 22 peers sont **communs aux 28 apps** (`esm-api, esm-config, esm-context, esm-data-api, esm-dynamic-loading, esm-error-handling, esm-extensions, esm-feature-flags, esm-framework, esm-globals, esm-navigation, esm-react-utils, esm-routes, esm-state, esm-utils, dayjs, react, react-dom, react-i18next, rxjs, swr`). Les autres sont propres à certaines apps : `single-spa`, `react-router-dom`, `i18next`, `esm-styleguide`, `esm-theme` (runtime de thème, déclaré par 10 apps), `embla-carousel`, `lucide-react`.
 
 **Règle pratique ✅ (déduite du code)** :
 - **Partagé** (dans `peerDependencies`, plage large `>=` ou `18.x`) : tout ce qui est un *singleton* à tenir unique dans la page : `react`, `react-dom`, `react-i18next`, `rxjs`, `swr`, `single-spa`, `dayjs` et les paquets `@egen-civitas/*`.
@@ -121,7 +121,7 @@ Exemple de **composant « de données » sans rendu** (extension de navigation, 
 Voir [02](02-declarations-routes-json.md). Règle d'or du Core : **le Core n'a pas de registre central ; `routes.json` d'une app + son export suffisent**. Une nouvelle app n'a à être enregistrée nulle part (voir §6 : `egen develop` et `serve-prod.mjs` la trouvent par scan de `packages/apps/*`).
 
 ## 5. Intégration au Framework
-- Importer depuis **`@egen-civitas/esm-framework`** pour les API courantes ; importer **directement** `@egen-civitas/esm-tenant` (et `esm-context`) car ils ne sont pas dans l'entrée `internal` (voir 03 §2).
+- Importer depuis **`@egen-civitas/esm-framework`** pour les API courantes ; importer **directement** `esm-context` car il n'est pas dans l'entrée `internal` (voir 03 §2).
 - Ne jamais importer `esm-routes`/`esm-dynamic-loading` pour « charger une app » : c'est le rôle du Shell.
 - Aucun appel direct à un mécanisme interne du Shell (`window.installedModules`, conteneurs) : voir 07.
 - **Duplication de runtimes** : ne mettre `react`, `react-dom`, `react-i18next`, `rxjs`, `swr`, `single-spa` que dans `peerDependencies` (singleton). Les mettre en `dependencies` seul revient à les **embarquer** et à créer une 2ᵉ copie (voir 07 B/E).
@@ -144,7 +144,7 @@ Voir [02](02-declarations-routes-json.md). Règle d'or du Core : **le Core n'a p
 | Traductions | `yarn extract-translations` | `i18next-parser` sur `src/**/*.component.tsx` |
 | Dépendances EGEN | `yarn deps:egen` / `yarn deps:egen:check` | aligne les plages `@egen-civitas/*` sur le publié |
 
-Variables de `serve-prod.mjs` : `PORT` (8080), `HOST`, `EGEN_SPA_PATH` (`/egen-civitas/spa`), `EGEN_API_URL`, `EGEN_BACKEND` (proxy API), `EGEN_BRAND_DIR`, `EGEN_OFFLINE`, `EGEN_SHELL_DIR`, `EGEN_DEV_NO_AUTH`, `EGEN_TENANT_*`.
+Variables de `serve-prod.mjs` : `PORT` (8080), `HOST`, `EGEN_SPA_PATH` (`/egen-civitas/spa`), `EGEN_API_URL`, `EGEN_BACKEND` (proxy API), `EGEN_BRAND_DIR`, `EGEN_OFFLINE`, `EGEN_SHELL_DIR`, `EGEN_DEV_NO_AUTH`, `EGEN_CTX_*`.
 
 ## 7. Analyse des 28 apps : commun, propre, local
 

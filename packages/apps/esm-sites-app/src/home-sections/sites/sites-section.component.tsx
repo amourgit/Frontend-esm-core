@@ -1,6 +1,6 @@
 import React from 'react';
 import { MapPin, Users } from 'lucide-react';
-import { Section, SectionAction, SectionCard, SectionCardTitleButton, SectionGrid } from '@egen-civitas/esm-framework';
+import { Section, SectionAction, SectionCard, SectionCardTitleButton, SectionGrid } from '@egen/ui-kit';
 
 // =============================================================================
 //  SITES — Implantations de l'organisation (cartes)

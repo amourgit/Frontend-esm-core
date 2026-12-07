@@ -1,4 +1,6 @@
-# Architecture Tenant → Espace → Site → Apps — Dossier de conception
+# Architecture Espace → Site → Apps — Dossier de conception
+
+> **Amendement D34 (7 décembre 2026)** : le système tenant n'existe plus (ADR-21 du framework : une instance EGEN = une organisation). La chaîne est **Espace → Site → Apps**. Tout passage de ce dossier qui mentionne `esm-tenant`, `EGEN_TENANT_*`, `X-Tenant-ID`, `EGEN_CTX_TENANT_SCOPED` ou `tenantScoped` est **historique et ne fait plus foi** ; l'étape 9.6 est retirée.
 
 > **Statut** : plan détaillé validé pour exécution — **aucune ligne de code n'est encore écrite**.
 > **Dépôts concernés** : `Frontend-esm-core` (système métier, **propriétaire** du sujet) et, de façon
@@ -10,7 +12,7 @@
 Il décrit comment doter le Core d'un **système de contexte organisationnel** :
 
 ```
-Tenant                  ← l'organisation (déjà en place, activable/désactivable : esm-tenant, EGEN_TENANT_*)
+Instance                ← une organisation par instance EGEN (plus aucun système tenant)
   └── Espace            ← frontière d'audience : qui voit quoi
         └── Site        ← regroupement fonctionnel : à quoi ça sert (arbre à profondeur illimitée)
               └── Apps  ← déclarent leurs contextes cibles ; le contexte actif filtre ce qui s'affiche
@@ -60,7 +62,7 @@ Trois exigences gouvernent tout le reste :
 | [6](./phases/PHASE-06-administration.md) | Espace d'administration | CRUD espaces/sites, inventaire, paramètres |
 | [7](./phases/PHASE-07-persistance-et-audit.md) | Persistance, import/export, audit | Les changements survivent, traçabilité |
 | [8](./phases/PHASE-08-gabarits-et-amorcage.md) | Gabarits et amorçage | Démarrage assisté, présets neutres |
-| [9](./phases/PHASE-09-durcissement.md) | Durcissement : a11y, i18n, perf, sécurité, offline, multi-tenant | Qualité production |
+| [9](./phases/PHASE-09-durcissement.md) | Durcissement : a11y, i18n, perf, sécurité, offline (étape 9.6 retirée, D34) | Qualité production |
 | [10](./phases/PHASE-10-documentation-et-livraison.md) | Documentation, tests d'architecture, release, migration | Livraison propre |
 | [11](./phases/PHASE-11-horizon.md) | Horizon (hors périmètre immédiat) | Pistes cadrées |
 

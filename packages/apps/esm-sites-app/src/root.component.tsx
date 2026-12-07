@@ -1,4 +1,3 @@
-import '@egen-civitas/tailwind-preset/tailwind.tw.css';
 import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import SiteActivityPage from './pages/site-activity.page';

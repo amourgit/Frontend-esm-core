@@ -15,10 +15,10 @@
 export const EMBED_APP_NAME = '@egen/esm-embed-app';
 
 export const CAPABILITY_IDS = [
-  'tenant', 'locale', 'navigation', 'events', 'notifications', 'dialogs', 'flags', 'config', 'telemetry', 'extensions', 'lifecycle',
+  'locale', 'navigation', 'events', 'notifications', 'dialogs', 'flags', 'config', 'telemetry', 'extensions', 'lifecycle',
 ];
 /** Capacités accordées sans approbation (état d'interface du Core en lecture, sans risque). */
-export const DEFAULT_GRANT_CAPABILITIES = new Set(['tenant', 'locale', 'navigation', 'config', 'telemetry', 'lifecycle']);
+export const DEFAULT_GRANT_CAPABILITIES = new Set(['locale', 'navigation', 'config', 'telemetry', 'lifecycle']);
 
 /**
  * RÈGLE D'OR (docs/integration-apps/17 §2) : le SDK ne transporte que ce dont le Core est lui-même la source.

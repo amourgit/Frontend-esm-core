@@ -1,4 +1,4 @@
-# Phase 9 — Durcissement : accessibilité, i18n, performance, sécurité, hors-ligne, multi-tenant
+# Phase 9 — Durcissement : accessibilité, i18n, performance, sécurité, hors-ligne
 
 > **Objectif** : qualité de production. Chaque étape est **mesurable** (critère chiffré ou test).
 > **Dépôt** : Core. **Prérequis** : phases 1 à 8.
@@ -48,13 +48,10 @@
   (pas de synchronisation automatique risquée en v1).
 - **Vérifier** : test avec réseau simulé coupé ; démarrage hors ligne avec `local` → structure retrouvée.
 
-### Étape 9.6 — Multi-tenant (`EGEN_CTX_TENANT_SCOPED`)
+### Étape 9.6 — RETIRÉE (D34 : plus de tenant)
 
-- **Faire** : quand l'option est active, **toutes** les clés de stockage (`egen:ctx:*`) sont préfixées par le tenant
-  actif (`egen:ctx:<tenantId>:…`) ; au **changement de tenant** en cours de session : recharger la structure persistée
-  du nouveau tenant et recalculer le noyau ; tenant absent → préfixe neutre `_`.
-  Lire le tenant par l'API publique du framework (`esm-tenant`), **pas** en lisant `window.egenTenant*`.
-- **Tests** : deux tenants successifs ne se mélangent pas ; option inactive → clés non préfixées (compatibilité).
+- **Retirée** : le système tenant a été supprimé du framework (ADR-21). Aucune clé n'est préfixée, aucun changement de tenant n'existe.
+- **Test conservé** (étape 2.8) : une seule clé `egen:ctx:space`, jamais préfixée.
 
 ### Étape 9.7 — Revue de sécurité
 
@@ -100,4 +97,4 @@
 - [ ] Clavier et ARIA validés ; i18n fr/en complète.
 - [ ] Budgets de performance tenus (chiffres consignés).
 - [ ] Revue de sécurité cochée ligne par ligne.
-- [ ] Hors-ligne, multi-tenant et cas limites de navigation testés.
+- [ ] Hors-ligne et cas limites de navigation testés.

@@ -4,6 +4,9 @@ import theme from './local-theme.json';
 // Thème de démarrage par défaut (document déposé dans local-theme.json).
 // La surcharge du modal (localStorage) vient ensuite se superposer par-dessus,
 // sans jamais le modifier : les deux coexistent en cascade CSS.
+//
+// Retrait du multitenancy (ADR-21 du framework) : le champ `meta.tenantId` a été supprimé de local-theme.json, le format du
+// document de jetons de `@egen-civitas/esm-theme` ne le porte plus (une instance EGEN est dédiée à une organisation).
 export const baseThemeDocument = theme;
 export const themeDocument = theme;
 

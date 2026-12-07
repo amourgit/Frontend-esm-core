@@ -123,12 +123,11 @@
   2. `writeUrlContext(...)` : met à jour **uniquement** le paramètre d'espace (`history.replaceState`, **jamais**
      `pushState` : changer d'espace n'est pas une navigation), **préserve** les autres paramètres et le `hash`.
      **Ne rien écrire** si la valeur est déjà celle de l'URL (anti-boucle, R6).
-  3. `rememberSpace(id)` / `readRememberedSpace()` : `localStorage`, clé `egen:ctx:space` (préfixée par le tenant actif
-     si `tenantScoped`), `try/catch` partout (navigation privée, quota), inactif si `remember=false` ou mode `off`.
+  3. `rememberSpace(id)` / `readRememberedSpace()` : `localStorage`, clé `egen:ctx:space` (jamais préfixée, D34), `try/catch` partout (navigation privée, quota), inactif si `remember=false` ou mode `off`.
   4. `subscribeUrl(cb)` : écoute `popstate` (et l'événement de navigation du framework si `site-route.ts` en utilise un —
      lire comment il le fait et **faire pareil**).
 - **Tests** : lecture avec/sans paramètre ; écriture préserve `?autre=1#ancre` ; aucune écriture si identique ;
-  clés tenant-scoped ; `localStorage` qui lève → pas d'exception ; `urlSync=false` → ni lecture ni écriture.
+  clé unique non préfixée ; `localStorage` qui lève → pas d'exception ; `urlSync=false` → ni lecture ni écriture.
 - **Piège** : la boucle classique « le store écrit l'URL → l'écouteur réécrit le store ». Parade : l'écouteur compare
   à l'état courant avant d'agir ; test dédié « changement d'espace ⇒ **une seule** écriture ».
 

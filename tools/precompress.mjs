@@ -5,6 +5,7 @@ import { brotliCompress, constants } from 'node:zlib';
 import { promisify } from 'node:util';
 import { join, resolve, dirname, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
 
 const br = promisify(brotliCompress);
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -29,6 +30,14 @@ for (const app of await fs.readdir(join(ROOT, 'packages/apps'))) {
     await walk(resolve(ROOT, 'packages/apps', app, dirname(j.browser || j.main)));
   } catch {}
 }
+// Shell du Core (packages/shell/*) : bundle servi par serve-prod/egen, même optimisation.
+// Résolution via require.resolve comme serve-prod.mjs : suit le workspace, pas un chemin en dur.
+const require = createRequire(import.meta.url);
+try {
+  const shellDist = join(dirname(require.resolve('@egen-civitas/esm-app-shell/package.json')), 'dist');
+  await walk(shellDist);
+} catch {}
+
 // Apps externes hébergées par le Core (yarn external:sync) : mêmes optimisations.
 const EXTERNAL = resolve(ROOT, process.env.EGEN_EXTERNAL_DIR || 'external-apps');
 try {

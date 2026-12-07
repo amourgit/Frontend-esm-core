@@ -31,7 +31,6 @@ const EXPECTED = [
   ['EGEN_CTX_REMEMBER', 'egenCtxRemember'],
   ['EGEN_CTX_URL_SYNC', 'egenCtxUrlSync'],
   ['EGEN_CTX_SPACE_PARAM', 'egenCtxSpaceParam'],
-  ['EGEN_CTX_TENANT_SCOPED', 'egenCtxTenantScoped'],
 ];
 
 const source = readFileSync(resolve(ROOT, 'tools/serve-prod.mjs'), 'utf8');

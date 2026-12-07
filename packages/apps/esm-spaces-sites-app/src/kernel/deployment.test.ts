@@ -24,7 +24,6 @@ const WINDOW_KEYS = [
   'egenCtxRemember',
   'egenCtxUrlSync',
   'egenCtxSpaceParam',
-  'egenCtxTenantScoped',
 ] as const;
 
 const setWindow = (values: Record<string, unknown>) => Object.assign(window, values);
@@ -61,7 +60,6 @@ describe('readDeployment — réglages de déploiement du système de contexte',
         remember: true,
         urlSync: true,
         spaceParam: 'space',
-        tenantScoped: false,
       });
       expect(isContextEnabled()).toBe(false);
       expect(warn).not.toHaveBeenCalled();
@@ -134,9 +132,8 @@ describe('readDeployment — réglages de déploiement du système de contexte',
     });
 
     it.each(['true', '1', 'TRUE', 'yes', 'oui'])('« %s » est vrai', (value) => {
-      setWindow({ egenCtxLock: value, egenCtxTenantScoped: value });
+      setWindow({ egenCtxLock: value });
       expect(readDeployment().locked).toBe(true);
-      expect(readDeployment().tenantScoped).toBe(true);
     });
 
     it('accepte un booléen natif posé sur window (intégrations)', () => {

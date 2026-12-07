@@ -6,8 +6,8 @@
 
 ## 1. Point d'accès
 
-Une ressource unique par tenant : `EGEN_CTX_PERSIST_URL` (ex. un chemin relatif sous `EGEN_API_URL`). Le tenant est
-porté par l'en-tête `X-Tenant-ID` déjà ajouté par le client HTTP central du framework (`esm-api`).
+Une ressource unique par instance : `EGEN_CTX_PERSIST_URL` (ex. un chemin relatif sous `EGEN_API_URL`). L'instance
+est l'organisation : aucun en-tête de tenant n'existe plus (D34).
 
 ## 2. Opérations
 
@@ -23,7 +23,7 @@ porté par l'en-tête `X-Tenant-ID` déjà ajouté par le client HTTP central du
   gabarit (`schemaVersion` connue, taille ≤ 1 Mo) et **ne l'interprète pas** au-delà.
 - `version` est opaque (ETag) ; le client la renvoie dans `If-Match`. Un écrivain concurrent obtient `409`.
 - **Autorisation côté serveur** : seuls les détenteurs du droit d'administration du contexte peuvent écrire (`403`
-  sinon) ; la lecture est ouverte à tout utilisateur authentifié du tenant (la structure sert à construire l'interface).
+  sinon) ; la lecture est ouverte à tout utilisateur authentifié de l'instance (la structure sert à construire l'interface).
 - **Audit** : le serveur **peut** conserver `audit` (recommandé) ; sinon l'ignorer sans erreur.
 - **Aucun secret** dans `config`. Réponses en JSON UTF-8 ; dates en ISO 8601 avec décalage.
 

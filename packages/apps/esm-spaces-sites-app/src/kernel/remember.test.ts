@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { REMEMBER_KEY, readRememberedSpace, rememberKey, rememberSpace } from './remember';
+import { REMEMBER_KEY, readRememberedSpace, rememberSpace } from './remember';
 
 const memory = () => {
   const data = new Map<string, string>();
@@ -62,29 +62,5 @@ describe('mémoire de l’Espace actif', () => {
     expect(readRememberedSpace({ enabled: true, storage: broken })).toBeNull();
     expect(rememberSpace('espace-a', { enabled: true, storage: broken })).toBe(false);
     expect(rememberSpace(null, { enabled: true, storage: broken })).toBe(false);
-  });
-
-  describe('cloisonnement par tenant (EGEN_CTX_TENANT_SCOPED)', () => {
-    it('la clé est préfixée par le tenant actif', () => {
-      expect(rememberKey(true, 'tenant-1')).toBe('egen:ctx:tenant-1:space');
-      expect(rememberKey(true, null)).toBe('egen:ctx:_:space');
-      expect(rememberKey(true)).toBe('egen:ctx:_:space');
-      expect(rememberKey(false, 'tenant-1')).toBe(REMEMBER_KEY);
-    });
-
-    it('deux tenants ne se mélangent pas', () => {
-      const storage = memory();
-      rememberSpace('espace-a', { enabled: true, tenantScoped: true, tenantId: 't1', storage });
-      rememberSpace('espace-b', { enabled: true, tenantScoped: true, tenantId: 't2', storage });
-      expect(readRememberedSpace({ enabled: true, tenantScoped: true, tenantId: 't1', storage })).toBe('espace-a');
-      expect(readRememberedSpace({ enabled: true, tenantScoped: true, tenantId: 't2', storage })).toBe('espace-b');
-      expect(readRememberedSpace({ enabled: true, storage })).toBeNull();
-    });
-
-    it('option inactive : clé non préfixée (compatibilité)', () => {
-      const storage = memory();
-      rememberSpace('espace-a', { enabled: true, tenantId: 't1', storage });
-      expect([...storage.data.keys()]).toEqual([REMEMBER_KEY]);
-    });
   });
 });
