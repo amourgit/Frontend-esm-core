@@ -1,5 +1,7 @@
 # 09 — Stratégie de tests
 
+> **Comment formuler concrètement chaque test (principes, gabarits, aides, tests restants par étape) : voir [`15-guide-de-reprise.md`](./15-guide-de-reprise.md) §5 et §6.**
+
 ## 1. Pyramide
 
 | Niveau | Outil | Cible | Où |

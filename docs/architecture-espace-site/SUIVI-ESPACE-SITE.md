@@ -1,8 +1,19 @@
 # Suivi d'avancement — Architecture Tenant → Espace → Site → Apps
 
-> **Point de reprise** : phase 2 en cours (2.1 à 2.11 et 2.16 faites). Prochaine étape : **2.12** (sélecteurs : déjà largement faits avec 2.16 ; reste filtrage par Espace de la cascade et flags).
+> **Point de reprise** : **REPRISE : lire `15-guide-de-reprise.md`** (état exact, boucle de travail, principes et gabarits de tests). Core `main` = `f9515d7`, tout est poussé, aucune branche en attente. Phase 0 : faite ; phase 1 : faite sauf 1.15 (vérification manuelle en navigateur) ; phase 2 : 2.1 à 2.11 et 2.16 faites. **Prochaine tâche précise : tests de l'étape 2.12 (`context-selectors.test.tsx`), puis 2.13, 2.14 (`kernel/kernel.integration.test.ts`), 2.15 (README), puis phase 3 (framework d'abord).**
 > **Règle** : mettre à jour ce fichier à **chaque** étape terminée (case, commit, décisions, pièges) **avant** de pousser.
 > Dossier de conception : [`00-LISEZ-MOI.md`](./00-LISEZ-MOI.md). Guide du développeur : [`10-guide-developpeur.md`](./10-guide-developpeur.md).
+
+## 0. Reprise rapide (2 décembre 2026)
+
+| Question | Réponse |
+| --- | --- |
+| Où en est-on ? | Phase 2, étape **2.12** (code en place, **tests à écrire**). Dernier commit poussé : `f9515d7`. |
+| Qu'est-ce qui reste de la phase 2 ? | Tests 2.12 et 2.13, test d'intégration 2.14, README 2.15. |
+| Et après ? | **Phase 3** : framework d'abord (3.1 → 3.6), **publication par le propriétaire**, puis Core (3.7 → 3.13). |
+| Comment travailler ? | `15-guide-de-reprise.md` §3 (environnement), §4 (boucle, push **sans** `--no-verify`), §5 (principes et gabarits de tests), §6 (tests restants). |
+| Fond à ne pas oublier | `14-espaces-et-sites-par-defaut.md` : Espace/Site par défaut, noms dans le `.env` (obligatoires), non déclaré = élément par défaut, aucune structure d'organisation dans le dépôt. |
+| Points en suspens | 1.15 (vérification manuelle en navigateur) ; 4.13 (apps « globales » : choix métier du propriétaire, **non bloquant**) ; D20 (éditeur de paramètres générique, étape 6.1) ; D21 (contrat de persistance HTTP, étape 7.6). |
 
 ## 1. Tableau de bord
 
@@ -87,8 +98,8 @@ Format d'une ligne : `- [ ] **N.M** Titre — _commit/PR :_ — _notes :_`
 - [x] **2.9** Étendre le store existant (sans le casser) — _commit/PR :_ Core, voir §8 — _notes :_ Store `egen-spaces-sites` étendu **sans rien renommer** : `enabled`, `levels`, `version: 1` (état initial éteint), `setContextLevels` (idempotent, aucune référence partagée), `setSpaces` (conserve Espace actif et défaut tant qu'ils existent) ; `boot.ts` publie les niveaux dès le démarrage ; tous les tests existants du store passent (états initiaux adaptés) ; 503 tests
 - [x] **2.10** Publier le store neutre complet — _commit/PR :_ Core, voir §8 — _notes :_ `deriveContributionContext` (niveaux, Espace/Site ACTIFS, défauts, ancêtres du site actif mémoïsés sur (registre, site), niveau éteint = neutre, `overrides` conservés) + `startContextPublisher` (suit le store principal, republie seulement si changé — idempotent ; relit l'état dans l'écouteur car les arguments varient selon l'implémentation du store) ; `boot.ts` le démarre ; `withDefaultsFrom` supprimé ; 510 tests
 - [x] **2.11** Câblage dans `startupApp()` — _commit/PR :_ Core, voir §8 — _notes :_ `kernel/space-sync.ts` : `applyInitialSpace` (URL > mémoire > défaut ; le choix « courant » du store n'est PAS consulté au démarrage car il ne contient que le défaut posé par l'initialisation et masquerait la mémoire) + `startSpaceSync` (store → URL/mémoire en `replaceState` une seule écriture ; URL → store si l'Espace existe ; anti-boucle ; arrêt propre) ; `boot.ts` : la synchronisation ne démarre QU'APRÈS la résolution initiale (sinon la pose du défaut écrasait `?space=` avant lecture) ; tests de bout en bout (URL, mémoire, défaut, éteint) ; 532 tests. Les sites restent suivis par `useSiteFromUrl` (route `/sites/{id}`) et le Site par défaut par le registre
-- [ ] **2.12** Sélecteurs : zéro élément, filtrage par espace — _commit/PR :_ — _notes :_
-- [ ] **2.13** Mode `spaces` : ignorer les sites — _commit/PR :_ — _notes :_
+- [~] **2.12** Sélecteurs : zéro élément, filtrage par espace — _commit/PR :_ — — _notes :_ CODE EN PLACE (avec 2.6 et 2.16) : sélecteur d'Espace toujours rendu (D31), cascade filtrée par l'Espace actif, libellés `useEntityLabel`, flags `selectors.*`, retour au Site par défaut. **RESTE : les tests de composants** (liste exacte dans `15-guide-de-reprise.md` §2 « 2.12 »)
+- [~] **2.13** Mode `spaces` : ignorer les sites — _commit/PR :_ — — _notes :_ CODE EN PLACE : `ContextGate level="sites"` ⇒ en mode `spaces` le registre n'est jamais lu, `levels.sites:false`. **RESTE : un test explicite avec des sites dans la config** (`15` §2 « 2.13 »)
 - [ ] **2.14** Test d'intégration du noyau — _commit/PR :_ — _notes :_
 - [ ] **2.15** Documentation et suivi — _commit/PR :_ — _notes :_
 - [x] **2.16** Entités par défaut du système (Espace par défaut, Site par défaut ; reprise de 2.3, 2.4, 2.5, 2.7) — _commit/PR :_ Core 7dac60d, 714d67c ; framework PR #204 (release : esm-app-shell 4.4.1, esm-globals 2.8.0, egen 3.3.1) — _notes :_ Entités par défaut (D27-D32) + noms par défaut fournis par le `.env` et démarrage refusé sinon (D33) : `tools/ctx-env.mjs` (17 tests), `DeploymentError`, parité serveur/navigateur ; framework aligné ; tools 102/102 ; chaîne complète 91/91

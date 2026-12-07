@@ -41,6 +41,7 @@ Trois exigences gouvernent tout le reste :
 | 10 | [`10-guide-developpeur.md`](./10-guide-developpeur.md) | **Développeur novice : à lire avant la première étape.** |
 | 11 | [`11-decisions-et-risques.md`](./11-decisions-et-risques.md) | Tout le monde. Décisions prises (ADR) et risques. |
 | 12 | [`12-gabarits-exemples.md`](./12-gabarits-exemples.md) | Exemples de gabarits de configuration (jamais des défauts du code). |
+| 15 | [`15-guide-de-reprise.md`](./15-guide-de-reprise.md) | **Reprendre le travail : point exact, boucle de travail, principes de tests, tests restants. À lire en premier à chaque nouvelle session.** |
 | 14 | [`14-espaces-et-sites-par-defaut.md`](./14-espaces-et-sites-par-defaut.md) | **Règle d'amorçage : Espace par défaut et Site par défaut. À lire en premier avec le 01.** |
 | 13 | [`13-contrat-persistance-http.md`](./13-contrat-persistance-http.md) | Contrat proposé pour une persistance serveur (équipe backend). |
 | — | [`phases/`](./phases/) | **Le plan d'exécution** : une fiche par phase, étape par étape. |
