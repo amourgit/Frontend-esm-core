@@ -9,7 +9,7 @@
 
 | Terme | Définition | Anglais (code) | À ne pas confondre avec |
 | --- | --- | --- | --- |
-| **Tenant** | L'organisation (le « locataire »). Capturé par `esm-tenant`, envoyé au backend (`X-Tenant-ID`). Hors périmètre de ce chantier, mais premier niveau de la hiérarchie. | `tenant` | Un Espace (le tenant est *au-dessus*) |
+| **Instance** | Le déploiement d'EGEN, dédié à une seule organisation (ADR-21 du framework : le tenant n'existe plus). Premier niveau de la hiérarchie, implicite. | `instance` | Un Espace (l'instance est *au-dessus*) |
 | **Espace** | **Frontière d'audience** : qui voit quoi. Liste ouverte, nommée par l'organisation. Un seul Espace est actif à la fois. | `space` | Un Site (l'Espace est une audience, le Site un regroupement fonctionnel) |
 | **Site** | **Regroupement fonctionnel** : à quoi ça sert. Organisé en **arbre** (profondeur illimitée) via `parentId`. Un seul Site (ou aucun) est actif. | `site` | Un site web, une implantation physique (c'est un concept logique) |
 | **Contexte actif** | Le couple *(Espace actif, Site actif)* à un instant donné, enrichi de dérivés (ancêtres du site, niveaux actifs). | `activeContext` | L'`AppContext` du paquet `esm-context` du framework (autre sujet) |

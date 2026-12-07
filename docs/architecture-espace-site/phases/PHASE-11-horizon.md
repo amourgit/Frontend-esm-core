@@ -5,7 +5,7 @@
 
 | # | Piste | Ce que le socle prévoit déjà | À faire en plus |
 | --- | --- | --- | --- |
-| H1 | **Persistance serveur et configuration par tenant** | Port `PersistencePort`, adaptateur `http`, option `tenantScoped`, contrat `13` | Backend ; stratégie de migration des structures ; droits d'écriture |
+| H1 | **Persistance serveur de la structure** | Port `PersistencePort`, adaptateur `http`, contrat `13` | Backend ; stratégie de migration des structures ; droits d'écriture |
 | H2 | **Brouillon puis publication** | Couche `admin` séparée de `persisted` | Modèle de brouillon, aperçu « en tant que », publication atomique, historique de versions |
 | H3 | **Montage contextuel** : routes préfixées (`/{espace}/{site}/…`), `activityFn` contextuelle, sections auto-générées par site | Contexte actif en store + URL | Changement de politique de routage du shell ; compat. des liens existants |
 | H4 | **Parité des apps externes** : contexte transmis à l'app embarquée | Store neutre public, `meta` traversant la chaîne (4.9) | Extension du protocole d'embed (`docs/integration-apps/17…`) : message « contexte », droits |

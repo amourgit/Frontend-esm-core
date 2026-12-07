@@ -23,7 +23,7 @@
 | D14 | Gabarits : un seul intégré (`empty`) ; exemples hors paquet | Livrer des espaces par défaut | P3 : rien d'organisationnel dans le code | Retenue |
 | D15 | Gating admin : `privileges` + garde de page + rappel « pas une sécurité » | Seulement masquer l'entrée | P9 | Retenue |
 | D16 | Pas de paquet `esm-context*` ; vocabulaire « noyau de contexte » | Réutiliser `esm-context` | Collision avec l'`AppContext` du framework | Retenue |
-| D17 | `EGEN_CTX_TENANT_SCOPED` optionnel (préfixe tenant des clés) | Config par tenant depuis le backend | Besoin réel mais backend hors périmètre | Retenue |
+| D17 | ~~`EGEN_CTX_TENANT_SCOPED`~~ — remplacée par D34 | — | Le tenant n'existe plus | Retirée |
 | D18 | Le Site actif est lu dans l'URL par le **gabarit de route** configuré (`sites.route`), l'Espace par un **paramètre** (`?space=`) | Espace dans le chemin (`/{espace}/…`) | Le préfixage des routes est un chantier lourd (horizon) ; le paramètre est additif et sans risque | Retenue |
 | D19 | Les icônes d'espace/site passent par la **liste blanche** d'icônes de la navigation | Icônes libres | Cohérence et sécurité (pas de chargement arbitraire) | Retenue |
 | D22 | **Affectations** de contributions (clé `<module>/<extension>`) dans la configuration, publiées dans le store neutre (`overrides`) | Valeurs d'espace dans les `routes.json` | Une app livrée ne connaît pas les `id` d'un client ; aucune valeur de client dans le dépôt | Retenue |
@@ -35,6 +35,7 @@
 | D31 | Sélecteur d'Espace visible même avec un seul Espace | Le masquer | Savoir où l'on est ; l'incident de navigation du 2 décembre | Retenue |
 | D32 | Aucune structure d'organisation versionnée dans le dépôt (code, `routes.json`, `egen-config.json`) | Structure de référence dans `egen-config.json` | Consigne produit ; remplace D26 | Retenue |
 | D33 | Noms par défaut fournis par le `.env`, **obligatoires** dès que le système est actif ; démarrage refusé sinon (serveur : `tools/ctx-env.mjs` ; application : `DeploymentError`) ; règles de forme communes, testées en parité | Noms traduits dans le code ; valeurs par défaut en dur | Consigne produit : « sans cela, le serveur doit planter, de façon flexible et sécurisée » | Retenue (voir `14` §3.3) |
+| D34 | Le tenant n'existe plus (ADR-21 du framework) : chaîne Espace → Site → Apps, une instance = une organisation ; `EGEN_CTX_TENANT_SCOPED` / `tenantScoped` / étape 9.6 supprimés ; clés de stockage jamais préfixées | Conserver l'option en la neutralisant | Le framework a supprimé `esm-tenant`, `egenTenant*` et `egenCtxTenantScoped` ; le Core est aligné (c9fb04e2) | Retenue (7 déc. 2026) |
 | D20 | Réutilisation de l'éditeur de config d'`esm-implementer-tools-app` pour les **paramètres génériques** : décision **après inventaire** (phase 6, 6.10) | Réécrire un éditeur | Ne pas dupliquer l'existant | **Ouverte** (6.10) |
 | D21 | Format et point d'accès du backend (`http`) | — | Dépend de l'équipe backend | **Ouverte** (phase 7, 7.6 : contrat proposé) |
 
