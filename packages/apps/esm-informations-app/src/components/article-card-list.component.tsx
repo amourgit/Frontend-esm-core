@@ -1,5 +1,5 @@
 import React from 'react';
-import { SectionGrid, type SectionGridColumns } from '@egen-civitas/esm-framework';
+import { SectionGrid, type SectionGridColumns } from '@egen/ui-kit';
 import {
   ArticleCard,
   type ArticleCardItem,

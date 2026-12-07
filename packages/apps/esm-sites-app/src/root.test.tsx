@@ -8,7 +8,6 @@ import { installBrowserStubs } from './test-utils/setup';
 import { mountShellBackground } from './test-utils/shell-background';
 
 vi.mock('@egen-civitas/esm-framework', async () => (await import('./test-utils/framework-mock')).frameworkMock());
-vi.mock('@egen-civitas/tailwind-preset/tailwind.tw.css', () => ({}));
 
 import Root from './root.component';
 import { SITES } from './data/sites-data';

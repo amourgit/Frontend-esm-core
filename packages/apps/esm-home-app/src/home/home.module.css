@@ -24,3 +24,12 @@
     gap: 2rem;
   }
 }
+
+/* En-têtes collants : le fond une fois collé reprend la couleur de fond du
+   thème courant (--background bascule dark/light), opaque — et non le verre
+   translucide par défaut de `Section` (--section-sticky-bg à 82 %). La
+   variable est redéfinie sur la racine de chaque Section par une classe
+   utilitaire : il faut une spécificité supérieure, d'où [data-section-variant]. */
+.layout [data-section-variant] {
+  --section-sticky-bg: var(--background);
+}

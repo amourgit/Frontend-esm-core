@@ -8,7 +8,6 @@ import '@testing-library/jest-dom/vitest';
 import { installBrowserStubs } from '../test-utils/setup';
 
 vi.mock('@egen-civitas/esm-framework', async () => (await import('../test-utils/framework-mock')).frameworkMock());
-vi.mock('@egen-civitas/tailwind-preset/tailwind.tw.css', () => ({}));
 
 import Root from '../root.component';
 import { DIRECTORY_EMPLOYEES, DIRECTORY_SITES, getEmployeeUuid } from '../data/directory-data';
@@ -23,7 +22,8 @@ beforeEach(() => {
 });
 
 const counter = () => screen.getByText(/^\d+ \/ \d+$/).textContent;
-const searchInput = () => screen.getByPlaceholderText('Rechercher un collaborateur, un poste, un site, une compétence...') as HTMLInputElement;
+const searchInput = () =>
+  screen.getByPlaceholderText('Rechercher un collaborateur, un poste, un site, une compétence...') as HTMLInputElement;
 const type = (v: string) => fireEvent.change(searchInput(), { target: { value: v } });
 
 describe('annuaire — liste, recherche, filtres', () => {
@@ -34,7 +34,9 @@ describe('annuaire — liste, recherche, filtres', () => {
   it('la recherche filtre sur le nom et le compteur suit', () => {
     const target = DIRECTORY_EMPLOYEES[0];
     type(target.lastName);
-    const expected = DIRECTORY_EMPLOYEES.filter((e) => e.fullName.toLowerCase().includes(target.lastName.toLowerCase())).length;
+    const expected = DIRECTORY_EMPLOYEES.filter((e) =>
+      e.fullName.toLowerCase().includes(target.lastName.toLowerCase()),
+    ).length;
     expect(expected).toBeGreaterThan(0);
     expect(counter()).toBe(`${expected} / ${TOTAL}`);
     expect(screen.getAllByText(target.fullName).length).toBeGreaterThan(0);
@@ -46,10 +48,12 @@ describe('annuaire — liste, recherche, filtres', () => {
     expect(counter()).not.toMatch(/^0 /);
   });
 
-  it('une recherche sans résultat affiche l\'état vide et 0 résultat', async () => {
+  it("une recherche sans résultat affiche l'état vide et 0 résultat", async () => {
     type('zzzz-introuvable-xyz');
     expect(counter()).toBe(`0 / ${TOTAL}`);
-    expect(await screen.findByText('Aucun collaborateur ne correspond à ces critères', {}, { timeout: 5000 })).toBeInTheDocument();
+    expect(
+      await screen.findByText('Aucun collaborateur ne correspond à ces critères', {}, { timeout: 5000 }),
+    ).toBeInTheDocument();
     expect(screen.queryByTitle('Afficher la vCard & QR Code')).toBeNull();
   });
 
@@ -74,7 +78,7 @@ describe('annuaire — liste, recherche, filtres', () => {
     expect(counter()).toBe(`${TOTAL} / ${TOTAL}`);
   });
 
-  it('la pilule d\'un site filtre sur ce site, « Tous les sites » restaure', () => {
+  it("la pilule d'un site filtre sur ce site, « Tous les sites » restaure", () => {
     const site = DIRECTORY_SITES[0];
     fireEvent.click(screen.getByRole('button', { name: new RegExp(site.name.slice(0, 12)) }));
     const n = Number(counter()!.split(' / ')[0]);
@@ -102,7 +106,7 @@ describe('annuaire — liste, recherche, filtres', () => {
   });
 });
 
-describe('annuaire — modes d\'affichage, onglets, ouverture des fiches', () => {
+describe("annuaire — modes d'affichage, onglets, ouverture des fiches", () => {
   it('mode Liste : un tableau avec une ligne par collaborateur', async () => {
     fireEvent.click(screen.getByLabelText('Affichage en Liste'));
     expect(screen.getByLabelText('Affichage en Liste')).toHaveAttribute('aria-pressed', 'true');
@@ -114,7 +118,9 @@ describe('annuaire — modes d\'affichage, onglets, ouverture des fiches', () =>
     fireEvent.click(screen.getByLabelText('Affichage Dépliable (Galerie)'));
     expect(screen.getByLabelText('Affichage Dépliable (Galerie)')).toHaveAttribute('aria-pressed', 'true');
     await waitFor(() => expect(document.querySelectorAll('[role="region"][aria-labelledby]')).toHaveLength(TOTAL));
-    const headers = Array.from(document.querySelectorAll('[role="region"][aria-labelledby]')).map((r) => document.getElementById(r.getAttribute('aria-labelledby')!)!);
+    const headers = Array.from(document.querySelectorAll('[role="region"][aria-labelledby]')).map((r) =>
+      document.getElementById(r.getAttribute('aria-labelledby')!)!,
+    );
     expect(headers.every((h) => h.getAttribute('aria-expanded') === 'false')).toBe(true);
   });
 
@@ -126,21 +132,21 @@ describe('annuaire — modes d\'affichage, onglets, ouverture des fiches', () =>
     await waitFor(() => expect(document.querySelectorAll('[title="Afficher la vCard & QR Code"]')).toHaveLength(TOTAL));
   });
 
-  it('cliquer l\'onglet Organigramme met à jour l\'URL et l\'onglet actif', () => {
+  it("cliquer l'onglet Organigramme met à jour l'URL et l'onglet actif", () => {
     fireEvent.mouseDown(screen.getByRole('tab', { name: /Organigramme/i }));
     fireEvent.click(screen.getByRole('tab', { name: /Organigramme/i }));
     expect(window.location.pathname).toBe('/annuaire/organigramme');
     expect(screen.getByRole('tab', { name: /Organigramme/i })).toHaveAttribute('aria-selected', 'true');
   });
 
-  it('cliquer l\'onglet À propos met à jour l\'URL', () => {
+  it("cliquer l'onglet À propos met à jour l'URL", () => {
     const tab = screen.getByRole('tab', { name: /propos/i });
     fireEvent.mouseDown(tab);
     fireEvent.click(tab);
     expect(window.location.pathname).toBe('/annuaire/structures');
   });
 
-  it('cliquer une carte ouvre l\'aperçu du collaborateur (modal)', () => {
+  it("cliquer une carte ouvre l'aperçu du collaborateur (modal)", () => {
     const emp = DIRECTORY_EMPLOYEES[0];
     fireEvent.click(screen.getAllByText(emp.fullName)[0]);
     expect(screen.getAllByText(emp.email).length).toBeGreaterThan(0);
