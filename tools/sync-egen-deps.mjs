@@ -31,7 +31,7 @@ if (ignoreIndex !== -1) {
 const SECTIONS = ['dependencies', 'devDependencies', 'optionalDependencies', 'resolutions', 'overrides'];
 
 const files = ['package.json'];
-for (const dir of ['packages/apps', 'packages/tools', 'tools', 'e2e']) {
+for (const dir of ['packages/apps', 'packages/shell', 'packages/tooling', 'packages/ui-kit', 'tools', 'e2e']) {
   if (!existsSync(dir)) continue;
   if (existsSync(join(dir, 'package.json'))) files.push(join(dir, 'package.json'));
   for (const d of readdirSync(dir, { withFileTypes: true })) {
@@ -92,6 +92,9 @@ let staleLock = 0;
 for (const block of lockBlocks) {
   const head = block.match(/^"?([^\n]*?)"?:\n {2}version: (\S+)/);
   if (!head) continue;
+  // Les workspaces du dépôt (egen, esm-app-shell…) résolvent en 0.0.0-use.local :
+  // ce ne sont pas des versions npm, les comparer au « latest » npm est un faux positif.
+  if (head[2] === '0.0.0-use.local') continue;
   for (const key of head[1].split(', ')) {
     const m = key.replace(/"/g, '').match(/^(@egen-civitas\/[^@]+)@/);
     if (m && !ignorePackages.has(m[1]) && latest[m[1]] && latest[m[1]] !== head[2]) {

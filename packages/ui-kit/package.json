@@ -63,7 +63,7 @@
     "@dnd-kit/utilities": "^3.2.2",
     "@egen-civitas/esm-extensions": "^2.7.1",
     "@egen-civitas/esm-react-utils": "^3.2.0",
-    "@egen-civitas/esm-theme": "^2.0.0",
+    "@egen-civitas/esm-theme": "^3.0.0",
     "@formisch/react": "^1.2.0",
     "@hookform/resolvers": "^7.0.9",
     "@shadcn/react": "^0.3.1",
