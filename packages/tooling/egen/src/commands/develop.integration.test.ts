@@ -104,11 +104,19 @@ describe('runDevelop', () => {
     }, 15_000);
 
     it('relaie EGEN_CTX_* vers window.egenCtx* (pont de dev) et éteint le système par défaut', async () => {
-      const port = await getAvailablePort(19000);
-      const baseUrl = await startDevServer(defaultArgs({ port }));
-      const html = await (await fetch(`${baseUrl}/egen-civitas/spa/home`)).text();
-      // Défaut sûr du framework (.env.defaults) : le système de contexte est éteint.
-      expect(html).toContain('"egenCtxMode":"off"');
+      // Hermétique : le `.env.development` du dépôt (déploiement de référence, mode `full`) appartient au CONSOMMATEUR et
+      // est chargé depuis la racine du monorepo. On s'exécute donc depuis un dossier neutre, sans aucun `.env` : seul le
+      // défaut du framework (`.env.defaults`) s'applique.
+      const cwd = vi.spyOn(process, 'cwd').mockReturnValue(createTempDir());
+      try {
+        const port = await getAvailablePort(19000);
+        const baseUrl = await startDevServer(defaultArgs({ port }));
+        const html = await (await fetch(`${baseUrl}/egen-civitas/spa/home`)).text();
+        // Défaut sûr du framework (.env.defaults) : le système de contexte est éteint.
+        expect(html).toContain('"egenCtxMode":"off"');
+      } finally {
+        cwd.mockRestore();
+      }
     }, 15_000);
 
     it('transmet les valeurs EGEN_CTX_* du process à window (chaînes, sans interprétation)', async () => {
