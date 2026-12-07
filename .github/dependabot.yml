@@ -40,6 +40,9 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "react-i18next"
         update-types: ["version-update:semver-major"]
+      # rspack : le shell vendorisé et le CLI egen épinglent la 1.x ; le passage à la 2.x est une migration (config, dev-server, build du shell)
+      - dependency-name: "@rspack/*"
+        update-types: ["version-update:semver-major"]
       # single-spa is the core microfrontend framework
       - dependency-name: "single-spa"
         update-types: ["version-update:semver-major"]
