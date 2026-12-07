@@ -59,7 +59,7 @@
     "@egen-civitas/egen": "workspace:*",
     "@egen-civitas/esm-app-shell": "workspace:*",
     "@egen-civitas/rspack-config": "^3.2.0",
-    "@playwright/test": "^1.65.1",
+    "@playwright/test": "^1.65.2",
     "@rspack/cli": "2.3.4",
     "@rspack/core": "2.3.4",
     "@swc/core": "1.16.22",
