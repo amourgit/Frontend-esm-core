@@ -47,11 +47,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/amourgit/Frontend-esm-framework.git",
+    "url": "git+https://github.com/amourgit/Frontend-esm-core.git",
     "directory": "packages/tooling/egen"
   },
   "bugs": {
-    "url": "https://github.com/amourgit/Frontend-esm-framework/issues"
+    "url": "https://github.com/amourgit/Frontend-esm-core/issues"
   },
   "keywords": [
     "egen",
@@ -59,7 +59,7 @@
     "cli",
     "tool"
   ],
-  "homepage": "https://github.com/amourgit/Frontend-esm-framework/tree/main/packages/tooling/egen#readme",
+  "homepage": "https://github.com/amourgit/Frontend-esm-core/tree/main/packages/tooling/egen#readme",
   "dependencies": {
     "@egen-civitas/esm-embed-protocol": "^0.15.0",
     "@egen-civitas/esm-embed-testing": "^0.11.0",
@@ -104,7 +104,7 @@
     "@egen-civitas/esm-app-shell": "^5.0.0"
   },
   "devDependencies": {
-    "@egen-civitas/esm-app-shell": "^5.0.1",
+    "@egen-civitas/esm-app-shell": "workspace:*",
     "@inquirer/testing": "^3.3.2",
     "@swc/cli": "0.8.1",
     "@types/express": "^4.11.1",

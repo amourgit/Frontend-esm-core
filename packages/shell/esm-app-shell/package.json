@@ -31,13 +31,13 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/amourgit/Frontend-esm-framework.git",
+    "url": "git+https://github.com/amourgit/Frontend-esm-core.git",
     "directory": "packages/shell/esm-app-shell"
   },
   "bugs": {
-    "url": "https://github.com/amourgit/Frontend-esm-framework/issues"
+    "url": "https://github.com/amourgit/Frontend-esm-core/issues"
   },
-  "homepage": "https://github.com/amourgit/Frontend-esm-framework/tree/main/packages/shell/esm-app-shell#readme",
+  "homepage": "https://github.com/amourgit/Frontend-esm-core/tree/main/packages/shell/esm-app-shell#readme",
   "publishConfig": {
     "access": "public"
   },

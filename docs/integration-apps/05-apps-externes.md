@@ -76,7 +76,7 @@ Légende de preuve : voir 00. Chemins `fw/` = Frontend-esm-framework.
 
 ### 4.1 `egen develop` (développement)
 
-Source : `fw/packages/tooling/egen/src/cli.ts`, `src/utils/importmap.ts`.
+Source : `core/packages/tooling/egen/src/cli.ts`, `src/utils/importmap.ts`.
 
 - **Sources** : `--sources <glob…>` (relatifs au dossier courant, **n'importe où**), `--packages <nom…>` (résolus depuis le workspace) ; sans option : dossier courant.
 - Pour chaque dossier : exige un `package.json` ; détecte `webpack.config.js` ou `rspack.config.js` (sinon config par défaut) ; lance **un serveur de dev par app** sur un port libre ≥ port+1 (jamais celui du backend) ; ajoute à l'import map `<nom> → http://localhost:<port>/<basename(browser|module|main)>` et au registry `<nom> → src/routes.json (+ version prerelease locale)`.

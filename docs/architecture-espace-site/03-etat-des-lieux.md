@@ -30,10 +30,10 @@ Une variable `EGEN_TENANT_*` traverse **quatre** endroits qui doivent rester syn
    préfixe de cette liste sont transmises au navigateur.
 2. **Défauts du framework** : `framework/packages/tooling/rspack-config/.env.defaults` (couche la plus basse de
    `resolvePublicEnv()`).
-3. **Pont de build du shell** : `framework/packages/shell/esm-app-shell/rspack.config.js`
+3. **Pont de build du shell** : `core/packages/shell/esm-app-shell/rspack.config.js`
    (table `EGEN_TENANT_ENV_TO_WINDOW_KEY`, contrôle `assertSafeBridgeKeys`, injection dans `index.ejs` via
    `Object.assign(window, …)`).
-4. **Pont de dev** : `framework/packages/tooling/egen/src/commands/develop.ts` (tableau de correspondance `envKey` → `windowKey`, en tête du fichier, recopié à
+4. **Pont de dev** : `core/packages/tooling/egen/src/commands/develop.ts` (tableau de correspondance `envKey` → `windowKey`, en tête du fichier, recopié à
    l'identique de la précédente) — `egen develop` sert des paquets pré-compilés et a donc son propre pont.
 5. **Pont de prod du Core** : `core/tools/serve-prod.mjs` (liste `BRIDGED`).
 6. **Types** : `framework/packages/framework/esm-globals/src/types.ts` (déclaration `Window.egenTenant*`).

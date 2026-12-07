@@ -2,7 +2,7 @@
 
 ## Repository Overview
 
-This is the **Egen 3.x (O3) Frontend Core** monorepo. It contains the core framework libraries, app shell, tooling, and foundational frontend modules for the Egen microfrontend ecosystem. It is a TypeScript/React project using Yarn 4 workspaces, built with Rspack (apps) and SWC (framework libraries), tested with Vitest and Playwright, and linted with ESLint and Prettier.
+This is the **Egen 3.x (O3) Frontend Core** monorepo. It contains the frontend applications, the UI kit, the vendored app shell (`@egen-civitas/esm-app-shell`), and the `egen` CLI (`@egen-civitas/egen`) for the Egen microfrontend ecosystem. The `@egen-civitas/esm-*` framework libraries are **external npm dependencies** — they live in the `Frontend-esm-framework` repository, not here. This is a TypeScript/React project using Yarn 4 workspaces, built with Rspack (apps and shell) and SWC (tooling), tested with Vitest and Playwright, and linted with ESLint and Prettier.
 
 **Trust these instructions.** Only search the codebase if the information here is incomplete or found to be in error.
 
@@ -10,23 +10,14 @@ This is the **Egen 3.x (O3) Frontend Core** monorepo. It contains the core frame
 
 ```
 packages/
-  apps/                  # Frontend module apps (login, devtools, primary-navigation, etc.)
-  framework/             # Core framework libraries aggregated into @egen/esm-framework
-    esm-api/             # Backend API helpers
-    esm-config/          # Configuration system
-    esm-react-utils/     # React hooks and utilities
-    esm-styleguide/      # UI components and styling
-    esm-framework/       # Aggregator package re-exporting all framework sub-packages
-    tsconfig.json        # Shared base tsconfig for all framework packages
-    ...16 more sub-packages
-  shell/esm-app-shell/   # The app shell that bootstraps the SPA
+  apps/                  # Frontend module apps (@egen/esm-*-app, 28 packages)
+  ui-kit/                # Shared UI component library (@egen/ui-kit)
+  shell/
+    esm-app-shell/       # The app shell (@egen-civitas/esm-app-shell) that bootstraps the SPA
   tooling/
-    egen/             # CLI tooling
-    rspack-config/       # Shared Rspack configuration
-    webpack-config/      # Shared Webpack configuration (legacy)
-    storybook/           # Storybook setup
-e2e/                     # Playwright E2E tests (specs in e2e/specs/)
-tools/                   # Dev utilities (i18next-parser.config.js)
+    egen/                # The egen CLI (@egen-civitas/egen): develop/build/assemble/start/create
+e2e/                     # Playwright E2E tests (specs in e2e/specs/, shell suite in e2e/shell/)
+tools/                   # Dev utilities (serve-prod, build-prod, sync-egen-deps, checks)
 turbo.json               # Turborepo task definitions
 .eslintrc                # Root ESLint config
 prettier.config.js       # Prettier config (120 char width, single quotes, trailing commas)
@@ -34,9 +25,9 @@ playwright.config.ts     # Playwright config (reads from .env)
 example.env              # Template for E2E env vars
 ```
 
-**Key configuration files:** `.eslintrc` (root), `prettier.config.js`, `turbo.json`, `packages/framework/tsconfig.json` (base tsconfig for framework packages).
+**Key configuration files:** `.eslintrc` (root), `prettier.config.js`, `turbo.json`.
 
-Each app package has: `rspack.config.js` (one-liner importing shared config), `vitest.config.ts`, `package.json` with `build`, `test`, `lint`, `typescript` scripts.
+Each app package has: `rspack.config.js` (one-liner `require('@egen-civitas/egen/default-rspack-config')`), `vitest.config.ts`, `package.json` with `build`, `test`, `lint`, `typescript` scripts.
 
 ## Build & Validation Commands
 
@@ -56,11 +47,11 @@ yarn install
 # Build everything (~30s with warm cache)
 yarn turbo run build
 
-# Build a single app (builds its framework dependencies first, ~28s cold)
+# Build a single app
 yarn turbo run build --filter="@egen/esm-login-app"
 ```
 
-Framework packages must be built before apps. Turborepo handles this automatically via `dependsOn: ["^build"]` in `turbo.json`.
+The `@egen-civitas/esm-*` framework packages come **prebuilt from npm** — only workspace packages (`@egen/ui-kit`, `@egen-civitas/esm-app-shell`, `@egen-civitas/egen`) are built here. Turborepo handles workspace dependency order automatically via `dependsOn: ["^build"]` in `turbo.json`.
 
 ### Test (Vitest)
 
@@ -75,7 +66,7 @@ yarn turbo run test --filter="@egen/esm-login-app"
 yarn turbo run test --force
 ```
 
-Tests use **Vitest** (not Jest) with `happy-dom` environment. Test files are `*.test.tsx` / `*.test.ts`. Each app has a `vitest.config.ts` that aliases `@egen/esm-framework` to its mock: `@egen/esm-framework/mock`.
+Tests use **Vitest** (not Jest) with `happy-dom` environment. Test files are `*.test.tsx` / `*.test.ts`. Each app has a `vitest.config.ts` that aliases `@egen-civitas/esm-framework` (and its `/src/internal` subpath) to the framework mock: `@egen-civitas/esm-framework/mock`.
 
 ### Lint (~2s per package)
 
@@ -84,7 +75,7 @@ yarn turbo run lint
 yarn turbo run lint --filter="@egen/esm-login-app"
 ```
 
-### TypeScript type checking (~12s, checks all framework deps)
+### TypeScript type checking
 
 ```sh
 yarn turbo run typescript
@@ -138,7 +129,7 @@ Follow the conventions at https://egen.alpha.vercel.com/docs/coding-conventions/
 
 **Imports:** Use `import { type Foo }` (inline type imports) - enforced by ESLint rule `@typescript-eslint/consistent-type-imports`. Import Carbon components from `@carbon/react` (not `carbon-components-react`). Import Carbon icons from `@carbon/react/icons` (not `@carbon/icons-react`). Import lodash-es methods individually: `import { map } from 'lodash-es'`.
 
-**Styling:** Tailwind CSS first (classes in the JSX, theme tokens `bg-card`, `text-muted-foreground`, `border-input`…), CSS Modules (`.module.css`) only for what Tailwind cannot express. Carbon and SCSS were removed: never import `@carbon/*` or create `.scss` files. UI components come from `@egen-civitas/esm-framework` (module style: `Button`, `Tile`, `Dialog`, `Table`, `Tabs`, `TextInput`…). Use the `classnames` library for conditional classes.
+**Styling:** Tailwind CSS first (classes in the JSX, theme tokens `bg-card`, `text-muted-foreground`, `border-input`…), CSS Modules (`.module.css`) only for what Tailwind cannot express. Carbon and SCSS were removed: never import `@carbon/*` or create `.scss` files. UI components come from `@egen/ui-kit` (local workspace) and `@egen-civitas/esm-framework` / `@egen-civitas/esm-styleguide` (npm: `Button`, `Tile`, `Dialog`, `Table`, `Tabs`, `TextInput`…). Use the `classnames` library for conditional classes.
 
 **Data fetching:** Place in `*.resource.ts` files. Use SWR hooks (`useSWR`, `useSWRImmutable`, `useEgenSWR`). Name hooks `use<Resource>`. Always memoize return values and return `{ data, error, isLoading }`.
 
@@ -146,7 +137,7 @@ Follow the conventions at https://egen.alpha.vercel.com/docs/coding-conventions/
 
 **Testing:** Use React Testing Library. Query via `screen` object. Test behavior, not implementation. Use `@testing-library/jest-dom` matchers. Use `query*` only to assert absence. The framework mock at `@egen/esm-framework/mock` is auto-aliased in `vitest.config.ts`.
 
-**Important:** If you change framework API surface (add/remove/modify exports from any `packages/framework/*` package), you must also update the mock files: `packages/framework/esm-framework/mock.tsx` and `packages/framework/esm-framework/mock-jest.tsx`.
+**Framework mocks are not editable here:** the `@egen-civitas/esm-framework/mock` used by `vitest.config.ts` aliases lives inside the published npm package. If the framework API surface changes, the mock is updated in the `Frontend-esm-framework` repository — never try to patch it under `node_modules`.
 
 **No `console.log`:** The ESLint rule `no-console` is set to error. Use `console.warn` or `console.error` instead.
 

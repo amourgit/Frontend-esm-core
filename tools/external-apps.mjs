@@ -30,7 +30,7 @@ export const LOCK_FILE = 'external-apps.lock.json';
 export const LOCK_VERSION = 1;
 export { EMBED_APP_NAME };
 
-/** Conteneurs réellement présents dans le HTML du Shell (fw/packages/shell/esm-app-shell/src/index.ejs). */
+/** Conteneurs réellement présents dans le HTML du Shell (packages/shell/esm-app-shell/src/index.ejs). */
 export const KNOWN_CONTAINERS = new Set([
   'egen-apps-container',
   'egen-top-nav-app-container',

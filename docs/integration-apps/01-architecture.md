@@ -7,10 +7,10 @@ Tous les points sont ✅ sauf mention contraire. Chemins : `fw/` = Frontend-esm-
 | Acteur | Ce qu'il est | Ce qu'il fait réellement | Où |
 | --- | --- | --- | --- |
 | **Application** | Un paquet npm qui produit **un bundle** `dist/egen-<nom>.js` (conteneur Module Federation) + un `routes.json` | Exporte des composants sous forme de *lifecycles* ; déclare ses contributions dans `routes.json` | `core/packages/apps/*` ou dépôt externe |
-| **Shell** (`@egen-civitas/esm-app-shell`) | La page hôte (`index.html` + JS) | Lit l'import map et le routes registry **dans le DOM**, enregistre les pages dans Single-SPA, fournit les conteneurs (zones, rails, modales…), partage les dépendances | `fw/packages/shell/esm-app-shell` |
+| **Shell** (`@egen-civitas/esm-app-shell`) | La page hôte (`index.html` + JS) | Lit l'import map et le routes registry **dans le DOM**, enregistre les pages dans Single-SPA, fournit les conteneurs (zones, rails, modales…), partage les dépendances | `core/packages/shell/esm-app-shell` |
 | **Framework** (`@egen-civitas/esm-*`) | Bibliothèques partagées | Chargement dynamique, enregistrement des routes/extensions, config, état, API, hooks React, styleguide | `fw/packages/framework/*` |
-| **Outillage** (`@egen-civitas/egen`, `rspack-config`) | CLI + config de build | `egen develop/build/assemble/start`, config Rspack/Module Federation par défaut | `fw/packages/tooling/*` |
-| **Core** (`Frontend-esm-core`) | Monorepo d'applications | Fournit les 28 apps, `tools/serve-prod.mjs`, `tools/check-nav-routes.mjs`, `tools/scaffold-app.py`. **Ne contient ni Shell ni mécanisme de chargement** : il consomme le Shell compilé (`esm-app-shell` npm) | `core/` |
+| **Outillage** (`@egen-civitas/egen`, `rspack-config`) | CLI + config de build | `egen develop/build/assemble/start`, config Rspack/Module Federation par défaut | `core/packages/tooling/egen` (CLI), `fw/packages/tooling/*` (rspack-config) |
+| **Core** (`Frontend-esm-core`) | Monorepo d'applications | Fournit les 28 apps, `tools/serve-prod.mjs`, `tools/check-nav-routes.mjs`, `tools/scaffold-app.py`. **Vendorise le Shell et la CLI** (`packages/shell/esm-app-shell`, `packages/tooling/egen`, résolus en `workspace:*`) et les publie sur npm ; les autres paquets `@egen-civitas/*` restent des dépendances npm du framework | `core/` |
 
 **Conséquence clé** : la « découverte » et le « chargement » ne sont pas dans le Core. Le Core ne fait qu'**assembler deux fichiers** (import map + routes registry) et les donner au Shell. Le Shell charge ce que ces deux fichiers décrivent, rien d'autre.
 
@@ -22,7 +22,7 @@ Chaque maillon est détaillé ci-dessous avec sa preuve.
 
 ## 3. Démarrage du Shell (ordre réel)
 
-`fw/packages/shell/esm-app-shell/src/index.ts` expose `window.initializeSpa(config)` ; `src/run.ts` enchaîne :
+`core/packages/shell/esm-app-shell/src/index.ts` expose `window.initializeSpa(config)` ; `src/run.ts` enchaîne :
 
 1. `setupPaths` (`window.spaBase`, `getEgenSpaBase()`, `egenBase`, `spaEnv`) puis `<base href>` et `__webpack_public_path__`.
 2. `__webpack_init_sharing__('default')` : initialise le **share scope** Module Federation ; alias runtime `@egen-civitas/esm-framework` → `…/src/internal`.
@@ -37,7 +37,7 @@ Chaque maillon est détaillé ci-dessous avec sa preuve.
 
 - **Format** : `{ "imports": { "<nom du paquet>": "<URL du bundle>" }, "aliases"?: { "<alias>": "<nom réel>" } }` ; type `ImportMap` dans `fw/packages/framework/esm-globals/src/types.ts`. `aliases` (facultatif, ajout de la branche `feature/multi-techno-utils`) permet à `importDynamic` de retrouver un paquet par un nom alternatif ; une clé de `imports` prime toujours.
 - **Lecture** : `getCurrentPageMap()` (`fw/packages/framework/esm-dynamic-loading/src/import-maps.ts`) lit **toutes** les balises `<script type="systemjs-importmap">` du DOM (inline ou `src`), fusionne leurs `imports` (la dernière gagne).
-- **Production du HTML** : `fw/packages/shell/esm-app-shell/src/index.ejs` émet la balise (inline si `EGEN_ESM_IMPORTMAP`, sinon `src=<publicPath>/importmap.json`) ; `serve-prod.mjs` remplace/sert le même fichier.
+- **Production du HTML** : `core/packages/shell/esm-app-shell/src/index.ejs` émet la balise (inline si `EGEN_ESM_IMPORTMAP`, sinon `src=<publicPath>/importmap.json`) ; `serve-prod.mjs` remplace/sert le même fichier.
 - **Surcharges de développement** : préfixe `localStorage` `import-map-override:`, actives **uniquement** si `window.spaEnv === 'development'` ; en production `addImportMapOverride` est un no-op journalisé (`[Security] … disabled`). Cibles natives : toujours désactivées.
 - **Résolution d'URL** : une valeur qui commence par `./` est préfixée par `window.spaBase` (`dynamic-loading.ts`) ; une URL **absolue** est utilisée telle quelle (→ possibilité d'héberger sur un autre domaine, voir 05).
 
@@ -99,7 +99,7 @@ Chaque dépendance partagée est : `singleton: true`, `strictVersion: false`, `r
 
 > **`strictVersion: false` (✅)** : Module Federation **ne refuse jamais** une version incompatible. C'est pourquoi EGEN ajoute son propre garde-fou `frameworkRange` (voir §9).
 
-### Côté Shell (`fw/packages/shell/esm-app-shell/dependencies.json`, HEAD `3.0.2`)
+### Côté Shell (`core/packages/shell/esm-app-shell/dependencies.json`, HEAD `3.0.2`)
 
 `i18next, dayjs, react, react-dom, react-router-dom, react-i18next, @egen-civitas/esm-framework/src/internal, esm-api, esm-config, esm-react-utils, esm-platform, esm-state, rxjs, single-spa, swr`. Les versions 2.x du Shell partageaient aussi `@carbon/react` ; le Core consomme maintenant le Shell **3.0.6**, qui ne le partage plus.
 
@@ -118,7 +118,7 @@ En développement uniquement (`!isProd`), le Shell peut embarquer les `dist/` d'
 | `framework` | `frameworkRange` présent et non satisfait par `process.env.FRAMEWORK_VERSION` du **Shell** (semver, `includePrerelease: true`) |
 | `capability` | une capacité de `requiredCapabilities` est absente |
 
-`frameworkRange` est **estampillé au build** dans le `routes.json` copié en `dist/` : c'est la plage de la `peerDependency` `@egen-civitas/esm-framework` de l'app (`rspack-config/src/routes-stamp.ts`), avec `version`. Une plage illisible n'est pas estampillée. **Mode développement** : `egen develop` n'estampille que `version` (`getAppRoutes`, `fw/packages/tooling/egen/src/utils/dependencies.ts`) : le garde-fou n'est donc **pas** exercé en dev.
+`frameworkRange` est **estampillé au build** dans le `routes.json` copié en `dist/` : c'est la plage de la `peerDependency` `@egen-civitas/esm-framework` de l'app (`rspack-config/src/routes-stamp.ts`), avec `version`. Une plage illisible n'est pas estampillée. **Mode développement** : `egen develop` n'estampille que `version` (`getAppRoutes`, `core/packages/tooling/egen/src/utils/dependencies.ts`) : le garde-fou n'est donc **pas** exercé en dev.
 
 ## 10. Trois générateurs du couple (import map, routes registry)
 

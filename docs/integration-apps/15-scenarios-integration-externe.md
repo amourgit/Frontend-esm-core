@@ -15,7 +15,7 @@ Quatre points de départ sont couverts :
 | **C** | Application **déjà déployée** à une adresse connue (distante, locale, ou application autonome comme Next.js) | ✅ (C1, C3) · 🟡 (C2, jamais exécuté de bout en bout) |
 | **D** | **Registre central** d'apps conçues pour EGEN mais développées à l'extérieur | ✅ pour le registre de paquets · 💡 pour le catalogue et la porte de conformité (à construire, spécifié ici) |
 
-Légende de preuve : voir [00](00-LISEZ-MOI.md). Chaque affirmation renvoie à un fichier lu : `core/tools/external-apps.mjs`, `core/tools/sync-external-apps.mjs`, `core/tools/serve-prod.mjs`, `fw/packages/tooling/egen/src/commands/assemble.ts`. Les paquets `esm-integration-utils`, `esm-vue-utils`, `esm-angular-utils`, `esm-nextjs-utils` sont **publiés sur npm** (0.2.0), ainsi que `esm-globals` 2.5.0 et `esm-dynamic-loading` 2.2.0 (alias d'import map).
+Légende de preuve : voir [00](00-LISEZ-MOI.md). Chaque affirmation renvoie à un fichier lu : `core/tools/external-apps.mjs`, `core/tools/sync-external-apps.mjs`, `core/tools/serve-prod.mjs`, `core/packages/tooling/egen/src/commands/assemble.ts`. Les paquets `esm-integration-utils`, `esm-vue-utils`, `esm-angular-utils`, `esm-nextjs-utils` sont **publiés sur npm** (0.2.0), ainsi que `esm-globals` 2.5.0 et `esm-dynamic-loading` 2.2.0 (alias d'import map).
 
 ---
 
