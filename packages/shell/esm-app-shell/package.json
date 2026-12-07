@@ -84,7 +84,7 @@
   "devDependencies": {
     "@egen-civitas/esm-data-api": "^3.0.1",
     "@egen-civitas/rspack-config": "^3.2.0",
-    "@swc/core": "1.15.21",
+    "@swc/core": "1.16.22",
     "cross-env": "^10.1.0",
     "dotenv": "^16.0.3",
     "react-is": "^17.0.2",
