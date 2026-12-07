@@ -71,7 +71,7 @@
     "@rspack/cli": "1.7.9",
     "@rspack/core": "1.7.9",
     "@rspack/dev-server": "1.1.5",
-    "@swc/core": "1.15.21",
+    "@swc/core": "1.16.22",
     "autoprefixer": "10.4.20",
     "browserslist-config-egen": "^1.0.0",
     "chalk": "5.6.2",
@@ -106,7 +106,7 @@
   "devDependencies": {
     "@egen-civitas/esm-app-shell": "workspace:*",
     "@inquirer/testing": "^3.3.2",
-    "@swc/cli": "0.8.1",
+    "@swc/cli": "0.8.2",
     "@types/express": "^4.11.1",
     "@types/lodash": "^4.17.21",
     "@types/node": "^20",
