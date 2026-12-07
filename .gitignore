@@ -94,6 +94,8 @@ package-lock.json
 /playwright-report/
 /playwright/.cache/
 e2e/storageState.json
+# Artefacts de build du shell pour l'e2e (e2e/shell/build-artifact.mjs, généré)
+/e2e/shell/.artifact/
 
 
 # Apps externes récupérées par `yarn external:sync` (généré)
