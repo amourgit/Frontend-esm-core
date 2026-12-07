@@ -319,7 +319,7 @@ __metadata:
     "@rspack/core": "npm:1.7.12"
     "@rspack/dev-server": "npm:1.2.1"
     "@swc/cli": "npm:0.8.2"
-    "@swc/core": "npm:1.15.21"
+    "@swc/core": "npm:1.16.22"
     "@types/express": "npm:^4.11.1"
     "@types/lodash": "npm:^4.17.21"
     "@types/node": "npm:^20"
