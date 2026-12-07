@@ -10,11 +10,11 @@
   "resolutions": {
     "@types/react": "18.3.25",
     "csstype": "3.2.3",
-    "@egen-civitas/esm-framework": "^6.1.0",
-    "@egen-civitas/esm-styleguide": "^7.8.0",
-    "@egen-civitas/esm-app-shell": "^4.5.1",
-    "@egen-civitas/esm-theme": "^2.1.0",
-    "@egen-civitas/rspack-config": "^3.1.0"
+    "@egen-civitas/esm-framework": "^7.0.0",
+    "@egen-civitas/esm-styleguide": "^7.8.1",
+    "@egen-civitas/esm-app-shell": "^5.0.1",
+    "@egen-civitas/esm-theme": "^3.0.0",
+    "@egen-civitas/rspack-config": "^3.2.0"
   },
   "scripts": {
     "run:egen": "egen",
@@ -50,9 +50,9 @@
     "verify:naming": "node tools/check-naming.mjs && node --test tools/check-naming.test.mjs"
   },
   "devDependencies": {
-    "@egen-civitas/egen": "^3.3.4",
-    "@egen-civitas/esm-app-shell": "^4.5.1",
-    "@egen-civitas/rspack-config": "^3.1.0",
+    "@egen-civitas/egen": "^3.4.0",
+    "@egen-civitas/esm-app-shell": "^5.0.1",
+    "@egen-civitas/rspack-config": "^3.2.0",
     "@playwright/test": "^1.65.1",
     "@rspack/cli": "2.3.4",
     "@rspack/core": "2.3.4",

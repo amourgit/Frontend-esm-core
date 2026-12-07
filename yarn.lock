@@ -253,15 +253,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@egen-civitas/egen@npm:^3.3.4":
-  version: 3.3.4
-  resolution: "@egen-civitas/egen@npm:3.3.4"
+"@egen-civitas/egen@npm:^3.4.0":
+  version: 3.4.0
+  resolution: "@egen-civitas/egen@npm:3.4.0"
   dependencies:
-    "@egen-civitas/esm-app-shell": "npm:^4.4.2"
-    "@egen-civitas/esm-embed-protocol": "npm:^0.14.0"
-    "@egen-civitas/esm-embed-testing": "npm:^0.10.1"
-    "@egen-civitas/rspack-config": "npm:^3.1.0"
-    "@egen-civitas/sdk": "npm:^0.11.0"
+    "@egen-civitas/esm-app-shell": "npm:^5.0.0"
+    "@egen-civitas/esm-embed-protocol": "npm:^0.15.0"
+    "@egen-civitas/esm-embed-testing": "npm:^0.11.0"
+    "@egen-civitas/rspack-config": "npm:^3.2.0"
+    "@egen-civitas/sdk": "npm:^0.12.0"
     "@egen-civitas/webpack-config": "npm:^2.0.0"
     "@inquirer/prompts": "npm:8.3.2"
     "@pnpm/npm-conf": "npm:^3.0.2"
@@ -300,42 +300,41 @@ __metadata:
     egen: dist/cli.js
     rspack: bin/rspack.cjs
     webpack: bin/webpack.cjs
-  checksum: 10/0cb365b1ee3e7de1cbf0b649fdad49dd7af3065155fdaa31544f4f07a1d4a5a49c5b7ad3cc97b420c1fae219bcf7f2ef8f14f0f57e84cabe702aacce10056f82
+  checksum: 10/6b905758280a33b935855e1db40d4fa8f0d4c842617705cfe6559f94aef840be8aaf991d326241fd74d6e90e9a08beac112993e3857d68764062725d29e7fd60
   languageName: node
   linkType: hard
 
-"@egen-civitas/esm-api@npm:^3.0.0, @egen-civitas/esm-api@npm:^3.1.0":
-  version: 3.1.0
-  resolution: "@egen-civitas/esm-api@npm:3.1.0"
+"@egen-civitas/esm-api@npm:^4.0.0":
+  version: 4.0.0
+  resolution: "@egen-civitas/esm-api@npm:4.0.0"
   dependencies:
     lodash-es: "npm:^4.17.21"
   peerDependencies:
-    "@egen-civitas/esm-config": ^2.0.0
-    "@egen-civitas/esm-error-handling": ^1.0.2
-    "@egen-civitas/esm-globals": ^2.1.0
-    "@egen-civitas/esm-navigation": ^1.0.2
-    "@egen-civitas/esm-state": ^1.0.3
+    "@egen-civitas/esm-config": ^2.0.1
+    "@egen-civitas/esm-error-handling": ^1.0.3
+    "@egen-civitas/esm-globals": ^3.0.0
+    "@egen-civitas/esm-navigation": ^1.1.1
+    "@egen-civitas/esm-state": ^1.0.4
     rxjs: 7.x
-  checksum: 10/1c664c1cc42d4e8564489b20ad60e6194c1f8efa1705c7066cde0d6dc2b1f5702483f14ee8121b09680d86a60166eb5d722184163ee41b72077a93e4106cfaf3
+  checksum: 10/af14f7375decc867dae16e9a89be1c3b63572d839d125101a3af3350d0e0231e53425b505ee9db1f5756121a5c65de78ef6d0583402ffc0397c0dec8c3edcb4e
   languageName: node
   linkType: hard
 
-"@egen-civitas/esm-app-shell@npm:^4.5.1":
-  version: 4.5.1
-  resolution: "@egen-civitas/esm-app-shell@npm:4.5.1"
+"@egen-civitas/esm-app-shell@npm:^5.0.1":
+  version: 5.0.1
+  resolution: "@egen-civitas/esm-app-shell@npm:5.0.1"
   dependencies:
-    "@egen-civitas/esm-api": "npm:^3.1.0"
-    "@egen-civitas/esm-config": "npm:^2.0.0"
-    "@egen-civitas/esm-framework": "npm:^6.1.0"
-    "@egen-civitas/esm-globals": "npm:^2.8.0"
-    "@egen-civitas/esm-offline": "npm:^1.0.4"
-    "@egen-civitas/esm-platform": "npm:^1.3.1"
-    "@egen-civitas/esm-react-utils": "npm:^3.1.0"
-    "@egen-civitas/esm-state": "npm:^1.0.3"
-    "@egen-civitas/esm-styleguide": "npm:^7.8.0"
-    "@egen-civitas/esm-tenant": "npm:^1.1.0"
-    "@egen-civitas/esm-theme": "npm:^2.1.0"
-    "@egen-civitas/esm-utils": "npm:^2.0.0"
+    "@egen-civitas/esm-api": "npm:^4.0.0"
+    "@egen-civitas/esm-config": "npm:^2.0.1"
+    "@egen-civitas/esm-framework": "npm:^7.0.0"
+    "@egen-civitas/esm-globals": "npm:^3.0.0"
+    "@egen-civitas/esm-offline": "npm:^1.0.5"
+    "@egen-civitas/esm-platform": "npm:^1.3.2"
+    "@egen-civitas/esm-react-utils": "npm:^3.2.0"
+    "@egen-civitas/esm-state": "npm:^1.0.4"
+    "@egen-civitas/esm-styleguide": "npm:^7.8.1"
+    "@egen-civitas/esm-theme": "npm:^3.0.0"
+    "@egen-civitas/esm-utils": "npm:^2.0.1"
     "@internationalized/date": "npm:^3.8.0"
     "@rspack/cli": "npm:1.7.9"
     "@rspack/core": "npm:1.7.9"
@@ -359,108 +358,108 @@ __metadata:
     workbox-precaching: "npm:^6.6.0"
     workbox-routing: "npm:^6.6.0"
     workbox-strategies: "npm:^6.6.0"
-  checksum: 10/e894175b75f89edf1b7b1c2c8e8de654f76d7518fc8872438ec4a0c5292ea26f6744b58bc425834d503f57be40db609aeb3b6e9fac63e3d3d9aca3d0f3b5f9af
+  checksum: 10/851d321b6cceeab419a8731480eb602e70d4e472d4420ce475b115ba6f1db458f6df9750987b881cb6bfb4fe0e94e5a1417e37b794d8abfdbc1583616be8a690
   languageName: node
   linkType: hard
 
-"@egen-civitas/esm-config@npm:^2.0.0":
-  version: 2.0.0
-  resolution: "@egen-civitas/esm-config@npm:2.0.0"
+"@egen-civitas/esm-config@npm:^2.0.1":
+  version: 2.0.1
+  resolution: "@egen-civitas/esm-config@npm:2.0.1"
   dependencies:
     lodash-es: "npm:^4.17.21"
   peerDependencies:
-    "@egen-civitas/esm-globals": ^2.0.0
-    "@egen-civitas/esm-state": ^1.0.3
-    "@egen-civitas/esm-utils": ^2.0.0
+    "@egen-civitas/esm-globals": ^3.0.0
+    "@egen-civitas/esm-state": ^1.0.4
+    "@egen-civitas/esm-utils": ^2.0.1
     single-spa: 6.x
-  checksum: 10/78299e31579f83dfa4a6f266ad2033c1d82e44256748b29f7d13804e2efcfb00e4dd0a91650df99ee255edc213bca2a70288d1dbe92f46708917e075500d5002
+  checksum: 10/d89439e17a23d89db74a1744efa35b0e240ea7c33e687af06ce8745adc4b2a2587c56dad25a5888969d971f641159964622c99f0ee06519ecca81d5d669fa4d2
   languageName: node
   linkType: hard
 
-"@egen-civitas/esm-context@npm:^1.0.2, @egen-civitas/esm-context@npm:^1.0.3":
-  version: 1.0.3
-  resolution: "@egen-civitas/esm-context@npm:1.0.3"
+"@egen-civitas/esm-context@npm:^1.0.4":
+  version: 1.0.4
+  resolution: "@egen-civitas/esm-context@npm:1.0.4"
   peerDependencies:
-    "@egen-civitas/esm-globals": ^2.0.0
-    "@egen-civitas/esm-state": ^1.0.3
-  checksum: 10/c84981eb2a8e252fe92852efa6a506bd381708c107308f23f4cf7cfcaffff428923562611f7c6fd257d74e27848452528e9895e6101cc5bc2ae841bcadd60059
+    "@egen-civitas/esm-globals": ^3.0.0
+    "@egen-civitas/esm-state": ^1.0.4
+  checksum: 10/e4cba615004d581ed76ce4665348fd211b3dc389fc7220c79a186a7c97691e87209c9d5a32dd2911d14175b39e1e641498268284d733e333d4c37e1ee52fe2da
   languageName: node
   linkType: hard
 
-"@egen-civitas/esm-data-api@npm:^3.0.0":
-  version: 3.0.0
-  resolution: "@egen-civitas/esm-data-api@npm:3.0.0"
+"@egen-civitas/esm-data-api@npm:^3.0.1":
+  version: 3.0.1
+  resolution: "@egen-civitas/esm-data-api@npm:3.0.1"
   dependencies:
     lodash-es: "npm:^4.17.21"
   peerDependencies:
-    "@egen-civitas/esm-api": ^3.0.0
-    "@egen-civitas/esm-offline": ^1.0.4
-    "@egen-civitas/esm-state": ^1.0.3
+    "@egen-civitas/esm-api": ^4.0.0
+    "@egen-civitas/esm-offline": ^1.0.5
+    "@egen-civitas/esm-state": ^1.0.4
     rxjs: 7.x
-  checksum: 10/8276232758379562c60dbcfeb3e452035b93ebb4b1f01878f4b9ece5591f9976bf08b9adcc9659a46ac25f28b75df163a631c1920b97cff42835d0339794563d
+  checksum: 10/b65e5651564d226bb444313a68c7fff69cdd010cf190aba0fd5a5d26569941a13ad2bfab5073bebece3bab4be6bf70f36f42221b53e6b23452ee0688c726c5a9
   languageName: node
   linkType: hard
 
-"@egen-civitas/esm-dynamic-loading@npm:^2.1.0, @egen-civitas/esm-dynamic-loading@npm:^2.2.0":
-  version: 2.2.0
-  resolution: "@egen-civitas/esm-dynamic-loading@npm:2.2.0"
+"@egen-civitas/esm-dynamic-loading@npm:^2.2.1":
+  version: 2.2.1
+  resolution: "@egen-civitas/esm-dynamic-loading@npm:2.2.1"
   peerDependencies:
-    "@egen-civitas/esm-globals": ^2.5.0
+    "@egen-civitas/esm-globals": ^3.0.0
     "@egen-civitas/esm-translations": ^1.0.4
-  checksum: 10/417c1bc53538840e596a7916984e2a083c233fd0ddfbcb2b56dc7a7f9dda96f8d493b7a98b5cb155e7866983937fccdc6ca7451da615ebe77b1e1eb40db6b48e
+  checksum: 10/70494589ceb7fd0ff319906a70d8f7bfd455c2a8c72557827745579a569ad6c13cb26b4de61f340c0915d945d5884da321c73b930dc099149f5623b62c1d1b01
   languageName: node
   linkType: hard
 
-"@egen-civitas/esm-embed-client@npm:^0.13.2":
-  version: 0.13.2
-  resolution: "@egen-civitas/esm-embed-client@npm:0.13.2"
+"@egen-civitas/esm-embed-client@npm:^0.14.0":
+  version: 0.14.0
+  resolution: "@egen-civitas/esm-embed-client@npm:0.14.0"
   dependencies:
-    "@egen-civitas/esm-embed-protocol": "npm:^0.14.0"
+    "@egen-civitas/esm-embed-protocol": "npm:^0.15.0"
   peerDependencies:
     react: ">=18"
   peerDependenciesMeta:
     react:
       optional: true
-  checksum: 10/8a49dbb38b36e9fbfe0cb9ebd84ba9b6bf4a355b772380cfeb02b5dc81c92b308c5338e71cbc7061eeb0cc1d434b777135dd3731dbcce8e70edc2d6811b1db68
+  checksum: 10/0949993a5a22d159b878adcd0cb32c94459b27831b46d6dccee733877f3f217394766f8789fc1a5e506d0c3658d0f9b8326a20f3e6540179329894c39abe26e6
   languageName: node
   linkType: hard
 
-"@egen-civitas/esm-embed-host@npm:^0.12.3":
-  version: 0.12.3
-  resolution: "@egen-civitas/esm-embed-host@npm:0.12.3"
+"@egen-civitas/esm-embed-host@npm:^0.13.0":
+  version: 0.13.0
+  resolution: "@egen-civitas/esm-embed-host@npm:0.13.0"
   dependencies:
-    "@egen-civitas/esm-embed-protocol": "npm:^0.14.0"
-  checksum: 10/c444f37b2bacc2b07b6378c32c1e5c0e8ad6b805e538c30b8b02e36620cb927cc721754b7b1e3ddb278ded13bc4b543d1263d49b0c848067c3a990f97d22c34a
+    "@egen-civitas/esm-embed-protocol": "npm:^0.15.0"
+  checksum: 10/c8cf1ecbd89003ee3c61decec573b1cd7ca330ea9c154f08863df1dfb2f767ce31bd5f7668e54f62d44eb56e983d6cd29a9e0be7f5b2bf5cc9b3faaecaedd9b8
   languageName: node
   linkType: hard
 
-"@egen-civitas/esm-embed-protocol@npm:^0.14.0":
-  version: 0.14.0
-  resolution: "@egen-civitas/esm-embed-protocol@npm:0.14.0"
-  checksum: 10/b41f05a576134e7c319974574f8227d0a5a66567eab9cb8ab4ec03458256e8a79f9cb1c58cb6077753921951886022729c4dfc45d34048d19584cfcc62b19ccd
+"@egen-civitas/esm-embed-protocol@npm:^0.15.0":
+  version: 0.15.0
+  resolution: "@egen-civitas/esm-embed-protocol@npm:0.15.0"
+  checksum: 10/0b920ad7243b622d23860c91cfca1d1592170f0b631f768e7ce7ac853fd2a9eb72c9e24cb16073a41144434aa2bbf89fa00c5afc929d545aaaa13e9df3d1adf6
   languageName: node
   linkType: hard
 
-"@egen-civitas/esm-embed-testing@npm:^0.10.1":
-  version: 0.10.1
-  resolution: "@egen-civitas/esm-embed-testing@npm:0.10.1"
+"@egen-civitas/esm-embed-testing@npm:^0.11.0":
+  version: 0.11.0
+  resolution: "@egen-civitas/esm-embed-testing@npm:0.11.0"
   dependencies:
-    "@egen-civitas/esm-embed-client": "npm:^0.13.2"
-    "@egen-civitas/esm-embed-host": "npm:^0.12.3"
-    "@egen-civitas/esm-embed-protocol": "npm:^0.14.0"
+    "@egen-civitas/esm-embed-client": "npm:^0.14.0"
+    "@egen-civitas/esm-embed-host": "npm:^0.13.0"
+    "@egen-civitas/esm-embed-protocol": "npm:^0.15.0"
   bin:
     egen-embed-check: bin/egen-embed-check.mjs
     egen-embed-sim: bin/egen-embed-sim.mjs
-  checksum: 10/5b85a3c1ea8342a8f02ecfbd251e0d1977877706b7bf95f99ecf5d18b7ccd826213c08e786aaab0483a2935fe242faa7deb5b1f85695205e230cf290452dfd88
+  checksum: 10/26050272bf873045819656fdc4f510cbad511546bb75c06f35dbcc4bcfdf5dbf1aed52e81128f7f46110bb8be206ce9317cccdf0a646ad67967a0a8eb57ae474
   languageName: node
   linkType: hard
 
-"@egen-civitas/esm-error-handling@npm:^1.0.2":
-  version: 1.0.2
-  resolution: "@egen-civitas/esm-error-handling@npm:1.0.2"
+"@egen-civitas/esm-error-handling@npm:^1.0.3":
+  version: 1.0.3
+  resolution: "@egen-civitas/esm-error-handling@npm:1.0.3"
   peerDependencies:
-    "@egen-civitas/esm-globals": ^2.0.0
-  checksum: 10/c753a9ee7e1908e4e2de3f43f481eac22e04a7bd2f1bf74a9a92a13d9b5777b29219f8920b4256558db8a3833711fc1561d7dfcd80711f1d84f6e89e5d62fd0a
+    "@egen-civitas/esm-globals": ^3.0.0
+  checksum: 10/ce4d3305d20fd75fca1b4607ccfac957dc1c03b156abd495e11ea896ab4e177197609b4196e8f3973fe54b41b9186e09da34a1357d76c1ee063717c28a00958a
   languageName: node
   linkType: hard
 
@@ -479,61 +478,60 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@egen-civitas/esm-extensions@npm:^2.5.0, @egen-civitas/esm-extensions@npm:^2.7.0":
-  version: 2.7.0
-  resolution: "@egen-civitas/esm-extensions@npm:2.7.0"
+"@egen-civitas/esm-extensions@npm:^2.7.1":
+  version: 2.7.1
+  resolution: "@egen-civitas/esm-extensions@npm:2.7.1"
   dependencies:
     lodash-es: "npm:^4.17.21"
   peerDependencies:
-    "@egen-civitas/esm-api": ^3.0.0
-    "@egen-civitas/esm-config": ^2.0.0
+    "@egen-civitas/esm-api": ^4.0.0
+    "@egen-civitas/esm-config": ^2.0.1
     "@egen-civitas/esm-expression-evaluator": ^1.0.0
-    "@egen-civitas/esm-feature-flags": ^1.0.2
-    "@egen-civitas/esm-globals": ^2.2.0
-    "@egen-civitas/esm-state": ^1.0.3
+    "@egen-civitas/esm-feature-flags": ^1.0.4
+    "@egen-civitas/esm-globals": ^3.0.0
+    "@egen-civitas/esm-state": ^1.0.4
     "@egen-civitas/esm-translations": ^1.0.4
-    "@egen-civitas/esm-utils": ^2.0.0
+    "@egen-civitas/esm-utils": ^2.0.1
     react: 18.x
     single-spa: 6.x
-  checksum: 10/bf4dd4cc4ae17e2c6762d72870b923d284e058c4486695dcb97fcdab90a9cd2d6c71f235f103de76d08cfbe6aeb0a695c6197730a5258e320adcc318e36578d2
+  checksum: 10/f08e1abb7039e8aa1b37117790f25463d11ab3036bd0962326671c9e38b92290e926a19470aa2f7782f6e32ceb84a50b5a56c02fe58a7bd09d6795e5e7db099b
   languageName: node
   linkType: hard
 
-"@egen-civitas/esm-feature-flags@npm:^1.0.2, @egen-civitas/esm-feature-flags@npm:^1.0.3":
-  version: 1.0.3
-  resolution: "@egen-civitas/esm-feature-flags@npm:1.0.3"
+"@egen-civitas/esm-feature-flags@npm:^1.0.4":
+  version: 1.0.4
+  resolution: "@egen-civitas/esm-feature-flags@npm:1.0.4"
   peerDependencies:
-    "@egen-civitas/esm-globals": ^2.0.0
-    "@egen-civitas/esm-state": ^1.0.3
+    "@egen-civitas/esm-globals": ^3.0.0
+    "@egen-civitas/esm-state": ^1.0.4
     single-spa: 6.x
-  checksum: 10/6e51ac8135efbf808600c28038961cfa44892a450d87b245cdd2d77d70cbeb311712922b6eb2762800f2f33cad7b76aa7da25e94b0e60969ec381090e1a7b8c1
+  checksum: 10/f1d88856e40c2d321c3a9902745984b8695dec6e306e031b657b3c92b0dcc7d5e0ca703c9657b43e784bea82d8bfa013e4c306e2c3e5ee68afe3c455dffb8bae
   languageName: node
   linkType: hard
 
-"@egen-civitas/esm-framework@npm:^6.1.0":
-  version: 6.1.0
-  resolution: "@egen-civitas/esm-framework@npm:6.1.0"
+"@egen-civitas/esm-framework@npm:^7.0.0":
+  version: 7.0.0
+  resolution: "@egen-civitas/esm-framework@npm:7.0.0"
   dependencies:
-    "@egen-civitas/esm-api": "npm:^3.0.0"
-    "@egen-civitas/esm-config": "npm:^2.0.0"
-    "@egen-civitas/esm-context": "npm:^1.0.2"
-    "@egen-civitas/esm-data-api": "npm:^3.0.0"
-    "@egen-civitas/esm-dynamic-loading": "npm:^2.1.0"
-    "@egen-civitas/esm-error-handling": "npm:^1.0.2"
+    "@egen-civitas/esm-api": "npm:^4.0.0"
+    "@egen-civitas/esm-config": "npm:^2.0.1"
+    "@egen-civitas/esm-context": "npm:^1.0.4"
+    "@egen-civitas/esm-data-api": "npm:^3.0.1"
+    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.1"
+    "@egen-civitas/esm-error-handling": "npm:^1.0.3"
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.0"
-    "@egen-civitas/esm-extensions": "npm:^2.5.0"
-    "@egen-civitas/esm-feature-flags": "npm:^1.0.2"
-    "@egen-civitas/esm-globals": "npm:^2.2.0"
-    "@egen-civitas/esm-navigation": "npm:^1.0.0"
-    "@egen-civitas/esm-offline": "npm:^1.0.4"
-    "@egen-civitas/esm-platform": "npm:^1.2.0"
-    "@egen-civitas/esm-react-utils": "npm:^3.0.1"
-    "@egen-civitas/esm-routes": "npm:^1.2.0"
-    "@egen-civitas/esm-state": "npm:^1.0.3"
-    "@egen-civitas/esm-styleguide": "npm:^7.1.0"
-    "@egen-civitas/esm-tenant": "npm:^1.0.0"
+    "@egen-civitas/esm-extensions": "npm:^2.7.1"
+    "@egen-civitas/esm-feature-flags": "npm:^1.0.4"
+    "@egen-civitas/esm-globals": "npm:^3.0.0"
+    "@egen-civitas/esm-navigation": "npm:^1.1.1"
+    "@egen-civitas/esm-offline": "npm:^1.0.5"
+    "@egen-civitas/esm-platform": "npm:^1.3.2"
+    "@egen-civitas/esm-react-utils": "npm:^3.2.0"
+    "@egen-civitas/esm-routes": "npm:^1.3.2"
+    "@egen-civitas/esm-state": "npm:^1.0.4"
+    "@egen-civitas/esm-styleguide": "npm:^7.8.1"
     "@egen-civitas/esm-translations": "npm:^1.0.4"
-    "@egen-civitas/esm-utils": "npm:^2.0.0"
+    "@egen-civitas/esm-utils": "npm:^2.0.1"
   peerDependencies:
     dayjs: 1.x
     i18next: 25.x
@@ -543,80 +541,79 @@ __metadata:
     rxjs: 7.x
     single-spa: 6.x
     swr: 2.x
-  checksum: 10/f5ae6ce9732ffb6e51e4ae8467da0f3f867c29917dc3a4afccd2f7fe73a5349de06ee52e2ad79a48cea0f179b2ecbdd354c8c18e7099453aed570a26c64c8992
+  checksum: 10/7c488621cc3e32302e3b795bdf47e2fe96edfdb97bea444b63f6c44e4ccd9f9392e3108d76ce01b76fffe7696785d26dfc2c52a3b7ddd3241e5733340721647a
   languageName: node
   linkType: hard
 
-"@egen-civitas/esm-globals@npm:^2.2.0, @egen-civitas/esm-globals@npm:^2.3.0, @egen-civitas/esm-globals@npm:^2.8.0":
-  version: 2.8.0
-  resolution: "@egen-civitas/esm-globals@npm:2.8.0"
+"@egen-civitas/esm-globals@npm:^3.0.0":
+  version: 3.0.0
+  resolution: "@egen-civitas/esm-globals@npm:3.0.0"
   peerDependencies:
     single-spa: 6.x
-  checksum: 10/ba19d58e7de99d795e81f61f1c22f59aae956df1b0046377781b3c5378b4c30a3b52699f2c41f0eb6b6f39227d811714aed90661b3713bf1e0281119b09a8b4d
+  checksum: 10/87a7a6465773f1e320590dc40ca14e2b8be2d43a84636de8cdfed01ab39608f94b4916a8527c666b539d3e36fb62c3e5370e0c3cd8fea8b824358d711cb68447
   languageName: node
   linkType: hard
 
-"@egen-civitas/esm-navigation@npm:^1.0.0, @egen-civitas/esm-navigation@npm:^1.1.0":
-  version: 1.1.0
-  resolution: "@egen-civitas/esm-navigation@npm:1.1.0"
+"@egen-civitas/esm-navigation@npm:^1.1.1":
+  version: 1.1.1
+  resolution: "@egen-civitas/esm-navigation@npm:1.1.1"
   dependencies:
     path-to-regexp: "npm:^8.3.0"
   peerDependencies:
-    "@egen-civitas/esm-globals": ^2.4.0
-    "@egen-civitas/esm-platform": ^1.0.0
-    "@egen-civitas/esm-state": ^1.0.3
+    "@egen-civitas/esm-globals": ^3.0.0
+    "@egen-civitas/esm-platform": ^1.3.2
+    "@egen-civitas/esm-state": ^1.0.4
     single-spa: 6.x
-  checksum: 10/df8eecb38a8b18a6fc8fd9995969c0982670d44c1f5504bb8fee7bd59cf96d8128f0a4344a17b98478fc6b41bcc47907fa35d96ab4046595cf1e463587b14937
+  checksum: 10/2d75f7e75cb4b7e7f170462ecb14f7a12ef5f3f373b8b18ac07fcf9f919ad2404ed8db16236cad4a5e1bffebbcea45f7b80b64c976f819e5e82da18ebec6f1c3
   languageName: node
   linkType: hard
 
-"@egen-civitas/esm-offline@npm:^1.0.4":
-  version: 1.0.4
-  resolution: "@egen-civitas/esm-offline@npm:1.0.4"
+"@egen-civitas/esm-offline@npm:^1.0.5":
+  version: 1.0.5
+  resolution: "@egen-civitas/esm-offline@npm:1.0.5"
   dependencies:
     dexie: "npm:^3.0.3"
     lodash-es: "npm:^4.17.21"
     uuid: "npm:^14.0.1"
     workbox-window: "npm:^6.1.5"
   peerDependencies:
-    "@egen-civitas/esm-api": ^3.0.0
-    "@egen-civitas/esm-globals": ^2.1.0
-    "@egen-civitas/esm-state": ^1.0.3
+    "@egen-civitas/esm-api": ^4.0.0
+    "@egen-civitas/esm-globals": ^3.0.0
+    "@egen-civitas/esm-state": ^1.0.4
     rxjs: 7.x
-  checksum: 10/70b04fab562cbce9d7c23f782f5cba90a6c6f3114a0798484f71d494ba85fa4f69a0061212291279bc20f5ede41cdf6e8d80a0a6c0fcbc0825776635261a0dfa
+  checksum: 10/06fdcbb7d944851df06ed73fa509812a2815aa1fae73ea0578f843ad06000daed97ca5086d40d5f7ee81d4ce6e5742766da55f5111305d2bd9d7ed08b03a4d2a
   languageName: node
   linkType: hard
 
-"@egen-civitas/esm-platform@npm:^1.2.0, @egen-civitas/esm-platform@npm:^1.3.1":
-  version: 1.3.1
-  resolution: "@egen-civitas/esm-platform@npm:1.3.1"
+"@egen-civitas/esm-platform@npm:^1.3.2":
+  version: 1.3.2
+  resolution: "@egen-civitas/esm-platform@npm:1.3.2"
   dependencies:
-    "@egen-civitas/esm-globals": "npm:^2.3.0"
+    "@egen-civitas/esm-globals": "npm:^3.0.0"
   peerDependencies:
-    "@egen-civitas/esm-globals": ^2.3.0
-  checksum: 10/760385b5284b01d3af6ded2f2787fa3057b16883111e9455024b58fbe4d1d4d16d182fa0b51ad56dd99cedbc3f9292d9aeb6f040eb0da5571d16f19b9e8e7725
+    "@egen-civitas/esm-globals": ^3.0.0
+  checksum: 10/c31309a7e6a17312a12e856bcf595d3eaa7c07569d5c20b39fee3b2ab408282981dbc00c8aab10d29e29ae2dbd619e9831c72aa513159e7ad12e50e84dd5e1bb
   languageName: node
   linkType: hard
 
-"@egen-civitas/esm-react-utils@npm:^3.0.1, @egen-civitas/esm-react-utils@npm:^3.1.0":
-  version: 3.1.0
-  resolution: "@egen-civitas/esm-react-utils@npm:3.1.0"
+"@egen-civitas/esm-react-utils@npm:^3.2.0":
+  version: 3.2.0
+  resolution: "@egen-civitas/esm-react-utils@npm:3.2.0"
   dependencies:
     lodash-es: "npm:^4.17.21"
     single-spa-react: "npm:^6.0.2"
   peerDependencies:
-    "@egen-civitas/esm-api": ^3.0.0
-    "@egen-civitas/esm-config": ^2.0.0
-    "@egen-civitas/esm-context": ^1.0.2
-    "@egen-civitas/esm-data-api": ^3.0.0
-    "@egen-civitas/esm-error-handling": ^1.0.2
-    "@egen-civitas/esm-extensions": ^2.6.0
-    "@egen-civitas/esm-feature-flags": ^1.0.2
-    "@egen-civitas/esm-globals": ^2.1.0
-    "@egen-civitas/esm-navigation": ^1.0.2
-    "@egen-civitas/esm-state": ^1.0.3
-    "@egen-civitas/esm-tenant": ^1.0.2
-    "@egen-civitas/esm-utils": ^2.0.0
+    "@egen-civitas/esm-api": ^4.0.0
+    "@egen-civitas/esm-config": ^2.0.1
+    "@egen-civitas/esm-context": ^1.0.4
+    "@egen-civitas/esm-data-api": ^3.0.1
+    "@egen-civitas/esm-error-handling": ^1.0.3
+    "@egen-civitas/esm-extensions": ^2.7.1
+    "@egen-civitas/esm-feature-flags": ^1.0.4
+    "@egen-civitas/esm-globals": ^3.0.0
+    "@egen-civitas/esm-navigation": ^1.1.1
+    "@egen-civitas/esm-state": ^1.0.4
+    "@egen-civitas/esm-utils": ^2.0.1
     dayjs: 1.x
     i18next: 25.x
     react: 18.x
@@ -625,40 +622,40 @@ __metadata:
     rxjs: 7.x
     single-spa: 6.x
     swr: 2.x
-  checksum: 10/11579f32a1252748ef7ed5f046a3b410e9c0c93b35731354f1866af12e81fd869035738238529b7a37e2d2bc76c1c0056c2ffd7fd25acb304b2ff47a3e006bdd
+  checksum: 10/b93612ec2cb1ba6546fe4b7951b41be54b66556479ba5b5b87a668ee3e1601935179dc242c0bec014967e06916286168c583bdd6e0a04fc22e060847295bea78
   languageName: node
   linkType: hard
 
-"@egen-civitas/esm-routes@npm:^1.2.0, @egen-civitas/esm-routes@npm:^1.3.1":
-  version: 1.3.1
-  resolution: "@egen-civitas/esm-routes@npm:1.3.1"
+"@egen-civitas/esm-routes@npm:^1.3.2":
+  version: 1.3.2
+  resolution: "@egen-civitas/esm-routes@npm:1.3.2"
   peerDependencies:
-    "@egen-civitas/esm-config": ^2.0.0
-    "@egen-civitas/esm-dynamic-loading": ^2.1.0
-    "@egen-civitas/esm-extensions": ^2.4.1
-    "@egen-civitas/esm-feature-flags": ^1.0.2
-    "@egen-civitas/esm-globals": ^2.4.0
-    "@egen-civitas/esm-utils": ^2.0.0
+    "@egen-civitas/esm-config": ^2.0.1
+    "@egen-civitas/esm-dynamic-loading": ^2.2.1
+    "@egen-civitas/esm-extensions": ^2.7.1
+    "@egen-civitas/esm-feature-flags": ^1.0.4
+    "@egen-civitas/esm-globals": ^3.0.0
+    "@egen-civitas/esm-utils": ^2.0.1
     single-spa: 6.x
-  checksum: 10/02a1df4f735dd1d7e1443d25975070193c68bed5e48b806e6679ab6a13b670e6021905cca253efaa9b14ea90a52b59aac3cfdcee9e951214a105951730b09c8c
+  checksum: 10/63f8749af5d814d9eaf2aad187898dbd9f655db890dbfb1d57090b964475461f72d280af0adb75da78975a6d1d8c0830f81529ff10d566e1f8a9ada7660ec70f
   languageName: node
   linkType: hard
 
-"@egen-civitas/esm-state@npm:^1.0.0, @egen-civitas/esm-state@npm:^1.0.3":
-  version: 1.0.3
-  resolution: "@egen-civitas/esm-state@npm:1.0.3"
+"@egen-civitas/esm-state@npm:^1.0.0, @egen-civitas/esm-state@npm:^1.0.4":
+  version: 1.0.4
+  resolution: "@egen-civitas/esm-state@npm:1.0.4"
   dependencies:
     zustand: "npm:^4.5.5"
   peerDependencies:
-    "@egen-civitas/esm-globals": ^2.0.0
-    "@egen-civitas/esm-utils": ^2.0.0
-  checksum: 10/6df8472fba3544a9b823cdf42b49661c10ee88f948df3be9fc7fecba77a89a82186149d9ba37e9412b94ddd8e8f918b7b178978a416f0e6224db7fbe40a9b35e
+    "@egen-civitas/esm-globals": ^3.0.0
+    "@egen-civitas/esm-utils": ^2.0.1
+  checksum: 10/d96ce39e9dac5d879ad0be1bc06426cac0798b5f121756f8f61e84997a431932085d657d8d496833b80670027ab5fe7b739dcc549c116d28123051fcf48f6a2d
   languageName: node
   linkType: hard
 
-"@egen-civitas/esm-styleguide@npm:^7.8.0":
-  version: 7.8.0
-  resolution: "@egen-civitas/esm-styleguide@npm:7.8.0"
+"@egen-civitas/esm-styleguide@npm:^7.8.1":
+  version: 7.8.1
+  resolution: "@egen-civitas/esm-styleguide@npm:7.8.1"
   dependencies:
     "@internationalized/date": "npm:^3.8.0"
     "@react-aria/utils": "npm:^3.28.2"
@@ -680,18 +677,18 @@ __metadata:
     tailwind-merge: "npm:^3.7.0"
     uuid: "npm:^14.0.1"
   peerDependencies:
-    "@egen-civitas/esm-api": ^3.0.0
-    "@egen-civitas/esm-config": ^2.0.0
-    "@egen-civitas/esm-data-api": ^3.0.0
-    "@egen-civitas/esm-error-handling": ^1.0.2
-    "@egen-civitas/esm-extensions": ^2.7.0
-    "@egen-civitas/esm-globals": ^2.2.0
-    "@egen-civitas/esm-navigation": ^1.0.2
-    "@egen-civitas/esm-react-utils": ^3.1.0
-    "@egen-civitas/esm-routes": ^1.2.0
-    "@egen-civitas/esm-state": ^1.0.3
+    "@egen-civitas/esm-api": ^4.0.0
+    "@egen-civitas/esm-config": ^2.0.1
+    "@egen-civitas/esm-data-api": ^3.0.1
+    "@egen-civitas/esm-error-handling": ^1.0.3
+    "@egen-civitas/esm-extensions": ^2.7.1
+    "@egen-civitas/esm-globals": ^3.0.0
+    "@egen-civitas/esm-navigation": ^1.1.1
+    "@egen-civitas/esm-react-utils": ^3.2.0
+    "@egen-civitas/esm-routes": ^1.3.2
+    "@egen-civitas/esm-state": ^1.0.4
     "@egen-civitas/esm-translations": ^1.0.4
-    "@egen-civitas/esm-utils": ^2.0.0
+    "@egen-civitas/esm-utils": ^2.0.1
     dayjs: 1.x
     i18next: 25.x
     react: 18.x
@@ -700,11 +697,11 @@ __metadata:
     rxjs: 7.x
     single-spa: 6.x
     swr: 2.x
-  checksum: 10/cd42f73b809fa9d847f6798b8d5934d63e3e479e8fb88a9f9b861752d8249fb22ce2bfc38be960fb0a19eb154b0507cc14d44f5bb90f4ecebee606c9ae53b36d
+  checksum: 10/882b6ab5eb4ef3973641b64ff6e07d7f21ce41dffde850f844b6842dacc06e3066221cfae583da2e87dd8efcb733e379f6a93fc946d09e90219833f5aefa3e86
   languageName: node
   linkType: hard
 
-"@egen-civitas/esm-tenant@npm:^1.0.0, @egen-civitas/esm-tenant@npm:^1.1.0":
+"@egen-civitas/esm-tenant@npm:^1.1.0":
   version: 1.1.0
   resolution: "@egen-civitas/esm-tenant@npm:1.1.0"
   dependencies:
@@ -718,12 +715,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@egen-civitas/esm-theme@npm:^2.1.0":
-  version: 2.1.0
-  resolution: "@egen-civitas/esm-theme@npm:2.1.0"
+"@egen-civitas/esm-theme@npm:^3.0.0":
+  version: 3.0.0
+  resolution: "@egen-civitas/esm-theme@npm:3.0.0"
   dependencies:
     culori: "npm:4.0.1"
-  checksum: 10/d0722373244482842fe9abdbaf62abef2b636ea7f515c8cadb47b41a2f8f1547dab1fa7a0a6245a110cebdc85657d7b38194ae5471dbad613783413ac70bbe45
+  checksum: 10/156af30f14a32cf9f647cc1cabd1d6027b17a8fb005bab00ac6b2955ef11278f0ffe1ec3695794dc5d57efb52e4924b62a30422d49bb56fcb42c4b173dbafbdf
   languageName: node
   linkType: hard
 
@@ -738,9 +735,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@egen-civitas/esm-utils@npm:^2.0.0":
-  version: 2.0.0
-  resolution: "@egen-civitas/esm-utils@npm:2.0.0"
+"@egen-civitas/esm-utils@npm:^2.0.1":
+  version: 2.0.1
+  resolution: "@egen-civitas/esm-utils@npm:2.0.1"
   dependencies:
     "@formatjs/intl-durationformat": "npm:^0.7.3"
     "@internationalized/date": "npm:^3.8.0"
@@ -748,17 +745,17 @@ __metadata:
     lodash-es: "npm:^4.17.21"
     semver: "npm:^7.7.3"
   peerDependencies:
-    "@egen-civitas/esm-globals": ^2.0.0
+    "@egen-civitas/esm-globals": ^3.0.0
     dayjs: 1.x
     i18next: 25.x
     rxjs: 7.x
-  checksum: 10/a31359addf15242b1d23fda5ffee28a16a2a06af74d999b7b8737bedf7d331885df2e6d74150cf2d53b00c65fe82eb29b4b556808bf798ae45dbedc4e08972fc
+  checksum: 10/9fa955f0eb26c29c54fb3bc145a9ba21460de6b3ba0f6bb21db9e1f77a506586c878def9395d4f411bdec79bd5615d10647f0f3f7b3fb9846a05b2f412d61c1a
   languageName: node
   linkType: hard
 
-"@egen-civitas/rspack-config@npm:^3.1.0":
-  version: 3.1.0
-  resolution: "@egen-civitas/rspack-config@npm:3.1.0"
+"@egen-civitas/rspack-config@npm:^3.2.0":
+  version: 3.2.0
+  resolution: "@egen-civitas/rspack-config@npm:3.2.0"
   dependencies:
     "@rspack/cli": "npm:1.7.9"
     "@rspack/core": "npm:1.7.9"
@@ -778,18 +775,18 @@ __metadata:
     ts-checker-rspack-plugin: "npm:1.1.4"
     webpack-bundle-analyzer: "npm:4.10.2"
     webpack-stats-plugin: "npm:1.1.3"
-  checksum: 10/0b25ecade9b4168231b09ee2fc623f6af09f2cc3bc43939dd042b687ebdb9f863ec635f0ac3415efee12a04d680b2244dc1cd7e180c6c40dcf369228977be722
+  checksum: 10/5638f6539357dd33c7db29ae087f3347d8a4b3f496b32abf33756556f1db5fb5a540d7b37fe9c8dd2e00e9cc1419e37cc9e81c4e1f797f32c2efbff64bb0d108
   languageName: node
   linkType: hard
 
-"@egen-civitas/sdk@npm:^0.11.0":
-  version: 0.11.0
-  resolution: "@egen-civitas/sdk@npm:0.11.0"
+"@egen-civitas/sdk@npm:^0.12.0":
+  version: 0.12.0
+  resolution: "@egen-civitas/sdk@npm:0.12.0"
   dependencies:
-    "@egen-civitas/esm-embed-client": "npm:^0.13.2"
-    "@egen-civitas/esm-embed-protocol": "npm:^0.14.0"
+    "@egen-civitas/esm-embed-client": "npm:^0.14.0"
+    "@egen-civitas/esm-embed-protocol": "npm:^0.15.0"
   peerDependencies:
-    "@egen-civitas/esm-embed-testing": ^0.10.1
+    "@egen-civitas/esm-embed-testing": ^0.11.0
     react: ">=18"
     vue: ^3.3.0
   peerDependenciesMeta:
@@ -799,7 +796,7 @@ __metadata:
       optional: true
     vue:
       optional: true
-  checksum: 10/e14bc9f3792197067dc44e77b0aadfee261a7560e84fbb9dd2e4b783a21efb19322605558cca7c29a3c75053b97d3eeefd5038d217c4428770df586462ac61ff
+  checksum: 10/d22346d02c1ebca8b6b781a78b0999c4031b5cda0a9163590d285fc76903153c36bd8b85d670c8429fd4dcdcc11479b3a0ef931c99ed58ccf43e73b36882ed1e
   languageName: node
   linkType: hard
 
@@ -836,27 +833,27 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@egen/esm-annuaire-app@workspace:packages/apps/esm-annuaire-app"
   dependencies:
-    "@egen-civitas/esm-api": "npm:^3.1.0"
-    "@egen-civitas/esm-config": "npm:^2.0.0"
-    "@egen-civitas/esm-context": "npm:^1.0.3"
-    "@egen-civitas/esm-data-api": "npm:^3.0.0"
-    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.0"
-    "@egen-civitas/esm-error-handling": "npm:^1.0.2"
+    "@egen-civitas/esm-api": "npm:^4.0.0"
+    "@egen-civitas/esm-config": "npm:^2.0.1"
+    "@egen-civitas/esm-context": "npm:^1.0.4"
+    "@egen-civitas/esm-data-api": "npm:^3.0.1"
+    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.1"
+    "@egen-civitas/esm-error-handling": "npm:^1.0.3"
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
-    "@egen-civitas/esm-extensions": "npm:^2.7.0"
-    "@egen-civitas/esm-feature-flags": "npm:^1.0.3"
-    "@egen-civitas/esm-framework": "npm:^6.1.0"
-    "@egen-civitas/esm-globals": "npm:^2.8.0"
-    "@egen-civitas/esm-navigation": "npm:^1.1.0"
-    "@egen-civitas/esm-offline": "npm:^1.0.4"
-    "@egen-civitas/esm-react-utils": "npm:^3.1.0"
-    "@egen-civitas/esm-routes": "npm:^1.3.1"
-    "@egen-civitas/esm-state": "npm:^1.0.3"
-    "@egen-civitas/esm-styleguide": "npm:^7.8.0"
+    "@egen-civitas/esm-extensions": "npm:^2.7.1"
+    "@egen-civitas/esm-feature-flags": "npm:^1.0.4"
+    "@egen-civitas/esm-framework": "npm:^7.0.0"
+    "@egen-civitas/esm-globals": "npm:^3.0.0"
+    "@egen-civitas/esm-navigation": "npm:^1.1.1"
+    "@egen-civitas/esm-offline": "npm:^1.0.5"
+    "@egen-civitas/esm-react-utils": "npm:^3.2.0"
+    "@egen-civitas/esm-routes": "npm:^1.3.2"
+    "@egen-civitas/esm-state": "npm:^1.0.4"
+    "@egen-civitas/esm-styleguide": "npm:^7.8.1"
     "@egen-civitas/esm-tenant": "npm:^1.1.0"
-    "@egen-civitas/esm-theme": "npm:^2.1.0"
+    "@egen-civitas/esm-theme": "npm:^3.0.0"
     "@egen-civitas/esm-translations": "npm:^1.0.5"
-    "@egen-civitas/esm-utils": "npm:^2.0.0"
+    "@egen-civitas/esm-utils": "npm:^2.0.1"
     "@egen-civitas/tailwind-preset": "npm:^3.2.0"
     "@radix-ui/react-tabs": "npm:^1.2.1"
     "@vitest/coverage-v8": "npm:^5.1.2"
@@ -885,7 +882,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.2"
     "@egen-civitas/esm-extensions": ">=2.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.2"
-    "@egen-civitas/esm-framework": ^6.1.0
+    "@egen-civitas/esm-framework": ^7.0.0
     "@egen-civitas/esm-globals": ">=2.0.0"
     "@egen-civitas/esm-navigation": ">=1.0.2"
     "@egen-civitas/esm-react-utils": ">=3.0.0"
@@ -910,27 +907,27 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@egen/esm-appearance-app@workspace:packages/apps/esm-appearance-app"
   dependencies:
-    "@egen-civitas/esm-api": "npm:^3.1.0"
-    "@egen-civitas/esm-config": "npm:^2.0.0"
-    "@egen-civitas/esm-context": "npm:^1.0.3"
-    "@egen-civitas/esm-data-api": "npm:^3.0.0"
-    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.0"
-    "@egen-civitas/esm-error-handling": "npm:^1.0.2"
+    "@egen-civitas/esm-api": "npm:^4.0.0"
+    "@egen-civitas/esm-config": "npm:^2.0.1"
+    "@egen-civitas/esm-context": "npm:^1.0.4"
+    "@egen-civitas/esm-data-api": "npm:^3.0.1"
+    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.1"
+    "@egen-civitas/esm-error-handling": "npm:^1.0.3"
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
-    "@egen-civitas/esm-extensions": "npm:^2.7.0"
-    "@egen-civitas/esm-feature-flags": "npm:^1.0.3"
-    "@egen-civitas/esm-framework": "npm:^6.1.0"
-    "@egen-civitas/esm-globals": "npm:^2.8.0"
-    "@egen-civitas/esm-navigation": "npm:^1.1.0"
-    "@egen-civitas/esm-offline": "npm:^1.0.4"
-    "@egen-civitas/esm-react-utils": "npm:^3.1.0"
-    "@egen-civitas/esm-routes": "npm:^1.3.1"
-    "@egen-civitas/esm-state": "npm:^1.0.3"
-    "@egen-civitas/esm-styleguide": "npm:^7.8.0"
+    "@egen-civitas/esm-extensions": "npm:^2.7.1"
+    "@egen-civitas/esm-feature-flags": "npm:^1.0.4"
+    "@egen-civitas/esm-framework": "npm:^7.0.0"
+    "@egen-civitas/esm-globals": "npm:^3.0.0"
+    "@egen-civitas/esm-navigation": "npm:^1.1.1"
+    "@egen-civitas/esm-offline": "npm:^1.0.5"
+    "@egen-civitas/esm-react-utils": "npm:^3.2.0"
+    "@egen-civitas/esm-routes": "npm:^1.3.2"
+    "@egen-civitas/esm-state": "npm:^1.0.4"
+    "@egen-civitas/esm-styleguide": "npm:^7.8.1"
     "@egen-civitas/esm-tenant": "npm:^1.1.0"
-    "@egen-civitas/esm-theme": "npm:^2.1.0"
+    "@egen-civitas/esm-theme": "npm:^3.0.0"
     "@egen-civitas/esm-translations": "npm:^1.0.5"
-    "@egen-civitas/esm-utils": "npm:^2.0.0"
+    "@egen-civitas/esm-utils": "npm:^2.0.1"
     cross-env: "npm:^10.1.0"
     dayjs: "npm:^1.11.10"
     happy-dom: "npm:^21.0.4"
@@ -954,7 +951,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.2"
     "@egen-civitas/esm-extensions": ">=2.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.2"
-    "@egen-civitas/esm-framework": ^6.1.0
+    "@egen-civitas/esm-framework": ^7.0.0
     "@egen-civitas/esm-globals": ">=2.0.0"
     "@egen-civitas/esm-navigation": ">=1.0.2"
     "@egen-civitas/esm-react-utils": ">=3.0.0"
@@ -978,26 +975,26 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@egen/esm-branding-app@workspace:packages/apps/esm-branding-app"
   dependencies:
-    "@egen-civitas/esm-api": "npm:^3.1.0"
-    "@egen-civitas/esm-config": "npm:^2.0.0"
-    "@egen-civitas/esm-context": "npm:^1.0.3"
-    "@egen-civitas/esm-data-api": "npm:^3.0.0"
-    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.0"
-    "@egen-civitas/esm-error-handling": "npm:^1.0.2"
+    "@egen-civitas/esm-api": "npm:^4.0.0"
+    "@egen-civitas/esm-config": "npm:^2.0.1"
+    "@egen-civitas/esm-context": "npm:^1.0.4"
+    "@egen-civitas/esm-data-api": "npm:^3.0.1"
+    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.1"
+    "@egen-civitas/esm-error-handling": "npm:^1.0.3"
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
-    "@egen-civitas/esm-extensions": "npm:^2.7.0"
-    "@egen-civitas/esm-feature-flags": "npm:^1.0.3"
-    "@egen-civitas/esm-framework": "npm:^6.1.0"
-    "@egen-civitas/esm-globals": "npm:^2.8.0"
-    "@egen-civitas/esm-navigation": "npm:^1.1.0"
-    "@egen-civitas/esm-offline": "npm:^1.0.4"
-    "@egen-civitas/esm-react-utils": "npm:^3.1.0"
-    "@egen-civitas/esm-routes": "npm:^1.3.1"
-    "@egen-civitas/esm-state": "npm:^1.0.3"
-    "@egen-civitas/esm-styleguide": "npm:^7.8.0"
+    "@egen-civitas/esm-extensions": "npm:^2.7.1"
+    "@egen-civitas/esm-feature-flags": "npm:^1.0.4"
+    "@egen-civitas/esm-framework": "npm:^7.0.0"
+    "@egen-civitas/esm-globals": "npm:^3.0.0"
+    "@egen-civitas/esm-navigation": "npm:^1.1.1"
+    "@egen-civitas/esm-offline": "npm:^1.0.5"
+    "@egen-civitas/esm-react-utils": "npm:^3.2.0"
+    "@egen-civitas/esm-routes": "npm:^1.3.2"
+    "@egen-civitas/esm-state": "npm:^1.0.4"
+    "@egen-civitas/esm-styleguide": "npm:^7.8.1"
     "@egen-civitas/esm-tenant": "npm:^1.1.0"
     "@egen-civitas/esm-translations": "npm:^1.0.5"
-    "@egen-civitas/esm-utils": "npm:^2.0.0"
+    "@egen-civitas/esm-utils": "npm:^2.0.1"
     "@egen/ui-kit": "workspace:*"
     "@tabler/icons-react": "npm:^3.54.0"
     cross-env: "npm:^10.1.0"
@@ -1022,7 +1019,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.2"
     "@egen-civitas/esm-extensions": ">=2.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.2"
-    "@egen-civitas/esm-framework": ^6.1.0
+    "@egen-civitas/esm-framework": ^7.0.0
     "@egen-civitas/esm-globals": ">=2.0.0"
     "@egen-civitas/esm-navigation": ">=1.0.2"
     "@egen-civitas/esm-react-utils": ">=3.0.0"
@@ -1045,26 +1042,26 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@egen/esm-clock-app@workspace:packages/apps/esm-clock-app"
   dependencies:
-    "@egen-civitas/esm-api": "npm:^3.1.0"
-    "@egen-civitas/esm-config": "npm:^2.0.0"
-    "@egen-civitas/esm-context": "npm:^1.0.3"
-    "@egen-civitas/esm-data-api": "npm:^3.0.0"
-    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.0"
-    "@egen-civitas/esm-error-handling": "npm:^1.0.2"
+    "@egen-civitas/esm-api": "npm:^4.0.0"
+    "@egen-civitas/esm-config": "npm:^2.0.1"
+    "@egen-civitas/esm-context": "npm:^1.0.4"
+    "@egen-civitas/esm-data-api": "npm:^3.0.1"
+    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.1"
+    "@egen-civitas/esm-error-handling": "npm:^1.0.3"
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
-    "@egen-civitas/esm-extensions": "npm:^2.7.0"
-    "@egen-civitas/esm-feature-flags": "npm:^1.0.3"
-    "@egen-civitas/esm-framework": "npm:^6.1.0"
-    "@egen-civitas/esm-globals": "npm:^2.8.0"
-    "@egen-civitas/esm-navigation": "npm:^1.1.0"
-    "@egen-civitas/esm-offline": "npm:^1.0.4"
-    "@egen-civitas/esm-react-utils": "npm:^3.1.0"
-    "@egen-civitas/esm-routes": "npm:^1.3.1"
-    "@egen-civitas/esm-state": "npm:^1.0.3"
-    "@egen-civitas/esm-styleguide": "npm:^7.8.0"
+    "@egen-civitas/esm-extensions": "npm:^2.7.1"
+    "@egen-civitas/esm-feature-flags": "npm:^1.0.4"
+    "@egen-civitas/esm-framework": "npm:^7.0.0"
+    "@egen-civitas/esm-globals": "npm:^3.0.0"
+    "@egen-civitas/esm-navigation": "npm:^1.1.1"
+    "@egen-civitas/esm-offline": "npm:^1.0.5"
+    "@egen-civitas/esm-react-utils": "npm:^3.2.0"
+    "@egen-civitas/esm-routes": "npm:^1.3.2"
+    "@egen-civitas/esm-state": "npm:^1.0.4"
+    "@egen-civitas/esm-styleguide": "npm:^7.8.1"
     "@egen-civitas/esm-tenant": "npm:^1.1.0"
     "@egen-civitas/esm-translations": "npm:^1.0.5"
-    "@egen-civitas/esm-utils": "npm:^2.0.0"
+    "@egen-civitas/esm-utils": "npm:^2.0.1"
     cross-env: "npm:^10.1.0"
     dayjs: "npm:^1.11.10"
     happy-dom: "npm:^21.0.4"
@@ -1087,7 +1084,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.2"
     "@egen-civitas/esm-extensions": ">=2.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.2"
-    "@egen-civitas/esm-framework": ^6.1.0
+    "@egen-civitas/esm-framework": ^7.0.0
     "@egen-civitas/esm-globals": ">=2.0.0"
     "@egen-civitas/esm-navigation": ">=1.0.2"
     "@egen-civitas/esm-react-utils": ">=3.0.0"
@@ -1110,9 +1107,9 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@egen/esm-core@workspace:."
   dependencies:
-    "@egen-civitas/egen": "npm:^3.3.4"
-    "@egen-civitas/esm-app-shell": "npm:^4.5.1"
-    "@egen-civitas/rspack-config": "npm:^3.1.0"
+    "@egen-civitas/egen": "npm:^3.4.0"
+    "@egen-civitas/esm-app-shell": "npm:^5.0.1"
+    "@egen-civitas/rspack-config": "npm:^3.2.0"
     "@playwright/test": "npm:^1.65.1"
     "@rspack/cli": "npm:2.3.4"
     "@rspack/core": "npm:2.3.4"
@@ -1158,26 +1155,26 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@egen/esm-devtools-app@workspace:packages/apps/esm-devtools-app"
   dependencies:
-    "@egen-civitas/esm-api": "npm:^3.1.0"
-    "@egen-civitas/esm-config": "npm:^2.0.0"
-    "@egen-civitas/esm-context": "npm:^1.0.3"
-    "@egen-civitas/esm-data-api": "npm:^3.0.0"
-    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.0"
-    "@egen-civitas/esm-error-handling": "npm:^1.0.2"
+    "@egen-civitas/esm-api": "npm:^4.0.0"
+    "@egen-civitas/esm-config": "npm:^2.0.1"
+    "@egen-civitas/esm-context": "npm:^1.0.4"
+    "@egen-civitas/esm-data-api": "npm:^3.0.1"
+    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.1"
+    "@egen-civitas/esm-error-handling": "npm:^1.0.3"
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
-    "@egen-civitas/esm-extensions": "npm:^2.7.0"
-    "@egen-civitas/esm-feature-flags": "npm:^1.0.3"
-    "@egen-civitas/esm-framework": "npm:^6.1.0"
-    "@egen-civitas/esm-globals": "npm:^2.8.0"
-    "@egen-civitas/esm-navigation": "npm:^1.1.0"
-    "@egen-civitas/esm-offline": "npm:^1.0.4"
-    "@egen-civitas/esm-react-utils": "npm:^3.1.0"
-    "@egen-civitas/esm-routes": "npm:^1.3.1"
-    "@egen-civitas/esm-state": "npm:^1.0.3"
-    "@egen-civitas/esm-styleguide": "npm:^7.8.0"
+    "@egen-civitas/esm-extensions": "npm:^2.7.1"
+    "@egen-civitas/esm-feature-flags": "npm:^1.0.4"
+    "@egen-civitas/esm-framework": "npm:^7.0.0"
+    "@egen-civitas/esm-globals": "npm:^3.0.0"
+    "@egen-civitas/esm-navigation": "npm:^1.1.1"
+    "@egen-civitas/esm-offline": "npm:^1.0.5"
+    "@egen-civitas/esm-react-utils": "npm:^3.2.0"
+    "@egen-civitas/esm-routes": "npm:^1.3.2"
+    "@egen-civitas/esm-state": "npm:^1.0.4"
+    "@egen-civitas/esm-styleguide": "npm:^7.8.1"
     "@egen-civitas/esm-tenant": "npm:^1.1.0"
     "@egen-civitas/esm-translations": "npm:^1.0.5"
-    "@egen-civitas/esm-utils": "npm:^2.0.0"
+    "@egen-civitas/esm-utils": "npm:^2.0.1"
     cross-env: "npm:^10.1.0"
     dayjs: "npm:^1.11.10"
     fuzzy: "npm:^0.1.3"
@@ -1201,7 +1198,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.2"
     "@egen-civitas/esm-extensions": ">=2.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.2"
-    "@egen-civitas/esm-framework": ^6.1.0
+    "@egen-civitas/esm-framework": ^7.0.0
     "@egen-civitas/esm-globals": ">=2.0.0"
     "@egen-civitas/esm-navigation": ">=1.0.2"
     "@egen-civitas/esm-react-utils": ">=3.0.0"
@@ -1224,28 +1221,28 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@egen/esm-embed-app@workspace:packages/apps/esm-embed-app"
   dependencies:
-    "@egen-civitas/esm-api": "npm:^3.1.0"
-    "@egen-civitas/esm-config": "npm:^2.0.0"
-    "@egen-civitas/esm-context": "npm:^1.0.3"
-    "@egen-civitas/esm-data-api": "npm:^3.0.0"
-    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.0"
-    "@egen-civitas/esm-embed-host": "npm:^0.12.3"
-    "@egen-civitas/esm-embed-protocol": "npm:^0.14.0"
-    "@egen-civitas/esm-error-handling": "npm:^1.0.2"
+    "@egen-civitas/esm-api": "npm:^4.0.0"
+    "@egen-civitas/esm-config": "npm:^2.0.1"
+    "@egen-civitas/esm-context": "npm:^1.0.4"
+    "@egen-civitas/esm-data-api": "npm:^3.0.1"
+    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.1"
+    "@egen-civitas/esm-embed-host": "npm:^0.13.0"
+    "@egen-civitas/esm-embed-protocol": "npm:^0.15.0"
+    "@egen-civitas/esm-error-handling": "npm:^1.0.3"
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
-    "@egen-civitas/esm-extensions": "npm:^2.7.0"
-    "@egen-civitas/esm-feature-flags": "npm:^1.0.3"
-    "@egen-civitas/esm-framework": "npm:^6.1.0"
-    "@egen-civitas/esm-globals": "npm:^2.8.0"
-    "@egen-civitas/esm-navigation": "npm:^1.1.0"
-    "@egen-civitas/esm-offline": "npm:^1.0.4"
-    "@egen-civitas/esm-react-utils": "npm:^3.1.0"
-    "@egen-civitas/esm-routes": "npm:^1.3.1"
-    "@egen-civitas/esm-state": "npm:^1.0.3"
-    "@egen-civitas/esm-styleguide": "npm:^7.8.0"
+    "@egen-civitas/esm-extensions": "npm:^2.7.1"
+    "@egen-civitas/esm-feature-flags": "npm:^1.0.4"
+    "@egen-civitas/esm-framework": "npm:^7.0.0"
+    "@egen-civitas/esm-globals": "npm:^3.0.0"
+    "@egen-civitas/esm-navigation": "npm:^1.1.1"
+    "@egen-civitas/esm-offline": "npm:^1.0.5"
+    "@egen-civitas/esm-react-utils": "npm:^3.2.0"
+    "@egen-civitas/esm-routes": "npm:^1.3.2"
+    "@egen-civitas/esm-state": "npm:^1.0.4"
+    "@egen-civitas/esm-styleguide": "npm:^7.8.1"
     "@egen-civitas/esm-tenant": "npm:^1.1.0"
     "@egen-civitas/esm-translations": "npm:^1.0.5"
-    "@egen-civitas/esm-utils": "npm:^2.0.0"
+    "@egen-civitas/esm-utils": "npm:^2.0.1"
     cross-env: "npm:^10.1.0"
     dayjs: "npm:^1.11.10"
     happy-dom: "npm:^21.0.4"
@@ -1268,7 +1265,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.2"
     "@egen-civitas/esm-extensions": ">=2.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.2"
-    "@egen-civitas/esm-framework": ^6.1.0
+    "@egen-civitas/esm-framework": ^7.0.0
     "@egen-civitas/esm-globals": ">=2.0.0"
     "@egen-civitas/esm-navigation": ">=1.0.2"
     "@egen-civitas/esm-react-utils": ">=3.0.0"
@@ -1290,25 +1287,25 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@egen/esm-footer-app@workspace:packages/apps/esm-footer-app"
   dependencies:
-    "@egen-civitas/esm-api": "npm:^3.1.0"
-    "@egen-civitas/esm-config": "npm:^2.0.0"
-    "@egen-civitas/esm-context": "npm:^1.0.3"
-    "@egen-civitas/esm-data-api": "npm:^3.0.0"
-    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.0"
-    "@egen-civitas/esm-error-handling": "npm:^1.0.2"
+    "@egen-civitas/esm-api": "npm:^4.0.0"
+    "@egen-civitas/esm-config": "npm:^2.0.1"
+    "@egen-civitas/esm-context": "npm:^1.0.4"
+    "@egen-civitas/esm-data-api": "npm:^3.0.1"
+    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.1"
+    "@egen-civitas/esm-error-handling": "npm:^1.0.3"
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
-    "@egen-civitas/esm-extensions": "npm:^2.7.0"
-    "@egen-civitas/esm-feature-flags": "npm:^1.0.3"
-    "@egen-civitas/esm-framework": "npm:^6.1.0"
-    "@egen-civitas/esm-globals": "npm:^2.8.0"
-    "@egen-civitas/esm-navigation": "npm:^1.1.0"
-    "@egen-civitas/esm-offline": "npm:^1.0.4"
-    "@egen-civitas/esm-react-utils": "npm:^3.1.0"
-    "@egen-civitas/esm-routes": "npm:^1.3.1"
-    "@egen-civitas/esm-state": "npm:^1.0.3"
+    "@egen-civitas/esm-extensions": "npm:^2.7.1"
+    "@egen-civitas/esm-feature-flags": "npm:^1.0.4"
+    "@egen-civitas/esm-framework": "npm:^7.0.0"
+    "@egen-civitas/esm-globals": "npm:^3.0.0"
+    "@egen-civitas/esm-navigation": "npm:^1.1.1"
+    "@egen-civitas/esm-offline": "npm:^1.0.5"
+    "@egen-civitas/esm-react-utils": "npm:^3.2.0"
+    "@egen-civitas/esm-routes": "npm:^1.3.2"
+    "@egen-civitas/esm-state": "npm:^1.0.4"
     "@egen-civitas/esm-tenant": "npm:^1.1.0"
     "@egen-civitas/esm-translations": "npm:^1.0.5"
-    "@egen-civitas/esm-utils": "npm:^2.0.0"
+    "@egen-civitas/esm-utils": "npm:^2.0.1"
     "@vitest/coverage-v8": "npm:^5.1.2"
     cross-env: "npm:^10.1.0"
     dayjs: "npm:^1.11.10"
@@ -1333,7 +1330,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.2"
     "@egen-civitas/esm-extensions": ">=2.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.2"
-    "@egen-civitas/esm-framework": ^6.1.0
+    "@egen-civitas/esm-framework": ^7.0.0
     "@egen-civitas/esm-globals": ">=2.0.0"
     "@egen-civitas/esm-navigation": ">=1.0.2"
     "@egen-civitas/esm-react-utils": ">=3.0.0"
@@ -1356,26 +1353,26 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@egen/esm-help-menu-app@workspace:packages/apps/esm-help-menu-app"
   dependencies:
-    "@egen-civitas/esm-api": "npm:^3.1.0"
-    "@egen-civitas/esm-config": "npm:^2.0.0"
-    "@egen-civitas/esm-context": "npm:^1.0.3"
-    "@egen-civitas/esm-data-api": "npm:^3.0.0"
-    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.0"
-    "@egen-civitas/esm-error-handling": "npm:^1.0.2"
+    "@egen-civitas/esm-api": "npm:^4.0.0"
+    "@egen-civitas/esm-config": "npm:^2.0.1"
+    "@egen-civitas/esm-context": "npm:^1.0.4"
+    "@egen-civitas/esm-data-api": "npm:^3.0.1"
+    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.1"
+    "@egen-civitas/esm-error-handling": "npm:^1.0.3"
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
-    "@egen-civitas/esm-extensions": "npm:^2.7.0"
-    "@egen-civitas/esm-feature-flags": "npm:^1.0.3"
-    "@egen-civitas/esm-framework": "npm:^6.1.0"
-    "@egen-civitas/esm-globals": "npm:^2.8.0"
-    "@egen-civitas/esm-navigation": "npm:^1.1.0"
-    "@egen-civitas/esm-offline": "npm:^1.0.4"
-    "@egen-civitas/esm-react-utils": "npm:^3.1.0"
-    "@egen-civitas/esm-routes": "npm:^1.3.1"
-    "@egen-civitas/esm-state": "npm:^1.0.3"
-    "@egen-civitas/esm-styleguide": "npm:^7.8.0"
+    "@egen-civitas/esm-extensions": "npm:^2.7.1"
+    "@egen-civitas/esm-feature-flags": "npm:^1.0.4"
+    "@egen-civitas/esm-framework": "npm:^7.0.0"
+    "@egen-civitas/esm-globals": "npm:^3.0.0"
+    "@egen-civitas/esm-navigation": "npm:^1.1.1"
+    "@egen-civitas/esm-offline": "npm:^1.0.5"
+    "@egen-civitas/esm-react-utils": "npm:^3.2.0"
+    "@egen-civitas/esm-routes": "npm:^1.3.2"
+    "@egen-civitas/esm-state": "npm:^1.0.4"
+    "@egen-civitas/esm-styleguide": "npm:^7.8.1"
     "@egen-civitas/esm-tenant": "npm:^1.1.0"
     "@egen-civitas/esm-translations": "npm:^1.0.5"
-    "@egen-civitas/esm-utils": "npm:^2.0.0"
+    "@egen-civitas/esm-utils": "npm:^2.0.1"
     cross-env: "npm:^10.1.0"
     dayjs: "npm:^1.11.10"
     happy-dom: "npm:^21.0.4"
@@ -1399,7 +1396,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.2"
     "@egen-civitas/esm-extensions": ">=2.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.2"
-    "@egen-civitas/esm-framework": ^6.1.0
+    "@egen-civitas/esm-framework": ^7.0.0
     "@egen-civitas/esm-globals": ">=2.0.0"
     "@egen-civitas/esm-navigation": ">=1.0.2"
     "@egen-civitas/esm-react-utils": ">=3.0.0"
@@ -1422,27 +1419,27 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@egen/esm-home-app@workspace:packages/apps/esm-home-app"
   dependencies:
-    "@egen-civitas/esm-api": "npm:^3.1.0"
-    "@egen-civitas/esm-config": "npm:^2.0.0"
-    "@egen-civitas/esm-context": "npm:^1.0.3"
-    "@egen-civitas/esm-data-api": "npm:^3.0.0"
-    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.0"
-    "@egen-civitas/esm-error-handling": "npm:^1.0.2"
+    "@egen-civitas/esm-api": "npm:^4.0.0"
+    "@egen-civitas/esm-config": "npm:^2.0.1"
+    "@egen-civitas/esm-context": "npm:^1.0.4"
+    "@egen-civitas/esm-data-api": "npm:^3.0.1"
+    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.1"
+    "@egen-civitas/esm-error-handling": "npm:^1.0.3"
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
-    "@egen-civitas/esm-extensions": "npm:^2.7.0"
-    "@egen-civitas/esm-feature-flags": "npm:^1.0.3"
-    "@egen-civitas/esm-framework": "npm:^6.1.0"
-    "@egen-civitas/esm-globals": "npm:^2.8.0"
-    "@egen-civitas/esm-navigation": "npm:^1.1.0"
-    "@egen-civitas/esm-offline": "npm:^1.0.4"
-    "@egen-civitas/esm-react-utils": "npm:^3.1.0"
-    "@egen-civitas/esm-routes": "npm:^1.3.1"
-    "@egen-civitas/esm-state": "npm:^1.0.3"
-    "@egen-civitas/esm-styleguide": "npm:^7.8.0"
+    "@egen-civitas/esm-extensions": "npm:^2.7.1"
+    "@egen-civitas/esm-feature-flags": "npm:^1.0.4"
+    "@egen-civitas/esm-framework": "npm:^7.0.0"
+    "@egen-civitas/esm-globals": "npm:^3.0.0"
+    "@egen-civitas/esm-navigation": "npm:^1.1.1"
+    "@egen-civitas/esm-offline": "npm:^1.0.5"
+    "@egen-civitas/esm-react-utils": "npm:^3.2.0"
+    "@egen-civitas/esm-routes": "npm:^1.3.2"
+    "@egen-civitas/esm-state": "npm:^1.0.4"
+    "@egen-civitas/esm-styleguide": "npm:^7.8.1"
     "@egen-civitas/esm-tenant": "npm:^1.1.0"
-    "@egen-civitas/esm-theme": "npm:^2.1.0"
+    "@egen-civitas/esm-theme": "npm:^3.0.0"
     "@egen-civitas/esm-translations": "npm:^1.0.5"
-    "@egen-civitas/esm-utils": "npm:^2.0.0"
+    "@egen-civitas/esm-utils": "npm:^2.0.1"
     "@vitest/coverage-v8": "npm:^5.1.2"
     cross-env: "npm:^10.1.0"
     dayjs: "npm:^1.11.10"
@@ -1471,7 +1468,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.2"
     "@egen-civitas/esm-extensions": ">=2.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.2"
-    "@egen-civitas/esm-framework": ^6.1.0
+    "@egen-civitas/esm-framework": ^7.0.0
     "@egen-civitas/esm-globals": ">=2.0.0"
     "@egen-civitas/esm-navigation": ">=1.0.2"
     "@egen-civitas/esm-react-utils": ">=3.0.0"
@@ -1497,26 +1494,26 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@egen/esm-implementer-tools-app@workspace:packages/apps/esm-implementer-tools-app"
   dependencies:
-    "@egen-civitas/esm-api": "npm:^3.1.0"
-    "@egen-civitas/esm-config": "npm:^2.0.0"
-    "@egen-civitas/esm-context": "npm:^1.0.3"
-    "@egen-civitas/esm-data-api": "npm:^3.0.0"
-    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.0"
-    "@egen-civitas/esm-error-handling": "npm:^1.0.2"
+    "@egen-civitas/esm-api": "npm:^4.0.0"
+    "@egen-civitas/esm-config": "npm:^2.0.1"
+    "@egen-civitas/esm-context": "npm:^1.0.4"
+    "@egen-civitas/esm-data-api": "npm:^3.0.1"
+    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.1"
+    "@egen-civitas/esm-error-handling": "npm:^1.0.3"
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
-    "@egen-civitas/esm-extensions": "npm:^2.7.0"
-    "@egen-civitas/esm-feature-flags": "npm:^1.0.3"
-    "@egen-civitas/esm-framework": "npm:^6.1.0"
-    "@egen-civitas/esm-globals": "npm:^2.8.0"
-    "@egen-civitas/esm-navigation": "npm:^1.1.0"
-    "@egen-civitas/esm-offline": "npm:^1.0.4"
-    "@egen-civitas/esm-react-utils": "npm:^3.1.0"
-    "@egen-civitas/esm-routes": "npm:^1.3.1"
-    "@egen-civitas/esm-state": "npm:^1.0.3"
-    "@egen-civitas/esm-styleguide": "npm:^7.8.0"
+    "@egen-civitas/esm-extensions": "npm:^2.7.1"
+    "@egen-civitas/esm-feature-flags": "npm:^1.0.4"
+    "@egen-civitas/esm-framework": "npm:^7.0.0"
+    "@egen-civitas/esm-globals": "npm:^3.0.0"
+    "@egen-civitas/esm-navigation": "npm:^1.1.1"
+    "@egen-civitas/esm-offline": "npm:^1.0.5"
+    "@egen-civitas/esm-react-utils": "npm:^3.2.0"
+    "@egen-civitas/esm-routes": "npm:^1.3.2"
+    "@egen-civitas/esm-state": "npm:^1.0.4"
+    "@egen-civitas/esm-styleguide": "npm:^7.8.1"
     "@egen-civitas/esm-tenant": "npm:^1.1.0"
     "@egen-civitas/esm-translations": "npm:^1.0.5"
-    "@egen-civitas/esm-utils": "npm:^2.0.0"
+    "@egen-civitas/esm-utils": "npm:^2.0.1"
     "@egen/ui-kit": "workspace:*"
     "@vitest/coverage-v8": "npm:^5.1.2"
     ace-builds: "npm:^1.45.0"
@@ -1544,7 +1541,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.2"
     "@egen-civitas/esm-extensions": ">=2.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.2"
-    "@egen-civitas/esm-framework": ^6.1.0
+    "@egen-civitas/esm-framework": ^7.0.0
     "@egen-civitas/esm-globals": ">=2.0.0"
     "@egen-civitas/esm-navigation": ">=1.0.2"
     "@egen-civitas/esm-react-utils": ">=3.0.0"
@@ -1567,27 +1564,27 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@egen/esm-informations-app@workspace:packages/apps/esm-informations-app"
   dependencies:
-    "@egen-civitas/esm-api": "npm:^3.1.0"
-    "@egen-civitas/esm-config": "npm:^2.0.0"
-    "@egen-civitas/esm-context": "npm:^1.0.3"
-    "@egen-civitas/esm-data-api": "npm:^3.0.0"
-    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.0"
-    "@egen-civitas/esm-error-handling": "npm:^1.0.2"
+    "@egen-civitas/esm-api": "npm:^4.0.0"
+    "@egen-civitas/esm-config": "npm:^2.0.1"
+    "@egen-civitas/esm-context": "npm:^1.0.4"
+    "@egen-civitas/esm-data-api": "npm:^3.0.1"
+    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.1"
+    "@egen-civitas/esm-error-handling": "npm:^1.0.3"
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
-    "@egen-civitas/esm-extensions": "npm:^2.7.0"
-    "@egen-civitas/esm-feature-flags": "npm:^1.0.3"
-    "@egen-civitas/esm-framework": "npm:^6.1.0"
-    "@egen-civitas/esm-globals": "npm:^2.8.0"
-    "@egen-civitas/esm-navigation": "npm:^1.1.0"
-    "@egen-civitas/esm-offline": "npm:^1.0.4"
-    "@egen-civitas/esm-react-utils": "npm:^3.1.0"
-    "@egen-civitas/esm-routes": "npm:^1.3.1"
-    "@egen-civitas/esm-state": "npm:^1.0.3"
-    "@egen-civitas/esm-styleguide": "npm:^7.8.0"
+    "@egen-civitas/esm-extensions": "npm:^2.7.1"
+    "@egen-civitas/esm-feature-flags": "npm:^1.0.4"
+    "@egen-civitas/esm-framework": "npm:^7.0.0"
+    "@egen-civitas/esm-globals": "npm:^3.0.0"
+    "@egen-civitas/esm-navigation": "npm:^1.1.1"
+    "@egen-civitas/esm-offline": "npm:^1.0.5"
+    "@egen-civitas/esm-react-utils": "npm:^3.2.0"
+    "@egen-civitas/esm-routes": "npm:^1.3.2"
+    "@egen-civitas/esm-state": "npm:^1.0.4"
+    "@egen-civitas/esm-styleguide": "npm:^7.8.1"
     "@egen-civitas/esm-tenant": "npm:^1.1.0"
-    "@egen-civitas/esm-theme": "npm:^2.1.0"
+    "@egen-civitas/esm-theme": "npm:^3.0.0"
     "@egen-civitas/esm-translations": "npm:^1.0.5"
-    "@egen-civitas/esm-utils": "npm:^2.0.0"
+    "@egen-civitas/esm-utils": "npm:^2.0.1"
     "@egen-civitas/tailwind-preset": "npm:^3.2.0"
     "@radix-ui/react-tabs": "npm:^1.2.1"
     "@vitest/coverage-v8": "npm:^5.1.2"
@@ -1616,7 +1613,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.2"
     "@egen-civitas/esm-extensions": ">=2.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.2"
-    "@egen-civitas/esm-framework": ^6.1.0
+    "@egen-civitas/esm-framework": ^7.0.0
     "@egen-civitas/esm-globals": ">=2.0.0"
     "@egen-civitas/esm-navigation": ">=1.0.2"
     "@egen-civitas/esm-react-utils": ">=3.0.0"
@@ -1641,26 +1638,26 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@egen/esm-language-app@workspace:packages/apps/esm-language-app"
   dependencies:
-    "@egen-civitas/esm-api": "npm:^3.1.0"
-    "@egen-civitas/esm-config": "npm:^2.0.0"
-    "@egen-civitas/esm-context": "npm:^1.0.3"
-    "@egen-civitas/esm-data-api": "npm:^3.0.0"
-    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.0"
-    "@egen-civitas/esm-error-handling": "npm:^1.0.2"
+    "@egen-civitas/esm-api": "npm:^4.0.0"
+    "@egen-civitas/esm-config": "npm:^2.0.1"
+    "@egen-civitas/esm-context": "npm:^1.0.4"
+    "@egen-civitas/esm-data-api": "npm:^3.0.1"
+    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.1"
+    "@egen-civitas/esm-error-handling": "npm:^1.0.3"
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
-    "@egen-civitas/esm-extensions": "npm:^2.7.0"
-    "@egen-civitas/esm-feature-flags": "npm:^1.0.3"
-    "@egen-civitas/esm-framework": "npm:^6.1.0"
-    "@egen-civitas/esm-globals": "npm:^2.8.0"
-    "@egen-civitas/esm-navigation": "npm:^1.1.0"
-    "@egen-civitas/esm-offline": "npm:^1.0.4"
-    "@egen-civitas/esm-react-utils": "npm:^3.1.0"
-    "@egen-civitas/esm-routes": "npm:^1.3.1"
-    "@egen-civitas/esm-state": "npm:^1.0.3"
-    "@egen-civitas/esm-styleguide": "npm:^7.8.0"
+    "@egen-civitas/esm-extensions": "npm:^2.7.1"
+    "@egen-civitas/esm-feature-flags": "npm:^1.0.4"
+    "@egen-civitas/esm-framework": "npm:^7.0.0"
+    "@egen-civitas/esm-globals": "npm:^3.0.0"
+    "@egen-civitas/esm-navigation": "npm:^1.1.1"
+    "@egen-civitas/esm-offline": "npm:^1.0.5"
+    "@egen-civitas/esm-react-utils": "npm:^3.2.0"
+    "@egen-civitas/esm-routes": "npm:^1.3.2"
+    "@egen-civitas/esm-state": "npm:^1.0.4"
+    "@egen-civitas/esm-styleguide": "npm:^7.8.1"
     "@egen-civitas/esm-tenant": "npm:^1.1.0"
     "@egen-civitas/esm-translations": "npm:^1.0.5"
-    "@egen-civitas/esm-utils": "npm:^2.0.0"
+    "@egen-civitas/esm-utils": "npm:^2.0.1"
     "@egen/ui-kit": "workspace:*"
     cross-env: "npm:^10.1.0"
     dayjs: "npm:^1.11.10"
@@ -1685,7 +1682,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.2"
     "@egen-civitas/esm-extensions": ">=2.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.2"
-    "@egen-civitas/esm-framework": ^6.1.0
+    "@egen-civitas/esm-framework": ^7.0.0
     "@egen-civitas/esm-globals": ">=2.0.0"
     "@egen-civitas/esm-navigation": ">=1.0.2"
     "@egen-civitas/esm-react-utils": ">=3.0.0"
@@ -1708,26 +1705,26 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@egen/esm-launcher-app@workspace:packages/apps/esm-launcher-app"
   dependencies:
-    "@egen-civitas/esm-api": "npm:^3.1.0"
-    "@egen-civitas/esm-config": "npm:^2.0.0"
-    "@egen-civitas/esm-context": "npm:^1.0.3"
-    "@egen-civitas/esm-data-api": "npm:^3.0.0"
-    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.0"
-    "@egen-civitas/esm-error-handling": "npm:^1.0.2"
+    "@egen-civitas/esm-api": "npm:^4.0.0"
+    "@egen-civitas/esm-config": "npm:^2.0.1"
+    "@egen-civitas/esm-context": "npm:^1.0.4"
+    "@egen-civitas/esm-data-api": "npm:^3.0.1"
+    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.1"
+    "@egen-civitas/esm-error-handling": "npm:^1.0.3"
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
-    "@egen-civitas/esm-extensions": "npm:^2.7.0"
-    "@egen-civitas/esm-feature-flags": "npm:^1.0.3"
-    "@egen-civitas/esm-framework": "npm:^6.1.0"
-    "@egen-civitas/esm-globals": "npm:^2.8.0"
-    "@egen-civitas/esm-navigation": "npm:^1.1.0"
-    "@egen-civitas/esm-offline": "npm:^1.0.4"
-    "@egen-civitas/esm-react-utils": "npm:^3.1.0"
-    "@egen-civitas/esm-routes": "npm:^1.3.1"
-    "@egen-civitas/esm-state": "npm:^1.0.3"
-    "@egen-civitas/esm-styleguide": "npm:^7.8.0"
+    "@egen-civitas/esm-extensions": "npm:^2.7.1"
+    "@egen-civitas/esm-feature-flags": "npm:^1.0.4"
+    "@egen-civitas/esm-framework": "npm:^7.0.0"
+    "@egen-civitas/esm-globals": "npm:^3.0.0"
+    "@egen-civitas/esm-navigation": "npm:^1.1.1"
+    "@egen-civitas/esm-offline": "npm:^1.0.5"
+    "@egen-civitas/esm-react-utils": "npm:^3.2.0"
+    "@egen-civitas/esm-routes": "npm:^1.3.2"
+    "@egen-civitas/esm-state": "npm:^1.0.4"
+    "@egen-civitas/esm-styleguide": "npm:^7.8.1"
     "@egen-civitas/esm-tenant": "npm:^1.1.0"
     "@egen-civitas/esm-translations": "npm:^1.0.5"
-    "@egen-civitas/esm-utils": "npm:^2.0.0"
+    "@egen-civitas/esm-utils": "npm:^2.0.1"
     "@egen/ui-kit": "workspace:*"
     cross-env: "npm:^10.1.0"
     dayjs: "npm:^1.11.10"
@@ -1753,7 +1750,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.2"
     "@egen-civitas/esm-extensions": ">=2.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.2"
-    "@egen-civitas/esm-framework": ^6.1.0
+    "@egen-civitas/esm-framework": ^7.0.0
     "@egen-civitas/esm-globals": ">=2.0.0"
     "@egen-civitas/esm-navigation": ">=1.0.2"
     "@egen-civitas/esm-react-utils": ">=3.0.0"
@@ -1776,27 +1773,27 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@egen/esm-login-app@workspace:packages/apps/esm-login-app"
   dependencies:
-    "@egen-civitas/esm-api": "npm:^3.1.0"
-    "@egen-civitas/esm-config": "npm:^2.0.0"
-    "@egen-civitas/esm-context": "npm:^1.0.3"
-    "@egen-civitas/esm-data-api": "npm:^3.0.0"
-    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.0"
-    "@egen-civitas/esm-error-handling": "npm:^1.0.2"
+    "@egen-civitas/esm-api": "npm:^4.0.0"
+    "@egen-civitas/esm-config": "npm:^2.0.1"
+    "@egen-civitas/esm-context": "npm:^1.0.4"
+    "@egen-civitas/esm-data-api": "npm:^3.0.1"
+    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.1"
+    "@egen-civitas/esm-error-handling": "npm:^1.0.3"
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
-    "@egen-civitas/esm-extensions": "npm:^2.7.0"
-    "@egen-civitas/esm-feature-flags": "npm:^1.0.3"
-    "@egen-civitas/esm-framework": "npm:^6.1.0"
-    "@egen-civitas/esm-globals": "npm:^2.8.0"
-    "@egen-civitas/esm-navigation": "npm:^1.1.0"
-    "@egen-civitas/esm-offline": "npm:^1.0.4"
-    "@egen-civitas/esm-react-utils": "npm:^3.1.0"
-    "@egen-civitas/esm-routes": "npm:^1.3.1"
-    "@egen-civitas/esm-state": "npm:^1.0.3"
-    "@egen-civitas/esm-styleguide": "npm:^7.8.0"
+    "@egen-civitas/esm-extensions": "npm:^2.7.1"
+    "@egen-civitas/esm-feature-flags": "npm:^1.0.4"
+    "@egen-civitas/esm-framework": "npm:^7.0.0"
+    "@egen-civitas/esm-globals": "npm:^3.0.0"
+    "@egen-civitas/esm-navigation": "npm:^1.1.1"
+    "@egen-civitas/esm-offline": "npm:^1.0.5"
+    "@egen-civitas/esm-react-utils": "npm:^3.2.0"
+    "@egen-civitas/esm-routes": "npm:^1.3.2"
+    "@egen-civitas/esm-state": "npm:^1.0.4"
+    "@egen-civitas/esm-styleguide": "npm:^7.8.1"
     "@egen-civitas/esm-tenant": "npm:^1.1.0"
-    "@egen-civitas/esm-theme": "npm:^2.1.0"
+    "@egen-civitas/esm-theme": "npm:^3.0.0"
     "@egen-civitas/esm-translations": "npm:^1.0.5"
-    "@egen-civitas/esm-utils": "npm:^2.0.0"
+    "@egen-civitas/esm-utils": "npm:^2.0.1"
     "@egen-civitas/tailwind-preset": "npm:^3.2.0"
     "@egen/ui-kit": "workspace:*"
     "@hookform/resolvers": "npm:^7.0.9"
@@ -1831,7 +1828,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.2"
     "@egen-civitas/esm-extensions": ">=2.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.2"
-    "@egen-civitas/esm-framework": ^6.1.0
+    "@egen-civitas/esm-framework": ^7.0.0
     "@egen-civitas/esm-globals": ">=2.0.0"
     "@egen-civitas/esm-navigation": ">=1.0.2"
     "@egen-civitas/esm-react-utils": ">=3.0.0"
@@ -1856,26 +1853,26 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@egen/esm-logs-app@workspace:packages/apps/esm-logs-app"
   dependencies:
-    "@egen-civitas/esm-api": "npm:^3.1.0"
-    "@egen-civitas/esm-config": "npm:^2.0.0"
-    "@egen-civitas/esm-context": "npm:^1.0.3"
-    "@egen-civitas/esm-data-api": "npm:^3.0.0"
-    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.0"
-    "@egen-civitas/esm-error-handling": "npm:^1.0.2"
+    "@egen-civitas/esm-api": "npm:^4.0.0"
+    "@egen-civitas/esm-config": "npm:^2.0.1"
+    "@egen-civitas/esm-context": "npm:^1.0.4"
+    "@egen-civitas/esm-data-api": "npm:^3.0.1"
+    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.1"
+    "@egen-civitas/esm-error-handling": "npm:^1.0.3"
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
-    "@egen-civitas/esm-extensions": "npm:^2.7.0"
-    "@egen-civitas/esm-feature-flags": "npm:^1.0.3"
-    "@egen-civitas/esm-framework": "npm:^6.1.0"
-    "@egen-civitas/esm-globals": "npm:^2.8.0"
-    "@egen-civitas/esm-navigation": "npm:^1.1.0"
-    "@egen-civitas/esm-offline": "npm:^1.0.4"
-    "@egen-civitas/esm-react-utils": "npm:^3.1.0"
-    "@egen-civitas/esm-routes": "npm:^1.3.1"
-    "@egen-civitas/esm-state": "npm:^1.0.3"
-    "@egen-civitas/esm-styleguide": "npm:^7.8.0"
+    "@egen-civitas/esm-extensions": "npm:^2.7.1"
+    "@egen-civitas/esm-feature-flags": "npm:^1.0.4"
+    "@egen-civitas/esm-framework": "npm:^7.0.0"
+    "@egen-civitas/esm-globals": "npm:^3.0.0"
+    "@egen-civitas/esm-navigation": "npm:^1.1.1"
+    "@egen-civitas/esm-offline": "npm:^1.0.5"
+    "@egen-civitas/esm-react-utils": "npm:^3.2.0"
+    "@egen-civitas/esm-routes": "npm:^1.3.2"
+    "@egen-civitas/esm-state": "npm:^1.0.4"
+    "@egen-civitas/esm-styleguide": "npm:^7.8.1"
     "@egen-civitas/esm-tenant": "npm:^1.1.0"
     "@egen-civitas/esm-translations": "npm:^1.0.5"
-    "@egen-civitas/esm-utils": "npm:^2.0.0"
+    "@egen-civitas/esm-utils": "npm:^2.0.1"
     cross-env: "npm:^10.1.0"
     dayjs: "npm:^1.11.10"
     happy-dom: "npm:^21.0.4"
@@ -1899,7 +1896,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.2"
     "@egen-civitas/esm-extensions": ">=2.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.2"
-    "@egen-civitas/esm-framework": ^6.1.0
+    "@egen-civitas/esm-framework": ^7.0.0
     "@egen-civitas/esm-globals": ">=2.0.0"
     "@egen-civitas/esm-navigation": ">=1.0.2"
     "@egen-civitas/esm-react-utils": ">=3.0.0"
@@ -1923,26 +1920,26 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@egen/esm-navigation-app@workspace:packages/apps/esm-navigation-app"
   dependencies:
-    "@egen-civitas/esm-api": "npm:^3.1.0"
-    "@egen-civitas/esm-config": "npm:^2.0.0"
-    "@egen-civitas/esm-context": "npm:^1.0.3"
-    "@egen-civitas/esm-data-api": "npm:^3.0.0"
-    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.0"
-    "@egen-civitas/esm-error-handling": "npm:^1.0.2"
+    "@egen-civitas/esm-api": "npm:^4.0.0"
+    "@egen-civitas/esm-config": "npm:^2.0.1"
+    "@egen-civitas/esm-context": "npm:^1.0.4"
+    "@egen-civitas/esm-data-api": "npm:^3.0.1"
+    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.1"
+    "@egen-civitas/esm-error-handling": "npm:^1.0.3"
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
-    "@egen-civitas/esm-extensions": "npm:^2.7.0"
-    "@egen-civitas/esm-feature-flags": "npm:^1.0.3"
-    "@egen-civitas/esm-framework": "npm:^6.1.0"
-    "@egen-civitas/esm-globals": "npm:^2.8.0"
-    "@egen-civitas/esm-navigation": "npm:^1.1.0"
-    "@egen-civitas/esm-offline": "npm:^1.0.4"
-    "@egen-civitas/esm-react-utils": "npm:^3.1.0"
-    "@egen-civitas/esm-routes": "npm:^1.3.1"
-    "@egen-civitas/esm-state": "npm:^1.0.3"
-    "@egen-civitas/esm-styleguide": "npm:^7.8.0"
+    "@egen-civitas/esm-extensions": "npm:^2.7.1"
+    "@egen-civitas/esm-feature-flags": "npm:^1.0.4"
+    "@egen-civitas/esm-framework": "npm:^7.0.0"
+    "@egen-civitas/esm-globals": "npm:^3.0.0"
+    "@egen-civitas/esm-navigation": "npm:^1.1.1"
+    "@egen-civitas/esm-offline": "npm:^1.0.5"
+    "@egen-civitas/esm-react-utils": "npm:^3.2.0"
+    "@egen-civitas/esm-routes": "npm:^1.3.2"
+    "@egen-civitas/esm-state": "npm:^1.0.4"
+    "@egen-civitas/esm-styleguide": "npm:^7.8.1"
     "@egen-civitas/esm-tenant": "npm:^1.1.0"
     "@egen-civitas/esm-translations": "npm:^1.0.5"
-    "@egen-civitas/esm-utils": "npm:^2.0.0"
+    "@egen-civitas/esm-utils": "npm:^2.0.1"
     "@egen/ui-kit": "workspace:*"
     cross-env: "npm:^10.1.0"
     dayjs: "npm:^1.11.10"
@@ -1968,7 +1965,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.2"
     "@egen-civitas/esm-extensions": ">=2.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.2"
-    "@egen-civitas/esm-framework": ^6.1.0
+    "@egen-civitas/esm-framework": ^7.0.0
     "@egen-civitas/esm-globals": ">=2.0.0"
     "@egen-civitas/esm-navigation": ">=1.0.2"
     "@egen-civitas/esm-react-utils": ">=3.0.0"
@@ -1991,26 +1988,26 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@egen/esm-not-found-app@workspace:packages/apps/esm-not-found-app"
   dependencies:
-    "@egen-civitas/esm-api": "npm:^3.1.0"
-    "@egen-civitas/esm-config": "npm:^2.0.0"
-    "@egen-civitas/esm-context": "npm:^1.0.3"
-    "@egen-civitas/esm-data-api": "npm:^3.0.0"
-    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.0"
-    "@egen-civitas/esm-error-handling": "npm:^1.0.2"
+    "@egen-civitas/esm-api": "npm:^4.0.0"
+    "@egen-civitas/esm-config": "npm:^2.0.1"
+    "@egen-civitas/esm-context": "npm:^1.0.4"
+    "@egen-civitas/esm-data-api": "npm:^3.0.1"
+    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.1"
+    "@egen-civitas/esm-error-handling": "npm:^1.0.3"
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
-    "@egen-civitas/esm-extensions": "npm:^2.7.0"
-    "@egen-civitas/esm-feature-flags": "npm:^1.0.3"
-    "@egen-civitas/esm-framework": "npm:^6.1.0"
-    "@egen-civitas/esm-globals": "npm:^2.8.0"
-    "@egen-civitas/esm-navigation": "npm:^1.1.0"
-    "@egen-civitas/esm-offline": "npm:^1.0.4"
-    "@egen-civitas/esm-react-utils": "npm:^3.1.0"
-    "@egen-civitas/esm-routes": "npm:^1.3.1"
-    "@egen-civitas/esm-state": "npm:^1.0.3"
+    "@egen-civitas/esm-extensions": "npm:^2.7.1"
+    "@egen-civitas/esm-feature-flags": "npm:^1.0.4"
+    "@egen-civitas/esm-framework": "npm:^7.0.0"
+    "@egen-civitas/esm-globals": "npm:^3.0.0"
+    "@egen-civitas/esm-navigation": "npm:^1.1.1"
+    "@egen-civitas/esm-offline": "npm:^1.0.5"
+    "@egen-civitas/esm-react-utils": "npm:^3.2.0"
+    "@egen-civitas/esm-routes": "npm:^1.3.2"
+    "@egen-civitas/esm-state": "npm:^1.0.4"
     "@egen-civitas/esm-tenant": "npm:^1.1.0"
-    "@egen-civitas/esm-theme": "npm:^2.1.0"
+    "@egen-civitas/esm-theme": "npm:^3.0.0"
     "@egen-civitas/esm-translations": "npm:^1.0.5"
-    "@egen-civitas/esm-utils": "npm:^2.0.0"
+    "@egen-civitas/esm-utils": "npm:^2.0.1"
     "@vitest/coverage-v8": "npm:^5.1.2"
     cross-env: "npm:^10.1.0"
     dayjs: "npm:^1.11.10"
@@ -2035,7 +2032,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.2"
     "@egen-civitas/esm-extensions": ">=2.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.2"
-    "@egen-civitas/esm-framework": ^6.1.0
+    "@egen-civitas/esm-framework": ^7.0.0
     "@egen-civitas/esm-globals": ">=2.0.0"
     "@egen-civitas/esm-navigation": ">=1.0.2"
     "@egen-civitas/esm-react-utils": ">=3.0.0"
@@ -2059,26 +2056,26 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@egen/esm-notifications-app@workspace:packages/apps/esm-notifications-app"
   dependencies:
-    "@egen-civitas/esm-api": "npm:^3.1.0"
-    "@egen-civitas/esm-config": "npm:^2.0.0"
-    "@egen-civitas/esm-context": "npm:^1.0.3"
-    "@egen-civitas/esm-data-api": "npm:^3.0.0"
-    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.0"
-    "@egen-civitas/esm-error-handling": "npm:^1.0.2"
+    "@egen-civitas/esm-api": "npm:^4.0.0"
+    "@egen-civitas/esm-config": "npm:^2.0.1"
+    "@egen-civitas/esm-context": "npm:^1.0.4"
+    "@egen-civitas/esm-data-api": "npm:^3.0.1"
+    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.1"
+    "@egen-civitas/esm-error-handling": "npm:^1.0.3"
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
-    "@egen-civitas/esm-extensions": "npm:^2.7.0"
-    "@egen-civitas/esm-feature-flags": "npm:^1.0.3"
-    "@egen-civitas/esm-framework": "npm:^6.1.0"
-    "@egen-civitas/esm-globals": "npm:^2.8.0"
-    "@egen-civitas/esm-navigation": "npm:^1.1.0"
-    "@egen-civitas/esm-offline": "npm:^1.0.4"
-    "@egen-civitas/esm-react-utils": "npm:^3.1.0"
-    "@egen-civitas/esm-routes": "npm:^1.3.1"
-    "@egen-civitas/esm-state": "npm:^1.0.3"
-    "@egen-civitas/esm-styleguide": "npm:^7.8.0"
+    "@egen-civitas/esm-extensions": "npm:^2.7.1"
+    "@egen-civitas/esm-feature-flags": "npm:^1.0.4"
+    "@egen-civitas/esm-framework": "npm:^7.0.0"
+    "@egen-civitas/esm-globals": "npm:^3.0.0"
+    "@egen-civitas/esm-navigation": "npm:^1.1.1"
+    "@egen-civitas/esm-offline": "npm:^1.0.5"
+    "@egen-civitas/esm-react-utils": "npm:^3.2.0"
+    "@egen-civitas/esm-routes": "npm:^1.3.2"
+    "@egen-civitas/esm-state": "npm:^1.0.4"
+    "@egen-civitas/esm-styleguide": "npm:^7.8.1"
     "@egen-civitas/esm-tenant": "npm:^1.1.0"
     "@egen-civitas/esm-translations": "npm:^1.0.5"
-    "@egen-civitas/esm-utils": "npm:^2.0.0"
+    "@egen-civitas/esm-utils": "npm:^2.0.1"
     cross-env: "npm:^10.1.0"
     dayjs: "npm:^1.11.10"
     happy-dom: "npm:^21.0.4"
@@ -2102,7 +2099,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.2"
     "@egen-civitas/esm-extensions": ">=2.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.2"
-    "@egen-civitas/esm-framework": ^6.1.0
+    "@egen-civitas/esm-framework": ^7.0.0
     "@egen-civitas/esm-globals": ">=2.0.0"
     "@egen-civitas/esm-navigation": ">=1.0.2"
     "@egen-civitas/esm-react-utils": ">=3.0.0"
@@ -2126,26 +2123,26 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@egen/esm-offline-tools-app@workspace:packages/apps/esm-offline-tools-app"
   dependencies:
-    "@egen-civitas/esm-api": "npm:^3.1.0"
-    "@egen-civitas/esm-config": "npm:^2.0.0"
-    "@egen-civitas/esm-context": "npm:^1.0.3"
-    "@egen-civitas/esm-data-api": "npm:^3.0.0"
-    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.0"
-    "@egen-civitas/esm-error-handling": "npm:^1.0.2"
+    "@egen-civitas/esm-api": "npm:^4.0.0"
+    "@egen-civitas/esm-config": "npm:^2.0.1"
+    "@egen-civitas/esm-context": "npm:^1.0.4"
+    "@egen-civitas/esm-data-api": "npm:^3.0.1"
+    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.1"
+    "@egen-civitas/esm-error-handling": "npm:^1.0.3"
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
-    "@egen-civitas/esm-extensions": "npm:^2.7.0"
-    "@egen-civitas/esm-feature-flags": "npm:^1.0.3"
-    "@egen-civitas/esm-framework": "npm:^6.1.0"
-    "@egen-civitas/esm-globals": "npm:^2.8.0"
-    "@egen-civitas/esm-navigation": "npm:^1.1.0"
-    "@egen-civitas/esm-offline": "npm:^1.0.4"
-    "@egen-civitas/esm-react-utils": "npm:^3.1.0"
-    "@egen-civitas/esm-routes": "npm:^1.3.1"
-    "@egen-civitas/esm-state": "npm:^1.0.3"
-    "@egen-civitas/esm-styleguide": "npm:^7.8.0"
+    "@egen-civitas/esm-extensions": "npm:^2.7.1"
+    "@egen-civitas/esm-feature-flags": "npm:^1.0.4"
+    "@egen-civitas/esm-framework": "npm:^7.0.0"
+    "@egen-civitas/esm-globals": "npm:^3.0.0"
+    "@egen-civitas/esm-navigation": "npm:^1.1.1"
+    "@egen-civitas/esm-offline": "npm:^1.0.5"
+    "@egen-civitas/esm-react-utils": "npm:^3.2.0"
+    "@egen-civitas/esm-routes": "npm:^1.3.2"
+    "@egen-civitas/esm-state": "npm:^1.0.4"
+    "@egen-civitas/esm-styleguide": "npm:^7.8.1"
     "@egen-civitas/esm-tenant": "npm:^1.1.0"
     "@egen-civitas/esm-translations": "npm:^1.0.5"
-    "@egen-civitas/esm-utils": "npm:^2.0.0"
+    "@egen-civitas/esm-utils": "npm:^2.0.1"
     "@egen/ui-kit": "workspace:*"
     "@types/lodash-es": "npm:^4.17.12"
     "@vitest/coverage-v8": "npm:^5.1.2"
@@ -2174,7 +2171,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.2"
     "@egen-civitas/esm-extensions": ">=2.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.2"
-    "@egen-civitas/esm-framework": ^6.1.0
+    "@egen-civitas/esm-framework": ^7.0.0
     "@egen-civitas/esm-globals": ">=2.0.0"
     "@egen-civitas/esm-navigation": ">=1.0.2"
     "@egen-civitas/esm-react-utils": ">=3.0.0"
@@ -2198,27 +2195,27 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@egen/esm-primary-navigation-app@workspace:packages/apps/esm-primary-navigation-app"
   dependencies:
-    "@egen-civitas/esm-api": "npm:^3.1.0"
-    "@egen-civitas/esm-config": "npm:^2.0.0"
-    "@egen-civitas/esm-context": "npm:^1.0.3"
-    "@egen-civitas/esm-data-api": "npm:^3.0.0"
-    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.0"
-    "@egen-civitas/esm-error-handling": "npm:^1.0.2"
+    "@egen-civitas/esm-api": "npm:^4.0.0"
+    "@egen-civitas/esm-config": "npm:^2.0.1"
+    "@egen-civitas/esm-context": "npm:^1.0.4"
+    "@egen-civitas/esm-data-api": "npm:^3.0.1"
+    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.1"
+    "@egen-civitas/esm-error-handling": "npm:^1.0.3"
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
-    "@egen-civitas/esm-extensions": "npm:^2.7.0"
-    "@egen-civitas/esm-feature-flags": "npm:^1.0.3"
-    "@egen-civitas/esm-framework": "npm:^6.1.0"
-    "@egen-civitas/esm-globals": "npm:^2.8.0"
-    "@egen-civitas/esm-navigation": "npm:^1.1.0"
-    "@egen-civitas/esm-offline": "npm:^1.0.4"
-    "@egen-civitas/esm-react-utils": "npm:^3.1.0"
-    "@egen-civitas/esm-routes": "npm:^1.3.1"
-    "@egen-civitas/esm-state": "npm:^1.0.3"
-    "@egen-civitas/esm-styleguide": "npm:^7.8.0"
+    "@egen-civitas/esm-extensions": "npm:^2.7.1"
+    "@egen-civitas/esm-feature-flags": "npm:^1.0.4"
+    "@egen-civitas/esm-framework": "npm:^7.0.0"
+    "@egen-civitas/esm-globals": "npm:^3.0.0"
+    "@egen-civitas/esm-navigation": "npm:^1.1.1"
+    "@egen-civitas/esm-offline": "npm:^1.0.5"
+    "@egen-civitas/esm-react-utils": "npm:^3.2.0"
+    "@egen-civitas/esm-routes": "npm:^1.3.2"
+    "@egen-civitas/esm-state": "npm:^1.0.4"
+    "@egen-civitas/esm-styleguide": "npm:^7.8.1"
     "@egen-civitas/esm-tenant": "npm:^1.1.0"
-    "@egen-civitas/esm-theme": "npm:^2.1.0"
+    "@egen-civitas/esm-theme": "npm:^3.0.0"
     "@egen-civitas/esm-translations": "npm:^1.0.5"
-    "@egen-civitas/esm-utils": "npm:^2.0.0"
+    "@egen-civitas/esm-utils": "npm:^2.0.1"
     "@egen-civitas/tailwind-preset": "npm:^3.2.0"
     "@radix-ui/react-slot": "npm:^1.5.0"
     "@vitest/coverage-v8": "npm:^5.1.2"
@@ -2245,7 +2242,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.2"
     "@egen-civitas/esm-extensions": ">=2.3.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.2"
-    "@egen-civitas/esm-framework": ^6.1.0
+    "@egen-civitas/esm-framework": ^7.0.0
     "@egen-civitas/esm-globals": ">=2.0.0"
     "@egen-civitas/esm-navigation": ">=1.0.2"
     "@egen-civitas/esm-react-utils": ">=3.0.0"
@@ -2270,26 +2267,26 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@egen/esm-quick-access-app@workspace:packages/apps/esm-quick-access-app"
   dependencies:
-    "@egen-civitas/esm-api": "npm:^3.1.0"
-    "@egen-civitas/esm-config": "npm:^2.0.0"
-    "@egen-civitas/esm-context": "npm:^1.0.3"
-    "@egen-civitas/esm-data-api": "npm:^3.0.0"
-    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.0"
-    "@egen-civitas/esm-error-handling": "npm:^1.0.2"
+    "@egen-civitas/esm-api": "npm:^4.0.0"
+    "@egen-civitas/esm-config": "npm:^2.0.1"
+    "@egen-civitas/esm-context": "npm:^1.0.4"
+    "@egen-civitas/esm-data-api": "npm:^3.0.1"
+    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.1"
+    "@egen-civitas/esm-error-handling": "npm:^1.0.3"
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
-    "@egen-civitas/esm-extensions": "npm:^2.7.0"
-    "@egen-civitas/esm-feature-flags": "npm:^1.0.3"
-    "@egen-civitas/esm-framework": "npm:^6.1.0"
-    "@egen-civitas/esm-globals": "npm:^2.8.0"
-    "@egen-civitas/esm-navigation": "npm:^1.1.0"
-    "@egen-civitas/esm-offline": "npm:^1.0.4"
-    "@egen-civitas/esm-react-utils": "npm:^3.1.0"
-    "@egen-civitas/esm-routes": "npm:^1.3.1"
-    "@egen-civitas/esm-state": "npm:^1.0.3"
-    "@egen-civitas/esm-styleguide": "npm:^7.8.0"
+    "@egen-civitas/esm-extensions": "npm:^2.7.1"
+    "@egen-civitas/esm-feature-flags": "npm:^1.0.4"
+    "@egen-civitas/esm-framework": "npm:^7.0.0"
+    "@egen-civitas/esm-globals": "npm:^3.0.0"
+    "@egen-civitas/esm-navigation": "npm:^1.1.1"
+    "@egen-civitas/esm-offline": "npm:^1.0.5"
+    "@egen-civitas/esm-react-utils": "npm:^3.2.0"
+    "@egen-civitas/esm-routes": "npm:^1.3.2"
+    "@egen-civitas/esm-state": "npm:^1.0.4"
+    "@egen-civitas/esm-styleguide": "npm:^7.8.1"
     "@egen-civitas/esm-tenant": "npm:^1.1.0"
     "@egen-civitas/esm-translations": "npm:^1.0.5"
-    "@egen-civitas/esm-utils": "npm:^2.0.0"
+    "@egen-civitas/esm-utils": "npm:^2.0.1"
     cross-env: "npm:^10.1.0"
     dayjs: "npm:^1.11.10"
     happy-dom: "npm:^21.0.4"
@@ -2313,7 +2310,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.2"
     "@egen-civitas/esm-extensions": ">=2.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.2"
-    "@egen-civitas/esm-framework": ^6.1.0
+    "@egen-civitas/esm-framework": ^7.0.0
     "@egen-civitas/esm-globals": ">=2.0.0"
     "@egen-civitas/esm-navigation": ">=1.0.2"
     "@egen-civitas/esm-react-utils": ">=3.0.0"
@@ -2337,26 +2334,26 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@egen/esm-search-app@workspace:packages/apps/esm-search-app"
   dependencies:
-    "@egen-civitas/esm-api": "npm:^3.1.0"
-    "@egen-civitas/esm-config": "npm:^2.0.0"
-    "@egen-civitas/esm-context": "npm:^1.0.3"
-    "@egen-civitas/esm-data-api": "npm:^3.0.0"
-    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.0"
-    "@egen-civitas/esm-error-handling": "npm:^1.0.2"
+    "@egen-civitas/esm-api": "npm:^4.0.0"
+    "@egen-civitas/esm-config": "npm:^2.0.1"
+    "@egen-civitas/esm-context": "npm:^1.0.4"
+    "@egen-civitas/esm-data-api": "npm:^3.0.1"
+    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.1"
+    "@egen-civitas/esm-error-handling": "npm:^1.0.3"
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
-    "@egen-civitas/esm-extensions": "npm:^2.7.0"
-    "@egen-civitas/esm-feature-flags": "npm:^1.0.3"
-    "@egen-civitas/esm-framework": "npm:^6.1.0"
-    "@egen-civitas/esm-globals": "npm:^2.8.0"
-    "@egen-civitas/esm-navigation": "npm:^1.1.0"
-    "@egen-civitas/esm-offline": "npm:^1.0.4"
-    "@egen-civitas/esm-react-utils": "npm:^3.1.0"
-    "@egen-civitas/esm-routes": "npm:^1.3.1"
-    "@egen-civitas/esm-state": "npm:^1.0.3"
-    "@egen-civitas/esm-styleguide": "npm:^7.8.0"
+    "@egen-civitas/esm-extensions": "npm:^2.7.1"
+    "@egen-civitas/esm-feature-flags": "npm:^1.0.4"
+    "@egen-civitas/esm-framework": "npm:^7.0.0"
+    "@egen-civitas/esm-globals": "npm:^3.0.0"
+    "@egen-civitas/esm-navigation": "npm:^1.1.1"
+    "@egen-civitas/esm-offline": "npm:^1.0.5"
+    "@egen-civitas/esm-react-utils": "npm:^3.2.0"
+    "@egen-civitas/esm-routes": "npm:^1.3.2"
+    "@egen-civitas/esm-state": "npm:^1.0.4"
+    "@egen-civitas/esm-styleguide": "npm:^7.8.1"
     "@egen-civitas/esm-tenant": "npm:^1.1.0"
     "@egen-civitas/esm-translations": "npm:^1.0.5"
-    "@egen-civitas/esm-utils": "npm:^2.0.0"
+    "@egen-civitas/esm-utils": "npm:^2.0.1"
     "@egen/ui-kit": "workspace:*"
     cross-env: "npm:^10.1.0"
     dayjs: "npm:^1.11.10"
@@ -2382,7 +2379,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.2"
     "@egen-civitas/esm-extensions": ">=2.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.2"
-    "@egen-civitas/esm-framework": ^6.1.0
+    "@egen-civitas/esm-framework": ^7.0.0
     "@egen-civitas/esm-globals": ">=2.0.0"
     "@egen-civitas/esm-navigation": ">=1.0.2"
     "@egen-civitas/esm-react-utils": ">=3.0.0"
@@ -2405,27 +2402,27 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@egen/esm-settings-app@workspace:packages/apps/esm-settings-app"
   dependencies:
-    "@egen-civitas/esm-api": "npm:^3.1.0"
-    "@egen-civitas/esm-config": "npm:^2.0.0"
-    "@egen-civitas/esm-context": "npm:^1.0.3"
-    "@egen-civitas/esm-data-api": "npm:^3.0.0"
-    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.0"
-    "@egen-civitas/esm-error-handling": "npm:^1.0.2"
+    "@egen-civitas/esm-api": "npm:^4.0.0"
+    "@egen-civitas/esm-config": "npm:^2.0.1"
+    "@egen-civitas/esm-context": "npm:^1.0.4"
+    "@egen-civitas/esm-data-api": "npm:^3.0.1"
+    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.1"
+    "@egen-civitas/esm-error-handling": "npm:^1.0.3"
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
-    "@egen-civitas/esm-extensions": "npm:^2.7.0"
-    "@egen-civitas/esm-feature-flags": "npm:^1.0.3"
-    "@egen-civitas/esm-framework": "npm:^6.1.0"
-    "@egen-civitas/esm-globals": "npm:^2.8.0"
-    "@egen-civitas/esm-navigation": "npm:^1.1.0"
-    "@egen-civitas/esm-offline": "npm:^1.0.4"
-    "@egen-civitas/esm-react-utils": "npm:^3.1.0"
-    "@egen-civitas/esm-routes": "npm:^1.3.1"
-    "@egen-civitas/esm-state": "npm:^1.0.3"
-    "@egen-civitas/esm-styleguide": "npm:^7.8.0"
+    "@egen-civitas/esm-extensions": "npm:^2.7.1"
+    "@egen-civitas/esm-feature-flags": "npm:^1.0.4"
+    "@egen-civitas/esm-framework": "npm:^7.0.0"
+    "@egen-civitas/esm-globals": "npm:^3.0.0"
+    "@egen-civitas/esm-navigation": "npm:^1.1.1"
+    "@egen-civitas/esm-offline": "npm:^1.0.5"
+    "@egen-civitas/esm-react-utils": "npm:^3.2.0"
+    "@egen-civitas/esm-routes": "npm:^1.3.2"
+    "@egen-civitas/esm-state": "npm:^1.0.4"
+    "@egen-civitas/esm-styleguide": "npm:^7.8.1"
     "@egen-civitas/esm-tenant": "npm:^1.1.0"
-    "@egen-civitas/esm-theme": "npm:^2.1.0"
+    "@egen-civitas/esm-theme": "npm:^3.0.0"
     "@egen-civitas/esm-translations": "npm:^1.0.5"
-    "@egen-civitas/esm-utils": "npm:^2.0.0"
+    "@egen-civitas/esm-utils": "npm:^2.0.1"
     cross-env: "npm:^10.1.0"
     dayjs: "npm:^1.11.10"
     happy-dom: "npm:^21.0.4"
@@ -2449,7 +2446,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.2"
     "@egen-civitas/esm-extensions": ">=2.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.2"
-    "@egen-civitas/esm-framework": ^6.1.0
+    "@egen-civitas/esm-framework": ^7.0.0
     "@egen-civitas/esm-globals": ">=2.0.0"
     "@egen-civitas/esm-navigation": ">=1.0.2"
     "@egen-civitas/esm-react-utils": ">=3.0.0"
@@ -2474,26 +2471,26 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@egen/esm-side-panel-app@workspace:packages/apps/esm-side-panel-app"
   dependencies:
-    "@egen-civitas/esm-api": "npm:^3.1.0"
-    "@egen-civitas/esm-config": "npm:^2.0.0"
-    "@egen-civitas/esm-context": "npm:^1.0.3"
-    "@egen-civitas/esm-data-api": "npm:^3.0.0"
-    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.0"
-    "@egen-civitas/esm-error-handling": "npm:^1.0.2"
+    "@egen-civitas/esm-api": "npm:^4.0.0"
+    "@egen-civitas/esm-config": "npm:^2.0.1"
+    "@egen-civitas/esm-context": "npm:^1.0.4"
+    "@egen-civitas/esm-data-api": "npm:^3.0.1"
+    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.1"
+    "@egen-civitas/esm-error-handling": "npm:^1.0.3"
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
-    "@egen-civitas/esm-extensions": "npm:^2.7.0"
-    "@egen-civitas/esm-feature-flags": "npm:^1.0.3"
-    "@egen-civitas/esm-framework": "npm:^6.1.0"
-    "@egen-civitas/esm-globals": "npm:^2.8.0"
-    "@egen-civitas/esm-navigation": "npm:^1.1.0"
-    "@egen-civitas/esm-offline": "npm:^1.0.4"
-    "@egen-civitas/esm-react-utils": "npm:^3.1.0"
-    "@egen-civitas/esm-routes": "npm:^1.3.1"
-    "@egen-civitas/esm-state": "npm:^1.0.3"
-    "@egen-civitas/esm-styleguide": "npm:^7.8.0"
+    "@egen-civitas/esm-extensions": "npm:^2.7.1"
+    "@egen-civitas/esm-feature-flags": "npm:^1.0.4"
+    "@egen-civitas/esm-framework": "npm:^7.0.0"
+    "@egen-civitas/esm-globals": "npm:^3.0.0"
+    "@egen-civitas/esm-navigation": "npm:^1.1.1"
+    "@egen-civitas/esm-offline": "npm:^1.0.5"
+    "@egen-civitas/esm-react-utils": "npm:^3.2.0"
+    "@egen-civitas/esm-routes": "npm:^1.3.2"
+    "@egen-civitas/esm-state": "npm:^1.0.4"
+    "@egen-civitas/esm-styleguide": "npm:^7.8.1"
     "@egen-civitas/esm-tenant": "npm:^1.1.0"
     "@egen-civitas/esm-translations": "npm:^1.0.5"
-    "@egen-civitas/esm-utils": "npm:^2.0.0"
+    "@egen-civitas/esm-utils": "npm:^2.0.1"
     cross-env: "npm:^10.1.0"
     dayjs: "npm:^1.11.10"
     happy-dom: "npm:^21.0.4"
@@ -2516,7 +2513,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.2"
     "@egen-civitas/esm-extensions": ">=2.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.2"
-    "@egen-civitas/esm-framework": ^6.1.0
+    "@egen-civitas/esm-framework": ^7.0.0
     "@egen-civitas/esm-globals": ">=2.0.0"
     "@egen-civitas/esm-navigation": ">=1.0.2"
     "@egen-civitas/esm-react-utils": ">=3.0.0"
@@ -2539,27 +2536,27 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@egen/esm-sites-app@workspace:packages/apps/esm-sites-app"
   dependencies:
-    "@egen-civitas/esm-api": "npm:^3.1.0"
-    "@egen-civitas/esm-config": "npm:^2.0.0"
-    "@egen-civitas/esm-context": "npm:^1.0.3"
-    "@egen-civitas/esm-data-api": "npm:^3.0.0"
-    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.0"
-    "@egen-civitas/esm-error-handling": "npm:^1.0.2"
+    "@egen-civitas/esm-api": "npm:^4.0.0"
+    "@egen-civitas/esm-config": "npm:^2.0.1"
+    "@egen-civitas/esm-context": "npm:^1.0.4"
+    "@egen-civitas/esm-data-api": "npm:^3.0.1"
+    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.1"
+    "@egen-civitas/esm-error-handling": "npm:^1.0.3"
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
-    "@egen-civitas/esm-extensions": "npm:^2.7.0"
-    "@egen-civitas/esm-feature-flags": "npm:^1.0.3"
-    "@egen-civitas/esm-framework": "npm:^6.1.0"
-    "@egen-civitas/esm-globals": "npm:^2.8.0"
-    "@egen-civitas/esm-navigation": "npm:^1.1.0"
-    "@egen-civitas/esm-offline": "npm:^1.0.4"
-    "@egen-civitas/esm-react-utils": "npm:^3.1.0"
-    "@egen-civitas/esm-routes": "npm:^1.3.1"
-    "@egen-civitas/esm-state": "npm:^1.0.3"
-    "@egen-civitas/esm-styleguide": "npm:^7.8.0"
+    "@egen-civitas/esm-extensions": "npm:^2.7.1"
+    "@egen-civitas/esm-feature-flags": "npm:^1.0.4"
+    "@egen-civitas/esm-framework": "npm:^7.0.0"
+    "@egen-civitas/esm-globals": "npm:^3.0.0"
+    "@egen-civitas/esm-navigation": "npm:^1.1.1"
+    "@egen-civitas/esm-offline": "npm:^1.0.5"
+    "@egen-civitas/esm-react-utils": "npm:^3.2.0"
+    "@egen-civitas/esm-routes": "npm:^1.3.2"
+    "@egen-civitas/esm-state": "npm:^1.0.4"
+    "@egen-civitas/esm-styleguide": "npm:^7.8.1"
     "@egen-civitas/esm-tenant": "npm:^1.1.0"
-    "@egen-civitas/esm-theme": "npm:^2.1.0"
+    "@egen-civitas/esm-theme": "npm:^3.0.0"
     "@egen-civitas/esm-translations": "npm:^1.0.5"
-    "@egen-civitas/esm-utils": "npm:^2.0.0"
+    "@egen-civitas/esm-utils": "npm:^2.0.1"
     "@egen-civitas/tailwind-preset": "npm:^3.2.0"
     "@vitest/coverage-v8": "npm:^5.1.2"
     cross-env: "npm:^10.1.0"
@@ -2586,7 +2583,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.2"
     "@egen-civitas/esm-extensions": ">=2.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.2"
-    "@egen-civitas/esm-framework": ^6.1.0
+    "@egen-civitas/esm-framework": ^7.0.0
     "@egen-civitas/esm-globals": ">=2.0.0"
     "@egen-civitas/esm-navigation": ">=1.0.2"
     "@egen-civitas/esm-react-utils": ">=3.0.0"
@@ -2611,26 +2608,26 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@egen/esm-spaces-sites-app@workspace:packages/apps/esm-spaces-sites-app"
   dependencies:
-    "@egen-civitas/esm-api": "npm:^3.1.0"
-    "@egen-civitas/esm-config": "npm:^2.0.0"
-    "@egen-civitas/esm-context": "npm:^1.0.3"
-    "@egen-civitas/esm-data-api": "npm:^3.0.0"
-    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.0"
-    "@egen-civitas/esm-error-handling": "npm:^1.0.2"
+    "@egen-civitas/esm-api": "npm:^4.0.0"
+    "@egen-civitas/esm-config": "npm:^2.0.1"
+    "@egen-civitas/esm-context": "npm:^1.0.4"
+    "@egen-civitas/esm-data-api": "npm:^3.0.1"
+    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.1"
+    "@egen-civitas/esm-error-handling": "npm:^1.0.3"
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
-    "@egen-civitas/esm-extensions": "npm:^2.7.0"
-    "@egen-civitas/esm-feature-flags": "npm:^1.0.3"
-    "@egen-civitas/esm-framework": "npm:^6.1.0"
-    "@egen-civitas/esm-globals": "npm:^2.8.0"
-    "@egen-civitas/esm-navigation": "npm:^1.1.0"
-    "@egen-civitas/esm-offline": "npm:^1.0.4"
-    "@egen-civitas/esm-react-utils": "npm:^3.1.0"
-    "@egen-civitas/esm-routes": "npm:^1.3.1"
-    "@egen-civitas/esm-state": "npm:^1.0.3"
-    "@egen-civitas/esm-styleguide": "npm:^7.8.0"
+    "@egen-civitas/esm-extensions": "npm:^2.7.1"
+    "@egen-civitas/esm-feature-flags": "npm:^1.0.4"
+    "@egen-civitas/esm-framework": "npm:^7.0.0"
+    "@egen-civitas/esm-globals": "npm:^3.0.0"
+    "@egen-civitas/esm-navigation": "npm:^1.1.1"
+    "@egen-civitas/esm-offline": "npm:^1.0.5"
+    "@egen-civitas/esm-react-utils": "npm:^3.2.0"
+    "@egen-civitas/esm-routes": "npm:^1.3.2"
+    "@egen-civitas/esm-state": "npm:^1.0.4"
+    "@egen-civitas/esm-styleguide": "npm:^7.8.1"
     "@egen-civitas/esm-tenant": "npm:^1.1.0"
     "@egen-civitas/esm-translations": "npm:^1.0.5"
-    "@egen-civitas/esm-utils": "npm:^2.0.0"
+    "@egen-civitas/esm-utils": "npm:^2.0.1"
     cross-env: "npm:^10.1.0"
     dayjs: "npm:^1.11.10"
     happy-dom: "npm:^21.0.4"
@@ -2655,7 +2652,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.2"
     "@egen-civitas/esm-extensions": ">=2.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.2"
-    "@egen-civitas/esm-framework": ^6.1.0
+    "@egen-civitas/esm-framework": ^7.0.0
     "@egen-civitas/esm-globals": ">=2.0.0"
     "@egen-civitas/esm-navigation": ">=1.0.2"
     "@egen-civitas/esm-react-utils": ">=3.0.0"
@@ -2678,26 +2675,26 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@egen/esm-tenant-routing-app@workspace:packages/apps/esm-tenant-routing-app"
   dependencies:
-    "@egen-civitas/esm-api": "npm:^3.1.0"
-    "@egen-civitas/esm-config": "npm:^2.0.0"
-    "@egen-civitas/esm-context": "npm:^1.0.3"
-    "@egen-civitas/esm-data-api": "npm:^3.0.0"
-    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.0"
-    "@egen-civitas/esm-error-handling": "npm:^1.0.2"
+    "@egen-civitas/esm-api": "npm:^4.0.0"
+    "@egen-civitas/esm-config": "npm:^2.0.1"
+    "@egen-civitas/esm-context": "npm:^1.0.4"
+    "@egen-civitas/esm-data-api": "npm:^3.0.1"
+    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.1"
+    "@egen-civitas/esm-error-handling": "npm:^1.0.3"
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
-    "@egen-civitas/esm-extensions": "npm:^2.7.0"
-    "@egen-civitas/esm-feature-flags": "npm:^1.0.3"
-    "@egen-civitas/esm-framework": "npm:^6.1.0"
-    "@egen-civitas/esm-globals": "npm:^2.8.0"
-    "@egen-civitas/esm-navigation": "npm:^1.1.0"
-    "@egen-civitas/esm-offline": "npm:^1.0.4"
-    "@egen-civitas/esm-react-utils": "npm:^3.1.0"
-    "@egen-civitas/esm-routes": "npm:^1.3.1"
-    "@egen-civitas/esm-state": "npm:^1.0.3"
+    "@egen-civitas/esm-extensions": "npm:^2.7.1"
+    "@egen-civitas/esm-feature-flags": "npm:^1.0.4"
+    "@egen-civitas/esm-framework": "npm:^7.0.0"
+    "@egen-civitas/esm-globals": "npm:^3.0.0"
+    "@egen-civitas/esm-navigation": "npm:^1.1.1"
+    "@egen-civitas/esm-offline": "npm:^1.0.5"
+    "@egen-civitas/esm-react-utils": "npm:^3.2.0"
+    "@egen-civitas/esm-routes": "npm:^1.3.2"
+    "@egen-civitas/esm-state": "npm:^1.0.4"
     "@egen-civitas/esm-tenant": "npm:^1.1.0"
-    "@egen-civitas/esm-theme": "npm:^2.1.0"
+    "@egen-civitas/esm-theme": "npm:^3.0.0"
     "@egen-civitas/esm-translations": "npm:^1.0.5"
-    "@egen-civitas/esm-utils": "npm:^2.0.0"
+    "@egen-civitas/esm-utils": "npm:^2.0.1"
     "@vitest/coverage-v8": "npm:^5.1.2"
     cross-env: "npm:^10.1.0"
     dayjs: "npm:^1.11.10"
@@ -2722,7 +2719,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.2"
     "@egen-civitas/esm-extensions": ">=2.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.2"
-    "@egen-civitas/esm-framework": ^6.1.0
+    "@egen-civitas/esm-framework": ^7.0.0
     "@egen-civitas/esm-globals": ">=2.0.0"
     "@egen-civitas/esm-navigation": ">=1.0.2"
     "@egen-civitas/esm-react-utils": ">=3.0.0"
@@ -2747,27 +2744,27 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@egen/esm-ui-kit-app@workspace:packages/apps/esm-ui-kit-app"
   dependencies:
-    "@egen-civitas/esm-api": "npm:^3.1.0"
-    "@egen-civitas/esm-config": "npm:^2.0.0"
-    "@egen-civitas/esm-context": "npm:^1.0.3"
-    "@egen-civitas/esm-data-api": "npm:^3.0.0"
-    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.0"
-    "@egen-civitas/esm-error-handling": "npm:^1.0.2"
+    "@egen-civitas/esm-api": "npm:^4.0.0"
+    "@egen-civitas/esm-config": "npm:^2.0.1"
+    "@egen-civitas/esm-context": "npm:^1.0.4"
+    "@egen-civitas/esm-data-api": "npm:^3.0.1"
+    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.1"
+    "@egen-civitas/esm-error-handling": "npm:^1.0.3"
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
-    "@egen-civitas/esm-extensions": "npm:^2.7.0"
-    "@egen-civitas/esm-feature-flags": "npm:^1.0.3"
-    "@egen-civitas/esm-framework": "npm:^6.1.0"
-    "@egen-civitas/esm-globals": "npm:^2.8.0"
-    "@egen-civitas/esm-navigation": "npm:^1.1.0"
-    "@egen-civitas/esm-offline": "npm:^1.0.4"
-    "@egen-civitas/esm-react-utils": "npm:^3.1.0"
-    "@egen-civitas/esm-routes": "npm:^1.3.1"
-    "@egen-civitas/esm-state": "npm:^1.0.3"
-    "@egen-civitas/esm-styleguide": "npm:^7.8.0"
+    "@egen-civitas/esm-extensions": "npm:^2.7.1"
+    "@egen-civitas/esm-feature-flags": "npm:^1.0.4"
+    "@egen-civitas/esm-framework": "npm:^7.0.0"
+    "@egen-civitas/esm-globals": "npm:^3.0.0"
+    "@egen-civitas/esm-navigation": "npm:^1.1.1"
+    "@egen-civitas/esm-offline": "npm:^1.0.5"
+    "@egen-civitas/esm-react-utils": "npm:^3.2.0"
+    "@egen-civitas/esm-routes": "npm:^1.3.2"
+    "@egen-civitas/esm-state": "npm:^1.0.4"
+    "@egen-civitas/esm-styleguide": "npm:^7.8.1"
     "@egen-civitas/esm-tenant": "npm:^1.1.0"
-    "@egen-civitas/esm-theme": "npm:^2.1.0"
+    "@egen-civitas/esm-theme": "npm:^3.0.0"
     "@egen-civitas/esm-translations": "npm:^1.0.5"
-    "@egen-civitas/esm-utils": "npm:^2.0.0"
+    "@egen-civitas/esm-utils": "npm:^2.0.1"
     "@egen/ui-kit": "workspace:*"
     "@vitest/coverage-v8": "npm:^5.1.2"
     cross-env: "npm:^10.1.0"
@@ -2798,7 +2795,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.2"
     "@egen-civitas/esm-extensions": ">=2.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.2"
-    "@egen-civitas/esm-framework": ^6.1.0
+    "@egen-civitas/esm-framework": ^7.0.0
     "@egen-civitas/esm-globals": ">=2.0.0"
     "@egen-civitas/esm-navigation": ">=1.0.2"
     "@egen-civitas/esm-react-utils": ">=3.0.0"
@@ -2824,26 +2821,26 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@egen/esm-user-profile-app@workspace:packages/apps/esm-user-profile-app"
   dependencies:
-    "@egen-civitas/esm-api": "npm:^3.1.0"
-    "@egen-civitas/esm-config": "npm:^2.0.0"
-    "@egen-civitas/esm-context": "npm:^1.0.3"
-    "@egen-civitas/esm-data-api": "npm:^3.0.0"
-    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.0"
-    "@egen-civitas/esm-error-handling": "npm:^1.0.2"
+    "@egen-civitas/esm-api": "npm:^4.0.0"
+    "@egen-civitas/esm-config": "npm:^2.0.1"
+    "@egen-civitas/esm-context": "npm:^1.0.4"
+    "@egen-civitas/esm-data-api": "npm:^3.0.1"
+    "@egen-civitas/esm-dynamic-loading": "npm:^2.2.1"
+    "@egen-civitas/esm-error-handling": "npm:^1.0.3"
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
-    "@egen-civitas/esm-extensions": "npm:^2.7.0"
-    "@egen-civitas/esm-feature-flags": "npm:^1.0.3"
-    "@egen-civitas/esm-framework": "npm:^6.1.0"
-    "@egen-civitas/esm-globals": "npm:^2.8.0"
-    "@egen-civitas/esm-navigation": "npm:^1.1.0"
-    "@egen-civitas/esm-offline": "npm:^1.0.4"
-    "@egen-civitas/esm-react-utils": "npm:^3.1.0"
-    "@egen-civitas/esm-routes": "npm:^1.3.1"
-    "@egen-civitas/esm-state": "npm:^1.0.3"
-    "@egen-civitas/esm-styleguide": "npm:^7.8.0"
+    "@egen-civitas/esm-extensions": "npm:^2.7.1"
+    "@egen-civitas/esm-feature-flags": "npm:^1.0.4"
+    "@egen-civitas/esm-framework": "npm:^7.0.0"
+    "@egen-civitas/esm-globals": "npm:^3.0.0"
+    "@egen-civitas/esm-navigation": "npm:^1.1.1"
+    "@egen-civitas/esm-offline": "npm:^1.0.5"
+    "@egen-civitas/esm-react-utils": "npm:^3.2.0"
+    "@egen-civitas/esm-routes": "npm:^1.3.2"
+    "@egen-civitas/esm-state": "npm:^1.0.4"
+    "@egen-civitas/esm-styleguide": "npm:^7.8.1"
     "@egen-civitas/esm-tenant": "npm:^1.1.0"
     "@egen-civitas/esm-translations": "npm:^1.0.5"
-    "@egen-civitas/esm-utils": "npm:^2.0.0"
+    "@egen-civitas/esm-utils": "npm:^2.0.1"
     "@egen/ui-kit": "workspace:*"
     cross-env: "npm:^10.1.0"
     dayjs: "npm:^1.11.10"
@@ -2869,7 +2866,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.2"
     "@egen-civitas/esm-extensions": ">=2.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.2"
-    "@egen-civitas/esm-framework": ^6.1.0
+    "@egen-civitas/esm-framework": ^7.0.0
     "@egen-civitas/esm-globals": ">=2.0.0"
     "@egen-civitas/esm-navigation": ">=1.0.2"
     "@egen-civitas/esm-react-utils": ">=3.0.0"
