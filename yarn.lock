@@ -1796,7 +1796,7 @@ __metadata:
     "@egen-civitas/esm-utils": "npm:^2.0.1"
     "@egen-civitas/tailwind-preset": "npm:^3.2.0"
     "@egen/ui-kit": "workspace:*"
-    "@hookform/resolvers": "npm:^7.0.9"
+    "@hookform/resolvers": "npm:^7.0.10"
     "@types/canvas-confetti": "npm:^1.9.0"
     "@vitest/coverage-v8": "npm:^5.1.2"
     canvas-confetti: "npm:^1.9.3"
@@ -2897,7 +2897,7 @@ __metadata:
     "@dnd-kit/utilities": "npm:^3.2.2"
     "@egen-civitas/esm-theme": "npm:^2.0.0"
     "@formisch/react": "npm:^1.2.0"
-    "@hookform/resolvers": "npm:^7.0.9"
+    "@hookform/resolvers": "npm:^7.0.10"
     "@shadcn/react": "npm:^0.3.1"
     "@tabler/icons-react": "npm:^3.54.0"
     "@tanstack/react-form": "npm:^1.33.6"
@@ -3429,9 +3429,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@hookform/resolvers@npm:^7.0.9":
-  version: 7.0.9
-  resolution: "@hookform/resolvers@npm:7.0.9"
+"@hookform/resolvers@npm:^7.0.10":
+  version: 7.0.10
+  resolution: "@hookform/resolvers@npm:7.0.10"
   dependencies:
     "@standard-schema/utils": "npm:^0.3.0"
   peerDependencies:
@@ -3506,7 +3506,7 @@ __metadata:
       optional: true
     zod:
       optional: true
-  checksum: 10/d56dc4f92aaea9ad208ab83653abb226d127b29fa09a878429a65a57090650eb540afb70278c67d1b444e8cf8f23e6e8e8e02246d1f604d7f05ee45fe19a53e2
+  checksum: 10/362a7bbdf04e784b5913264d1d3521ceda4ea0074ac3add15f04e98ef0f5e76e55b55da1b17f8ee69c186988ed161e1b9b163f7cdc39626d848c224e619847b1
   languageName: node
   linkType: hard
 
