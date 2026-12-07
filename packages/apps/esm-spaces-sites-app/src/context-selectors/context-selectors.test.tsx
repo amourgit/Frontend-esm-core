@@ -84,6 +84,43 @@ describe('<ContextSelectors />', () => {
     ).toEqual(['default', 'site-1']);
   });
 
+  it("la cascade ne propose que les sites de l'Espace actif", async () => {
+    vi.mocked(useExtensionSlotMeta).mockReturnValue({
+      'site-decl-a': { site: { id: 'site-a', name: 'Site A', spaces: ['espace-a'] } },
+      'site-decl-b': { site: { id: 'site-b', name: 'Site B', spaces: ['espace-b'] } },
+    });
+    render(<ContextSelectors />);
+
+    expect(screen.getByRole('option', { name: 'Site A' })).toBeInTheDocument();
+    expect(screen.queryByRole('option', { name: 'Site B' })).not.toBeInTheDocument();
+
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'espace' }), 'espace-b');
+
+    expect(screen.getByRole('option', { name: 'Site B' })).toBeInTheDocument();
+    expect(screen.queryByRole('option', { name: 'Site A' })).not.toBeInTheDocument();
+  });
+
+  it("showSpaces=false masque le sélecteur d'Espace mais publie les Espaces pour les autres apps", () => {
+    vi.mocked(useConfig).mockReturnValue({ ...baseConfig, selectors: { showSpaces: false, showSites: true } });
+    render(<ContextSelectors />);
+
+    expect(screen.queryByRole('combobox', { name: 'espace' })).not.toBeInTheDocument();
+    expect(state().spaces.map((s) => s.id)).toEqual(['default', 'espace-a', 'espace-b']);
+    expect(state().spaceId).toBe('espace-a');
+  });
+
+  it('« tous les sites » au premier niveau revient au Site PAR DÉFAUT, jamais à « aucun site »', async () => {
+    render(<ContextSelectors />);
+    const cascade = screen.getByRole('combobox', { name: /Site selection/i });
+
+    await userEvent.selectOptions(cascade, 'site-1');
+    expect(state().siteId).toBe('site-1');
+
+    await userEvent.selectOptions(cascade, '');
+    expect(state().siteId).toBe('default');
+    expect(state().siteId).not.toBeNull();
+  });
+
   it('se met à jour à chaud quand la configuration change', () => {
     const { rerender } = render(<ContextSelectors />);
     expect(screen.getAllByRole('option', { name: /Espace B/ })).toHaveLength(1);

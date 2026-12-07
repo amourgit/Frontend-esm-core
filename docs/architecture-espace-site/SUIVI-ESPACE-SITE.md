@@ -8,8 +8,8 @@
 
 | Question | Réponse |
 | --- | --- |
-| Où en est-on ? | Phase 2, étape **2.12** (code en place, **tests à écrire**). Dernier commit poussé : `f9515d7`. |
-| Qu'est-ce qui reste de la phase 2 ? | Tests 2.12 et 2.13, test d'intégration 2.14, README 2.15. |
+| Où en est-on ? | Phase 2, étape **2.13** (2.12 faite). |
+| Qu'est-ce qui reste de la phase 2 ? | Test 2.13, test d'intégration 2.14, README 2.15. |
 | Et après ? | **Phase 3** : framework d'abord (3.1 → 3.6), **publication par le propriétaire**, puis Core (3.7 → 3.13). |
 | Comment travailler ? | `15-guide-de-reprise.md` §3 (environnement), §4 (boucle, push **sans** `--no-verify`), §5 (principes et gabarits de tests), §6 (tests restants). |
 | Fond à ne pas oublier | `14-espaces-et-sites-par-defaut.md` : Espace/Site par défaut, noms dans le `.env` (obligatoires), non déclaré = élément par défaut, aucune structure d'organisation dans le dépôt. |
@@ -98,7 +98,7 @@ Format d'une ligne : `- [ ] **N.M** Titre — _commit/PR :_ — _notes :_`
 - [x] **2.9** Étendre le store existant (sans le casser) — _commit/PR :_ Core, voir §8 — _notes :_ Store `egen-spaces-sites` étendu **sans rien renommer** : `enabled`, `levels`, `version: 1` (état initial éteint), `setContextLevels` (idempotent, aucune référence partagée), `setSpaces` (conserve Espace actif et défaut tant qu'ils existent) ; `boot.ts` publie les niveaux dès le démarrage ; tous les tests existants du store passent (états initiaux adaptés) ; 503 tests
 - [x] **2.10** Publier le store neutre complet — _commit/PR :_ Core, voir §8 — _notes :_ `deriveContributionContext` (niveaux, Espace/Site ACTIFS, défauts, ancêtres du site actif mémoïsés sur (registre, site), niveau éteint = neutre, `overrides` conservés) + `startContextPublisher` (suit le store principal, republie seulement si changé — idempotent ; relit l'état dans l'écouteur car les arguments varient selon l'implémentation du store) ; `boot.ts` le démarre ; `withDefaultsFrom` supprimé ; 510 tests
 - [x] **2.11** Câblage dans `startupApp()` — _commit/PR :_ Core, voir §8 — _notes :_ `kernel/space-sync.ts` : `applyInitialSpace` (URL > mémoire > défaut ; le choix « courant » du store n'est PAS consulté au démarrage car il ne contient que le défaut posé par l'initialisation et masquerait la mémoire) + `startSpaceSync` (store → URL/mémoire en `replaceState` une seule écriture ; URL → store si l'Espace existe ; anti-boucle ; arrêt propre) ; `boot.ts` : la synchronisation ne démarre QU'APRÈS la résolution initiale (sinon la pose du défaut écrasait `?space=` avant lecture) ; tests de bout en bout (URL, mémoire, défaut, éteint) ; 532 tests. Les sites restent suivis par `useSiteFromUrl` (route `/sites/{id}`) et le Site par défaut par le registre
-- [~] **2.12** Sélecteurs : zéro élément, filtrage par espace — _commit/PR :_ — — _notes :_ CODE EN PLACE (avec 2.6 et 2.16) : sélecteur d'Espace toujours rendu (D31), cascade filtrée par l'Espace actif, libellés `useEntityLabel`, flags `selectors.*`, retour au Site par défaut. **RESTE : les tests de composants** (liste exacte dans `15-guide-de-reprise.md` §2 « 2.12 »)
+- [x] **2.12** Sélecteurs : zéro élément, filtrage par espace — _commit/PR :_ voir `git log` (test 2.12) — _notes :_ code en place avec 2.6 et 2.16 ; tests ajoutés dans `context-selectors.test.tsx` : cascade filtrée par l'Espace actif (changement d'Espace), `showSpaces=false` masque le sélecteur mais publie les Espaces, « tous les sites » revient au Site par défaut (jamais `null`) ; `showSites=false` et Espace unique déjà couverts.
 - [~] **2.13** Mode `spaces` : ignorer les sites — _commit/PR :_ — — _notes :_ CODE EN PLACE : `ContextGate level="sites"` ⇒ en mode `spaces` le registre n'est jamais lu, `levels.sites:false`. **RESTE : un test explicite avec des sites dans la config** (`15` §2 « 2.13 »)
 - [ ] **2.14** Test d'intégration du noyau — _commit/PR :_ — _notes :_
 - [ ] **2.15** Documentation et suivi — _commit/PR :_ — _notes :_
