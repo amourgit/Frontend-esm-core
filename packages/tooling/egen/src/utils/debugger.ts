@@ -7,7 +7,9 @@ import {
 import { RspackDevServer } from '@rspack/dev-server';
 import { dirname } from 'node:path';
 import webpack, { type Configuration as WebpackConfiguration } from 'webpack';
-import WebpackDevServer from 'webpack-dev-server';
+import WebpackDevServer, {
+  type Configuration as WebpackDevServerConfiguration,
+} from 'webpack-dev-server';
 import { logInfo } from './logger';
 
 function getWebpackEnv() {
@@ -59,7 +61,10 @@ function startDevServer(configPath: string, port: number, useRspack: boolean = f
       }
     });
 
-    server = new WebpackDevServer(devServerOptions as WebpackDevServer.Configuration, compiler);
+    server = new WebpackDevServer(
+      devServerOptions as WebpackDevServerConfiguration,
+      compiler,
+    );
   } else {
     const compiler = rspack(config as RspackConfiguration);
     compiler.hooks.done.tap('EgenDevServer', () => {
