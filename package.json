@@ -6,7 +6,8 @@
   "workspaces": [
     "packages/apps/*",
     "packages/shell/*",
-    "packages/ui-kit"
+    "packages/ui-kit",
+    "packages/tooling/*"
   ],
   "resolutions": {
     "@types/react": "18.3.25",
@@ -53,7 +54,7 @@
     "verify:naming": "node tools/check-naming.mjs && node --test tools/check-naming.test.mjs"
   },
   "devDependencies": {
-    "@egen-civitas/egen": "^3.4.0",
+    "@egen-civitas/egen": "workspace:*",
     "@egen-civitas/esm-app-shell": "workspace:*",
     "@egen-civitas/rspack-config": "^3.2.0",
     "@playwright/test": "^1.65.1",
