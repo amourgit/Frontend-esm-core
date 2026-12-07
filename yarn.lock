@@ -1159,7 +1159,7 @@ __metadata:
     "@egen-civitas/egen": "workspace:*"
     "@egen-civitas/esm-app-shell": "workspace:*"
     "@egen-civitas/rspack-config": "npm:^3.2.0"
-    "@playwright/test": "npm:^1.65.1"
+    "@playwright/test": "npm:^1.65.2"
     "@rspack/cli": "npm:2.3.4"
     "@rspack/core": "npm:2.3.4"
     "@swc/core": "npm:1.16.22"
@@ -1183,7 +1183,7 @@ __metadata:
     eslint-plugin-react-hooks: "npm:^4.6.2"
     eslint-plugin-testing-library: "npm:^7.16.3"
     fake-indexeddb: "npm:^6.2.9"
-    fork-ts-checker-webpack-plugin: "npm:^9.2.0"
+    fork-ts-checker-webpack-plugin: "npm:^9.2.3"
     husky: "npm:^8.0.3"
     i18next-parser: "npm:^9.4.0"
     identity-obj-proxy: "npm:^3.0.0"
@@ -1828,7 +1828,7 @@ __metadata:
     "@egen-civitas/esm-utils": "npm:^2.0.1"
     "@egen-civitas/tailwind-preset": "npm:^3.2.0"
     "@egen/ui-kit": "workspace:*"
-    "@hookform/resolvers": "npm:^7.0.9"
+    "@hookform/resolvers": "npm:^7.0.10"
     "@types/canvas-confetti": "npm:^1.9.0"
     "@vitest/coverage-v8": "npm:^5.1.2"
     canvas-confetti: "npm:^1.9.3"
@@ -2834,7 +2834,7 @@ __metadata:
     "@egen-civitas/esm-react-utils": "npm:^3.2.0"
     "@egen-civitas/esm-theme": "npm:^3.0.0"
     "@formisch/react": "npm:^1.2.0"
-    "@hookform/resolvers": "npm:^7.0.9"
+    "@hookform/resolvers": "npm:^7.0.10"
     "@shadcn/react": "npm:^0.3.1"
     "@tabler/icons-react": "npm:^3.54.0"
     "@tanstack/react-form": "npm:^1.33.6"
@@ -3366,9 +3366,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@hookform/resolvers@npm:^7.0.9":
-  version: 7.0.9
-  resolution: "@hookform/resolvers@npm:7.0.9"
+"@hookform/resolvers@npm:^7.0.10":
+  version: 7.0.12
+  resolution: "@hookform/resolvers@npm:7.0.12"
   dependencies:
     "@standard-schema/utils": "npm:^0.3.0"
   peerDependencies:
@@ -3443,7 +3443,7 @@ __metadata:
       optional: true
     zod:
       optional: true
-  checksum: 10/d56dc4f92aaea9ad208ab83653abb226d127b29fa09a878429a65a57090650eb540afb70278c67d1b444e8cf8f23e6e8e8e02246d1f604d7f05ee45fe19a53e2
+  checksum: 10/0c3a1025a65b7ae442bb441c86827d62d40e89775ca03bf7c137f8b2c66682055172e923bfe8ba5259a3c79d90ba920f59c9b0823e9423d60a3d514280d96c87
   languageName: node
   linkType: hard
 
@@ -5208,14 +5208,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@playwright/test@npm:^1.65.1":
-  version: 1.65.1
-  resolution: "@playwright/test@npm:1.65.1"
+"@playwright/test@npm:^1.65.2":
+  version: 1.65.2
+  resolution: "@playwright/test@npm:1.65.2"
   dependencies:
-    playwright: "npm:1.65.1"
+    playwright: "npm:1.65.2"
   bin:
     playwright: cli.js
-  checksum: 10/07ed24cf24c018e3f190a9d57efca3a131e8ad4ccbb5b1ec02d4bb5687edc6443a35b6bcac1139a03903add8b0cf33968422a6ca36ef50b929392748de8a423b
+  checksum: 10/11cdf6ae4068d5be0261ac5a685d25a6a2e9132768309169685738803da9daae5211dee0abb54a98454283fa5502e33f193378f02033d1a41dcbc29ad57e5445
   languageName: node
   linkType: hard
 
@@ -14552,9 +14552,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"fork-ts-checker-webpack-plugin@npm:^9.2.0":
-  version: 9.2.0
-  resolution: "fork-ts-checker-webpack-plugin@npm:9.2.0"
+"fork-ts-checker-webpack-plugin@npm:^9.2.3":
+  version: 9.2.4
+  resolution: "fork-ts-checker-webpack-plugin@npm:9.2.4"
   dependencies:
     "@babel/code-frame": "npm:^7.29.7"
     chalk: "npm:^4.1.2"
@@ -14571,7 +14571,7 @@ __metadata:
   peerDependencies:
     typescript: ">3.6.0"
     webpack: ^5.11.0
-  checksum: 10/ebc017e01b61fbf41500682f42b5f00f2af36991bfac9c18589232891406f6b5f66d4c9ffe2e0a38ac481f2bc98f183c219c0442937a91d7b8d5a106a33a7ca1
+  checksum: 10/e66c1973abc8bb4011d04b4623e59f6ecc33190daa8f03ac139c6d260efbb03f65754d7933252d499e0de688bb6f12f92e22b2b47a07acf04fccd2e961603499
   languageName: node
   linkType: hard
 
@@ -18808,23 +18808,23 @@ __metadata:
   languageName: node
   linkType: hard
 
-"playwright-core@npm:1.65.1":
-  version: 1.65.1
-  resolution: "playwright-core@npm:1.65.1"
+"playwright-core@npm:1.65.2":
+  version: 1.65.2
+  resolution: "playwright-core@npm:1.65.2"
   bin:
     playwright-core: cli.js
-  checksum: 10/aa79963cd789367a2ad882cce60e74dd5006129651da8395106b8b1c1a718b95565501943dd35c9d71944698d4afd122f59a0a930635b634841a0b38fe66255d
+  checksum: 10/e48bdde4e248473231283b530ab90e95fd671e6e63a71676d73ec686aa92d9760ba21381beb84548079c264d836863f3a047df8d9604e716ba8f819a24f45b56
   languageName: node
   linkType: hard
 
-"playwright@npm:1.65.1":
-  version: 1.65.1
-  resolution: "playwright@npm:1.65.1"
+"playwright@npm:1.65.2":
+  version: 1.65.2
+  resolution: "playwright@npm:1.65.2"
   dependencies:
-    playwright-core: "npm:1.65.1"
+    playwright-core: "npm:1.65.2"
   bin:
     playwright: cli.js
-  checksum: 10/41ffd721fe18ddc907abbe61479aa0c1ecb16719d7a6840f4f530a61e6c737f757d8ba0935dac10d9e80f308fd3f2eba47e2e9a0a8ceb8fdc0588af08d08fcba
+  checksum: 10/b688daed233962af11b5f722f715330bb4db52cdfc6d9f5f760ce5614ca5adc0fa2663a4f122e3878859711d27cd59da51210907486f6c9db81379ec2eed3b8f
   languageName: node
   linkType: hard
 
