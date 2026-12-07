@@ -1,0 +1,32 @@
+#!/usr/bin/env node
+/**
+ * `yarn build:prod` — build des apps (`@egen/*-app`, concurrence 2) + précompression brotli.
+ * `yarn build:prod --select` — choix interactif des apps à builder, puis précompression.
+ * Tout autre argument est transmis tel quel à turbo.
+ */
+import { workspaceNames, hasSelect, stripSelect, selectFilters, run } from './build-lib.mjs';
+
+const args = process.argv.slice(2);
+// `@egen/ui-kit` n'est pas une app (`packages/ui-kit/`) mais fait partie du build prod :
+// le filtre turbo `@egen/*-app` l'incluait via les dépendances. On le rend sélectionnable.
+const EXTRA = new Set(['@egen/ui-kit']);
+const isProdTarget = (n) => (n.startsWith('@egen/') && n.endsWith('-app')) || EXTRA.has(n);
+
+async function prod(filters) {
+  const code = run('yarn', ['turbo', 'run', 'build', ...filters, '--concurrency=2', ...stripSelect(args)]);
+  if (code !== 0) process.exit(code);
+  process.exit(run('node', ['tools/precompress.mjs']));
+}
+
+if (!hasSelect(args)) {
+  await prod(['--filter=@egen/*-app']);
+}
+
+const names = workspaceNames().filter(isProdTarget);
+const filters = await selectFilters(names);
+if (filters === null) {
+  console.log('Aucune sélection : build annulé.');
+  process.exit(0);
+}
+console.log(`${filters.length} app(s) sélectionnée(s)`);
+await prod(filters);
