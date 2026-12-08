@@ -71,7 +71,7 @@
     "@rspack/cli": "1.7.12",
     "@rspack/core": "1.7.12",
     "@rspack/dev-server": "1.2.1",
-    "@swc/core": "1.16.22",
+    "@swc/core": "1.16.30",
     "autoprefixer": "10.7.1",
     "browserslist-config-egen": "^1.0.0",
     "chalk": "5.6.2",
