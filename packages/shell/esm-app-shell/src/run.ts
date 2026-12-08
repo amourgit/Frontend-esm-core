@@ -1,8 +1,25 @@
 import { setupLayoutHeightSync } from './layout-sync';
-import { renderWorkbench } from './workbench/workbench.render';
 import { start, triggerAppChange } from 'single-spa';
 import { setupTheme } from '@egen-civitas/esm-theme';
 import { type CalendarIdentifier } from '@internationalized/date';
+import {
+  integrateBreakpoints,
+  renderActionableNotifications,
+  renderWorkbench,
+  renderInlineNotifications,
+  renderLoadingSpinner,
+  renderPageBackground,
+  renderSnackbars,
+  setupPageTransitions,
+  renderToasts,
+  renderWorkspaceWindowsAndMenu,
+  setupModals,
+  showActionableNotification,
+  showNotification,
+  showSnackbar,
+  showToast,
+  type StyleguideConfigObject,
+} from '@egen/ui-kit/internal';
 import {
   activateOfflineCapability,
   dispatchConnectivityChanged,
@@ -16,7 +33,6 @@ import {
   getCurrentRouteMap,
   getCurrentUser,
   invertAliases,
-  integrateBreakpoints,
   interpolateUrl,
   messageEgenServiceWorker,
   egenFetch,
@@ -26,24 +42,11 @@ import {
   getPlatform,
   registerPlatformCapabilities,
   registerEgenServiceWorker,
-  renderActionableNotifications,
-  renderInlineNotifications,
-  renderLoadingSpinner,
-  renderPageBackground,
-  renderSnackbars,
-  setupPageTransitions,
-  renderToasts,
-  renderWorkspaceWindowsAndMenu,
   restBaseUrl,
   setupApiModule,
   setupHistory,
   setupImportMapOverrides,
-  setupModals,
   setupRouteMapOverrides,
-  showActionableNotification,
-  showNotification,
-  showSnackbar,
-  showToast,
   subscribeActionableNotificationShown,
   subscribeConnectivity,
   subscribeNotificationShown,
@@ -52,7 +55,6 @@ import {
   subscribeToastShown,
   tryRegisterExtension,
   type Config,
-  type StyleguideConfigObject,
 } from '@egen-civitas/esm-framework/src/internal';
 import { initDevAuthBypass, isDevAuthBypassEnabled, setAuthorizationProvider } from '@egen-civitas/esm-api';
 import { setupI18n } from './locale.js';
@@ -489,7 +491,7 @@ export function run(configUrls: Array<string>) {
     runtime: { fonts: getPlatform().environment === 'web' ? {} : false },
   });
 
-  return Promise.all([import('@egen-civitas/esm-styleguide/src/index'), themeReady]).then(([_styleguide]) => {
+  return Promise.all([import('@egen/ui-kit/setup'), themeReady]).then(([_styleguide]) => {
     integrateBreakpoints();
     setupLayoutHeightSync();
     showToasts();

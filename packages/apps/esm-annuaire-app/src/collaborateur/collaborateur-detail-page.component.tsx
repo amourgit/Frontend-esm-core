@@ -1,16 +1,16 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
-import { PageBackground, playXboxSound } from '@egen-civitas/esm-framework';
-import { 
-  DIRECTORY_EMPLOYEES, 
-  type DirectoryEmployee, 
-  findEmployeeByParam, 
-  getEmployeeCover, 
-  getEmployeeUuid 
+import { PageBackground, playXboxSound } from '@egen/ui-kit/internal';
+import {
+  DIRECTORY_EMPLOYEES,
+  type DirectoryEmployee,
+  findEmployeeByParam,
+  getEmployeeCover,
+  getEmployeeUuid,
 } from '../data/directory-data';
-import { 
-  CollaborateurDetailHeader, 
-  type CollaborateurTabKey 
+import {
+  CollaborateurDetailHeader,
+  type CollaborateurTabKey,
 } from '../collaborateur/collaborateur-detail-header.component';
 import { CollaborateurReviewList } from '../collaborateur/collaborateur-review-list.component';
 import { CollaborateurOtherTabsView } from '../collaborateur/collaborateur-other-tabs-view.component';
@@ -36,7 +36,12 @@ const VALID_TABS: CollaborateurTabKey[] = [
 ];
 
 export function CollaborateurDetailPage({ onShowToast }: CollaborateurDetailPageProps) {
-  const { collaborateurId, uuid, id, tab } = useParams<{ collaborateurId?: string; uuid?: string; id?: string; tab?: string }>();
+  const { collaborateurId, uuid, id, tab } = useParams<{
+    collaborateurId?: string;
+    uuid?: string;
+    id?: string;
+    tab?: string;
+  }>();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -47,10 +52,7 @@ export function CollaborateurDetailPage({ onShowToast }: CollaborateurDetailPage
     const found = findEmployeeByParam(targetParam);
     if (found) return found;
     // Si non trouvé, repli gracieux sur Brooklyn Simmons ou le premier collaborateur
-    return (
-      DIRECTORY_EMPLOYEES.find(e => e.id === 'emp-brooklyn') ||
-      DIRECTORY_EMPLOYEES[0]
-    );
+    return DIRECTORY_EMPLOYEES.find((e) => e.id === 'emp-brooklyn') || DIRECTORY_EMPLOYEES[0];
   }, [targetParam]);
 
   const employeeUuid = employee.uuid || getEmployeeUuid(employee);
@@ -83,7 +85,7 @@ export function CollaborateurDetailPage({ onShowToast }: CollaborateurDetailPage
 
   // Index actuel pour la navigation précédente / suivante
   const currentIndex = useMemo(() => {
-    return DIRECTORY_EMPLOYEES.findIndex(e => e.id === employee.id);
+    return DIRECTORY_EMPLOYEES.findIndex((e) => e.id === employee.id);
   }, [employee]);
 
   const handlePrevEmployee = () => {
@@ -109,7 +111,6 @@ export function CollaborateurDetailPage({ onShowToast }: CollaborateurDetailPage
 
   return (
     <div className="w-full h-full min-h-0 overflow-y-auto flex flex-col justify-start relative select-none">
-      
       {/* ── 1. Arrière-plan dynamique configuré avec la photo de couverture du collaborateur courant ── */}
       <PageBackground
         imageSrc={coverImage}
@@ -121,76 +122,57 @@ export function CollaborateurDetailPage({ onShowToast }: CollaborateurDetailPage
 
       {/* ── 2. Contenu principal (Main) : Organisé par sections bien modulaires et transparentes ── */}
       <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 flex flex-col lg:flex-row lg:items-start gap-6">
-      <div className="flex-1 min-w-0 flex flex-col gap-6">
-        
-        {/* Section 1 : En-tête avec avatar, nom, statut actif, UUID/ID, actions et onglets horizontaux avec routes dédiées */}
-        <section className="w-full block">
-          <CollaborateurDetailHeader
-            employee={employee}
-            activeTab={activeTab}
-            onTabChange={handleTabChange}
-            onPrevEmployee={currentIndex > 0 ? handlePrevEmployee : undefined}
-            onNextEmployee={currentIndex < DIRECTORY_EMPLOYEES.length - 1 ? handleNextEmployee : undefined}
-            onSendMessage={() => onShowToast?.(`Messagerie directe ouverte avec ${employee.fullName}`, 'success')}
-            onShowToast={onShowToast}
-          />
-        </section>
-
-        {/* Section 2 : Contenu de l'onglet actif (rendu selon la sous-page / route sélectionnée) */}
-        <section className="w-full block">
-          {activeTab === 'review' ? (
-            <CollaborateurReviewList onShowToast={onShowToast} />
-          ) : (
-            <CollaborateurOtherTabsView
-              activeTab={activeTab}
+        <div className="flex-1 min-w-0 flex flex-col gap-6">
+          {/* Section 1 : En-tête avec avatar, nom, statut actif, UUID/ID, actions et onglets horizontaux avec routes dédiées */}
+          <section className="w-full block">
+            <CollaborateurDetailHeader
               employee={employee}
+              activeTab={activeTab}
+              onTabChange={handleTabChange}
+              onPrevEmployee={currentIndex > 0 ? handlePrevEmployee : undefined}
+              onNextEmployee={currentIndex < DIRECTORY_EMPLOYEES.length - 1 ? handleNextEmployee : undefined}
+              onSendMessage={() => onShowToast?.(`Messagerie directe ouverte avec ${employee.fullName}`, 'success')}
               onShowToast={onShowToast}
             />
-          )}
-        </section>
+          </section>
 
-      </div>
-
-      {/* ── 3. Volet latéral droit : cartes affichées dans l'aside (à droite dès lg, sous le contenu sinon) ── */}
-      <aside className="w-full lg:w-[340px] xl:w-[380px] shrink-0 flex flex-col gap-4 lg:sticky lg:top-0">
-        {/* Carte 1 : Customer Details (source, dernière connexion) */}
-        <div className="w-full">
-          <CollaborateurDetailsCard employee={employee} />
+          {/* Section 2 : Contenu de l'onglet actif (rendu selon la sous-page / route sélectionnée) */}
+          <section className="w-full block">
+            {activeTab === 'review' ? (
+              <CollaborateurReviewList onShowToast={onShowToast} />
+            ) : (
+              <CollaborateurOtherTabsView activeTab={activeTab} employee={employee} onShowToast={onShowToast} />
+            )}
+          </section>
         </div>
 
-        {/* Carte 2 : Shipping Address (carte interactive, pin, adresse) */}
-        <div className="w-full">
-          <CollaborateurShippingAddressCard
-            employee={employee}
-            onShowToast={onShowToast}
-          />
-        </div>
+        {/* ── 3. Volet latéral droit : cartes affichées dans l'aside (à droite dès lg, sous le contenu sinon) ── */}
+        <aside className="w-full lg:w-[340px] xl:w-[380px] shrink-0 flex flex-col gap-4 lg:sticky lg:top-0">
+          {/* Carte 1 : Customer Details (source, dernière connexion) */}
+          <div className="w-full">
+            <CollaborateurDetailsCard employee={employee} />
+          </div>
 
-        {/* Carte 3 : Contact Information (email et téléphone avec copie) */}
-        <div className="w-full">
-          <CollaborateurContactInfoCard
-            employee={employee}
-            onShowToast={onShowToast}
-          />
-        </div>
+          {/* Carte 2 : Shipping Address (carte interactive, pin, adresse) */}
+          <div className="w-full">
+            <CollaborateurShippingAddressCard employee={employee} onShowToast={onShowToast} />
+          </div>
 
-        {/* Carte 4 : Contact Information / Rôle (Business Owner) */}
-        <div className="w-full">
-          <CollaborateurRoleCard
-            employee={employee}
-            onShowToast={onShowToast}
-          />
-        </div>
+          {/* Carte 3 : Contact Information (email et téléphone avec copie) */}
+          <div className="w-full">
+            <CollaborateurContactInfoCard employee={employee} onShowToast={onShowToast} />
+          </div>
 
-        {/* Carte 5 : Tags / Compétences */}
-        <div className="w-full">
-          <CollaborateurTagsCard
-            employee={employee}
-            onShowToast={onShowToast}
-          />
-        </div>
-      </aside>
+          {/* Carte 4 : Contact Information / Rôle (Business Owner) */}
+          <div className="w-full">
+            <CollaborateurRoleCard employee={employee} onShowToast={onShowToast} />
+          </div>
 
+          {/* Carte 5 : Tags / Compétences */}
+          <div className="w-full">
+            <CollaborateurTagsCard employee={employee} onShowToast={onShowToast} />
+          </div>
+        </aside>
       </div>
     </div>
   );

@@ -26,8 +26,7 @@
 
 /* Sources de toutes les apps du monorepo : fichiers .ts/.tsx de chaque
    packages/apps/<app>/src (tests exclus). node_modules/dist sont ignorés
-   d'office (.gitignore). Les composants Tailwind de esm-styleguide sont déjà
-   déclarés par le preset.
+   d'office (.gitignore).
    NB : Tailwind ne développe pas un joker dans un NOM DE DOSSIER (un chemin
    qui se termine par le dossier src ne scanne rien) : le glob doit porter sur
    les fichiers, d'où l'extension à la fin. */

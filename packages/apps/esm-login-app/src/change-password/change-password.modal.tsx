@@ -3,7 +3,16 @@ import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm, type SubmitHandler } from 'react-hook-form';
-import { Button, InlineLoading, ModalBody, ModalFooter, ModalHeader, NotificationBanner, PasswordInput, showSnackbar } from '@egen-civitas/esm-framework';
+import {
+  Button,
+  InlineLoading,
+  ModalBody,
+  ModalFooter,
+  ModalHeader,
+  NotificationBanner,
+  PasswordInput,
+  showSnackbar,
+} from '@egen/ui-kit/internal';
 import { changeUserPassword } from './change-password.resource';
 import styles from './change-password-modal.module.css';
 

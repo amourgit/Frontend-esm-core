@@ -27,7 +27,7 @@ const problems = [];
 for (const file of files) {
   const rel = relative(ROOT, file);
   if (/\.(scss|sass)$/.test(file)) problems.push(`${rel} : fichier SCSS`);
-  else if (TEXT.test(file) && !file.endsWith('CHANGELOG.md')) {
+  else if (TEXT.test(file) && !file.endsWith('CHANGELOG.md') && !file.endsWith('zero-carbon.architecture.test.ts')) {
     const text = readFileSync(file, 'utf-8');
     if (CARBON.test(text)) problems.push(`${rel} : mention de Carbon ou d'un import .scss`);
     if (file.endsWith('package.json') && SASS_DEP.test(text)) problems.push(`${rel} : dépendance sass`);

@@ -13,7 +13,7 @@ vi.mock('@egen-civitas/esm-theme', () => ({
   toggleThemeMode: vi.fn(),
 }));
 
-vi.mock('@egen-civitas/esm-framework', () => ({
+vi.mock('@egen/ui-kit/internal', () => ({
   CardModal: ({ open, children }: { open?: boolean; children?: React.ReactNode }) =>
     open ? <div data-testid="theme-modal">{children}</div> : null,
 }));

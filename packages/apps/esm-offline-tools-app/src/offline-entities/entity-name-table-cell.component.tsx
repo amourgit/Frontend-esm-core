@@ -1,6 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Badge, navigate, TextLink } from '@egen-civitas/esm-framework';
+import { Badge, TextLink } from '@egen/ui-kit/internal';
+import { navigate } from '@egen-civitas/esm-framework';
 import styles from './entity-name-table-cell.module.css';
 import type { OfflineEntity } from '../types';
 

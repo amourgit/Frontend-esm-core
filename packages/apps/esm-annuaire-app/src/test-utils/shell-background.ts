@@ -1,5 +1,5 @@
 import { act } from '@testing-library/react';
-import { renderPageBackground } from '@egen-civitas/esm-framework';
+import { renderPageBackground } from '@egen/ui-kit/internal';
 
 // Stand-in du shell : monte l'arrière-plan global dans un hôte SÉPARÉ de l'app, avec le vrai
 // `renderPageBackground` du styleguide (même appel que esm-app-shell). Le fond déclaré par

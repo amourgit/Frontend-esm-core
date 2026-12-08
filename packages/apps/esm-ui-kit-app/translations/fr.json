@@ -16,7 +16,7 @@
   "showcaseMorphSelectDescription": "Select dont le déclencheur se morphe en panneau (layout partagé) — composable : MorphSelectTrigger / Value / Content / Item.",
   "showcaseSelectDescription": "Popover de sélection générique (compound component) — déclencheur + panneau avec recherche, avatar/repli sur l'initiale, rendu entièrement personnalisable.",
   "showcaseSheetDescription": "Panneau modal glissable (drag), ancré en haut ou en bas selon la prop side.",
-  "showcaseSubtitle": "Composants @egen/esm-styleguide en cours de validation visuelle.",
+  "showcaseSubtitle": "Composants @egen/ui-kit en cours de validation visuelle.",
   "showcaseTestimonialCardDescription": "Pile de témoignages glissable (verre translucide) — glisse la carte de devant vers la gauche pour la faire tourner en fin de pile.",
   "showcaseToastDescription": "Notification 'verre liquide', 3 variantes : default (compte à rebours), transfer (progression réelle), actions (commandes personnalisables).",
   "showcaseVerticalSliderDescription": "Carrousel vertical à défilement automatique (2s), navigation par rail de miniatures synchronisé.",

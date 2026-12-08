@@ -1,7 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowUpRightIcon } from 'lucide-react';
-import { TextLink } from '@egen-civitas/esm-framework';
+import { TextLink } from '@egen/ui-kit/internal';
 import styles from './styles.module.css';
 
 const Docs = () => {

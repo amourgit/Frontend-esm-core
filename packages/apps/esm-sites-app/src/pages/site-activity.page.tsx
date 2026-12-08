@@ -1,5 +1,5 @@
 import React from 'react';
-import { playXboxSound, SiteActivityPanel } from '@egen-civitas/esm-framework';
+import { playXboxSound, SiteActivityPanel } from '@egen/ui-kit/internal';
 import { SITE_ACTIVITIES } from '../data/sites-data';
 import { useSiteOutlet } from './site-context';
 

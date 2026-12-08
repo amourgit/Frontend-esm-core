@@ -1,5 +1,5 @@
 import React, { type ReactNode } from 'react';
-import { StructuredList, StructuredListBody } from '@egen-civitas/esm-framework';
+import { StructuredList, StructuredListBody } from '@egen/ui-kit/internal';
 import styles from './layout.styles.module.css';
 
 export interface TreeContainerProps {

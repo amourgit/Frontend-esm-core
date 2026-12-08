@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import type { BreadcrumbRegistration } from '@egen-civitas/esm-framework';
-import { getBreadcrumbsFor, ConfigurableLink, InlineLoading } from '@egen-civitas/esm-framework';
+import { InlineLoading } from '@egen/ui-kit/internal';
+import { getBreadcrumbsFor, ConfigurableLink } from '@egen-civitas/esm-framework';
 
 function getPath(path: string, params: Array<string>) {
   const parts = [...params];

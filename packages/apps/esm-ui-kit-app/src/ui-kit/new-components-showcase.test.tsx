@@ -1,5 +1,3 @@
-import path from 'node:path';
-import React from 'react';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
@@ -16,12 +14,11 @@ vi.mock('@egen-civitas/esm-react-utils', () => ({
     value ? <>{children}</> : null,
 }));
 
-// Le barrel du styleguide tire esm-offline → workbox-window (CJS, non chargeable sous vitest).
-// On charge donc directement les modules réellement testés depuis le dist du styleguide
-// (selections : react / motion uniquement) ; le reste passe par le mock du framework.
-vi.mock('@egen-civitas/esm-framework', async () => {
-  const dist = path.resolve(process.cwd(), '../../../node_modules/@egen-civitas/esm-styleguide/dist');
-  const selections = await import(/* @vite-ignore */ `${dist}/selections/index.js`);
+// Le barrel `@egen/ui-kit/internal` tire l'ensemble du registry (workbench, single-spa…).
+// On charge donc directement le module testé depuis le dist du package
+// (selections : react / motion uniquement) ; le reste passe par le mock.
+vi.mock('@egen/ui-kit/internal', async () => {
+  const selections = await import('@egen/ui-kit/registry/new-york-v4/forms/selections/index');
   return {
     ...selections,
     // Audio : non exécutable sous happy-dom, remplacé par des stubs.

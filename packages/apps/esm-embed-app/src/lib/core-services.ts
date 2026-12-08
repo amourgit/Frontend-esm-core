@@ -5,14 +5,13 @@ import {
   getFeatureFlag,
   getLocale,
   getSessionStore,
-  showSnackbar,
   userHasAccess,
 } from '@egen-civitas/esm-framework';
 import { alertDialog, confirmDialog } from './confirm';
 import { restBaseUrl, egenFetch } from '@egen-civitas/esm-framework/src/internal';
 import { checkActivityFunctions } from 'single-spa';
 import type { EnvironmentInfo, NotificationCloseReason } from '@egen-civitas/esm-embed-protocol';
-import type { SnackbarCloseReason, SnackbarHandle } from '@egen-civitas/esm-styleguide';
+import { showSnackbar, type SnackbarCloseReason, type SnackbarHandle } from '@egen/ui-kit/internal';
 import type { CoreServices, ExtensionInfo } from './providers';
 
 /** Clone JSON-sûr (une `meta` d'extension peut contenir des valeurs non transmissibles par postMessage). */

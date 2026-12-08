@@ -1,13 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  type ExtensionMeta,
-  isSafeToolWindowIconUrl,
-  Pictogram,
-  pictogramIds,
-  type PictogramId,
-  resolveWorkbenchIcon,
-} from '@egen-civitas/esm-framework';
+import { Pictogram, pictogramIds, type PictogramId, resolveWorkbenchIcon } from '@egen/ui-kit/internal';
+import { type ExtensionMeta, isSafeToolWindowIconUrl } from '@egen-civitas/esm-framework';
 import styles from './launcher.module.css';
 
 // Tuile du panneau « Applications » pour les extensions du slot `app-menu-slot`.

@@ -11,11 +11,12 @@ vi.mock('@egen-civitas/esm-framework', () => ({
   getFeatureFlag: vi.fn(),
   getLocale: vi.fn(),
   getSessionStore: vi.fn(),
-  showSnackbar: vi.fn(),
   userHasAccess: vi.fn(),
 }));
+vi.mock('@egen/ui-kit/internal', () => ({ showSnackbar: vi.fn() }));
 
 import * as fw from '@egen-civitas/esm-framework';
+import { showSnackbar } from '@egen/ui-kit/internal';
 import {
   toNotificationShown,
   coreRouteExists,
@@ -119,10 +120,10 @@ describe('services du Core', () => {
   it('notifications, langue, drapeaux', () => {
     m(fw.getLocale).mockReturnValue('en');
     coreServices.notify({ kind: 'warning', title: 'T', subtitle: 'S', timeoutMs: 3000 });
-    expect(fw.showSnackbar).toHaveBeenCalledWith({ title: 'T', subtitle: 'S', kind: 'warning', timeoutInMs: 3000 });
+    expect(showSnackbar).toHaveBeenCalledWith({ title: 'T', subtitle: 'S', kind: 'warning', timeoutInMs: 3000 });
     const onClick = vi.fn();
     coreServices.notify({ kind: 'info', title: 'T', action: { label: 'Annuler', onClick } });
-    expect(fw.showSnackbar).toHaveBeenLastCalledWith(
+    expect(showSnackbar).toHaveBeenLastCalledWith(
       expect.objectContaining({ actionButtonLabel: 'Annuler', onActionButtonClick: onClick }),
     );
     expect(coreServices.getLocale()).toBe('en');

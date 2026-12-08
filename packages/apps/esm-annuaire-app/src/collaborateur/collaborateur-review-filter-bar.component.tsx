@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Search, ChevronDown, Check, SlidersHorizontal, X } from 'lucide-react';
-import { playXboxSound } from '@egen-civitas/esm-framework';
+import { playXboxSound } from '@egen/ui-kit/internal';
 
 interface CollaborateurReviewFilterBarProps {
   searchQuery: string;

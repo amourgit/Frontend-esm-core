@@ -1,6 +1,30 @@
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { beginEditSynchronizationItem, Button, canBeginEditSynchronizationItemsOfType, Checkbox, createErrorHandler, isDesktop, Layer, navigate, Pagination, SearchInput, Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TextLink, type SyncItem, useLayoutType, usePagination } from '@egen-civitas/esm-framework';
+import {
+  Button,
+  Checkbox,
+  Layer,
+  Pagination,
+  SearchInput,
+  Skeleton,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  TextLink,
+} from '@egen/ui-kit/internal';
+import {
+  beginEditSynchronizationItem,
+  canBeginEditSynchronizationItemsOfType,
+  createErrorHandler,
+  isDesktop,
+  navigate,
+  type SyncItem,
+  useLayoutType,
+  usePagination,
+} from '@egen-civitas/esm-framework';
 import styles from './offline-actions-table.styles.module.css';
 import type { OfflineEntity } from '../types';
 
@@ -36,9 +60,9 @@ const OfflineActionsTable: React.FC<OfflineActionsTableProps> = ({
 
   const defaultHeaders: Array<{ key: OfflineActionsTableHeaders; header: string }> = [
     { key: 'createdOn', header: t('offlineActionsTableCreatedOn', 'Date & Time') },
-    { key: 'entity',    header: t('offlineActionsTableEntity', 'Entity') },
-    { key: 'action',   header: t('offlineActionsTableAction', 'Action') },
-    { key: 'error',    header: t('offlineActionsTableError', 'Error') },
+    { key: 'entity', header: t('offlineActionsTableEntity', 'Entity') },
+    { key: 'action', header: t('offlineActionsTableAction', 'Action') },
+    { key: 'error', header: t('offlineActionsTableError', 'Error') },
   ];
   const headers = defaultHeaders.filter((header) => !hiddenHeaders?.includes(header.key));
 
@@ -184,7 +208,12 @@ function ActionNameLink({ syncItem }: { syncItem: SyncItem }) {
   const displayName = syncItem.descriptor.displayName ?? '-';
   if (!canBeginEditSynchronizationItemsOfType(syncItem.type)) return <>{displayName}</>;
   return (
-    <TextLink role="button" tabIndex={0} className="cursor-pointer" onClick={() => beginEditSynchronizationItem(syncItem.id).catch((e) => createErrorHandler()(e))}>
+    <TextLink
+      role="button"
+      tabIndex={0}
+      className="cursor-pointer"
+      onClick={() => beginEditSynchronizationItem(syncItem.id).catch((e) => createErrorHandler()(e))}
+    >
       {displayName}
     </TextLink>
   );
@@ -192,10 +221,17 @@ function ActionNameLink({ syncItem }: { syncItem: SyncItem }) {
 
 function EntityLink({ entityUuid, entityName }: { entityUuid?: string; entityName?: string }) {
   return entityUuid ? (
-    <TextLink role="link" tabIndex={0} className="cursor-pointer" onClick={() => navigate({ to: `${window.getEgenSpaBase()}entity/${entityUuid}/detail` })}>
+    <TextLink
+      role="link"
+      tabIndex={0}
+      className="cursor-pointer"
+      onClick={() => navigate({ to: `${window.getEgenSpaBase()}entity/${entityUuid}/detail` })}
+    >
       {entityName}
     </TextLink>
-  ) : <>-</>;
+  ) : (
+    <>-</>
+  );
 }
 
 function filterTableRows(rows: Array<any>, headers: Array<{ key: string }>, inputValue: string) {

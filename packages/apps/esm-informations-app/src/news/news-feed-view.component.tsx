@@ -1,17 +1,11 @@
 import React, { useState, useMemo } from 'react';
 import { Newspaper, Search, X, FolderTree, Tag as TagIcon, User, Sparkles, Eye, Heart } from 'lucide-react';
-import { playXboxSound } from '@egen-civitas/esm-framework';
+import { playXboxSound } from '@egen/ui-kit/internal';
 import { type NewsArticle } from '../components/article-card.component';
 import { ArticleCardList } from '../components/article-card-list.component';
 import { NewsArticleReaderModal } from './news-article-reader-modal.component';
 import { type AudienceFilter, matchesAudience } from '../audience/audience';
-import {
-  FilterBar,
-  useFilterSchema,
-  matchesFilters,
-  type Filter,
-  type FilterSchema,
-} from '@egen-civitas/esm-framework';
+import { FilterBar, useFilterSchema, matchesFilters, type Filter, type FilterSchema } from '@egen/ui-kit/internal';
 
 export const ALL_NEWS_ARTICLES: NewsArticle[] = [
   {

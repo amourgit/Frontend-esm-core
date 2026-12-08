@@ -6,7 +6,7 @@ import { cn } from 'cn';
 // =============================================================================
 //  Card — « DecoratedCard » (@egen/ui-kit, registry new-york-v4)
 //
-//  Portage de DecoratedCard (framework, esm-styleguide/cards/decorated-card)
+//  Portage de DecoratedCard (framework, ui-kit/cards/decorated-card)
 //  sur l'architecture du kit : 10 traitements décoratifs du cadre (`variant`),
 //  contenu libre, aucune taille imposée. Remplace l'ancienne Card shadcn.
 //

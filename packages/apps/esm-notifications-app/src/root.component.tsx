@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
-import { setToolWindowBadge, useAssignedExtensions } from '@egen-civitas/esm-framework';
+import { setToolWindowBadge } from '@egen/ui-kit/internal';
+import { useAssignedExtensions } from '@egen-civitas/esm-framework';
 import { NOTIFICATIONS_SLOT, NOTIFICATIONS_TOOL_ID } from './constants';
 
 // =============================================================================

@@ -17,7 +17,7 @@ import { notify } from './utils/notify';
 //  Fond de page : les pages (annuaire, fiche collaborateur) déclarent leur image
 //  avec <PageBackground> ; le rendu est assuré par l'unique arrière-plan global
 //  que monte le shell (#egen-page-background-container, esm-app-shell >= 2.4.0,
-//  esm-styleguide >= 1.9.0). Rien à monter ici : un <GlobalPageBackground> local
+//  ui-kit >= 1.9.0). Rien à monter ici : un <GlobalPageBackground> local
 //  afficherait le fond en double.
 // =============================================================================
 

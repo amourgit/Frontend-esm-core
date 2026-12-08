@@ -90,7 +90,7 @@ This will spin up a development server with hot module reloading so any changes 
 
 ### Running the tooling
 
-The `egen` CLI lives in this monorepo at `packages/tooling/egen` (`@egen-civitas/egen`, workspace). Just run it directly:
+The `egen` CLI lives in this monorepo at `packages/tooling/egen` (`@egen/egen`, workspace). Just run it directly:
 
 ```sh
 yarn run:egen --help

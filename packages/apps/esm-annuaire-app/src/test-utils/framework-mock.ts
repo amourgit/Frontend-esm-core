@@ -35,13 +35,27 @@ function getGlobalStoreStub(name: string, initial: unknown) {
   return stores.get(name);
 }
 
-// Mock du framework pour les tests de rendu : on garde les VRAIS composants du
-// styleguide utilisés par l'app (FilterBar, système de fond de page) et on ne
-// remplace que ce qui touche à l'audio / aux toasts. L'alias `@egen-test/styleguide-dist`
+// Mock du framework pour les tests de rendu : on garde les VRAIS composants de
+// @egen/ui-kit utilisés par l'app (FilterBar, système de fond de page) et on ne
+// remplace que ce qui touche à l'audio / aux toasts. L'alias `@egen-test/ui-kit-dist`
 // est défini dans vitest.config.ts (résolu depuis node_modules).
 export async function frameworkMock() {
-  const dist = '@egen-test/styleguide-dist';
-  const filters = await import(/* @vite-ignore */ `${dist}/filters/index.js`);
-  const bg = await import(/* @vite-ignore */ `${dist}/page-background/index.js`);
-  return { ...filters, ...bg, CardModal: CardModalStub, playXboxSound: vi.fn(), showToast: vi.fn(), getGlobalStore: getGlobalStoreStub };
+  const dist = '@egen-test/ui-kit-dist';
+  const filters = await import(/* @vite-ignore */ `${dist}/registry/new-york-v4/forms/filters/index.js`);
+  const bg = await import(/* @vite-ignore */ `${dist}/registry/new-york-v4/layout/page-background/index.js`);
+  return {
+    ...filters,
+    ...bg,
+    CardModal: CardModalStub,
+    playXboxSound: vi.fn(),
+    showToast: vi.fn(),
+    getGlobalStore: getGlobalStoreStub,
+  };
+}
+
+// Les composants styleguide sont désormais importés depuis `@egen/ui-kit/internal` :
+// on conserve le vrai barrel et on ne remplace que audio / toasts / CardModal.
+export async function uiKitMock() {
+  const actual = await vi.importActual<Record<string, unknown>>('@egen/ui-kit/internal');
+  return { ...actual, CardModal: CardModalStub, playXboxSound: vi.fn(), showToast: vi.fn() };
 }

@@ -1,8 +1,8 @@
 import type { SyncItem } from '@egen-civitas/esm-framework/src/internal';
+import { showModal } from '@egen/ui-kit/internal';
 import {
   deleteSynchronizationItem,
   getOfflineSynchronizationStore,
-  showModal,
   useStore,
 } from '@egen-civitas/esm-framework/src/internal';
 import React from 'react';
@@ -22,9 +22,7 @@ const OfflineActions: React.FC<OfflineActionsProps> = ({ entityUuid }) => {
   const syncStore = useStore(getOfflineSynchronizationStore());
   const { data: syncItems, mutate } = usePendingSyncItems();
   const { data: syncItemEntities } = useSyncItemEntities(syncItems);
-  const syncItemsToRender = entityUuid
-    ? syncItems?.filter((x) => x.descriptor.entityUuid === entityUuid)
-    : syncItems;
+  const syncItemsToRender = entityUuid ? syncItems?.filter((x) => x.descriptor.entityUuid === entityUuid) : syncItems;
   const syncItemsTableData = getSyncItemsWithEntity(syncItemsToRender, syncItemEntities);
   const isLoading = !syncItems || !syncItemEntities;
   const isSynchronizing = !!syncStore.synchronization;

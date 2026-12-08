@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Tag, Plus, X } from 'lucide-react';
 import { type DirectoryEmployee } from '../data/directory-data';
-import { playXboxSound } from '@egen-civitas/esm-framework';
+import { playXboxSound } from '@egen/ui-kit/internal';
 
 interface CollaborateurTagsCardProps {
   employee: DirectoryEmployee;

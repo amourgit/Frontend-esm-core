@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Switch } from '@egen-civitas/esm-framework';
+import { Switch } from '@egen/ui-kit/internal';
 import { PanelItem } from '@egen/ui-kit';
 import { NetworkIcon as Network_3 } from 'lucide-react';
 import { getCurrentOfflineMode, setCurrentOfflineMode } from '@egen-civitas/esm-framework/src/internal';

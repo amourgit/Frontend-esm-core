@@ -1,5 +1,6 @@
 import React from 'react';
-import { interpolateUrl, navigate, showToast } from '@egen-civitas/esm-framework';
+import { showToast } from '@egen/ui-kit/internal';
+import { interpolateUrl, navigate } from '@egen-civitas/esm-framework';
 import { ProfileCard } from './profile-card/profile-card.component';
 import { TeamCalendar } from './team-calendar/team-calendar.component';
 import { Documents } from './documents/documents.component';

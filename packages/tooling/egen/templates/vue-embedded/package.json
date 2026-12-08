@@ -15,7 +15,7 @@
     "vue": "^3.5.0"
   },
   "devDependencies": {
-    "@egen-civitas/egen": "^__EGEN_VERSION__",
+    "@egen/egen": "^__EGEN_VERSION__",
     "@vitejs/plugin-vue": "^5.2.0",
     "typescript": "^5.8.3",
     "vite": "^6.0.0",

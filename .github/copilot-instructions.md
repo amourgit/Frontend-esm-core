@@ -2,7 +2,7 @@
 
 ## Repository Overview
 
-This is the **Egen 3.x (O3) Frontend Core** monorepo. It contains the frontend applications, the UI kit, the vendored app shell (`@egen-civitas/esm-app-shell`), and the `egen` CLI (`@egen-civitas/egen`) for the Egen microfrontend ecosystem. The `@egen-civitas/esm-*` framework libraries are **external npm dependencies** — they live in the `Frontend-esm-framework` repository, not here. This is a TypeScript/React project using Yarn 4 workspaces, built with Rspack (apps and shell) and SWC (tooling), tested with Vitest and Playwright, and linted with ESLint and Prettier.
+This is the **Egen 3.x (O3) Frontend Core** monorepo. It contains the frontend applications, the UI kit, the vendored app shell (`@egen/esm-app-shell`), and the `egen` CLI (`@egen/egen`) for the Egen microfrontend ecosystem. The `@egen-civitas/esm-*` framework libraries are **external npm dependencies** — they live in the `Frontend-esm-framework` repository, not here. This is a TypeScript/React project using Yarn 4 workspaces, built with Rspack (apps and shell) and SWC (tooling), tested with Vitest and Playwright, and linted with ESLint and Prettier.
 
 **Trust these instructions.** Only search the codebase if the information here is incomplete or found to be in error.
 
@@ -13,9 +13,9 @@ packages/
   apps/                  # Frontend module apps (@egen/esm-*-app, 28 packages)
   ui-kit/                # Shared UI component library (@egen/ui-kit)
   shell/
-    esm-app-shell/       # The app shell (@egen-civitas/esm-app-shell) that bootstraps the SPA
+    esm-app-shell/       # The app shell (@egen/esm-app-shell) that bootstraps the SPA
   tooling/
-    egen/                # The egen CLI (@egen-civitas/egen): develop/build/assemble/start/create
+    egen/                # The egen CLI (@egen/egen): develop/build/assemble/start/create
 e2e/                     # Playwright E2E tests (specs in e2e/specs/, shell suite in e2e/shell/)
 tools/                   # Dev utilities (serve-prod, build-prod, sync-egen-deps, checks)
 turbo.json               # Turborepo task definitions
@@ -27,7 +27,7 @@ example.env              # Template for E2E env vars
 
 **Key configuration files:** `.eslintrc` (root), `prettier.config.js`, `turbo.json`.
 
-Each app package has: `rspack.config.js` (one-liner `require('@egen-civitas/egen/default-rspack-config')`), `vitest.config.ts`, `package.json` with `build`, `test`, `lint`, `typescript` scripts.
+Each app package has: `rspack.config.js` (one-liner `require('@egen/egen/default-rspack-config')`), `vitest.config.ts`, `package.json` with `build`, `test`, `lint`, `typescript` scripts.
 
 ## Build & Validation Commands
 
@@ -51,7 +51,7 @@ yarn turbo run build
 yarn turbo run build --filter="@egen/esm-login-app"
 ```
 
-The `@egen-civitas/esm-*` framework packages come **prebuilt from npm** — only workspace packages (`@egen/ui-kit`, `@egen-civitas/esm-app-shell`, `@egen-civitas/egen`) are built here. Turborepo handles workspace dependency order automatically via `dependsOn: ["^build"]` in `turbo.json`.
+The `@egen-civitas/esm-*` framework packages come **prebuilt from npm** — only workspace packages (`@egen/ui-kit`, `@egen/esm-app-shell`, `@egen/egen`) are built here. Turborepo handles workspace dependency order automatically via `dependsOn: ["^build"]` in `turbo.json`.
 
 ### Test (Vitest)
 

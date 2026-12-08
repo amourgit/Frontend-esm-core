@@ -1,13 +1,18 @@
 import React, { useMemo, useState } from 'react';
-import { Button, IconButton, Switch, TextInput } from '@egen-civitas/esm-framework';
-import { useTranslation } from 'react-i18next';
-import { cloneDeep, isEmpty } from 'lodash-es';
-import type { Config } from '@egen-civitas/esm-framework/src/internal';
 import {
+  Button,
+  IconButton,
+  Switch,
+  TextInput,
   ChevronDownIcon,
   ChevronUpIcon,
   DownloadIcon,
   TrashCanIcon,
+} from '@egen/ui-kit/internal';
+import { useTranslation } from 'react-i18next';
+import { cloneDeep, isEmpty } from 'lodash-es';
+import type { Config } from '@egen-civitas/esm-framework/src/internal';
+import {
   clearConfigErrors,
   getExtensionInternalStore,
   implementerToolsConfigStore,
@@ -49,7 +54,14 @@ interface OpenOrCloseButtonProps {
 }
 
 const OpenOrCloseButton: React.FC<OpenOrCloseButtonProps> = ({ isConfigToolbarOpen, toggleIsToolbarOpen }) => (
-  <IconButton icon={isConfigToolbarOpen ? <ChevronUpIcon /> : <ChevronDownIcon />} label={`${isConfigToolbarOpen ? 'Hide' : 'Show'} toolbar`} tooltipSide="left" onClick={toggleIsToolbarOpen} variant="ghost" size="icon-sm" />
+  <IconButton
+    icon={isConfigToolbarOpen ? <ChevronUpIcon /> : <ChevronDownIcon />}
+    label={`${isConfigToolbarOpen ? 'Hide' : 'Show'} toolbar`}
+    tooltipSide="left"
+    onClick={toggleIsToolbarOpen}
+    variant="ghost"
+    size="icon-sm"
+  />
 );
 
 export const Configuration: React.FC = () => {
@@ -134,10 +146,26 @@ export const Configuration: React.FC = () => {
                   {t('uiEditor', 'UI editor')}
                 </label>
               </div>
-              <div className={`${styles.actionButtons} flex items-center gap-4`}> <Button variant="destructive" onClick={() => { clearConfigErrors(); temporaryConfigStore.setState({ config: {} }); }}> <TrashCanIcon size={16} /> {t('clearConfig', 'Clear local config')}
+              <div className={`${styles.actionButtons} flex items-center gap-4`}>
+                {' '}
+                <Button
+                  variant="destructive"
+                  onClick={() => {
+                    clearConfigErrors();
+                    temporaryConfigStore.setState({ config: {} });
+                  }}
+                >
+                  {' '}
+                  <TrashCanIcon size={16} /> {t('clearConfig', 'Clear local config')}
                 </Button>
-                <Button variant="secondary" onClick={(event: React.MouseEvent<HTMLButtonElement>) => { if ((event.target as HTMLAnchorElement).id != 'downloadConfigBtn') document.getElementById('downloadConfigBtn')?.click(); }}>
-<DownloadIcon size={16} />
+                <Button
+                  variant="secondary"
+                  onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
+                    if ((event.target as HTMLAnchorElement).id != 'downloadConfigBtn')
+                      document.getElementById('downloadConfigBtn')?.click();
+                  }}
+                >
+                  <DownloadIcon size={16} />
                   <a
                     id="downloadConfigBtn"
                     className={styles.downloadLink}

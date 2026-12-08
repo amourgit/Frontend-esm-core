@@ -77,7 +77,7 @@ Points qui gouvernent la construction d'une app :
 
 2. **`packages/tooling/egen/src/cli.ts` + `commands/develop.ts`** — le serveur de dev (`egen develop`) :
    - Options clés : `--port` (8081 par défaut ou suivant), `--backend` (défaut `http://localhost:8082`), `--spa-path`, `--api-url`, `--sources`, `--importmap`, `--routes`, `--config-file`, `--config-url`.
-   - **Il sert le shell pré-compilé** (`@egen-civitas/esm-app-shell/dist`) et **proxifie tout ce qui commence par `apiUrl` vers `--backend`** (`createProxyMiddleware`, `changeOrigin: true`). C'est **le mécanisme qui rend possible l'appel de la gateway en same-origin en développement** (voir ADR-3).
+   - **Il sert le shell pré-compilé** (`@egen/esm-app-shell/dist`) et **proxifie tout ce qui commence par `apiUrl` vers `--backend`** (`createProxyMiddleware`, `changeOrigin: true`). C'est **le mécanisme qui rend possible l'appel de la gateway en same-origin en développement** (voir ADR-3).
    - Les variables `EGEN_DEV_NO_AUTH`, `EGEN_TENANT_*` sont « pontées » en `window.*` au service de la page (`RUNTIME_BRIDGED_VARS`).
    - Surveille les `routes.json` des sources locales (`node-watch`) et recharge la table de routes sans rebuild.
 
@@ -111,7 +111,7 @@ Apps existantes (13) : `esm-annuaire-app`, `esm-devtools-app`, `esm-footer-app`,
 **`esm-annuaire-app` est le modèle de référence** : app métier autonome, route `annuaire`, entrées de navigation de niveau 2, portée depuis un projet externe (`Civitas---GED`) « par copie intégrale puis adaptation » — exactement ce qu'on fait avec DayFront. Ce qu'elle montre :
 
 - **`package.json`** : `name: "@egen/esm-annuaire-app"`, `browser: "dist/egen-esm-annuaire-app.js"`, `main: "src/index.ts"`, `source: true`, scripts `start` (`egen develop`), `serve`, `build` (`rspack --mode=production`), `test` (`cross-env TZ=UTC vitest run --passWithNoTests`), `typescript` (`tsc`), `lint`, `extract-translations`. `dependencies` = tout `@egen-civitas/*` + libs métier (`framer-motion`, `lucide-react`, `swr`, `dayjs`…). **`peerDependencies` = les paquets `@egen-civitas/*` en `1.x`/`2.x` + `react 18.x`, `react-dom 18.x`, `react-i18next 16.x`, `react-router-dom 6.x`, `rxjs 7.x`, `single-spa 6.x`, `swr 2.x`, `dayjs 1.x`, `@carbon/react 1.x`.**
-- **`rspack.config.js`** : une seule ligne — `module.exports = require('@egen-civitas/egen/default-rspack-config');`
+- **`rspack.config.js`** : une seule ligne — `module.exports = require('@egen/egen/default-rspack-config');`
 - **`src/index.ts`** : `getSyncLifecycle(rootComponent, { featureName, moduleName })`, `defineConfigSchema(moduleName, configSchema)` dans `startupApp`, `importTranslation = require.context('../translations', false, /.json$/, 'lazy')`, et une extension `navEntry` qui ne rend rien (`getSyncLifecycle(() => null, …)`).
   - ⚠ **Incohérence à connaître** : `package.json` dit `@egen/esm-annuaire-app` mais `index.ts` utilise `moduleName = '@egen-civitas/esm-annuaire-app'`. Le nom Module Federation vient du `package.json` ; le `moduleName` sert à la config/traductions. Pour l'agenda, **choisis une convention et tiens-la** (recommandation : même motif que l'annuaire pour rester homogène, et documenter l'écart) — **⚠ À VÉRIFIER** l'effet exact sur `importTranslation`/`getConfig`.
 - **`src/root.component.tsx`** : `BrowserRouter basename={window.getEgenSpaBase()}` + `Routes`. Import Tailwind en tout premier.

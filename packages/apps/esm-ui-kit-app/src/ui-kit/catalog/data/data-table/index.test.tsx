@@ -11,7 +11,7 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (_key: string, fallback: string) => fallback }),
 }));
 
-vi.mock('@egen-civitas/esm-framework', () => ({
+vi.mock('@egen/ui-kit/internal', () => ({
   showToast: vi.fn(),
 }));
 
@@ -27,7 +27,7 @@ describe('catalog data-table (vitrine @egen/ui-kit)', () => {
   });
 
   it('les actions de démo déclenchent showToast', async () => {
-    const { showToast } = await import('@egen-civitas/esm-framework');
+    const { showToast } = await import('@egen/ui-kit/internal');
     render(<DataTable {...defaultProps} />);
     fireEvent.click(screen.getAllByRole('button', { name: 'Voir' })[0]);
     expect(showToast).toHaveBeenCalledWith(expect.objectContaining({ title: 'Fiche de Collaborateur 01' }));

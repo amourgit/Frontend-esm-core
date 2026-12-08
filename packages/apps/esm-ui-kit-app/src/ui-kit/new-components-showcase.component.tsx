@@ -15,7 +15,7 @@ import {
   type AutocompleteItemData,
   type ComboboxItemData,
   type XboxSoundType,
-} from '@egen-civitas/esm-framework';
+} from '@egen/ui-kit/internal';
 import styles from './component-showcase.module.css';
 
 // =============================================================================
@@ -107,7 +107,7 @@ export class ShowcaseBoundary extends React.Component<
           <h2 className={styles.sectionTitle}>{this.props.name}</h2>
           <p className={styles.sectionDescription}>
             Ce bloc n&apos;a pas pu s&apos;afficher : {this.state.error.message}. Vérifie que le shell (esm-app-shell)
-            et esm-styleguide sont à jour.
+            et ui-kit sont à jour.
           </p>
         </section>
       );

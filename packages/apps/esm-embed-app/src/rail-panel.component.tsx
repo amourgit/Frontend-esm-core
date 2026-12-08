@@ -1,5 +1,5 @@
 import React from 'react';
-import { SectionNavPanel } from '@egen-civitas/esm-framework';
+import { SectionNavPanel } from '@egen/ui-kit/internal';
 import { useEmbedExtensionMeta } from './extension-context';
 
 /** Panneau de rail d'une app embarquée : liste des sous-options de sa section (entrées `topbar-nav-slot` de même section), comme une app interne. */

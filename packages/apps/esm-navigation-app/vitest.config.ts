@@ -9,7 +9,7 @@ export default defineConfig({
     root: path.resolve(__dirname),
     server: {
       deps: {
-        // Traité par Vite (et non par Node) : les modules CSS et les dépendances CommonJS de esm-styleguide.
+        // Traité par Vite (et non par Node) : les modules CSS et les dépendances CommonJS de ui-kit.
         inline: [/@egen-civitas\//],
       },
     },

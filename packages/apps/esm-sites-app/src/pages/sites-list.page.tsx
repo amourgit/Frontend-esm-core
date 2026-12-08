@@ -11,7 +11,7 @@ import {
   type Filter,
   type FilterSchema,
   type SiteSummary,
-} from '@egen-civitas/esm-framework';
+} from '@egen/ui-kit/internal';
 import { SITES } from '../data/sites-data';
 
 // Visuels des cartes du carrousel (cycliques).

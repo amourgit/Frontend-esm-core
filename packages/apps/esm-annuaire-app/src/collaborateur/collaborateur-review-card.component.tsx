@@ -11,7 +11,7 @@ import {
   Eye,
   Maximize2,
 } from 'lucide-react';
-import { CardModal, playXboxSound } from '@egen-civitas/esm-framework';
+import { CardModal, playXboxSound } from '@egen/ui-kit/internal';
 
 export interface CollaborateurReviewItem {
   id: string;
@@ -71,7 +71,9 @@ export function CollaborateurReviewCard({ review, onArchive, onShare, onShowToas
               <Star
                 key={idx}
                 className={`w-3.5 h-3.5 ${
-                  idx <= review.rating ? 'fill-warning-500 text-warning-500' : 'fill-muted-foreground text-muted-foreground'
+                  idx <= review.rating
+                    ? 'fill-warning-500 text-warning-500'
+                    : 'fill-muted-foreground text-muted-foreground'
                 }`}
               />
             ))}

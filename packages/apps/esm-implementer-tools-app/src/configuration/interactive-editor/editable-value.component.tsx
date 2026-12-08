@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isEqual, cloneDeep, unset } from 'lodash-es';
-import { Button, EditIcon, IconButton, ResetIcon } from '@egen-civitas/esm-framework';
+import { Button, EditIcon, IconButton, ResetIcon } from '@egen/ui-kit/internal';
 import {
   clearConfigErrors,
   temporaryConfigStore,
@@ -106,9 +106,27 @@ export default function EditableValue({ path, element, customType }: EditableVal
         ) : (
           <div className={styles.elementValue}>
             <DisplayValue value={element._value} />
-            <IconButton icon={<EditIcon size={16} />} label={t('editValueButtonText', 'Edit')} variant="ghost" size="icon-sm" onClick={() => setEditing(true)} ref={activeConfigRef} />
+            <IconButton
+              icon={<EditIcon size={16} />}
+              label={t('editValueButtonText', 'Edit')}
+              variant="ghost"
+              size="icon-sm"
+              onClick={() => setEditing(true)}
+              ref={activeConfigRef}
+            />
             {element._source == 'temporary config' ? (
-              <IconButton icon={<ResetIcon size={16} />} label={t('resetToDefaultValueButtonText', 'Reset to default')} size="icon-sm" variant="ghost" onClick={() => { clearConfigErrors(path.join('.')); const state = cloneDeep(temporaryConfigStore.getState()); unset(state, ['config', ...path]); temporaryConfigStore.setState(state); }} />
+              <IconButton
+                icon={<ResetIcon size={16} />}
+                label={t('resetToDefaultValueButtonText', 'Reset to default')}
+                size="icon-sm"
+                variant="ghost"
+                onClick={() => {
+                  clearConfigErrors(path.join('.'));
+                  const state = cloneDeep(temporaryConfigStore.getState());
+                  unset(state, ['config', ...path]);
+                  temporaryConfigStore.setState(state);
+                }}
+              />
             ) : null}
           </div>
         )}

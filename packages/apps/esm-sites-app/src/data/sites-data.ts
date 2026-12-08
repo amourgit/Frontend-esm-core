@@ -7,7 +7,7 @@ import type {
   SiteSummary,
   SiteTask,
   SiteTeam,
-} from '@egen-civitas/esm-framework';
+} from '@egen/ui-kit/internal';
 
 // =============================================================================
 //  DONNÉES D'EXEMPLE — portées de Civitas---GED (data/sitesData.ts et onglets de

@@ -7,9 +7,11 @@ vi.mock('@egen-civitas/esm-framework', async () => {
   return {
     ComponentContext: react.createContext({ moduleName: 'm', featureName: 'f' }),
     getExtensionRegistration: vi.fn(),
-    SectionNavPanel: ({ section }: { section: string }) => <div data-testid="section-nav">{section}</div>,
   };
 });
+vi.mock('@egen/ui-kit/internal', () => ({
+  SectionNavPanel: ({ section }: { section: string }) => <div data-testid="section-nav">{section}</div>,
+}));
 
 import { ComponentContext, getExtensionRegistration } from '@egen-civitas/esm-framework';
 import RailPanel from './rail-panel.component';
@@ -17,7 +19,15 @@ import RailPanel from './rail-panel.component';
 function renderWith(meta: unknown, withExt = true) {
   vi.mocked(getExtensionRegistration).mockReturnValue(meta === undefined ? undefined : ({ meta } as never));
   return render(
-    <ComponentContext.Provider value={{ moduleName: 'm', featureName: 'f', ...(withExt ? { extension: { extensionId: 'rail-1', extensionSlotName: 's', extensionSlotModuleName: 'sm' } } : {}) }}>
+    <ComponentContext.Provider
+      value={{
+        moduleName: 'm',
+        featureName: 'f',
+        ...(withExt
+          ? { extension: { extensionId: 'rail-1', extensionSlotName: 's', extensionSlotModuleName: 'sm' } }
+          : {}),
+      }}
+    >
       <RailPanel />
     </ComponentContext.Provider>,
   );

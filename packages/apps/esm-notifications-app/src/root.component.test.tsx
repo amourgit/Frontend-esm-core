@@ -2,14 +2,16 @@ import React from 'react';
 import '@testing-library/jest-dom/vitest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from '@testing-library/react';
-import { setToolWindowBadge, useAssignedExtensions } from '@egen-civitas/esm-framework';
+import { setToolWindowBadge } from '@egen/ui-kit/internal';
+import { useAssignedExtensions } from '@egen-civitas/esm-framework';
 import { NOTIFICATIONS_TOOL_ID } from './constants';
 import Root from './root.component';
 
 vi.mock('@egen-civitas/esm-framework', () => ({
-  setToolWindowBadge: vi.fn(),
   useAssignedExtensions: vi.fn(),
 }));
+
+vi.mock('@egen/ui-kit/internal', () => ({ setToolWindowBadge: vi.fn() }));
 
 describe('Root (outils globaux)', () => {
   beforeEach(() => {

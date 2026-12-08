@@ -1,5 +1,5 @@
 import { useOutletContext } from 'react-router-dom';
-import type { SiteSummary } from '@egen-civitas/esm-framework';
+import type { SiteSummary } from '@egen/ui-kit/internal';
 
 /** Contexte fourni par `SiteLayoutPage` à ses pages enfants (onglets). */
 export interface SiteOutletContext {

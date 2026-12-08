@@ -66,7 +66,7 @@ test('les clés window sont déclarées dans les types Window du framework insta
 });
 
 test('le pont de build du shell installé relaie les mêmes variables (même ordre)', () => {
-  const shell = readFileSync(resolve(ROOT, 'node_modules/@egen-civitas/esm-app-shell/rspack.config.js'), 'utf8');
+  const shell = readFileSync(resolve(ROOT, 'node_modules/@egen/esm-app-shell/rspack.config.js'), 'utf8');
   const body = shell.match(/const EGEN_CTX_ENV_TO_WINDOW_KEY = \{([\s\S]*?)\};/)?.[1] ?? '';
   const shellPairs = [...body.matchAll(/(EGEN_CTX_[A-Z_]+):\s*'(egenCtx[A-Za-z]+)'/g)].map((m) => [m[1], m[2]]);
   assert.deepEqual(shellPairs, EXPECTED);

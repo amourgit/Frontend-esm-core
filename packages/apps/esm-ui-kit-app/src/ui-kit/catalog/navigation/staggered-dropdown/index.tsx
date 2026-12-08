@@ -1,6 +1,6 @@
 import type React from 'react';
 import { Pencil, Share2, Copy, Trash2 } from 'lucide-react';
-import { showToast } from '@egen-civitas/esm-framework';
+import { showToast } from '@egen/ui-kit/internal';
 import { StaggeredDropdown, type StaggeredDropdownItem } from '@egen/ui-kit';
 import { Card } from '@egen/ui-kit/components/autres/card';
 import type { UiKitComponentEntry } from '../../../kit/types';

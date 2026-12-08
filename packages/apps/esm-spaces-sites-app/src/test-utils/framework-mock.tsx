@@ -105,6 +105,20 @@ export async function createFrameworkMock() {
   };
 }
 
+// Les sélecteurs MorphSelect/Combobox et showSnackbar sont importés depuis `@egen/ui-kit/internal`
+// (ex-styleguide) : même surface de mocks, cible différente.
+export function createUiKitMock() {
+  return {
+    MorphSelect,
+    MorphSelectTrigger,
+    MorphSelectValue,
+    MorphSelectContent,
+    MorphSelectItem,
+    Combobox,
+    showSnackbar: vi.fn(),
+  };
+}
+
 export function resetTestStores() {
   stores.clear();
 }

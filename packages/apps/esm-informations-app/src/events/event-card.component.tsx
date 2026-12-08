@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { type EventItem } from '../types/events';
 import { AudienceBadge } from '../audience/audience-badge.component';
-import { playXboxSound } from '@egen-civitas/esm-framework';
+import { playXboxSound } from '@egen/ui-kit/internal';
 
 export interface EventCardProps {
   key?: React.Key;
@@ -176,9 +176,7 @@ export function EventCard({ event, onEventClick, onAddToCalendar, onShare, class
             onClick={handleCalendarClick}
             title={isAdded ? 'Ajouté à votre agenda !' : 'Ajouter à mon calendrier'}
             className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
-              isAdded
-                ? 'bg-success-500/20 text-success-500'
-                : 'text-foreground hover:text-foreground hover:bg-accent'
+              isAdded ? 'bg-success-500/20 text-success-500' : 'text-foreground hover:text-foreground hover:bg-accent'
             }`}
           >
             {isAdded ? (

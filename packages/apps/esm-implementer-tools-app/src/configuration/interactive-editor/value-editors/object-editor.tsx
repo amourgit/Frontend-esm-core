@@ -1,7 +1,8 @@
 import React from 'react';
 import { ValueEditorField } from './value-editor-field';
 import type { ConfigValueDescriptor } from '../editable-value.component';
-import { StructuredList, StructuredListBody, StructuredListCell, StructuredListRow, Tile, Type } from '@egen-civitas/esm-framework';
+import { StructuredList, StructuredListBody, StructuredListCell, StructuredListRow, Tile } from '@egen/ui-kit/internal';
+import { Type } from '@egen-civitas/esm-framework';
 import cloneDeep from 'lodash-es/cloneDeep';
 import styles from './object-editor.styles.module.css';
 

@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
-import { Button, CloseIcon, getCoreTranslation, SaveIcon, Type, type Config, type ConfigSchema } from '@egen-civitas/esm-framework';
+import { Button, CloseIcon, SaveIcon } from '@egen/ui-kit/internal';
+import { getCoreTranslation, Type, type Config, type ConfigSchema } from '@egen-civitas/esm-framework';
 import type { ConfigValueDescriptor } from './editable-value.component';
 import { ValueEditorField } from './value-editors/value-editor-field';
 import styles from './value-editor.styles.module.css';
@@ -76,11 +77,11 @@ export function ValueEditor({ element, customType, path, handleSaveToConfigurati
       </div>
       <div className={styles.valueEditorButtons}>
         <Button onClick={handleSave}>
-<SaveIcon size={16} />
+          <SaveIcon size={16} />
           {getCoreTranslation('save')}
         </Button>
         <Button variant="secondary" onClick={handleClose}>
-<CloseIcon size={16} />
+          <CloseIcon size={16} />
           {getCoreTranslation('cancel')}
         </Button>
       </div>

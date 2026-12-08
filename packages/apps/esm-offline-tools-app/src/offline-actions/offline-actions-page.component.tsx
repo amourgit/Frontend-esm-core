@@ -1,5 +1,5 @@
 import React from 'react';
-import { Button } from '@egen-civitas/esm-framework';
+import { Button } from '@egen/ui-kit/internal';
 import {
   getOfflineSynchronizationStore,
   isDesktop,
@@ -26,8 +26,13 @@ const OfflineActionsPage: React.FC = () => {
   const synchronize = () => runSynchronization().finally(() => mutatePendingSyncItems());
 
   const primaryActions = (
-    <Button className={styles.primaryActionButton} size={isDesktop(layout) ? 'sm' : undefined} disabled={isSynchronizing} onClick={synchronize}>
-{isDesktop(layout) && <Renew size={16} />}
+    <Button
+      className={styles.primaryActionButton}
+      size={isDesktop(layout) ? 'sm' : undefined}
+      disabled={isSynchronizing}
+      onClick={synchronize}
+    >
+      {isDesktop(layout) && <Renew size={16} />}
       {!isDesktop(layout) && <Renew size={16} className={styles.buttonInlineIcon} />}
       {t('offlineActionsUpdateOfflineEntities', 'Update offline entities')}
     </Button>

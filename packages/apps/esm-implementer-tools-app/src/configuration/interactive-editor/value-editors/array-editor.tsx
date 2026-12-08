@@ -1,7 +1,18 @@
 import React, { useMemo } from 'react';
 import cloneDeep from 'lodash-es/cloneDeep';
 import uniqueId from 'lodash-es/uniqueId';
-import { AddIcon, Button, IconButton, StructuredList, StructuredListBody, StructuredListCell, StructuredListRow, Tile, TrashCanIcon, Type } from '@egen-civitas/esm-framework';
+import {
+  AddIcon,
+  Button,
+  IconButton,
+  StructuredList,
+  StructuredListBody,
+  StructuredListCell,
+  StructuredListRow,
+  Tile,
+  TrashCanIcon,
+} from '@egen/ui-kit/internal';
+import { Type } from '@egen-civitas/esm-framework';
 import { ValueEditorField } from './value-editor-field';
 import type { ConfigValueDescriptor } from '../editable-value.component';
 import styles from './array-editor.styles.module.css';
@@ -38,13 +49,33 @@ export function ArrayEditor({ element, valueArray, setValue }: ArrayEditorProps)
                 />
               </StructuredListCell>
               <StructuredListCell className={styles.buttonCell}>
-                <IconButton icon={<TrashCanIcon size={16} />} label="Remove" size="icon-sm" variant="ghost" onClick={() => { const newValueArray = cloneDeep(currentValueArray); newValueArray.splice(i, 1); setValue(newValueArray); }} />
+                <IconButton
+                  icon={<TrashCanIcon size={16} />}
+                  label="Remove"
+                  size="icon-sm"
+                  variant="ghost"
+                  onClick={() => {
+                    const newValueArray = cloneDeep(currentValueArray);
+                    newValueArray.splice(i, 1);
+                    setValue(newValueArray);
+                  }}
+                />
               </StructuredListCell>
             </StructuredListRow>
           ))}
           <StructuredListRow>
             <StructuredListCell>
-              <IconButton icon={<AddIcon size={16} />} label="Add" size="icon-sm" onClick={() => { const newValueArray = cloneDeep(currentValueArray); const newValue = (element._elements?._type ?? Type.Object) == Type.Object ? {} : null; newValueArray.push(newValue); setValue(newValueArray); }} />
+              <IconButton
+                icon={<AddIcon size={16} />}
+                label="Add"
+                size="icon-sm"
+                onClick={() => {
+                  const newValueArray = cloneDeep(currentValueArray);
+                  const newValue = (element._elements?._type ?? Type.Object) == Type.Object ? {} : null;
+                  newValueArray.push(newValue);
+                  setValue(newValueArray);
+                }}
+              />
             </StructuredListCell>
           </StructuredListRow>
         </StructuredListBody>

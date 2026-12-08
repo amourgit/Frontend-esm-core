@@ -5,5 +5,4 @@ docs/
 *.png
 *.ico
 *.ejs
-packages/esm-styleguide/src/**/*.html
 .github/

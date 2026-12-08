@@ -1,5 +1,5 @@
 import React from 'react';
-import { StructuredListCell, StructuredListRow } from '@egen-civitas/esm-framework';
+import { StructuredListCell, StructuredListRow } from '@egen/ui-kit/internal';
 import styles from './display-value.module.css';
 
 export interface DisplayValueProps {

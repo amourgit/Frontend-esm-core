@@ -3,7 +3,7 @@ import { Type, validators } from '@egen-civitas/esm-framework';
 // =============================================================================
 //  ESM UI KIT APP — Schéma de configuration runtime
 //
-//  Vitrine des composants réutilisables : primitives @egen-civitas/esm-styleguide
+//  Vitrine des composants réutilisables : primitives @egen/ui-kit
 //  et composants applicatifs du UI kit du client (voir ui-kit/). Les valeurs sont
 //  surchargables via le système de config EGEN.
 // =============================================================================

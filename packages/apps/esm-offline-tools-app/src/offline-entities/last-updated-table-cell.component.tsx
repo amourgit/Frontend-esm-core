@@ -1,8 +1,13 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { ClockIcon as PendingFilled, TriangleAlertIcon as WarningAltFilled, CircleCheckIcon as CheckmarkOutline } from 'lucide-react';
+import {
+  ClockIcon as PendingFilled,
+  TriangleAlertIcon as WarningAltFilled,
+  CircleCheckIcon as CheckmarkOutline,
+} from 'lucide-react';
 import type { DynamicOfflineDataSyncState } from '@egen-civitas/esm-framework';
-import { getDynamicOfflineDataHandlers, navigate, TextLink } from '@egen-civitas/esm-framework';
+import { TextLink } from '@egen/ui-kit/internal';
+import { getDynamicOfflineDataHandlers, navigate } from '@egen-civitas/esm-framework';
 import styles from './last-updated-table-cell.module.css';
 
 export interface LastUpdatedTableCellProps {

@@ -1,6 +1,6 @@
 import React, { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { PasswordIcon, showModal } from '@egen-civitas/esm-framework';
+import { PasswordIcon, showModal } from '@egen/ui-kit/internal';
 import { PanelItem } from '@egen/ui-kit';
 import { ChevronRight } from 'lucide-react';
 

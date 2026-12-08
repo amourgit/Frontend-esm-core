@@ -1,5 +1,6 @@
 import React from 'react';
-import { Autocomplete, useAssignedExtensions } from '@egen-civitas/esm-framework';
+import { Autocomplete } from '@egen/ui-kit/internal';
+import { useAssignedExtensions } from '@egen-civitas/esm-framework';
 
 export function ExtensionSlotRemove({ slotName, slotModuleName, value, setValue }) {
   const assignedIds = useAssignedExtensions(slotName).map((e) => e.id);

@@ -87,7 +87,7 @@ Génération du squelette : `python3 tools/scaffold-app.py esm-hello-app "Page d
 
 ### `rspack.config.js`
 ```js
-module.exports = require('@egen-civitas/egen/default-rspack-config');
+module.exports = require('@egen/egen/default-rspack-config');
 ```
 
 ### `src/constants.ts`
@@ -223,7 +223,7 @@ esm-acme-hello-app/                 # son propre dépôt
   },
   "dependencies": { "@egen-civitas/esm-framework": "^5.0.1" },
   "devDependencies": {
-    "@egen-civitas/egen": "^2.3.0",
+    "@egen/egen": "^2.3.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-i18next": "^16.6.6",
@@ -235,11 +235,11 @@ esm-acme-hello-app/                 # son propre dépôt
   }
 }
 ```
-Points clés : `"files": ["dist"]` (le tarball **doit** contenir `dist/` avec `routes.json`) ; `swr` installé (la config EGEN le requiert dès qu'il est en peer) ; `@egen-civitas/egen` apporte `rspack`/`swc`.
+Points clés : `"files": ["dist"]` (le tarball **doit** contenir `dist/` avec `routes.json`) ; `swr` installé (la config EGEN le requiert dès qu'il est en peer) ; `@egen/egen` apporte `rspack`/`swc`.
 
 ### `rspack.config.js`
 ```js
-module.exports = require('@egen-civitas/egen/default-rspack-config');
+module.exports = require('@egen/egen/default-rspack-config');
 ```
 
 ### `src/index.ts`

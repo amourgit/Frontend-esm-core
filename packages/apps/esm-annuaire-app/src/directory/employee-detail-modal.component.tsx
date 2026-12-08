@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { type DirectoryEmployee, getEmployeeUuid } from '../data/directory-data';
-import { CardModal, playXboxSound } from '@egen-civitas/esm-framework';
+import { CardModal, playXboxSound } from '@egen/ui-kit/internal';
 
 interface EmployeeDetailModalProps {
   employee: DirectoryEmployee | null;

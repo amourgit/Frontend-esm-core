@@ -1,5 +1,5 @@
 import React, { type FormEvent, useCallback, useState } from 'react';
-import { Button, ModalBody, ModalFooter, ModalHeader, TextInput } from '@egen-civitas/esm-framework';
+import { Button, ModalBody, ModalFooter, ModalHeader, TextInput } from '@egen/ui-kit/internal';
 import { useTranslation } from 'react-i18next';
 import {
   addImportMapOverride,
@@ -108,12 +108,7 @@ const ImportMapModal: React.FC<ImportMapModalProps> = ({ module, isNew, close })
               />
             )}
             {!isNew && (
-              <TextInput
-                id="default-url"
-                label={t('defaultUrl', 'Default URL')}
-                value={module.defaultUrl}
-                readOnly
-              />
+              <TextInput id="default-url" label={t('defaultUrl', 'Default URL')} value={module.defaultUrl} readOnly />
             )}
             <TextInput
               id="override-url"

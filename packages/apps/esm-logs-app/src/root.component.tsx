@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { setToolWindowBadge } from '@egen-civitas/esm-framework';
+import { setToolWindowBadge } from '@egen/ui-kit/internal';
 import { LOGS_TOOL_ID } from './constants';
 import { useLogStats } from './logs/log-store';
 

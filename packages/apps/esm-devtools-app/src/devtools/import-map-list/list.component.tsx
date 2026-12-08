@@ -1,12 +1,21 @@
 import React, { useEffect, forwardRef, useReducer, type Dispatch, useState } from 'react';
-import { Button, SearchInput, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@egen-civitas/esm-framework';
+import {
+  Button,
+  SearchInput,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  showModal,
+} from '@egen/ui-kit/internal';
 import classNames from 'classnames';
 import { useTranslation } from 'react-i18next';
 import fuzzy from 'fuzzy';
 import {
   useDebounce,
   type ImportMap,
-  showModal,
   resetRouteMapOverrides,
   getCurrentPageMap,
   getImportMapDefaultMap,

@@ -6,7 +6,7 @@ import RailPanel from './ui-kit/kit/rail-panel.component';
 // =============================================================================
 //  ESM UI KIT APP — Point d'entrée
 //  Vitrine des composants réutilisables (route 'ui-kit'), ex 'home/showcase' de
-//  esm-home-app : primitives @egen-civitas/esm-styleguide et composants du UI
+//  esm-home-app : primitives @egen/ui-kit et composants du UI
 //  kit applicatif. C'est l'endroit où le client développe, crée et documente
 //  ses propres composants réutilisables.
 // =============================================================================

@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { getI18n, useTranslation } from 'react-i18next';
 import type { OfflineSynchronizationStore } from '@egen-civitas/esm-framework/src/internal';
-import { getOfflineSynchronizationStore, showNotification, useStore } from '@egen-civitas/esm-framework/src/internal';
+import { showNotification } from '@egen/ui-kit/internal';
+import { getOfflineSynchronizationStore, useStore } from '@egen-civitas/esm-framework/src/internal';
 
 let showNewModalOnNextSynchronization = true;
 let currentSynchronizationIndex = 0;

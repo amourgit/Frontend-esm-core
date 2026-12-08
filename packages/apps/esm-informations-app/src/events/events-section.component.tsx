@@ -5,14 +5,8 @@ import { type EventItem } from '../types/events';
 import { EventCard } from './event-card.component';
 import { EventDetailsModal } from './event-details-modal.component';
 import { type AudienceFilter, matchesAudience } from '../audience/audience';
-import { playXboxSound } from '@egen-civitas/esm-framework';
-import {
-  FilterBar,
-  useFilterSchema,
-  matchesFilters,
-  type Filter,
-  type FilterSchema,
-} from '@egen-civitas/esm-framework';
+import { playXboxSound } from '@egen/ui-kit/internal';
+import { FilterBar, useFilterSchema, matchesFilters, type Filter, type FilterSchema } from '@egen/ui-kit/internal';
 
 export const EVENTS_FILTER_SCHEMA: FilterSchema = {
   fields: [

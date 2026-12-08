@@ -1,5 +1,5 @@
 import React from 'react';
-import { showToast } from '@egen-civitas/esm-framework';
+import { showToast } from '@egen/ui-kit/internal';
 import { DataTable, type DataTableColumn } from '@egen/ui-kit';
 import type { UiKitComponentEntry } from '../../../kit/types';
 import styles from '../../../component-showcase.module.css';

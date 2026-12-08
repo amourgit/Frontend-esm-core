@@ -17,7 +17,7 @@ Synthèse de 04 et 05. Le **contrat côté Shell est identique** ; seuls diffèr
 | **Production avec `egen assemble`/`build`** | possible (non utilisé par le Core) | ✅ voie prévue |
 | **`frameworkRange` en production** | ✅ estampillé (`dist/routes.json` lu par `serve-prod`, `^5.0.1`) | ✅ estampillé (`dist/routes.json` de l'assemblage) |
 | **Dépendances EGEN** | `@egen-civitas/*` en `dependencies` **et** `peerDependencies` | idem (mode B) ; aucune en mode A |
-| **Outil d'installation** | racine du monorepo (`yarn install`) | `@egen-civitas/egen` en devDependency |
+| **Outil d'installation** | racine du monorepo (`yarn install`) | `@egen/egen` en devDependency |
 | **Vérifications fournies** | `yarn verify` (`check-nav-routes` + lint + tests + types) | ⛔ aucune ; checklist de 09 §3 |
 | **Test local** | `yarn start` (toutes) ou dans l'app | `egen develop --sources .` ; branchement possible sur un environnement déployé (`--importmap/--routes` URL) |
 | **Mise à jour** | rebuild + redémarrage de `serve-prod` | nouveau paquet/bundle + nouvelle distribution ou nouvelle URL ; sans redéployer le Core si registry en URL |

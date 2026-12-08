@@ -14,7 +14,7 @@ import styles from './component-showcase.module.css';
 //    ui-kit                      → vue d'ensemble : tuiles des groupes
 //    ui-kit/<groupe>             → grille des composants du groupe
 //    ui-kit/<groupe>/<nom>       → fiche complète (ComponentCard)
-//    ui-kit/framework            → vitrine des composants @egen-civitas/esm-styleguide
+//    ui-kit/framework            → vitrine des composants @egen/ui-kit
 //
 //  La zone de gauche (rail-panel) pilote la navigation via `navigate()` ; cette
 //  page réagit aux paramètres d'URL et reste dans la zone principale scrollable.

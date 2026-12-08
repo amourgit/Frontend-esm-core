@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { showToast, UserHasAccess, useStore } from '@egen-civitas/esm-framework';
+import { showToast } from '@egen/ui-kit/internal';
+import { UserHasAccess, useStore } from '@egen-civitas/esm-framework';
 import { implementerToolsStore, showModuleDiagnostics } from './store';
 import { hasInvalidDependencies } from './backend-dependencies/egen-backend-dependencies';
 import { useBackendDependencies } from './backend-dependencies/useBackendDependencies';
@@ -37,11 +38,7 @@ function PopupHandler() {
 
   const { isUIEditorEnabled } = useStore(implementerToolsStore);
 
-  return (
-    <div className={styles.darkTheme}>
-      {isUIEditorEnabled ? <UiEditor /> : null}
-    </div>
-  );
+  return <div className={styles.darkTheme}>{isUIEditorEnabled ? <UiEditor /> : null}</div>;
 }
 
 export default function ImplementerTools() {

@@ -1,7 +1,7 @@
 import React, { useRef } from 'react';
 import { AudienceBadge } from '../audience/audience-badge.component';
 import { Bookmark, Share2, Check, Clock, Sparkles, Eye, Heart, Tag } from 'lucide-react';
-import { CardModal, playXboxSound } from '@egen-civitas/esm-framework';
+import { CardModal, playXboxSound } from '@egen/ui-kit/internal';
 import { type NewsArticle } from '../components/article-card.component';
 
 interface NewsArticleReaderModalProps {

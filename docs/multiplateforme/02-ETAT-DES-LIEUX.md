@@ -128,7 +128,7 @@ ont été abandonnés pour des raisons mesurées (voir `docs/dev-lien-local-fram
 
 ## 4. Construction et service des apps (Web)
 
-- Chaque app se construit avec `rspack.config.js` = `module.exports = require('@egen-civitas/egen/default-rspack-config')`.
+- Chaque app se construit avec `rspack.config.js` = `module.exports = require('@egen/egen/default-rspack-config')`.
 - Le bundle est `dist/egen-<nom>.js` (champ `browser` du `package.json`), conteneur Module Federation ; `main` vaut
   `src/index.ts`.
 - `tools/serve-prod.mjs` (Web uniquement) : lit les `package.json` et `src/routes.json` de **toutes** les apps, génère

@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { type EventItem } from '../types/events';
 import { AudienceBadge } from '../audience/audience-badge.component';
-import { CardModal, playXboxSound } from '@egen-civitas/esm-framework';
+import { CardModal, playXboxSound } from '@egen/ui-kit/internal';
 
 interface EventDetailsModalProps {
   event: EventItem | null;

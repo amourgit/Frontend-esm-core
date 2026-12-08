@@ -13,12 +13,14 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  showModal,
+} from '@egen/ui-kit/internal';
+import {
   deleteSynchronizationItem,
   getDynamicOfflineDataEntries,
   getFullSynchronizationItems,
   isDesktop,
   removeDynamicOfflineData,
-  showModal,
   syncDynamicOfflineData,
   useLayoutType,
   type DynamicOfflineDataSyncState,
@@ -278,9 +280,7 @@ async function syncSelectedOfflineEntities(selectedEntityUuids: Array<string>) {
   const syncableEntityUuids = offlineEntityEntries.map((entry) => entry.identifier);
   const offlineEntityUuidsToSync = selectedEntityUuids.filter((id) => syncableEntityUuids.includes(id));
 
-  return await Promise.all(
-    offlineEntityUuidsToSync.map((entityUuid) => syncDynamicOfflineData('entity', entityUuid)),
-  );
+  return await Promise.all(offlineEntityUuidsToSync.map((entityUuid) => syncDynamicOfflineData('entity', entityUuid)));
 }
 
 async function removeSelectedOfflineEntities(selectedEntityUuids: Array<string>) {

@@ -1,5 +1,5 @@
 import React, { Fragment, useMemo } from 'react';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@egen-civitas/esm-framework';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@egen/ui-kit/internal';
 import { useTranslation } from 'react-i18next';
 import type { FrontendModule } from '../types';
 import styles from './frontend-modules.module.css';
@@ -27,43 +27,43 @@ export const FrontendModules: React.FC<FrontendModulesProps> = ({ frontendModule
 
   return (
     <div className={styles.container}>
-                <div className="overflow-auto">
-            <Table>
-              <TableHeader>
+      <div className="overflow-auto">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              {headers.map((header) => (
+                <TableHead key={header.key}>{header.header}</TableHead>
+              ))}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {frontendModules.map((esm) => (
+              <Fragment key={esm.name}>
                 <TableRow>
-                  {headers.map((header) => (
-                    <TableHead key={header.key}>{header.header}</TableHead>
-                  ))}
+                  <TableCell>
+                    <span className={styles.moduleHeader}>{esm.name}</span>
+                  </TableCell>
+                  <TableCell>{esm.version ?? t('unknownVersion', 'unknown')}</TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {frontendModules.map((esm) => (
-                  <Fragment key={esm.name}>
-                    <TableRow>
-                      <TableCell>
-                        <span className={styles.moduleHeader}>{esm.name}</span>
-                      </TableCell>
-                      <TableCell>{esm.version ?? t('unknownVersion', 'unknown')}</TableCell>
-                    </TableRow>
-                    {Boolean(esm.extensions) ? (
-                      <TableRow key={`${esm.name}-extensions-header`}>
-                        <TableCell>
-                          <span className={styles.moduleComponentHeader}>{t('extensions', 'Extensions')}</span>
-                        </TableCell>
-                        <TableCell />
-                      </TableRow>
-                    ) : null}
-                    {(esm.extensions ?? []).map((extension, i) => (
-                      <TableRow key={`${esm.name}-page-${i}`}>
-                        <TableCell>{extension.name}</TableCell>
-                        <TableCell></TableCell>
-                      </TableRow>
-                    ))}
-                  </Fragment>
+                {Boolean(esm.extensions) ? (
+                  <TableRow key={`${esm.name}-extensions-header`}>
+                    <TableCell>
+                      <span className={styles.moduleComponentHeader}>{t('extensions', 'Extensions')}</span>
+                    </TableCell>
+                    <TableCell />
+                  </TableRow>
+                ) : null}
+                {(esm.extensions ?? []).map((extension, i) => (
+                  <TableRow key={`${esm.name}-page-${i}`}>
+                    <TableCell>{extension.name}</TableCell>
+                    <TableCell></TableCell>
+                  </TableRow>
                 ))}
-              </TableBody>
-            </Table>
-          </div>
+              </Fragment>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
     </div>
   );
 };

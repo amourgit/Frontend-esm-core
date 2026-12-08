@@ -1,5 +1,5 @@
 import React from 'react';
-import { setToolWindowBadge } from '@egen-civitas/esm-framework';
+import { setToolWindowBadge } from '@egen/ui-kit/internal';
 import ImportMap from './import-map.component';
 import { DEVTOOLS_TOOL_WINDOW, overriddenBadge } from '../constants';
 import styles from './devtools-panel.styles.module.css';
@@ -8,7 +8,9 @@ import styles from './devtools-panel.styles.module.css';
 export default function DevToolsPanel() {
   return (
     <div className={styles.panel}>
-      <ImportMap toggleOverridden={(overridden) => setToolWindowBadge(DEVTOOLS_TOOL_WINDOW, overriddenBadge(overridden))} />
+      <ImportMap
+        toggleOverridden={(overridden) => setToolWindowBadge(DEVTOOLS_TOOL_WINDOW, overriddenBadge(overridden))}
+      />
     </div>
   );
 }

@@ -227,7 +227,7 @@ if (CONFIG_URLS.length) log(`configuration runtime : ${CONFIG_URLS.join(', ')}`)
 const require = createRequire(import.meta.url);
 const SHELL = env.EGEN_SHELL_DIR
   ? resolve(env.EGEN_SHELL_DIR)
-  : resolve(dirname(require.resolve('@egen-civitas/esm-app-shell/package.json')), 'dist');
+  : resolve(dirname(require.resolve('@egen/esm-app-shell/package.json')), 'dist');
 const BRAND = env.EGEN_BRAND_DIR ? resolve(ROOT, env.EGEN_BRAND_DIR) : null;
 // Bootstrap OIDC inline : doit s'exécuter AVANT le bundle shell pour que le
 // premier GET /session (setupApiModule → refetchCurrentUser) soit répondu

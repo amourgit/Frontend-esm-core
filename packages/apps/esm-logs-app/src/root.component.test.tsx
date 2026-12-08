@@ -2,12 +2,12 @@ import React from 'react';
 import '@testing-library/jest-dom/vitest';
 import { act, render } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { setToolWindowBadge } from '@egen-civitas/esm-framework';
+import { setToolWindowBadge } from '@egen/ui-kit/internal';
 import { LOGS_TOOL_ID } from './constants';
 import { pushLog, resetLogStoreForTests } from './logs/log-store';
 import Root from './root.component';
 
-vi.mock('@egen-civitas/esm-framework', () => ({ setToolWindowBadge: vi.fn() }));
+vi.mock('@egen/ui-kit/internal', () => ({ setToolWindowBadge: vi.fn() }));
 
 const settle = () => act(() => new Promise<void>((resolve) => setTimeout(resolve, 40)));
 
@@ -16,7 +16,7 @@ describe('Root (pastille du rail)', () => {
     resetLogStoreForTests();
   });
 
-  it('publie le nombre d\'erreurs sur le bouton Logs, zone fermée comprise', async () => {
+  it("publie le nombre d'erreurs sur le bouton Logs, zone fermée comprise", async () => {
     const { container } = render(<Root />);
     expect(container).toBeEmptyDOMElement();
     act(() => {

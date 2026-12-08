@@ -1,7 +1,8 @@
 import React, { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Languages } from 'lucide-react';
-import { showModal, useSession } from '@egen-civitas/esm-framework';
+import { showModal } from '@egen/ui-kit/internal';
+import { useSession } from '@egen-civitas/esm-framework';
 import { SettingsSection } from './settings-section.component';
 import styles from './settings.module.css';
 

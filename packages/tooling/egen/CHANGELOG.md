@@ -1,4 +1,4 @@
-# @egen-civitas/egen
+# @egen/egen
 
 ## 3.4.0
 
@@ -13,7 +13,7 @@
   - @egen-civitas/esm-embed-testing@0.11.0
   - @egen-civitas/sdk@0.12.0
   - @egen-civitas/rspack-config@3.2.0
-  - @egen-civitas/esm-app-shell@5.0.0
+  - @egen/esm-app-shell@5.0.0
 
 ## 3.3.4
 
@@ -39,7 +39,7 @@
 
 - 131d274: Nettoyage de lint sans changement de comportement : import dupliqué fusionné (`egen`, `devserver`), commentaire `eslint-disable` visant une règle inexistante retiré (`esm-styleguide`, loader), expression sans effet rendue explicite et exceptions de lint justifiées (`esm-vue-utils`, `esm-styleguide`).
 - Updated dependencies
-  - @egen-civitas/esm-app-shell@4.4.2
+  - @egen/esm-app-shell@4.4.2
 
 ## 3.3.1
 
@@ -58,7 +58,7 @@
 ### Patch Changes
 
 - Updated dependencies [c2b2351]
-  - @egen-civitas/esm-app-shell@4.4.0
+  - @egen/esm-app-shell@4.4.0
 
 ## 3.2.0
 
@@ -76,14 +76,14 @@
 
 - Updated dependencies [aea1faa]
   - @egen-civitas/rspack-config@3.1.0
-  - @egen-civitas/esm-app-shell@4.3.0
+  - @egen/esm-app-shell@4.3.0
 
 ## 3.0.1
 
 ### Patch Changes
 
 - Updated dependencies [b2d283e]
-  - @egen-civitas/esm-app-shell@4.0.0
+  - @egen/esm-app-shell@4.0.0
   - @egen-civitas/rspack-config@3.0.0
 
 ## 3.0.0
@@ -95,17 +95,17 @@
   - `@egen-civitas/esm-styleguide` : plus de `@carbon/react`, `@carbon/charts` ni `sass`. Nouveaux composants exportés : `Button`, `IconButton`, `Link`, `Badge`, `Separator`, `Label`, `Input`, `TextInput`, `Switch`, `Spinner`, `InlineLoading`, `Layer`, `Tooltip`, `Tile*`, `Alert*`, `NotificationBanner`, `Dialog*`, `DropdownMenu*`, `Tabs*`, `Table*`, `ModalHeader` / `ModalBody` / `ModalFooter`, `AppHeader*`. `cn` utilise désormais `tailwind-merge`. Le type `CarbonTagColor` devient `TagColor` (et `carbonTagColors` → `tagColors`). Les composants du framework qui reposaient sur Carbon (modales, notifications, snackbars, tags, pagination, menu déroulant, barre d'actions par lots, sélecteur de dates, fenêtres d'espace de travail) sont réécrits sans lui.
   - Feuille globale : `@egen-civitas/esm-styleguide/styles` pointe sur un **fichier CSS standard** (`dist/styles.css`) ; l'export SCSS `./src/vars` et tous les partiels `.scss` disparaissent. Les modules `*.module.scss` sont devenus `*.module.css` (mêmes noms de classes). Les jetons `--cds-*` sont renommés `--ui-*`.
   - `@egen-civitas/rspack-config`, `@egen-civitas/webpack-config` : plus de règle `sass-loader`, `scssRuleConfig` supprimé, `.scss` retiré des extensions résolues.
-  - `@egen-civitas/esm-app-shell` : la feuille globale est lue telle quelle (plus de compilation Sass) ; `@carbon/react` n'est plus une dépendance partagée ; la page d'erreur et le fil d'Ariane n'utilisent plus de classes Carbon.
+  - `@egen/esm-app-shell` : la feuille globale est lue telle quelle (plus de compilation Sass) ; `@carbon/react` n'est plus une dépendance partagée ; la page d'erreur et le fil d'Ariane n'utilisent plus de classes Carbon.
   - `@egen-civitas/tailwind-preset` : importe `tw-animate-css` (animations des composants).
   - `@egen-civitas/esm-ai-tools` : l'identité des composants vient du `data-slot` des composants EGEN (`source: 'slot'`, champ `slot`) à la place du bloc Carbon (`source: 'carbon'`, champ `carbon`) ; `theme.carbonTheme` est supprimé.
-  - `@egen-civitas/egen` : les dépendances `sass*` ne sont plus fournies.
+  - `@egen/egen` : les dépendances `sass*` ne sont plus fournies.
 
   Guide de migration : `docs/MIGRATION-CARBON.md`.
 
 ### Patch Changes
 
 - Updated dependencies [aa66db3]
-  - @egen-civitas/esm-app-shell@3.0.0
+  - @egen/esm-app-shell@3.0.0
   - @egen-civitas/rspack-config@2.0.0
   - @egen-civitas/webpack-config@2.0.0
 
@@ -128,7 +128,7 @@
 - Updated dependencies [b3d9419]
 - Updated dependencies [ef3c97f]
 - Updated dependencies [478e80c]
-  - @egen-civitas/esm-app-shell@2.9.0
+  - @egen/esm-app-shell@2.9.0
 
 ## 2.2.0
 
@@ -139,14 +139,14 @@
 ### Patch Changes
 
 - Updated dependencies [33f2197]
-  - @egen-civitas/esm-app-shell@2.7.0
+  - @egen/esm-app-shell@2.7.0
 
 ## 2.1.1
 
 ### Patch Changes
 
 - e8ccb0f: Hub de logs : niveaux plus justes (pluriels « errors/warnings », succès resserré, stderr sans indice = info), lignes de suite d'un bloc d'erreur/avertissement héritant du niveau, retours chariot (barres de progression) réduits à leur dernier état, couleurs ANSI conservées chez les processus fils, ids croissants entre redémarrages (reprise SSE fiable).
-- @egen-civitas/esm-app-shell@2.6.2
+- @egen/esm-app-shell@2.6.2
 
 ## 2.1.0
 
@@ -157,7 +157,7 @@
 ### Patch Changes
 
 - Updated dependencies [0978f93]
-  - @egen-civitas/esm-app-shell@2.6.1
+  - @egen/esm-app-shell@2.6.1
 
 ## 2.0.5
 
@@ -181,7 +181,7 @@
 
 ### Patch Changes
 
-- 2fe259c: Dépend de @egen-civitas/esm-app-shell ^2.0.1 (shell reconstruit avec esm-framework 1.1.0 contenant TopBar) : le dev server ne sert plus l'ancien shell 2.0.0.
+- 2fe259c: Dépend de @egen/esm-app-shell ^2.0.1 (shell reconstruit avec esm-framework 1.1.0 contenant TopBar) : le dev server ne sert plus l'ancien shell 2.0.0.
 - 821c102: Dépend de `@egen-civitas/rspack-config` ^1.1.0 (règle `*.tw.css` / Tailwind). Avec `^1.0.1`, la CLI pouvait embarquer rspack-config 1.0.1 : les fichiers `*.tw.css` passaient alors par la règle CSS Modules sans PostCSS et Tailwind n'était jamais compilé.
 
 ## 2.0.0
@@ -193,7 +193,7 @@
 ### Patch Changes
 
 - Updated dependencies [25b41d1]
-  - @egen-civitas/esm-app-shell@2.0.0
+  - @egen/esm-app-shell@2.0.0
 
 ## 1.0.2
 
@@ -224,5 +224,5 @@
     `initializeSpa()`.
 
 - Updated dependencies [8688154]
-  - @egen-civitas/esm-app-shell@1.0.3
+  - @egen/esm-app-shell@1.0.3
   - @egen-civitas/rspack-config@1.0.1

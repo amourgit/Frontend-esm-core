@@ -9,8 +9,9 @@ import { installBrowserStubs } from '../test-utils/setup';
 import { mountShellBackground } from '../test-utils/shell-background';
 
 vi.mock('@egen-civitas/esm-framework', async () => (await import('../test-utils/framework-mock')).frameworkMock());
+vi.mock('@egen/ui-kit/internal', async () => (await import('../test-utils/framework-mock')).uiKitMock());
 
-import { showToast } from '@egen-civitas/esm-framework';
+import { showToast } from '@egen/ui-kit/internal';
 import Root from '../root.component';
 import { DIRECTORY_EMPLOYEES, getEmployeeUuid } from '../data/directory-data';
 

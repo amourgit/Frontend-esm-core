@@ -111,7 +111,7 @@ Configuration runtime des apps (`serve-prod`) : `EGEN_CONFIG_FILE` (fichier JSON
 
 ## 5. Ce que doit fournir l'équipe de l'app externe
 
-Voir 05 §2–3 et le contrat de 01 §2. En pratique : un paquet npm (ou tarball) dont le dossier `dirname(browser)` contient le bundle **et** `routes.json` ; `"files": ["dist"]` ; build par `@egen-civitas/egen` (React) ou config équivalente (Vue/Angular, voir 06).
+Voir 05 §2–3 et le contrat de 01 §2. En pratique : un paquet npm (ou tarball) dont le dossier `dirname(browser)` contient le bundle **et** `routes.json` ; `"files": ["dist"]` ; build par `@egen/egen` (React) ou config équivalente (Vue/Angular, voir 06).
 
 ## 6. Limites connues
 
