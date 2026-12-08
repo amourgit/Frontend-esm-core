@@ -10,7 +10,7 @@
 //
 //  Options :
 //    --category=<cat>   Catégorie de l'item (data, forms, feedback, layout,
-//                       navigation, media, autres…). Défaut : 'autres'.
+//                       navigation, media…). Défaut : la section du registry.
 //    --name=<slug>      Slug de l'item (défaut : nom de l'item registry).
 //    --no-catalog       Ne pas générer le stub de vitrine côté esm-ui-kit-app.
 //
@@ -196,7 +196,8 @@ const ensureCatalogStub = async ({ slug, category, componentName, group }) => {
 
 // ── Import d'un item ────────────────────────────────────────────────────────
 
-const importItem = async ({ url, slug, category, catalog }) => {
+const importItem = async ({ url, slug, category: requestedCategory, catalog }) => {
+  let category = requestedCategory;
   const json = await fetchJson(url);
   if (!json) {
     warn(`Ignoré (HTTP/format) : ${url}`);
@@ -219,6 +220,8 @@ const importItem = async ({ url, slug, category, catalog }) => {
     console.log(`  · dépendances npm requises : ${deps.join(', ')}`);
   }
 
+  // Catégorie = section native du registry (ui, examples, blocks, charts…), sauf --category explicite.
+  category ??= sharedRelPath(files[0].path).split('/')[0];
   const itemFile = join(COMPONENTS_ROOT, category, `${slug}.ts`);
   const itemDir = join(COMPONENTS_ROOT, category, slug);
   if ((await exists(itemFile)) || (await exists(itemDir))) {
@@ -315,7 +318,7 @@ const resolveItems = async ({ base, all, listFile }) => {
 const main = async () => {
   const { positional, flags } = parseArgs(process.argv.slice(2));
   const [sourceOrUrl, itemArg] = positional;
-  const category = slugify(String(flags.category ?? 'autres'));
+  const category = flags.category ? slugify(String(flags.category)) : undefined;
   const catalog = flags['no-catalog'] !== true;
 
   if (!sourceOrUrl) {
@@ -326,7 +329,7 @@ const main = async () => {
   const items = await resolveItems({ base, all: flags.all === true, listFile: flags.list });
 
   if (items) {
-    console.log(`↙ ${items.length} item(s) depuis ${base} → catégorie « ${category} »`);
+    console.log(`↙ ${items.length} item(s) depuis ${base} → catégorie « ${category ?? 'selon le registry'} »`);
     let ok = 0;
     let ko = 0;
     for (const item of items) {
@@ -337,9 +340,6 @@ const main = async () => {
       else ko += 1;
     }
     console.log(`\nTerminé : ${ok} importé(s), ${ko} ignoré(s).`);
-    if (category === 'autres') {
-      console.log('Les composants sont dans la catégorie « autres » — déplacez-les ensuite dans src/components/<cat>/<nom>.ts et catalogue/<cat>/<nom>/.');
-    }
     return;
   }
 

@@ -18,7 +18,7 @@ import type { UiKitComponentEntry } from './types';
 //  app du core.
 //
 //  Convention d'organisation : rangé par catégorie (`data/`, `forms/`,
-//  `feedback/`, `layout/`, `navigation/`, `media/`, `autres/`…), ce qui permet
+//  `ui/`, `examples/`, `blocks/`, `charts/`…), ce qui permet
 //  de filtrer et de s'y retrouver quand la bibliothèque grandit.
 // =============================================================================
 

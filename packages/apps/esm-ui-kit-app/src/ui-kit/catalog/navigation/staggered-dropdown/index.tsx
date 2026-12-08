@@ -2,7 +2,7 @@ import type React from 'react';
 import { Pencil, Share2, Copy, Trash2 } from 'lucide-react';
 import { showToast } from '@egen/ui-kit/internal';
 import { StaggeredDropdown, type StaggeredDropdownItem } from '@egen/ui-kit';
-import { Card } from '@egen/ui-kit/components/autres/card';
+import { Card } from '@egen/ui-kit/components/ui/card';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================
@@ -56,7 +56,7 @@ const entry: UiKitComponentEntry = {
     },
   ],
   usage: `import { StaggeredDropdown } from '@egen/ui-kit';
-import { Card } from '@egen/ui-kit/components/autres/card';
+import { Card } from '@egen/ui-kit/components/ui/card';
 
 // Le panneau n'a ni surface ni taille : le consommateur les fournit via
 // renderPanel — ici une Card glass à largeur fluide (w-fit).

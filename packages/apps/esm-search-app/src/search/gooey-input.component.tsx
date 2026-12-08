@@ -13,8 +13,8 @@ import React, {
 import { motion } from 'motion/react';
 import { cn } from '../utils/cn';
 import { X } from 'lucide-react';
-import { Button } from '@egen/ui-kit/components/autres/button';
-import { Input } from '@egen/ui-kit/components/autres/input';
+import { Button } from '@egen/ui-kit/components/ui/button';
+import { Input } from '@egen/ui-kit/components/ui/input';
 
 // =============================================================================
 //  GooeyInput — champ de recherche de la TopBar (app esm-search-app)

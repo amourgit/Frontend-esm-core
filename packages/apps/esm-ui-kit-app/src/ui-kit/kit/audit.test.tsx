@@ -1,7 +1,7 @@
 import React from 'react';
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { TooltipProvider } from '@egen/ui-kit/components/autres/tooltip';
+import { TooltipProvider } from '@egen/ui-kit/components/ui/tooltip';
 import { displayGroupOf } from './groups';
 import { uiKitComponents } from './registry';
 

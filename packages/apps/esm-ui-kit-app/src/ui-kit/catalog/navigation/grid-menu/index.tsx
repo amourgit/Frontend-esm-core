@@ -1,5 +1,5 @@
 import type React from 'react';
-import { GridMenuShowcase, type GridMenuShowcaseRow } from '@egen/ui-kit/components/autres/grid-menu-showcase';
+import { GridMenuShowcase, type GridMenuShowcaseRow } from '@egen/ui-kit/components/examples/grid-menu-showcase';
 import type { UiKitComponentEntry, UiKitPropDoc, UiKitVariant } from '../../../kit/types';
 
 // =============================================================================
@@ -250,7 +250,7 @@ const entry: UiKitComponentEntry = {
   component: GridMenuShowcase as unknown as React.ComponentType<Record<string, unknown>>,
   defaultProps: {},
   variants,
-  usage: `import { GridMenu, GridMenuRow, GridMenuItem } from '@egen/ui-kit/components/autres/grid-menu';
+  usage: `import { GridMenu, GridMenuRow, GridMenuItem } from '@egen/ui-kit/components/grid/grid-menu';
 import { IconBrandGithub, IconBrandX, IconBrandLinkedin, IconBrandInstagram, IconMail, IconCode, IconWorld } from '@tabler/icons-react';
 
 <GridMenu>

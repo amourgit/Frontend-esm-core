@@ -29,7 +29,7 @@ egen.tw.css                         # entrée Tailwind v4 autonome (mapping → 
 - **`registry/`** : arborescence partagée style projet shadcn — les imports
   `@/registry/new-york-v4/X` ont été réécrits en chemins relatifs à l'import.
 - **Catégories** : `data`, `forms`, `feedback`, `layout`, `navigation`, `media`,
-  `autres` (zone d'attente des imports groupés, à trier).
+  la section native du registry (`ui`, `examples`, `blocks`, `charts`…).
 
 ## Thème — aucune valeur codée en dur
 
@@ -66,7 +66,7 @@ utilisent le preset du framework et ajoutent `@source` vers `ui-kit/dist`
 ```ts
 import { DataTable } from '@egen/ui-kit';                                     // composant promu (barrel)
 import { DataTable } from '@egen/ui-kit/components/data/data-table';          // idem, sous-chemin explicite
-import { Badge } from '@egen/ui-kit/components/autres/badge';                 // item 'autres'
+import { Badge } from '@egen/ui-kit/components/ui/badge';                     // section 'ui' du registry
 import { Button } from '@egen/ui-kit/registry/new-york-v4/ui/button';         // source registry brute
 import { useMediaQuery } from '@egen/ui-kit/hooks/use-media-query';           // hook
 ```
@@ -100,7 +100,7 @@ client. `prepack` lance le build automatiquement.
 
 ```bash
 yarn workspace @egen/ui-kit add:component <source> <item> [--category=<cat>] [--name=<slug>]
-yarn workspace @egen/ui-kit add:component <source> --all               # tout le registry → 'autres'
+yarn workspace @egen/ui-kit add:component <source> --all               # tout le registry, rangé par section
 yarn workspace @egen/ui-kit add:component <source> --list=items.json   # liste locale
 ```
 

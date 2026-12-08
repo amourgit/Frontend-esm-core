@@ -1,7 +1,7 @@
 import './tailwind.tw.css';
 import React from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
-import { TooltipProvider } from '@egen/ui-kit/components/autres/tooltip';
+import { TooltipProvider } from '@egen/ui-kit/components/ui/tooltip';
 import KitBrowserPage from './ui-kit/kit-browser.page';
 
 // =============================================================================

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ExternalLink } from 'lucide-react';
 import { Extension, ExtensionSlot, useAssignedExtensions, useConfig } from '@egen-civitas/esm-framework';
 import { StaggeredDropdown } from '@egen/ui-kit';
-import { Card } from '@egen/ui-kit/components/autres/card';
+import { Card } from '@egen/ui-kit/components/ui/card';
 import { type ConfigSchema } from '../config-schema';
 import { AppMenuTile } from './app-menu-tile.component';
 import { OptionButton } from './option-button.component';

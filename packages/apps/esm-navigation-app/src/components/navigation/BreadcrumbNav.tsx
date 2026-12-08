@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Check, ChevronDown, Copy } from 'lucide-react';
 import { StaggeredDropdown } from '@egen/ui-kit';
-import { Card } from '@egen/ui-kit/components/autres/card';
+import { Card } from '@egen/ui-kit/components/ui/card';
 import { Breadcrumb, BreadcrumbList, BreadcrumbSeparator } from '../ui/breadcrumb';
 import { useWorkspace } from '../../context/WorkspaceContext';
 import { bindNavSelection } from '../../utils/navSelection';

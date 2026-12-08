@@ -4,403 +4,403 @@
 //  script `typescript`). Une entrée = un dossier
 //  src/ui-kit/catalog/<catégorie>/<nom>/index.tsx exportant une entrée par défaut.
 
-import catalogEntry0 from '../catalog/autres/accordion/index';
-import catalogEntry1 from '../catalog/autres/accordion-demo/index';
-import catalogEntry2 from '../catalog/autres/alert/index';
-import catalogEntry3 from '../catalog/autres/alert-demo/index';
-import catalogEntry4 from '../catalog/autres/alert-destructive/index';
-import catalogEntry5 from '../catalog/autres/alert-dialog/index';
-import catalogEntry6 from '../catalog/autres/alert-dialog-demo/index';
-import catalogEntry7 from '../catalog/autres/aspect-ratio/index';
-import catalogEntry8 from '../catalog/autres/attachment/index';
-import catalogEntry9 from '../catalog/autres/avatar/index';
-import catalogEntry10 from '../catalog/autres/avatar-demo/index';
-import catalogEntry11 from '../catalog/autres/badge/index';
-import catalogEntry12 from '../catalog/autres/badge-demo/index';
-import catalogEntry13 from '../catalog/autres/badge-destructive/index';
-import catalogEntry14 from '../catalog/autres/badge-outline/index';
-import catalogEntry15 from '../catalog/autres/badge-secondary/index';
-import catalogEntry16 from '../catalog/autres/breadcrumb/index';
-import catalogEntry17 from '../catalog/autres/bubble/index';
-import catalogEntry18 from '../catalog/autres/button/index';
-import catalogEntry19 from '../catalog/autres/button-default/index';
-import catalogEntry20 from '../catalog/autres/button-demo/index';
-import catalogEntry21 from '../catalog/autres/button-destructive/index';
-import catalogEntry22 from '../catalog/autres/button-ghost/index';
-import catalogEntry23 from '../catalog/autres/button-group/index';
-import catalogEntry24 from '../catalog/autres/button-group-demo/index';
-import catalogEntry25 from '../catalog/autres/button-group-dropdown/index';
-import catalogEntry26 from '../catalog/autres/button-group-input/index';
-import catalogEntry27 from '../catalog/autres/button-group-input-group/index';
-import catalogEntry28 from '../catalog/autres/button-group-nested/index';
-import catalogEntry29 from '../catalog/autres/button-group-orientation/index';
-import catalogEntry30 from '../catalog/autres/button-group-popover/index';
-import catalogEntry31 from '../catalog/autres/button-group-select/index';
-import catalogEntry32 from '../catalog/autres/button-group-separator/index';
-import catalogEntry33 from '../catalog/autres/button-group-size/index';
-import catalogEntry34 from '../catalog/autres/button-group-split/index';
-import catalogEntry35 from '../catalog/autres/button-icon/index';
-import catalogEntry36 from '../catalog/autres/button-link/index';
-import catalogEntry37 from '../catalog/autres/button-loading/index';
-import catalogEntry38 from '../catalog/autres/button-outline/index';
-import catalogEntry39 from '../catalog/autres/button-rounded/index';
-import catalogEntry40 from '../catalog/autres/button-secondary/index';
-import catalogEntry41 from '../catalog/autres/button-size/index';
-import catalogEntry42 from '../catalog/autres/button-with-icon/index';
-import catalogEntry43 from '../catalog/autres/calendar/index';
-import catalogEntry44 from '../catalog/autres/calendar-demo/index';
-import catalogEntry45 from '../catalog/autres/card/index';
-import catalogEntry46 from '../catalog/autres/card-demo/index';
-import catalogEntry47 from '../catalog/autres/card-with-form/index';
-import catalogEntry48 from '../catalog/autres/carousel-api/index';
-import catalogEntry49 from '../catalog/autres/carousel-demo/index';
-import catalogEntry50 from '../catalog/autres/carousel-orientation/index';
-import catalogEntry51 from '../catalog/autres/carousel-plugin/index';
-import catalogEntry52 from '../catalog/autres/carousel-size/index';
-import catalogEntry53 from '../catalog/autres/carousel-spacing/index';
-import catalogEntry54 from '../catalog/autres/chart/index';
-import catalogEntry55 from '../catalog/autres/chart-area-axes/index';
-import catalogEntry56 from '../catalog/autres/chart-area-default/index';
-import catalogEntry57 from '../catalog/autres/chart-area-gradient/index';
-import catalogEntry58 from '../catalog/autres/chart-area-icons/index';
-import catalogEntry59 from '../catalog/autres/chart-area-interactive/index';
-import catalogEntry60 from '../catalog/autres/chart-area-legend/index';
-import catalogEntry61 from '../catalog/autres/chart-area-linear/index';
-import catalogEntry62 from '../catalog/autres/chart-area-stacked/index';
-import catalogEntry63 from '../catalog/autres/chart-area-stacked-expand/index';
-import catalogEntry64 from '../catalog/autres/chart-area-step/index';
-import catalogEntry65 from '../catalog/autres/chart-bar-active/index';
-import catalogEntry66 from '../catalog/autres/chart-bar-default/index';
-import catalogEntry67 from '../catalog/autres/chart-bar-demo/index';
-import catalogEntry68 from '../catalog/autres/chart-bar-demo-axis/index';
-import catalogEntry69 from '../catalog/autres/chart-bar-demo-grid/index';
-import catalogEntry70 from '../catalog/autres/chart-bar-demo-legend/index';
-import catalogEntry71 from '../catalog/autres/chart-bar-demo-tooltip/index';
-import catalogEntry72 from '../catalog/autres/chart-bar-horizontal/index';
-import catalogEntry73 from '../catalog/autres/chart-bar-interactive/index';
-import catalogEntry74 from '../catalog/autres/chart-bar-label/index';
-import catalogEntry75 from '../catalog/autres/chart-bar-label-custom/index';
-import catalogEntry76 from '../catalog/autres/chart-bar-mixed/index';
-import catalogEntry77 from '../catalog/autres/chart-bar-multiple/index';
-import catalogEntry78 from '../catalog/autres/chart-bar-negative/index';
-import catalogEntry79 from '../catalog/autres/chart-bar-stacked/index';
-import catalogEntry80 from '../catalog/autres/chart-line-default/index';
-import catalogEntry81 from '../catalog/autres/chart-line-dots/index';
-import catalogEntry82 from '../catalog/autres/chart-line-dots-colors/index';
-import catalogEntry83 from '../catalog/autres/chart-line-dots-custom/index';
-import catalogEntry84 from '../catalog/autres/chart-line-interactive/index';
-import catalogEntry85 from '../catalog/autres/chart-line-label/index';
-import catalogEntry86 from '../catalog/autres/chart-line-label-custom/index';
-import catalogEntry87 from '../catalog/autres/chart-line-linear/index';
-import catalogEntry88 from '../catalog/autres/chart-line-multiple/index';
-import catalogEntry89 from '../catalog/autres/chart-line-step/index';
-import catalogEntry90 from '../catalog/autres/chart-pie-donut/index';
-import catalogEntry91 from '../catalog/autres/chart-pie-donut-active/index';
-import catalogEntry92 from '../catalog/autres/chart-pie-donut-text/index';
-import catalogEntry93 from '../catalog/autres/chart-pie-interactive/index';
-import catalogEntry94 from '../catalog/autres/chart-pie-label/index';
-import catalogEntry95 from '../catalog/autres/chart-pie-label-custom/index';
-import catalogEntry96 from '../catalog/autres/chart-pie-label-list/index';
-import catalogEntry97 from '../catalog/autres/chart-pie-legend/index';
-import catalogEntry98 from '../catalog/autres/chart-pie-separator-none/index';
-import catalogEntry99 from '../catalog/autres/chart-pie-simple/index';
-import catalogEntry100 from '../catalog/autres/chart-pie-stacked/index';
-import catalogEntry101 from '../catalog/autres/chart-radar-default/index';
-import catalogEntry102 from '../catalog/autres/chart-radar-dots/index';
-import catalogEntry103 from '../catalog/autres/chart-radar-grid-circle/index';
-import catalogEntry104 from '../catalog/autres/chart-radar-grid-circle-fill/index';
-import catalogEntry105 from '../catalog/autres/chart-radar-grid-circle-no-lines/index';
-import catalogEntry106 from '../catalog/autres/chart-radar-grid-custom/index';
-import catalogEntry107 from '../catalog/autres/chart-radar-grid-fill/index';
-import catalogEntry108 from '../catalog/autres/chart-radar-grid-none/index';
-import catalogEntry109 from '../catalog/autres/chart-radar-icons/index';
-import catalogEntry110 from '../catalog/autres/chart-radar-label-custom/index';
-import catalogEntry111 from '../catalog/autres/chart-radar-legend/index';
-import catalogEntry112 from '../catalog/autres/chart-radar-lines-only/index';
-import catalogEntry113 from '../catalog/autres/chart-radar-multiple/index';
-import catalogEntry114 from '../catalog/autres/chart-radar-radius/index';
-import catalogEntry115 from '../catalog/autres/chart-radial-grid/index';
-import catalogEntry116 from '../catalog/autres/chart-radial-label/index';
-import catalogEntry117 from '../catalog/autres/chart-radial-shape/index';
-import catalogEntry118 from '../catalog/autres/chart-radial-simple/index';
-import catalogEntry119 from '../catalog/autres/chart-radial-stacked/index';
-import catalogEntry120 from '../catalog/autres/chart-radial-text/index';
-import catalogEntry121 from '../catalog/autres/chart-tooltip-advanced/index';
-import catalogEntry122 from '../catalog/autres/chart-tooltip-default/index';
-import catalogEntry123 from '../catalog/autres/chart-tooltip-demo/index';
-import catalogEntry124 from '../catalog/autres/chart-tooltip-formatter/index';
-import catalogEntry125 from '../catalog/autres/chart-tooltip-icons/index';
-import catalogEntry126 from '../catalog/autres/chart-tooltip-indicator-line/index';
-import catalogEntry127 from '../catalog/autres/chart-tooltip-indicator-none/index';
-import catalogEntry128 from '../catalog/autres/chart-tooltip-label-custom/index';
-import catalogEntry129 from '../catalog/autres/chart-tooltip-label-formatter/index';
-import catalogEntry130 from '../catalog/autres/chart-tooltip-label-none/index';
-import catalogEntry131 from '../catalog/autres/checkbox/index';
-import catalogEntry132 from '../catalog/autres/checkbox-demo/index';
-import catalogEntry133 from '../catalog/autres/checkbox-disabled/index';
-import catalogEntry134 from '../catalog/autres/checkbox-with-text/index';
-import catalogEntry135 from '../catalog/autres/collapsible/index';
-import catalogEntry136 from '../catalog/autres/collapsible-demo/index';
-import catalogEntry137 from '../catalog/autres/combobox/index';
-import catalogEntry138 from '../catalog/autres/combobox-demo/index';
-import catalogEntry139 from '../catalog/autres/combobox-dropdown-menu/index';
-import catalogEntry140 from '../catalog/autres/combobox-popover/index';
-import catalogEntry141 from '../catalog/autres/combobox-responsive/index';
-import catalogEntry142 from '../catalog/autres/command/index';
-import catalogEntry143 from '../catalog/autres/command-demo/index';
-import catalogEntry144 from '../catalog/autres/command-dialog/index';
-import catalogEntry145 from '../catalog/autres/context-menu/index';
-import catalogEntry146 from '../catalog/autres/context-menu-demo/index';
-import catalogEntry147 from '../catalog/autres/data-table-demo/index';
-import catalogEntry148 from '../catalog/autres/date-picker-demo/index';
-import catalogEntry149 from '../catalog/autres/date-picker-with-presets/index';
-import catalogEntry150 from '../catalog/autres/date-picker-with-range/index';
-import catalogEntry151 from '../catalog/autres/dialog/index';
-import catalogEntry152 from '../catalog/autres/dialog-close-button/index';
-import catalogEntry153 from '../catalog/autres/dialog-demo/index';
-import catalogEntry154 from '../catalog/autres/direction/index';
-import catalogEntry155 from '../catalog/autres/drawer/index';
-import catalogEntry156 from '../catalog/autres/drawer-demo/index';
-import catalogEntry157 from '../catalog/autres/drawer-dialog/index';
-import catalogEntry158 from '../catalog/autres/dropdown-menu/index';
-import catalogEntry159 from '../catalog/autres/dropdown-menu-checkboxes/index';
-import catalogEntry160 from '../catalog/autres/dropdown-menu-demo/index';
-import catalogEntry161 from '../catalog/autres/dropdown-menu-dialog/index';
-import catalogEntry162 from '../catalog/autres/dropdown-menu-radio-group/index';
-import catalogEntry163 from '../catalog/autres/empty/index';
-import catalogEntry164 from '../catalog/autres/empty-avatar/index';
-import catalogEntry165 from '../catalog/autres/empty-avatar-group/index';
-import catalogEntry166 from '../catalog/autres/empty-background/index';
-import catalogEntry167 from '../catalog/autres/empty-demo/index';
-import catalogEntry168 from '../catalog/autres/empty-icon/index';
-import catalogEntry169 from '../catalog/autres/empty-input-group/index';
-import catalogEntry170 from '../catalog/autres/empty-outline/index';
-import catalogEntry171 from '../catalog/autres/field/index';
-import catalogEntry172 from '../catalog/autres/field-checkbox/index';
-import catalogEntry173 from '../catalog/autres/field-choice-card/index';
-import catalogEntry174 from '../catalog/autres/field-demo/index';
-import catalogEntry175 from '../catalog/autres/field-fieldset/index';
-import catalogEntry176 from '../catalog/autres/field-group/index';
-import catalogEntry177 from '../catalog/autres/field-input/index';
-import catalogEntry178 from '../catalog/autres/field-radio/index';
-import catalogEntry179 from '../catalog/autres/field-responsive/index';
-import catalogEntry180 from '../catalog/autres/field-select/index';
-import catalogEntry181 from '../catalog/autres/field-slider/index';
-import catalogEntry182 from '../catalog/autres/field-switch/index';
-import catalogEntry183 from '../catalog/autres/field-textarea/index';
-import catalogEntry184 from '../catalog/autres/form-formisch-array/index';
-import catalogEntry185 from '../catalog/autres/form-formisch-checkbox/index';
-import catalogEntry186 from '../catalog/autres/form-formisch-complex/index';
-import catalogEntry187 from '../catalog/autres/form-formisch-demo/index';
-import catalogEntry188 from '../catalog/autres/form-formisch-input/index';
-import catalogEntry189 from '../catalog/autres/form-formisch-radiogroup/index';
-import catalogEntry190 from '../catalog/autres/form-formisch-select/index';
-import catalogEntry191 from '../catalog/autres/form-formisch-switch/index';
-import catalogEntry192 from '../catalog/autres/form-formisch-textarea/index';
-import catalogEntry193 from '../catalog/autres/form-rhf-array/index';
-import catalogEntry194 from '../catalog/autres/form-rhf-checkbox/index';
-import catalogEntry195 from '../catalog/autres/form-rhf-complex/index';
-import catalogEntry196 from '../catalog/autres/form-rhf-demo/index';
-import catalogEntry197 from '../catalog/autres/form-rhf-input/index';
-import catalogEntry198 from '../catalog/autres/form-rhf-password/index';
-import catalogEntry199 from '../catalog/autres/form-rhf-radiogroup/index';
-import catalogEntry200 from '../catalog/autres/form-rhf-select/index';
-import catalogEntry201 from '../catalog/autres/form-rhf-switch/index';
-import catalogEntry202 from '../catalog/autres/form-rhf-textarea/index';
-import catalogEntry203 from '../catalog/autres/form-tanstack-array/index';
-import catalogEntry204 from '../catalog/autres/form-tanstack-checkbox/index';
-import catalogEntry205 from '../catalog/autres/form-tanstack-complex/index';
-import catalogEntry206 from '../catalog/autres/form-tanstack-demo/index';
-import catalogEntry207 from '../catalog/autres/form-tanstack-input/index';
-import catalogEntry208 from '../catalog/autres/form-tanstack-radiogroup/index';
-import catalogEntry209 from '../catalog/autres/form-tanstack-select/index';
-import catalogEntry210 from '../catalog/autres/form-tanstack-switch/index';
-import catalogEntry211 from '../catalog/autres/form-tanstack-textarea/index';
-import catalogEntry212 from '../catalog/autres/hover-card/index';
-import catalogEntry213 from '../catalog/autres/hover-card-demo/index';
-import catalogEntry214 from '../catalog/autres/input/index';
-import catalogEntry215 from '../catalog/autres/input-demo/index';
-import catalogEntry216 from '../catalog/autres/input-disabled/index';
-import catalogEntry217 from '../catalog/autres/input-file/index';
-import catalogEntry218 from '../catalog/autres/input-group/index';
-import catalogEntry219 from '../catalog/autres/input-group-button/index';
-import catalogEntry220 from '../catalog/autres/input-group-button-group/index';
-import catalogEntry221 from '../catalog/autres/input-group-custom/index';
-import catalogEntry222 from '../catalog/autres/input-group-demo/index';
-import catalogEntry223 from '../catalog/autres/input-group-dropdown/index';
-import catalogEntry224 from '../catalog/autres/input-group-icon/index';
-import catalogEntry225 from '../catalog/autres/input-group-label/index';
-import catalogEntry226 from '../catalog/autres/input-group-spinner/index';
-import catalogEntry227 from '../catalog/autres/input-group-text/index';
-import catalogEntry228 from '../catalog/autres/input-group-textarea/index';
-import catalogEntry229 from '../catalog/autres/input-group-tooltip/index';
-import catalogEntry230 from '../catalog/autres/input-otp/index';
-import catalogEntry231 from '../catalog/autres/input-otp-controlled/index';
-import catalogEntry232 from '../catalog/autres/input-otp-demo/index';
-import catalogEntry233 from '../catalog/autres/input-otp-pattern/index';
-import catalogEntry234 from '../catalog/autres/input-otp-separator/index';
-import catalogEntry235 from '../catalog/autres/input-with-button/index';
-import catalogEntry236 from '../catalog/autres/input-with-label/index';
-import catalogEntry237 from '../catalog/autres/input-with-text/index';
-import catalogEntry238 from '../catalog/autres/item/index';
-import catalogEntry239 from '../catalog/autres/item-avatar/index';
-import catalogEntry240 from '../catalog/autres/item-demo/index';
-import catalogEntry241 from '../catalog/autres/item-dropdown/index';
-import catalogEntry242 from '../catalog/autres/item-group/index';
-import catalogEntry243 from '../catalog/autres/item-icon/index';
-import catalogEntry244 from '../catalog/autres/item-link/index';
-import catalogEntry245 from '../catalog/autres/item-size/index';
-import catalogEntry246 from '../catalog/autres/item-variant/index';
-import catalogEntry247 from '../catalog/autres/kbd/index';
-import catalogEntry248 from '../catalog/autres/kbd-button/index';
-import catalogEntry249 from '../catalog/autres/kbd-demo/index';
-import catalogEntry250 from '../catalog/autres/kbd-group/index';
-import catalogEntry251 from '../catalog/autres/kbd-input-group/index';
-import catalogEntry252 from '../catalog/autres/kbd-tooltip/index';
-import catalogEntry253 from '../catalog/autres/label/index';
-import catalogEntry254 from '../catalog/autres/label-demo/index';
-import catalogEntry255 from '../catalog/autres/loading-glass-logo/index';
-import catalogEntry256 from '../catalog/autres/login-01/index';
-import catalogEntry257 from '../catalog/autres/login-02/index';
-import catalogEntry258 from '../catalog/autres/login-03/index';
-import catalogEntry259 from '../catalog/autres/login-04/index';
-import catalogEntry260 from '../catalog/autres/login-05/index';
-import catalogEntry261 from '../catalog/autres/marker/index';
-import catalogEntry262 from '../catalog/autres/menubar/index';
-import catalogEntry263 from '../catalog/autres/menubar-demo/index';
-import catalogEntry264 from '../catalog/autres/message/index';
-import catalogEntry265 from '../catalog/autres/message-scroller/index';
-import catalogEntry266 from '../catalog/autres/mode-toggle/index';
-import catalogEntry267 from '../catalog/autres/native-select/index';
-import catalogEntry268 from '../catalog/autres/native-select-demo/index';
-import catalogEntry269 from '../catalog/autres/native-select-disabled/index';
-import catalogEntry270 from '../catalog/autres/native-select-groups/index';
-import catalogEntry271 from '../catalog/autres/native-select-invalid/index';
-import catalogEntry272 from '../catalog/autres/navigation-menu/index';
-import catalogEntry273 from '../catalog/autres/pagination/index';
-import catalogEntry274 from '../catalog/autres/pagination-demo/index';
-import catalogEntry275 from '../catalog/autres/popover/index';
-import catalogEntry276 from '../catalog/autres/popover-demo/index';
-import catalogEntry277 from '../catalog/autres/progress/index';
-import catalogEntry278 from '../catalog/autres/progress-demo/index';
-import catalogEntry279 from '../catalog/autres/radio-group/index';
-import catalogEntry280 from '../catalog/autres/radio-group-demo/index';
-import catalogEntry281 from '../catalog/autres/resizable/index';
-import catalogEntry282 from '../catalog/autres/resizable-demo/index';
-import catalogEntry283 from '../catalog/autres/resizable-demo-with-handle/index';
-import catalogEntry284 from '../catalog/autres/resizable-handle/index';
-import catalogEntry285 from '../catalog/autres/resizable-vertical/index';
-import catalogEntry286 from '../catalog/autres/scroll-area/index';
-import catalogEntry287 from '../catalog/autres/scroll-area-demo/index';
-import catalogEntry288 from '../catalog/autres/select/index';
-import catalogEntry289 from '../catalog/autres/select-demo/index';
-import catalogEntry290 from '../catalog/autres/select-scrollable/index';
-import catalogEntry291 from '../catalog/autres/separator/index';
-import catalogEntry292 from '../catalog/autres/separator-demo/index';
-import catalogEntry293 from '../catalog/autres/sheet/index';
-import catalogEntry294 from '../catalog/autres/sheet-demo/index';
-import catalogEntry295 from '../catalog/autres/sheet-side/index';
-import catalogEntry296 from '../catalog/autres/sidebar/index';
-import catalogEntry297 from '../catalog/autres/sidebar-01/index';
-import catalogEntry298 from '../catalog/autres/sidebar-02/index';
-import catalogEntry299 from '../catalog/autres/sidebar-03/index';
-import catalogEntry300 from '../catalog/autres/sidebar-04/index';
-import catalogEntry301 from '../catalog/autres/sidebar-05/index';
-import catalogEntry302 from '../catalog/autres/sidebar-06/index';
-import catalogEntry303 from '../catalog/autres/sidebar-07/index';
-import catalogEntry304 from '../catalog/autres/sidebar-08/index';
-import catalogEntry305 from '../catalog/autres/sidebar-09/index';
-import catalogEntry306 from '../catalog/autres/sidebar-10/index';
-import catalogEntry307 from '../catalog/autres/sidebar-11/index';
-import catalogEntry308 from '../catalog/autres/sidebar-12/index';
-import catalogEntry309 from '../catalog/autres/sidebar-13/index';
-import catalogEntry310 from '../catalog/autres/sidebar-14/index';
-import catalogEntry311 from '../catalog/autres/sidebar-15/index';
-import catalogEntry312 from '../catalog/autres/sidebar-16/index';
-import catalogEntry313 from '../catalog/autres/sidebar-controlled/index';
-import catalogEntry314 from '../catalog/autres/sidebar-demo/index';
-import catalogEntry315 from '../catalog/autres/sidebar-footer/index';
-import catalogEntry316 from '../catalog/autres/sidebar-group/index';
-import catalogEntry317 from '../catalog/autres/sidebar-group-action/index';
-import catalogEntry318 from '../catalog/autres/sidebar-group-collapsible/index';
-import catalogEntry319 from '../catalog/autres/sidebar-header/index';
-import catalogEntry320 from '../catalog/autres/sidebar-menu/index';
-import catalogEntry321 from '../catalog/autres/sidebar-menu-action/index';
-import catalogEntry322 from '../catalog/autres/sidebar-menu-badge/index';
-import catalogEntry323 from '../catalog/autres/sidebar-menu-collapsible/index';
-import catalogEntry324 from '../catalog/autres/sidebar-menu-sub/index';
-import catalogEntry325 from '../catalog/autres/signup-01/index';
-import catalogEntry326 from '../catalog/autres/signup-02/index';
-import catalogEntry327 from '../catalog/autres/signup-03/index';
-import catalogEntry328 from '../catalog/autres/signup-04/index';
-import catalogEntry329 from '../catalog/autres/signup-05/index';
-import catalogEntry330 from '../catalog/autres/skeleton/index';
-import catalogEntry331 from '../catalog/autres/skeleton-card/index';
-import catalogEntry332 from '../catalog/autres/skeleton-demo/index';
-import catalogEntry333 from '../catalog/autres/slider/index';
-import catalogEntry334 from '../catalog/autres/slider-demo/index';
-import catalogEntry335 from '../catalog/autres/sonner/index';
-import catalogEntry336 from '../catalog/autres/sonner-demo/index';
-import catalogEntry337 from '../catalog/autres/sonner-types/index';
-import catalogEntry338 from '../catalog/autres/spinner/index';
-import catalogEntry339 from '../catalog/autres/spinner-badge/index';
-import catalogEntry340 from '../catalog/autres/spinner-basic/index';
-import catalogEntry341 from '../catalog/autres/spinner-button/index';
-import catalogEntry342 from '../catalog/autres/spinner-color/index';
-import catalogEntry343 from '../catalog/autres/spinner-custom/index';
-import catalogEntry344 from '../catalog/autres/spinner-demo/index';
-import catalogEntry345 from '../catalog/autres/spinner-empty/index';
-import catalogEntry346 from '../catalog/autres/spinner-input-group/index';
-import catalogEntry347 from '../catalog/autres/spinner-item/index';
-import catalogEntry348 from '../catalog/autres/spinner-size/index';
-import catalogEntry349 from '../catalog/autres/switch/index';
-import catalogEntry350 from '../catalog/autres/switch-demo/index';
-import catalogEntry351 from '../catalog/autres/table/index';
-import catalogEntry352 from '../catalog/autres/table-demo/index';
-import catalogEntry353 from '../catalog/autres/tabs/index';
-import catalogEntry354 from '../catalog/autres/tabs-contour-dome/index';
-import catalogEntry355 from '../catalog/autres/tabs-demo/index';
-import catalogEntry356 from '../catalog/autres/tabs-icon-expand/index';
-import catalogEntry357 from '../catalog/autres/textarea/index';
-import catalogEntry358 from '../catalog/autres/textarea-demo/index';
-import catalogEntry359 from '../catalog/autres/textarea-disabled/index';
-import catalogEntry360 from '../catalog/autres/textarea-with-button/index';
-import catalogEntry361 from '../catalog/autres/textarea-with-label/index';
-import catalogEntry362 from '../catalog/autres/textarea-with-text/index';
-import catalogEntry363 from '../catalog/autres/toggle/index';
-import catalogEntry364 from '../catalog/autres/toggle-demo/index';
-import catalogEntry365 from '../catalog/autres/toggle-disabled/index';
-import catalogEntry366 from '../catalog/autres/toggle-group/index';
-import catalogEntry367 from '../catalog/autres/toggle-group-demo/index';
-import catalogEntry368 from '../catalog/autres/toggle-group-disabled/index';
-import catalogEntry369 from '../catalog/autres/toggle-group-lg/index';
-import catalogEntry370 from '../catalog/autres/toggle-group-outline/index';
-import catalogEntry371 from '../catalog/autres/toggle-group-single/index';
-import catalogEntry372 from '../catalog/autres/toggle-group-sm/index';
-import catalogEntry373 from '../catalog/autres/toggle-group-spacing/index';
-import catalogEntry374 from '../catalog/autres/toggle-lg/index';
-import catalogEntry375 from '../catalog/autres/toggle-outline/index';
-import catalogEntry376 from '../catalog/autres/toggle-sm/index';
-import catalogEntry377 from '../catalog/autres/toggle-with-text/index';
-import catalogEntry378 from '../catalog/autres/tooltip/index';
-import catalogEntry379 from '../catalog/autres/tooltip-demo/index';
-import catalogEntry380 from '../catalog/autres/typography-blockquote/index';
-import catalogEntry381 from '../catalog/autres/typography-demo/index';
-import catalogEntry382 from '../catalog/autres/typography-h1/index';
-import catalogEntry383 from '../catalog/autres/typography-h2/index';
-import catalogEntry384 from '../catalog/autres/typography-h3/index';
-import catalogEntry385 from '../catalog/autres/typography-h4/index';
-import catalogEntry386 from '../catalog/autres/typography-inline-code/index';
-import catalogEntry387 from '../catalog/autres/typography-large/index';
-import catalogEntry388 from '../catalog/autres/typography-lead/index';
-import catalogEntry389 from '../catalog/autres/typography-list/index';
-import catalogEntry390 from '../catalog/autres/typography-muted/index';
-import catalogEntry391 from '../catalog/autres/typography-p/index';
-import catalogEntry392 from '../catalog/autres/typography-small/index';
-import catalogEntry393 from '../catalog/autres/typography-table/index';
-import catalogEntry394 from '../catalog/data/data-table/index';
-import catalogEntry395 from '../catalog/navigation/grid-menu/index';
-import catalogEntry396 from '../catalog/navigation/staggered-dropdown/index';
+import catalogEntry0 from '../catalog/blocks/login-01/index';
+import catalogEntry1 from '../catalog/blocks/login-02/index';
+import catalogEntry2 from '../catalog/blocks/login-03/index';
+import catalogEntry3 from '../catalog/blocks/login-04/index';
+import catalogEntry4 from '../catalog/blocks/login-05/index';
+import catalogEntry5 from '../catalog/blocks/sidebar-01/index';
+import catalogEntry6 from '../catalog/blocks/sidebar-02/index';
+import catalogEntry7 from '../catalog/blocks/sidebar-03/index';
+import catalogEntry8 from '../catalog/blocks/sidebar-04/index';
+import catalogEntry9 from '../catalog/blocks/sidebar-05/index';
+import catalogEntry10 from '../catalog/blocks/sidebar-06/index';
+import catalogEntry11 from '../catalog/blocks/sidebar-07/index';
+import catalogEntry12 from '../catalog/blocks/sidebar-08/index';
+import catalogEntry13 from '../catalog/blocks/sidebar-09/index';
+import catalogEntry14 from '../catalog/blocks/sidebar-10/index';
+import catalogEntry15 from '../catalog/blocks/sidebar-11/index';
+import catalogEntry16 from '../catalog/blocks/sidebar-12/index';
+import catalogEntry17 from '../catalog/blocks/sidebar-13/index';
+import catalogEntry18 from '../catalog/blocks/sidebar-14/index';
+import catalogEntry19 from '../catalog/blocks/sidebar-15/index';
+import catalogEntry20 from '../catalog/blocks/sidebar-16/index';
+import catalogEntry21 from '../catalog/blocks/signup-01/index';
+import catalogEntry22 from '../catalog/blocks/signup-02/index';
+import catalogEntry23 from '../catalog/blocks/signup-03/index';
+import catalogEntry24 from '../catalog/blocks/signup-04/index';
+import catalogEntry25 from '../catalog/blocks/signup-05/index';
+import catalogEntry26 from '../catalog/charts/chart-area-axes/index';
+import catalogEntry27 from '../catalog/charts/chart-area-default/index';
+import catalogEntry28 from '../catalog/charts/chart-area-gradient/index';
+import catalogEntry29 from '../catalog/charts/chart-area-icons/index';
+import catalogEntry30 from '../catalog/charts/chart-area-interactive/index';
+import catalogEntry31 from '../catalog/charts/chart-area-legend/index';
+import catalogEntry32 from '../catalog/charts/chart-area-linear/index';
+import catalogEntry33 from '../catalog/charts/chart-area-stacked/index';
+import catalogEntry34 from '../catalog/charts/chart-area-stacked-expand/index';
+import catalogEntry35 from '../catalog/charts/chart-area-step/index';
+import catalogEntry36 from '../catalog/charts/chart-bar-active/index';
+import catalogEntry37 from '../catalog/charts/chart-bar-default/index';
+import catalogEntry38 from '../catalog/charts/chart-bar-horizontal/index';
+import catalogEntry39 from '../catalog/charts/chart-bar-interactive/index';
+import catalogEntry40 from '../catalog/charts/chart-bar-label/index';
+import catalogEntry41 from '../catalog/charts/chart-bar-label-custom/index';
+import catalogEntry42 from '../catalog/charts/chart-bar-mixed/index';
+import catalogEntry43 from '../catalog/charts/chart-bar-multiple/index';
+import catalogEntry44 from '../catalog/charts/chart-bar-negative/index';
+import catalogEntry45 from '../catalog/charts/chart-bar-stacked/index';
+import catalogEntry46 from '../catalog/charts/chart-line-default/index';
+import catalogEntry47 from '../catalog/charts/chart-line-dots/index';
+import catalogEntry48 from '../catalog/charts/chart-line-dots-colors/index';
+import catalogEntry49 from '../catalog/charts/chart-line-dots-custom/index';
+import catalogEntry50 from '../catalog/charts/chart-line-interactive/index';
+import catalogEntry51 from '../catalog/charts/chart-line-label/index';
+import catalogEntry52 from '../catalog/charts/chart-line-label-custom/index';
+import catalogEntry53 from '../catalog/charts/chart-line-linear/index';
+import catalogEntry54 from '../catalog/charts/chart-line-multiple/index';
+import catalogEntry55 from '../catalog/charts/chart-line-step/index';
+import catalogEntry56 from '../catalog/charts/chart-pie-donut/index';
+import catalogEntry57 from '../catalog/charts/chart-pie-donut-active/index';
+import catalogEntry58 from '../catalog/charts/chart-pie-donut-text/index';
+import catalogEntry59 from '../catalog/charts/chart-pie-interactive/index';
+import catalogEntry60 from '../catalog/charts/chart-pie-label/index';
+import catalogEntry61 from '../catalog/charts/chart-pie-label-custom/index';
+import catalogEntry62 from '../catalog/charts/chart-pie-label-list/index';
+import catalogEntry63 from '../catalog/charts/chart-pie-legend/index';
+import catalogEntry64 from '../catalog/charts/chart-pie-separator-none/index';
+import catalogEntry65 from '../catalog/charts/chart-pie-simple/index';
+import catalogEntry66 from '../catalog/charts/chart-pie-stacked/index';
+import catalogEntry67 from '../catalog/charts/chart-radar-default/index';
+import catalogEntry68 from '../catalog/charts/chart-radar-dots/index';
+import catalogEntry69 from '../catalog/charts/chart-radar-grid-circle/index';
+import catalogEntry70 from '../catalog/charts/chart-radar-grid-circle-fill/index';
+import catalogEntry71 from '../catalog/charts/chart-radar-grid-circle-no-lines/index';
+import catalogEntry72 from '../catalog/charts/chart-radar-grid-custom/index';
+import catalogEntry73 from '../catalog/charts/chart-radar-grid-fill/index';
+import catalogEntry74 from '../catalog/charts/chart-radar-grid-none/index';
+import catalogEntry75 from '../catalog/charts/chart-radar-icons/index';
+import catalogEntry76 from '../catalog/charts/chart-radar-label-custom/index';
+import catalogEntry77 from '../catalog/charts/chart-radar-legend/index';
+import catalogEntry78 from '../catalog/charts/chart-radar-lines-only/index';
+import catalogEntry79 from '../catalog/charts/chart-radar-multiple/index';
+import catalogEntry80 from '../catalog/charts/chart-radar-radius/index';
+import catalogEntry81 from '../catalog/charts/chart-radial-grid/index';
+import catalogEntry82 from '../catalog/charts/chart-radial-label/index';
+import catalogEntry83 from '../catalog/charts/chart-radial-shape/index';
+import catalogEntry84 from '../catalog/charts/chart-radial-simple/index';
+import catalogEntry85 from '../catalog/charts/chart-radial-stacked/index';
+import catalogEntry86 from '../catalog/charts/chart-radial-text/index';
+import catalogEntry87 from '../catalog/charts/chart-tooltip-advanced/index';
+import catalogEntry88 from '../catalog/charts/chart-tooltip-default/index';
+import catalogEntry89 from '../catalog/charts/chart-tooltip-formatter/index';
+import catalogEntry90 from '../catalog/charts/chart-tooltip-icons/index';
+import catalogEntry91 from '../catalog/charts/chart-tooltip-indicator-line/index';
+import catalogEntry92 from '../catalog/charts/chart-tooltip-indicator-none/index';
+import catalogEntry93 from '../catalog/charts/chart-tooltip-label-custom/index';
+import catalogEntry94 from '../catalog/charts/chart-tooltip-label-formatter/index';
+import catalogEntry95 from '../catalog/charts/chart-tooltip-label-none/index';
+import catalogEntry96 from '../catalog/data/data-table/index';
+import catalogEntry97 from '../catalog/examples/accordion-demo/index';
+import catalogEntry98 from '../catalog/examples/alert-demo/index';
+import catalogEntry99 from '../catalog/examples/alert-destructive/index';
+import catalogEntry100 from '../catalog/examples/alert-dialog-demo/index';
+import catalogEntry101 from '../catalog/examples/avatar-demo/index';
+import catalogEntry102 from '../catalog/examples/badge-demo/index';
+import catalogEntry103 from '../catalog/examples/badge-destructive/index';
+import catalogEntry104 from '../catalog/examples/badge-outline/index';
+import catalogEntry105 from '../catalog/examples/badge-secondary/index';
+import catalogEntry106 from '../catalog/examples/button-default/index';
+import catalogEntry107 from '../catalog/examples/button-demo/index';
+import catalogEntry108 from '../catalog/examples/button-destructive/index';
+import catalogEntry109 from '../catalog/examples/button-ghost/index';
+import catalogEntry110 from '../catalog/examples/button-group-demo/index';
+import catalogEntry111 from '../catalog/examples/button-group-dropdown/index';
+import catalogEntry112 from '../catalog/examples/button-group-input/index';
+import catalogEntry113 from '../catalog/examples/button-group-input-group/index';
+import catalogEntry114 from '../catalog/examples/button-group-nested/index';
+import catalogEntry115 from '../catalog/examples/button-group-orientation/index';
+import catalogEntry116 from '../catalog/examples/button-group-popover/index';
+import catalogEntry117 from '../catalog/examples/button-group-select/index';
+import catalogEntry118 from '../catalog/examples/button-group-separator/index';
+import catalogEntry119 from '../catalog/examples/button-group-size/index';
+import catalogEntry120 from '../catalog/examples/button-group-split/index';
+import catalogEntry121 from '../catalog/examples/button-icon/index';
+import catalogEntry122 from '../catalog/examples/button-link/index';
+import catalogEntry123 from '../catalog/examples/button-loading/index';
+import catalogEntry124 from '../catalog/examples/button-outline/index';
+import catalogEntry125 from '../catalog/examples/button-rounded/index';
+import catalogEntry126 from '../catalog/examples/button-secondary/index';
+import catalogEntry127 from '../catalog/examples/button-size/index';
+import catalogEntry128 from '../catalog/examples/button-with-icon/index';
+import catalogEntry129 from '../catalog/examples/calendar-demo/index';
+import catalogEntry130 from '../catalog/examples/card-demo/index';
+import catalogEntry131 from '../catalog/examples/card-with-form/index';
+import catalogEntry132 from '../catalog/examples/carousel-api/index';
+import catalogEntry133 from '../catalog/examples/carousel-demo/index';
+import catalogEntry134 from '../catalog/examples/carousel-orientation/index';
+import catalogEntry135 from '../catalog/examples/carousel-plugin/index';
+import catalogEntry136 from '../catalog/examples/carousel-size/index';
+import catalogEntry137 from '../catalog/examples/carousel-spacing/index';
+import catalogEntry138 from '../catalog/examples/chart-bar-demo/index';
+import catalogEntry139 from '../catalog/examples/chart-bar-demo-axis/index';
+import catalogEntry140 from '../catalog/examples/chart-bar-demo-grid/index';
+import catalogEntry141 from '../catalog/examples/chart-bar-demo-legend/index';
+import catalogEntry142 from '../catalog/examples/chart-bar-demo-tooltip/index';
+import catalogEntry143 from '../catalog/examples/chart-tooltip-demo/index';
+import catalogEntry144 from '../catalog/examples/checkbox-demo/index';
+import catalogEntry145 from '../catalog/examples/checkbox-disabled/index';
+import catalogEntry146 from '../catalog/examples/checkbox-with-text/index';
+import catalogEntry147 from '../catalog/examples/collapsible-demo/index';
+import catalogEntry148 from '../catalog/examples/combobox-demo/index';
+import catalogEntry149 from '../catalog/examples/combobox-dropdown-menu/index';
+import catalogEntry150 from '../catalog/examples/combobox-popover/index';
+import catalogEntry151 from '../catalog/examples/combobox-responsive/index';
+import catalogEntry152 from '../catalog/examples/command-demo/index';
+import catalogEntry153 from '../catalog/examples/command-dialog/index';
+import catalogEntry154 from '../catalog/examples/context-menu-demo/index';
+import catalogEntry155 from '../catalog/examples/data-table-demo/index';
+import catalogEntry156 from '../catalog/examples/date-picker-demo/index';
+import catalogEntry157 from '../catalog/examples/date-picker-with-presets/index';
+import catalogEntry158 from '../catalog/examples/date-picker-with-range/index';
+import catalogEntry159 from '../catalog/examples/dialog-close-button/index';
+import catalogEntry160 from '../catalog/examples/dialog-demo/index';
+import catalogEntry161 from '../catalog/examples/drawer-demo/index';
+import catalogEntry162 from '../catalog/examples/drawer-dialog/index';
+import catalogEntry163 from '../catalog/examples/dropdown-menu-checkboxes/index';
+import catalogEntry164 from '../catalog/examples/dropdown-menu-demo/index';
+import catalogEntry165 from '../catalog/examples/dropdown-menu-dialog/index';
+import catalogEntry166 from '../catalog/examples/dropdown-menu-radio-group/index';
+import catalogEntry167 from '../catalog/examples/empty-avatar/index';
+import catalogEntry168 from '../catalog/examples/empty-avatar-group/index';
+import catalogEntry169 from '../catalog/examples/empty-background/index';
+import catalogEntry170 from '../catalog/examples/empty-demo/index';
+import catalogEntry171 from '../catalog/examples/empty-icon/index';
+import catalogEntry172 from '../catalog/examples/empty-input-group/index';
+import catalogEntry173 from '../catalog/examples/empty-outline/index';
+import catalogEntry174 from '../catalog/examples/field-checkbox/index';
+import catalogEntry175 from '../catalog/examples/field-choice-card/index';
+import catalogEntry176 from '../catalog/examples/field-demo/index';
+import catalogEntry177 from '../catalog/examples/field-fieldset/index';
+import catalogEntry178 from '../catalog/examples/field-group/index';
+import catalogEntry179 from '../catalog/examples/field-input/index';
+import catalogEntry180 from '../catalog/examples/field-radio/index';
+import catalogEntry181 from '../catalog/examples/field-responsive/index';
+import catalogEntry182 from '../catalog/examples/field-select/index';
+import catalogEntry183 from '../catalog/examples/field-slider/index';
+import catalogEntry184 from '../catalog/examples/field-switch/index';
+import catalogEntry185 from '../catalog/examples/field-textarea/index';
+import catalogEntry186 from '../catalog/examples/form-formisch-array/index';
+import catalogEntry187 from '../catalog/examples/form-formisch-checkbox/index';
+import catalogEntry188 from '../catalog/examples/form-formisch-complex/index';
+import catalogEntry189 from '../catalog/examples/form-formisch-demo/index';
+import catalogEntry190 from '../catalog/examples/form-formisch-input/index';
+import catalogEntry191 from '../catalog/examples/form-formisch-radiogroup/index';
+import catalogEntry192 from '../catalog/examples/form-formisch-select/index';
+import catalogEntry193 from '../catalog/examples/form-formisch-switch/index';
+import catalogEntry194 from '../catalog/examples/form-formisch-textarea/index';
+import catalogEntry195 from '../catalog/examples/form-rhf-array/index';
+import catalogEntry196 from '../catalog/examples/form-rhf-checkbox/index';
+import catalogEntry197 from '../catalog/examples/form-rhf-complex/index';
+import catalogEntry198 from '../catalog/examples/form-rhf-demo/index';
+import catalogEntry199 from '../catalog/examples/form-rhf-input/index';
+import catalogEntry200 from '../catalog/examples/form-rhf-password/index';
+import catalogEntry201 from '../catalog/examples/form-rhf-radiogroup/index';
+import catalogEntry202 from '../catalog/examples/form-rhf-select/index';
+import catalogEntry203 from '../catalog/examples/form-rhf-switch/index';
+import catalogEntry204 from '../catalog/examples/form-rhf-textarea/index';
+import catalogEntry205 from '../catalog/examples/form-tanstack-array/index';
+import catalogEntry206 from '../catalog/examples/form-tanstack-checkbox/index';
+import catalogEntry207 from '../catalog/examples/form-tanstack-complex/index';
+import catalogEntry208 from '../catalog/examples/form-tanstack-demo/index';
+import catalogEntry209 from '../catalog/examples/form-tanstack-input/index';
+import catalogEntry210 from '../catalog/examples/form-tanstack-radiogroup/index';
+import catalogEntry211 from '../catalog/examples/form-tanstack-select/index';
+import catalogEntry212 from '../catalog/examples/form-tanstack-switch/index';
+import catalogEntry213 from '../catalog/examples/form-tanstack-textarea/index';
+import catalogEntry214 from '../catalog/examples/hover-card-demo/index';
+import catalogEntry215 from '../catalog/examples/input-demo/index';
+import catalogEntry216 from '../catalog/examples/input-disabled/index';
+import catalogEntry217 from '../catalog/examples/input-file/index';
+import catalogEntry218 from '../catalog/examples/input-group-button/index';
+import catalogEntry219 from '../catalog/examples/input-group-button-group/index';
+import catalogEntry220 from '../catalog/examples/input-group-custom/index';
+import catalogEntry221 from '../catalog/examples/input-group-demo/index';
+import catalogEntry222 from '../catalog/examples/input-group-dropdown/index';
+import catalogEntry223 from '../catalog/examples/input-group-icon/index';
+import catalogEntry224 from '../catalog/examples/input-group-label/index';
+import catalogEntry225 from '../catalog/examples/input-group-spinner/index';
+import catalogEntry226 from '../catalog/examples/input-group-text/index';
+import catalogEntry227 from '../catalog/examples/input-group-textarea/index';
+import catalogEntry228 from '../catalog/examples/input-group-tooltip/index';
+import catalogEntry229 from '../catalog/examples/input-otp-controlled/index';
+import catalogEntry230 from '../catalog/examples/input-otp-demo/index';
+import catalogEntry231 from '../catalog/examples/input-otp-pattern/index';
+import catalogEntry232 from '../catalog/examples/input-otp-separator/index';
+import catalogEntry233 from '../catalog/examples/input-with-button/index';
+import catalogEntry234 from '../catalog/examples/input-with-label/index';
+import catalogEntry235 from '../catalog/examples/input-with-text/index';
+import catalogEntry236 from '../catalog/examples/item-avatar/index';
+import catalogEntry237 from '../catalog/examples/item-demo/index';
+import catalogEntry238 from '../catalog/examples/item-dropdown/index';
+import catalogEntry239 from '../catalog/examples/item-group/index';
+import catalogEntry240 from '../catalog/examples/item-icon/index';
+import catalogEntry241 from '../catalog/examples/item-link/index';
+import catalogEntry242 from '../catalog/examples/item-size/index';
+import catalogEntry243 from '../catalog/examples/item-variant/index';
+import catalogEntry244 from '../catalog/examples/kbd-button/index';
+import catalogEntry245 from '../catalog/examples/kbd-demo/index';
+import catalogEntry246 from '../catalog/examples/kbd-group/index';
+import catalogEntry247 from '../catalog/examples/kbd-input-group/index';
+import catalogEntry248 from '../catalog/examples/kbd-tooltip/index';
+import catalogEntry249 from '../catalog/examples/label-demo/index';
+import catalogEntry250 from '../catalog/examples/menubar-demo/index';
+import catalogEntry251 from '../catalog/examples/mode-toggle/index';
+import catalogEntry252 from '../catalog/examples/native-select-demo/index';
+import catalogEntry253 from '../catalog/examples/native-select-disabled/index';
+import catalogEntry254 from '../catalog/examples/native-select-groups/index';
+import catalogEntry255 from '../catalog/examples/native-select-invalid/index';
+import catalogEntry256 from '../catalog/examples/pagination-demo/index';
+import catalogEntry257 from '../catalog/examples/popover-demo/index';
+import catalogEntry258 from '../catalog/examples/progress-demo/index';
+import catalogEntry259 from '../catalog/examples/radio-group-demo/index';
+import catalogEntry260 from '../catalog/examples/resizable-demo/index';
+import catalogEntry261 from '../catalog/examples/resizable-demo-with-handle/index';
+import catalogEntry262 from '../catalog/examples/resizable-handle/index';
+import catalogEntry263 from '../catalog/examples/resizable-vertical/index';
+import catalogEntry264 from '../catalog/examples/scroll-area-demo/index';
+import catalogEntry265 from '../catalog/examples/select-demo/index';
+import catalogEntry266 from '../catalog/examples/select-scrollable/index';
+import catalogEntry267 from '../catalog/examples/separator-demo/index';
+import catalogEntry268 from '../catalog/examples/sheet-demo/index';
+import catalogEntry269 from '../catalog/examples/sheet-side/index';
+import catalogEntry270 from '../catalog/examples/skeleton-card/index';
+import catalogEntry271 from '../catalog/examples/skeleton-demo/index';
+import catalogEntry272 from '../catalog/examples/slider-demo/index';
+import catalogEntry273 from '../catalog/examples/sonner-demo/index';
+import catalogEntry274 from '../catalog/examples/sonner-types/index';
+import catalogEntry275 from '../catalog/examples/spinner-badge/index';
+import catalogEntry276 from '../catalog/examples/spinner-basic/index';
+import catalogEntry277 from '../catalog/examples/spinner-button/index';
+import catalogEntry278 from '../catalog/examples/spinner-color/index';
+import catalogEntry279 from '../catalog/examples/spinner-custom/index';
+import catalogEntry280 from '../catalog/examples/spinner-demo/index';
+import catalogEntry281 from '../catalog/examples/spinner-empty/index';
+import catalogEntry282 from '../catalog/examples/spinner-input-group/index';
+import catalogEntry283 from '../catalog/examples/spinner-item/index';
+import catalogEntry284 from '../catalog/examples/spinner-size/index';
+import catalogEntry285 from '../catalog/examples/switch-demo/index';
+import catalogEntry286 from '../catalog/examples/table-demo/index';
+import catalogEntry287 from '../catalog/examples/tabs-demo/index';
+import catalogEntry288 from '../catalog/examples/textarea-demo/index';
+import catalogEntry289 from '../catalog/examples/textarea-disabled/index';
+import catalogEntry290 from '../catalog/examples/textarea-with-button/index';
+import catalogEntry291 from '../catalog/examples/textarea-with-label/index';
+import catalogEntry292 from '../catalog/examples/textarea-with-text/index';
+import catalogEntry293 from '../catalog/examples/toggle-demo/index';
+import catalogEntry294 from '../catalog/examples/toggle-disabled/index';
+import catalogEntry295 from '../catalog/examples/toggle-group-demo/index';
+import catalogEntry296 from '../catalog/examples/toggle-group-disabled/index';
+import catalogEntry297 from '../catalog/examples/toggle-group-lg/index';
+import catalogEntry298 from '../catalog/examples/toggle-group-outline/index';
+import catalogEntry299 from '../catalog/examples/toggle-group-single/index';
+import catalogEntry300 from '../catalog/examples/toggle-group-sm/index';
+import catalogEntry301 from '../catalog/examples/toggle-group-spacing/index';
+import catalogEntry302 from '../catalog/examples/toggle-lg/index';
+import catalogEntry303 from '../catalog/examples/toggle-outline/index';
+import catalogEntry304 from '../catalog/examples/toggle-sm/index';
+import catalogEntry305 from '../catalog/examples/toggle-with-text/index';
+import catalogEntry306 from '../catalog/examples/tooltip-demo/index';
+import catalogEntry307 from '../catalog/examples/typography-blockquote/index';
+import catalogEntry308 from '../catalog/examples/typography-demo/index';
+import catalogEntry309 from '../catalog/examples/typography-h1/index';
+import catalogEntry310 from '../catalog/examples/typography-h2/index';
+import catalogEntry311 from '../catalog/examples/typography-h3/index';
+import catalogEntry312 from '../catalog/examples/typography-h4/index';
+import catalogEntry313 from '../catalog/examples/typography-inline-code/index';
+import catalogEntry314 from '../catalog/examples/typography-large/index';
+import catalogEntry315 from '../catalog/examples/typography-lead/index';
+import catalogEntry316 from '../catalog/examples/typography-list/index';
+import catalogEntry317 from '../catalog/examples/typography-muted/index';
+import catalogEntry318 from '../catalog/examples/typography-p/index';
+import catalogEntry319 from '../catalog/examples/typography-small/index';
+import catalogEntry320 from '../catalog/examples/typography-table/index';
+import catalogEntry321 from '../catalog/internal/sidebar-controlled/index';
+import catalogEntry322 from '../catalog/internal/sidebar-demo/index';
+import catalogEntry323 from '../catalog/internal/sidebar-footer/index';
+import catalogEntry324 from '../catalog/internal/sidebar-group/index';
+import catalogEntry325 from '../catalog/internal/sidebar-group-action/index';
+import catalogEntry326 from '../catalog/internal/sidebar-group-collapsible/index';
+import catalogEntry327 from '../catalog/internal/sidebar-header/index';
+import catalogEntry328 from '../catalog/internal/sidebar-menu/index';
+import catalogEntry329 from '../catalog/internal/sidebar-menu-action/index';
+import catalogEntry330 from '../catalog/internal/sidebar-menu-badge/index';
+import catalogEntry331 from '../catalog/internal/sidebar-menu-collapsible/index';
+import catalogEntry332 from '../catalog/internal/sidebar-menu-sub/index';
+import catalogEntry333 from '../catalog/loading/loading-glass-logo/index';
+import catalogEntry334 from '../catalog/navigation/grid-menu/index';
+import catalogEntry335 from '../catalog/navigation/staggered-dropdown/index';
+import catalogEntry336 from '../catalog/ui/accordion/index';
+import catalogEntry337 from '../catalog/ui/alert/index';
+import catalogEntry338 from '../catalog/ui/alert-dialog/index';
+import catalogEntry339 from '../catalog/ui/aspect-ratio/index';
+import catalogEntry340 from '../catalog/ui/attachment/index';
+import catalogEntry341 from '../catalog/ui/avatar/index';
+import catalogEntry342 from '../catalog/ui/badge/index';
+import catalogEntry343 from '../catalog/ui/breadcrumb/index';
+import catalogEntry344 from '../catalog/ui/bubble/index';
+import catalogEntry345 from '../catalog/ui/button/index';
+import catalogEntry346 from '../catalog/ui/button-group/index';
+import catalogEntry347 from '../catalog/ui/calendar/index';
+import catalogEntry348 from '../catalog/ui/card/index';
+import catalogEntry349 from '../catalog/ui/chart/index';
+import catalogEntry350 from '../catalog/ui/checkbox/index';
+import catalogEntry351 from '../catalog/ui/collapsible/index';
+import catalogEntry352 from '../catalog/ui/combobox/index';
+import catalogEntry353 from '../catalog/ui/command/index';
+import catalogEntry354 from '../catalog/ui/context-menu/index';
+import catalogEntry355 from '../catalog/ui/dialog/index';
+import catalogEntry356 from '../catalog/ui/direction/index';
+import catalogEntry357 from '../catalog/ui/drawer/index';
+import catalogEntry358 from '../catalog/ui/dropdown-menu/index';
+import catalogEntry359 from '../catalog/ui/empty/index';
+import catalogEntry360 from '../catalog/ui/field/index';
+import catalogEntry361 from '../catalog/ui/hover-card/index';
+import catalogEntry362 from '../catalog/ui/input/index';
+import catalogEntry363 from '../catalog/ui/input-group/index';
+import catalogEntry364 from '../catalog/ui/input-otp/index';
+import catalogEntry365 from '../catalog/ui/item/index';
+import catalogEntry366 from '../catalog/ui/kbd/index';
+import catalogEntry367 from '../catalog/ui/label/index';
+import catalogEntry368 from '../catalog/ui/marker/index';
+import catalogEntry369 from '../catalog/ui/menubar/index';
+import catalogEntry370 from '../catalog/ui/message/index';
+import catalogEntry371 from '../catalog/ui/message-scroller/index';
+import catalogEntry372 from '../catalog/ui/native-select/index';
+import catalogEntry373 from '../catalog/ui/navigation-menu/index';
+import catalogEntry374 from '../catalog/ui/pagination/index';
+import catalogEntry375 from '../catalog/ui/popover/index';
+import catalogEntry376 from '../catalog/ui/progress/index';
+import catalogEntry377 from '../catalog/ui/radio-group/index';
+import catalogEntry378 from '../catalog/ui/resizable/index';
+import catalogEntry379 from '../catalog/ui/scroll-area/index';
+import catalogEntry380 from '../catalog/ui/select/index';
+import catalogEntry381 from '../catalog/ui/separator/index';
+import catalogEntry382 from '../catalog/ui/sheet/index';
+import catalogEntry383 from '../catalog/ui/sidebar/index';
+import catalogEntry384 from '../catalog/ui/skeleton/index';
+import catalogEntry385 from '../catalog/ui/slider/index';
+import catalogEntry386 from '../catalog/ui/sonner/index';
+import catalogEntry387 from '../catalog/ui/spinner/index';
+import catalogEntry388 from '../catalog/ui/switch/index';
+import catalogEntry389 from '../catalog/ui/table/index';
+import catalogEntry390 from '../catalog/ui/tabs/index';
+import catalogEntry391 from '../catalog/ui/tabs-contour-dome/index';
+import catalogEntry392 from '../catalog/ui/tabs-icon-expand/index';
+import catalogEntry393 from '../catalog/ui/textarea/index';
+import catalogEntry394 from '../catalog/ui/toggle/index';
+import catalogEntry395 from '../catalog/ui/toggle-group/index';
+import catalogEntry396 from '../catalog/ui/tooltip/index';
 
 export interface UiKitCatalogModule {
   category: string;
@@ -408,401 +408,401 @@ export interface UiKitCatalogModule {
 }
 
 export const uiKitCatalogModules: UiKitCatalogModule[] = [
-  { category: 'autres', entry: catalogEntry0 }, // accordion
-  { category: 'autres', entry: catalogEntry1 }, // accordion-demo
-  { category: 'autres', entry: catalogEntry2 }, // alert
-  { category: 'autres', entry: catalogEntry3 }, // alert-demo
-  { category: 'autres', entry: catalogEntry4 }, // alert-destructive
-  { category: 'autres', entry: catalogEntry5 }, // alert-dialog
-  { category: 'autres', entry: catalogEntry6 }, // alert-dialog-demo
-  { category: 'autres', entry: catalogEntry7 }, // aspect-ratio
-  { category: 'autres', entry: catalogEntry8 }, // attachment
-  { category: 'autres', entry: catalogEntry9 }, // avatar
-  { category: 'autres', entry: catalogEntry10 }, // avatar-demo
-  { category: 'autres', entry: catalogEntry11 }, // badge
-  { category: 'autres', entry: catalogEntry12 }, // badge-demo
-  { category: 'autres', entry: catalogEntry13 }, // badge-destructive
-  { category: 'autres', entry: catalogEntry14 }, // badge-outline
-  { category: 'autres', entry: catalogEntry15 }, // badge-secondary
-  { category: 'autres', entry: catalogEntry16 }, // breadcrumb
-  { category: 'autres', entry: catalogEntry17 }, // bubble
-  { category: 'autres', entry: catalogEntry18 }, // button
-  { category: 'autres', entry: catalogEntry19 }, // button-default
-  { category: 'autres', entry: catalogEntry20 }, // button-demo
-  { category: 'autres', entry: catalogEntry21 }, // button-destructive
-  { category: 'autres', entry: catalogEntry22 }, // button-ghost
-  { category: 'autres', entry: catalogEntry23 }, // button-group
-  { category: 'autres', entry: catalogEntry24 }, // button-group-demo
-  { category: 'autres', entry: catalogEntry25 }, // button-group-dropdown
-  { category: 'autres', entry: catalogEntry26 }, // button-group-input
-  { category: 'autres', entry: catalogEntry27 }, // button-group-input-group
-  { category: 'autres', entry: catalogEntry28 }, // button-group-nested
-  { category: 'autres', entry: catalogEntry29 }, // button-group-orientation
-  { category: 'autres', entry: catalogEntry30 }, // button-group-popover
-  { category: 'autres', entry: catalogEntry31 }, // button-group-select
-  { category: 'autres', entry: catalogEntry32 }, // button-group-separator
-  { category: 'autres', entry: catalogEntry33 }, // button-group-size
-  { category: 'autres', entry: catalogEntry34 }, // button-group-split
-  { category: 'autres', entry: catalogEntry35 }, // button-icon
-  { category: 'autres', entry: catalogEntry36 }, // button-link
-  { category: 'autres', entry: catalogEntry37 }, // button-loading
-  { category: 'autres', entry: catalogEntry38 }, // button-outline
-  { category: 'autres', entry: catalogEntry39 }, // button-rounded
-  { category: 'autres', entry: catalogEntry40 }, // button-secondary
-  { category: 'autres', entry: catalogEntry41 }, // button-size
-  { category: 'autres', entry: catalogEntry42 }, // button-with-icon
-  { category: 'autres', entry: catalogEntry43 }, // calendar
-  { category: 'autres', entry: catalogEntry44 }, // calendar-demo
-  { category: 'autres', entry: catalogEntry45 }, // card
-  { category: 'autres', entry: catalogEntry46 }, // card-demo
-  { category: 'autres', entry: catalogEntry47 }, // card-with-form
-  { category: 'autres', entry: catalogEntry48 }, // carousel-api
-  { category: 'autres', entry: catalogEntry49 }, // carousel-demo
-  { category: 'autres', entry: catalogEntry50 }, // carousel-orientation
-  { category: 'autres', entry: catalogEntry51 }, // carousel-plugin
-  { category: 'autres', entry: catalogEntry52 }, // carousel-size
-  { category: 'autres', entry: catalogEntry53 }, // carousel-spacing
-  { category: 'autres', entry: catalogEntry54 }, // chart
-  { category: 'autres', entry: catalogEntry55 }, // chart-area-axes
-  { category: 'autres', entry: catalogEntry56 }, // chart-area-default
-  { category: 'autres', entry: catalogEntry57 }, // chart-area-gradient
-  { category: 'autres', entry: catalogEntry58 }, // chart-area-icons
-  { category: 'autres', entry: catalogEntry59 }, // chart-area-interactive
-  { category: 'autres', entry: catalogEntry60 }, // chart-area-legend
-  { category: 'autres', entry: catalogEntry61 }, // chart-area-linear
-  { category: 'autres', entry: catalogEntry62 }, // chart-area-stacked
-  { category: 'autres', entry: catalogEntry63 }, // chart-area-stacked-expand
-  { category: 'autres', entry: catalogEntry64 }, // chart-area-step
-  { category: 'autres', entry: catalogEntry65 }, // chart-bar-active
-  { category: 'autres', entry: catalogEntry66 }, // chart-bar-default
-  { category: 'autres', entry: catalogEntry67 }, // chart-bar-demo
-  { category: 'autres', entry: catalogEntry68 }, // chart-bar-demo-axis
-  { category: 'autres', entry: catalogEntry69 }, // chart-bar-demo-grid
-  { category: 'autres', entry: catalogEntry70 }, // chart-bar-demo-legend
-  { category: 'autres', entry: catalogEntry71 }, // chart-bar-demo-tooltip
-  { category: 'autres', entry: catalogEntry72 }, // chart-bar-horizontal
-  { category: 'autres', entry: catalogEntry73 }, // chart-bar-interactive
-  { category: 'autres', entry: catalogEntry74 }, // chart-bar-label
-  { category: 'autres', entry: catalogEntry75 }, // chart-bar-label-custom
-  { category: 'autres', entry: catalogEntry76 }, // chart-bar-mixed
-  { category: 'autres', entry: catalogEntry77 }, // chart-bar-multiple
-  { category: 'autres', entry: catalogEntry78 }, // chart-bar-negative
-  { category: 'autres', entry: catalogEntry79 }, // chart-bar-stacked
-  { category: 'autres', entry: catalogEntry80 }, // chart-line-default
-  { category: 'autres', entry: catalogEntry81 }, // chart-line-dots
-  { category: 'autres', entry: catalogEntry82 }, // chart-line-dots-colors
-  { category: 'autres', entry: catalogEntry83 }, // chart-line-dots-custom
-  { category: 'autres', entry: catalogEntry84 }, // chart-line-interactive
-  { category: 'autres', entry: catalogEntry85 }, // chart-line-label
-  { category: 'autres', entry: catalogEntry86 }, // chart-line-label-custom
-  { category: 'autres', entry: catalogEntry87 }, // chart-line-linear
-  { category: 'autres', entry: catalogEntry88 }, // chart-line-multiple
-  { category: 'autres', entry: catalogEntry89 }, // chart-line-step
-  { category: 'autres', entry: catalogEntry90 }, // chart-pie-donut
-  { category: 'autres', entry: catalogEntry91 }, // chart-pie-donut-active
-  { category: 'autres', entry: catalogEntry92 }, // chart-pie-donut-text
-  { category: 'autres', entry: catalogEntry93 }, // chart-pie-interactive
-  { category: 'autres', entry: catalogEntry94 }, // chart-pie-label
-  { category: 'autres', entry: catalogEntry95 }, // chart-pie-label-custom
-  { category: 'autres', entry: catalogEntry96 }, // chart-pie-label-list
-  { category: 'autres', entry: catalogEntry97 }, // chart-pie-legend
-  { category: 'autres', entry: catalogEntry98 }, // chart-pie-separator-none
-  { category: 'autres', entry: catalogEntry99 }, // chart-pie-simple
-  { category: 'autres', entry: catalogEntry100 }, // chart-pie-stacked
-  { category: 'autres', entry: catalogEntry101 }, // chart-radar-default
-  { category: 'autres', entry: catalogEntry102 }, // chart-radar-dots
-  { category: 'autres', entry: catalogEntry103 }, // chart-radar-grid-circle
-  { category: 'autres', entry: catalogEntry104 }, // chart-radar-grid-circle-fill
-  { category: 'autres', entry: catalogEntry105 }, // chart-radar-grid-circle-no-lines
-  { category: 'autres', entry: catalogEntry106 }, // chart-radar-grid-custom
-  { category: 'autres', entry: catalogEntry107 }, // chart-radar-grid-fill
-  { category: 'autres', entry: catalogEntry108 }, // chart-radar-grid-none
-  { category: 'autres', entry: catalogEntry109 }, // chart-radar-icons
-  { category: 'autres', entry: catalogEntry110 }, // chart-radar-label-custom
-  { category: 'autres', entry: catalogEntry111 }, // chart-radar-legend
-  { category: 'autres', entry: catalogEntry112 }, // chart-radar-lines-only
-  { category: 'autres', entry: catalogEntry113 }, // chart-radar-multiple
-  { category: 'autres', entry: catalogEntry114 }, // chart-radar-radius
-  { category: 'autres', entry: catalogEntry115 }, // chart-radial-grid
-  { category: 'autres', entry: catalogEntry116 }, // chart-radial-label
-  { category: 'autres', entry: catalogEntry117 }, // chart-radial-shape
-  { category: 'autres', entry: catalogEntry118 }, // chart-radial-simple
-  { category: 'autres', entry: catalogEntry119 }, // chart-radial-stacked
-  { category: 'autres', entry: catalogEntry120 }, // chart-radial-text
-  { category: 'autres', entry: catalogEntry121 }, // chart-tooltip-advanced
-  { category: 'autres', entry: catalogEntry122 }, // chart-tooltip-default
-  { category: 'autres', entry: catalogEntry123 }, // chart-tooltip-demo
-  { category: 'autres', entry: catalogEntry124 }, // chart-tooltip-formatter
-  { category: 'autres', entry: catalogEntry125 }, // chart-tooltip-icons
-  { category: 'autres', entry: catalogEntry126 }, // chart-tooltip-indicator-line
-  { category: 'autres', entry: catalogEntry127 }, // chart-tooltip-indicator-none
-  { category: 'autres', entry: catalogEntry128 }, // chart-tooltip-label-custom
-  { category: 'autres', entry: catalogEntry129 }, // chart-tooltip-label-formatter
-  { category: 'autres', entry: catalogEntry130 }, // chart-tooltip-label-none
-  { category: 'autres', entry: catalogEntry131 }, // checkbox
-  { category: 'autres', entry: catalogEntry132 }, // checkbox-demo
-  { category: 'autres', entry: catalogEntry133 }, // checkbox-disabled
-  { category: 'autres', entry: catalogEntry134 }, // checkbox-with-text
-  { category: 'autres', entry: catalogEntry135 }, // collapsible
-  { category: 'autres', entry: catalogEntry136 }, // collapsible-demo
-  { category: 'autres', entry: catalogEntry137 }, // combobox
-  { category: 'autres', entry: catalogEntry138 }, // combobox-demo
-  { category: 'autres', entry: catalogEntry139 }, // combobox-dropdown-menu
-  { category: 'autres', entry: catalogEntry140 }, // combobox-popover
-  { category: 'autres', entry: catalogEntry141 }, // combobox-responsive
-  { category: 'autres', entry: catalogEntry142 }, // command
-  { category: 'autres', entry: catalogEntry143 }, // command-demo
-  { category: 'autres', entry: catalogEntry144 }, // command-dialog
-  { category: 'autres', entry: catalogEntry145 }, // context-menu
-  { category: 'autres', entry: catalogEntry146 }, // context-menu-demo
-  { category: 'autres', entry: catalogEntry147 }, // data-table-demo
-  { category: 'autres', entry: catalogEntry148 }, // date-picker-demo
-  { category: 'autres', entry: catalogEntry149 }, // date-picker-with-presets
-  { category: 'autres', entry: catalogEntry150 }, // date-picker-with-range
-  { category: 'autres', entry: catalogEntry151 }, // dialog
-  { category: 'autres', entry: catalogEntry152 }, // dialog-close-button
-  { category: 'autres', entry: catalogEntry153 }, // dialog-demo
-  { category: 'autres', entry: catalogEntry154 }, // direction
-  { category: 'autres', entry: catalogEntry155 }, // drawer
-  { category: 'autres', entry: catalogEntry156 }, // drawer-demo
-  { category: 'autres', entry: catalogEntry157 }, // drawer-dialog
-  { category: 'autres', entry: catalogEntry158 }, // dropdown-menu
-  { category: 'autres', entry: catalogEntry159 }, // dropdown-menu-checkboxes
-  { category: 'autres', entry: catalogEntry160 }, // dropdown-menu-demo
-  { category: 'autres', entry: catalogEntry161 }, // dropdown-menu-dialog
-  { category: 'autres', entry: catalogEntry162 }, // dropdown-menu-radio-group
-  { category: 'autres', entry: catalogEntry163 }, // empty
-  { category: 'autres', entry: catalogEntry164 }, // empty-avatar
-  { category: 'autres', entry: catalogEntry165 }, // empty-avatar-group
-  { category: 'autres', entry: catalogEntry166 }, // empty-background
-  { category: 'autres', entry: catalogEntry167 }, // empty-demo
-  { category: 'autres', entry: catalogEntry168 }, // empty-icon
-  { category: 'autres', entry: catalogEntry169 }, // empty-input-group
-  { category: 'autres', entry: catalogEntry170 }, // empty-outline
-  { category: 'autres', entry: catalogEntry171 }, // field
-  { category: 'autres', entry: catalogEntry172 }, // field-checkbox
-  { category: 'autres', entry: catalogEntry173 }, // field-choice-card
-  { category: 'autres', entry: catalogEntry174 }, // field-demo
-  { category: 'autres', entry: catalogEntry175 }, // field-fieldset
-  { category: 'autres', entry: catalogEntry176 }, // field-group
-  { category: 'autres', entry: catalogEntry177 }, // field-input
-  { category: 'autres', entry: catalogEntry178 }, // field-radio
-  { category: 'autres', entry: catalogEntry179 }, // field-responsive
-  { category: 'autres', entry: catalogEntry180 }, // field-select
-  { category: 'autres', entry: catalogEntry181 }, // field-slider
-  { category: 'autres', entry: catalogEntry182 }, // field-switch
-  { category: 'autres', entry: catalogEntry183 }, // field-textarea
-  { category: 'autres', entry: catalogEntry184 }, // form-formisch-array
-  { category: 'autres', entry: catalogEntry185 }, // form-formisch-checkbox
-  { category: 'autres', entry: catalogEntry186 }, // form-formisch-complex
-  { category: 'autres', entry: catalogEntry187 }, // form-formisch-demo
-  { category: 'autres', entry: catalogEntry188 }, // form-formisch-input
-  { category: 'autres', entry: catalogEntry189 }, // form-formisch-radiogroup
-  { category: 'autres', entry: catalogEntry190 }, // form-formisch-select
-  { category: 'autres', entry: catalogEntry191 }, // form-formisch-switch
-  { category: 'autres', entry: catalogEntry192 }, // form-formisch-textarea
-  { category: 'autres', entry: catalogEntry193 }, // form-rhf-array
-  { category: 'autres', entry: catalogEntry194 }, // form-rhf-checkbox
-  { category: 'autres', entry: catalogEntry195 }, // form-rhf-complex
-  { category: 'autres', entry: catalogEntry196 }, // form-rhf-demo
-  { category: 'autres', entry: catalogEntry197 }, // form-rhf-input
-  { category: 'autres', entry: catalogEntry198 }, // form-rhf-password
-  { category: 'autres', entry: catalogEntry199 }, // form-rhf-radiogroup
-  { category: 'autres', entry: catalogEntry200 }, // form-rhf-select
-  { category: 'autres', entry: catalogEntry201 }, // form-rhf-switch
-  { category: 'autres', entry: catalogEntry202 }, // form-rhf-textarea
-  { category: 'autres', entry: catalogEntry203 }, // form-tanstack-array
-  { category: 'autres', entry: catalogEntry204 }, // form-tanstack-checkbox
-  { category: 'autres', entry: catalogEntry205 }, // form-tanstack-complex
-  { category: 'autres', entry: catalogEntry206 }, // form-tanstack-demo
-  { category: 'autres', entry: catalogEntry207 }, // form-tanstack-input
-  { category: 'autres', entry: catalogEntry208 }, // form-tanstack-radiogroup
-  { category: 'autres', entry: catalogEntry209 }, // form-tanstack-select
-  { category: 'autres', entry: catalogEntry210 }, // form-tanstack-switch
-  { category: 'autres', entry: catalogEntry211 }, // form-tanstack-textarea
-  { category: 'autres', entry: catalogEntry212 }, // hover-card
-  { category: 'autres', entry: catalogEntry213 }, // hover-card-demo
-  { category: 'autres', entry: catalogEntry214 }, // input
-  { category: 'autres', entry: catalogEntry215 }, // input-demo
-  { category: 'autres', entry: catalogEntry216 }, // input-disabled
-  { category: 'autres', entry: catalogEntry217 }, // input-file
-  { category: 'autres', entry: catalogEntry218 }, // input-group
-  { category: 'autres', entry: catalogEntry219 }, // input-group-button
-  { category: 'autres', entry: catalogEntry220 }, // input-group-button-group
-  { category: 'autres', entry: catalogEntry221 }, // input-group-custom
-  { category: 'autres', entry: catalogEntry222 }, // input-group-demo
-  { category: 'autres', entry: catalogEntry223 }, // input-group-dropdown
-  { category: 'autres', entry: catalogEntry224 }, // input-group-icon
-  { category: 'autres', entry: catalogEntry225 }, // input-group-label
-  { category: 'autres', entry: catalogEntry226 }, // input-group-spinner
-  { category: 'autres', entry: catalogEntry227 }, // input-group-text
-  { category: 'autres', entry: catalogEntry228 }, // input-group-textarea
-  { category: 'autres', entry: catalogEntry229 }, // input-group-tooltip
-  { category: 'autres', entry: catalogEntry230 }, // input-otp
-  { category: 'autres', entry: catalogEntry231 }, // input-otp-controlled
-  { category: 'autres', entry: catalogEntry232 }, // input-otp-demo
-  { category: 'autres', entry: catalogEntry233 }, // input-otp-pattern
-  { category: 'autres', entry: catalogEntry234 }, // input-otp-separator
-  { category: 'autres', entry: catalogEntry235 }, // input-with-button
-  { category: 'autres', entry: catalogEntry236 }, // input-with-label
-  { category: 'autres', entry: catalogEntry237 }, // input-with-text
-  { category: 'autres', entry: catalogEntry238 }, // item
-  { category: 'autres', entry: catalogEntry239 }, // item-avatar
-  { category: 'autres', entry: catalogEntry240 }, // item-demo
-  { category: 'autres', entry: catalogEntry241 }, // item-dropdown
-  { category: 'autres', entry: catalogEntry242 }, // item-group
-  { category: 'autres', entry: catalogEntry243 }, // item-icon
-  { category: 'autres', entry: catalogEntry244 }, // item-link
-  { category: 'autres', entry: catalogEntry245 }, // item-size
-  { category: 'autres', entry: catalogEntry246 }, // item-variant
-  { category: 'autres', entry: catalogEntry247 }, // kbd
-  { category: 'autres', entry: catalogEntry248 }, // kbd-button
-  { category: 'autres', entry: catalogEntry249 }, // kbd-demo
-  { category: 'autres', entry: catalogEntry250 }, // kbd-group
-  { category: 'autres', entry: catalogEntry251 }, // kbd-input-group
-  { category: 'autres', entry: catalogEntry252 }, // kbd-tooltip
-  { category: 'autres', entry: catalogEntry253 }, // label
-  { category: 'autres', entry: catalogEntry254 }, // label-demo
-  { category: 'autres', entry: catalogEntry255 }, // loading-glass-logo
-  { category: 'autres', entry: catalogEntry256 }, // login-01
-  { category: 'autres', entry: catalogEntry257 }, // login-02
-  { category: 'autres', entry: catalogEntry258 }, // login-03
-  { category: 'autres', entry: catalogEntry259 }, // login-04
-  { category: 'autres', entry: catalogEntry260 }, // login-05
-  { category: 'autres', entry: catalogEntry261 }, // marker
-  { category: 'autres', entry: catalogEntry262 }, // menubar
-  { category: 'autres', entry: catalogEntry263 }, // menubar-demo
-  { category: 'autres', entry: catalogEntry264 }, // message
-  { category: 'autres', entry: catalogEntry265 }, // message-scroller
-  { category: 'autres', entry: catalogEntry266 }, // mode-toggle
-  { category: 'autres', entry: catalogEntry267 }, // native-select
-  { category: 'autres', entry: catalogEntry268 }, // native-select-demo
-  { category: 'autres', entry: catalogEntry269 }, // native-select-disabled
-  { category: 'autres', entry: catalogEntry270 }, // native-select-groups
-  { category: 'autres', entry: catalogEntry271 }, // native-select-invalid
-  { category: 'autres', entry: catalogEntry272 }, // navigation-menu
-  { category: 'autres', entry: catalogEntry273 }, // pagination
-  { category: 'autres', entry: catalogEntry274 }, // pagination-demo
-  { category: 'autres', entry: catalogEntry275 }, // popover
-  { category: 'autres', entry: catalogEntry276 }, // popover-demo
-  { category: 'autres', entry: catalogEntry277 }, // progress
-  { category: 'autres', entry: catalogEntry278 }, // progress-demo
-  { category: 'autres', entry: catalogEntry279 }, // radio-group
-  { category: 'autres', entry: catalogEntry280 }, // radio-group-demo
-  { category: 'autres', entry: catalogEntry281 }, // resizable
-  { category: 'autres', entry: catalogEntry282 }, // resizable-demo
-  { category: 'autres', entry: catalogEntry283 }, // resizable-demo-with-handle
-  { category: 'autres', entry: catalogEntry284 }, // resizable-handle
-  { category: 'autres', entry: catalogEntry285 }, // resizable-vertical
-  { category: 'autres', entry: catalogEntry286 }, // scroll-area
-  { category: 'autres', entry: catalogEntry287 }, // scroll-area-demo
-  { category: 'autres', entry: catalogEntry288 }, // select
-  { category: 'autres', entry: catalogEntry289 }, // select-demo
-  { category: 'autres', entry: catalogEntry290 }, // select-scrollable
-  { category: 'autres', entry: catalogEntry291 }, // separator
-  { category: 'autres', entry: catalogEntry292 }, // separator-demo
-  { category: 'autres', entry: catalogEntry293 }, // sheet
-  { category: 'autres', entry: catalogEntry294 }, // sheet-demo
-  { category: 'autres', entry: catalogEntry295 }, // sheet-side
-  { category: 'autres', entry: catalogEntry296 }, // sidebar
-  { category: 'autres', entry: catalogEntry297 }, // sidebar-01
-  { category: 'autres', entry: catalogEntry298 }, // sidebar-02
-  { category: 'autres', entry: catalogEntry299 }, // sidebar-03
-  { category: 'autres', entry: catalogEntry300 }, // sidebar-04
-  { category: 'autres', entry: catalogEntry301 }, // sidebar-05
-  { category: 'autres', entry: catalogEntry302 }, // sidebar-06
-  { category: 'autres', entry: catalogEntry303 }, // sidebar-07
-  { category: 'autres', entry: catalogEntry304 }, // sidebar-08
-  { category: 'autres', entry: catalogEntry305 }, // sidebar-09
-  { category: 'autres', entry: catalogEntry306 }, // sidebar-10
-  { category: 'autres', entry: catalogEntry307 }, // sidebar-11
-  { category: 'autres', entry: catalogEntry308 }, // sidebar-12
-  { category: 'autres', entry: catalogEntry309 }, // sidebar-13
-  { category: 'autres', entry: catalogEntry310 }, // sidebar-14
-  { category: 'autres', entry: catalogEntry311 }, // sidebar-15
-  { category: 'autres', entry: catalogEntry312 }, // sidebar-16
-  { category: 'autres', entry: catalogEntry313 }, // sidebar-controlled
-  { category: 'autres', entry: catalogEntry314 }, // sidebar-demo
-  { category: 'autres', entry: catalogEntry315 }, // sidebar-footer
-  { category: 'autres', entry: catalogEntry316 }, // sidebar-group
-  { category: 'autres', entry: catalogEntry317 }, // sidebar-group-action
-  { category: 'autres', entry: catalogEntry318 }, // sidebar-group-collapsible
-  { category: 'autres', entry: catalogEntry319 }, // sidebar-header
-  { category: 'autres', entry: catalogEntry320 }, // sidebar-menu
-  { category: 'autres', entry: catalogEntry321 }, // sidebar-menu-action
-  { category: 'autres', entry: catalogEntry322 }, // sidebar-menu-badge
-  { category: 'autres', entry: catalogEntry323 }, // sidebar-menu-collapsible
-  { category: 'autres', entry: catalogEntry324 }, // sidebar-menu-sub
-  { category: 'autres', entry: catalogEntry325 }, // signup-01
-  { category: 'autres', entry: catalogEntry326 }, // signup-02
-  { category: 'autres', entry: catalogEntry327 }, // signup-03
-  { category: 'autres', entry: catalogEntry328 }, // signup-04
-  { category: 'autres', entry: catalogEntry329 }, // signup-05
-  { category: 'autres', entry: catalogEntry330 }, // skeleton
-  { category: 'autres', entry: catalogEntry331 }, // skeleton-card
-  { category: 'autres', entry: catalogEntry332 }, // skeleton-demo
-  { category: 'autres', entry: catalogEntry333 }, // slider
-  { category: 'autres', entry: catalogEntry334 }, // slider-demo
-  { category: 'autres', entry: catalogEntry335 }, // sonner
-  { category: 'autres', entry: catalogEntry336 }, // sonner-demo
-  { category: 'autres', entry: catalogEntry337 }, // sonner-types
-  { category: 'autres', entry: catalogEntry338 }, // spinner
-  { category: 'autres', entry: catalogEntry339 }, // spinner-badge
-  { category: 'autres', entry: catalogEntry340 }, // spinner-basic
-  { category: 'autres', entry: catalogEntry341 }, // spinner-button
-  { category: 'autres', entry: catalogEntry342 }, // spinner-color
-  { category: 'autres', entry: catalogEntry343 }, // spinner-custom
-  { category: 'autres', entry: catalogEntry344 }, // spinner-demo
-  { category: 'autres', entry: catalogEntry345 }, // spinner-empty
-  { category: 'autres', entry: catalogEntry346 }, // spinner-input-group
-  { category: 'autres', entry: catalogEntry347 }, // spinner-item
-  { category: 'autres', entry: catalogEntry348 }, // spinner-size
-  { category: 'autres', entry: catalogEntry349 }, // switch
-  { category: 'autres', entry: catalogEntry350 }, // switch-demo
-  { category: 'autres', entry: catalogEntry351 }, // table
-  { category: 'autres', entry: catalogEntry352 }, // table-demo
-  { category: 'autres', entry: catalogEntry353 }, // tabs
-  { category: 'autres', entry: catalogEntry354 }, // tabs-contour-dome
-  { category: 'autres', entry: catalogEntry355 }, // tabs-demo
-  { category: 'autres', entry: catalogEntry356 }, // tabs-icon-expand
-  { category: 'autres', entry: catalogEntry357 }, // textarea
-  { category: 'autres', entry: catalogEntry358 }, // textarea-demo
-  { category: 'autres', entry: catalogEntry359 }, // textarea-disabled
-  { category: 'autres', entry: catalogEntry360 }, // textarea-with-button
-  { category: 'autres', entry: catalogEntry361 }, // textarea-with-label
-  { category: 'autres', entry: catalogEntry362 }, // textarea-with-text
-  { category: 'autres', entry: catalogEntry363 }, // toggle
-  { category: 'autres', entry: catalogEntry364 }, // toggle-demo
-  { category: 'autres', entry: catalogEntry365 }, // toggle-disabled
-  { category: 'autres', entry: catalogEntry366 }, // toggle-group
-  { category: 'autres', entry: catalogEntry367 }, // toggle-group-demo
-  { category: 'autres', entry: catalogEntry368 }, // toggle-group-disabled
-  { category: 'autres', entry: catalogEntry369 }, // toggle-group-lg
-  { category: 'autres', entry: catalogEntry370 }, // toggle-group-outline
-  { category: 'autres', entry: catalogEntry371 }, // toggle-group-single
-  { category: 'autres', entry: catalogEntry372 }, // toggle-group-sm
-  { category: 'autres', entry: catalogEntry373 }, // toggle-group-spacing
-  { category: 'autres', entry: catalogEntry374 }, // toggle-lg
-  { category: 'autres', entry: catalogEntry375 }, // toggle-outline
-  { category: 'autres', entry: catalogEntry376 }, // toggle-sm
-  { category: 'autres', entry: catalogEntry377 }, // toggle-with-text
-  { category: 'autres', entry: catalogEntry378 }, // tooltip
-  { category: 'autres', entry: catalogEntry379 }, // tooltip-demo
-  { category: 'autres', entry: catalogEntry380 }, // typography-blockquote
-  { category: 'autres', entry: catalogEntry381 }, // typography-demo
-  { category: 'autres', entry: catalogEntry382 }, // typography-h1
-  { category: 'autres', entry: catalogEntry383 }, // typography-h2
-  { category: 'autres', entry: catalogEntry384 }, // typography-h3
-  { category: 'autres', entry: catalogEntry385 }, // typography-h4
-  { category: 'autres', entry: catalogEntry386 }, // typography-inline-code
-  { category: 'autres', entry: catalogEntry387 }, // typography-large
-  { category: 'autres', entry: catalogEntry388 }, // typography-lead
-  { category: 'autres', entry: catalogEntry389 }, // typography-list
-  { category: 'autres', entry: catalogEntry390 }, // typography-muted
-  { category: 'autres', entry: catalogEntry391 }, // typography-p
-  { category: 'autres', entry: catalogEntry392 }, // typography-small
-  { category: 'autres', entry: catalogEntry393 }, // typography-table
-  { category: 'data', entry: catalogEntry394 }, // data-table
-  { category: 'navigation', entry: catalogEntry395 }, // grid-menu
-  { category: 'navigation', entry: catalogEntry396 }, // staggered-dropdown
+  { category: 'blocks', entry: catalogEntry0 }, // login-01
+  { category: 'blocks', entry: catalogEntry1 }, // login-02
+  { category: 'blocks', entry: catalogEntry2 }, // login-03
+  { category: 'blocks', entry: catalogEntry3 }, // login-04
+  { category: 'blocks', entry: catalogEntry4 }, // login-05
+  { category: 'blocks', entry: catalogEntry5 }, // sidebar-01
+  { category: 'blocks', entry: catalogEntry6 }, // sidebar-02
+  { category: 'blocks', entry: catalogEntry7 }, // sidebar-03
+  { category: 'blocks', entry: catalogEntry8 }, // sidebar-04
+  { category: 'blocks', entry: catalogEntry9 }, // sidebar-05
+  { category: 'blocks', entry: catalogEntry10 }, // sidebar-06
+  { category: 'blocks', entry: catalogEntry11 }, // sidebar-07
+  { category: 'blocks', entry: catalogEntry12 }, // sidebar-08
+  { category: 'blocks', entry: catalogEntry13 }, // sidebar-09
+  { category: 'blocks', entry: catalogEntry14 }, // sidebar-10
+  { category: 'blocks', entry: catalogEntry15 }, // sidebar-11
+  { category: 'blocks', entry: catalogEntry16 }, // sidebar-12
+  { category: 'blocks', entry: catalogEntry17 }, // sidebar-13
+  { category: 'blocks', entry: catalogEntry18 }, // sidebar-14
+  { category: 'blocks', entry: catalogEntry19 }, // sidebar-15
+  { category: 'blocks', entry: catalogEntry20 }, // sidebar-16
+  { category: 'blocks', entry: catalogEntry21 }, // signup-01
+  { category: 'blocks', entry: catalogEntry22 }, // signup-02
+  { category: 'blocks', entry: catalogEntry23 }, // signup-03
+  { category: 'blocks', entry: catalogEntry24 }, // signup-04
+  { category: 'blocks', entry: catalogEntry25 }, // signup-05
+  { category: 'charts', entry: catalogEntry26 }, // chart-area-axes
+  { category: 'charts', entry: catalogEntry27 }, // chart-area-default
+  { category: 'charts', entry: catalogEntry28 }, // chart-area-gradient
+  { category: 'charts', entry: catalogEntry29 }, // chart-area-icons
+  { category: 'charts', entry: catalogEntry30 }, // chart-area-interactive
+  { category: 'charts', entry: catalogEntry31 }, // chart-area-legend
+  { category: 'charts', entry: catalogEntry32 }, // chart-area-linear
+  { category: 'charts', entry: catalogEntry33 }, // chart-area-stacked
+  { category: 'charts', entry: catalogEntry34 }, // chart-area-stacked-expand
+  { category: 'charts', entry: catalogEntry35 }, // chart-area-step
+  { category: 'charts', entry: catalogEntry36 }, // chart-bar-active
+  { category: 'charts', entry: catalogEntry37 }, // chart-bar-default
+  { category: 'charts', entry: catalogEntry38 }, // chart-bar-horizontal
+  { category: 'charts', entry: catalogEntry39 }, // chart-bar-interactive
+  { category: 'charts', entry: catalogEntry40 }, // chart-bar-label
+  { category: 'charts', entry: catalogEntry41 }, // chart-bar-label-custom
+  { category: 'charts', entry: catalogEntry42 }, // chart-bar-mixed
+  { category: 'charts', entry: catalogEntry43 }, // chart-bar-multiple
+  { category: 'charts', entry: catalogEntry44 }, // chart-bar-negative
+  { category: 'charts', entry: catalogEntry45 }, // chart-bar-stacked
+  { category: 'charts', entry: catalogEntry46 }, // chart-line-default
+  { category: 'charts', entry: catalogEntry47 }, // chart-line-dots
+  { category: 'charts', entry: catalogEntry48 }, // chart-line-dots-colors
+  { category: 'charts', entry: catalogEntry49 }, // chart-line-dots-custom
+  { category: 'charts', entry: catalogEntry50 }, // chart-line-interactive
+  { category: 'charts', entry: catalogEntry51 }, // chart-line-label
+  { category: 'charts', entry: catalogEntry52 }, // chart-line-label-custom
+  { category: 'charts', entry: catalogEntry53 }, // chart-line-linear
+  { category: 'charts', entry: catalogEntry54 }, // chart-line-multiple
+  { category: 'charts', entry: catalogEntry55 }, // chart-line-step
+  { category: 'charts', entry: catalogEntry56 }, // chart-pie-donut
+  { category: 'charts', entry: catalogEntry57 }, // chart-pie-donut-active
+  { category: 'charts', entry: catalogEntry58 }, // chart-pie-donut-text
+  { category: 'charts', entry: catalogEntry59 }, // chart-pie-interactive
+  { category: 'charts', entry: catalogEntry60 }, // chart-pie-label
+  { category: 'charts', entry: catalogEntry61 }, // chart-pie-label-custom
+  { category: 'charts', entry: catalogEntry62 }, // chart-pie-label-list
+  { category: 'charts', entry: catalogEntry63 }, // chart-pie-legend
+  { category: 'charts', entry: catalogEntry64 }, // chart-pie-separator-none
+  { category: 'charts', entry: catalogEntry65 }, // chart-pie-simple
+  { category: 'charts', entry: catalogEntry66 }, // chart-pie-stacked
+  { category: 'charts', entry: catalogEntry67 }, // chart-radar-default
+  { category: 'charts', entry: catalogEntry68 }, // chart-radar-dots
+  { category: 'charts', entry: catalogEntry69 }, // chart-radar-grid-circle
+  { category: 'charts', entry: catalogEntry70 }, // chart-radar-grid-circle-fill
+  { category: 'charts', entry: catalogEntry71 }, // chart-radar-grid-circle-no-lines
+  { category: 'charts', entry: catalogEntry72 }, // chart-radar-grid-custom
+  { category: 'charts', entry: catalogEntry73 }, // chart-radar-grid-fill
+  { category: 'charts', entry: catalogEntry74 }, // chart-radar-grid-none
+  { category: 'charts', entry: catalogEntry75 }, // chart-radar-icons
+  { category: 'charts', entry: catalogEntry76 }, // chart-radar-label-custom
+  { category: 'charts', entry: catalogEntry77 }, // chart-radar-legend
+  { category: 'charts', entry: catalogEntry78 }, // chart-radar-lines-only
+  { category: 'charts', entry: catalogEntry79 }, // chart-radar-multiple
+  { category: 'charts', entry: catalogEntry80 }, // chart-radar-radius
+  { category: 'charts', entry: catalogEntry81 }, // chart-radial-grid
+  { category: 'charts', entry: catalogEntry82 }, // chart-radial-label
+  { category: 'charts', entry: catalogEntry83 }, // chart-radial-shape
+  { category: 'charts', entry: catalogEntry84 }, // chart-radial-simple
+  { category: 'charts', entry: catalogEntry85 }, // chart-radial-stacked
+  { category: 'charts', entry: catalogEntry86 }, // chart-radial-text
+  { category: 'charts', entry: catalogEntry87 }, // chart-tooltip-advanced
+  { category: 'charts', entry: catalogEntry88 }, // chart-tooltip-default
+  { category: 'charts', entry: catalogEntry89 }, // chart-tooltip-formatter
+  { category: 'charts', entry: catalogEntry90 }, // chart-tooltip-icons
+  { category: 'charts', entry: catalogEntry91 }, // chart-tooltip-indicator-line
+  { category: 'charts', entry: catalogEntry92 }, // chart-tooltip-indicator-none
+  { category: 'charts', entry: catalogEntry93 }, // chart-tooltip-label-custom
+  { category: 'charts', entry: catalogEntry94 }, // chart-tooltip-label-formatter
+  { category: 'charts', entry: catalogEntry95 }, // chart-tooltip-label-none
+  { category: 'data', entry: catalogEntry96 }, // data-table
+  { category: 'examples', entry: catalogEntry97 }, // accordion-demo
+  { category: 'examples', entry: catalogEntry98 }, // alert-demo
+  { category: 'examples', entry: catalogEntry99 }, // alert-destructive
+  { category: 'examples', entry: catalogEntry100 }, // alert-dialog-demo
+  { category: 'examples', entry: catalogEntry101 }, // avatar-demo
+  { category: 'examples', entry: catalogEntry102 }, // badge-demo
+  { category: 'examples', entry: catalogEntry103 }, // badge-destructive
+  { category: 'examples', entry: catalogEntry104 }, // badge-outline
+  { category: 'examples', entry: catalogEntry105 }, // badge-secondary
+  { category: 'examples', entry: catalogEntry106 }, // button-default
+  { category: 'examples', entry: catalogEntry107 }, // button-demo
+  { category: 'examples', entry: catalogEntry108 }, // button-destructive
+  { category: 'examples', entry: catalogEntry109 }, // button-ghost
+  { category: 'examples', entry: catalogEntry110 }, // button-group-demo
+  { category: 'examples', entry: catalogEntry111 }, // button-group-dropdown
+  { category: 'examples', entry: catalogEntry112 }, // button-group-input
+  { category: 'examples', entry: catalogEntry113 }, // button-group-input-group
+  { category: 'examples', entry: catalogEntry114 }, // button-group-nested
+  { category: 'examples', entry: catalogEntry115 }, // button-group-orientation
+  { category: 'examples', entry: catalogEntry116 }, // button-group-popover
+  { category: 'examples', entry: catalogEntry117 }, // button-group-select
+  { category: 'examples', entry: catalogEntry118 }, // button-group-separator
+  { category: 'examples', entry: catalogEntry119 }, // button-group-size
+  { category: 'examples', entry: catalogEntry120 }, // button-group-split
+  { category: 'examples', entry: catalogEntry121 }, // button-icon
+  { category: 'examples', entry: catalogEntry122 }, // button-link
+  { category: 'examples', entry: catalogEntry123 }, // button-loading
+  { category: 'examples', entry: catalogEntry124 }, // button-outline
+  { category: 'examples', entry: catalogEntry125 }, // button-rounded
+  { category: 'examples', entry: catalogEntry126 }, // button-secondary
+  { category: 'examples', entry: catalogEntry127 }, // button-size
+  { category: 'examples', entry: catalogEntry128 }, // button-with-icon
+  { category: 'examples', entry: catalogEntry129 }, // calendar-demo
+  { category: 'examples', entry: catalogEntry130 }, // card-demo
+  { category: 'examples', entry: catalogEntry131 }, // card-with-form
+  { category: 'examples', entry: catalogEntry132 }, // carousel-api
+  { category: 'examples', entry: catalogEntry133 }, // carousel-demo
+  { category: 'examples', entry: catalogEntry134 }, // carousel-orientation
+  { category: 'examples', entry: catalogEntry135 }, // carousel-plugin
+  { category: 'examples', entry: catalogEntry136 }, // carousel-size
+  { category: 'examples', entry: catalogEntry137 }, // carousel-spacing
+  { category: 'examples', entry: catalogEntry138 }, // chart-bar-demo
+  { category: 'examples', entry: catalogEntry139 }, // chart-bar-demo-axis
+  { category: 'examples', entry: catalogEntry140 }, // chart-bar-demo-grid
+  { category: 'examples', entry: catalogEntry141 }, // chart-bar-demo-legend
+  { category: 'examples', entry: catalogEntry142 }, // chart-bar-demo-tooltip
+  { category: 'examples', entry: catalogEntry143 }, // chart-tooltip-demo
+  { category: 'examples', entry: catalogEntry144 }, // checkbox-demo
+  { category: 'examples', entry: catalogEntry145 }, // checkbox-disabled
+  { category: 'examples', entry: catalogEntry146 }, // checkbox-with-text
+  { category: 'examples', entry: catalogEntry147 }, // collapsible-demo
+  { category: 'examples', entry: catalogEntry148 }, // combobox-demo
+  { category: 'examples', entry: catalogEntry149 }, // combobox-dropdown-menu
+  { category: 'examples', entry: catalogEntry150 }, // combobox-popover
+  { category: 'examples', entry: catalogEntry151 }, // combobox-responsive
+  { category: 'examples', entry: catalogEntry152 }, // command-demo
+  { category: 'examples', entry: catalogEntry153 }, // command-dialog
+  { category: 'examples', entry: catalogEntry154 }, // context-menu-demo
+  { category: 'examples', entry: catalogEntry155 }, // data-table-demo
+  { category: 'examples', entry: catalogEntry156 }, // date-picker-demo
+  { category: 'examples', entry: catalogEntry157 }, // date-picker-with-presets
+  { category: 'examples', entry: catalogEntry158 }, // date-picker-with-range
+  { category: 'examples', entry: catalogEntry159 }, // dialog-close-button
+  { category: 'examples', entry: catalogEntry160 }, // dialog-demo
+  { category: 'examples', entry: catalogEntry161 }, // drawer-demo
+  { category: 'examples', entry: catalogEntry162 }, // drawer-dialog
+  { category: 'examples', entry: catalogEntry163 }, // dropdown-menu-checkboxes
+  { category: 'examples', entry: catalogEntry164 }, // dropdown-menu-demo
+  { category: 'examples', entry: catalogEntry165 }, // dropdown-menu-dialog
+  { category: 'examples', entry: catalogEntry166 }, // dropdown-menu-radio-group
+  { category: 'examples', entry: catalogEntry167 }, // empty-avatar
+  { category: 'examples', entry: catalogEntry168 }, // empty-avatar-group
+  { category: 'examples', entry: catalogEntry169 }, // empty-background
+  { category: 'examples', entry: catalogEntry170 }, // empty-demo
+  { category: 'examples', entry: catalogEntry171 }, // empty-icon
+  { category: 'examples', entry: catalogEntry172 }, // empty-input-group
+  { category: 'examples', entry: catalogEntry173 }, // empty-outline
+  { category: 'examples', entry: catalogEntry174 }, // field-checkbox
+  { category: 'examples', entry: catalogEntry175 }, // field-choice-card
+  { category: 'examples', entry: catalogEntry176 }, // field-demo
+  { category: 'examples', entry: catalogEntry177 }, // field-fieldset
+  { category: 'examples', entry: catalogEntry178 }, // field-group
+  { category: 'examples', entry: catalogEntry179 }, // field-input
+  { category: 'examples', entry: catalogEntry180 }, // field-radio
+  { category: 'examples', entry: catalogEntry181 }, // field-responsive
+  { category: 'examples', entry: catalogEntry182 }, // field-select
+  { category: 'examples', entry: catalogEntry183 }, // field-slider
+  { category: 'examples', entry: catalogEntry184 }, // field-switch
+  { category: 'examples', entry: catalogEntry185 }, // field-textarea
+  { category: 'examples', entry: catalogEntry186 }, // form-formisch-array
+  { category: 'examples', entry: catalogEntry187 }, // form-formisch-checkbox
+  { category: 'examples', entry: catalogEntry188 }, // form-formisch-complex
+  { category: 'examples', entry: catalogEntry189 }, // form-formisch-demo
+  { category: 'examples', entry: catalogEntry190 }, // form-formisch-input
+  { category: 'examples', entry: catalogEntry191 }, // form-formisch-radiogroup
+  { category: 'examples', entry: catalogEntry192 }, // form-formisch-select
+  { category: 'examples', entry: catalogEntry193 }, // form-formisch-switch
+  { category: 'examples', entry: catalogEntry194 }, // form-formisch-textarea
+  { category: 'examples', entry: catalogEntry195 }, // form-rhf-array
+  { category: 'examples', entry: catalogEntry196 }, // form-rhf-checkbox
+  { category: 'examples', entry: catalogEntry197 }, // form-rhf-complex
+  { category: 'examples', entry: catalogEntry198 }, // form-rhf-demo
+  { category: 'examples', entry: catalogEntry199 }, // form-rhf-input
+  { category: 'examples', entry: catalogEntry200 }, // form-rhf-password
+  { category: 'examples', entry: catalogEntry201 }, // form-rhf-radiogroup
+  { category: 'examples', entry: catalogEntry202 }, // form-rhf-select
+  { category: 'examples', entry: catalogEntry203 }, // form-rhf-switch
+  { category: 'examples', entry: catalogEntry204 }, // form-rhf-textarea
+  { category: 'examples', entry: catalogEntry205 }, // form-tanstack-array
+  { category: 'examples', entry: catalogEntry206 }, // form-tanstack-checkbox
+  { category: 'examples', entry: catalogEntry207 }, // form-tanstack-complex
+  { category: 'examples', entry: catalogEntry208 }, // form-tanstack-demo
+  { category: 'examples', entry: catalogEntry209 }, // form-tanstack-input
+  { category: 'examples', entry: catalogEntry210 }, // form-tanstack-radiogroup
+  { category: 'examples', entry: catalogEntry211 }, // form-tanstack-select
+  { category: 'examples', entry: catalogEntry212 }, // form-tanstack-switch
+  { category: 'examples', entry: catalogEntry213 }, // form-tanstack-textarea
+  { category: 'examples', entry: catalogEntry214 }, // hover-card-demo
+  { category: 'examples', entry: catalogEntry215 }, // input-demo
+  { category: 'examples', entry: catalogEntry216 }, // input-disabled
+  { category: 'examples', entry: catalogEntry217 }, // input-file
+  { category: 'examples', entry: catalogEntry218 }, // input-group-button
+  { category: 'examples', entry: catalogEntry219 }, // input-group-button-group
+  { category: 'examples', entry: catalogEntry220 }, // input-group-custom
+  { category: 'examples', entry: catalogEntry221 }, // input-group-demo
+  { category: 'examples', entry: catalogEntry222 }, // input-group-dropdown
+  { category: 'examples', entry: catalogEntry223 }, // input-group-icon
+  { category: 'examples', entry: catalogEntry224 }, // input-group-label
+  { category: 'examples', entry: catalogEntry225 }, // input-group-spinner
+  { category: 'examples', entry: catalogEntry226 }, // input-group-text
+  { category: 'examples', entry: catalogEntry227 }, // input-group-textarea
+  { category: 'examples', entry: catalogEntry228 }, // input-group-tooltip
+  { category: 'examples', entry: catalogEntry229 }, // input-otp-controlled
+  { category: 'examples', entry: catalogEntry230 }, // input-otp-demo
+  { category: 'examples', entry: catalogEntry231 }, // input-otp-pattern
+  { category: 'examples', entry: catalogEntry232 }, // input-otp-separator
+  { category: 'examples', entry: catalogEntry233 }, // input-with-button
+  { category: 'examples', entry: catalogEntry234 }, // input-with-label
+  { category: 'examples', entry: catalogEntry235 }, // input-with-text
+  { category: 'examples', entry: catalogEntry236 }, // item-avatar
+  { category: 'examples', entry: catalogEntry237 }, // item-demo
+  { category: 'examples', entry: catalogEntry238 }, // item-dropdown
+  { category: 'examples', entry: catalogEntry239 }, // item-group
+  { category: 'examples', entry: catalogEntry240 }, // item-icon
+  { category: 'examples', entry: catalogEntry241 }, // item-link
+  { category: 'examples', entry: catalogEntry242 }, // item-size
+  { category: 'examples', entry: catalogEntry243 }, // item-variant
+  { category: 'examples', entry: catalogEntry244 }, // kbd-button
+  { category: 'examples', entry: catalogEntry245 }, // kbd-demo
+  { category: 'examples', entry: catalogEntry246 }, // kbd-group
+  { category: 'examples', entry: catalogEntry247 }, // kbd-input-group
+  { category: 'examples', entry: catalogEntry248 }, // kbd-tooltip
+  { category: 'examples', entry: catalogEntry249 }, // label-demo
+  { category: 'examples', entry: catalogEntry250 }, // menubar-demo
+  { category: 'examples', entry: catalogEntry251 }, // mode-toggle
+  { category: 'examples', entry: catalogEntry252 }, // native-select-demo
+  { category: 'examples', entry: catalogEntry253 }, // native-select-disabled
+  { category: 'examples', entry: catalogEntry254 }, // native-select-groups
+  { category: 'examples', entry: catalogEntry255 }, // native-select-invalid
+  { category: 'examples', entry: catalogEntry256 }, // pagination-demo
+  { category: 'examples', entry: catalogEntry257 }, // popover-demo
+  { category: 'examples', entry: catalogEntry258 }, // progress-demo
+  { category: 'examples', entry: catalogEntry259 }, // radio-group-demo
+  { category: 'examples', entry: catalogEntry260 }, // resizable-demo
+  { category: 'examples', entry: catalogEntry261 }, // resizable-demo-with-handle
+  { category: 'examples', entry: catalogEntry262 }, // resizable-handle
+  { category: 'examples', entry: catalogEntry263 }, // resizable-vertical
+  { category: 'examples', entry: catalogEntry264 }, // scroll-area-demo
+  { category: 'examples', entry: catalogEntry265 }, // select-demo
+  { category: 'examples', entry: catalogEntry266 }, // select-scrollable
+  { category: 'examples', entry: catalogEntry267 }, // separator-demo
+  { category: 'examples', entry: catalogEntry268 }, // sheet-demo
+  { category: 'examples', entry: catalogEntry269 }, // sheet-side
+  { category: 'examples', entry: catalogEntry270 }, // skeleton-card
+  { category: 'examples', entry: catalogEntry271 }, // skeleton-demo
+  { category: 'examples', entry: catalogEntry272 }, // slider-demo
+  { category: 'examples', entry: catalogEntry273 }, // sonner-demo
+  { category: 'examples', entry: catalogEntry274 }, // sonner-types
+  { category: 'examples', entry: catalogEntry275 }, // spinner-badge
+  { category: 'examples', entry: catalogEntry276 }, // spinner-basic
+  { category: 'examples', entry: catalogEntry277 }, // spinner-button
+  { category: 'examples', entry: catalogEntry278 }, // spinner-color
+  { category: 'examples', entry: catalogEntry279 }, // spinner-custom
+  { category: 'examples', entry: catalogEntry280 }, // spinner-demo
+  { category: 'examples', entry: catalogEntry281 }, // spinner-empty
+  { category: 'examples', entry: catalogEntry282 }, // spinner-input-group
+  { category: 'examples', entry: catalogEntry283 }, // spinner-item
+  { category: 'examples', entry: catalogEntry284 }, // spinner-size
+  { category: 'examples', entry: catalogEntry285 }, // switch-demo
+  { category: 'examples', entry: catalogEntry286 }, // table-demo
+  { category: 'examples', entry: catalogEntry287 }, // tabs-demo
+  { category: 'examples', entry: catalogEntry288 }, // textarea-demo
+  { category: 'examples', entry: catalogEntry289 }, // textarea-disabled
+  { category: 'examples', entry: catalogEntry290 }, // textarea-with-button
+  { category: 'examples', entry: catalogEntry291 }, // textarea-with-label
+  { category: 'examples', entry: catalogEntry292 }, // textarea-with-text
+  { category: 'examples', entry: catalogEntry293 }, // toggle-demo
+  { category: 'examples', entry: catalogEntry294 }, // toggle-disabled
+  { category: 'examples', entry: catalogEntry295 }, // toggle-group-demo
+  { category: 'examples', entry: catalogEntry296 }, // toggle-group-disabled
+  { category: 'examples', entry: catalogEntry297 }, // toggle-group-lg
+  { category: 'examples', entry: catalogEntry298 }, // toggle-group-outline
+  { category: 'examples', entry: catalogEntry299 }, // toggle-group-single
+  { category: 'examples', entry: catalogEntry300 }, // toggle-group-sm
+  { category: 'examples', entry: catalogEntry301 }, // toggle-group-spacing
+  { category: 'examples', entry: catalogEntry302 }, // toggle-lg
+  { category: 'examples', entry: catalogEntry303 }, // toggle-outline
+  { category: 'examples', entry: catalogEntry304 }, // toggle-sm
+  { category: 'examples', entry: catalogEntry305 }, // toggle-with-text
+  { category: 'examples', entry: catalogEntry306 }, // tooltip-demo
+  { category: 'examples', entry: catalogEntry307 }, // typography-blockquote
+  { category: 'examples', entry: catalogEntry308 }, // typography-demo
+  { category: 'examples', entry: catalogEntry309 }, // typography-h1
+  { category: 'examples', entry: catalogEntry310 }, // typography-h2
+  { category: 'examples', entry: catalogEntry311 }, // typography-h3
+  { category: 'examples', entry: catalogEntry312 }, // typography-h4
+  { category: 'examples', entry: catalogEntry313 }, // typography-inline-code
+  { category: 'examples', entry: catalogEntry314 }, // typography-large
+  { category: 'examples', entry: catalogEntry315 }, // typography-lead
+  { category: 'examples', entry: catalogEntry316 }, // typography-list
+  { category: 'examples', entry: catalogEntry317 }, // typography-muted
+  { category: 'examples', entry: catalogEntry318 }, // typography-p
+  { category: 'examples', entry: catalogEntry319 }, // typography-small
+  { category: 'examples', entry: catalogEntry320 }, // typography-table
+  { category: 'internal', entry: catalogEntry321 }, // sidebar-controlled
+  { category: 'internal', entry: catalogEntry322 }, // sidebar-demo
+  { category: 'internal', entry: catalogEntry323 }, // sidebar-footer
+  { category: 'internal', entry: catalogEntry324 }, // sidebar-group
+  { category: 'internal', entry: catalogEntry325 }, // sidebar-group-action
+  { category: 'internal', entry: catalogEntry326 }, // sidebar-group-collapsible
+  { category: 'internal', entry: catalogEntry327 }, // sidebar-header
+  { category: 'internal', entry: catalogEntry328 }, // sidebar-menu
+  { category: 'internal', entry: catalogEntry329 }, // sidebar-menu-action
+  { category: 'internal', entry: catalogEntry330 }, // sidebar-menu-badge
+  { category: 'internal', entry: catalogEntry331 }, // sidebar-menu-collapsible
+  { category: 'internal', entry: catalogEntry332 }, // sidebar-menu-sub
+  { category: 'loading', entry: catalogEntry333 }, // loading-glass-logo
+  { category: 'navigation', entry: catalogEntry334 }, // grid-menu
+  { category: 'navigation', entry: catalogEntry335 }, // staggered-dropdown
+  { category: 'ui', entry: catalogEntry336 }, // accordion
+  { category: 'ui', entry: catalogEntry337 }, // alert
+  { category: 'ui', entry: catalogEntry338 }, // alert-dialog
+  { category: 'ui', entry: catalogEntry339 }, // aspect-ratio
+  { category: 'ui', entry: catalogEntry340 }, // attachment
+  { category: 'ui', entry: catalogEntry341 }, // avatar
+  { category: 'ui', entry: catalogEntry342 }, // badge
+  { category: 'ui', entry: catalogEntry343 }, // breadcrumb
+  { category: 'ui', entry: catalogEntry344 }, // bubble
+  { category: 'ui', entry: catalogEntry345 }, // button
+  { category: 'ui', entry: catalogEntry346 }, // button-group
+  { category: 'ui', entry: catalogEntry347 }, // calendar
+  { category: 'ui', entry: catalogEntry348 }, // card
+  { category: 'ui', entry: catalogEntry349 }, // chart
+  { category: 'ui', entry: catalogEntry350 }, // checkbox
+  { category: 'ui', entry: catalogEntry351 }, // collapsible
+  { category: 'ui', entry: catalogEntry352 }, // combobox
+  { category: 'ui', entry: catalogEntry353 }, // command
+  { category: 'ui', entry: catalogEntry354 }, // context-menu
+  { category: 'ui', entry: catalogEntry355 }, // dialog
+  { category: 'ui', entry: catalogEntry356 }, // direction
+  { category: 'ui', entry: catalogEntry357 }, // drawer
+  { category: 'ui', entry: catalogEntry358 }, // dropdown-menu
+  { category: 'ui', entry: catalogEntry359 }, // empty
+  { category: 'ui', entry: catalogEntry360 }, // field
+  { category: 'ui', entry: catalogEntry361 }, // hover-card
+  { category: 'ui', entry: catalogEntry362 }, // input
+  { category: 'ui', entry: catalogEntry363 }, // input-group
+  { category: 'ui', entry: catalogEntry364 }, // input-otp
+  { category: 'ui', entry: catalogEntry365 }, // item
+  { category: 'ui', entry: catalogEntry366 }, // kbd
+  { category: 'ui', entry: catalogEntry367 }, // label
+  { category: 'ui', entry: catalogEntry368 }, // marker
+  { category: 'ui', entry: catalogEntry369 }, // menubar
+  { category: 'ui', entry: catalogEntry370 }, // message
+  { category: 'ui', entry: catalogEntry371 }, // message-scroller
+  { category: 'ui', entry: catalogEntry372 }, // native-select
+  { category: 'ui', entry: catalogEntry373 }, // navigation-menu
+  { category: 'ui', entry: catalogEntry374 }, // pagination
+  { category: 'ui', entry: catalogEntry375 }, // popover
+  { category: 'ui', entry: catalogEntry376 }, // progress
+  { category: 'ui', entry: catalogEntry377 }, // radio-group
+  { category: 'ui', entry: catalogEntry378 }, // resizable
+  { category: 'ui', entry: catalogEntry379 }, // scroll-area
+  { category: 'ui', entry: catalogEntry380 }, // select
+  { category: 'ui', entry: catalogEntry381 }, // separator
+  { category: 'ui', entry: catalogEntry382 }, // sheet
+  { category: 'ui', entry: catalogEntry383 }, // sidebar
+  { category: 'ui', entry: catalogEntry384 }, // skeleton
+  { category: 'ui', entry: catalogEntry385 }, // slider
+  { category: 'ui', entry: catalogEntry386 }, // sonner
+  { category: 'ui', entry: catalogEntry387 }, // spinner
+  { category: 'ui', entry: catalogEntry388 }, // switch
+  { category: 'ui', entry: catalogEntry389 }, // table
+  { category: 'ui', entry: catalogEntry390 }, // tabs
+  { category: 'ui', entry: catalogEntry391 }, // tabs-contour-dome
+  { category: 'ui', entry: catalogEntry392 }, // tabs-icon-expand
+  { category: 'ui', entry: catalogEntry393 }, // textarea
+  { category: 'ui', entry: catalogEntry394 }, // toggle
+  { category: 'ui', entry: catalogEntry395 }, // toggle-group
+  { category: 'ui', entry: catalogEntry396 }, // tooltip
 ];

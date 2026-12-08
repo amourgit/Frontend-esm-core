@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { ChevronDown } from 'lucide-react';
 import { RandomLetterSwap } from '../ui/random-letter-swap';
 import { StaggeredDropdown } from '@egen/ui-kit';
-import { Card } from '@egen/ui-kit/components/autres/card';
+import { Card } from '@egen/ui-kit/components/ui/card';
 
 export type NavSubMenuItem = {
   label: string;
