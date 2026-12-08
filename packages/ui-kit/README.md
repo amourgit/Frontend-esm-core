@@ -115,3 +115,9 @@ yarn workspace @egen/ui-kit add:component <source> --list=items.json   # liste l
 `@egen/esm-ui-kit-app` (route `ui-kit`) consomme le package comme n'importe quelle app :
 le `catalog/` contient les entrées de démonstration (données mocks, actions, variantes,
 atelier JSON de props) auto-découvertes par `import.meta.glob`.
+
+## Migrer une app depuis `components/autres/*`
+
+```sh
+node node_modules/@egen/ui-kit/scripts/migrate-autres.mjs src            # --dry-run pour prévisualiser
+```
