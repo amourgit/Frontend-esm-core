@@ -4,8 +4,7 @@
 > toucher au code. Les écrans appellent des **commandes** du noyau ; rien n'écrit directement dans un store.
 > **Dépôt** : Core (`esm-spaces-sites-app/src/admin/` + `src/kernel/commands.ts`). **Prérequis** : phases 2, 3, 4
 > (affectations). La **persistance** est la phase 7 : ici les changements s'appliquent **en mémoire** et l'interface le dit.
-> **Règles de l'interface** : modales et composants de base **du styleguide du framework** (`esm-styleguide`) et de
-> `@egen/ui-kit` ; **ne pas construire de modales maison**. Styles selon la convention de l'app (Tailwind/SCSS : lire ce
+> **Règles de l'interface** : modales et composants de base **de `@egen/ui-kit`** (le styleguide du framework a été retiré : D39) ; **ne pas construire de modales maison**. Styles selon la convention de l'app (Tailwind/SCSS : lire ce
 > que fait déjà l'app, ne pas mélanger).
 
 ---
@@ -17,7 +16,7 @@
 - **Faire** :
   1. Lire `packages/apps/esm-implementer-tools-app` : comment l'éditeur de configuration lit/écrit (`provide`,
      schéma, gating) ; noter ce qui est réutilisable.
-  2. Lister dans `packages/ui-kit` et `esm-styleguide` : modales, tables, arbres, onglets, formulaires, notifications.
+  2. Lister dans `packages/ui-kit` (qui a absorbé `esm-styleguide`) : modales, tables, arbres, onglets, formulaires, notifications.
   3. Lire comment `privileges` est évalué (chercher `userHasAccess` ou équivalent dans `esm-framework`/`esm-react-utils`).
 - **Consigner** dans le suivi : « composants retenus » et la décision **D20** (réutiliser l'éditeur générique de
   paramètres : oui/non, avec raison). **Ne rien créer** qui existe déjà.
@@ -113,7 +112,7 @@
   déclarées suivent, `14` §4) ; renommer l'**entité système** comme toute autre ; réordonner **au clavier** (boutons haut/bas) **et** par glisser-déposer ; formulaire de
   création (nom → `id` proposé en slug **modifiable avant** création, figé après) ; édition (nom, sous-titre, icône
   depuis la liste blanche, activer/désactiver, privilèges de visibilité) ; espace par défaut ; suppression avec
-  modale du styleguide et message précis selon l'erreur de commande.
+  modale du `ui-kit` et message précis selon l'erreur de commande.
 - **Tests** : création, doublon d'id, renommage, réordonnancement au clavier, suppression refusée (espace par
   défaut), mode verrouillé (champs désactivés).
 

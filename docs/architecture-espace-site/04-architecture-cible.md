@@ -1,5 +1,7 @@
 # 04 — Architecture cible
 
+> **Amendement D35/D36 (8 décembre 2026)** : le contrat de contexte (types, constante du store, `isContributionVisible`) vit **dans le noyau du Core**, pas dans le framework ; le filtrage est porté par **une politique du Core** (`egen-context`) branchée sur le pipeline neutre `registerVisibilityPolicy` du framework (FW-05). Aux §3.4 et §4, lire « framework » comme « noyau du Core » pour la fonction et les types ; l'**algorithme** (§4) est inchangé. Voir `16`.
+
 ## 1. Vue d'ensemble (schéma texte)
 
 ```
@@ -15,8 +17,8 @@
                                                                 │
                                           ┌─────────────────────┴───────────────────┐
                                           ▼                                         ▼
-                             framework : isContributionVisible()         apps/extensions : lisent
-                             (fonction pure, générique)                  le contexte sans dépendance
+                             Core (noyau) : isContributionVisible()      apps/extensions : lisent
+                             politique `egen-context` ⇄ FW-05            le contexte sans dépendance
                                           │
                        ┌──────────────────┼──────────────────┐
                        ▼                  ▼                  ▼
@@ -29,10 +31,11 @@ Le **noyau de contexte** est le seul écrivain des deux stores. Tout le reste **
 
 | Responsabilité | Où | Pourquoi là |
 | --- | --- | --- |
-| Pont `EGEN_CTX_*` → `window.egenCtx*` (build, dev, prod), types `Window` | **Framework** (rspack-config, shell, egen, esm-globals) + `tools/serve-prod.mjs` du **Core** | Le shell est livré pré-compilé : seul le framework peut faire traverser les variables |
-| `ContributionMeta`, `ContributionContext`, `isContributionVisible`, alias `spaces`, `NavEntryMeta.sites`, constante et hook du store neutre `egen-contribution-context` | **Framework** (`esm-extensions`, + export dans `esm-framework`) | Mécanismes génériques, sans valeur métier, partagés par toutes les apps |
+| Pont `EGEN_CTX_*` → `window.egenCtx*` (build, dev, prod), types `Window` | **Core** (`packages/shell/esm-app-shell`, `packages/tooling/egen`, `tools/serve-prod.mjs`) — D41 | Le shell et le CLI sont des paquets du Core : le pont se modifie dans un seul dépôt |
+| `ContributionMeta`, `ContributionContext`, `isContributionVisible`, constante du store neutre `egen-contribution-context` ; **politique** `egen-context` | **Core** (noyau de `esm-spaces-sites-app`) — D35, D36 | Le framework est neutre (aucun mot espace/site) ; il ne fournit que le pipeline FW-05 |
+| Pipeline `registerVisibilityPolicy`, `explainVisibility`, `invalidateVisibility` (extensions, pages, modals) | **Framework** (`esm-extensions`, `esm-routes`) | Mécanisme générique, sans valeur métier (FW-05) |
 | Lecture des globals `window.egenCtx*`, interrupteur, modèle, sources, store, URL, persistance, sélecteurs, administration, gabarits | **Core** (`esm-spaces-sites-app`) | Données, écrans et paramétrage |
-| Filtrage de la navigation | **Core** (`esm-navigation-app`) | Consommateur |
+| Filtrage de la navigation | **Pipeline FW-05** (la navigation ne filtre plus, sauf repli si FW-05 absent) | Une seule règle pour navigation, pages, extensions, modals |
 | Page « Site actif » | **Core** (`esm-sites-app`) | Consommateur |
 
 Règle : **le framework ne reçoit que du générique**. Si une étape semble réclamer une notion métier dans le

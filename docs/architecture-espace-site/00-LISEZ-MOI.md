@@ -1,6 +1,7 @@
 # Architecture Espace → Site → Apps — Dossier de conception
 
 > **Amendement D34 (7 décembre 2026)** : le système tenant n'existe plus (ADR-21 du framework : une instance EGEN = une organisation). La chaîne est **Espace → Site → Apps**. Tout passage de ce dossier qui mentionne `esm-tenant`, `EGEN_TENANT_*`, `X-Tenant-ID`, `EGEN_CTX_TENANT_SCOPED` ou `tenantScoped` est **historique et ne fait plus foi** ; l'étape 9.6 est retirée.
+> **Amendement D35 à D42 (8 décembre 2026)** : réforme du framework et du Core (framework neutre, pipeline de politiques de visibilité FW-05, shell et CLI `egen` passés dans le Core, `esm-styleguide` fusionné dans `@egen/ui-kit`). **Lire `16-reforme-de-decembre-divergences-et-decisions.md`** : la phase 3 est **reconstruite** ; tout passage contraire des autres documents ne fait plus foi.
 
 > **Statut** : plan détaillé validé pour exécution — **aucune ligne de code n'est encore écrite**.
 > **Dépôts concernés** : `Frontend-esm-core` (système métier, **propriétaire** du sujet) et, de façon
@@ -43,6 +44,7 @@ Trois exigences gouvernent tout le reste :
 | 10 | [`10-guide-developpeur.md`](./10-guide-developpeur.md) | **Développeur novice : à lire avant la première étape.** |
 | 11 | [`11-decisions-et-risques.md`](./11-decisions-et-risques.md) | Tout le monde. Décisions prises (ADR) et risques. |
 | 12 | [`12-gabarits-exemples.md`](./12-gabarits-exemples.md) | Exemples de gabarits de configuration (jamais des défauts du code). |
+| 16 | [`16-reforme-de-decembre-divergences-et-decisions.md`](./16-reforme-de-decembre-divergences-et-decisions.md) | **Réforme de décembre : divergences, décisions D35 à D42, plan révisé. À lire avec le 15.** |
 | 15 | [`15-guide-de-reprise.md`](./15-guide-de-reprise.md) | **Reprendre le travail : point exact, boucle de travail, principes de tests, tests restants. À lire en premier à chaque nouvelle session.** |
 | 14 | [`14-espaces-et-sites-par-defaut.md`](./14-espaces-et-sites-par-defaut.md) | **Règle d'amorçage : Espace par défaut et Site par défaut. À lire en premier avec le 01.** |
 | 13 | [`13-contrat-persistance-http.md`](./13-contrat-persistance-http.md) | Contrat proposé pour une persistance serveur (équipe backend). |

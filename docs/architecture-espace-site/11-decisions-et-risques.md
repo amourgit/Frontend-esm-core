@@ -36,6 +36,14 @@
 | D32 | Aucune structure d'organisation versionnée dans le dépôt (code, `routes.json`, `egen-config.json`) | Structure de référence dans `egen-config.json` | Consigne produit ; remplace D26 | Retenue |
 | D33 | Noms par défaut fournis par le `.env`, **obligatoires** dès que le système est actif ; démarrage refusé sinon (serveur : `tools/ctx-env.mjs` ; application : `DeploymentError`) ; règles de forme communes, testées en parité | Noms traduits dans le code ; valeurs par défaut en dur | Consigne produit : « sans cela, le serveur doit planter, de façon flexible et sécurisée » | Retenue (voir `14` §3.3) |
 | D34 | Le tenant n'existe plus (ADR-21 du framework) : chaîne Espace → Site → Apps, une instance = une organisation ; `EGEN_CTX_TENANT_SCOPED` / `tenantScoped` / étape 9.6 supprimés ; clés de stockage jamais préfixées | Conserver l'option en la neutralisant | Le framework a supprimé `esm-tenant`, `egenTenant*` et `egenCtxTenantScoped` ; le Core est aligné (c9fb04e2) | Retenue (7 déc. 2026) |
+| D35 | Phase 3 reconstruite sur FW-05 / CO-02 : pipeline neutre dans le framework (extensions, pages, modals), **une** politique du Core ; **aucun** mot interdit dans le framework | Types et fonction dans `esm-extensions` | `no-business-code` du framework et ADR-01/03 l'interdisent | Retenue (8 déc. 2026) |
+| D36 | Contrat de contexte (types, constante, `isContributionVisible`) **dans le noyau du Core** ; types seuls exposés aux apps | Paquet partagé ; contrat dans le framework | FW-06 retire `NavEntryMeta` du framework ; pas de couplage d'exécution | Retenue |
+| D37 | Politique enregistrée **seulement si mode ≠ `off`**, désenregistrée au retour à `off`, `invalidateVisibility()` à chaque changement du store | Toujours enregistrée | « Éteint = rien » ; réactivité sans polling | Retenue |
+| D38 | **Filtrage universel** des contributions assignées ; l'administration lit les contributions **sans filtre** (accès fourni à l'étape 3.11) | Filtrer app par app | Une seule règle ; l'administration doit pouvoir tout affecter | Retenue |
+| D39 | `@egen/ui-kit` remplace `esm-styleguide` dans toutes les phases | — | Styleguide retiré du framework, UI centralisée dans le Core | Retenue |
+| D40 | Contrat HTTP inchangé ; écrivain autorisé = Plugin Manager à terme ; affectation additive « tout le plugin » (`plugin: <id>`) | Réécrire le contrat | CO-03 ; additif, aucun test existant ne casse | Retenue |
+| D41 | Pont `.env`, build du shell et `serve-prod` modifiés **dans le Core en un commit** ; « publier le framework » ne concerne plus que FW-05 ; `deps:egen` ignore les paquets du workspace | Cycle framework → publication pour le shell | Le shell et `egen` sont des paquets du Core | Retenue |
+| D42 | Axes limités à **espace → site** ; axes configurables = horizon (phase 11) | Implémenter des axes génériques | Rester sur l'objectif | Retenue |
 | D20 | Réutilisation de l'éditeur de config d'`esm-implementer-tools-app` pour les **paramètres génériques** : décision **après inventaire** (phase 6, 6.10) | Réécrire un éditeur | Ne pas dupliquer l'existant | **Ouverte** (6.10) |
 | D21 | Format et point d'accès du backend (`http`) | — | Dépend de l'équipe backend | **Ouverte** (phase 7, 7.6 : contrat proposé) |
 
@@ -57,3 +65,9 @@
 | R12 | Verrou `EGEN_CTX_LOCK` contourné par l'UI | Faible | Élevé | Le refus est dans le **noyau**, pas dans l'UI ; test |
 | R13 | Quota `localStorage` dépassé / navigateur privé | Moyenne | Faible | Gestion d'erreur + message ; repli mémoire |
 | R14 | Identifiants réutilisés après suppression | Faible | Moyen | `id` figé ; garde de suppression ; inventaire des références |
+| R15 | FW-05 absent du framework publié : la phase 3 dépend d'une publication | Moyenne | Élevé | Le livrer (neutre, additif) ; repli local de la navigation tant que la capacité manque ; publication par le propriétaire |
+| R16 | Un mot interdit entre dans le framework (JSDoc, noms, chaînes) : `no-business-code` échoue | Moyenne | Moyen | Test de généricité (3.5) ; exemples neutres uniquement |
+| R17 | Ordre des politiques avec l'activation des plugins (futur) | Faible | Moyen | Champ `order` documenté ; ET logique, échec fermé |
+| R18 | Performance du pipeline à chaque calcul de slot | Faible | Moyen | Cible < 16 ms (200 extensions, 5 politiques), testée en 3.5 |
+| R19 | Administration aveugle (le filtre masque ce qu'il faut affecter) | Moyenne | Élevé | Accès non filtré fourni en 3.11, **avant** la phase 5 |
+| R20 | Mocks du framework sans FW-05 : tests d'apps cassés | Moyenne | Moyen | Mettre à jour `mock.tsx` et `mock-jest.tsx` dans la même PR (3.4) |

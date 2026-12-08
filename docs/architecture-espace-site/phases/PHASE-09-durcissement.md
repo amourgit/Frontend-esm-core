@@ -11,7 +11,7 @@
   (ouvrir, flèches, Échap, Entrée), focus visible, annonces `aria-live` lors d'un changement de contexte ;
   (b) arbre d'administration : `role="tree"`, `aria-expanded`, `aria-level`, `aria-selected`, flèches/Home/End ;
   (c) contrastes via les **tokens** du thème (aucune couleur en dur) ; (d) modales : piège de focus (fournies par le
-  styleguide — vérifier, ne pas réimplémenter).
+  `ui-kit` — vérifier, ne pas réimplémenter).
 - **Vérifier** : tests Testing Library au clavier ; un contrôle `axe` (si l'outil est déjà dans le dépôt — le chercher ;
   sinon contrôle manuel consigné) sans violation critique.
 
