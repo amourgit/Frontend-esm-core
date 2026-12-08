@@ -70,7 +70,7 @@
     "react-hook-form": "^7.92.0",
     "rxjs": "^7.8.1",
     "single-spa": "^6.0.0",
-    "swr": "^2.2.0",
+    "swr": "^2.5.1",
     "zod": "^4.4.3"
   },
   "peerDependencies": {
