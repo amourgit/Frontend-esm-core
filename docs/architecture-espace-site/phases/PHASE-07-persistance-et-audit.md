@@ -61,8 +61,8 @@
 - **Contrat proposé (D21)** : `GET {url}` → `200 { schemaVersion, config, version }` ou `404` (rien de stocké) ;
   `PUT {url}` avec en-tête `If-Match: <version>` et corps `{ schemaVersion, config }` → `200 { version }`,
   `409` (conflit : renvoie l'état serveur), `403` (non autorisé), `413`, `422` (invalide). Authentification : **la
-  session existante** (utiliser le client HTTP central du framework, `esm-api`, qui ajoute déjà les en-têtes dont
-  `X-Tenant-ID` — **lire son API avant** ; ne **pas** écrire un `fetch` nu).
+  session existante** (utiliser le client HTTP central du framework, `esm-api`, qui ajoute déjà les en-têtes nécessaires
+  (plus d'en-tête de tenant : D34) et gère l'URL d'API absolue des cibles natives — **lire son API avant** ; ne **pas** écrire un `fetch` nu).
 - **Conflit** : sur `409`, **ne pas écraser** : proposer « recharger l'état serveur » ou « réappliquer mes changements
   par-dessus » (fusion par couches puis nouvelle écriture).
 - **Tests** : succès ; 404 ; 403 ; 409 + stratégie ; réseau coupé ; l'adaptateur est testé contre un faux serveur local.
@@ -93,7 +93,7 @@
 ### Étape 7.9 — Réinitialisation maîtrisée
 
 - **Faire** : action « Revenir à la configuration de déploiement » (efface la couche `persisted` **après
-  confirmation** par modale du styleguide) ; désactivée si verrouillé.
+  confirmation** par modale du `ui-kit`) ; désactivée si verrouillé.
 - **Tests** : effacement → structure = gabarit + config ; journalisé.
 
 ### Étape 7.10 — Suivi

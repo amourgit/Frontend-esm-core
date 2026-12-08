@@ -1,5 +1,7 @@
 # 15 — Guide de reprise (à lire en PREMIER pour reprendre le travail)
 
+> **MISE À JOUR DU 8 DÉCEMBRE 2026 — lire `16-reforme-de-decembre-divergences-et-decisions.md` d'abord.** Ce guide a été écrit le 2 décembre ; la réforme a changé le point de départ de la phase 3, le cycle de publication et l'emplacement du shell. Les §1, §2 (« Ensuite »), §3 et §4 ci-dessous sont **amendés** ; le reste (principes de tests, pièges) reste valable.
+>
 > Écrit le **2 décembre 2026**, session saturée. Ce document dit **où l'on s'est arrêté**, **comment reprendre à la tâche près**,
 > **comment travailler** (boucle, environnement, push) et **comment écrire chaque test**. Il complète `10-guide-developpeur.md`
 > (novice) et `09-strategie-de-tests.md` (matrice). En cas de doute : `14-espaces-et-sites-par-defaut.md` fait foi sur le fond.
@@ -8,11 +10,11 @@
 
 | Élément | Valeur |
 | --- | --- |
-| Dépôt Core | `main` à jour, dernier commit poussé : `f9515d7` (étape 2.11). Aucune branche non fusionnée. |
-| Dépôt framework | `main` à jour ; PR #191 et #204 fusionnées ; **aucun travail en attente**. Versions publiées utilisées : `esm-app-shell` 4.4.1, `esm-globals` 2.8.0, `egen` 3.3.1. |
+| Dépôt Core | `main` à jour (8 décembre : étapes 2.1 à 2.12 et 2.16 faites ; retrait du tenant D34 ; shell et `egen` dans le Core ; `@egen/ui-kit` a absorbé `esm-styleguide`). Aucune branche non fusionnée. |
+| Dépôt framework | `main` à jour ; **framework 8.0.0** (`esm-extensions` 2.7.1, `esm-react-utils` 3.2.0) ; le framework n'a plus ni shell, ni `egen`, ni `esm-styleguide`, ni tenant ; FW-05 **pas encore livré**. |
 | Chaîne de vérification | `yarn verify` vert (91/91) ; tests de l'app `esm-spaces-sites-app` : **532** ; tests d'outils (`yarn test:tools`) : **102** |
 | Étapes faites | Phase 0 (8/8) · Phase 1 (15/16, **1.15 reste manuelle**) · Phase 2 : **2.1 à 2.11 et 2.16** |
-| Point de reprise | **Étape 2.12** puis 2.13, 2.14, 2.15 (voir §2), ensuite **Phase 3** |
+| Point de reprise | **Étape 2.13** puis 2.14, 2.15 (voir §2), ensuite **Phase 3 reconstruite** (`phases/PHASE-03-…`, D35) |
 
 Règles de fond acquises (toutes dans `14`, `11` D24 à D33) : Espace par défaut et Site par défaut **fournis par le système**, noms
 dans le `.env` (`EGEN_CTX_DEFAULT_SPACE_NAME`, `EGEN_CTX_DEFAULT_SITE_NAME`, obligatoires dès que le système est actif, **démarrage
@@ -23,7 +25,7 @@ refusé sinon**) ; contribution non déclarée = **élément par défaut** (pas 
 
 La plupart du code de ces étapes existe déjà (fait avec 2.6 et 2.16). **Il reste surtout des tests et la documentation.**
 
-### 2.12 — Sélecteurs (reste : tests de composants)
+### 2.12 — Sélecteurs — **FAIT le 7 décembre** (tests 1, 2 et 5 ajoutés ; 3 et 4 déjà couverts)
 Déjà en place : sélecteur d'Espace **toujours rendu** si ≥ 1 Espace (D31) ; cascade de sites filtrée par l'Espace actif
 (`useSiteRegistry` + `sitesVisibleInSpace`) ; libellés via `useEntityLabel` ; flags `selectors.showSpaces/showSites` lus dans
 `ContextSelectorsContent`. **À faire** (fichier : `src/context-selectors/context-selectors.test.tsx`) :
@@ -48,12 +50,12 @@ intouchée. S'appuyer sur `startContextSystem`, `getContributionContextStore`, `
 README de `esm-spaces-sites-app` : sections « Modèle », « Sources de configuration », « Contexte actif », « URL et mémoire », « Contrat des
 stores » (voir `04` §3.4). Puis mettre à jour `SUIVI-ESPACE-SITE.md` et clore la phase 2 (critères de sortie de `phases/PHASE-02-…md`).
 
-### Ensuite : phase 3 (framework puis Core)
-Lire `phases/PHASE-03-moteur-de-filtrage.md` **en entier**. Ordre impératif : 3.1 → 3.6 dans le **framework** (types
-`ContributionContext` y compris `defaults` et `overrides`, `isContributionVisible(meta, ctx?, key?)` avec **appartenance par défaut**,
-getter/hook, exports + **deux mocks** `mock.tsx`/`mock-jest.tsx`, test de généricité, changeset, PR) → **publication par le propriétaire**
-(PR de release à fusionner par lui) → `yarn deps:egen` → 3.7 → 3.13 dans le Core. La règle locale de la navigation
-(`visibleInWorkspace` dans `esm-navigation-app/src/utils/buildNavItemsFromSlot.ts`) sera **remplacée** par `isContributionVisible`.
+### Ensuite : phase 3 reconstruite (framework puis Core) — D35
+Lire `phases/PHASE-03-moteur-de-filtrage.md` **en entier** (réécrite le 8 décembre). Ordre impératif : 3.1 → 3.5 dans le **framework**
+(**pipeline neutre FW-05** : `registerVisibilityPolicy`, `explainVisibility`, `invalidateVisibility`, appliqué aux extensions, pages et modals ;
+**aucun mot interdit** — `no-business-code` — ; mocks `mock.tsx` et `mock-jest.tsx` ; changeset ; PR) → **publication par le propriétaire** (PR de release
+à fusionner par lui) → `yarn deps:egen` → 3.7 → 3.13 dans le Core (fonction pure et politique `egen-context` dans le **noyau du Core**, navigation qui cesse
+de filtrer, administration non filtrée, test d'intégration). Le filtre local `visibleInWorkspace` (`esm-navigation-app`) est **supprimé** quand FW-05 est présent.
 
 ## 3. Mise en place de l'environnement (bac à sable de l'assistant)
 
@@ -61,7 +63,7 @@ getter/hook, exports + **deux mocks** `mock.tsx`/`mock-jest.tsx`, test de géné
   (`exec node /tmp/yarncli/node_modules/@yarnpkg/cli-dist/bin/yarn.js "$@"`). Puis `yarn install` à la racine de **chaque** dépôt.
 - **Dépôts** : `git clone https://x-access-token:<JETON>@github.com/amourgit/{Frontend-esm-core,Frontend-esm-framework}.git` (le jeton est fourni par le
   propriétaire dans la conversation : **ne jamais l'écrire dans un fichier du dépôt**, ni dans le suivi). `git config user.name/email` dans chaque dépôt.
-- **Framework** : avant tout test, `yarn turbo run build` complet (sinon faux rouges d'import : `dist` manquants).
+- **Framework** : avant tout test, `yarn turbo run build` complet (sinon faux rouges d'import : `dist` manquants). **Core** : le shell (`packages/shell/esm-app-shell`) et le CLI `egen` sont des paquets du workspace ; construire le shell (`yarn turbo run build --filter=@egen-civitas/esm-app-shell`) avant les tests du CLI `egen` (`develop.integration`). `yarn deps:egen` ignore les paquets du workspace.
 - **Ressources** : 4 Go de RAM, **aucun navigateur** : pas de `yarn start` complet (processus tué). Ne jamais `pkill -f "<motif>"` avec un motif présent dans
   sa propre ligne de commande (tue le shell).
 - **Processus longs** : toujours détachés (`setsid nohup … > /tmp/x.log 2>&1 < /dev/null &`) puis relire le journal ; ou en **tranches** `timeout 295 …`.
@@ -74,7 +76,7 @@ getter/hook, exports + **deux mocks** `mock.tsx`/`mock-jest.tsx`, test de géné
 4. Chaîne **de l'app touchée** : `yarn turbo run lint typescript test build --filter="@egen/<app>"` (depuis la **racine** ; `yarn lint` dans un dossier d'app échoue).
 5. Mettre à jour `SUIVI-ESPACE-SITE.md` (case, commit, notes, pièges, décisions).
 6. `git add -A && git commit` (hooks : lint-staged + extraction des traductions ; un hook qui échoue = **pas de commit**, corriger puis recommencer).
-7. `git pull --rebase origin main` → `yarn install` (le `yarn.lock` bouge souvent) → **`yarn verify --concurrency=3` en tranches** (`timeout 295`, relancer jusqu'à 91/91 : le cache turbo avance) → `git pull --rebase origin main` → **`git push origin main` immédiatement**
+7. `git pull --rebase origin main` → `yarn install` (le `yarn.lock` bouge souvent) → **`yarn verify --concurrency=3` en tranches** (`timeout 295`, relancer jusqu'à 91/91 : le cache turbo avance) → `git pull --rebase origin main` → **`git push origin main` immédiatement** (si le hook est tué faute de mémoire, relancer avec `TURBO_CONCURRENCY=1`)
    (le hook pre-push rejoue `yarn verify` : cache chaud = quelques secondes). **Jamais `--no-verify`.**
 8. Si le push échoue sur `@egen/ui-kit#test` (erreur asynchrone « animation canceled ») ou un code 129 : instabilité connue, pas un défaut du chantier ; relancer l'étape 7.
 9. Si un commit distant (du propriétaire) casse une autre app : ne corriger que le **minimum**, dans un **commit séparé**, et le consigner dans le suivi.
@@ -144,9 +146,9 @@ test('… refuse …', () => assert.deepEqual(validateCtxEnv({ EGEN_CTX_MODE: 'f
 | 2.12 | « la cascade ne propose que les sites de l'Espace actif » ; « showSpaces=false masque le sélecteur mais publie les Espaces » ; « showSites=false masque la cascade mais publie le registre » ; « tout ce niveau retourne au Site par défaut » | `context-selectors.test.tsx` |
 | 2.13 | « mode spaces : aucun site publié, siteId null, registre non lu » | `off-mode.acceptance.test.tsx` |
 | 2.14 | scénario de bout en bout sans React (§2) | `kernel/kernel.integration.test.ts` |
-| 3.2 | **table de vérité** de `isContributionVisible` (≥ 60 lignes, écrite à la main) : ctx absent/éteint/actif × `spaces` (absent, `[]`, `['*']`, hit, miss, legacy `workspaces`, les deux) × `sites` (hit actif, hit ancêtre, miss, `self`/`subtree`) × `requires` × affectation (`key` absente/override partiel/complet/`enabled:false`) ; **non déclaré visible dans le défaut et invisible ailleurs** ; changer `defaults` déplace | framework `esm-extensions/src/contribution-context.test.ts` |
-| 3.5 | « le framework n'exporte aucun terme d'organisation » (liste interdite de `02` §4) | framework `genericity.architecture.test.ts` |
-| 3.8–3.12 | navigation : 6 contextes (aucun, Espace A, B, site racine, site enfant, éteint) ; repli local quand le helper du framework est absent (`typeof isContributionVisible !== 'function'`) ; réactivité au changement d'Espace/Site | `esm-navigation-app/…integration.test.tsx` |
+| 3.7 | **table de vérité** de `isContributionVisible` (noyau du Core) (≥ 60 lignes, écrite à la main) : ctx absent/éteint/actif × `spaces` (absent, `[]`, `['*']`, hit, miss, legacy `workspaces`, les deux) × `sites` (hit actif, hit ancêtre, miss, `self`/`subtree`) × `requires` × affectation (`key` absente/override partiel/complet/`enabled:false`) ; **non déclaré visible dans le défaut et invisible ailleurs** ; changer `defaults` déplace | framework `esm-extensions/src/contribution-context.test.ts` |
+| 3.5 | « le framework n'exporte aucun terme d'organisation » (liste interdite de `02` §4) | framework `visibility-policies.architecture.test.ts` (+ `check-no-business-code` sans hausse de baseline) |
+| 3.8–3.12 | navigation : 6 contextes (aucun, Espace A, B, site racine, site enfant, éteint) ; repli local quand FW-05 est absent (`typeof registerVisibilityPolicy !== 'function'`) ; **vraie politique** enregistrée ; réactivité au changement d'Espace/Site | `esm-navigation-app/…integration.test.tsx` |
 | 4.2 | `check-nav-routes.mjs` : « refuse une valeur d'Espace/Site autre que `*` dans un `routes.json` » ; forme de `meta` | `tools/check-nav-routes.test.mjs` |
 | 4.4–4.7 | affectations : fusion par `contribution`, remplacement partiel, désactivation, publication dans `overrides`, application dans la navigation | `kernel/*.test.ts`, nav |
 | 4.9 | « `meta.spaces/sites/sitesScope/requires` d'une app externe traversent la chaîne à l'identique » | `tools/external-apps.test.mjs` |

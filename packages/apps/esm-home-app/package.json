@@ -62,12 +62,12 @@
     "dayjs": "^1.11.10",
     "embla-carousel": "^8.0.0",
     "embla-carousel-autoplay": "^8.6.0",
-    "framer-motion": "^14.14.0",
+    "framer-motion": "^15.0.1",
     "lucide-react": "^1.82.0",
     "react-is": "^17.0.2",
     "rxjs": "^7.8.1",
     "single-spa": "^6.0.0",
-    "swr": "^2.2.0"
+    "swr": "^2.5.1"
   },
   "peerDependencies": {
     "@egen-civitas/esm-api": ">=2.0.0",

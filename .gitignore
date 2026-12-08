@@ -68,6 +68,7 @@ typings/
 # sorties de build "lib/" (hors code source : un dossier src/lib/ est du CODE et doit rester suivi)
 lib
 !**/src/lib/
+!**/registry/new-york-v4/lib/
 dist
 .tmp
 .DS_Store

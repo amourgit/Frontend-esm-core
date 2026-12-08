@@ -3,11 +3,11 @@
 > **Objectif** : toute app, interne ou externe, **participe au contexte par déclaration** ; plus aucune valeur propre à
 > une organisation n'est codée dans un `routes.json` du dépôt ; l'organisation peut **affecter** une contribution à
 > des Espaces/Sites **par configuration** (sans éditer l'app).
-> **Dépôt** : Core (+ test d'intégration externe). **Prérequis** : phases 2 et 3 (framework publié).
+> **Dépôt** : Core (+ test d'intégration externe). **Prérequis** : phases 2 et 3 (pipeline FW-05 publié, politique du Core en place — D35).
 > **Concept nouveau — les affectations** : une **surcouche de configuration** qui remplace, pour une contribution
 > donnée, ses `spaces` / `sites` / `sitesScope`. Elle ne modifie **jamais** le `routes.json` de l'app : elle est
-> lue par le noyau, publiée dans le store neutre (`overrides`) et appliquée par `isContributionVisible` (framework,
-> étape 3.2). Cela résout le problème « une app livrée ne peut pas connaître les `id` d'espaces d'un client ».
+> lue par le noyau, publiée dans le store neutre (`overrides`) et appliquée par `isContributionVisible` **du noyau du Core**, via la politique `egen-context`
+> (étapes 3.7 et 3.8 ; D35, D36). Cela résout le problème « une app livrée ne peut pas connaître les `id` d'espaces d'un client ».
 
 ---
 
@@ -72,7 +72,7 @@
   (doublons = clé ambiguë ⇒ obligation d'inclure le module). Documenter la règle choisie dans le suivi et `08`.
 - **Faire aussi** : une fonction pure `contributionKey(entry)` dans le Core (un seul endroit), testée.
 - **Piège** : si le module n'est pas exposé par le slot, **ne pas** bricoler : consigner et proposer une
-  extension minimale du framework (champ `moduleName` dans l'entrée de slot) — c'est un ajout générique acceptable.
+  extension minimale **neutre** du framework (champ `moduleName` dans l'entrée de slot ; le pipeline FW-05 fournit déjà `moduleName` et `key` dans son contexte) — c'est un ajout générique acceptable, sans mot de la liste interdite (`16` §1, R2).
 
 ### Étape 4.6 — Publier les affectations dans le store neutre
 

@@ -1,6 +1,6 @@
 # Suivi d'avancement — Architecture Espace → Site → Apps
 
-> **Point de reprise** : **REPRISE : lire `15-guide-de-reprise.md`** (état exact, boucle de travail, principes et gabarits de tests). Core `main` = `f9515d7`, tout est poussé, aucune branche en attente. Phase 0 : faite ; phase 1 : faite sauf 1.15 (vérification manuelle en navigateur) ; phase 2 : 2.1 à 2.11 et 2.16 faites. **Prochaine tâche précise : tests de l'étape 2.12 (`context-selectors.test.tsx`), puis 2.13, 2.14 (`kernel/kernel.integration.test.ts`), 2.15 (README), puis phase 3 (framework d'abord).**
+> **Point de reprise** : **REPRISE : lire `16-reforme-de-decembre-divergences-et-decisions.md` PUIS `15-guide-de-reprise.md`** (la réforme du 8 décembre a **reconstruit la phase 3** : D35 à D42). Phase 0 : faite ; phase 1 : faite sauf 1.15 (vérification manuelle en navigateur) ; phase 2 : 2.1 à 2.12 et 2.16 faites ; **prochaine étape : 2.13**, puis 2.14, 2.15, puis phase 3 sur FW-05. Aucune branche en attente.
 > **Règle** : mettre à jour ce fichier à **chaque** étape terminée (case, commit, décisions, pièges) **avant** de pousser.
 > Dossier de conception : [`00-LISEZ-MOI.md`](./00-LISEZ-MOI.md). Guide du développeur : [`10-guide-developpeur.md`](./10-guide-developpeur.md).
 
@@ -8,7 +8,7 @@
 
 | Question | Réponse |
 | --- | --- |
-| Où en est-on ? | Phase 2, étape **2.13** (2.12 faite). |
+| Où en est-on ? | Phase 2, étape **2.13** (2.12 faite). **Réforme du 8 décembre étudiée** : `16-…` (D35 à D42), phase 3 réécrite. |
 | Qu'est-ce qui reste de la phase 2 ? | Test 2.13, test d'intégration 2.14, README 2.15. |
 | Et après ? | **Phase 3** : framework d'abord (3.1 → 3.6), **publication par le propriétaire**, puis Core (3.7 → 3.13). |
 | Comment travailler ? | `15-guide-de-reprise.md` §3 (environnement), §4 (boucle, push **sans** `--no-verify`), §5 (principes et gabarits de tests), §6 (tests restants). |
@@ -21,8 +21,8 @@
 | --- | --- | --- | --- | --- |
 | 0 | [Cadrage, état de référence, branche](./phases/PHASE-00-cadrage.md) | 8 | 8 | Terminée |
 | 1 | [Interrupteur maître et canal `.env` (`EGEN_CTX_*`)](./phases/PHASE-01-interrupteur-et-env.md) | 16 | 15 | En cours |
-| 2 | [Noyau de contexte (modèle, sources, store, URL)](./phases/PHASE-02-noyau-de-contexte.md) | 16 | 12 | En cours |
-| 3 | [Moteur de filtrage par Espace et par Site](./phases/PHASE-03-moteur-de-filtrage.md) | 13 | 0 | À faire |
+| 2 | [Noyau de contexte (modèle, sources, store, URL)](./phases/PHASE-02-noyau-de-contexte.md) | 16 | 13 | En cours |
+| 3 | [Moteur de filtrage par Espace et par Site (reconstruit sur FW-05, D35)](./phases/PHASE-03-moteur-de-filtrage.md) | 13 | 0 | À faire |
 | 4 | [Déclarations par les apps (internes et externes) et affectations](./phases/PHASE-04-declarations-des-apps.md) | 13 | 0 | En cours |
 | 5 | [Reconstruction de l'app « Sites »](./phases/PHASE-05-app-sites.md) | 11 | 0 | À faire |
 | 6 | [Espace d'administration](./phases/PHASE-06-administration.md) | 16 | 0 | À faire |
@@ -31,7 +31,7 @@
 | 9 | [Durcissement : accessibilité, i18n, performance, sécurité, hors-ligne](./phases/PHASE-09-durcissement.md) | 11 | 0 | À faire |
 | 10 | [Documentation, tests d'architecture, release, migration](./phases/PHASE-10-documentation-et-livraison.md) | 9 | 0 | À faire |
 | 11 | [Horizon (hors périmètre immédiat, cadré)](./phases/PHASE-11-horizon.md) | 0 | 0 | À faire |
-| **Total** | | **130** | **35** | |
+| **Total** | | **130** | **36** | |
 
 Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait · `[!]` bloqué (voir §5 Questions).
 
@@ -104,19 +104,24 @@ Format d'une ligne : `- [ ] **N.M** Titre — _commit/PR :_ — _notes :_`
 - [ ] **2.15** Documentation et suivi — _commit/PR :_ — _notes :_
 - [x] **2.16** Entités par défaut du système (Espace par défaut, Site par défaut ; reprise de 2.3, 2.4, 2.5, 2.7) — _commit/PR :_ Core 7dac60d, 714d67c ; framework PR #204 (release : esm-app-shell 4.4.1, esm-globals 2.8.0, egen 3.3.1) — _notes :_ Entités par défaut (D27-D32) + noms par défaut fournis par le `.env` et démarrage refusé sinon (D33) : `tools/ctx-env.mjs` (17 tests), `DeploymentError`, parité serveur/navigateur ; framework aligné ; tools 102/102 ; chaîne complète 91/91
 
-### Phase 3 — Moteur de filtrage par Espace et par Site
+### Phase 3 — Moteur de filtrage par Espace et par Site (reconstruit sur FW-05, D35)
 
-- [ ] **3.1** Types de contribution — _commit/PR :_ — _notes :_
-- [ ] **3.2** `isContributionVisible` (la fonction pure) — _commit/PR :_ — _notes :_
-- [ ] **3.3** Lecture du contexte (getter + hook) — _commit/PR :_ — _notes :_
-- [ ] **3.4** Exports publics et mocks — _commit/PR :_ — _notes :_
-- [ ] **3.5** Test de généricité du framework — _commit/PR :_ — _notes :_
-- [ ] **3.6** Publier le framework — _commit/PR :_ — _notes :_
-- [ ] **3.7** Le noyau utilise le contrat du framework — _commit/PR :_ — _notes :_
-- [ ] **3.8** La navigation filtre par Espace **et** Site — _commit/PR :_ — _notes :_
-- [ ] **3.9** Réactivité — _commit/PR :_ — _notes :_
-- [ ] **3.10** Fil d'Ariane — _commit/PR :_ — _notes :_
-- [ ] **3.11** Inventaire des autres consommateurs de contributions — _commit/PR :_ — _notes :_
+_Partie A — framework (neutre : aucun mot de la liste interdite)_
+
+- [ ] **3.1** Types et registre des politiques (`registerVisibilityPolicy`, `explainVisibility`, `invalidateVisibility`) — _commit/PR :_ — _notes :_
+- [ ] **3.2** Application aux extensions (`getAssignedExtensionsFromSlotData`) — _commit/PR :_ — _notes :_
+- [ ] **3.3** Pages et modals passent par le même pipeline — _commit/PR :_ — _notes :_
+- [ ] **3.4** Exports publics, mocks (`mock.tsx`, `mock-jest.tsx`), détection de capacité — _commit/PR :_ — _notes :_
+- [ ] **3.5** Généricité (`no-business-code`) et performance — _commit/PR :_ — _notes :_
+- [ ] **3.6** Publier le framework (par le propriétaire) puis `yarn deps:egen` — _commit/PR :_ — _notes :_
+
+_Partie B — Core_
+
+- [ ] **3.7** Contrat de contexte et `isContributionVisible` dans le noyau du Core — _commit/PR :_ — _notes :_
+- [ ] **3.8** Politique du Core `egen-context` (CO-02) : enregistrement, invalidation, désenregistrement — _commit/PR :_ — _notes :_
+- [ ] **3.9** La navigation cesse de filtrer (repli si FW-05 absent) — _commit/PR :_ — _notes :_
+- [ ] **3.10** Réactivité — _commit/PR :_ — _notes :_
+- [ ] **3.11** Fil d'Ariane, inventaire des consommateurs, administration non filtrée (D38) — _commit/PR :_ — _notes :_
 - [ ] **3.12** Test d'intégration bout en bout — _commit/PR :_ — _notes :_
 - [ ] **3.13** Documentation et suivi — _commit/PR :_ — _notes :_
 
@@ -278,6 +283,7 @@ Toute décision **modifiée ou ajoutée** en cours de route se note ici : `date 
 
 | Date | Décision | Changement | Raison |
 | --- | --- | --- | --- |
+| 2026-12-08 | **D35** à **D42** (nouvelles) | Voir `16-reforme-de-decembre-divergences-et-decisions.md` §3 : phase 3 reconstruite sur FW-05/CO-02 (D35) ; contrat dans le noyau du Core (D36) ; politique active seulement hors mode `off` (D37) ; filtrage universel, administration non filtrée (D38) ; `@egen/ui-kit` remplace `esm-styleguide` (D39) ; affectation additive « tout le plugin », Plugin Manager écrivain (D40) ; shell et pont `.env` dans le Core, `deps:egen` ignore le workspace (D41) ; axes limités à espace → site (D42) | Réforme du framework (neutralité, système de plugins) et du Core (shell, `egen`, ui-kit) |
 | 2026-12-07 | **D34** (nouvelle) | Le tenant n'existe plus (ADR-21 du framework) : chaîne **Espace → Site → Apps** ; `EGEN_CTX_TENANT_SCOPED` / `tenantScoped` supprimés (14 variables `EGEN_CTX_*`) ; clé de mémoire unique `egen:ctx:space` ; **étape 9.6 retirée** ; D17 caduque | Le framework a supprimé `esm-tenant` ; retrait côté Core fait par Samuel (c9fb04e2) |
 | 2026-12-02 | **D33** (nouvelle) | Noms de l'Espace et du Site par défaut fournis par le `.env` (`EGEN_CTX_DEFAULT_SPACE_NAME`, `EGEN_CTX_DEFAULT_SITE_NAME`), obligatoires dès que le système est actif ; démarrage REFUSÉ sinon (serveur : `tools/ctx-env.mjs` ; application : `DeploymentError`) ; remplace les noms par clés de traduction | Consigne du propriétaire du produit |
 | 2026-12-02 | **D27 à D32** (nouvelles) ; **D4 caduque** ; **D26 remplacée par D32** | Règle d'amorçage `14` : Espace par défaut et Site par défaut fournis par le système ; contribution non déclarée = élément par défaut ; Espace/Site actifs toujours définis ; aucune structure d'organisation dans le dépôt | Consigne du propriétaire du produit : « 100 % configuré, pas de données en dur ; au déploiement seulement l'Espace et le Site par défaut, toutes les apps dedans, tout modifiable à chaud » |
@@ -335,3 +341,4 @@ Décisions **ouvertes** à trancher : **D20** (éditeur générique de paramètr
 | 2026-12-01 | Création du dossier de conception et du plan (phases 0 à 11), aucune étape exécutée. |
 | 2026-12-02 | Ajout de `14-espaces-et-sites-par-defaut.md` ; correction de 00 à 12 et des phases 2, 3, 4, 5, 6, 8, 10 ; nouvelles étapes 2.16 et 4.13 ; 4.8 avancée. |
 | 2026-12-07 | Amendement D34 : retrait du tenant (chaîne Espace → Site), étape 9.6 retirée ; documents 00, 02, 09, 11, 13 et phases 2, 7, 9, 11 mis à jour ; les mentions restantes (phases 0 et 1, 03, 10) décrivent la construction historique et ne font plus foi. |
+| 2026-12-08 | Réforme étudiée : nouveau document `16` (divergences R1 à R10, décisions D35 à D42, risques R15 à R20, plan révisé) ; phase 3 **réécrite** (FW-05 / CO-02) ; documents 00, 03, 04, 11, 15 et phases 4, 6, 7, 9 amendés. |

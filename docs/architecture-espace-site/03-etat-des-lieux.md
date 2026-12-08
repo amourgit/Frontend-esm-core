@@ -1,5 +1,7 @@
 # 03 — État des lieux (vérifié dans le code) et écarts
 
+> **Mise à jour du 8 décembre 2026** : voir `16-reforme-de-decembre-divergences-et-decisions.md`. Depuis la rédaction : plus de tenant (D34) ; le shell et le CLI `egen` sont des paquets du Core ; `esm-styleguide` est fusionné dans `@egen/ui-kit` ; framework `8.0.0` ; le framework est **neutre** (aucun mot espace/site dans son code) et prépare le pipeline FW-05. Les lignes ci-dessous qui citent `isNavEntryInWorkspace` du framework, `esm-tenant` ou le shell « pré-compilé » décrivent l'état **d'origine**.
+
 > Constats relevés dans `Frontend-esm-core` (commit `2065570`) et `Frontend-esm-framework` au moment de la rédaction.
 > Un développeur qui démarre une phase **revérifie** les points qui la concernent (les dépôts évoluent).
 
@@ -12,7 +14,7 @@
 | Sites : arbre à plat par `parentId`, registre dual (apps via slot `sites-registry-slot` + config `sites.items`, la config gagne) | `src/sites/site-registry.ts`, `site-tree.ts` | En place, testé |
 | Store global `egen-spaces-sites` (`spaces`, `spaceId`, `sites`, `siteId`) | `src/store/spaces-sites.store.ts` | En place, lisible sans dépendance de code |
 | Site actif suivi depuis l'URL (`/sites/{siteId}/…`) | `src/sites/site-route.ts` | En place |
-| Filtrage de la navigation par Espace (`meta.workspaces`) | framework `esm-extensions/src/nav-entry.ts` (`isNavEntryInWorkspace`), core `esm-navigation-app/src/utils/buildNavItemsFromSlot.ts` | En place, avec repli local si le shell est ancien |
+| Filtrage de la navigation par Espace (`meta.workspaces`) | framework `esm-extensions/src/nav-entry.ts` (`isNavEntryInWorkspace`), core `esm-navigation-app/src/utils/buildNavItemsFromSlot.ts` | En place ; **à remplacer** par la politique du Core branchée sur FW-05 (phase 3, D35) ; `NavEntryMeta` quitte le framework (FW-06) |
 | Système tenant activable/désactivable | framework `packages/framework/esm-tenant` | En place : modèle à **imiter** pour l'interrupteur |
 | Canal `.env` public + pont `window.*` | voir §2 | En place pour `EGEN_DEV_*` et `EGEN_TENANT_*` |
 | Écriture de config à chaud | `provide()` (framework `esm-config`) | En place |
@@ -60,7 +62,7 @@ consommateur → `process.env`. Côté runtime, le tenant lit `window.egenTenant
 | E10 | **Plan antérieur incohérent** : cochait « gabarit ajouté à `egen-config.example.json` » alors que ce fichier ne contient qu'un exemple `@acme/esm-hello-app` ; renvoyait vers un dossier `docs/reforme-contexte-site-espace/` **inexistant** | `egen-config.example.json` ; arborescence `docs/` | Faux sentiment d'avancement | Ce dossier remplace ce plan ; tout est considéré **non fait** |
 | E11 | **Dérive possible des tables de pont `.env`** (quatre copies manuelles) | §2 | Une variable oubliée = ignorée en silence | Phase 1 (test de dérive) |
 | E12 | **Persistance nulle** : `provide()` est en mémoire | Framework `esm-config` | Les changements d'administration disparaissent au rechargement | Phase 7 |
-| E13 | **Shell pré-compilé** : le shell est livré avec SA version du framework | Commentaire de `buildNavItemsFromSlot.ts` | Un helper récent du framework peut manquer au runtime : prévoir un repli | Phases 3 et 10 |
+| E13 | **Shell pré-compilé** : le shell est livré avec SA version du framework | Commentaire de `buildNavItemsFromSlot.ts` | **Caduc pour le shell** (vendorisé dans le Core, D41). Reste vrai pour le **framework** : FW-05 peut manquer au runtime ⇒ repli local de la navigation tant que la capacité est absente | Phases 3 et 10 |
 | E14 | **Risque de collision de nom** : le framework possède déjà `esm-context` (AppContext) | `packages/framework/esm-context` | Confusion avec « contexte organisationnel » | Nommage : ne **jamais** créer de paquet `esm-context*` ; préfixe `ctx` pour l'env, « noyau de contexte » dans le Core |
 
 | E15 | **Aucune entité par défaut** : sans configuration, le système n'avait ni Espace ni Site (après la suppression des 4 Espaces codés en dur) | Constaté en navigateur le 2 décembre 2026 : plus de sélecteurs ; entrées `workspaces:["intranet"]` filtrées | Un déploiement vide n'avait nulle part où mettre les apps | `14` ; phase 2, étape 2.16 |
@@ -69,7 +71,7 @@ consommateur → `process.env`. Côté runtime, le tenant lit `window.egenTenant
 ## 4. Ce qu'il ne faut PAS refaire
 
 - Ne pas réécrire le registre de sites ni `site-tree.ts` : ils corrigent déjà les cycles et incohérences ; on **étend**.
-- Ne pas réécrire `esm-tenant` : on **imite** son schéma d'interrupteur, on ne le modifie pas.
+- `esm-tenant` n'existe plus (ADR-21) ; le schéma d'interrupteur de ce système est **le nôtre** (`deployment.ts`, 14 variables `EGEN_CTX_*`).
 - Ne pas déplacer le store `egen-spaces-sites` : d'autres apps le lisent déjà par son nom.
 - Ne pas toucher au code d'authentification ni à la logique métier des autres apps (règle permanente du dépôt) :
   seules les **déclarations** `meta` de leurs `routes.json` sont modifiées en phase 4.
