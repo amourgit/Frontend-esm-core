@@ -1,19 +1,32 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-// The module-level `buildCli(yargs).argv` in cli.ts parses process.argv
-// on import. Mock the yargs default export as a no-op proxy so the import
-// doesn't trigger real parsing (and potentially process.exit from strict mode).
-vi.mock('yargs', () => {
+// Le `buildCli(yargs(process.argv.slice(2))).argv` de niveau module dans cli.ts analyse process.argv à l'import. On neutralise
+// UNIQUEMENT ce premier appel (un proxy inerte, qui évite le parsing réel et un éventuel process.exit du mode strict) ;
+// tous les appels suivants vont au VRAI yargs.
+// Pourquoi pas un mock total : depuis yargs 18, `yargs/yargs` est le MÊME module que `yargs` (exports : "./yargs" →
+// "./index.mjs"). Un mock total de `yargs` remplaçait alors aussi la fabrique `yargsFactory` du test, et plus aucune
+// analyse réelle n'avait lieu (les 26 tests expiraient). Cette forme est valable pour yargs 17 comme pour yargs 18.
+vi.mock('yargs', async (importOriginal) => {
+  const actual = await importOriginal<typeof yargsModule>();
   const noop: any = new Proxy(() => noop, {
-    get: (_, prop) => (prop === 'argv' ? {} : noop),
+    get: (_, prop) => (prop === 'argv' ? {} : prop === 'then' ? undefined : noop),
   });
-  return { default: noop };
+  let importTimeCallDone = false;
+  const factory = (...args: Parameters<typeof actual.default>) => {
+    if (!importTimeCallDone) {
+      importTimeCallDone = true;
+      return noop;
+    }
+    return actual.default(...args);
+  };
+  return { ...actual, default: factory };
 });
 
 vi.mock('node:child_process');
 vi.mock('./utils');
 
 import { fork, type ChildProcess } from 'node:child_process';
+import type * as yargsModule from 'yargs';
 import {
   getAvailablePort,
   getImportmapAndRoutes,
