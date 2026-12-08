@@ -37,4 +37,8 @@ runs:
       shell: bash
       env:
         HUSKY: '0'
-      run: yarn install --immutable
+      run: |
+        yarn install --immutable || {
+          echo "::error title=yarn.lock non canonique::Sur une PR dependabot, commenter « @dependabot recreate ». Ne pas utiliser « Update branch » : il fusionne yarn.lock comme du texte. Sinon : « yarn install » puis commiter yarn.lock."
+          exit 1
+        }

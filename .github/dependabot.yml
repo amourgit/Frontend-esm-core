@@ -67,9 +67,9 @@ updates:
       # Dexie v4 has breaking API changes
       - dependency-name: "dexie"
         update-types: ["version-update:semver-major"]
-      # Zustand v5 API changes affect all consumers
+      # Zustand : version dictée par @egen-civitas/esm-state. Une montée côté Core seul crée une 2e copie
+      # (types des stores incompatibles). Monter d'abord le framework, puis « yarn dedupe zustand ».
       - dependency-name: "zustand"
-        update-types: ["version-update:semver-major"]
       # Workbox — handled manually; tightly coupled to service worker implementation
       - dependency-name: "workbox-*"
       # ESM-only in newer major versions, breaks CJS tooling

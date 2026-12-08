@@ -79,16 +79,16 @@ describe('actions CLI', () => {
   });
 });
 
-describe('cli.ts', () => {
+describe('build-cli.ts', () => {
   it('les listes de choix de `create` (chargées à la demande) restent alignées sur create.ts', () => {
-    const src = readFileSync(new URL('../cli.ts', import.meta.url), 'utf8');
+    const src = readFileSync(new URL('../build-cli.ts', import.meta.url), 'utf8');
     const list = (name: string) =>
       [...src.match(new RegExp(`${name} = \\[([^\\]]*)\\]`))![1]!.matchAll(/'([^']+)'/g)].map((m) => m[1]);
     expect(list('CREATE_FRAMEWORKS')).toEqual([...FRAMEWORKS]);
     expect(list('CREATE_INTEGRATIONS')).toEqual([...INTEGRATIONS]);
   });
   it('n’importe pas les actions au chargement (démarrage des autres commandes)', () => {
-    const src = readFileSync(new URL('../cli.ts', import.meta.url), 'utf8');
+    const src = readFileSync(new URL('../build-cli.ts', import.meta.url), 'utf8');
     expect(src).not.toMatch(/^import .* from '\.\/commands\/cli-actions'/m);
   });
 });

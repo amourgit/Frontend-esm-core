@@ -71,7 +71,7 @@
     "react-dom": "^18.3.1",
     "react-i18next": "^16.6.6",
     "react-is": "^17.0.2",
-    "vite": "^8.4.0",
+    "vite": "^8.4.1",
     "vitest": "^5.1.2"
   },
   "dependencies": {
@@ -94,8 +94,8 @@
     "@egen-civitas/esm-translations": "^1.0.5",
     "@egen-civitas/esm-utils": "^2.0.1",
     "@egen/ui-kit": "workspace:*",
-    "@tabler/icons-react": "^3.54.0",
-    "dayjs": "^1.11.10",
+    "@tabler/icons-react": "^3.55.0",
+    "dayjs": "^1.11.23",
     "rxjs": "^7.8.1",
     "single-spa": "^6.0.0",
     "swr": "^2.5.1"
