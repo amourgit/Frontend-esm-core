@@ -819,7 +819,7 @@ __metadata:
     "@vitest/coverage-v8": "npm:^5.1.2"
     cross-env: "npm:^10.1.0"
     dayjs: "npm:^1.11.10"
-    framer-motion: "npm:^14.14.0"
+    framer-motion: "npm:^15.0.1"
     happy-dom: "npm:^21.0.4"
     i18next: "npm:^25.10.10"
     lucide-react: "npm:^1.82.0"
@@ -1435,7 +1435,7 @@ __metadata:
     dayjs: "npm:^1.11.10"
     embla-carousel: "npm:^8.0.0"
     embla-carousel-autoplay: "npm:^8.6.0"
-    framer-motion: "npm:^14.14.0"
+    framer-motion: "npm:^15.0.1"
     happy-dom: "npm:^21.0.4"
     i18next: "npm:^25.10.10"
     lucide-react: "npm:^1.82.0"
@@ -1573,7 +1573,7 @@ __metadata:
     "@vitest/coverage-v8": "npm:^5.1.2"
     cross-env: "npm:^10.1.0"
     dayjs: "npm:^1.11.10"
-    framer-motion: "npm:^14.14.0"
+    framer-motion: "npm:^15.0.1"
     happy-dom: "npm:^21.0.4"
     i18next: "npm:^25.10.10"
     lucide-react: "npm:^1.82.0"
@@ -2630,7 +2630,7 @@ __metadata:
     dayjs: "npm:^1.11.10"
     embla-carousel: "npm:^8.0.0"
     embla-carousel-autoplay: "npm:^8.6.0"
-    framer-motion: "npm:^14.14.0"
+    framer-motion: "npm:^15.0.1"
     happy-dom: "npm:^21.0.4"
     i18next: "npm:^25.10.10"
     lucide-react: "npm:^1.82.0"
@@ -12871,7 +12871,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"framer-motion@npm:14.14.0, framer-motion@npm:^14.14.0":
+"framer-motion@npm:14.14.0":
   version: 14.14.0
   resolution: "framer-motion@npm:14.14.0"
   dependencies:
@@ -12890,6 +12890,27 @@ __metadata:
     remix:
       optional: true
   checksum: 10/563b51a3d9030d91362e374d32bb2a2011a27ad22795dcb5935d544ad3c9a7054a25792d4736616fcb305aec4c8ce4d9941f59cb1e1601bdcdcfcf619991aba8
+  languageName: node
+  linkType: hard
+
+"framer-motion@npm:^15.0.1":
+  version: 15.0.1
+  resolution: "framer-motion@npm:15.0.1"
+  dependencies:
+    motion-dom: "npm:15.0.1"
+    motion-utils: "npm:15.0.0"
+  peerDependencies:
+    react: ^18.0.0 || ^19.0.0
+    react-dom: ^18.0.0 || ^19.0.0
+    remix: ^3.1.0
+  peerDependenciesMeta:
+    react:
+      optional: true
+    react-dom:
+      optional: true
+    remix:
+      optional: true
+  checksum: 10/a01c1f728beb15b77c9da6929a89633d719e07cf638cb8db81bc5a45635b2c1f77d95cfa490e6a032de87719ce32d2153bc5efdbd4fe5a73e81a1f077ef433cd
   languageName: node
   linkType: hard
 
@@ -16090,10 +16111,26 @@ __metadata:
   languageName: node
   linkType: hard
 
+"motion-dom@npm:15.0.1":
+  version: 15.0.1
+  resolution: "motion-dom@npm:15.0.1"
+  dependencies:
+    motion-utils: "npm:15.0.0"
+  checksum: 10/400e13ff4791a251eb7d8d4376140f651b73b57a6c3a4977a0d1b4a591d561eefcc069a3f4a6a3ee81d2a1b25474be44937567d1b6bbd4e8f02f33876ad7b7da
+  languageName: node
+  linkType: hard
+
 "motion-utils@npm:14.7.0":
   version: 14.7.0
   resolution: "motion-utils@npm:14.7.0"
   checksum: 10/411e24ba7f1bd736180a9bcf2dec92f41fc6300fa92c89e3cc6dc384e20fd2961314da2daf147750b3fc80739190f2693c7cbb696d0176905c1a9d54ad22bef6
+  languageName: node
+  linkType: hard
+
+"motion-utils@npm:15.0.0":
+  version: 15.0.0
+  resolution: "motion-utils@npm:15.0.0"
+  checksum: 10/37039571c89a74a3108224cbb9e778ded806c0f6a862b54bb6698565be4cb044633e8456796339281927b9898b33c2d5b7c350e830f4a92534232a170177a6a2
   languageName: node
   linkType: hard
 
