@@ -177,7 +177,13 @@ test('exécutable : code 0 quand tout est fourni, ou quand le système est étei
 test('serve-prod REFUSE de démarrer (code 1, rapport explicite) quand le système est activé sans noms par défaut', () => {
   const serveProd = resolve(dirname(TOOL), 'serve-prod.mjs');
   const result = spawnSync(process.execPath, [serveProd], {
-    env: { PATH: process.env.PATH, PORT: '0', EGEN_CTX_MODE: 'spaces' },
+    env: {
+      PATH: process.env.PATH,
+      PORT: '0',
+      EGEN_CTX_MODE: 'spaces',
+      // '' neutralise le repli sur .env/.env.production (loadDotenv ne remplit que les variables absentes).
+      EGEN_CTX_DEFAULT_SPACE_NAME: '',
+    },
     encoding: 'utf8',
     timeout: 20_000,
   });
