@@ -757,7 +757,7 @@ __metadata:
     cross-env: "npm:^10.1.0"
     css-loader: "npm:5.2.7"
     ejs: "npm:6.0.1"
-    glob: "npm:13.0.6"
+    glob: "npm:15.0.0"
     html-webpack-plugin: "npm:5.6.8"
     html-webpack-tags-plugin: "npm:3.0.2"
     lodash: "npm:4.17.21"
@@ -13272,7 +13272,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"glob@npm:13.0.6, glob@npm:^13.0.0":
+"glob@npm:15.0.0":
+  version: 15.0.0
+  resolution: "glob@npm:15.0.0"
+  dependencies:
+    minimatch: "npm:^11.0.5"
+    path-scurry: "npm:^4.1.0"
+  checksum: 10/e68b925d20ba78dfa43f44335d1aa54990d5ab5eee6536107472e859aa9bbdc92a34b3b9a2c8bf5a79ca412f7ff5fb518b1627b8dfdc08987495f6b2e26d5570
+  languageName: node
+  linkType: hard
+
+"glob@npm:^13.0.0":
   version: 13.0.6
   resolution: "glob@npm:13.0.6"
   dependencies:
@@ -15777,6 +15787,16 @@ __metadata:
   languageName: node
   linkType: hard
 
+"minimatch@npm:^11.0.5":
+  version: 11.0.10
+  resolution: "minimatch@npm:11.0.10"
+  dependencies:
+    "@isaacs/nonrecursive-glob-match": "npm:^1.1.0"
+    brace-expansion: "npm:^5.0.12"
+  checksum: 10/1729832b0d6d1b0b66949f994d69d129d12c90f695bab5470a6cd9127f9ee5bd88ed85b7dc00774c66c5926491eeaa4000f11b28ecf754ecffbb24cab0c0c81b
+  languageName: node
+  linkType: hard
+
 "minimatch@npm:^11.0.8":
   version: 11.0.11
   resolution: "minimatch@npm:11.0.11"
@@ -17012,6 +17032,13 @@ __metadata:
     lru-cache: "npm:^11.0.0"
     minipass: "npm:^7.1.2"
   checksum: 10/abbed2962f9e3e666c644d8b23d8250bd6a29140e55236f126f95c1d193bab5f949b1bb910712c4cec57ae4d438af7e66daacb119af297f00e44b9e5d77bb6b2
+  languageName: node
+  linkType: hard
+
+"path-scurry@npm:^4.1.0":
+  version: 4.1.0
+  resolution: "path-scurry@npm:4.1.0"
+  checksum: 10/b08964771d5e0ea0a92b01bd5c4adc1d313587b9679d2ed347ffa7dbefb8a4ff2809979e68d50e1e85d35176121e7300c6882dd5911783e205abac606ceacae5
   languageName: node
   linkType: hard
 
