@@ -36,6 +36,9 @@ jobs:
           repo-token: ${{ secrets.GITHUB_TOKEN }}
           server-token: ${{ env.TURBO_TOKEN }}
 
+      - name: Variables d'environnement de build
+        run: cp example.env .env
+
       - name: 📊 Compute bundle size report
         uses: preactjs/compressed-size-action@v3
         with:

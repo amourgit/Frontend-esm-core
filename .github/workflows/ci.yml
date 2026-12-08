@@ -37,6 +37,9 @@ jobs:
       - name: Node, Corepack et dépendances
         uses: ./.github/actions/setup-yarn
 
+      - name: Variables d'environnement de build
+        run: cp example.env .env
+
       - name: Cache Turborepo
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -107,6 +110,10 @@ jobs:
       - name: Node, Corepack et dépendances
         if: steps.secret.outputs.skip != 'true'
         uses: ./.github/actions/setup-yarn
+
+      - name: Variables d'environnement de build
+        if: steps.secret.outputs.skip != 'true'
+        run: cp example.env .env
 
       - name: Build
         if: steps.secret.outputs.skip != 'true'
