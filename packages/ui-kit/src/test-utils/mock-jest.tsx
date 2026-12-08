@@ -235,6 +235,25 @@ export const Workspace2 = jest.fn(({ title, children }) => (
   </div>
 ));
 
+export const ActionMenuButton2 = jest.fn(() => <button type="button" />);
+
+export const launchWorkspace2 = jest.fn(async () => true);
+export const launchWorkspaceGroup2 = jest.fn(async () => true);
+export const closeWorkspaceGroup2 = jest.fn(async () => undefined);
+export const getRegisteredWorkspace2Names = jest.fn(() => [] as Array<string>);
+
+export const useWorkspace2Context = jest.fn(() => ({
+  launchChildWorkspace: jest.fn(async () => undefined),
+  closeWorkspace: jest.fn(async () => true),
+  workspaceProps: null,
+  windowProps: null,
+  groupProps: null,
+  workspaceName: '',
+  windowName: '',
+  isRootWorkspace: false,
+  showActionMenu: false,
+}));
+
 export const TableBatchActions = jest.fn(({ children }) => <>{children}</>);
 
 export const showModal = jest.fn();

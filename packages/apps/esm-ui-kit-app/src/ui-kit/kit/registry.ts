@@ -1,12 +1,16 @@
+import { uiKitCatalogModules } from './catalog-index.generated';
 import type { UiKitComponentEntry } from './types';
 
 // =============================================================================
-//  Registry du UI Kit — auto-découverte du catalog
+//  Registry du UI Kit — catalogue des composants de la vitrine
 //
 //  Chaque `src/ui-kit/catalog/<catégorie>/<nom>/index.tsx` exporte par défaut
-//  une UiKitComponentEntry. Le glob les charge tous (eager) : déposer le dossier
-//  suffit à voir le composant apparaître dans la vitrine au prochain build /
-//  rechargement du serveur de dev.
+//  une UiKitComponentEntry. Les modules sont listés dans
+//  `catalog-index.generated.ts`, régénéré par `scripts/generate-catalog.mjs`
+//  (appelé par rspack.config.js, vitest.config.ts et le script `typescript`) :
+//  déposer le dossier suffit à voir le composant apparaître dans la vitrine au
+//  prochain build / rechargement du serveur de dev.
+//  (`import.meta.glob` n'est pas supporté par rspack — d'où l'index explicite.)
 //
 //  Le catalog ne contient QUE la vitrine (données de démo, actions, doc) : les
 //  composants eux-mêmes vivent dans @egen/ui-kit (packages/ui-kit) et sont
@@ -17,8 +21,6 @@ import type { UiKitComponentEntry } from './types';
 //  `feedback/`, `layout/`, `navigation/`, `media/`, `autres/`…), ce qui permet
 //  de filtrer et de s'y retrouver quand la bibliothèque grandit.
 // =============================================================================
-
-const modules = import.meta.glob('../catalog/*/*/index.tsx', { eager: true });
 
 const isEntry = (value: unknown): value is UiKitComponentEntry =>
   !!value &&
@@ -32,18 +34,7 @@ const isEntry = (value: unknown): value is UiKitComponentEntry =>
       (value as UiKitComponentEntry).component !== null &&
       '$$typeof' in (value as UiKitComponentEntry).component));
 
-/** Extrait `<catégorie>` depuis la clé du glob `../catalog/<cat>/<nom>/index.tsx`. */
-const categoryOf = (key: string): string | undefined => {
-  const match = key.match(/catalog\/([^/]+)\/[^/]+\/index\.tsx$/);
-  return match?.[1];
-};
-
-export const uiKitComponents: UiKitComponentEntry[] = Object.entries(modules)
-  .map(([key, mod]) => {
-    const entry = (mod as { default?: unknown }).default;
-    if (!isEntry(entry)) return undefined;
-    const category = categoryOf(key);
-    return category ? { ...entry, category } : entry;
-  })
-  .filter((entry): entry is UiKitComponentEntry => !!entry)
+export const uiKitComponents: UiKitComponentEntry[] = uiKitCatalogModules
+  .filter((mod): mod is typeof mod & { entry: UiKitComponentEntry } => isEntry(mod.entry))
+  .map(({ category, entry }) => ({ ...entry, category }))
   .sort((a, b) => (a.category ?? '').localeCompare(b.category ?? '') || a.name.localeCompare(b.name));

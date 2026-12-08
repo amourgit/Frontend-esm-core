@@ -5,8 +5,8 @@ import type React from 'react';
 //
 //  Chaque entrée vit dans `src/ui-kit/catalog/<catégorie>/<nom>/index.tsx` et
 //  exporte par défaut une entrée de ce type. Le registry (kit/registry.ts) les
-//  découvre automatiquement via import.meta.glob : déposer le dossier suffit à
-//  faire apparaître la fiche dans la vitrine, sans autre déclaration.
+//  découvre via l'index généré `catalog-index.generated.ts` : déposer le dossier
+//  suffit à faire apparaître la fiche dans la vitrine, sans autre déclaration.
 //
 //  L'entrée ne contient QUE la vitrine : données de démo, actions, doc. Le
 //  composant testé est importé depuis @egen/ui-kit (packages/ui-kit).

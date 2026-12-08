@@ -1,4 +1,8 @@
 import { defineConfig } from 'vitest/config';
+// L'index du catalog vitrine est généré — régénéré avant chaque run de tests.
+import { generateCatalogIndex } from './scripts/generate-catalog.mjs';
+
+generateCatalogIndex();
 
 export default defineConfig({
   test: {

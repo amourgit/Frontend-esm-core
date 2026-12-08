@@ -231,6 +231,25 @@ export const Workspace2 = vi.fn(({ title, children }) => (
   </div>
 ));
 
+export const ActionMenuButton2 = vi.fn(() => <button type="button" />);
+
+export const launchWorkspace2 = vi.fn(async () => true);
+export const launchWorkspaceGroup2 = vi.fn(async () => true);
+export const closeWorkspaceGroup2 = vi.fn(async () => undefined);
+export const getRegisteredWorkspace2Names = vi.fn(() => [] as Array<string>);
+
+export const useWorkspace2Context = vi.fn(() => ({
+  launchChildWorkspace: vi.fn(async () => undefined),
+  closeWorkspace: vi.fn(async () => true),
+  workspaceProps: null,
+  windowProps: null,
+  groupProps: null,
+  workspaceName: '',
+  windowName: '',
+  isRootWorkspace: false,
+  showActionMenu: false,
+}));
+
 export const TableBatchActions = vi.fn(({ children }) => <>{children}</>);
 
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports

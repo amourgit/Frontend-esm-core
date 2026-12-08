@@ -1,18 +1,18 @@
 import { ThemeStylesRuntime, buildShadowMap, defaultThemeStyles, loadThemeFonts } from '@egen-civitas/esm-theme';
-import theme from './local-theme.json';
+import theme from './base-theme.json';
 
-// Thème de démarrage par défaut (document déposé dans local-theme.json).
-// La surcharge du modal (localStorage) vient ensuite se superposer par-dessus,
+// Thème de base d'EGEN (document déposé dans base-theme.json).
+// La surcharge utilisateur (localStorage) vient ensuite se superposer par-dessus,
 // sans jamais le modifier : les deux coexistent en cascade CSS.
 //
-// Retrait du multitenancy (ADR-21 du framework) : le champ `meta.tenantId` a été supprimé de local-theme.json, le format du
+// Retrait du multitenancy (ADR-21 du framework) : le champ `meta.tenantId` a été supprimé de base-theme.json, le format du
 // document de jetons de `@egen-civitas/esm-theme` ne le porte plus (une instance EGEN est dédiée à une organisation).
 export const baseThemeDocument = theme;
 export const themeDocument = theme;
 
-// Prévisualisation locale d'un thème (document new-theme.json déposé ici tel quel).
-// Le service de thèmes backend n'est pas encore branché : les variables sont injectées en
-// surcouche (`:root` pour light + tokens, `.dark` pour dark) jusqu'à ce que `GET /api/theme`
+// Document de thème déposé ici tel quel : les variables sont injectées en
+// surcouche (`:root` pour light + tokens, `.dark` pour dark) par-dessus le thème
+// servi par `GET /api/theme` (setupTheme du shell), jusqu'à ce que le backend
 // serve ce thème. À retirer quand le backend le prend en charge.
 //
 // Instance dédiée et NON le singleton `getTheme()` : le partage MF d'esm-theme est asynchrone
@@ -34,7 +34,7 @@ export function flattenTokens(node: unknown, prefix = '', out: Record<string, st
 }
 
 // L'id de surcharge suit le nom déclaré dans le document (`meta.name`), sans nom en dur :
-// n'importe quel thème déposé dans local-theme.json est prévisualisé tel quel.
+// n'importe quel thème déposé dans base-theme.json est appliqué tel quel.
 const overrideId = theme.meta?.name ?? 'local-theme';
 
 // Tokens indépendants du mode : posés sur :root, ils valent aussi en .dark.
@@ -50,7 +50,7 @@ const rootTokens = flattenTokens(theme.tokens);
 // du thème de base. On recalcule donc les 8 tailles dérivées pour chaque mode,
 // exactement comme le fait themeStylesToVariables côté apply().
 //
-// `baseProps` = propriétés du thème sous-jacent (doc local pour la surcharge
+// `baseProps` = propriétés du thème sous-jacent (doc de base pour la surcharge
 // utilisateur) : les paramètres absents de la surcharge héritent de la base,
 // jamais des défauts internes — sinon une surcharge partielle écraserait
 // l'échelle d'ombres du thème avec des valeurs par défaut.
@@ -81,7 +81,7 @@ export function withDerivedThemeVars(
 
 let attempts = 0;
 
-export function applyLocalTheme(): void {
+export function applyBaseTheme(): void {
   try {
     new ThemeStylesRuntime().setOverride(overrideId, {
       light: withDerivedThemeVars({ ...theme.light, ...rootTokens }, 'light'),
@@ -92,7 +92,7 @@ export function applyLocalTheme(): void {
     // sinon le navigateur retombe sur la famille générique de la pile.
     loadThemeFonts({ light: theme.light, dark: theme.dark, tokens: theme.tokens });
   } catch {
-    if (attempts++ < 40) setTimeout(applyLocalTheme, 250);
+    if (attempts++ < 40) setTimeout(applyBaseTheme, 250);
     // au-delà : valeurs refusées par la grammaire de sécurité ou DOM absent — sans effet.
   }
 }

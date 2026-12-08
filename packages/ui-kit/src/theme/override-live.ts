@@ -1,5 +1,5 @@
 import { ThemeStylesRuntime, loadThemeFonts } from '@egen-civitas/esm-theme';
-import { baseThemeDocument, flattenTokens, withDerivedThemeVars } from './local-theme';
+import { baseThemeDocument, flattenTokens, withDerivedThemeVars } from './base-theme';
 import {
   clearStoredThemeOverride,
   readStoredThemeOverride,
@@ -7,12 +7,12 @@ import {
   writeStoredThemeOverride,
   type ThemeOverrideDocument,
   type ThemeOverrideValidation,
-} from './theme-override';
+} from './override';
 
-// Surcharge de thème à chaud : un document JSON (même format que local-theme.json)
-// persisté en localStorage, appliqué PAR-DESSUS le thème de démarrage par un second
+// Surcharge de thème : un document JSON (même format que base-theme.json)
+// persisté en localStorage, appliqué PAR-DESSUS le thème de base par un second
 // <style data-egen-override> — la cascade CSS laisse les tokens non fournis au thème
-// de base. Id distinct de celui de local-theme.json : jamais de conflit, remplacement
+// de base. Id distinct de celui de base-theme.json : jamais de conflit, remplacement
 // à chaud par id, effacement en réécrivant un override vide.
 
 export const THEME_OVERRIDE_ID = 'egen-appearance-theme-user';

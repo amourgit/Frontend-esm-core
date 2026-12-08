@@ -15,7 +15,7 @@
     "build": "rspack --mode=production",
     "build:development": "rspack --mode=development",
     "analyze": "rspack --mode=production --env analyze=true",
-    "typescript": "tsc",
+    "typescript": "node scripts/generate-catalog.mjs && tsc",
     "lint": "eslint src --ext ts,tsx",
     "extract-translations": "i18next 'src/**/*.component.tsx' 'src/**/*.extension.tsx' --config='../../../tools/i18next-parser.config.js'",
     "coverage": "cross-env TZ=UTC vitest run --coverage --passWithNoTests"

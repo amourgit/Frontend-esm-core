@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { ThemeStylesRuntime, defaultThemeStyles } from '@egen-civitas/esm-theme';
-import { flattenTokens, themeDocument } from './local-theme';
+import { flattenTokens, themeDocument } from './base-theme';
 
 const overrideId = themeDocument.meta?.name ?? 'local-theme';
 
-describe('local theme override', () => {
+describe('base theme override', () => {
   it('émet les variables sur :root et .dark sans erreur de validation', () => {
     const runtime = new ThemeStylesRuntime();
     runtime.apply(defaultThemeStyles, 'light');
@@ -19,7 +19,7 @@ describe('local theme override', () => {
     const el = document.head.querySelector(`style[data-egen-override="${overrideId}"]`);
     expect(el).not.toBeNull();
     const css = el!.textContent ?? '';
-    // Les valeurs attendues suivent le document déposé (local-theme.json) :
+    // Les valeurs attendues suivent le document déposé (base-theme.json) :
     // le test vérifie l'émission, pas un thème particulier.
     expect(css).toContain(`--background: ${themeDocument.light.background}`);
     expect(css).toContain(`--primary: ${themeDocument.light.primary}`);

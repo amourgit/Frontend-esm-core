@@ -16,6 +16,15 @@ vi.mock('@egen-civitas/esm-theme', () => ({
 vi.mock('@egen/ui-kit/internal', () => ({
   CardModal: ({ open, children }: { open?: boolean; children?: React.ReactNode }) =>
     open ? <div data-testid="theme-modal">{children}</div> : null,
+  applyThemeOverride: vi.fn(() => ({ ok: true, document: {} })),
+  baseThemeDocument: { meta: { name: 'test-theme' }, light: {}, dark: {}, tokens: {} },
+  exportActiveThemeOverride: vi.fn(),
+  exportBaseThemeDocument: vi.fn(),
+  getStoredThemeOverrideRaw: vi.fn(() => null),
+  hasThemeOverride: vi.fn(() => false),
+  mergeThemeDocuments: vi.fn((a: object, b: object) => ({ ...a, ...b })),
+  resetThemeOverride: vi.fn(),
+  validateThemeOverride: vi.fn(() => ({ ok: true, document: {} })),
 }));
 
 describe('ThemeToggle', () => {

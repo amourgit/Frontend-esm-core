@@ -12,18 +12,19 @@ import {
   TriangleAlert,
   Upload,
 } from 'lucide-react';
-import { CardModal } from '@egen/ui-kit/internal';
 import { getTheme, getThemeMode, setThemeMode, type ThemeMode } from '@egen-civitas/esm-theme';
-import { baseThemeDocument } from './local-theme';
-import { mergeThemeDocuments, validateThemeOverride } from './theme-override';
 import {
   applyThemeOverride,
+  baseThemeDocument,
+  CardModal,
   exportActiveThemeOverride,
   exportBaseThemeDocument,
   getStoredThemeOverrideRaw,
   hasThemeOverride,
+  mergeThemeDocuments,
   resetThemeOverride,
-} from './live-theme-override';
+  validateThemeOverride,
+} from '@egen/ui-kit/internal';
 import { fetchThemeJson } from './theme-remote';
 
 interface ThemeModalProps {

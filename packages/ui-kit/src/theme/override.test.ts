@@ -5,7 +5,7 @@ import {
   readStoredThemeOverride,
   validateThemeOverride,
   writeStoredThemeOverride,
-} from './theme-override';
+} from './override';
 
 const base = {
   meta: { name: 'base' },

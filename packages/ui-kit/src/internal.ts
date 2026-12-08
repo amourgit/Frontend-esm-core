@@ -47,4 +47,8 @@ export * from './registry/new-york-v4/sections';
 export * from './registry/new-york-v4/layout/hero-mosaic';
 export * from './registry/new-york-v4/data/sites';
 export * from './registry/new-york-v4/forms/filters';
+export * from './theme/boot';
+export * from './theme/base-theme';
+export * from './theme/override';
+export * from './theme/override-live';
 export { type StyleguideConfigObject } from './registry/new-york-v4/lib/config-schema';
