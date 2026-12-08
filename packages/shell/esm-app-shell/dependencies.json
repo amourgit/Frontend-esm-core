@@ -6,6 +6,7 @@
   "react-router-dom",
   "react-i18next",
   "@egen-civitas/esm-framework/src/internal",
+  "@egen/ui-kit/internal",
   "@egen-civitas/esm-api",
   "@egen-civitas/esm-config",
   "@egen-civitas/esm-react-utils",

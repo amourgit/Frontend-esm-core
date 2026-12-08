@@ -65,10 +65,11 @@ typings/
 # next.js build output
 .next
 
-# sorties de build "lib/" (hors code source : un dossier src/lib/ est du CODE et doit rester suivi)
-lib
-!**/src/lib/
-!**/registry/new-york-v4/lib/
+# Sorties de build "lib/" : uniquement à la racine d'un paquet. Ne JAMAIS écrire "lib" nu :
+# la règle avalait des dossiers de CODE. Garde-fou : tools/check-ignored-sources.mjs
+/lib/
+/packages/*/lib/
+/packages/*/*/lib/
 dist
 .tmp
 .DS_Store

@@ -1,0 +1,33 @@
+{
+  "name": "@egen/core-contracts",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MPL-2.0",
+  "description": "Contrats des stores partagés entre apps du Core : nom, forme, état initial et accesseur. Source unique.",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc --project tsconfig.json",
+    "typescript": "tsc --project tsconfig.json --noEmit",
+    "lint": "eslint src --ext ts",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@egen-civitas/esm-framework": "^8.0.0"
+  },
+  "devDependencies": {
+    "@egen-civitas/esm-framework": "^8.0.0",
+    "eslint": "^8.57.0",
+    "typescript": "^5.8.3",
+    "vitest": "^5.1.2"
+  }
+}

@@ -722,6 +722,19 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@egen/core-contracts@workspace:*, @egen/core-contracts@workspace:packages/contracts":
+  version: 0.0.0-use.local
+  resolution: "@egen/core-contracts@workspace:packages/contracts"
+  dependencies:
+    "@egen-civitas/esm-framework": "npm:^8.0.0"
+    eslint: "npm:^8.57.0"
+    typescript: "npm:^5.8.3"
+    vitest: "npm:^5.1.2"
+  peerDependencies:
+    "@egen-civitas/esm-framework": ^8.0.0
+  languageName: unknown
+  linkType: soft
+
 "@egen/egen@workspace:*, @egen/egen@workspace:packages/tooling/egen":
   version: 0.0.0-use.local
   resolution: "@egen/egen@workspace:packages/tooling/egen"
@@ -814,6 +827,7 @@ __metadata:
     "@egen-civitas/esm-translations": "npm:^1.0.5"
     "@egen-civitas/esm-utils": "npm:^2.0.1"
     "@egen-civitas/tailwind-preset": "npm:^3.2.0"
+    "@egen/core-contracts": "workspace:*"
     "@egen/ui-kit": "workspace:*"
     "@radix-ui/react-tabs": "npm:^1.2.1"
     "@vitest/coverage-v8": "npm:^5.1.2"
@@ -1904,6 +1918,7 @@ __metadata:
     "@egen-civitas/esm-state": "npm:^1.0.4"
     "@egen-civitas/esm-translations": "npm:^1.0.5"
     "@egen-civitas/esm-utils": "npm:^2.0.1"
+    "@egen/core-contracts": "workspace:*"
     "@egen/ui-kit": "workspace:*"
     cross-env: "npm:^10.1.0"
     dayjs: "npm:^1.11.10"
@@ -2559,6 +2574,7 @@ __metadata:
     "@egen-civitas/esm-state": "npm:^1.0.4"
     "@egen-civitas/esm-translations": "npm:^1.0.5"
     "@egen-civitas/esm-utils": "npm:^2.0.1"
+    "@egen/core-contracts": "workspace:*"
     "@egen/ui-kit": "workspace:*"
     cross-env: "npm:^10.1.0"
     dayjs: "npm:^1.11.10"

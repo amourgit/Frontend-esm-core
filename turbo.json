@@ -3,7 +3,8 @@
   "ui": "stream",
   "globalDependencies": [
     "branding/**",
-    "packages/apps/esm-branding-app/src/default-logo.ts"
+    "packages/apps/esm-branding-app/src/default-logo.ts",
+    "packages/tooling/egen/default-rspack-config.cjs"
   ],
   "tasks": {
     "build": {

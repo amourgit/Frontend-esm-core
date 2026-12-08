@@ -1,11 +1,18 @@
-import { getGlobalStore, useStore } from '@egen-civitas/esm-framework';
+import { useStore } from '@egen-civitas/esm-framework';
+import {
+  INITIAL_SPACES_SITES_STATE as INITIAL_STATE,
+  getSpacesSitesStore,
+  type SiteNode,
+  type Space,
+  type SpacesSitesState,
+} from '@egen/core-contracts';
 import { isEqual } from 'lodash-es';
 
 // =============================================================================
 //  CONTEXTE ACTIF : ESPACE + SITE
 //
 //  Un store global du framework (`egen-spaces-sites`) : n'importe quelle app peut le lire SANS dépendance de code
-//  (`getGlobalStore('egen-spaces-sites')`), comme la TopBar le fait pour sa navigation et son fil d'Ariane. Seule cette
+//  (contrat dans `@egen/core-contracts`), comme la TopBar le fait pour sa navigation et son fil d'Ariane. Seule cette
 //  app l'écrit.
 //
 //    spaces   : les Espaces disponibles (config du déploiement)
@@ -14,62 +21,8 @@ import { isEqual } from 'lodash-es';
 //    siteId   : le site actif (n'importe quel niveau de l'arbre), ou `null` = « tous les sites »
 // =============================================================================
 
-export const SPACES_SITES_STORE = 'egen-spaces-sites';
-
-export interface Space {
-  id: string;
-  name: string;
-  /** Clé de traduction du nom (prime sur `name` quand elle est renseignée : voir `useEntityLabel`). */
-  nameKey?: string;
-  subtitle?: string;
-}
-
-export interface SiteNode {
-  id: string;
-  /** Parent dans l'arbre ; absent, `null` ou vide : site racine. */
-  parentId?: string | null;
-  name: string;
-  /** Clé de traduction du nom (prime sur `name` quand elle est renseignée). */
-  nameKey?: string;
-  shortName?: string;
-  category?: string;
-  description?: string;
-  /** Ordre parmi les sites du même parent (défaut 0) ; à égalité : par nom. */
-  order?: number;
-  /** Espaces auxquels le site appartient ; absent, vide ou `['*']` : tous. Les enfants héritent de leur parent. */
-  spaces?: string[];
-}
-
-export interface SpacesSitesState {
-  /** Le système de contexte est-il actif ? (`EGEN_CTX_MODE` différent de `off`) : éteint, rien n'est publié dans ce store. */
-  enabled: boolean;
-  /** Niveaux actifs selon le mode : `sites` n'est vrai qu'en mode `full`. */
-  levels: { spaces: boolean; sites: boolean };
-  /** Version du contrat de ce store (évolutions compatibles). */
-  version: 1;
-  spaces: Space[];
-  spaceId: string | null;
-  /** Espace par défaut : y sont rattachées les contributions non déclarées (docs 14). */
-  defaultSpaceId: string | null;
-  sites: SiteNode[];
-  siteId: string | null;
-  /** Site par défaut (mode `full`) : il est actif tant qu'aucun autre site n'est choisi. */
-  defaultSiteId: string | null;
-}
-
-const INITIAL_STATE: SpacesSitesState = {
-  enabled: false,
-  levels: { spaces: false, sites: false },
-  version: 1,
-  spaces: [],
-  spaceId: null,
-  defaultSpaceId: null,
-  sites: [],
-  siteId: null,
-  defaultSiteId: null,
-};
-
-export const getSpacesSitesStore = () => getGlobalStore<SpacesSitesState>(SPACES_SITES_STORE, INITIAL_STATE);
+export { SPACES_SITES_STORE, getSpacesSitesStore } from '@egen/core-contracts';
+export type { SiteNode, Space, SpacesSitesState };
 
 export function useSpacesSites(): SpacesSitesState {
   return useStore(getSpacesSitesStore());

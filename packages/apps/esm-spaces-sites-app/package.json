@@ -64,6 +64,7 @@
     "swr": "2.x"
   },
   "devDependencies": {
+    "@egen/core-contracts": "workspace:*",
     "cross-env": "^10.1.0",
     "happy-dom": "^21.0.4",
     "i18next": "^25.10.10",

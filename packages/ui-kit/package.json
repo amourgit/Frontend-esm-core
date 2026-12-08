@@ -68,7 +68,8 @@
     }
   },
   "sideEffects": [
-    "**/*.css"
+    "**/*.css",
+    "./dist/setup.js"
   ],
   "scripts": {
     "add:component": "node scripts/add-component.mjs",

@@ -5,6 +5,7 @@
   "packageManager": "yarn@4.10.3",
   "workspaces": [
     "packages/apps/*",
+    "packages/contracts",
     "packages/shell/*",
     "packages/ui-kit",
     "packages/tooling/*"
@@ -19,8 +20,8 @@
   },
   "scripts": {
     "run:egen": "egen",
-    "ci:publish-next": "yarn workspaces foreach --all --topological --exclude @egen/esm-core --exclude @egen/storybook npm publish --tolerate-republish --access public --tag next",
-    "ci:publish": "yarn workspaces foreach --all --topological --exclude @egen/esm-core --exclude @egen/storybook npm publish --tolerate-republish --access public --tag latest",
+    "ci:publish-next": "yarn workspaces foreach --all --no-private --topological --exclude @egen/esm-core --exclude @egen/storybook npm publish --tolerate-republish --access public --tag next",
+    "ci:publish": "yarn workspaces foreach --all --no-private --topological --exclude @egen/esm-core --exclude @egen/storybook npm publish --tolerate-republish --access public --tag latest",
     "release": "yarn workspaces foreach --all --topological version",
     "build": "node tools/build.mjs",
     "build:apps": "turbo run build --filter='@egen/*-app'",
@@ -37,7 +38,7 @@
     "document": "turbo run document",
     "setup": "yarn install && turbo run build",
     "start": "node tools/ctx-env.mjs --dev && egen develop --sources \"packages/apps/*\" --config-file egen-config.json",
-    "verify": "node tools/check-naming.mjs && node tools/check-nav-routes.mjs && node tools/check-no-carbon.mjs && node tools/check-framework-peer.mjs && turbo run lint test typescript",
+    "verify": "node tools/check-ignored-sources.mjs && node tools/check-shared-stores.mjs && node tools/check-naming.mjs && node tools/check-nav-routes.mjs && node tools/check-no-carbon.mjs && node tools/check-framework-peer.mjs && node --test tools/*.test.mjs && turbo run lint test typescript",
     "verify:nav": "node tools/check-nav-routes.mjs",
     "snapshot:registry": "node tools/registry-snapshot.mjs --write",
     "snapshot:registry:check": "node tools/registry-snapshot.mjs --check",

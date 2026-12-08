@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { getGlobalStore } from '@egen-civitas/esm-framework';
+import { EMPTY_BREADCRUMB_CONTEXT, getBreadcrumbContextStore } from '@egen/core-contracts';
 import { type DirectoryEmployee } from '../data/directory-data';
 
 // =============================================================================
@@ -9,17 +9,6 @@ import { type DirectoryEmployee } from '../data/directory-data';
 //  dans le store global `egen-breadcrumb-context` (maillon du collaborateur, titre de l'onglet) et le retire en partant.
 // =============================================================================
 
-const BREADCRUMB_CONTEXT_STORE = 'egen-breadcrumb-context';
-
-interface BreadcrumbContextState {
-  pathname: string | null;
-  crumbs: Array<{ key: string; label: string; imageUrl?: string; copyText?: string; copyTitle?: string }>;
-  entryTitle?: string | null;
-}
-
-const EMPTY: BreadcrumbContextState = { pathname: null, crumbs: [], entryTitle: null };
-
-/** Onglets d'une fiche (hors arbre de navigation) : segment d'URL → libellé du dernier maillon. Le premier trouvé gagne. */
 const TAB_TITLES: ReadonlyArray<readonly [string, string]> = [
   ['/purchase-history', 'Purchase History'],
   ['/wishlist', 'Wishlist'],
@@ -39,7 +28,7 @@ export function tabTitleForPath(pathname: string): string | null {
 /** Publie le collaborateur affiché et l'onglet actif tant que la fiche est montée sur `pathname`. */
 export function useCollaborateurBreadcrumb(employee: DirectoryEmployee, employeeUuid: string, pathname: string): void {
   useEffect(() => {
-    const store = getGlobalStore<BreadcrumbContextState>(BREADCRUMB_CONTEXT_STORE, EMPTY);
+    const store = getBreadcrumbContextStore();
     store.setState({
       pathname,
       crumbs: [
@@ -53,6 +42,6 @@ export function useCollaborateurBreadcrumb(employee: DirectoryEmployee, employee
       ],
       entryTitle: tabTitleForPath(pathname),
     });
-    return () => store.setState(EMPTY);
+    return () => store.setState(EMPTY_BREADCRUMB_CONTEXT);
   }, [employee.fullName, employee.avatar, employeeUuid, pathname]);
 }
