@@ -29,15 +29,15 @@ describe('trimEnd', () => {
 
 describe('removeTrailingSlash', () => {
   it('removes a single trailing slash', () => {
-    expect(removeTrailingSlash('/egen-civitas/spa/')).toBe('/egen-civitas/spa');
+    expect(removeTrailingSlash('/egen/')).toBe('/egen');
   });
 
   it('removes multiple trailing slashes', () => {
-    expect(removeTrailingSlash('/egen-civitas/spa///')).toBe('/egen-civitas/spa');
+    expect(removeTrailingSlash('/egen///')).toBe('/egen');
   });
 
   it('returns the string unchanged when no trailing slash', () => {
-    expect(removeTrailingSlash('/egen-civitas/spa')).toBe('/egen-civitas/spa');
+    expect(removeTrailingSlash('/egen')).toBe('/egen');
   });
 
   it('handles root slash', () => {

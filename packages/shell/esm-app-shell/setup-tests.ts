@@ -19,7 +19,7 @@ vi.mock('react-i18next', () => ({
 if (typeof window !== 'undefined') {
   window.egenBase = '/egen';
   window.spaBase = '/spa';
-  window.getEgenSpaBase = () => '/egen-civitas/spa/';
+  window.getEgenSpaBase = () => '/egen/';
   window.HTMLElement.prototype.scrollIntoView = vi.fn();
 }
 

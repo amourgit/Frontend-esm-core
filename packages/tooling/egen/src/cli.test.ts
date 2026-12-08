@@ -10,7 +10,9 @@ import {
   isPortAvailable,
   mergeImportmapAndRoutes,
   proxyImportmapAndRoutes,
+  requireEnvPath,
   resolvePackages,
+  resolvePathEnv,
   runProject,
   trimEnd,
 } from './utils';
@@ -44,6 +46,9 @@ beforeEach(() => {
     watchedRoutesPaths: {},
   });
   vi.mocked(resolvePackages).mockResolvedValue([]);
+  // Chemins EGEN_* : le mock retourne un env vide ; requireEnvPath laisse passer la valeur si fournie.
+  vi.mocked(resolvePathEnv).mockReturnValue({});
+  vi.mocked(requireEnvPath).mockImplementation((env, key) => env[key] ?? '');
   vi.mocked(runProject).mockResolvedValue({
     importMap: {},
     routes: {},
@@ -82,14 +87,14 @@ describe('develop command', () => {
     expect(parsed.open).toBe(true);
   });
 
-  it('defaults spa-path to /egen-civitas/spa/', async () => {
+  it('n’a pas de défaut spa-path : résolu depuis EGEN_SPA_PATH dans le handler', async () => {
     const parsed = await createCli(['develop']).parseAsync();
-    expect(parsed.spaPath).toBe('/egen-civitas/spa/');
+    expect(parsed.spaPath).toBeUndefined();
   });
 
-  it('defaults api-url to /egen-civitas/', async () => {
+  it('n’a pas de défaut api-url : résolu depuis EGEN_API_URL dans le handler', async () => {
     const parsed = await createCli(['develop']).parseAsync();
-    expect(parsed.apiUrl).toBe('/egen-civitas/');
+    expect(parsed.apiUrl).toBeUndefined();
   });
 
   it('defaults sources to undefined (no default)', async () => {

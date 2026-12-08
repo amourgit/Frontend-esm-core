@@ -16,5 +16,5 @@ const { getComputedStyle } = window;
 window.getComputedStyle = (element) => getComputedStyle(element);
 window.egenBase = '/egen';
 window.spaBase = '/spa';
-window.getEgenSpaBase = () => '/egen/spa/';
+window.getEgenSpaBase = () => '/egen/';
 window.HTMLElement.prototype.scrollIntoView = vi.fn();

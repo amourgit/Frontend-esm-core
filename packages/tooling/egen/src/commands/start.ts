@@ -2,7 +2,7 @@ import { createRequire } from 'node:module';
 import express from 'express';
 import { createProxyMiddleware } from 'http-proxy-middleware';
 import { resolve } from 'node:path';
-import { logInfo, logWarn } from '../utils';
+import { logInfo, logWarn, requireEnvPath, resolvePathEnv } from '../utils';
 
 /* eslint-disable no-console */
 
@@ -20,24 +20,37 @@ export function runStart(args: StartArgs, signal?: AbortSignal) {
   const require = createRequire(import.meta.url);
   const source = resolve(require.resolve('@egen/esm-app-shell/package.json'), '..', 'dist');
   const index = resolve(source, 'index.html');
-  const spaPath = '/egen-civitas/spa';
+  // Chemins EGEN_* : jamais en dur — .env du consommateur puis process.env.
+  const pathEnv = resolvePathEnv(process.cwd(), 'development');
+  const spaPath = requireEnvPath(pathEnv, 'EGEN_SPA_PATH');
+  const apiUrl = requireEnvPath(pathEnv, 'EGEN_API_URL');
+  let apiPath = apiUrl;
+  if (!apiPath.startsWith('/')) {
+    try {
+      apiPath = new URL(apiPath).pathname || '/';
+    } catch {
+      apiPath = `/${apiPath}`;
+    }
+  }
   const pageUrl = `http://${host}:${port}${spaPath}`;
 
   app.use(spaPath, express.static(source));
-  app.use(
-    '/egen',
-    createProxyMiddleware([`/egen-civitas/**`, `!${spaPath}/**`], {
-      target: backend,
-      changeOrigin: true,
-      onProxyReq(proxyReq) {
-        if (addCookie) {
-          const origCookie = proxyReq.getHeader('cookie');
-          const newCookie = `${origCookie};${addCookie}`;
-          proxyReq.setHeader('cookie', newCookie);
-        }
-      },
-    }),
-  );
+  if (apiPath !== spaPath) {
+    app.use(
+      apiPath,
+      createProxyMiddleware({
+        target: backend,
+        changeOrigin: true,
+        onProxyReq(proxyReq) {
+          if (addCookie) {
+            const origCookie = proxyReq.getHeader('cookie');
+            const newCookie = `${origCookie};${addCookie}`;
+            proxyReq.setHeader('cookie', newCookie);
+          }
+        },
+      }),
+    );
+  }
   app.get('/*', (_, res) => res.sendFile(index));
 
   const server = app.listen(port, host, async () => {

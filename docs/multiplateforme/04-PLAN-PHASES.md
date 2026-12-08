@@ -78,7 +78,7 @@ disparue (F-17) ; rien n'est mesuré (aucune baseline).
 - **Critère de fin** : `yarn deps:egen:check` sort avec le code 0 ; `yarn install --immutable` passe ; `yarn build` et
   `yarn verify` verts ; le test de fumée Web ci-dessous passe.
 - **Test de fumée Web (obligatoire, principe P-1)** : `yarn build:prod && yarn start:prod`, puis
-  `curl -s http://localhost:<port>/egen-civitas/spa/importmap.json | jq '.imports | length'` → **au moins 26 entrées d'app** ;
+  `curl -s http://localhost:<port>/egen/importmap.json | jq '.imports | length'` → **au moins 26 entrées d'app** ;
   `curl -s .../routes.registry.json | jq 'keys | length'` → **26** ; la page de connexion s'affiche (relevé manuel unique,
   consigné dans `BASELINE.md`).
 
@@ -412,7 +412,7 @@ par `egen-distributions`. Le core ne fait que **construire à l'identique, en mi
 
 - **Usage** : `node tools/build-native-preview.mjs [--platform android|ios|web] [--candidates|--strict] [--skip-apps-build] [--out <dossier>]`
   (défauts : `--platform android`, `--candidates`, sortie `e2e-native/.artifact/<platform>`). `--platform web` construit **l'artefact Web du même
-  build** (chemin public `/egen-civitas/spa/`, API relative `/egen`, **sans** cible native ni CSP) : il sert aux scénarios de non-régression Web E-90 à E-94.
+  build** (chemin public `/egen/`, API relative `/egen`, **sans** cible native ni CSP) : il sert aux scénarios de non-régression Web E-90 à E-94.
 - **Sélection des apps**
   - `--candidates` (défaut) : toutes les apps de catégorie **A et B** de la matrice, **même si** leur `routes.json` dit `["web"]`
     (`nativePending`). Sert à valider les apps **avant** de les déclarer natives.
@@ -424,7 +424,7 @@ par `egen-distributions`. Le core ne fait que **construire à l'identique, en mi
   3. Écrire `.staging/importmap.json` : `{ "imports": { "<nom du paquet>": "/app/apps/<dir>/<fichier du champ browser>" } }`.
   4. Écrire `.staging/routes.registry.json` : `{ "<nom du paquet>": <contenu du routes.json estampillé> }` (avec `version` et `frameworkRange`).
   5. Construire le shell : `yarn egen build --platform <p> --env production --api-url https://api.test.local --spa-path /app/ --importmap .staging/importmap.json --routes .staging/routes.registry.json --target <out>`
-     avec `EGEN_TENANT_MODE=single` et `EGEN_TENANT_ID=test` (le tenant natif est fixé au build, `D-09`). Pour `--platform web` : `--spa-path /egen-civitas/spa/`, `--api-url /egen`, et les entrées d'import map pointent vers `/egen-civitas/spa/apps/<dir>/…`.
+     avec `EGEN_TENANT_MODE=single` et `EGEN_TENANT_ID=test` (le tenant natif est fixé au build, `D-09`). Pour `--platform web` : `--spa-path /egen/`, `--api-url /egen`, et les entrées d'import map pointent vers `/egen/apps/<dir>/…`.
   6. Copier `.staging/apps/` dans `<out>/apps/`.
   7. Afficher : nombre d'apps, nombre de fichiers, poids total (voir T3.5).
 - **Contraintes** : le build échoue (comme en distribution réelle) si une règle native du framework est violée ; **aucun** correctif

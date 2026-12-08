@@ -143,7 +143,7 @@ function readJson(file) {
  *
  * @param {object} o
  * @param {string} o.dir            dossier des apps externes (contient le verrou)
- * @param {string} o.spaPath        ex. '/egen-civitas/spa'
+ * @param {string} o.spaPath        ex. '/egen'
  * @param {Set<string>} [o.internalNames] noms des apps internes (priorité absolue)
  * @param {boolean} [o.allowHttp]   autorise les bundles distants en http (hors production)
  * @param {Set<string>} [o.reservedRoutes] routes déjà prises par d'autres pages (une app embarquée ne peut pas les réutiliser)

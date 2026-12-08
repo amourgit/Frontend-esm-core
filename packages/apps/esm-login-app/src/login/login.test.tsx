@@ -336,7 +336,7 @@ describe('Login', () => {
     const root = screen.getByTestId('login-container');
 
     const bgImage = root.style.getPropertyValue('--login-bg-image');
-    expect(bgImage).toContain('/egen/spa/assets/bg.jpg');
+    expect(bgImage).toContain('/egen/assets/bg.jpg');
     expect(bgImage).not.toContain('${egenSpaBase}');
     expect(root).toHaveAttribute('data-background', 'image');
   });

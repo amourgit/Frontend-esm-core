@@ -17,7 +17,7 @@ services:
       context: .
     hostname: frontend
     environment:
-      SPA_PATH: /egen/spa
+      SPA_PATH: /egen
       API_URL: /egen
 
   backend:

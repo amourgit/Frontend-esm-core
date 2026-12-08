@@ -1,4 +1,4 @@
-// Serveur statique minimal pour un artefact du shell : sert `root` sous `base` (natif : `/app` ; web : `/egen-civitas/spa`).
+// Serveur statique minimal pour un artefact du shell : sert `root` sous `base` (natif : `/app` ; web : `/egen`).
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';

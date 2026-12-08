@@ -51,7 +51,7 @@ function mockFetch(body: unknown, status = 200) {
 
 beforeEach(() => {
   resetEmbedConfigCache();
-  window.history.pushState({}, '', '/egen/spa/studio');
+  window.history.pushState({}, '', '/egen/studio');
 });
 afterEach(() => void vi.unstubAllGlobals());
 
@@ -64,7 +64,7 @@ describe('Root (app générique)', () => {
     expect(iframe).toHaveAttribute('src', 'https://studio.exemple.org');
     expect(iframe).toHaveAttribute('sandbox', expect.stringContaining('allow-scripts'));
     expect(iframe).toHaveAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
-    expect(fetch).toHaveBeenCalledWith('/egen/spa/embed-apps.json', expect.objectContaining({ cache: 'no-store' }));
+    expect(fetch).toHaveBeenCalledWith('/egen/embed-apps.json', expect.objectContaining({ cache: 'no-store' }));
   });
 
   it('droits d’iframe : demande ∩ plafond de l’opérateur, jamais plus que le plafond', async () => {
@@ -100,7 +100,7 @@ describe('Root (app générique)', () => {
   });
 
   it('route non déclarée : message explicite, aucune iframe', async () => {
-    window.history.pushState({}, '', '/egen/spa/inconnue');
+    window.history.pushState({}, '', '/egen/inconnue');
     mockFetch(config([entry()]));
     render(<Root />);
     expect(await screen.findByRole('alert')).toBeInTheDocument();

@@ -9,7 +9,7 @@ describe('setBundlerEnv', () => {
 
   it('does not forward spaPath to EGEN_PUBLIC_PATH for native platforms (the target imposes it)', () => {
     delete process.env.EGEN_PUBLIC_PATH;
-    setBundlerEnv({ platform: 'ios', spaPath: '/egen-civitas/spa/' });
+    setBundlerEnv({ platform: 'ios', spaPath: '/egen/' });
     expect(process.env.EGEN_PUBLIC_PATH).toBeUndefined();
   });
 
@@ -24,8 +24,8 @@ describe('setBundlerEnv', () => {
   });
 
   it('sets EGEN_PUBLIC_PATH when spaPath is provided', () => {
-    setBundlerEnv({ spaPath: '/egen-civitas/spa/' });
-    expect(process.env.EGEN_PUBLIC_PATH).toBe('/egen-civitas/spa/');
+    setBundlerEnv({ spaPath: '/egen/' });
+    expect(process.env.EGEN_PUBLIC_PATH).toBe('/egen/');
   });
 
   it('sets EGEN_API_URL when apiUrl is provided', () => {

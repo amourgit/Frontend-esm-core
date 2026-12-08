@@ -60,7 +60,7 @@ Variables d'environnement lues par `serve-prod.mjs` (process.env prioritaire sur
 |---|---|---|
 | `PORT` | 8080 (Render fournit le sien) | Port d'écoute |
 | `HOST` | `0.0.0.0` | |
-| `EGEN_SPA_PATH` | `/egen-civitas/spa` | Chemin de la SPA |
+| `EGEN_SPA_PATH` | `/egen` | Chemin de la SPA |
 | `EGEN_API_URL` | `/egen-civitas` | Préfixe API |
 | `EGEN_BACKEND` | — | URL du backend ; si défini, `EGEN_API_URL/*` est proxifié |
 | `EGEN_BRAND_DIR` | — | Dossier de branding (relatif à la racine), ex. `branding/shell` |
@@ -232,7 +232,7 @@ Règle d'une app (sinon `serve-prod` l'ignore) : son `package.json` doit avoir u
 corepack yarn install
 corepack yarn build:prod                       # compile les apps + .br
 PORT=8080 corepack yarn start:prod &           # lancer le serveur
-B=http://localhost:8080/egen-civitas/spa
+B=http://localhost:8080/egen
 curl -s http://localhost:8080/healthz          # -> ok
 curl -s $B/importmap.json                      # toutes les apps listées
 curl -s $B/routes.registry.json                # routes de chaque app

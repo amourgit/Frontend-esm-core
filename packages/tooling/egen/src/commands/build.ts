@@ -14,10 +14,10 @@ export interface BuildArgs {
   defaultLocale: string;
   importmap?: string;
   routes?: string;
-  spaPath: string;
+  spaPath?: string;
   platform?: 'web' | 'android' | 'ios';
   fresh?: boolean;
-  apiUrl: string;
+  apiUrl?: string;
   pageTitle: string;
   supportOffline?: boolean;
   configUrls: Array<string>;

@@ -12,7 +12,7 @@
 
 ## 1. Symptôme rapporté
 
-- La route Core `/egen-civitas/spa/penpot` charge l'app Penpot dans une
+- La route Core `/egen/penpot` charge l'app Penpot dans une
   iframe (`http://localhost:9001`).
 - **Core → app : fonctionne.** Naviguer vers `/penpot/dashboard` fait
   charger `localhost:9001/dashboard` dans l'iframe.
@@ -93,7 +93,7 @@ correspondent pas — bruit inoffensif.
 
 ## 6. Reproduction sur la vraie route + pièges rencontrés
 
-Sur `/egen-civitas/spa/penpot` (avec bypass auth + permission LNA) :
+Sur `/egen/penpot` (avec bypass auth + permission LNA) :
 
 - `egen-embed.js` est bien chargé et exécuté dans l'iframe.
 - **Pas de timeout** `[egen-embed] … aucune réponse` — le handshake

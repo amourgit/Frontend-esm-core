@@ -36,14 +36,14 @@ afterEach(() => {
 describe('EmbedFrame : contrat « page introuvable »', () => {
   it('page : onNotFound remplace l’URL du Core par sa 404 (jamais la 404 de l’app)', () => {
     const replaceState = vi.spyOn(window.history, 'replaceState');
-    (window as Window & { getEgenSpaBase?: () => string }).getEgenSpaBase = () => '/egen/spa/';
+    (window as Window & { getEgenSpaBase?: () => string }).getEgenSpaBase = () => '/egen/';
     render(<EmbedFrame entry={entry} core={core} />);
     expect(typeof created[0].onNotFound).toBe('function');
     created[0].onNotFound({ path: '/themes/inconnu' });
     expect(replaceState).toHaveBeenCalledWith(
       window.history.state,
       '',
-      '/egen/spa/not-found?from=studio%2Fthemes%2Finconnu',
+      '/egen/not-found?from=studio%2Fthemes%2Finconnu',
     );
   });
 

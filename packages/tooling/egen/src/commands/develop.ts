@@ -141,10 +141,9 @@ export async function runDevelop(args: DevelopArgs, signal?: AbortSignal) {
   const logsPath = `${spaPath}/__egen_logs__`;
   if (logsPort) runtimeWindowOverrides.egenLogsUrl = logsPath;
 
-  const indexContent = readFileSync(index, 'utf8')
-    .replace(
-      /<script>initializeSpa\([\s\S\n]*<\/script>/m,
-      `<script>
+  const indexContent = readFileSync(index, 'utf8').replace(
+    /<script>initializeSpa\([\s\S\n]*<\/script>/m,
+    `<script>
       Object.assign(window, ${JSON.stringify(runtimeWindowOverrides)});
       initializeSpa({
         apiUrl: ${JSON.stringify(apiUrl)},
@@ -155,17 +154,9 @@ export async function runDevelop(args: DevelopArgs, signal?: AbortSignal) {
       });
     </script>
   `,
-    )
-    .replace(/href="\/egen\/spa/g, `href="${spaPath}`)
-    .replace(/src="\/egen\/spa/g, `src="${spaPath}`)
-    .replace(/https:\/\/dev3\.egen\.org\/egen\/spa\/importmap\.json/g, `${spaPath}/importmap.json`);
+  );
 
-  const swContent = supportOffline
-    ? readFileSync(resolve(source, 'service-worker.js'), 'utf-8').replace(
-        /https:\/\/dev3\.egen\.org\/egen\/spa\//g,
-        `${spaPath}`,
-      )
-    : '';
+  const swContent = supportOffline ? readFileSync(resolve(source, 'service-worker.js'), 'utf-8') : '';
 
   const pageUrl = `http://${host}:${port}${spaPath}`;
 

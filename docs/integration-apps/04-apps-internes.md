@@ -70,7 +70,7 @@ Ce que la config par défaut impose (✅ `rspack-config`) : loader `builtin:swc-
 
 ### `tsconfig.json`, tests
 - 4 variantes de `tsconfig.json` dans le Core (18/8/1/1 apps) : la config est **locale à l'app**, non imposée par l'outillage. Valeurs courantes : `jsx: react`, `moduleResolution: bundler`, `noEmit: true`.
-- `vitest.config.ts` : `environment: 'happy-dom'`, `mockReset: true`, `setupFiles: ['./setup-tests.ts']`. `setup-tests.ts` : `vi.mock('@egen-civitas/esm-framework', () => import('@egen-civitas/esm-framework/mock'))` et `window.getEgenSpaBase = vi.fn(() => '/egen/spa/')`.
+- `vitest.config.ts` : `environment: 'happy-dom'`, `mockReset: true`, `setupFiles: ['./setup-tests.ts']`. `setup-tests.ts` : `vi.mock('@egen-civitas/esm-framework', () => import('@egen-civitas/esm-framework/mock'))` et `window.getEgenSpaBase = vi.fn(() => '/egen/')`.
 
 ## 3. Point d'entrée
 
@@ -134,7 +134,7 @@ Voir [02](02-declarations-routes-json.md). Règle d'or du Core : **le Core n'a p
 | Étape | Commande | Ce qui se passe (✅) |
 | --- | --- | --- |
 | Installer | `yarn install` (Yarn 4.10.3, `packageManager`) | `postinstall: husky install` |
-| Développer **toutes** les apps | `yarn start` = `egen develop --sources "packages/apps/*"` | pour chaque dossier : un serveur de dev Rspack (ports 8081+, hors port du backend), import map + registry **en mémoire**, Shell servi ; options : `--port`, `--host`, `--backend` (défaut `http://localhost:8082`), `--spa-path` (défaut `/egen-civitas/spa/`), `--api-url`, `--config-url/--config-file`, `--importmap`, `--routes`, `--support-offline`, `--use-rspack` |
+| Développer **toutes** les apps | `yarn start` = `egen develop --sources "packages/apps/*"` | pour chaque dossier : un serveur de dev Rspack (ports 8081+, hors port du backend), import map + registry **en mémoire**, Shell servi ; options : `--port`, `--host`, `--backend` (défaut `http://localhost:8082`), `--spa-path` (défaut `/egen/`), `--api-url`, `--config-url/--config-file`, `--importmap`, `--routes`, `--support-offline`, `--use-rspack` |
 | Développer **une** app | dans le dossier de l'app : `yarn start` (= `egen develop`) ou `yarn serve` (= `rspack serve --mode=development`) | `--sources` par défaut = dossier courant |
 | Tester | `yarn test` (racine, turbo) / `yarn test` (app) | `vitest run` avec `TZ=UTC`, `--passWithNoTests` |
 | Contrôler | `yarn verify` = `node tools/check-nav-routes.mjs && turbo run lint test typescript` | cohérence navigation/rails + lint + tests + types |
@@ -144,7 +144,7 @@ Voir [02](02-declarations-routes-json.md). Règle d'or du Core : **le Core n'a p
 | Traductions | `yarn extract-translations` | `i18next-parser` sur `src/**/*.component.tsx` |
 | Dépendances EGEN | `yarn deps:egen` / `yarn deps:egen:check` | aligne les plages `@egen-civitas/*` sur le publié |
 
-Variables de `serve-prod.mjs` : `PORT` (8080), `HOST`, `EGEN_SPA_PATH` (`/egen-civitas/spa`), `EGEN_API_URL`, `EGEN_BACKEND` (proxy API), `EGEN_BRAND_DIR`, `EGEN_OFFLINE`, `EGEN_SHELL_DIR`, `EGEN_DEV_NO_AUTH`, `EGEN_CTX_*`.
+Variables de `serve-prod.mjs` : `PORT` (8080), `HOST`, `EGEN_SPA_PATH` (`/egen`), `EGEN_API_URL`, `EGEN_BACKEND` (proxy API), `EGEN_BRAND_DIR`, `EGEN_OFFLINE`, `EGEN_SHELL_DIR`, `EGEN_DEV_NO_AUTH`, `EGEN_CTX_*`.
 
 ## 7. Analyse des 28 apps : commun, propre, local
 

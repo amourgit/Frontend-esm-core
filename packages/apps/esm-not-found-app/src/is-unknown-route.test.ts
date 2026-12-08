@@ -4,10 +4,11 @@ import { PROBE_SEGMENT, buildProbeLocation, isUnknownRoute } from './is-unknown-
 
 // Test d'intégration avec le VRAI single-spa : les apps sont enregistrées avec les mêmes fonctions d'activation
 // que `esm-routes` (route chaîne → pathToActiveWhen, routeRegex → test du chemin sous la base du Shell).
-const BASE = '/egen-civitas/spa/';
+const BASE = '/egen/';
 const at = (path: string) => new URL(`${BASE}${path}`, window.location.origin) as unknown as Location;
 
-const lifecycles = () => Promise.resolve({ bootstrap: async () => undefined, mount: async () => undefined, unmount: async () => undefined });
+const lifecycles = () =>
+  Promise.resolve({ bootstrap: async () => undefined, mount: async () => undefined, unmount: async () => undefined });
 const regexPage = (regex: RegExp) => (location: Location) => regex.test(location.pathname.replace(BASE, ''));
 const registered: string[] = [];
 const register = (name: string, activeWhen: any) => {
@@ -60,8 +61,8 @@ describe('isUnknownRoute (single-spa réel)', () => {
   });
 
   it('base du Shell sans barre finale : la sonde reste valide', () => {
-    (window as any).getEgenSpaBase = () => '/egen-civitas/spa';
-    expect(buildProbeLocation().pathname).toBe(`/egen-civitas/spa/${PROBE_SEGMENT}`);
+    (window as any).getEgenSpaBase = () => '/egen';
+    expect(buildProbeLocation().pathname).toBe(`/egen/${PROBE_SEGMENT}`);
     (window as any).getEgenSpaBase = () => BASE;
   });
 

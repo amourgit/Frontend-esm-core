@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { startStaticServer } from './support/static-server.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const BASE = '/egen-civitas/spa';
+const BASE = '/egen';
 
 let server;
 test.beforeAll(async () => {
@@ -53,7 +53,7 @@ test.describe('cible web, sans Host', () => {
   test('(7) les overrides d’import map restent honorés (comportement Web existant)', async ({ page }) => {
     await page.addInitScript(() => {
       localStorage.setItem('egen:devtools', 'true');
-      localStorage.setItem('import-map-override:@e2e/fake', '/egen-civitas/spa/pirate.js');
+      localStorage.setItem('import-map-override:@e2e/fake', '/egen/pirate.js');
     });
     await open(page, `${BASE}/e2e`);
 

@@ -325,12 +325,12 @@ Résultat attendu : `yarn install --immutable` sort avec le code 0 ; `yarn build
 ```bash
 yarn build:prod                                       # construit les apps + précompresse
 # (processus long : le laisser tourner pendant les vérifications suivantes)
-PORT=8080 yarn start:prod                             # défauts : PORT=8080, EGEN_SPA_PATH=/egen-civitas/spa, EGEN_API_URL=/egen-civitas
+PORT=8080 yarn start:prod                             # défauts : PORT=8080, EGEN_SPA_PATH=/egen, EGEN_API_URL=/egen-civitas
 #   avec un backend local : EGEN_BACKEND=http://localhost:8081 PORT=8080 yarn start:prod
 # vérifications (autre commande, pendant que le serveur tourne)
-curl -s http://localhost:8080/egen-civitas/spa/importmap.json | python3 -c "import sys,json;print(len(json.load(sys.stdin)['imports']))"   # au moins une entrée par app
-curl -s http://localhost:8080/egen-civitas/spa/routes.registry.json | python3 -c "import sys,json;print(len(json.load(sys.stdin)))"          # une entrée par app
-# navigateur : http://localhost:8080/egen-civitas/spa/   → la page de connexion s'affiche
+curl -s http://localhost:8080/egen/importmap.json | python3 -c "import sys,json;print(len(json.load(sys.stdin)['imports']))"   # au moins une entrée par app
+curl -s http://localhost:8080/egen/routes.registry.json | python3 -c "import sys,json;print(len(json.load(sys.stdin)))"          # une entrée par app
+# navigateur : http://localhost:8080/egen/   → la page de connexion s'affiche
 ```
 
 Variables de `serve-prod` : `PORT`, `HOST`, `EGEN_SPA_PATH`, `EGEN_API_URL`, `EGEN_BACKEND`, `EGEN_BRAND_DIR`, `EGEN_OFFLINE`, `EGEN_TENANT_*`, `EGEN_DEV_NO_AUTH`.
@@ -380,7 +380,7 @@ EGEN_E2E_CHROMIUM=/chemin/chromium yarn e2e:native   # poste sans accès au CDN 
 | --- | --- | --- |
 | `yarn install --immutable` échoue | `yarn.lock` non à jour après un changement de `package.json` | Lancer `yarn install` (sans `--immutable`) **dans une PR dédiée** et committer `yarn.lock` |
 | `yarn start:prod` : page blanche | Les apps ne sont pas construites | Séquence A : `yarn build:prod` d'abord |
-| 404 sur `/egen-civitas/spa/…` | Mauvais `EGEN_SPA_PATH` | Utiliser le chemin par défaut ou aligner l'URL |
+| 404 sur `/egen/…` | Mauvais `EGEN_SPA_PATH` | Utiliser le chemin par défaut ou aligner l'URL |
 | Un test passe sans `window.egenTarget` | Mock partiel sans `isNativePlatform` | §8.1 point 4 |
 | `yarn verify` rouge sur un fichier non touché | Échec préexistant | Comparer à `BASELINE.md` (R0.1) |
 | Publication d'une app ignorée | `version` inchangée | Incrémenter `version` (D-19) |

@@ -19,7 +19,7 @@ vi.mock('react-i18next', () => ({
 
 window.egenBase = '/egen';
 window.spaBase = '/spa';
-window.getEgenSpaBase = () => '/egen-civitas/spa/';
+window.getEgenSpaBase = () => '/egen/';
 Element.prototype.scrollIntoView = vi.fn();
 
 afterEach(cleanup);

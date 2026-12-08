@@ -131,7 +131,7 @@ Apps existantes (13) : `esm-annuaire-app`, `esm-devtools-app`, `esm-footer-app`,
 
 **Docs internes à connaître** (`Frontend-esm-core/docs/`) : `analyse-auth-session.md` (le store de session, `egenFetch`, bypass dev ; **règle importante : `esm-api`, `esm-config`, `esm-react-utils`, `esm-state`, `esm-tenant` doivent être déclarés partagés en singleton dans chaque app** — c'est ce que fait la liste de `peerDependencies` copiée de l'annuaire), `analyse-esm-tenant.md` (54 Ko — multi-tenant), `analyse-separation-framework.md`, `dev-lien-local-framework.md` (**ne pas relier le framework en workspace/portal : essayé deux fois, abandonné** ; utiliser `yarn link` ciblé sur un seul paquet ou publier), la section « Styling » de `.github/copilot-instructions.md` (composants et style : Tailwind ; l'ancien `guide-composants-et-theme.md` a été supprimé, réforme `docs/reforme-tokiforge/SUIVI.md` P0.5).
 
-**Environnement** (`.env.development`, `example.env`) : `EGEN_DEV_NO_AUTH=true` par défaut en dev (session admin fictive **côté navigateur uniquement** : voir ADR-4 pour l'impact sur l'agenda), `EGEN_TENANT_MODE=multi`, `EGEN_PUBLIC_PATH=/egen/spa`, `EGEN_API_URL=/egen`, `EGEN_PROXY_TARGET=http://localhost:8081/` (« ton backend EGEN local (FastAPI / Keycloak) »).
+**Environnement** (`.env.development`, `example.env`) : `EGEN_DEV_NO_AUTH=true` par défaut en dev (session admin fictive **côté navigateur uniquement** : voir ADR-4 pour l'impact sur l'agenda), `EGEN_TENANT_MODE=multi`, `EGEN_PUBLIC_PATH=/egen`, `EGEN_API_URL=/egen`, `EGEN_PROXY_TARGET=http://localhost:8081/` (« ton backend EGEN local (FastAPI / Keycloak) »).
 
 **CI** (`.github/workflows/ci.yml`) : `yarn install --immutable` → `yarn turbo run build --concurrency=5` → `yarn verify --concurrency=5` (= `check-nav-routes` + `turbo run lint test typescript`). Publication npm **sur release GitHub** ou `workflow_dispatch` (`ci:publish` publie **tous** les workspaces sauf `@egen/esm-core` et `@egen/storybook`) — donc une nouvelle app sera publiée sous `@egen/esm-agenda-app` sauf si tu la marques `private`.
 
@@ -260,7 +260,7 @@ Objectif : **ne pas brûler de tokens** sur ce qui est générique. Trois niveau
  │ Reverse proxy (nginx / Traefik)                                       │
  │   /egen/agenda-api/  ──►  agenda-gateway:8080   (réécrit → /api/…)    │
  │   /egen/             ──►  backend EGEN (FastAPI / Quarkus / Keycloak) │
- │   /egen/spa/         ──►  fichiers statiques du shell + apps          │
+ │   /egen/         ──►  fichiers statiques du shell + apps          │
  └──────────────────────────────────────────────────────────────────────┘
             │                                         │
             ▼                                         ▼
@@ -742,12 +742,12 @@ yarn install
 yarn start --sources packages/apps/esm-agenda-app          # shell + uniquement cette app
 # ou, pour avoir TOUTES les apps (plus lourd) : yarn start
 # Avec le proxy nginx de la Phase 1 :
-yarn run:egen develop --sources packages/apps/esm-agenda-app --backend http://localhost:8090 --api-url /egen --spa-path /egen/spa
+yarn run:egen develop --sources packages/apps/esm-agenda-app --backend http://localhost:8090 --api-url /egen --spa-path /egen
 ```
 
-> **⚠ À VÉRIFIER** les valeurs exactes de `--api-url`/`--spa-path` attendues par ton shell : les défauts du CLI sont `/egen-civitas/` et `/egen-civitas/spa/`, alors que `example.env` du Core utilise `/egen` et `/egen/spa`. Reprends celles de tes scripts habituels.
+> **⚠ À VÉRIFIER** les valeurs exactes de `--api-url`/`--spa-path` attendues par ton shell : les défauts du CLI sont `/egen-civitas/` et `/egen/`, alors que `example.env` du Core utilise `/egen` et `/egen`. Reprends celles de tes scripts habituels.
 
-Ouvre `/egen/spa/agenda` : tu dois voir « Agenda — en construction ». Si tu vois la **page 404**, c'est la Phase 5.1 (regex) qui manque — fais-la maintenant.
+Ouvre `/egen/agenda` : tu dois voir « Agenda — en construction ». Si tu vois la **page 404**, c'est la Phase 5.1 (regex) qui manque — fais-la maintenant.
 
 #### 3.8 Vérification de la phase 3
 
@@ -900,7 +900,7 @@ yarn workspace @egen/esm-agenda-app add zod
 
 Avec la pile de la Phase 1 + gateway Phase 2 (`AGENDA_DEV_USER` actif) :
 
-1. `/egen/spa/agenda` s'affiche, calendrier en mois, **aucune erreur console**.
+1. `/egen/agenda` s'affiche, calendrier en mois, **aucune erreur console**.
 2. Onglet réseau : les appels partent vers `/egen/agenda-api/v1/calendars` et `…/events?…` avec **`X-Tenant-ID`** si un tenant est actif.
 3. Créer un événement → il apparaît ; recharger → il persiste.
 4. Naviguer vers `/home` puis `/annuaire` **sans recharger** : aucun changement visuel (anti-fuite CSS).
@@ -1418,7 +1418,7 @@ Lancement du shell de dev contre cette pile (⚠ adapter `--api-url`/`--spa-path
 
 ```bash
 yarn run:egen develop --sources packages/apps/esm-agenda-app \
-  --backend http://localhost:8090 --api-url /egen --spa-path /egen/spa
+  --backend http://localhost:8090 --api-url /egen --spa-path /egen
 ```
 
 ### A.3 — Gateway : `apps/api/src/egen-auth.ts`

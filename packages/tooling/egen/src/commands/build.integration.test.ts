@@ -34,7 +34,7 @@ function defaultArgs(overrides: Partial<BuildArgs> = {}): BuildArgs {
     target: join(createTempDir(), 'dist'),
     registry: 'https://registry.npmjs.org/',
     defaultLocale: '',
-    spaPath: '/egen-civitas/spa/',
+    spaPath: '/egen/',
     apiUrl: '/egen-civitas/',
     pageTitle: 'Egen',
     configUrls: ['https://example.com/config.json'],

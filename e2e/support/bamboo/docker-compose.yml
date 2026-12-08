@@ -30,7 +30,7 @@ services:
   frontend:
     image: egen/egen-reference-application-3-frontend:${TAG:-nightly}
     environment:
-      SPA_PATH: /egen/spa
+      SPA_PATH: /egen
       API_URL: /egen
       SPA_CONFIG_URLS:
     healthcheck:

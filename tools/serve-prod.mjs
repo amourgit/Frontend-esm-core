@@ -31,6 +31,7 @@ import { formatReport, loadExternalApps } from './external-apps.mjs';
 import { assertCtxEnv } from './ctx-env.mjs';
 import { EMBED_APP_NAME, buildEmbedConfig } from './embed-apps.mjs';
 import { RuntimeConfigError, buildConfigUrls, loadRuntimeConfig } from './runtime-config.mjs';
+import { egenPath } from './egen-paths.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const log = (...a) => console.log('[egen-prod]', ...a);
@@ -52,11 +53,11 @@ assertCtxEnv(env, { source: 'process.env, .env.production et .env' });
 const trim = (s) => s.replace(/\/+$/, '');
 const PORT = Number(env.PORT || 8080);
 const HOST = env.HOST || '0.0.0.0';
-const SPA = trim(env.EGEN_SPA_PATH || '/egen-civitas/spa');
+const SPA = egenPath(env, 'EGEN_SPA_PATH');
 // Service worker Workbox du shell (détection des nouveaux déploiements + mode hors ligne).
 // Le fichier vit dans le dist du shell ; EGEN_SERVICE_WORKER=false pour désactiver.
 const SERVICE_WORKER = !['false', '0', 'no'].includes(String(env.EGEN_SERVICE_WORKER ?? '').toLowerCase());
-const API = trim(env.EGEN_API_URL || '/egen-civitas');
+const API = egenPath(env, 'EGEN_API_URL');
 const BACKEND = env.EGEN_BACKEND ? new URL(env.EGEN_BACKEND) : null;
 const OFFLINE = env.EGEN_OFFLINE === 'true';
 // Alias d'import map : namespace i18n/config des apps internes (`@egen-civitas/<app>`) -> nom du paquet
@@ -242,10 +243,7 @@ const indexHtml = readFileSync(join(SHELL, 'index.html'), 'utf8')
   .replace(
     /<script>initializeSpa\([\s\S\n]*<\/script>/m,
     `<script>${oidcBootstrapJs}</script><script>Object.assign(window, ${JSON.stringify(overrides)});initializeSpa({apiUrl:${JSON.stringify(API)},spaPath:${JSON.stringify(SPA)},env:"production",offline:${OFFLINE},serviceWorker:${SERVICE_WORKER && existsSync(join(SHELL, 'service-worker.js'))},configUrls:${JSON.stringify(CONFIG_URLS)}});</script>`,
-  )
-  .replace(/(href|src)="\/egen-civitas\/spa/g, `$1="${SPA}`)
-  .replace(/(href|src)="\/egen\/spa/g, `$1="${SPA}`);
-
+  );
 // ── Statique ────────────────────────────────────────────────────────────────
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',

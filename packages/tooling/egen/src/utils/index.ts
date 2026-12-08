@@ -5,6 +5,7 @@ export * from './importmap';
 export * from './log-hub';
 export * from './logger';
 export * from './packages';
+export * from './paths';
 export * from './port';
 export * from './untar';
 export * from './types';

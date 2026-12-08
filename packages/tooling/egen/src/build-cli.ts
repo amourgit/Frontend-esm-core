@@ -12,6 +12,8 @@ import {
   logFail,
   mergeImportmapAndRoutes,
   proxyImportmapAndRoutes,
+  requireEnvPath,
+  resolvePathEnv,
   resolveBrandDir,
   resolvePackages,
   runProject,
@@ -96,13 +98,13 @@ export function buildCli(y: Argv) {
           type: 'string',
         })
         .option('spa-path', {
-          default: '/egen-civitas/spa/',
-          describe: 'The path of the application on the target server.',
+          describe:
+            'The path of the application on the target server. Defaults to EGEN_SPA_PATH from the environment (.env).',
           type: 'string',
         })
         .option('api-url', {
-          default: '/egen-civitas/',
-          describe: 'The URL of the API. Can be a path if the API is on the same target server.',
+          describe:
+            'The URL of the API. Can be a path if the API is on the same target server. Defaults to EGEN_API_URL from the environment (.env).',
           type: 'string',
         })
         .option('open', {
@@ -164,6 +166,11 @@ export function buildCli(y: Argv) {
           type: 'boolean',
         }),
     async (args) => {
+      // Chemins EGEN_* : drapeau CLI > variables d'environnement (.env) — jamais de valeur en dur.
+      const pathEnv = resolvePathEnv(process.cwd(), 'development');
+      const spaPath = args.spaPath ?? requireEnvPath(pathEnv, 'EGEN_SPA_PATH');
+      const apiUrl = args.apiUrl ?? requireEnvPath(pathEnv, 'EGEN_API_URL');
+
       let port: number;
       if (args.port === undefined) {
         port = await getAvailablePort(8081);
@@ -216,12 +223,14 @@ export function buildCli(y: Argv) {
         configUrls: args['config-url'],
         configFiles: args['config-file'],
         ...args,
+        spaPath,
+        apiUrl,
         port,
         logsPort,
         ...proxyImportmapAndRoutes(
-          await mergeImportmapAndRoutes(importmapAndRoutes, locallyRun, args.backend, args.spaPath),
+          await mergeImportmapAndRoutes(importmapAndRoutes, locallyRun, args.backend, spaPath),
           args.backend,
-          args.spaPath,
+          spaPath,
           // Apps started locally must never be rewritten as if they were served by the backend.
           Object.keys(locallyRun.importMap),
         ),
@@ -262,8 +271,8 @@ export function buildCli(y: Argv) {
           coerce: (arg) => resolve(process.cwd(), arg),
         })
         .option('spa-path', {
-          default: '/egen-civitas/spa/',
-          describe: 'The path of the application on the target server.',
+          describe:
+            'The path of the application on the target server. Defaults to EGEN_SPA_PATH from the environment (.env).',
           type: 'string',
         })
         .option('page-title', {
@@ -271,8 +280,8 @@ export function buildCli(y: Argv) {
           describe: 'The title of the web app usually displayed in the browser tab.',
         })
         .option('api-url', {
-          default: '/egen-civitas/',
-          describe: 'The URL of the API. Can be a path if the API is on the same target server.',
+          describe:
+            'The URL of the API. Can be a path if the API is on the same target server. Defaults to EGEN_API_URL from the environment (.env).',
           type: 'string',
         })
         .option('config-url', {
@@ -326,15 +335,24 @@ export function buildCli(y: Argv) {
           type: 'array',
           coerce: (arg: Array<string>) => arg.map((p) => resolve(process.cwd(), p)),
         }),
-    async (args) =>
-      runCommand('runBuild', {
+    async (args) => {
+      // Chemins EGEN_* : drapeau CLI > variables d'environnement (.env du mode visé) — jamais de valeur en dur.
+      // L'obligation effective est vérifiée plus bas (config bundler / cibles natives) : spaPath ne sert
+      // qu'au web, apiUrl reste exigée pour toutes les cibles.
+      const pathEnv = resolvePathEnv(process.cwd(), args.env || 'production');
+      const spaPath = args.spaPath ?? pathEnv.EGEN_SPA_PATH;
+      const apiUrl = args.apiUrl ?? pathEnv.EGEN_API_URL;
+      return runCommand('runBuild', {
         ...args,
+        spaPath,
+        apiUrl,
         configUrls: args['config-url'],
         configPaths: args['config-path'],
         assets: args['asset'],
         // yargs ne type pas `choices` : la valeur est déjà restreinte à web | android | ios à l'exécution.
         platform: args.platform as 'web' | 'android' | 'ios',
-      }),
+      });
+    },
   );
 
   y.command(

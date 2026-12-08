@@ -11,7 +11,8 @@
  *  - `EGEN_DEV_NO_AUTH` : la valeur de `resolvePublicEnv()` (fichiers `.env*` compris), pas `process.env` seul.
  * Sans cela, un `.env` pourrait réactiver le bypass d'authentification dans un artefact natif sans que le build échoue.
  *
- * Par défaut (`EGEN_TARGET` absent ou vide) le résultat reproduit exactement le comportement Web antérieur (règle R2).
+ * Par défaut (`EGEN_TARGET` absent ou vide) la cible est `web` ; elle exige `EGEN_PUBLIC_PATH`
+ * (jamais de valeur en dur : .env ou environnement, sinon erreur).
  */
 const { removeTrailingSlash, isMeaningfulImportmap, isMeaningfulRoutesRegistry } = require('./helpers');
 
@@ -20,8 +21,6 @@ const TARGETS = Object.freeze(['web', 'android', 'ios']);
 
 /** Chemin public de l'artefact natif : constante, jamais lue dans l'environnement (cf. piège `EGEN_PUBLIC_PATH=''`). */
 const NATIVE_PUBLIC_PATH = '/app';
-
-const WEB_DEFAULT_PUBLIC_PATH = '/egen-civitas/spa';
 
 /**
  * CSP de départ de la cible native (proposition à valider sur appareil, cf. tâche B5).
@@ -124,7 +123,7 @@ function validateNative(env) {
  * @typedef {Object} TargetConfig
  * @property {'web' | 'android' | 'ios'} target
  * @property {boolean} native Vrai pour toute cible autre que `web`.
- * @property {string} publicPath Sans slash final. Web : `EGEN_PUBLIC_PATH` ou `/egen-civitas/spa` ; natif : `/app`.
+ * @property {string} publicPath Sans slash final. Web : `EGEN_PUBLIC_PATH` (obligatoire) ; natif : `/app`.
  * @property {boolean} serviceWorker Web : `EGEN_OFFLINE === 'enable'` ; natif : toujours faux.
  * @property {boolean} offlineData Web : `EGEN_OFFLINE === 'enable'` ; natif : sauf `EGEN_OFFLINE_DATA === 'disable'`.
  * @property {'inline' | 'url'} importmapMode Web : `inline` si l'import map est significative, sinon `url` ; natif : `inline`.
@@ -149,11 +148,19 @@ function resolveTarget(env) {
   }
 
   if (target === 'web') {
+    // EGEN_PUBLIC_PATH : jamais de valeur en dur — .env ou environnement, sinon le build est refusé.
+    const publicPathEnv = typeof env.EGEN_PUBLIC_PATH === 'string' ? env.EGEN_PUBLIC_PATH.trim() : '';
+    if (!publicPathEnv) {
+      throw new Error(
+        "EGEN_PUBLIC_PATH est obligatoire pour la cible « web » mais n'est pas définie. " +
+          'La définir dans le .env du projet (ou .env.<mode>), ou dans l\'environnement.',
+      );
+    }
     const offline = env.EGEN_OFFLINE === 'enable';
     return Object.freeze({
       target,
       native: false,
-      publicPath: removeTrailingSlash(env.EGEN_PUBLIC_PATH || WEB_DEFAULT_PUBLIC_PATH),
+      publicPath: removeTrailingSlash(publicPathEnv),
       serviceWorker: offline,
       offlineData: offline,
       importmapMode: isMeaningfulImportmap(env.EGEN_ESM_IMPORTMAP) ? 'inline' : 'url',

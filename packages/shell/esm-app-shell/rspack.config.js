@@ -39,7 +39,14 @@ const allowedSuffixes = ['-app', '-widgets'];
 const { ModuleFederationPlugin } = container;
 
 const egenAddCookie = process.env.EGEN_ADD_COOKIE;
-const egenApiUrl = removeTrailingSlash(process.env.EGEN_API_URL || '/egen');
+// EGEN_API_URL : jamais de valeur en dur — .env (chargé ci-dessus) ou environnement, sinon le build est refusé.
+if (!process.env.EGEN_API_URL || !process.env.EGEN_API_URL.trim()) {
+  throw new Error(
+    'EGEN_API_URL est obligatoire mais n\'est pas définie. ' +
+      'La définir dans le .env du projet (ou .env.<mode>), ou dans l\'environnement.',
+  );
+}
+const egenApiUrl = removeTrailingSlash(process.env.EGEN_API_URL.trim());
 // Default proxy target is localhost. Set EGEN_PROXY_TARGET in .env to point to your EGEN backend.
 const egenProxyTarget = process.env.EGEN_PROXY_TARGET || 'http://localhost:8082/';
 const egenPageTitle = process.env.EGEN_PAGE_TITLE || 'Egen';
@@ -214,7 +221,7 @@ module.exports = (env, argv = []) => {
   // Cible de build (web | android | ios) : seule source de vérité des différences entre cibles (tools/targets.js).
   // Appelée ici, et non en tête de fichier, car la validation native a besoin de valeurs RÉSOLUES : EGEN_ENV
   // (egenEnvironment) et EGEN_DEV_NO_AUTH (publicEnv, fichiers .env* compris), pas de process.env brut.
-  // Sans EGEN_TARGET, le résultat reproduit exactement le comportement Web antérieur.
+  // Sans EGEN_TARGET, la cible est « web » (EGEN_PUBLIC_PATH alors obligatoire).
   const target = resolveTarget({
     ...process.env,
     EGEN_ENV: egenEnvironment,

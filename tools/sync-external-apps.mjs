@@ -38,13 +38,23 @@
  * Options : --strict (code 1 si une app est rejetée) · --config <fichier> · --out <dossier> · --check
  */
 import { spawnSync } from 'node:child_process';
+import { createRequire } from 'node:module';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkApproved, checkConfig, checkEmbedManifest, checkIntentTable, checkLimits, describeDeclarationDrift } from './embed-apps.mjs';
 import { LOCK_FILE, LOCK_VERSION, formatReport, isSafeSegment, loadExternalApps, sha256 } from './external-apps.mjs';
+import { egenPath } from './egen-paths.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+
+// .env du projet : les chemins EGEN_* (EGEN_SPA_PATH, …) n'ont pas de valeur en dur dans le code.
+try {
+  const require = createRequire(import.meta.url);
+  require('dotenv').config({ path: join(ROOT, '.env') });
+} catch {
+  // dotenv absent : les variables doivent venir de l'environnement
+}
 const log = (...a) => console.log('[external-apps]', ...a);
 const fail = (msg) => { console.error('[external-apps] ✗', msg); process.exit(1); };
 
@@ -56,7 +66,7 @@ const CHECK = flag('--check');
 const STRICT = flag('--strict') || process.env.EGEN_EXTERNAL_STRICT === 'true';
 const CONFIG = resolve(ROOT, opt('--config') || process.env.EGEN_EXTERNAL_APPS || 'external-apps.json');
 const OUT = resolve(ROOT, opt('--out') || process.env.EGEN_EXTERNAL_DIR || 'external-apps');
-const SPA = (process.env.EGEN_SPA_PATH || '/egen-civitas/spa').replace(/\/+$/, '');
+const SPA = egenPath(process.env, 'EGEN_SPA_PATH');
 const ALLOW_HTTP = process.env.EGEN_EXTERNAL_ALLOW_HTTP === 'true';
 
 // ── configuration ───────────────────────────────────────────────────────────

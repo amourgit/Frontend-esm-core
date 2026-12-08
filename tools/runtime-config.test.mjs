@@ -54,7 +54,7 @@ test('un nom d’app vide est refusé', () => {
 });
 
 test('buildConfigUrls : rien par défaut (comportement historique)', () => {
-  assert.deepEqual(buildConfigUrls({ spa: '/egen-civitas/spa', hasFile: false }), []);
+  assert.deepEqual(buildConfigUrls({ spa: '/egen', hasFile: false }), []);
 });
 
 test('buildConfigUrls : fichier local puis URLs supplémentaires, espaces et vides ignorés', () => {
@@ -72,12 +72,14 @@ import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const SPA = '/egen-civitas/spa';
+const SPA = '/egen';
+// EGEN_SPA_PATH/EGEN_API_URL sont obligatoires (plus de valeur en dur) : on les fournit explicitement.
+const SPA_ENV = { EGEN_SPA_PATH: SPA, EGEN_API_URL: '/egen-civitas' };
 
 function serverRoot() {
   const root = mkdtempSync(join(tmpdir(), 'egen-sp-'));
   mkdirSync(join(root, 'tools'));
-  for (const f of ['serve-prod.mjs', 'ctx-env.mjs', 'external-apps.mjs', 'embed-apps.mjs', 'runtime-config.mjs', 'oidc-bootstrap.js']) cpSync(join(HERE, f), join(root, 'tools', f));
+  for (const f of ['serve-prod.mjs', 'ctx-env.mjs', 'external-apps.mjs', 'embed-apps.mjs', 'runtime-config.mjs', 'egen-paths.mjs', 'oidc-bootstrap.js']) cpSync(join(HERE, f), join(root, 'tools', f));
   // app interne minimale (serve-prod refuse de démarrer sans aucune app compilée)
   const app = join(root, 'packages/apps/esm-int-app');
   mkdirSync(join(app, 'dist'), { recursive: true });
@@ -105,7 +107,7 @@ test('serve-prod : sans EGEN_CONFIG_FILE, configUrls reste vide et config.json a
   const root = serverRoot();
   const port = 19000 + Math.floor(Math.random() * 900);
   const child = spawn(process.execPath, [join(root, 'tools/serve-prod.mjs')], {
-    env: { ...process.env, PORT: String(port), HOST: '127.0.0.1', EGEN_SHELL_DIR: join(root, 'shell') },
+    env: { ...process.env, ...SPA_ENV, PORT: String(port), HOST: '127.0.0.1', EGEN_SHELL_DIR: join(root, 'shell') },
     stdio: 'ignore',
   });
   try {
@@ -124,7 +126,7 @@ test('serve-prod : EGEN_CONFIG_FILE est servi (no-store) et déclaré dans confi
   writeFileSync(file, JSON.stringify(conf));
   const port = 19000 + Math.floor(Math.random() * 900);
   const child = spawn(process.execPath, [join(root, 'tools/serve-prod.mjs')], {
-    env: { ...process.env, PORT: String(port), HOST: '127.0.0.1', EGEN_SHELL_DIR: join(root, 'shell'), EGEN_CONFIG_FILE: 'egen-config.json', EGEN_CONFIG_URLS: '/autre.json' },
+    env: { ...process.env, ...SPA_ENV, PORT: String(port), HOST: '127.0.0.1', EGEN_SHELL_DIR: join(root, 'shell'), EGEN_CONFIG_FILE: 'egen-config.json', EGEN_CONFIG_URLS: '/autre.json' },
     stdio: 'ignore',
   });
   try {
@@ -143,7 +145,7 @@ test('serve-prod : un EGEN_CONFIG_FILE invalide empêche le démarrage (code 1, 
   const root = serverRoot();
   writeFileSync(join(root, 'bad.json'), JSON.stringify({ '@a/b': 'pas un objet' }));
   const r = spawnSync(process.execPath, [join(root, 'tools/serve-prod.mjs')], {
-    env: { ...process.env, PORT: '19999', EGEN_SHELL_DIR: join(root, 'shell'), EGEN_CONFIG_FILE: 'bad.json' },
+    env: { ...process.env, ...SPA_ENV, PORT: '19999', EGEN_SHELL_DIR: join(root, 'shell'), EGEN_CONFIG_FILE: 'bad.json' },
     encoding: 'utf8',
     timeout: 15000,
   });

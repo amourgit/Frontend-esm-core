@@ -10,7 +10,7 @@ import { describeDeclarationDrift, EMBED_APP_NAME, REMOVED_CAPABILITIES, allowed
 import { LOCK_FILE, LOCK_VERSION, RESERVED_ROUTES, loadExternalApps, sha256 } from './external-apps.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const SPA = '/egen-civitas/spa';
+const SPA = '/egen';
 const tmp = () => mkdtempSync(join(tmpdir(), 'egen-embed-'));
 
 const manifest = (over = {}) => ({
@@ -201,12 +201,14 @@ test('chargeur : une entrée embed n’émet pas l’avertissement « aucun rout
 function syncRoot(cfg, m = manifest()) {
   const root = tmp();
   mkdirSync(join(root, 'tools'));
-  for (const f of ['sync-external-apps.mjs', 'external-apps.mjs', 'embed-apps.mjs']) cpSync(join(HERE, f), join(root, 'tools', f));
+  for (const f of ['sync-external-apps.mjs', 'external-apps.mjs', 'embed-apps.mjs', 'egen-paths.mjs']) cpSync(join(HERE, f), join(root, 'tools', f));
   writeFileSync(join(root, 'egen-config.json'), JSON.stringify(m));
   writeFileSync(join(root, 'external-apps.json'), JSON.stringify(cfg));
   return root;
 }
-const runSync = (root, ...args) => spawnSync(process.execPath, [join(root, 'tools/sync-external-apps.mjs'), ...args], { cwd: root, encoding: 'utf8', env: { ...process.env, EGEN_EXTERNAL_DIR: '', EGEN_EXTERNAL_APPS: '' } });
+// EGEN_SPA_PATH/EGEN_API_URL sont obligatoires (plus de valeur en dur) : on les fournit explicitement.
+const SPA_ENV = { EGEN_SPA_PATH: '/egen', EGEN_API_URL: '/egen-civitas' };
+const runSync = (root, ...args) => spawnSync(process.execPath, [join(root, 'tools/sync-external-apps.mjs'), ...args], { cwd: root, encoding: 'utf8', env: { ...process.env, ...SPA_ENV, EGEN_EXTERNAL_DIR: '', EGEN_EXTERNAL_APPS: '' } });
 
 test('sync : écrit le manifeste figé et le verrou ; check conforme puis dérive détectée', () => {
   const root = syncRoot({ embed: [{ manifest: './egen-config.json', grants: { notifications: {} }, limits: { requestsPerSecond: 50 }, config: { studioApi: 'https://api.exemple.org' } }] });
@@ -482,7 +484,7 @@ async function waitFor(url, tries = 50) {
 async function withServer({ embedAppBuilt }, fn) {
   const root = tmp();
   mkdirSync(join(root, 'tools'));
-  for (const f of ['serve-prod.mjs', 'ctx-env.mjs', 'external-apps.mjs', 'embed-apps.mjs', 'runtime-config.mjs', 'oidc-bootstrap.js']) cpSync(join(HERE, f), join(root, 'tools', f));
+  for (const f of ['serve-prod.mjs', 'ctx-env.mjs', 'external-apps.mjs', 'embed-apps.mjs', 'runtime-config.mjs', 'egen-paths.mjs', 'oidc-bootstrap.js']) cpSync(join(HERE, f), join(root, 'tools', f));
   const mkApp = (dir, name, pages) => {
     mkdirSync(join(root, 'packages/apps', dir, 'dist'), { recursive: true });
     mkdirSync(join(root, 'packages/apps', dir, 'src'), { recursive: true });
@@ -501,7 +503,7 @@ async function withServer({ embedAppBuilt }, fn) {
   writeFileSync(join(ext, 'embed/manifests/m.json'), raw);
   writeFileSync(join(ext, LOCK_FILE), JSON.stringify({ lockVersion: LOCK_VERSION, apps: { [m.name]: { kind: 'embed', version: m.version, manifestFile: 'embed/manifests/m.json', manifestSha256: sha256(raw), approved: APPROVED } } }));
   const port = 18000 + Math.floor(Math.random() * 1000);
-  const child = spawn(process.execPath, [join(root, 'tools/serve-prod.mjs')], { env: { ...process.env, PORT: String(port), HOST: '127.0.0.1', EGEN_SHELL_DIR: join(root, 'shell') }, stdio: 'ignore' });
+  const child = spawn(process.execPath, [join(root, 'tools/serve-prod.mjs')], { env: { ...process.env, ...SPA_ENV, PORT: String(port), HOST: '127.0.0.1', EGEN_SHELL_DIR: join(root, 'shell') }, stdio: 'ignore' });
   try {
     await waitFor(`http://127.0.0.1:${port}/healthz`);
     await fn(`http://127.0.0.1:${port}${SPA}`);

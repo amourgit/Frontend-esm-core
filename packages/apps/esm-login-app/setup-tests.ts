@@ -16,7 +16,7 @@ const { getComputedStyle } = window;
 window.getComputedStyle = (element) => getComputedStyle(element);
 window.egenBase = '/egen';
 window.spaBase = '/spa';
-window.getEgenSpaBase = () => '/egen/spa/';
+window.getEgenSpaBase = () => '/egen/';
 window.HTMLElement.prototype.scrollIntoView = vi.fn();
 
 // happy-dom ≥ 20.8 implémente l'API Web Animations : framer-motion l'utilise alors et, à chaque démontage,

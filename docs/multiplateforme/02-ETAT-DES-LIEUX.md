@@ -132,7 +132,7 @@ ont été abandonnés pour des raisons mesurées (voir `docs/dev-lien-local-fram
 - Le bundle est `dist/egen-<nom>.js` (champ `browser` du `package.json`), conteneur Module Federation ; `main` vaut
   `src/index.ts`.
 - `tools/serve-prod.mjs` (Web uniquement) : lit les `package.json` et `src/routes.json` de **toutes** les apps, génère
-  l'import map (`<nom du paquet>` → `/egen-civitas/spa/apps/<dossier>/<fichier>`) et le registre de routes (chaque
+  l'import map (`<nom du paquet>` → `/egen/apps/<dossier>/<fichier>`) et le registre de routes (chaque
   `routes.json` + `version`), sert le shell précompilé du paquet `esm-app-shell` (donc la construction **Web**), les
   `dist/` des apps, et peut relayer l'API.
 - **Il n'existe aucun artefact natif** : rien dans le core ne construit le shell avec `EGEN_TARGET=android|ios`.

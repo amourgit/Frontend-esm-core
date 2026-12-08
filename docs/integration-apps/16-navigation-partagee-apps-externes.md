@@ -11,7 +11,7 @@ L'URL du Core reste la **source de vérité**, comme pour les apps internes (Sin
 
 ```
 <base du SPA>/<route de la page>/<chemin interne de l'app>?requête#fragment
-/egen/spa/penpot/dashboard/recent?team-id=42
+/egen/penpot/dashboard/recent?team-id=42
 ```
 
 Les deux côtés se parlent par le pont `postMessage` existant (`@egen-civitas/esm-nextjs-utils`). Le protocole reste en version 1 : les nouveaux messages sont **additifs** et un message inconnu est ignoré, donc une app ou un Core plus ancien continue de fonctionner à l'identique.

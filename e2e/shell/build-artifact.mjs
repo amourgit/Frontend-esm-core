@@ -18,7 +18,7 @@ if (!['android', 'ios', 'web'].includes(target)) {
 }
 const out = join(root, 'e2e/shell/.artifact', target);
 
-const imports = { '@e2e/fake': target === 'web' ? '/egen-civitas/spa/e2e-fake.js' : '/app/e2e-fake.js' };
+const imports = { '@e2e/fake': target === 'web' ? '/egen/e2e-fake.js' : '/app/e2e-fake.js' };
 const routes = {
   '@e2e/fake': { platforms: [target], pages: [{ component: 'root', route: 'e2e' }] },
   '@e2e/ios-only': { platforms: ['ios'], pages: [{ component: 'root', route: 'ios' }] },

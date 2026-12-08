@@ -19,12 +19,15 @@ const validNative = (overrides: Env = {}): Env => ({
   ...overrides,
 });
 
-describe('resolveTarget — web (non-régression : défauts identiques à l’existant)', () => {
-  it('sans aucune variable : comportement Web historique', () => {
-    expect(resolveTarget({})).toEqual({
+/** Environnement web valide : EGEN_PUBLIC_PATH est obligatoire (jamais de valeur en dur). */
+const validWeb = (overrides: Env = {}): Env => ({ EGEN_PUBLIC_PATH: '/egen', ...overrides });
+
+describe('resolveTarget — web', () => {
+  it('avec EGEN_PUBLIC_PATH : configuration Web attendue', () => {
+    expect(resolveTarget(validWeb())).toEqual({
       target: 'web',
       native: false,
-      publicPath: '/egen-civitas/spa',
+      publicPath: '/egen',
       serviceWorker: false,
       offlineData: false,
       importmapMode: 'url',
@@ -36,30 +39,38 @@ describe('resolveTarget — web (non-régression : défauts identiques à l’ex
     });
   });
 
+  it.each([undefined, '', '   '])('EGEN_PUBLIC_PATH=%j → erreur (obligatoire, jamais de repli en dur)', (value) => {
+    expect(() => resolveTarget({ EGEN_PUBLIC_PATH: value })).toThrow(/EGEN_PUBLIC_PATH/);
+  });
+
   it.each([undefined, ''])('EGEN_TARGET=%j équivaut à web', (value) => {
-    expect(resolveTarget({ EGEN_TARGET: value }).target).toBe('web');
+    expect(resolveTarget(validWeb({ EGEN_TARGET: value })).target).toBe('web');
   });
 
   it.each([
-    ['/egen-civitas/spa', '/egen-civitas/spa'],
+    ['/egen', '/egen'],
     ['/custom/spa/', '/custom/spa'],
     ['/custom/spa///', '/custom/spa'],
     ['/', ''],
-    ['', '/egen-civitas/spa'], // piège connu : la chaîne vide retombe sur le défaut
-    [undefined, '/egen-civitas/spa'],
   ])('EGEN_PUBLIC_PATH=%j → publicPath %j', (input, expected) => {
-    expect(resolveTarget({ EGEN_PUBLIC_PATH: input }).publicPath).toBe(expected);
+    expect(resolveTarget(validWeb({ EGEN_PUBLIC_PATH: input })).publicPath).toBe(expected);
   });
 
   it('EGEN_OFFLINE=enable active service worker ET données hors ligne ; toute autre valeur : aucun des deux', () => {
-    expect(resolveTarget({ EGEN_OFFLINE: 'enable' })).toMatchObject({ serviceWorker: true, offlineData: true });
+    expect(resolveTarget(validWeb({ EGEN_OFFLINE: 'enable' }))).toMatchObject({
+      serviceWorker: true,
+      offlineData: true,
+    });
     for (const value of [undefined, '', 'disable', 'true', 'ENABLE']) {
-      expect(resolveTarget({ EGEN_OFFLINE: value })).toMatchObject({ serviceWorker: false, offlineData: false });
+      expect(resolveTarget(validWeb({ EGEN_OFFLINE: value }))).toMatchObject({
+        serviceWorker: false,
+        offlineData: false,
+      });
     }
   });
 
   it('EGEN_OFFLINE_DATA est ignoré en web', () => {
-    expect(resolveTarget({ EGEN_OFFLINE_DATA: 'disable', EGEN_OFFLINE: 'enable' }).offlineData).toBe(true);
+    expect(resolveTarget(validWeb({ EGEN_OFFLINE_DATA: 'disable', EGEN_OFFLINE: 'enable' })).offlineData).toBe(true);
   });
 
   it.each([
@@ -70,7 +81,7 @@ describe('resolveTarget — web (non-régression : défauts identiques à l’ex
     [IMPORTMAP, 'inline'],
     ['pas du json', 'inline'], // on ne devine pas : le parsing échouera, de façon explicite, côté client
   ])('import map %j → mode %s (même règle que isMeaningfulImportmap)', (value, mode) => {
-    expect(resolveTarget({ EGEN_ESM_IMPORTMAP: value }).importmapMode).toBe(mode);
+    expect(resolveTarget(validWeb({ EGEN_ESM_IMPORTMAP: value })).importmapMode).toBe(mode);
   });
 
   it.each([
@@ -78,17 +89,17 @@ describe('resolveTarget — web (non-régression : défauts identiques à l’ex
     ['{}', 'url'],
     [ROUTES, 'inline'],
   ])('routes %j → mode %s', (value, mode) => {
-    expect(resolveTarget({ EGEN_ROUTES: value }).routesMode).toBe(mode);
+    expect(resolveTarget(validWeb({ EGEN_ROUTES: value })).routesMode).toBe(mode);
   });
 
   it('n’impose aucune validation native : bypass d’auth, API relative et EGEN_ENV=development restent permis', () => {
     expect(() =>
-      resolveTarget({ EGEN_DEV_NO_AUTH: 'true', EGEN_API_URL: '/egen', EGEN_ENV: 'development' }),
+      resolveTarget(validWeb({ EGEN_DEV_NO_AUTH: 'true', EGEN_API_URL: '/egen', EGEN_ENV: 'development' })),
     ).not.toThrow();
   });
 
   it('le résultat est figé (immuable)', () => {
-    const config = resolveTarget({});
+    const config = resolveTarget(validWeb());
     expect(Object.isFrozen(config)).toBe(true);
   });
 });
@@ -192,7 +203,9 @@ describe('resolveTarget — erreurs', () => {
 
   it('web + URL d’import map / routes : toujours permis (mode url historique)', () => {
     expect(() =>
-      resolveTarget({ EGEN_ESM_IMPORTMAP_URL: 'https://cdn.exemple.ga/im.json', EGEN_ROUTES_URL: '/routes.json' }),
+      resolveTarget(
+        validWeb({ EGEN_ESM_IMPORTMAP_URL: 'https://cdn.exemple.ga/im.json', EGEN_ROUTES_URL: '/routes.json' }),
+      ),
     ).not.toThrow();
   });
 
@@ -236,7 +249,7 @@ describe('resolveTarget — pureté', () => {
     const before = process.env.EGEN_TARGET;
     process.env.EGEN_TARGET = 'ios'; // serait une erreur de validation si la fonction le lisait
     try {
-      expect(resolveTarget({}).target).toBe('web');
+      expect(resolveTarget(validWeb()).target).toBe('web');
     } finally {
       if (before === undefined) delete process.env.EGEN_TARGET;
       else process.env.EGEN_TARGET = before;
@@ -257,7 +270,7 @@ describe('targetWindowBridge — pont build → window.egenTarget', () => {
   const SENSITIVE_NAME = /secret|private|password|token|api_?key/i;
 
   it('web : rien n’est injecté (HTML Web inchangé ; l’absence de window.egenTarget vaut web)', () => {
-    expect(targetWindowBridge(resolveTarget({}))).toBeNull();
+    expect(targetWindowBridge(resolveTarget(validWeb()))).toBeNull();
   });
 
   it.each(['android', 'ios'])('%s : injecte uniquement egenTarget', (platform) => {

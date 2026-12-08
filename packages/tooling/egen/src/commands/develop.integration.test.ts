@@ -52,7 +52,7 @@ function defaultArgs(overrides: Partial<DevelopArgs> = {}): DevelopArgs {
     importmap: { type: 'inline', value: '{"imports":{}}' },
     routes: { type: 'inline', value: '{}' },
     watchedRoutesPaths: {},
-    spaPath: '/egen-civitas/spa',
+    spaPath: '/egen',
     apiUrl: '/egen',
     configUrls: [],
     configFiles: [],
@@ -84,7 +84,7 @@ async function startDevServer(args: DevelopArgs) {
 }
 
 describe('runDevelop', () => {
-  describe('with default spaPath (/egen-civitas/spa)', () => {
+  describe('with default spaPath (/egen)', () => {
     it('serves a rewritten index.html with development env and configUrls', async () => {
       const port = await getAvailablePort(19000);
       const baseUrl = await startDevServer(
@@ -94,7 +94,7 @@ describe('runDevelop', () => {
         }),
       );
 
-      const res = await fetch(`${baseUrl}/egen-civitas/spa/home`);
+      const res = await fetch(`${baseUrl}/egen/home`);
       expect(res.status).toBe(200);
       expect(res.headers.get('content-type')).toContain('text/html');
 
@@ -111,7 +111,7 @@ describe('runDevelop', () => {
       try {
         const port = await getAvailablePort(19000);
         const baseUrl = await startDevServer(defaultArgs({ port }));
-        const html = await (await fetch(`${baseUrl}/egen-civitas/spa/home`)).text();
+        const html = await (await fetch(`${baseUrl}/egen/home`)).text();
         // Défaut sûr du framework (.env.defaults) : le système de contexte est éteint.
         expect(html).toContain('"egenCtxMode":"off"');
       } finally {
@@ -124,7 +124,7 @@ describe('runDevelop', () => {
       process.env.EGEN_CTX_SPACE_PARAM = 'sp';
       const port = await getAvailablePort(19000);
       const baseUrl = await startDevServer(defaultArgs({ port }));
-      const html = await (await fetch(`${baseUrl}/egen-civitas/spa/home`)).text();
+      const html = await (await fetch(`${baseUrl}/egen/home`)).text();
       expect(html).toContain('"egenCtxMode":"full"');
       expect(html).toContain('"egenCtxSpaceParam":"sp"');
     }, 15_000);
@@ -134,7 +134,7 @@ describe('runDevelop', () => {
       const port = await getAvailablePort(19100);
       const baseUrl = await startDevServer(defaultArgs({ port, importmap: { type: 'inline', value: importmap } }));
 
-      const res = await fetch(`${baseUrl}/egen-civitas/spa/importmap.json`);
+      const res = await fetch(`${baseUrl}/egen/importmap.json`);
       expect(res.status).toBe(200);
       expect(res.headers.get('content-type')).toContain('application/json');
       expect(await res.text()).toBe(importmap);
@@ -145,7 +145,7 @@ describe('runDevelop', () => {
       const port = await getAvailablePort(19200);
       const baseUrl = await startDevServer(defaultArgs({ port, routes: { type: 'inline', value: routes } }));
 
-      const res = await fetch(`${baseUrl}/egen-civitas/spa/routes.registry.json`);
+      const res = await fetch(`${baseUrl}/egen/routes.registry.json`);
       expect(res.status).toBe(200);
       expect(await res.text()).toBe(routes);
     }, 15_000);
@@ -158,7 +158,7 @@ describe('runDevelop', () => {
       const port = await getAvailablePort(19300);
       const baseUrl = await startDevServer(defaultArgs({ port, configFiles: [configFile] }));
 
-      const res = await fetch(`${baseUrl}/egen-civitas/spa/__local_config__/my-config.json`);
+      const res = await fetch(`${baseUrl}/egen/__local_config__/my-config.json`);
       expect(res.status).toBe(200);
       expect(await res.json()).toEqual({ setting: 'value' });
     }, 15_000);
@@ -167,14 +167,14 @@ describe('runDevelop', () => {
       const port = await getAvailablePort(19400);
       const baseUrl = await startDevServer(defaultArgs({ port }));
 
-      const indexRes = await fetch(`${baseUrl}/egen-civitas/spa/home`);
+      const indexRes = await fetch(`${baseUrl}/egen/home`);
       const html = await indexRes.text();
 
       // Extract a CSS filename from the HTML and fetch it
       const cssMatch = /egen\.[a-f0-9]+\.css/.exec(html);
       expect(cssMatch).not.toBeNull();
 
-      const cssRes = await fetch(`${baseUrl}/egen-civitas/spa/${cssMatch![0]}`);
+      const cssRes = await fetch(`${baseUrl}/egen/${cssMatch![0]}`);
       expect(cssRes.status).toBe(200);
       expect(cssRes.headers.get('content-type')).toContain('css');
     }, 15_000);
@@ -186,7 +186,7 @@ describe('runDevelop', () => {
       const port = await getAvailablePort(19450);
       const baseUrl = await startDevServer(defaultArgs({ port }));
 
-      const res = await fetch(`${baseUrl}/egen-civitas/spa/favicon.ico`);
+      const res = await fetch(`${baseUrl}/egen/favicon.ico`);
 
       expect(res.status).toBe(200);
       expect(await res.text()).toBe('CLIENT-FAVICON');
@@ -199,7 +199,7 @@ describe('runDevelop', () => {
       const port = await getAvailablePort(19460);
       const baseUrl = await startDevServer(defaultArgs({ port }));
 
-      const res = await fetch(`${baseUrl}/egen-civitas/spa/icon-512.png`);
+      const res = await fetch(`${baseUrl}/egen/icon-512.png`);
 
       expect(res.status).toBe(200);
       expect(res.headers.get('content-type')).toContain('image/png');
@@ -209,7 +209,7 @@ describe('runDevelop', () => {
       const port = await getAvailablePort(19470);
       const baseUrl = await startDevServer(defaultArgs({ port }));
 
-      const res = await fetch(`${baseUrl}/egen-civitas/spa/favicon.ico`);
+      const res = await fetch(`${baseUrl}/egen/favicon.ico`);
 
       expect(res.status).toBe(200);
       expect(await res.text()).not.toBe('CLIENT-FAVICON');
@@ -222,7 +222,7 @@ describe('runDevelop', () => {
         defaultArgs({ port, importmap: { type: 'inline', value: customImportmap } }),
       );
 
-      const res = await fetch(`${baseUrl}/egen-civitas/spa/importmap.json`);
+      const res = await fetch(`${baseUrl}/egen/importmap.json`);
       const body = await res.text();
       expect(body).toBe(customImportmap);
     }, 15_000);

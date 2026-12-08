@@ -15,14 +15,14 @@ function entry(name: string, meta: Record<string, unknown>): AssignedExtension {
 const nav = (route: string) => ({ section: 'informations', route, label: route, workspaces: ['intranet'] });
 
 function goTo(path: string) {
-  window.history.pushState({}, '', `/egen-civitas/spa/${path}`);
+  window.history.pushState({}, '', `/egen/${path}`);
   act(() => {
     window.dispatchEvent(new Event('single-spa:routing-event'));
   });
 }
 
 beforeEach(() => {
-  window.history.pushState({}, '', '/egen-civitas/spa/informations/news');
+  window.history.pushState({}, '', '/egen/informations/news');
   vi.mocked(useAssignedExtensions).mockReturnValue([
     entry('news-1', {
       ...nav('informations/news'),

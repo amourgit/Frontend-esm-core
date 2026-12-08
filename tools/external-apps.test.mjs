@@ -9,7 +9,9 @@ import { fileURLToPath } from 'node:url';
 import { LOCK_FILE, LOCK_VERSION, checkRoutes, loadExternalApps, sha256, slugify } from './external-apps.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const SPA = '/egen-civitas/spa';
+const SPA = '/egen';
+// EGEN_SPA_PATH/EGEN_API_URL sont obligatoires (plus de valeur en dur) : on les fournit explicitement.
+const SPA_ENV = { EGEN_SPA_PATH: SPA, EGEN_API_URL: '/egen-civitas' };
 const tmp = () => mkdtempSync(join(tmpdir(), 'egen-ext-'));
 
 /** Fabrique un dossier d'apps externes + verrou. */
@@ -118,7 +120,7 @@ async function waitFor(url, tries = 40) {
 test('serve-prod : publie, héberge et recharge à chaud une app externe', async () => {
   const root = tmp();
   mkdirSync(join(root, 'tools'));
-  for (const f of ['serve-prod.mjs', 'ctx-env.mjs', 'external-apps.mjs', 'embed-apps.mjs', 'runtime-config.mjs', 'oidc-bootstrap.js']) cpSync(join(HERE, f), join(root, 'tools', f));
+  for (const f of ['serve-prod.mjs', 'ctx-env.mjs', 'external-apps.mjs', 'embed-apps.mjs', 'runtime-config.mjs', 'egen-paths.mjs', 'oidc-bootstrap.js']) cpSync(join(HERE, f), join(root, 'tools', f));
   // app interne minimale
   mkdirSync(join(root, 'packages/apps/esm-int-app/dist'), { recursive: true });
   mkdirSync(join(root, 'packages/apps/esm-int-app/src'), { recursive: true });
@@ -134,7 +136,7 @@ test('serve-prod : publie, héberge et recharge à chaud une app externe', async
 
   const port = 18000 + Math.floor(Math.random() * 1000);
   const child = spawn(process.execPath, [join(root, 'tools/serve-prod.mjs')], {
-    env: { ...process.env, PORT: String(port), HOST: '127.0.0.1', EGEN_SHELL_DIR: join(root, 'shell') },
+    env: { ...process.env, ...SPA_ENV, PORT: String(port), HOST: '127.0.0.1', EGEN_SHELL_DIR: join(root, 'shell') },
     stdio: 'ignore',
   });
   try {
@@ -210,7 +212,7 @@ test('le Core respecte la règle (28 apps)', async () => {
 test('serve-prod publie le frameworkRange de dist/routes.json', async () => {
   const root = tmp();
   mkdirSync(join(root, 'tools'));
-  for (const f of ['serve-prod.mjs', 'ctx-env.mjs', 'external-apps.mjs', 'embed-apps.mjs', 'runtime-config.mjs', 'oidc-bootstrap.js']) cpSync(join(HERE, f), join(root, 'tools', f));
+  for (const f of ['serve-prod.mjs', 'ctx-env.mjs', 'external-apps.mjs', 'embed-apps.mjs', 'runtime-config.mjs', 'egen-paths.mjs', 'oidc-bootstrap.js']) cpSync(join(HERE, f), join(root, 'tools', f));
   const app = join(root, 'packages/apps/esm-x-app');
   mkdirSync(join(app, 'dist'), { recursive: true });
   mkdirSync(join(app, 'src'), { recursive: true });
@@ -224,7 +226,7 @@ test('serve-prod publie le frameworkRange de dist/routes.json', async () => {
   const run = async (extraEnv) => {
     const port = 19000 + Math.floor(Math.random() * 900);
     const child = spawn(process.execPath, [join(root, 'tools/serve-prod.mjs')], {
-      env: { ...process.env, PORT: String(port), HOST: '127.0.0.1', EGEN_SHELL_DIR: join(root, 'shell'), ...extraEnv },
+      env: { ...process.env, ...SPA_ENV, PORT: String(port), HOST: '127.0.0.1', EGEN_SHELL_DIR: join(root, 'shell'), ...extraEnv },
       stdio: 'ignore',
     });
     try {

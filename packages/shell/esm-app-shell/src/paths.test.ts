@@ -2,8 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { SpaConfig } from '@egen-civitas/esm-framework/src/internal';
 import { resolveApiUrl, setupPaths } from './paths';
 
-const config = (overrides: Partial<SpaConfig>) =>
-  ({ apiUrl: '/egen', spaPath: '/egen-civitas/spa', ...overrides }) as SpaConfig;
+const config = (overrides: Partial<SpaConfig>) => ({ apiUrl: '/egen', spaPath: '/egen', ...overrides }) as SpaConfig;
 const fakeWindow = () => ({}) as unknown as Window;
 
 afterEach(() => {
@@ -27,10 +26,10 @@ describe('setupPaths (B6)', () => {
 
   it('web : base relative et chemin avec slash final inchangés', () => {
     const win = fakeWindow();
-    setupPaths(config({ spaPath: '/egen-civitas/spa/' }), win);
+    setupPaths(config({ spaPath: '/egen/' }), win);
 
     expect(win.egenBase).toBe('/egen');
-    expect(win.getEgenSpaBase()).toBe('/egen-civitas/spa/');
+    expect(win.getEgenSpaBase()).toBe('/egen/');
     expect(win.spaEnv).toBe('production');
   });
 
