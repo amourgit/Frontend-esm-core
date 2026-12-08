@@ -62,7 +62,7 @@
     "dayjs": "^1.11.10",
     "embla-carousel": "^8.0.0",
     "embla-carousel-autoplay": "^8.6.0",
-    "framer-motion": "^14.14.0",
+    "framer-motion": "^15.0.1",
     "lucide-react": "^1.82.0",
     "react-is": "^17.0.2",
     "recharts": "3.11.2",
