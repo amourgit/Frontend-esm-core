@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ItemVariant } from '@egen/ui-kit/components/examples/item-variant';
+import ItemVariant from '../../../../demos/examples/item-variant';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

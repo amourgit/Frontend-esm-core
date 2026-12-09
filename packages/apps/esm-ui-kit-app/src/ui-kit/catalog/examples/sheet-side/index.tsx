@@ -1,5 +1,5 @@
 import type React from 'react';
-import { SheetSide } from '@egen/ui-kit/components/examples/sheet-side';
+import SheetSide from '../../../../demos/examples/sheet-side';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

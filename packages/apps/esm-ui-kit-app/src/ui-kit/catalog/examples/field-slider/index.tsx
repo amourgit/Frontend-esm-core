@@ -1,5 +1,5 @@
 import type React from 'react';
-import { FieldSlider } from '@egen/ui-kit/components/examples/field-slider';
+import FieldSlider from '../../../../demos/examples/field-slider';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

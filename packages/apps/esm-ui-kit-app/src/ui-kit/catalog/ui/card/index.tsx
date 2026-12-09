@@ -1,5 +1,5 @@
 import type React from 'react';
-import { CardShowcase } from '@egen/ui-kit/components/examples/card-showcase';
+import CardShowcase from '../../../../demos/examples/card-showcase';
 import type { UiKitComponentEntry, UiKitPropDoc, UiKitVariant } from '../../../kit/types';
 
 // =============================================================================

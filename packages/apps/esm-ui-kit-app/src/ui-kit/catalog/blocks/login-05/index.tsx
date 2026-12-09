@@ -1,5 +1,5 @@
 import type React from 'react';
-import { LoginPage } from '@egen/ui-kit/components/blocks/login-05';
+import LoginPage from '../../../../demos/blocks/login-05/page';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

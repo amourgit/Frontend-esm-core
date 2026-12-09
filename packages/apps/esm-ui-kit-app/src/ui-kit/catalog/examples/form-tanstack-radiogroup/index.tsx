@@ -1,5 +1,5 @@
 import type React from 'react';
-import { FormTanstackRadioGroup } from '@egen/ui-kit/components/examples/form-tanstack-radiogroup';
+import FormTanstackRadioGroup from '../../../../demos/examples/form-tanstack-radiogroup';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

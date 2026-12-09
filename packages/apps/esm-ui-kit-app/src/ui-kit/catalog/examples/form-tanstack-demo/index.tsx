@@ -1,5 +1,5 @@
 import type React from 'react';
-import { BugReportForm } from '@egen/ui-kit/components/examples/form-tanstack-demo';
+import BugReportForm from '../../../../demos/examples/form-tanstack-demo';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

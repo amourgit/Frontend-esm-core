@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ProgressDemo } from '@egen/ui-kit/components/examples/progress-demo';
+import ProgressDemo from '../../../../demos/examples/progress-demo';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

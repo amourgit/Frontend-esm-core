@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ChartAreaInteractive } from '@egen/ui-kit/components/charts/chart-area-interactive';
+import { ChartAreaInteractive } from '../../../../demos/charts/chart-area-interactive';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

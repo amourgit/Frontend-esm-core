@@ -1,5 +1,5 @@
 import type React from 'react';
-import { TextareaWithText } from '@egen/ui-kit/components/examples/textarea-with-text';
+import TextareaWithText from '../../../../demos/examples/textarea-with-text';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

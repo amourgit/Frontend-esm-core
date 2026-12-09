@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ChartRadarLegend } from '@egen/ui-kit/components/charts/chart-radar-legend';
+import { ChartRadarLegend } from '../../../../demos/charts/chart-radar-legend';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

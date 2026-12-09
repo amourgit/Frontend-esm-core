@@ -1,5 +1,5 @@
 import type React from 'react';
-import { CardDemo } from '@egen/ui-kit/components/examples/card-demo';
+import CardDemo from '../../../../demos/examples/card-demo';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ChartTooltipLabelCustom } from '@egen/ui-kit/components/charts/chart-tooltip-label-custom';
+import { ChartTooltipLabelCustom } from '../../../../demos/charts/chart-tooltip-label-custom';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

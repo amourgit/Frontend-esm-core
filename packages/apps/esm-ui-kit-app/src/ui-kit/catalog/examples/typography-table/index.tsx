@@ -1,5 +1,5 @@
 import type React from 'react';
-import { TypographyTable } from '@egen/ui-kit/components/examples/typography-table';
+import TypographyTable from '../../../../demos/examples/typography-table';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

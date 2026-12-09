@@ -1,5 +1,5 @@
 import type React from 'react';
-import { FormFormischInput } from '@egen/ui-kit/components/examples/form-formisch-input';
+import FormFormischInput from '../../../../demos/examples/form-formisch-input';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

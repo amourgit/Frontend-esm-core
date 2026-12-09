@@ -1,5 +1,5 @@
 import type React from 'react';
-import { SpinnerBadge } from '@egen/ui-kit/components/examples/spinner-badge';
+import SpinnerBadge from '../../../../demos/examples/spinner-badge';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

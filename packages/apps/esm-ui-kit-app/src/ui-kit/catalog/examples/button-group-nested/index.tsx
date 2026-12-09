@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ButtonGroupNested } from '@egen/ui-kit/components/examples/button-group-nested';
+import ButtonGroupNested from '../../../../demos/examples/button-group-nested';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

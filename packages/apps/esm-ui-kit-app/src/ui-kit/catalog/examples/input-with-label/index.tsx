@@ -1,5 +1,5 @@
 import type React from 'react';
-import { InputWithLabel } from '@egen/ui-kit/components/examples/input-with-label';
+import InputWithLabel from '../../../../demos/examples/input-with-label';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

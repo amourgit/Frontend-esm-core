@@ -1,5 +1,5 @@
 import type React from 'react';
-import { FormFormischTextarea } from '@egen/ui-kit/components/examples/form-formisch-textarea';
+import FormFormischTextarea from '../../../../demos/examples/form-formisch-textarea';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

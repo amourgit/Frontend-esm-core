@@ -1,5 +1,5 @@
 import type React from 'react';
-import { AppSidebar } from '@egen/ui-kit/components/internal/sidebar-controlled';
+import AppSidebar from '../../../../demos/internal/sidebar-controlled';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

@@ -1,5 +1,5 @@
 import type React from 'react';
-import { FieldResponsive } from '@egen/ui-kit/components/examples/field-responsive';
+import FieldResponsive from '../../../../demos/examples/field-responsive';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

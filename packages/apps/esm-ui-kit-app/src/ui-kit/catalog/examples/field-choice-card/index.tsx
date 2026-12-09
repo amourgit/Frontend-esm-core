@@ -1,5 +1,5 @@
 import type React from 'react';
-import { FieldChoiceCard } from '@egen/ui-kit/components/examples/field-choice-card';
+import FieldChoiceCard from '../../../../demos/examples/field-choice-card';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ButtonSize } from '@egen/ui-kit/components/examples/button-size';
+import ButtonSize from '../../../../demos/examples/button-size';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

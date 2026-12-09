@@ -1,5 +1,5 @@
 import type React from 'react';
-import { AppSidebar } from '@egen/ui-kit/components/internal/sidebar-group-collapsible';
+import AppSidebar from '../../../../demos/internal/sidebar-group-collapsible';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

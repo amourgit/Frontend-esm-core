@@ -1,5 +1,5 @@
 import type React from 'react';
-import { FieldSwitch } from '@egen/ui-kit/components/examples/field-switch';
+import FieldSwitch from '../../../../demos/examples/field-switch';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

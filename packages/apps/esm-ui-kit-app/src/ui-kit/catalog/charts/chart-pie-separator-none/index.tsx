@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ChartPieSeparatorNone } from '@egen/ui-kit/components/charts/chart-pie-separator-none';
+import { ChartPieSeparatorNone } from '../../../../demos/charts/chart-pie-separator-none';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

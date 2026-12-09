@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ButtonDestructive } from '@egen/ui-kit/components/examples/button-destructive';
+import ButtonDestructive from '../../../../demos/examples/button-destructive';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

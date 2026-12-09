@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ChartLineMultiple } from '@egen/ui-kit/components/charts/chart-line-multiple';
+import { ChartLineMultiple } from '../../../../demos/charts/chart-line-multiple';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

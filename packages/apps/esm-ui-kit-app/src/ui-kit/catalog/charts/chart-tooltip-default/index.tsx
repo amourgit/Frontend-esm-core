@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ChartTooltipDefault } from '@egen/ui-kit/components/charts/chart-tooltip-default';
+import { ChartTooltipDefault } from '../../../../demos/charts/chart-tooltip-default';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

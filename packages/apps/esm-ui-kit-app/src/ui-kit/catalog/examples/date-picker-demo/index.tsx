@@ -1,5 +1,5 @@
 import type React from 'react';
-import { DatePickerDemo } from '@egen/ui-kit/components/examples/date-picker-demo';
+import DatePickerDemo from '../../../../demos/examples/date-picker-demo';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

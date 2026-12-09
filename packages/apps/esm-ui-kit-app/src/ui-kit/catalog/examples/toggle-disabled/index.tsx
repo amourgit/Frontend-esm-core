@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ToggleDisabled } from '@egen/ui-kit/components/examples/toggle-disabled';
+import ToggleDisabled from '../../../../demos/examples/toggle-disabled';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

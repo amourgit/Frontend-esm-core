@@ -1,5 +1,5 @@
 import type React from 'react';
-import { Component } from '@egen/ui-kit/components/examples/chart-tooltip-demo';
+import Component from '../../../../demos/examples/chart-tooltip-demo';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

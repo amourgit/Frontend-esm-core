@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ButtonGroupPopover } from '@egen/ui-kit/components/examples/button-group-popover';
+import ButtonGroupPopover from '../../../../demos/examples/button-group-popover';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

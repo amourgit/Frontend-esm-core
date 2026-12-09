@@ -1,5 +1,5 @@
 import type React from 'react';
-import { FieldTextarea } from '@egen/ui-kit/components/examples/field-textarea';
+import FieldTextarea from '../../../../demos/examples/field-textarea';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

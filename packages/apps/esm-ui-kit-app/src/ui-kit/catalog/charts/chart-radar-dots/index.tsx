@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ChartRadarDots } from '@egen/ui-kit/components/charts/chart-radar-dots';
+import { ChartRadarDots } from '../../../../demos/charts/chart-radar-dots';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

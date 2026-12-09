@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ChartPieDonutActive } from '@egen/ui-kit/components/charts/chart-pie-donut-active';
+import { ChartPieDonutActive } from '../../../../demos/charts/chart-pie-donut-active';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

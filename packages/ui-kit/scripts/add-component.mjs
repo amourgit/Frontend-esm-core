@@ -36,7 +36,12 @@ const SRC_ROOT = join(PKG_ROOT, 'src');
 const COMPONENTS_ROOT = join(SRC_ROOT, 'components');
 const SHARED_REGISTRY = join(SRC_ROOT, 'registry', 'new-york-v4');
 const SOURCES_PATH = join(PKG_ROOT, 'sources.json');
-const APP_CATALOG_ROOT = resolve(PKG_ROOT, '..', 'apps', 'esm-ui-kit-app', 'src', 'ui-kit', 'catalog');
+const APP_ROOT = resolve(PKG_ROOT, '..', 'apps', 'esm-ui-kit-app', 'src');
+const APP_CATALOG_ROOT = join(APP_ROOT, 'ui-kit', 'catalog');
+// Les démos (exemples, blocs, graphiques…) ne font pas partie du paquet : elles vivent dans la vitrine.
+const DEMOS_ROOT = join(APP_ROOT, 'demos');
+const DEMO_SECTIONS = new Set(['examples', 'blocks', 'charts', 'internal']);
+const isDemo = (rel) => DEMO_SECTIONS.has(rel.split('/')[0]);
 const REGISTRY_PREFIX = '@/registry/new-york-v4/';
 
 const slugify = (value) =>
@@ -69,7 +74,11 @@ const fail = (message) => {
 
 const warn = (message) => console.warn(`  ⚠ ${message}`);
 
-const exists = async (path) => access(path).then(() => true, () => false);
+const exists = async (path) =>
+  access(path).then(
+    () => true,
+    () => false,
+  );
 
 const loadSources = async () => {
   try {
@@ -84,7 +93,9 @@ const registryBase = async (sourceOrUrl) => {
   const sources = await loadSources();
   const source = sources.find((s) => s.name === sourceOrUrl);
   if (!source) {
-    fail(`Source inconnue « ${sourceOrUrl} ». Connues : ${sources.map((s) => s.name).join(', ') || '(aucune — créer packages/ui-kit/sources.json)'}`);
+    fail(
+      `Source inconnue « ${sourceOrUrl} ». Connues : ${sources.map((s) => s.name).join(', ') || '(aucune — créer packages/ui-kit/sources.json)'}`,
+    );
   }
   return source.registry.replace(/\/+$/, '');
 };
@@ -136,7 +147,11 @@ const detectExportName = (files) => {
     if (named) return named[1];
     const list = file.content.match(/export\s*{([^}]+)}/);
     if (list) {
-      const first = list[1].split(',')[0].trim().split(/\s+as\s+/).pop();
+      const first = list[1]
+        .split(',')[0]
+        .trim()
+        .split(/\s+as\s+/)
+        .pop();
       if (/^[A-Z]\w*$/.test(first)) return first;
     }
     const def = file.content.match(/export\s+default\s+(?:function|class)?\s*([A-Z]\w+)/);
@@ -146,7 +161,9 @@ const detectExportName = (files) => {
 };
 
 const defaultExportName = (content) => {
-  const m = content.match(/export\s+default\s+(?:async\s+)?(?:function|class)\s+([A-Za-z_$][\w$]*)|export\s+default\s+([A-Za-z_$][\w$]*)\s*;?\s*$/m);
+  const m = content.match(
+    /export\s+default\s+(?:async\s+)?(?:function|class)\s+([A-Za-z_$][\w$]*)|export\s+default\s+([A-Za-z_$][\w$]*)\s*;?\s*$/m,
+  );
   return m?.[1] ?? m?.[2] ?? null;
 };
 
@@ -156,22 +173,30 @@ const relImport = (fromFile, toNoExt) => {
   return r;
 };
 
-/** Réécrit `@/registry/new-york-v4/X` en chemin relatif vers src/registry/. */
-const rewriteRegistryImports = (content, filePath) =>
-  content.replace(/(@\/registry\/new-york-v4\/)([A-Za-z0-9_./-]+)/g, (_m, _p, spec) => {
-    const target = join(SHARED_REGISTRY, spec.replace(/\.(tsx?|jsx?)$/, ''));
-    return relImport(filePath, target);
+/**
+ * Réécrit `@/registry/new-york-v4/X` : relatif dans le registry du paquet ; pour une démo, relatif entre démos et
+ * `@egen/ui-kit/registry/...` vers le paquet. Le paquet n'importe jamais une démo (couches : layers.json).
+ */
+const rewriteRegistryImports = (content, filePath) => {
+  const demo = filePath.startsWith(DEMOS_ROOT + sep);
+  return content.replace(/(@\/registry\/new-york-v4\/)([A-Za-z0-9_./-]+)/g, (_m, _p, spec) => {
+    const targetIsDemo = isDemo(spec);
+    if (!demo && targetIsDemo) fail(`« ${spec} » est une démo : le paquet ne peut pas l'importer (${filePath})`);
+    if (demo && !targetIsDemo) return `@egen/ui-kit/registry/new-york-v4/${spec.replace(/\.(tsx?|jsx?)$/, '')}`;
+    const root = targetIsDemo ? DEMOS_ROOT : SHARED_REGISTRY;
+    return relImport(filePath, join(root, spec.replace(/\.(tsx?|jsx?)$/, '')));
   });
+};
 
 // ── Catalogue vitrine (esm-ui-kit-app) ──────────────────────────────────────
 
-const catalogStub = ({ slug, category, componentName, group }) => `import type React from 'react';
-import { ${componentName} } from '@egen/ui-kit/components/${category}/${slug}';
+const catalogStub = ({ slug, importLine, componentName, group }) => `import type React from 'react';
+${importLine}
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================
 //  ${slug} — entrée vitrine générée par packages/ui-kit/scripts/add-component.mjs
-//  Le composant vit dans @egen/ui-kit ; ici : données de démo + documentation.
+//  Données de démo + documentation (le composant vit dans @egen/ui-kit, ou dans src/demos pour une démo).
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
@@ -186,12 +211,12 @@ ${group ? `  group: '${group}',\n` : ''}  name: '${slug}',
 export default entry;
 `;
 
-const ensureCatalogStub = async ({ slug, category, componentName, group }) => {
+const ensureCatalogStub = async ({ slug, category, componentName, group, importLine }) => {
   if (!(await exists(APP_CATALOG_ROOT))) return;
   const dir = join(APP_CATALOG_ROOT, category, slug);
   if (await exists(dir)) return;
   await mkdir(dir, { recursive: true });
-  await writeFile(join(dir, 'index.tsx'), catalogStub({ slug, category, componentName, group }), 'utf8');
+  await writeFile(join(dir, 'index.tsx'), catalogStub({ slug, importLine, componentName, group }), 'utf8');
 };
 
 // ── Import d'un item ────────────────────────────────────────────────────────
@@ -222,9 +247,11 @@ const importItem = async ({ url, slug, category: requestedCategory, catalog }) =
 
   // Catégorie = section native du registry (ui, examples, blocks, charts…), sauf --category explicite.
   category ??= sharedRelPath(files[0].path).split('/')[0];
+  const demo = isDemo(category);
   const itemFile = join(COMPONENTS_ROOT, category, `${slug}.ts`);
   const itemDir = join(COMPONENTS_ROOT, category, slug);
-  if ((await exists(itemFile)) || (await exists(itemDir))) {
+  const taken = demo ? join(APP_CATALOG_ROOT, category, slug) : null;
+  if (demo ? await exists(taken) : (await exists(itemFile)) || (await exists(itemDir))) {
     warn(`Ignoré (existe déjà) : ${category}/${slug}`);
     return false;
   }
@@ -234,10 +261,11 @@ const importItem = async ({ url, slug, category: requestedCategory, catalog }) =
   for (const file of files) {
     const rel = sharedRelPath(file.path);
     if (!/\.(ts|tsx|js|jsx|css)$/.test(rel)) continue;
-    const abs = join(SHARED_REGISTRY, rel);
+    const base = isDemo(rel) ? DEMOS_ROOT : SHARED_REGISTRY;
+    const abs = join(base, rel);
     const isNew = !(await exists(abs));
     if (isNew) {
-      if (!abs.startsWith(SHARED_REGISTRY + sep) && abs !== SHARED_REGISTRY) fail(`Chemin de fichier refusé : « ${file.path} »`);
+      if (!abs.startsWith(base + sep)) fail(`Chemin de fichier refusé : « ${file.path} »`);
       await mkdir(dirname(abs), { recursive: true });
       const rewritten = /\.(ts|tsx|js|jsx)$/.test(rel) ? rewriteRegistryImports(file.content, abs) : file.content;
       await writeFile(abs, rewritten, 'utf8');
@@ -249,33 +277,53 @@ const importItem = async ({ url, slug, category: requestedCategory, catalog }) =
     return false;
   }
 
-  // 2. index.ts de l'item : export * + defaults nommés
+  // 2. Redirecteur public de l'item (export * + defaults nommés) — seulement pour le paquet ; une démo est importée directement.
   const lines = [];
-  const seenNames = new Set();
-  for (const { rel, abs } of contributed) {
-    if (!/\.(ts|tsx)$/.test(rel) || /index\.(ts|tsx)$/.test(rel) || /\.test\.(ts|tsx)$/.test(rel) || /\.d\.ts$/.test(rel)) continue;
-    const noExt = abs.replace(/\.(ts|tsx)$/, '');
-    const relImportPath = relImport(itemFile, noExt);
-    lines.push(`export * from '${relImportPath}';`);
-    try {
-      const name = defaultExportName(await readFile(abs, 'utf8'));
-      if (name && !seenNames.has(name)) {
-        seenNames.add(name);
-        lines.push(`export { default as ${name} } from '${relImportPath}';`);
+  if (!demo) {
+    const seenNames = new Set();
+    for (const { rel, abs } of contributed) {
+      if (
+        !/\.(ts|tsx)$/.test(rel) ||
+        /index\.(ts|tsx)$/.test(rel) ||
+        /\.test\.(ts|tsx)$/.test(rel) ||
+        /\.d\.ts$/.test(rel)
+      )
+        continue;
+      const noExt = abs.replace(/\.(ts|tsx)$/, '');
+      const relImportPath = relImport(itemFile, noExt);
+      lines.push(`export * from '${relImportPath}';`);
+      try {
+        const name = defaultExportName(await readFile(abs, 'utf8'));
+        if (name && !seenNames.has(name)) {
+          seenNames.add(name);
+          lines.push(`export { default as ${name} } from '${relImportPath}';`);
+        }
+      } catch {
+        /* fichier binaire/cassé : ignoré */
       }
-    } catch {
-      /* fichier binaire/cassé : ignoré */
     }
+    await mkdir(join(COMPONENTS_ROOT, category), { recursive: true });
+    await writeFile(itemFile, `${[...new Set(lines)].join('\n')}\n`, 'utf8');
   }
-  await mkdir(join(COMPONENTS_ROOT, category), { recursive: true });
-  await writeFile(itemFile, `${[...new Set(lines)].join('\n')}\n`, 'utf8');
 
   // 3. Stub de vitrine — `group` = première section du registry (ui, examples,
   //    blocks, charts…) pour le regroupement façon shadcn.com.
   const componentName = detectExportName(files);
   const group = contributed.map(({ rel }) => rel.split('/')[0]).find(Boolean);
   if (catalog && componentName) {
-    await ensureCatalogStub({ slug, category, componentName, group });
+    const main = contributed.find(({ rel }) => /\.(tsx?)$/.test(rel) && !/index\.|\.test\./.test(rel))?.abs;
+    const named =
+      main &&
+      new RegExp(`export\\s+(?:async\\s+)?(?:function|const|class)\\s+${componentName}\\b`).test(
+        await readFile(main, 'utf8'),
+      );
+    const target =
+      demo && main
+        ? relImport(join(APP_CATALOG_ROOT, category, slug, 'index.tsx'), main.replace(/\.(tsx?)$/, ''))
+        : `@egen/ui-kit/components/${category}/${slug}`;
+    const importLine =
+      demo && !named ? `import ${componentName} from '${target}';` : `import { ${componentName} } from '${target}';`;
+    await ensureCatalogStub({ slug, category, componentName, group, importLine });
     console.log(`  ✓ ${category}/${slug} — composant « ${componentName} », stub catalogue généré`);
   } else {
     if (catalog) warn(`pas de composant détecté — créez l'entrée catalogue manuellement`);
@@ -308,7 +356,9 @@ const resolveItems = async ({ base, all, listFile }) => {
       const items = json ? normalizeItemList(json) : null;
       if (items) return items;
     }
-    fail(`Aucun index de registry trouvé sur ${base} (index.json / registry.json / items.json). Utilisez --list=<fichier> ou importez les items un par un.`);
+    fail(
+      `Aucun index de registry trouvé sur ${base} (index.json / registry.json / items.json). Utilisez --list=<fichier> ou importez les items un par un.`,
+    );
   }
   return null;
 };
@@ -322,7 +372,9 @@ const main = async () => {
   const catalog = flags['no-catalog'] !== true;
 
   if (!sourceOrUrl) {
-    fail('Usage : yarn workspace @egen/ui-kit add:component <source|url> <item|--all|--list=f> [--category=cat] [--name=slug] [--no-catalog]');
+    fail(
+      'Usage : yarn workspace @egen/ui-kit add:component <source|url> <item|--all|--list=f> [--category=cat] [--name=slug] [--no-catalog]',
+    );
   }
 
   const base = await registryBase(sourceOrUrl);

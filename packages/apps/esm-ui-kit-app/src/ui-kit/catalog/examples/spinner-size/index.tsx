@@ -1,5 +1,5 @@
 import type React from 'react';
-import { SpinnerSize } from '@egen/ui-kit/components/examples/spinner-size';
+import SpinnerSize from '../../../../demos/examples/spinner-size';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

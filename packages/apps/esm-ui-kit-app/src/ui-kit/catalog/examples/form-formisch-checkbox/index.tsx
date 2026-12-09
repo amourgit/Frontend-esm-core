@@ -1,5 +1,5 @@
 import type React from 'react';
-import { FormFormischCheckbox } from '@egen/ui-kit/components/examples/form-formisch-checkbox';
+import FormFormischCheckbox from '../../../../demos/examples/form-formisch-checkbox';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

@@ -1,5 +1,5 @@
 import type React from 'react';
-import { TypographyH3 } from '@egen/ui-kit/components/examples/typography-h3';
+import TypographyH3 from '../../../../demos/examples/typography-h3';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

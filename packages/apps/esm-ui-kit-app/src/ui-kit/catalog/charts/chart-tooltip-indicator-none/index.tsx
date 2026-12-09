@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ChartTooltipIndicatorNone } from '@egen/ui-kit/components/charts/chart-tooltip-indicator-none';
+import { ChartTooltipIndicatorNone } from '../../../../demos/charts/chart-tooltip-indicator-none';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

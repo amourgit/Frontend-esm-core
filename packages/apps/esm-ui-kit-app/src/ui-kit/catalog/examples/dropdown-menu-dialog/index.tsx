@@ -1,5 +1,5 @@
 import type React from 'react';
-import { DropdownMenuDialog } from '@egen/ui-kit/components/examples/dropdown-menu-dialog';
+import DropdownMenuDialog from '../../../../demos/examples/dropdown-menu-dialog';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

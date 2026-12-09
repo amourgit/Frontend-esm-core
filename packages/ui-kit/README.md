@@ -13,8 +13,7 @@ src/
   index.ts                          # barrel public — uniquement les composants « promus »
   components/<catégorie>/<slug>.ts  # un fichier par item : ré-export du registry
   components/data/data-table/       # composant « maison » complet (plusieurs fichiers)
-  registry/new-york-v4/             # code source partagé (fusion des registries importés)
-  hooks/                            # hooks utilitaires (use-media-query, use-copy-to-clipboard)
+  registry/new-york-v4/             # code source partagé, par couche (lib, hooks, ui, … workspaces)
   theme/index.ts                    # façade sur @egen-civitas/esm-theme (thème runtime)
 scripts/
   add-component.mjs                 # import depuis un registry open-source
@@ -28,8 +27,11 @@ egen.tw.css                         # entrée Tailwind v4 autonome (mapping → 
   les utilise massivement).
 - **`registry/`** : arborescence partagée style projet shadcn — les imports
   `@/registry/new-york-v4/X` ont été réécrits en chemins relatifs à l'import.
-- **Catégories** : `data`, `forms`, `feedback`, `layout`, `navigation`, `media`,
-  la section native du registry (`ui`, `examples`, `blocks`, `charts`…).
+- **Catégories** : la section native du registry, jamais de fourre-tout : `ui` (primitives shadcn), `buttons`, `data`,
+  `forms`, `feedback`, `layout`, `media`, `navigation`, `overlays`, `workspaces`, `grid`, `loading`, `sections`
+  (ordre des couches : `layers.json`).
+- **Démos** (`examples`, `blocks`, `charts`, `internal`) : hors du paquet, dans `esm-ui-kit-app/src/demos`. Le paquet
+  ne les importe jamais ; `add:component` les y écrit.
 
 ## Thème — aucune valeur codée en dur
 

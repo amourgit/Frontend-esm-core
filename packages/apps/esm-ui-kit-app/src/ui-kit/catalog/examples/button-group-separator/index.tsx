@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ButtonGroupSeparatorDemo } from '@egen/ui-kit/components/examples/button-group-separator';
+import ButtonGroupSeparatorDemo from '../../../../demos/examples/button-group-separator';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

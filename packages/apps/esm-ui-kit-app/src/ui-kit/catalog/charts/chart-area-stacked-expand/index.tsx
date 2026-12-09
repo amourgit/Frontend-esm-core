@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ChartAreaStackedExpand } from '@egen/ui-kit/components/charts/chart-area-stacked-expand';
+import { ChartAreaStackedExpand } from '../../../../demos/charts/chart-area-stacked-expand';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

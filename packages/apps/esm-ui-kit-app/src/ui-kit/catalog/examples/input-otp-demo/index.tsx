@@ -1,5 +1,5 @@
 import type React from 'react';
-import { InputOTPDemo } from '@egen/ui-kit/components/examples/input-otp-demo';
+import InputOTPDemo from '../../../../demos/examples/input-otp-demo';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

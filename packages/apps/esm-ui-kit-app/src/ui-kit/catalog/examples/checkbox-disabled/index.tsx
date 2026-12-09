@@ -1,5 +1,5 @@
 import type React from 'react';
-import { CheckboxDisabled } from '@egen/ui-kit/components/examples/checkbox-disabled';
+import CheckboxDisabled from '../../../../demos/examples/checkbox-disabled';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

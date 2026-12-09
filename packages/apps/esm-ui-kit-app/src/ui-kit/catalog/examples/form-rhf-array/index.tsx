@@ -1,5 +1,5 @@
 import type React from 'react';
-import { FormRhfArray } from '@egen/ui-kit/components/examples/form-rhf-array';
+import FormRhfArray from '../../../../demos/examples/form-rhf-array';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

@@ -1,5 +1,5 @@
 import type React from 'react';
-import { DropdownMenuRadioGroupDemo } from '@egen/ui-kit/components/examples/dropdown-menu-radio-group';
+import DropdownMenuRadioGroupDemo from '../../../../demos/examples/dropdown-menu-radio-group';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

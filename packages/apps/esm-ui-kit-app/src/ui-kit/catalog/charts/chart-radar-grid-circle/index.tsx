@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ChartRadarGridCircle } from '@egen/ui-kit/components/charts/chart-radar-grid-circle';
+import { ChartRadarGridCircle } from '../../../../demos/charts/chart-radar-grid-circle';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

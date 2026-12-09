@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ChartRadialStacked } from '@egen/ui-kit/components/charts/chart-radial-stacked';
+import { ChartRadialStacked } from '../../../../demos/charts/chart-radial-stacked';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

@@ -1,5 +1,5 @@
 import type React from 'react';
-import { TabsContourDomeShowcase } from '@egen/ui-kit/components/examples/tabs-contour-dome-showcase';
+import TabsContourDomeShowcase from '../../../../demos/examples/tabs-contour-dome-showcase';
 import type { UiKitComponentEntry, UiKitPropDoc, UiKitVariant } from '../../../kit/types';
 
 // =============================================================================

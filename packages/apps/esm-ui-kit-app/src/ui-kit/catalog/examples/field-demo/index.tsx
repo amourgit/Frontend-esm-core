@@ -1,5 +1,5 @@
 import type React from 'react';
-import { FieldDemo } from '@egen/ui-kit/components/examples/field-demo';
+import FieldDemo from '../../../../demos/examples/field-demo';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

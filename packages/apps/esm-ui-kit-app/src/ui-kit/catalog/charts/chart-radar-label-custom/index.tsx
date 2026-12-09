@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ChartRadarLabelCustom } from '@egen/ui-kit/components/charts/chart-radar-label-custom';
+import { ChartRadarLabelCustom } from '../../../../demos/charts/chart-radar-label-custom';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

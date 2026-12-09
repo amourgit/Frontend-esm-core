@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ResizableDemo } from '@egen/ui-kit/components/examples/resizable-demo';
+import ResizableDemo from '../../../../demos/examples/resizable-demo';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

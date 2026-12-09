@@ -1,5 +1,5 @@
 import type React from 'react';
-import { InputGroupTooltip } from '@egen/ui-kit/components/examples/input-group-tooltip';
+import InputGroupTooltip from '../../../../demos/examples/input-group-tooltip';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

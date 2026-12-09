@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ChartRadarIcons } from '@egen/ui-kit/components/charts/chart-radar-icons';
+import { ChartRadarIcons } from '../../../../demos/charts/chart-radar-icons';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

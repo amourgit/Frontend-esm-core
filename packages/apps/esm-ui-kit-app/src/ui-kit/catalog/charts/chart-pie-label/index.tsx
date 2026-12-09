@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ChartPieLabel } from '@egen/ui-kit/components/charts/chart-pie-label';
+import { ChartPieLabel } from '../../../../demos/charts/chart-pie-label';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

@@ -1,5 +1,5 @@
 import type React from 'react';
-import { Component } from '@egen/ui-kit/components/examples/chart-bar-demo-grid';
+import Component from '../../../../demos/examples/chart-bar-demo-grid';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

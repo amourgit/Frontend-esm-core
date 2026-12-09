@@ -63,8 +63,8 @@ export const EXCEPTIONS = [
     line: ['Digital and ', UPPER, ' solutions for businesses and individuals'].join(''),
   },
   {
-    reason: 'Code amont : exemples importés de shadcn dans le registre du ui-kit, non modifiés (point I5 du suivi).',
-    path: /^packages\/ui-kit\/src\/registry\//,
+    reason: 'Code amont : exemples importés de shadcn (registre du ui-kit, démos de la vitrine), non modifiés (point I5 du suivi).',
+    path: /^packages\/(ui-kit\/src\/registry|apps\/esm-ui-kit-app\/src\/demos)\//,
   },
 ];
 

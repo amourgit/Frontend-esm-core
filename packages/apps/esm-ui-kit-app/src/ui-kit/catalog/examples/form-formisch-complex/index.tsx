@@ -1,5 +1,5 @@
 import type React from 'react';
-import { FormFormischComplex } from '@egen/ui-kit/components/examples/form-formisch-complex';
+import FormFormischComplex from '../../../../demos/examples/form-formisch-complex';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

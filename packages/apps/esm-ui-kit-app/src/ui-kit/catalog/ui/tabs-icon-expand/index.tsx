@@ -1,5 +1,5 @@
 import type React from 'react';
-import { TabsIconExpandShowcase } from '@egen/ui-kit/components/examples/tabs-icon-expand-showcase';
+import TabsIconExpandShowcase from '../../../../demos/examples/tabs-icon-expand-showcase';
 import type { UiKitComponentEntry, UiKitPropDoc, UiKitVariant } from '../../../kit/types';
 
 // =============================================================================

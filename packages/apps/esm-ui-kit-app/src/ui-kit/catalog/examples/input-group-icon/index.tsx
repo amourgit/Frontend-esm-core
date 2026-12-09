@@ -1,5 +1,5 @@
 import type React from 'react';
-import { InputGroupIcon } from '@egen/ui-kit/components/examples/input-group-icon';
+import InputGroupIcon from '../../../../demos/examples/input-group-icon';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

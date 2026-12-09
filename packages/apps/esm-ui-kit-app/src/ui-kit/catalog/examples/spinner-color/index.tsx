@@ -1,5 +1,5 @@
 import type React from 'react';
-import { SpinnerColor } from '@egen/ui-kit/components/examples/spinner-color';
+import SpinnerColor from '../../../../demos/examples/spinner-color';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

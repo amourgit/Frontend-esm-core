@@ -1,5 +1,5 @@
 import type React from 'react';
-import { PaginationDemo } from '@egen/ui-kit/components/examples/pagination-demo';
+import PaginationDemo from '../../../../demos/examples/pagination-demo';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

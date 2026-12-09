@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ToggleWithText } from '@egen/ui-kit/components/examples/toggle-with-text';
+import ToggleWithText from '../../../../demos/examples/toggle-with-text';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

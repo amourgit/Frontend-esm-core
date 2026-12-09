@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ChartAreaDefault } from '@egen/ui-kit/components/charts/chart-area-default';
+import { ChartAreaDefault } from '../../../../demos/charts/chart-area-default';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

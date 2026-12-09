@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ItemDropdown } from '@egen/ui-kit/components/examples/item-dropdown';
+import ItemDropdown from '../../../../demos/examples/item-dropdown';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

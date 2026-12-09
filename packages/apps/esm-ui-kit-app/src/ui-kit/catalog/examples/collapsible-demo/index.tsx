@@ -1,5 +1,5 @@
 import type React from 'react';
-import { CollapsibleDemo } from '@egen/ui-kit/components/examples/collapsible-demo';
+import CollapsibleDemo from '../../../../demos/examples/collapsible-demo';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ChartRadarGridNone } from '@egen/ui-kit/components/charts/chart-radar-grid-none';
+import { ChartRadarGridNone } from '../../../../demos/charts/chart-radar-grid-none';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

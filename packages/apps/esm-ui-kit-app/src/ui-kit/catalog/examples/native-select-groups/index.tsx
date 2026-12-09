@@ -1,5 +1,5 @@
 import type React from 'react';
-import { NativeSelectGroups } from '@egen/ui-kit/components/examples/native-select-groups';
+import NativeSelectGroups from '../../../../demos/examples/native-select-groups';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

@@ -1,5 +1,5 @@
 import type React from 'react';
-import { FormRhfPassword } from '@egen/ui-kit/components/examples/form-rhf-password';
+import FormRhfPassword from '../../../../demos/examples/form-rhf-password';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

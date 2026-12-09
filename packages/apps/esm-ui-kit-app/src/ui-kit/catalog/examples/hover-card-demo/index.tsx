@@ -1,5 +1,5 @@
 import type React from 'react';
-import { HoverCardDemo } from '@egen/ui-kit/components/examples/hover-card-demo';
+import HoverCardDemo from '../../../../demos/examples/hover-card-demo';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

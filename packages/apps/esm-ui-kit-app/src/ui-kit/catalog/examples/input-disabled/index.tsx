@@ -1,5 +1,5 @@
 import type React from 'react';
-import { InputDisabled } from '@egen/ui-kit/components/examples/input-disabled';
+import InputDisabled from '../../../../demos/examples/input-disabled';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

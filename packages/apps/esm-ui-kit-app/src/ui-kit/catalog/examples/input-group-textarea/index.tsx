@@ -1,5 +1,5 @@
 import type React from 'react';
-import { InputGroupTextareaExample } from '@egen/ui-kit/components/examples/input-group-textarea';
+import InputGroupTextareaExample from '../../../../demos/examples/input-group-textarea';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

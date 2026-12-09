@@ -1,5 +1,5 @@
 import type React from 'react';
-import { EmptyMuted } from '@egen/ui-kit/components/examples/empty-background';
+import EmptyMuted from '../../../../demos/examples/empty-background';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

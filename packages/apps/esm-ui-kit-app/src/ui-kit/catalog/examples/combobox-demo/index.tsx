@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ComboboxDemo } from '@egen/ui-kit/components/examples/combobox-demo';
+import ComboboxDemo from '../../../../demos/examples/combobox-demo';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

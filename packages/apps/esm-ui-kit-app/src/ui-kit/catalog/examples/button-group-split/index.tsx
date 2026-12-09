@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ButtonGroupSplit } from '@egen/ui-kit/components/examples/button-group-split';
+import ButtonGroupSplit from '../../../../demos/examples/button-group-split';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

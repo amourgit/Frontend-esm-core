@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ChartTooltipAdvanced } from '@egen/ui-kit/components/charts/chart-tooltip-advanced';
+import { ChartTooltipAdvanced } from '../../../../demos/charts/chart-tooltip-advanced';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

@@ -1,5 +1,5 @@
 import type React from 'react';
-import { InputOTPControlled } from '@egen/ui-kit/components/examples/input-otp-controlled';
+import InputOTPControlled from '../../../../demos/examples/input-otp-controlled';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

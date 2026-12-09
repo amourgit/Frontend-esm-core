@@ -1,5 +1,5 @@
 import type React from 'react';
-import { FormFormischSwitch } from '@egen/ui-kit/components/examples/form-formisch-switch';
+import FormFormischSwitch from '../../../../demos/examples/form-formisch-switch';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

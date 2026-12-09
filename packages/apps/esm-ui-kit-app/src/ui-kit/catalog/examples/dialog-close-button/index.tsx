@@ -1,5 +1,5 @@
 import type React from 'react';
-import { DialogCloseButton } from '@egen/ui-kit/components/examples/dialog-close-button';
+import DialogCloseButton from '../../../../demos/examples/dialog-close-button';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

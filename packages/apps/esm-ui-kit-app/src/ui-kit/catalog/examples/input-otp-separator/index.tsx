@@ -1,5 +1,5 @@
 import type React from 'react';
-import { InputOTPWithSeparator } from '@egen/ui-kit/components/examples/input-otp-separator';
+import InputOTPWithSeparator from '../../../../demos/examples/input-otp-separator';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

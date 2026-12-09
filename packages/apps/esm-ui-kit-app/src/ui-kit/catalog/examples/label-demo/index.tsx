@@ -1,5 +1,5 @@
 import type React from 'react';
-import { LabelDemo } from '@egen/ui-kit/components/examples/label-demo';
+import LabelDemo from '../../../../demos/examples/label-demo';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

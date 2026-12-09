@@ -1,5 +1,5 @@
 import type React from 'react';
-import { TypographyBlockquote } from '@egen/ui-kit/components/examples/typography-blockquote';
+import TypographyBlockquote from '../../../../demos/examples/typography-blockquote';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

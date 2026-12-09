@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ButtonSecondary } from '@egen/ui-kit/components/examples/button-secondary';
+import ButtonSecondary from '../../../../demos/examples/button-secondary';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

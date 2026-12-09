@@ -1,5 +1,5 @@
 import type React from 'react';
-import { EmptyInputGroup } from '@egen/ui-kit/components/examples/empty-input-group';
+import EmptyInputGroup from '../../../../demos/examples/empty-input-group';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

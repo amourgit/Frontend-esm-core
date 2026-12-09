@@ -1,5 +1,5 @@
 import type React from 'react';
-import { CarouselSize } from '@egen/ui-kit/components/examples/carousel-size';
+import CarouselSize from '../../../../demos/examples/carousel-size';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

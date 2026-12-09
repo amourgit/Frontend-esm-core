@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ComboboxDropdownMenu } from '@egen/ui-kit/components/examples/combobox-dropdown-menu';
+import ComboboxDropdownMenu from '../../../../demos/examples/combobox-dropdown-menu';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

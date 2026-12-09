@@ -1,5 +1,5 @@
 import type React from 'react';
-import { TabsLiquidShowcase } from '@egen/ui-kit/components/examples/tabs-liquid-showcase';
+import TabsLiquidShowcase from '../../../../demos/examples/tabs-liquid-showcase';
 import type { UiKitComponentEntry, UiKitPropDoc, UiKitVariant } from '../../../kit/types';
 
 // =============================================================================

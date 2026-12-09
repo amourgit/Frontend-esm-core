@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ChartTooltipIndicatorLine } from '@egen/ui-kit/components/charts/chart-tooltip-indicator-line';
+import { ChartTooltipIndicatorLine } from '../../../../demos/charts/chart-tooltip-indicator-line';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

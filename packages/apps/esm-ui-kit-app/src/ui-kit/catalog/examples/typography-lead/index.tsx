@@ -1,5 +1,5 @@
 import type React from 'react';
-import { TypographyLead } from '@egen/ui-kit/components/examples/typography-lead';
+import TypographyLead from '../../../../demos/examples/typography-lead';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

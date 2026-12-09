@@ -1,5 +1,5 @@
 import type React from 'react';
-import { InputGroupLabel } from '@egen/ui-kit/components/examples/input-group-label';
+import InputGroupLabel from '../../../../demos/examples/input-group-label';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

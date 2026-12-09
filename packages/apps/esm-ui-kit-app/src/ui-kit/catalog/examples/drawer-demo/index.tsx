@@ -1,5 +1,5 @@
 import type React from 'react';
-import { DrawerDemo } from '@egen/ui-kit/components/examples/drawer-demo';
+import DrawerDemo from '../../../../demos/examples/drawer-demo';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

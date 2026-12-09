@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ChartBarMultiple } from '@egen/ui-kit/components/charts/chart-bar-multiple';
+import { ChartBarMultiple } from '../../../../demos/charts/chart-bar-multiple';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

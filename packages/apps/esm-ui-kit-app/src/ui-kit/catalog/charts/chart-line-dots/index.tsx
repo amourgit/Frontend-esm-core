@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ChartLineDots } from '@egen/ui-kit/components/charts/chart-line-dots';
+import { ChartLineDots } from '../../../../demos/charts/chart-line-dots';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

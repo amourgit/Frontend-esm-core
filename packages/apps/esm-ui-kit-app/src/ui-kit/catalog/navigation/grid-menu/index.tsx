@@ -1,5 +1,6 @@
 import type React from 'react';
-import { GridMenuShowcase, type GridMenuShowcaseRow } from '@egen/ui-kit/components/examples/grid-menu-showcase';
+import GridMenuShowcase from '../../../../demos/examples/grid-menu-showcase';
+import { type GridMenuShowcaseRow } from '../../../../demos/examples/grid-menu-showcase';
 import type { UiKitComponentEntry, UiKitPropDoc, UiKitVariant } from '../../../kit/types';
 
 // =============================================================================

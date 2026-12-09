@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ChartBarStacked } from '@egen/ui-kit/components/charts/chart-bar-stacked';
+import { ChartBarStacked } from '../../../../demos/charts/chart-bar-stacked';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

@@ -1,5 +1,5 @@
 import type React from 'react';
-import { FieldFieldset } from '@egen/ui-kit/components/examples/field-fieldset';
+import FieldFieldset from '../../../../demos/examples/field-fieldset';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

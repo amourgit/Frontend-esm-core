@@ -1,5 +1,5 @@
 import type React from 'react';
-import { KbdButton } from '@egen/ui-kit/components/examples/kbd-button';
+import KbdButton from '../../../../demos/examples/kbd-button';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

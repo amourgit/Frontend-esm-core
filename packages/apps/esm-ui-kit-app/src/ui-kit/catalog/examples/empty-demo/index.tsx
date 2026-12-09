@@ -1,5 +1,5 @@
 import type React from 'react';
-import { EmptyDemo } from '@egen/ui-kit/components/examples/empty-demo';
+import EmptyDemo from '../../../../demos/examples/empty-demo';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

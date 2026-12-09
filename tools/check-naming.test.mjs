@@ -85,6 +85,8 @@ test('les exceptions couvrent exactement ce qui est documenté', () => {
   assert.ok(!x('packages/a/translations/en.json'), 'l’anglais reste contrôlé');
   assert.ok(!x('packages/a/translations/fr.json'), 'le français reste contrôlé');
   assert.ok(x('packages/ui-kit/src/registry/new-york-v4/examples/a.tsx'), 'code amont du registre');
+  assert.ok(x('packages/apps/esm-ui-kit-app/src/demos/examples/a.tsx'), 'démos amont de la vitrine');
+  assert.ok(!x('packages/apps/esm-ui-kit-app/src/ui-kit/catalog/ui/a.tsx'), 'le catalogue reste contrôlé');
   assert.ok(!x('packages/ui-kit/src/components/a.tsx'), 'le reste du ui-kit reste contrôlé');
   assert.ok(!x('packages/a/src/index.ts'));
   assert.ok(!x(`src/docs/integration-${TOKEN}/x.ts`), 'le dossier de documentation n’est exempté qu’à la racine');

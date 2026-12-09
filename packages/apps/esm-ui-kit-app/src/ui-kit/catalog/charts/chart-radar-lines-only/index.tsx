@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ChartRadarLinesOnly } from '@egen/ui-kit/components/charts/chart-radar-lines-only';
+import { ChartRadarLinesOnly } from '../../../../demos/charts/chart-radar-lines-only';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

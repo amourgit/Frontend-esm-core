@@ -1,5 +1,5 @@
 import type React from 'react';
-import { TypographyP } from '@egen/ui-kit/components/examples/typography-p';
+import TypographyP from '../../../../demos/examples/typography-p';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ChartBarNegative } from '@egen/ui-kit/components/charts/chart-bar-negative';
+import { ChartBarNegative } from '../../../../demos/charts/chart-bar-negative';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

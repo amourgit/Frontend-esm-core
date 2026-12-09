@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ChartRadialLabel } from '@egen/ui-kit/components/charts/chart-radial-label';
+import { ChartRadialLabel } from '../../../../demos/charts/chart-radial-label';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

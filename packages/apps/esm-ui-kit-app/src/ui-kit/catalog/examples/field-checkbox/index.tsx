@@ -1,5 +1,5 @@
 import type React from 'react';
-import { FieldCheckbox } from '@egen/ui-kit/components/examples/field-checkbox';
+import FieldCheckbox from '../../../../demos/examples/field-checkbox';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

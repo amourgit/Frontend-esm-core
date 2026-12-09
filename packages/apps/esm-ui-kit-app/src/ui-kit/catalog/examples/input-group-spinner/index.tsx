@@ -1,5 +1,5 @@
 import type React from 'react';
-import { InputGroupSpinner } from '@egen/ui-kit/components/examples/input-group-spinner';
+import InputGroupSpinner from '../../../../demos/examples/input-group-spinner';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

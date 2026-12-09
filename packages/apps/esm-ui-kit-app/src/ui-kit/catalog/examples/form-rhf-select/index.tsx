@@ -1,5 +1,5 @@
 import type React from 'react';
-import { FormRhfSelect } from '@egen/ui-kit/components/examples/form-rhf-select';
+import FormRhfSelect from '../../../../demos/examples/form-rhf-select';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

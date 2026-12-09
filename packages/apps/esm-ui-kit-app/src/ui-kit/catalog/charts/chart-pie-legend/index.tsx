@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ChartPieLegend } from '@egen/ui-kit/components/charts/chart-pie-legend';
+import { ChartPieLegend } from '../../../../demos/charts/chart-pie-legend';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

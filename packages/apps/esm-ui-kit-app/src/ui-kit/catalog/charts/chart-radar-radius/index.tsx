@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ChartRadarRadius } from '@egen/ui-kit/components/charts/chart-radar-radius';
+import { ChartRadarRadius } from '../../../../demos/charts/chart-radar-radius';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

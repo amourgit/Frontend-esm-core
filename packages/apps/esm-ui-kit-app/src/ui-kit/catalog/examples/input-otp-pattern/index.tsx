@@ -1,5 +1,5 @@
 import type React from 'react';
-import { InputOTPPattern } from '@egen/ui-kit/components/examples/input-otp-pattern';
+import InputOTPPattern from '../../../../demos/examples/input-otp-pattern';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

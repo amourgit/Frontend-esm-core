@@ -1,5 +1,5 @@
 import type React from 'react';
-import { DialogDemo } from '@egen/ui-kit/components/examples/dialog-demo';
+import DialogDemo from '../../../../demos/examples/dialog-demo';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ChartAreaLinear } from '@egen/ui-kit/components/charts/chart-area-linear';
+import { ChartAreaLinear } from '../../../../demos/charts/chart-area-linear';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

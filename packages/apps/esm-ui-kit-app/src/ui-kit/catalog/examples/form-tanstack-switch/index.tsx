@@ -1,5 +1,5 @@
 import type React from 'react';
-import { FormTanstackSwitch } from '@egen/ui-kit/components/examples/form-tanstack-switch';
+import FormTanstackSwitch from '../../../../demos/examples/form-tanstack-switch';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

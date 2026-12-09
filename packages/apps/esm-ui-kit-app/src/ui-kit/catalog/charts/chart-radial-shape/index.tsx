@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ChartRadialShape } from '@egen/ui-kit/components/charts/chart-radial-shape';
+import { ChartRadialShape } from '../../../../demos/charts/chart-radial-shape';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

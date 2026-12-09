@@ -1,5 +1,5 @@
 import type React from 'react';
-import { Page } from '@egen/ui-kit/components/blocks/sidebar-04';
+import Page from '../../../../demos/blocks/sidebar-04/page';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

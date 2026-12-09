@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ChartLineInteractive } from '@egen/ui-kit/components/charts/chart-line-interactive';
+import { ChartLineInteractive } from '../../../../demos/charts/chart-line-interactive';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

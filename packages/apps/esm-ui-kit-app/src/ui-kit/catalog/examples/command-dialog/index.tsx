@@ -1,5 +1,5 @@
 import type React from 'react';
-import { CommandDialogDemo } from '@egen/ui-kit/components/examples/command-dialog';
+import CommandDialogDemo from '../../../../demos/examples/command-dialog';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

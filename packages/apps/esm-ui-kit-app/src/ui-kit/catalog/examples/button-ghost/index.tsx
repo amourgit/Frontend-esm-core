@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ButtonGhost } from '@egen/ui-kit/components/examples/button-ghost';
+import ButtonGhost from '../../../../demos/examples/button-ghost';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ChartAreaIcons } from '@egen/ui-kit/components/charts/chart-area-icons';
+import { ChartAreaIcons } from '../../../../demos/charts/chart-area-icons';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================
