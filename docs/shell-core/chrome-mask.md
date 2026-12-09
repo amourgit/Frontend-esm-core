@@ -76,7 +76,7 @@ Si une app ne veut masquer que le rail droit : `useChromeMask({ railRight: true 
 
 ## Implémentation
 
-1. **`packages/ui-kit/src/hooks/chrome-mask.ts`** — types `ChromeMask`, registre à référence comptée par attribut, `acquireChromeMask` / `releaseAllChromeMasks`, et le hook `useChromeMask` (effet → acquire, cleanup → release). Aucune dépendance au shell : uniquement `document.documentElement`.
+1. **`packages/ui-kit/src/registry/new-york-v4/hooks/chrome-mask.ts`** — types `ChromeMask`, registre à référence comptée par attribut, `acquireChromeMask` / `releaseAllChromeMasks`, et le hook `useChromeMask` (effet → acquire, cleanup → release). Aucune dépendance au shell : uniquement `document.documentElement`.
 2. **`packages/shell/esm-app-shell/src/chrome-mask.css`** — les règles de masquage (display:none par conteneur, variables `--egen-l-*` à 0, et le `grid-template-*` complet sous `html[data-egen-chrome-mask]`).
 3. **`packages/shell/esm-app-shell/rspack.config.js`** — concaténer `chrome-mask.css` à la suite de `styleguideCSS` avant hachage : une seule feuille `egen.<hash>.css`, aucun changement de pipeline.
 4. **Tests** — `packages/ui-kit` : acquire/release, union de masques, comptage de références, hook (mount/unmount/update). Shell : vérification que le CSS généré contient les sélecteurs (test outillé ou snapshot du `egen.css`).

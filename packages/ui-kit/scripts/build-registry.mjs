@@ -67,10 +67,19 @@ export async function buildRegistry() {
   return [...items.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
+/**
+ * Thème de base EGEN, item OPTIONNEL (`shadcn add @egen/theme`) : aucun composant n'en dépend, pour ne jamais
+ * écraser le thème d'une app sans qu'elle le demande.
+ */
+export async function buildThemeItem() {
+  const { light, dark } = JSON.parse(await readFile(path.join(ROOT, 'src/theme/base-theme.json'), 'utf8'));
+  return { name: 'theme', type: 'registry:theme', cssVars: { light, dark } };
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const out = path.join(ROOT, 'dist/r');
   await mkdir(out, { recursive: true });
-  const items = await buildRegistry();
+  const items = [...(await buildRegistry()), await buildThemeItem()];
   const write = (file, data) => writeFile(path.join(out, file), `${JSON.stringify(data, null, 2)}\n`);
   for (const item of items) {
     await write(`${item.name}.json`, { $schema: 'https://ui.shadcn.com/schema/registry-item.json', ...item });
@@ -79,7 +88,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     $schema: 'https://ui.shadcn.com/schema/registry.json',
     name: 'egen',
     homepage: 'https://github.com/amourgit/Frontend-esm-core',
-    items: items.map(({ files, ...item }) => ({ ...item, files: files.map(({ content, ...file }) => file) })),
+    items: items.map(({ files, ...item }) =>
+      files ? { ...item, files: files.map(({ content, ...file }) => file) } : item,
+    ),
   });
   console.log(`registry shadcn : ${items.length} item(s) → dist/r/`);
 }

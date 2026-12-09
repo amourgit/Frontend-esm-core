@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { cn } from 'cn';
 
-import { useMediaQuery } from '../../../hooks/use-media-query';
+import { useMediaQuery } from '../hooks/use-media-query';
 import { Button } from '../ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '../ui/dialog';
 import {

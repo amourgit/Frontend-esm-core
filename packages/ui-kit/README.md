@@ -138,6 +138,7 @@ Mode copie, dans le `components.json` de l'app :
 
 ```sh
 npx shadcn@latest add @egen/button
+npx shadcn@latest add @egen/theme    # optionnel : couleurs EGEN (écrase les variables de l'app)
 ```
 
 ## Couches

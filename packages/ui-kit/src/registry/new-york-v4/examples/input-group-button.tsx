@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { IconCheck, IconCopy, IconInfoCircle, IconStar } from '@tabler/icons-react';
 
-import { useCopyToClipboard } from '../../../hooks/use-copy-to-clipboard';
+import { useCopyToClipboard } from '../hooks/use-copy-to-clipboard';
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '../ui/input-group';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 

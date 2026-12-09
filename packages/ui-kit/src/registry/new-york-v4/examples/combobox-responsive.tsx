@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 
-import { useMediaQuery } from '../../../hooks/use-media-query';
+import { useMediaQuery } from '../hooks/use-media-query';
 import { Button } from '../ui/button';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '../ui/command';
 import { Drawer, DrawerContent, DrawerTrigger } from '../ui/drawer';
