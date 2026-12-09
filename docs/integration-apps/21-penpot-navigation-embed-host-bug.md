@@ -1,9 +1,10 @@
 # Penpot embarqué — diagnostic navigation Core ↔ app
 
-> **Statut : diagnostic terminé, correctif non appliqué.**
-> Ce document consigne **uniquement des constatations** (observations,
-> mesures, résultats de tests), pas la solution. Il est destiné aux
-> développeurs qui prendront le relais.
+> **Statut : résolu.** Correctif appliqué dans le framework (commit `3faa6fd`,
+> voir §12), publié (`esm-embed-host` 0.13.1), Core aligné, validé avec le vrai
+> Penpot.
+> Les §1 à 11 consignent les constatations de l'investigation (observations,
+> mesures, résultats de tests). Le §12 décrit la résolution.
 >
 > Date : 2026-12-08. Périmètre : `Frontend-esm-core` (Shell + apps) et
 > `Frontend-esm-framework` (packages `esm-embed-*`, lecture seule).
@@ -209,6 +210,14 @@ test car le `goto` Core→iframe n'utilise pas le RPC (listener
 `single-spa:routing-event`/`popstate` côté host → `iframe.src` ou event
 local) — la moitié visible de la synchro survit à la fermeture RPC.
 
+> **Précision (relecture du code lors de la résolution).** Ce « ça marche »
+> était en réalité un **rechargement complet de l'iframe** : dans
+> `esm-embed-host/src/host.ts`, `onCoreLocation` n'émet un `goto` que si
+> `connection.connected` ; sinon il exécute `iframe.src = …`. Une fois la
+> connexion fermée par le `bye`, chaque changement d'URL du Core rechargeait
+> donc tout Penpot (état de l'éditeur perdu) au lieu d'envoyer un `goto`. Ce
+> rechargement déclenchait un nouveau `load`, donc la même course.
+
 ## 9. Ce qui a été tenté pour vérifié le fix (non concluant)
 
 Pour isoler la correction sans attendre une release du package :
@@ -256,3 +265,73 @@ Créés à la racine de `Frontend-esm-core` pendant l'investigation :
 Fichiers temporaires hors repo : `/tmp/sdk080`, `/tmp/sdk070`
 (sources des tarballs `esm-embed-client`/`protocol` 0.8.0/0.7.0 pour
 comparaison), `/tmp/probe-out*.txt`.
+
+## 12. Résolution (2026-12-08)
+
+### 12.1 Ce qui a été éliminé
+
+L'hypothèse initiale — les paramètres d'URL de Penpot (`?screen=…&team-id=…
+&file-id=…&page-id=…`) ne seraient pas transmis ou pas relus — est **écartée** :
+une URL Penpot réelle traverse intacte chaque étape (`historyPath` du client →
+`toCorePath` → `buildCoreUrl` → relecture `coreSubpath` → `buildEmbedSrc`), aucun
+de ces paramètres n'étant dans la liste des paramètres sensibles. Les tests de
+l'hôte « navigation dont la page est dans la query-string » le garantissent.
+
+### 12.2 Cause et correctif (framework, `esm-embed-host`)
+
+Deux défauts du même mécanisme, tous deux dans `HostConnection` :
+
+1. **`load` fermait une connexion vivante** (§8). Une app lourde se connecte
+   avant son `load`.
+2. **`load` en pleine poignée de main changeait le nonce.** Le client ne retient
+   que le **premier** `hello` (`if (m.kind === 'hello' && !nonce)` dans
+   `esm-embed-client/src/connect.ts`) : si l'hôte en émet un second avec un autre
+   nonce entre le `hello` et le `connect`, le `connect` est rejeté et l'app reste
+   en mode autonome. Ce second échec touchait les apps de vitesse moyenne.
+
+Règles désormais appliquées par l'hôte (`connection.ts`) :
+
+| Événement reçu | État `idle` | État `hello` | État `connected` |
+| --- | --- | --- | --- |
+| `load` de l'iframe (`frameLoaded()`) | `hello()` : nouveau nonce | ré-invitation avec le **même** nonce | **rien** |
+| `probe` de l'app | `hello()` : nouveau nonce | ré-invitation avec le **même** nonce | nouveau document : fermeture de l'ancienne connexion, `hello()` |
+
+- `load` n'est pas la preuve d'un nouveau document ; la preuve est le `probe`,
+  que le client n'envoie **qu'une fois**, au début de `connectToEgen`, jamais
+  après s'être connecté.
+- `hello()` reste la poignée de main **explicite** (ferme et rouvre).
+- Aucun changement de protocole ni de client : les SDK déjà embarqués (0.5 à
+  0.8, dont celui de Penpot) bénéficient du correctif sans être republiés.
+
+### 12.3 Preuves
+
+- Reproduction avant correctif avec le vrai code du SDK (client réel +
+  `HostConnection` réelle) : `load` après connexion → `host.connected = false`,
+  page `P2` jamais reçue par le Core ; avec le correctif → connectée, `P2` reçue.
+- Tests ajoutés (`esm-embed-host`) : `load` avant la connexion (app rapide), `load`
+  après la connexion (app lourde), `load` en pleine poignée de main (nonce
+  inchangé), `load` après destruction, nouveau document (sonde en état connecté,
+  ancien nonce non rejouable), et le scénario Penpot bout en bout (annonce de page
+  puis `goto` du Core sans rechargement de l'iframe). Les trois tests d'hôte
+  échouent avec l'ancien code.
+- Suite complète du framework avant push : build 39/39, tests 39/39, typecheck de
+  tous les workspaces, lint 39/39, contrôles de nommage et `no-business-code`.
+
+### 12.4 Limite connue (acceptée)
+
+Si l'app remplace son document par un document **sans SDK** dans la même iframe,
+l'ancienne connexion reste « connected » jusqu'à la détection par heartbeat
+(30 à 60 s) : le `goto` du Core est alors sans effet pendant ce délai, puis
+l'hôte retombe sur le rechargement de l'iframe. Une vérification de vivacité au
+`load` a été écartée : sur une page lourde dont le fil principal est saturé, un
+délai dépassé à tort referait exactement le défaut corrigé.
+
+### 12.5 Publication et validation
+
+- [x] `@egen-civitas/esm-embed-host` 0.13.1 publié (changeset `calm-frames-keep-link`) ;
+      releases du framework vertes.
+- [x] `esm-embed-app` du Core aligné sur `^0.13.1` (`package.json` et `yarn.lock`).
+- [x] Validation avec le vrai Penpot confirmée par Samuel (2026-12-09) : la
+      navigation app → Core fonctionne.
+- Rappel en cas de doute après une mise à jour : purger le service worker et les
+  caches du navigateur (§6, pièges 2 et 3), sinon l'ancien code reste exécuté.

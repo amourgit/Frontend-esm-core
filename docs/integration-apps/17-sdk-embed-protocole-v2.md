@@ -64,6 +64,7 @@ Hôte (Shell)                                   App (iframe)
 - Enveloppe de poignée de main : `{ egen: 2, moduleName, message }` (même forme que la v1, `egen` vaut `2`).
 - L'hôte **n'envoie `port` qu'après validation** : `event.source === iframe.contentWindow`, `event.origin === origine autorisée` (jamais `*`), `nonce` identique, `protocol` supporté.
 - `probe` : l'app, qui peut charger **après** l'événement `load` de l'iframe, demande à l'hôte de renvoyer `hello`. Elle l'envoie à chacune de ses `hostOrigins` (origine cible explicite).
+- **Cycle de connexion (hôte)** : la connexion appartient au document de l'iframe qui l'a ouverte. L'événement `load` de l'iframe **n'est pas** la preuve d'un nouveau document (une app lourde se connecte bien avant son `load`) : il ne ferme jamais une connexion établie et ne change jamais le nonce d'une poignée de main en cours (le client ne retient que le premier `hello`) ; il n'invite l'app (`hello`) que si l'hôte est au repos. Un **nouveau document** (rechargement ou navigation de l'app) se signale par son `probe`, envoyé une seule fois au début de `connectToEgen` : reçu alors que la connexion est établie, il ferme l'ancienne connexion et rouvre une poignée de main. Voir le doc 21 §12.
 - **Compatibilité** : si l'app ne répond pas `connect` dans le délai (5 s par défaut), l'hôte reste en protocole 1.1 (messages `ready`, `location`, `goto`, `title`, `resize`, `navigate` inchangés). Une app v1 continue donc de fonctionner à l'identique.
 
 ### 3.1 Format RPC sur le port
