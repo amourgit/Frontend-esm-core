@@ -20,7 +20,8 @@
     "build:development": "cross-env EGEN_OFFLINE=\"enable\" EGEN_CLEAN_BEFORE_BUILD=\"true\" NODE_ENV=\"development\" rspack --mode development && node tools/build-service-worker.js development",
     "build": "yarn run build:production && yarn run build:development",
     "analyze": "rspack --mode=production --env analyze=true",
-    "lint": "eslint src --ext ts,tsx"
+    "lint": "eslint src --ext ts,tsx",
+    "typescript": "tsc --noEmit"
   },
   "keywords": [
     "egen",
@@ -90,6 +91,7 @@
     "cross-env": "^10.1.0",
     "dotenv": "^18.0.10",
     "react-is": "^17.0.2",
+    "typescript": "^5.8.3",
     "vitest": "^5.1.2",
     "webpack": "^5.113.0"
   }

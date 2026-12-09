@@ -6,6 +6,7 @@
     "allowSyntheticDefaultImports": true,
     "jsx": "react",
     "strictNullChecks": true,
+    "skipLibCheck": true,
     "moduleResolution": "bundler",
     "lib": [
       "dom",

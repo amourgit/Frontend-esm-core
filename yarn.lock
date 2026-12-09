@@ -938,6 +938,7 @@ __metadata:
     style-loader: "npm:3.3.4"
     swc-loader: "npm:0.2.7"
     swr: "npm:2.5.1"
+    typescript: "npm:^5.8.3"
     vitest: "npm:^5.1.2"
     webpack: "npm:^5.113.0"
     webpack-pwa-manifest: "npm:4.3.0"
