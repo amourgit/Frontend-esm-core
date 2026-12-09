@@ -40,6 +40,7 @@
       "types": "./dist/theme/index.d.ts",
       "default": "./dist/theme/index.js"
     },
+    "./r/*": "./dist/r/*",
     "./package.json": "./package.json",
     "./styles": "./styles.css",
     "./internal": {
@@ -73,7 +74,7 @@
   ],
   "scripts": {
     "add:component": "node scripts/add-component.mjs",
-    "build": "node scripts/build.mjs && tsc --project tsconfig.build.json",
+    "build": "node scripts/build.mjs && tsc --project tsconfig.build.json && node scripts/build-registry.mjs",
     "prepack": "yarn build",
     "test": "cross-env TZ=UTC vitest run --passWithNoTests",
     "test:watch": "cross-env TZ=UTC vitest watch",

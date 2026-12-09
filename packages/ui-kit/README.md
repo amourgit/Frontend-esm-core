@@ -121,3 +121,25 @@ atelier JSON de props) auto-découvertes par `import.meta.glob`.
 ```sh
 node node_modules/@egen/ui-kit/scripts/migrate-autres.mjs src            # --dry-run pour prévisualiser
 ```
+
+## Distribution
+
+| Consommateur | Mode | Comment |
+|---|---|---|
+| App du Core | paquet workspace | `@egen/ui-kit` (sans état) et `@egen/ui-kit/internal` (runtime, singleton fourni par le shell) |
+| App externe | dépendance npm | mêmes surfaces ; preset `@egen/egen/default-rspack-config` pour partager le runtime |
+| App externe | copie des sources (primitives) | registry shadcn généré dans `dist/r/` |
+
+Mode copie, dans le `components.json` de l'app :
+
+```json
+{ "registries": { "@egen": "https://<hébergement de dist/r>/{name}.json" } }
+```
+
+```sh
+npx shadcn@latest add @egen/button
+```
+
+## Couches
+
+L'ordre des dossiers de `src/registry/new-york-v4` est déclaré dans `layers.json` et vérifié en CI.

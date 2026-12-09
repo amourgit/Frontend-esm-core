@@ -1,0 +1,11 @@
+{
+  "$comment": "Couches de src/registry/new-york-v4, de la plus basse à la plus haute. Un dossier n'importe que de couches strictement plus basses. « vitrine » n'est importée par personne. Vérifié par tools/ui-kit-layers.test.mjs.",
+  "couches": [
+    ["lib", "hooks"],
+    ["ui", "media"],
+    ["buttons", "data", "forms", "grid", "layout", "loading", "navigation", "sections"],
+    ["feedback", "overlays"],
+    ["workspaces"]
+  ],
+  "vitrine": ["blocks", "charts", "examples", "internal"]
+}
