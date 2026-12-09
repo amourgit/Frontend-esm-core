@@ -11,6 +11,9 @@
       "dependsOn": [
         "^build"
       ],
+      "env": [
+        "EGEN_API_URL"
+      ],
       "inputs": [
         "src/**",
         "!src/**/*.test.*",
@@ -33,6 +36,9 @@
     "build:development": {
       "dependsOn": [
         "^build:development"
+      ],
+      "env": [
+        "EGEN_API_URL"
       ],
       "inputs": [
         "src/**",
@@ -57,6 +63,9 @@
       "dependsOn": [
         "^build"
       ],
+      "env": [
+        "EGEN_API_URL"
+      ],
       "inputs": [
         "$TURBO_ROOT$/packages/framework/**/src/**/*.{ts,tsx}",
         "!$TURBO_ROOT$/packages/framework/**/src/**/*.test.{ts,tsx}"
@@ -68,6 +77,9 @@
     "test": {
       "dependsOn": [
         "^build"
+      ],
+      "env": [
+        "EGEN_API_URL"
       ],
       "inputs": [
         "src/**",
@@ -86,6 +98,9 @@
     "coverage": {
       "dependsOn": [
         "^build"
+      ],
+      "env": [
+        "EGEN_API_URL"
       ],
       "inputs": [
         "src/**",
@@ -115,6 +130,9 @@
       "dependsOn": [
         "^typescript",
         "^build"
+      ],
+      "env": [
+        "EGEN_API_URL"
       ],
       "inputs": [
         "src/**",
