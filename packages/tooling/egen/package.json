@@ -69,7 +69,7 @@
     "@egen-civitas/rspack-config": "^3.2.0",
     "@egen-civitas/sdk": "^0.12.0",
     "@egen-civitas/webpack-config": "^2.0.0",
-    "@inquirer/prompts": "8.8.1",
+    "@inquirer/prompts": "9.0.0",
     "@pnpm/npm-conf": "^3.0.3",
     "@rspack/cli": "1.7.12",
     "@rspack/core": "1.7.12",
