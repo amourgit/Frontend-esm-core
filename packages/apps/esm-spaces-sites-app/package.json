@@ -1,6 +1,7 @@
 {
   "name": "@egen-civitas/esm-spaces-sites-app",
   "version": "1.0.1",
+  "private": true,
   "license": "MPL-2.0",
   "description": "Espaces (intranet, extranet…) et sites (arbre de profondeur illimitée) : sélecteurs de la TopBar injectés par extension, contexte actif partagé",
   "browser": "dist/egen-esm-spaces-sites-app.js",

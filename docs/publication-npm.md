@@ -22,9 +22,15 @@ Pour `ui-kit`, `egen` et `esm-app-shell` : `publint` sur le vrai tarball (`npm p
 (`dist/r/*.json`, `styles.css`, `egen.tw.css`…). Exécuté à chaque PR et avant chaque publication.
 `attw` n'est pas un verrou : ces paquets ciblent les bundlers (imports sans extension).
 
-## Paquets non publiés
+## Ce qui est publié
 
-`core-contracts`, `esm-core`, `storybook` sont `private`. Les apps sont des bibliothèques-applications chargées par import map.
+Uniquement ce qui est consommé publiquement : **`ui-kit`**, **`egen`** (CLI et preset rspack des apps externes) et
+**`esm-app-shell`** (hôte sur lequel tournent les apps externes). La liste blanche est testée
+(`tools/publish-pipeline.test.mjs`) : tout autre paquet doit être `private`.
+
+Les 28 apps du Core, `core-contracts`, `esm-core` et `storybook` sont `private` : elles se déploient avec le Core
+(import map), pas via npm. Publier une nouvelle bibliothèque = retirer `private`, l'ajouter à la liste blanche et à
+`LIBRARIES` dans `tools/verify-publish.mjs`.
 
 ## Registre shadcn du ui-kit
 

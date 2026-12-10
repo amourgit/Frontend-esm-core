@@ -1,6 +1,7 @@
 {
   "name": "@egen-civitas/esm-sites-app",
   "version": "1.1.0",
+  "private": true,
   "license": "MPL-2.0",
   "description": "Sites & directions — sélection (carrousel, recherche, filtres) et espace d’un site : applications, membres, ressources, tâches, activité, paramètres.",
   "browser": "dist/egen-esm-sites-app.js",
