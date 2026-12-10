@@ -61,7 +61,7 @@ Vérifié sur le registre réel : **`egen` existe déjà sur npm** (v0.4.1, pack
 Les scopes `@egen-civitas/esm-*` sont en revanche tous disponibles (404 vérifié sur un échantillon : `esm-api`, `esm-framework`, `esm-tenant`).
 
 **Décision à prendre côté produit, pas de correctif automatique appliqué** : renommer le package `egen` change l'UX de toute une chaîne de scripts (`"start": "egen develop"` dans 11 apps + le script racine `"run:egen": "egen"`). Deux options :
-- Publier sous `@egen-civitas/egen` (ou un nom voisin) et mettre à jour tous les scripts en conséquence.
+- Publier sous `@egen/egen` (ou un nom voisin) et mettre à jour tous les scripts en conséquence.
 - Ne pas publier ce package sur le registre public et le garder consommé uniquement en lien local/monorepo — dans ce cas `"egen": "workspace:*"` en devDependency reste correct tel quel, il ne pose problème que s'il doit être installable hors du lien workspace.
 
 ## 3. Ce qui n'a pas pu être validé dans ce sandbox (limite d'environnement, pas un bug repo)

@@ -62,7 +62,7 @@ Une app **interne** vit dans `core/packages/apps/<nom>/`, est un *workspace* Yar
 - Le Core déclare **les deux** pour les paquets EGEN (`dependencies: ^x.y` pour l'installation, `peerDependencies: >=x.y` pour le partage). C'est la forme qu'attend `scaffold-app.py`.
 
 ### `rspack.config.js`
-- **27/28** : exactement `module.exports = require('@egen-civitas/egen/default-rspack-config');`.
+- **27/28** : exactement `module.exports = require('@egen/egen/default-rspack-config');`.
 - **1/28** : l'ancienne app d'assistant (retirée) enveloppe la config par défaut pour forcer l'alias de la build de **production** de `react-reconciler` (moteur de `@react-three/fiber`) : le React du Shell est de production, alors que le code de l'app est compilé en mode du serveur de dev. Exemple d'**exception légitime et documentée** : personnalisation par `createConfig(env, argv)` puis modification de `config.resolve`.
 - Points d'extension de la config par défaut (objets mutables exportés) : `overrides`, `additionalConfig`, `scriptRuleConfig`, `cssRuleConfig`, `tailwindRuleConfig`, `assetRuleConfig`, `watchConfig`, `optimizationConfig`.
 

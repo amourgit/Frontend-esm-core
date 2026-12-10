@@ -16,5 +16,5 @@ undecided:
   - "@egen-civitas/esm-react-utils"
   - "@egen-civitas/esm-state"
   - "@egen-civitas/esm-utils"
-  - "@egen-civitas/esm-app-shell"
+  - "@egen/esm-app-shell"
   - egen

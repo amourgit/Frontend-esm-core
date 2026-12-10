@@ -48,7 +48,7 @@ Une app externe est indiscernable d'une app interne pour le Shell si elle respec
 | 4 | `src/routes.json` copié dans le dossier de sortie, à côté du bundle (`dist/routes.json`) | `egen assemble` ne lit que les fichiers sous `dirname(browser)` | `assemble.ts` ✅ |
 | 5 | `src/index.ts(x)` présent | sinon Rspack échoue (*Can't resolve './src'*) | 13 §4 ✅ |
 | 6 | `moduleName` des composants = `name` du `package.json` | espace de noms i18n et config | 04, 08 E2 ✅ |
-| 7 | Build par `@egen-civitas/egen` (`default-rspack-config`) pour React ; équivalent aligné pour Vue/Angular | estampille `version` et `frameworkRange` dans `dist/routes.json` | 05 §2.3, 01 §9 ✅ |
+| 7 | Build par `@egen/egen` (`default-rspack-config`) pour React ; équivalent aligné pour Vue/Angular | estampille `version` et `frameworkRange` dans `dist/routes.json` | 05 §2.3, 01 §9 ✅ |
 | 8 | Technologie : React → `esm-react-utils` · Vue 3 → `esm-vue-utils` · Angular → `esm-angular-utils` · autonome (Next.js…) → `esm-nextjs-utils` (iframe) | fabriques de lifecycle et services EGEN | 13 ✅ |
 | 9 | Montage dans les zones, rails et slots du Core, pas de montage « sauvage » | cohérence de l'interface | `docs/guide-montage-apps-rails-zones.md` |
 | 10 | `package.json` : `"files": ["dist"]`, `publishConfig.access` | le tarball doit contenir le bundle **et** `routes.json` | 12 §5 ✅ |

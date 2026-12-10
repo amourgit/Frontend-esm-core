@@ -129,7 +129,7 @@ node node_modules/@egen-civitas/ui-kit/scripts/migrate-autres.mjs src           
 | Consommateur | Mode | Comment |
 |---|---|---|
 | App du Core | paquet workspace | `@egen-civitas/ui-kit` (sans état) et `@egen-civitas/ui-kit/internal` (runtime, singleton fourni par le shell) |
-| App externe | dépendance npm | mêmes surfaces ; preset `@egen-civitas/egen/default-rspack-config` pour partager le runtime |
+| App externe | dépendance npm | mêmes surfaces ; preset `@egen/egen/default-rspack-config` pour partager le runtime |
 | App externe | copie des sources (primitives) | registry shadcn généré dans `dist/r/` |
 
 Mode copie, dans le `components.json` de l'app :

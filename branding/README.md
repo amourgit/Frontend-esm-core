@@ -84,7 +84,7 @@ par défaut. Le core les remplace en pointant `EGEN_BRAND_DIR` vers `branding/sh
 (déjà fait dans `.env.development` et `example.env`). Les fichiers de ce dossier
 doivent garder exactement ces noms : `favicon.ico` et `icon-512.png`.
 
-> Nécessite `@egen-civitas/egen` et `@egen-civitas/esm-app-shell` dans une version
+> Nécessite `@egen/egen` et `@egen/esm-app-shell` dans une version
 > qui supporte `EGEN_BRAND_DIR`. Avec une version plus ancienne, la variable est
 > simplement ignorée (aucun effet, aucune erreur).
 

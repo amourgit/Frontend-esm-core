@@ -77,7 +77,7 @@ Points qui gouvernent la construction d'une app :
 
 2. **`packages/tooling/egen/src/cli.ts` + `commands/develop.ts`** — le serveur de dev (`egen develop`) :
    - Options clés : `--port` (8081 par défaut ou suivant), `--backend` (défaut `http://localhost:8082`), `--spa-path`, `--api-url`, `--sources`, `--importmap`, `--routes`, `--config-file`, `--config-url`.
-   - **Il sert le shell pré-compilé** (`@egen-civitas/esm-app-shell/dist`) et **proxifie tout ce qui commence par `apiUrl` vers `--backend`** (`createProxyMiddleware`, `changeOrigin: true`). C'est **le mécanisme qui rend possible l'appel de la gateway en same-origin en développement** (voir ADR-3).
+   - **Il sert le shell pré-compilé** (`@egen/esm-app-shell/dist`) et **proxifie tout ce qui commence par `apiUrl` vers `--backend`** (`createProxyMiddleware`, `changeOrigin: true`). C'est **le mécanisme qui rend possible l'appel de la gateway en same-origin en développement** (voir ADR-3).
    - Les variables `EGEN_DEV_NO_AUTH`, `EGEN_TENANT_*` sont « pontées » en `window.*` au service de la page (`RUNTIME_BRIDGED_VARS`).
    - Surveille les `routes.json` des sources locales (`node-watch`) et recharge la table de routes sans rebuild.
 
@@ -104,14 +104,14 @@ Points qui gouvernent la construction d'une app :
 
 ### 2.2 `Frontend-esm-core` (`0f967e7`)
 
-Monorepo `@egen-civitas/esm-core` (privé, v9.0.2), Yarn 4.10.3, Turbo, `workspaces: ["packages/apps/*"]`. **Aucun code framework** : tout vient de npm (`@egen-civitas/*`, ex. `esm-framework ^1.1.4`, `esm-app-shell ^2.4.0`, `egen ^2.0.2`, `rspack-config ^1.1.0`).
+Monorepo `@egen/esm-core` (privé, v9.0.2), Yarn 4.10.3, Turbo, `workspaces: ["packages/apps/*"]`. **Aucun code framework** : tout vient de npm (`@egen-civitas/*`, ex. `esm-framework ^1.1.4`, `esm-app-shell ^2.4.0`, `egen ^2.0.2`, `rspack-config ^1.1.0`).
 
 Apps existantes (13) : `esm-annuaire-app`, `esm-devtools-app`, `esm-footer-app`, `esm-help-menu-app`, `esm-home-app`, `esm-implementer-tools-app`, `esm-informations-app`, `esm-login-app`, `esm-not-found-app`, `esm-offline-tools-app`, `esm-primary-navigation-app`, `esm-tenant-routing-app`.
 
 **`esm-annuaire-app` est le modèle de référence** : app métier autonome, route `annuaire`, entrées de navigation de niveau 2, portée depuis un projet externe (`Civitas---GED`) « par copie intégrale puis adaptation » — exactement ce qu'on fait avec DayFront. Ce qu'elle montre :
 
 - **`package.json`** : `name: "@egen-civitas/esm-annuaire-app"`, `browser: "dist/egen-esm-annuaire-app.js"`, `main: "src/index.ts"`, `source: true`, scripts `start` (`egen develop`), `serve`, `build` (`rspack --mode=production`), `test` (`cross-env TZ=UTC vitest run --passWithNoTests`), `typescript` (`tsc`), `lint`, `extract-translations`. `dependencies` = tout `@egen-civitas/*` + libs métier (`framer-motion`, `lucide-react`, `swr`, `dayjs`…). **`peerDependencies` = les paquets `@egen-civitas/*` en `1.x`/`2.x` + `react 18.x`, `react-dom 18.x`, `react-i18next 16.x`, `react-router-dom 6.x`, `rxjs 7.x`, `single-spa 6.x`, `swr 2.x`, `dayjs 1.x`, `@carbon/react 1.x`.**
-- **`rspack.config.js`** : une seule ligne — `module.exports = require('@egen-civitas/egen/default-rspack-config');`
+- **`rspack.config.js`** : une seule ligne — `module.exports = require('@egen/egen/default-rspack-config');`
 - **`src/index.ts`** : `getSyncLifecycle(rootComponent, { featureName, moduleName })`, `defineConfigSchema(moduleName, configSchema)` dans `startupApp`, `importTranslation = require.context('../translations', false, /.json$/, 'lazy')`, et une extension `navEntry` qui ne rend rien (`getSyncLifecycle(() => null, …)`).
   - ⚠ **Incohérence à connaître** : `package.json` dit `@egen-civitas/esm-annuaire-app` mais `index.ts` utilise `moduleName = '@egen-civitas/esm-annuaire-app'`. Le nom Module Federation vient du `package.json` ; le `moduleName` sert à la config/traductions. Pour l'agenda, **choisis une convention et tiens-la** (recommandation : même motif que l'annuaire pour rester homogène, et documenter l'écart) — **⚠ À VÉRIFIER** l'effet exact sur `importTranslation`/`getConfig`.
 - **`src/root.component.tsx`** : `BrowserRouter basename={window.getEgenSpaBase()}` + `Routes`. Import Tailwind en tout premier.
@@ -133,7 +133,7 @@ Apps existantes (13) : `esm-annuaire-app`, `esm-devtools-app`, `esm-footer-app`,
 
 **Environnement** (`.env.development`, `example.env`) : `EGEN_DEV_NO_AUTH=true` par défaut en dev (session admin fictive **côté navigateur uniquement** : voir ADR-4 pour l'impact sur l'agenda), `EGEN_TENANT_MODE=multi`, `EGEN_PUBLIC_PATH=/egen`, `EGEN_API_URL=/egen`, `EGEN_PROXY_TARGET=http://localhost:8081/` (« ton backend EGEN local (FastAPI / Keycloak) »).
 
-**CI** (`.github/workflows/ci.yml`) : `yarn install --immutable` → `yarn turbo run build --concurrency=5` → `yarn verify --concurrency=5` (= `check-nav-routes` + `turbo run lint test typescript`). Publication npm **sur release GitHub** ou `workflow_dispatch` (`ci:publish` publie **tous** les workspaces sauf `@egen-civitas/esm-core` et `@egen-civitas/storybook`) — donc une nouvelle app sera publiée sous `@egen-civitas/esm-agenda-app` sauf si tu la marques `private`.
+**CI** (`.github/workflows/ci.yml`) : `yarn install --immutable` → `yarn turbo run build --concurrency=5` → `yarn verify --concurrency=5` (= `check-nav-routes` + `turbo run lint test typescript`). Publication npm **sur release GitHub** ou `workflow_dispatch` (`ci:publish` publie **tous** les workspaces sauf `@egen/esm-core` et `@egen-civitas/storybook`) — donc une nouvelle app sera publiée sous `@egen-civitas/esm-agenda-app` sauf si tu la marques `private`.
 
 ### 2.3 `DayFront` (`8aef796`, v1.4.0, MIT)
 

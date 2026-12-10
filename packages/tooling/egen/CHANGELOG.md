@@ -14,7 +14,7 @@
 
 - Updated dependencies [9f3593f]
 - Updated dependencies [47beb6c]
-  - @egen-civitas/esm-app-shell@6.0.0
+  - @egen/esm-app-shell@6.0.0
 
 ## 3.4.0
 

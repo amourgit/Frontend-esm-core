@@ -1,4 +1,4 @@
-# @egen-civitas/esm-app-shell
+# @egen/esm-app-shell
 
 L'application hôte (host) du framework EGEN. C'est un shell **générique** : il ne connaît aucune application frontend à son propre moment de build. Toute la liste des apps à charger — et leurs routes — lui est fournie **au runtime**, sous forme d'un [import map](https://github.com/WICG/import-maps) et d'un registre de routes.
 
@@ -67,7 +67,7 @@ Un consommateur (comme `Frontend-esm-core` via `egen develop`/`egen start`, ou u
 { "@egen-civitas/mon-app": { /* contenu de routes.json de l'app */ } }
 ```
 
-`egen develop`/`egen start` (package `@egen-civitas/egen`) le fait déjà automatiquement à partir de `--sources` — voir son propre README pour le détail.
+`egen develop`/`egen start` (package `@egen/egen`) le fait déjà automatiquement à partir de `--sources` — voir son propre README pour le détail.
 
 ## Reconstruire le shell chez le consommateur
 
@@ -81,6 +81,6 @@ Le paquet publié contient **deux choses** :
 
 Prérequis côté consommateur : une installation **hoistée** (npm, ou Yarn avec `nodeLinker: node-modules`). Le config lit
 `../../../.env` et `../../../node_modules`, c'est-à-dire la racine du projet consommateur. La chaîne d'outils
-(`sass-embedded`, `css-loader`, `clean-webpack-plugin`…) vient de `@egen-civitas/egen`.
+(`sass-embedded`, `css-loader`, `clean-webpack-plugin`…) vient de `@egen/egen`.
 
 Le contrat de publication est verrouillé par `tools/publish-contract.test.ts`.

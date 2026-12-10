@@ -41,8 +41,8 @@ for (const dir of ['packages/apps', 'packages/shell', 'packages/contracts', 'pac
 }
 
 const docs = new Map(files.map((f) => [f, readFileSync(f, 'utf8')]));
-// Workspaces du Core qui portent le scope @egen-civitas/* (ex. @egen-civitas/egen,
-// @egen-civitas/esm-app-shell) : ils existent aussi sur npm, mais ici ce sont des
+// Workspaces du Core qui portent le scope @egen-civitas/* (ex. @egen/egen,
+// @egen/esm-app-shell) : ils existent aussi sur npm, mais ici ce sont des
 // paquets du dépôt référencés en `workspace:*` — ni comparés au « latest » npm,
 // ni passés à `yarn up -R`.
 const localNames = new Set();

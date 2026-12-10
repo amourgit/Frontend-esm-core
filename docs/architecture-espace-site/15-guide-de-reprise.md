@@ -63,7 +63,7 @@ de filtrer, administration non filtrée, test d'intégration). Le filtre local `
   (`exec node /tmp/yarncli/node_modules/@yarnpkg/cli-dist/bin/yarn.js "$@"`). Puis `yarn install` à la racine de **chaque** dépôt.
 - **Dépôts** : `git clone https://x-access-token:<JETON>@github.com/amourgit/{Frontend-esm-core,Frontend-esm-framework}.git` (le jeton est fourni par le
   propriétaire dans la conversation : **ne jamais l'écrire dans un fichier du dépôt**, ni dans le suivi). `git config user.name/email` dans chaque dépôt.
-- **Framework** : avant tout test, `yarn turbo run build` complet (sinon faux rouges d'import : `dist` manquants). **Core** : le shell (`packages/shell/esm-app-shell`) et le CLI `egen` sont des paquets du workspace ; construire le shell (`yarn turbo run build --filter=@egen-civitas/esm-app-shell`) avant les tests du CLI `egen` (`develop.integration`). `yarn deps:egen` ignore les paquets du workspace.
+- **Framework** : avant tout test, `yarn turbo run build` complet (sinon faux rouges d'import : `dist` manquants). **Core** : le shell (`packages/shell/esm-app-shell`) et le CLI `egen` sont des paquets du workspace ; construire le shell (`yarn turbo run build --filter=@egen/esm-app-shell`) avant les tests du CLI `egen` (`develop.integration`). `yarn deps:egen` ignore les paquets du workspace.
 - **Ressources** : 4 Go de RAM, **aucun navigateur** : pas de `yarn start` complet (processus tué). Ne jamais `pkill -f "<motif>"` avec un motif présent dans
   sa propre ligne de commande (tue le shell).
 - **Processus longs** : toujours détachés (`setsid nohup … > /tmp/x.log 2>&1 < /dev/null &`) puis relire le journal ; ou en **tranches** `timeout 295 …`.

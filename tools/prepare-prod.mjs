@@ -133,7 +133,7 @@ const steps = [
       // Le shell (packages/shell/*) n'est pas une app mais son dist/ est indispensable :
       // serve-prod.mjs et egen le servent directement. Même résolution que serve-prod.
       try {
-        const shellDist = join(dirname(require.resolve('@egen-civitas/esm-app-shell/package.json')), 'dist');
+        const shellDist = join(dirname(require.resolve('@egen/esm-app-shell/package.json')), 'dist');
         const files = readdirSync(shellDist);
         files.length ? ok(`shell compilé (${files.length} fichiers dans dist/)`) : warn('shell sans dist/ : la page ne pourra pas être servie');
       } catch {

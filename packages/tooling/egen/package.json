@@ -1,5 +1,5 @@
 {
-  "name": "@egen-civitas/egen",
+  "name": "@egen/egen",
   "version": "4.0.0",
   "license": "MPL-2.0",
   "main": "dist/index.js",
@@ -104,10 +104,10 @@
     "yargs": "18.2.0"
   },
   "peerDependencies": {
-    "@egen-civitas/esm-app-shell": "^6.0.0"
+    "@egen/esm-app-shell": "^6.0.0"
   },
   "devDependencies": {
-    "@egen-civitas/esm-app-shell": "workspace:*",
+    "@egen/esm-app-shell": "workspace:*",
     "@inquirer/testing": "^3.3.2",
     "@swc/cli": "0.8.2",
     "@types/express": "^5.0.6",

@@ -117,11 +117,11 @@ export function loadBundlerConfig(options: BuildOptions = {}) {
   // La config rspack lit `process.env` à l'ÉVALUATION du module (constantes de tête) : Node met les modules CJS en
   // cache, donc un second appel dans le même processus (mode watch, usage programmatique, tests) réutiliserait
   // silencieusement les valeurs du premier (apiUrl, configUrls…), malgré `setBundlerEnv` ci-dessus.
-  delete require.cache[require.resolve('@egen-civitas/esm-app-shell/rspack.config.js')];
+  delete require.cache[require.resolve('@egen/esm-app-shell/rspack.config.js')];
 
   const config:
     | ((env: Record<string | number | symbol, unknown>) => RspackConfig)
-    | RspackConfig = require('@egen-civitas/esm-app-shell/rspack.config.js');
+    | RspackConfig = require('@egen/esm-app-shell/rspack.config.js');
 
   if (typeof config === 'function') {
     return config({});

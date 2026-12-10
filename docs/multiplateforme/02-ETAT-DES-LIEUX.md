@@ -36,7 +36,7 @@ permet de le re-vérifier. Les **constats** (`F-xx`, §12) en sont tirés ; les 
 
 | Élément | Valeur constatée | Vérification |
 | --- | --- | --- |
-| Paquet racine | `@egen-civitas/esm-core`, version `9.0.2`, `private: true` | `jq '.name,.version,.private' package.json` |
+| Paquet racine | `@egen/esm-core`, version `9.0.2`, `private: true` | `jq '.name,.version,.private' package.json` |
 | Gestionnaire | Yarn `4.10.3`, `nodeLinker: node-modules` | `.yarnrc.yml`, `package.json` (`packageManager`) |
 | Espaces de travail | `packages/apps/*` uniquement (le framework n'est **pas** dans ce dépôt) | `jq .workspaces package.json` |
 | Applications | **26** dossiers dans `packages/apps/` | `ls packages/apps \| wc -l` |
@@ -128,7 +128,7 @@ ont été abandonnés pour des raisons mesurées (voir `docs/dev-lien-local-fram
 
 ## 4. Construction et service des apps (Web)
 
-- Chaque app se construit avec `rspack.config.js` = `module.exports = require('@egen-civitas/egen/default-rspack-config')`.
+- Chaque app se construit avec `rspack.config.js` = `module.exports = require('@egen/egen/default-rspack-config')`.
 - Le bundle est `dist/egen-<nom>.js` (champ `browser` du `package.json`), conteneur Module Federation ; `main` vaut
   `src/index.ts`.
 - `tools/serve-prod.mjs` (Web uniquement) : lit les `package.json` et `src/routes.json` de **toutes** les apps, génère

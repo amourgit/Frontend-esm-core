@@ -7,7 +7,7 @@ import { stripAnsi } from './ansi';
 //
 //  Deux origines alimentent le même flux :
 //   · terminal  : sortie complète de `egen develop` (processus principal + serveur de dev de
-//                 chaque app), diffusée en SSE via window.egenLogsUrl (voir @egen-civitas/egen) ;
+//                 chaque app), diffusée en SSE via window.egenLogsUrl (voir @egen/egen) ;
 //   · navigateur : console.*, erreurs non interceptées et promesses rejetées.
 //  Le store vit au niveau du module : il capte même zone fermée, et sert la zone basse à l'ouverture.
 // =============================================================================

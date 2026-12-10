@@ -74,7 +74,7 @@
 - **Où** : `framework/packages/shell/esm-app-shell/tools/env-bridge.test.ts` (existant : s'en inspirer).
 - **Faire** : ajouter des cas : (a) avec `EGEN_CTX_MODE=full`, le HTML/JS injecté contient `egenCtxMode` = `"full"` ;
   (b) sans variable, rien n'est injecté (`egenCtxConfigDef === null`) ; (c) variable booléenne passée en chaîne.
-- **Vérifier** : `yarn workspace @egen-civitas/esm-app-shell test` vert.
+- **Vérifier** : `yarn workspace @egen/esm-app-shell test` vert.
 
 ### Étape 1.7 — Test de dérive des tables
 
@@ -92,11 +92,11 @@
 
 - **Faire** :
   1. `.changeset/<nom>.md` : `minor` pour `@egen-civitas/esm-globals`, `@egen-civitas/rspack-config`,
-     `@egen-civitas/esm-app-shell`, `@egen-civitas/egen`. Texte : « Ajout du canal `EGEN_CTX_*` (pont `window.egenCtx*`). »
+     `@egen/esm-app-shell`, `@egen/egen`. Texte : « Ajout du canal `EGEN_CTX_*` (pont `window.egenCtx*`). »
   2. PR `feat/ctx-env-bridge` → `main`, CI verte, fusion.
   3. Attendre la PR **« chore: release packages »** ouverte par la CI, la fusionner ; vérifier la publication npm.
   4. Dans le Core : `yarn deps:egen` puis `yarn deps:egen:check`, **commit du `yarn.lock`**.
-- **Vérifier** : `yarn why @egen-civitas/esm-app-shell` dans le Core montre la nouvelle version.
+- **Vérifier** : `yarn why @egen/esm-app-shell` dans le Core montre la nouvelle version.
 - **Piège** : sans cette étape, tout ce qui suit **ne verra jamais** `window.egenCtx*` (le shell est un paquet
   pré-compilé).
 

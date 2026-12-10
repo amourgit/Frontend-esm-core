@@ -513,7 +513,7 @@ suivante, on voit le nombre d'échecs connus **diminuer**.
 | Risque | Parade |
 | --- | --- |
 | `egen build --platform` refuse la configuration du core | Corriger la **configuration** (API en https, import map non vide…) ; ne jamais assouplir une règle du framework ; si c'est un défaut du framework, ouvrir un `FW-REQ` |
-| Le build du shell est trop lent pour la CI | Mettre en cache `node_modules/@egen-civitas/esm-app-shell/dist` ; ne reconstruire le shell que si l'import map change |
+| Le build du shell est trop lent pour la CI | Mettre en cache `node_modules/@egen/esm-app-shell/dist` ; ne reconstruire le shell que si l'import map change |
 | Un asset d'app (image locale) ne se charge pas depuis `/app/apps/<dir>/` | Cas couvert par le **témoin positif** de T5.2 ; correction de `publicPath` à étudier avec le framework |
 
 ---
