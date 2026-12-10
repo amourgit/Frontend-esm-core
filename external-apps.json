@@ -120,6 +120,35 @@
       },
       "limits": {},
       "config": {}
+    },
+    {
+      "url": "http://localhost:8065",
+      "grants": {
+        "notifications": false,
+        "events": false,
+        "extensions": {
+          "contribute": [
+            "topbar-nav-slot",
+            "shell-rail-left-slot"
+          ]
+        },
+        "iframe": {
+          "sandbox": [
+            "allow-downloads",
+            "allow-forms",
+            "allow-modals",
+            "allow-popups",
+            "allow-popups-to-escape-sandbox"
+          ],
+          "allow": [
+            "clipboard-read",
+            "clipboard-write",
+            "fullscreen"
+          ]
+        }
+      },
+      "limits": {},
+      "config": {}
     }
   ]
 }
