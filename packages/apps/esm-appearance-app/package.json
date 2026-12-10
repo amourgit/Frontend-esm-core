@@ -1,6 +1,6 @@
 {
   "name": "@egen-civitas/esm-appearance-app",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "license": "MPL-2.0",
   "description": "Apparence : bascule clair/sombre et plein écran, injectés dans la TopBar par extensions",
   "browser": "dist/egen-esm-appearance-app.js",

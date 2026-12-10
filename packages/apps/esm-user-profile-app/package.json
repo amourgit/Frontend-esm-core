@@ -1,6 +1,6 @@
 {
   "name": "@egen-civitas/esm-user-profile-app",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "license": "MPL-2.0",
   "description": "Profil utilisateur et session : menu utilisateur de la TopBar (par extension), garde d'authentification et redirection racine",
   "browser": "dist/egen-esm-user-profile-app.js",

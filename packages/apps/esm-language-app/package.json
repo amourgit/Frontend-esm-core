@@ -1,6 +1,6 @@
 {
   "name": "@egen-civitas/esm-language-app",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "license": "MPL-2.0",
   "description": "Langue : bouton de la TopBar (extension), choix de la langue dans le menu utilisateur et fenêtre de changement de langue",
   "browser": "dist/egen-esm-language-app.js",

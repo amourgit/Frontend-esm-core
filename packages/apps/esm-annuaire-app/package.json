@@ -1,6 +1,6 @@
 {
   "name": "@egen-civitas/esm-annuaire-app",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "license": "MPL-2.0",
   "description": "Annuaire des collaborateurs — cartes, liste, galerie, fiche détaillée, organigramme.",
   "browser": "dist/egen-esm-annuaire-app.js",
