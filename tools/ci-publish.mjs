@@ -5,6 +5,9 @@
  * Aucun secret n'est écrit : GitHub masque la valeur du token dans les logs.
  */
 import { spawn, spawnSync } from 'node:child_process';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 const REGISTRY = 'https://registry.npmjs.org';
 const token = process.env.YARN_NPM_AUTH_TOKEN || process.env.NPM_AUTH_TOKEN;
@@ -21,7 +24,12 @@ if (!token) {
   process.exit(1);
 }
 
-const env = { ...process.env, 'npm_config_//registry.npmjs.org/:_authToken': token };
+// npm (10.x) ignore la variable d'env `npm_config_//registry.npmjs.org/:_authToken` (ENEEDAUTH alors que le secret est
+// présent) : le jeton doit passer par un fichier .npmrc. Le fichier ne contient que `${NPM_AUTH_TOKEN}` (expansion par
+// npm) : le secret n'est jamais écrit sur disque.
+const userconfig = join(mkdtempSync(join(tmpdir(), 'npmrc-')), '.npmrc');
+writeFileSync(userconfig, `//registry.npmjs.org/:_authToken=\${NPM_AUTH_TOKEN}\nregistry=${REGISTRY}/\n`, { mode: 0o600 });
+const env = { ...process.env, NPM_AUTH_TOKEN: token, NPM_CONFIG_USERCONFIG: userconfig };
 const whoami = spawnSync('npm', ['whoami', '--registry', REGISTRY], { env, encoding: 'utf8' });
 if (whoami.status !== 0) {
   annotate('error', 'Token npm refusé', redact(`npm whoami a échoué : ${(whoami.stderr || whoami.stdout).trim().slice(-400)}`));
