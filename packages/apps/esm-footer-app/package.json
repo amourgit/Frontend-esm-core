@@ -1,6 +1,7 @@
 {
   "name": "@egen-civitas/esm-footer-app",
   "version": "1.0.0",
+  "private": true,
   "license": "MPL-2.0",
   "description": "A microfrontend that renders the minimalist application footer with the originating company information, present on every authenticated page alongside the primary navigation",
   "browser": "dist/egen-esm-footer-app.js",

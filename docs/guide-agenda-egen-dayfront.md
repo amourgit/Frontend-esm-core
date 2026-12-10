@@ -1026,7 +1026,7 @@ yarn verify:nav            # = node tools/check-nav-routes.mjs
 - **Aucune modification de workflow nécessaire** : `ci.yml` construit et vérifie tous les workspaces (`yarn turbo run build`, `yarn verify`). L'app est découverte via `workspaces: ["packages/apps/*"]`.
 - **Obligatoire** : `yarn.lock` mis à jour et commité (`yarn install --immutable` en CI).
 - **PR** : le dépôt contient `pr-title-check.yml` et `pr-description-check.yml` (⚠ non lus) — **lis-les avant d'ouvrir la PR** pour respecter le format de titre/description. Utilise aussi `.changeset/` si ton flux de release l'exige (dossier présent dans le Core ; ⚠ vérifier son usage actuel).
-- **Publication npm** : `ci:publish` publie **tous** les workspaces sauf `@egen-civitas/esm-core` et `@egen-civitas/storybook` → l'agenda sera publié sous **`@egen-civitas/esm-agenda-app`**. Si tu ne veux pas cela au début, mets `"private": true` dans son `package.json` (et retire-le au moment voulu). L'annuaire est publiable (`publishConfig.access: public`).
+- **Publication npm** : seuls `ui-kit`, `egen` et `esm-app-shell` sont publics (liste blanche testée) ; les apps sont `private`. Voir `docs/publication-npm.md`.
 - **Taille du bundle** : `yarn workspace @egen-civitas/esm-agenda-app analyze` ; ordre de grandeur à documenter dans la PR (ADR-6). Le workflow `bundle-size.yml` existe (⚠ non lu).
 
 #### 8.2 Comment l'app arrive dans le SPA de production

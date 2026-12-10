@@ -1,6 +1,7 @@
 {
   "name": "@egen-civitas/esm-branding-app",
   "version": "1.1.0",
+  "private": true,
   "license": "MPL-2.0",
   "description": "Identité de l'entreprise (logo, nom, description) : injecte ses éléments dans la TopBar via des extensions",
   "browser": "dist/egen-esm-branding-app.js",

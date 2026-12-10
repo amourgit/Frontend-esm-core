@@ -17,6 +17,13 @@ test('tout paquet du Core est sous le scope npm @egen-civitas (le scope @egen n�
   assert.deepEqual(manifests.filter(({ name }) => !name.startsWith('@egen-civitas/')).map(({ name }) => name), []);
 });
 
+/** Liste blanche : seuls ces paquets sortent sur npm. Tout autre paquet doit rester `private` (apps comprises). */
+const PUBLIC_PACKAGES = ['@egen-civitas/egen', '@egen-civitas/esm-app-shell', '@egen-civitas/ui-kit'];
+
+test('seuls les paquets de la liste blanche sont publics', () => {
+  assert.deepEqual(publics.map(({ name }) => name).sort(), PUBLIC_PACKAGES);
+});
+
 test('un paquet public porte les métadonnées de publication', () => {
   const incomplete = publics.filter(
     (manifest) => manifest.publishConfig?.access !== 'public' || !manifest.repository?.directory || !manifest.license,

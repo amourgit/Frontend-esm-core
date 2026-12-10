@@ -1,6 +1,7 @@
 {
   "name": "@egen-civitas/esm-ui-kit-app",
   "version": "1.0.1",
+  "private": true,
   "license": "MPL-2.0",
   "description": "Vitrine du UI kit EGEN — catalogue des composants réutilisables (styleguide et composants applicatifs).",
   "browser": "dist/egen-esm-ui-kit-app.js",

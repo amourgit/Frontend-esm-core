@@ -1,6 +1,7 @@
 {
   "name": "@egen-civitas/esm-embed-app",
   "version": "0.2.0",
+  "private": true,
   "license": "MPL-2.0",
   "description": "App générique qui monte les applications embarquées (iframe, protocole v2) déclarées dans external-apps.json (kind: embed)",
   "browser": "dist/egen-esm-embed-app.js",

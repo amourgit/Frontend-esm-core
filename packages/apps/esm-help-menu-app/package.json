@@ -1,6 +1,7 @@
 {
   "name": "@egen-civitas/esm-help-menu-app",
   "version": "9.0.3",
+  "private": true,
   "license": "MPL-2.0",
   "description": " A microfrontend that provides a help menu for O3",
   "browser": "dist/egen-esm-help-menu-app.js",
