@@ -1795,7 +1795,7 @@ __metadata:
     motion: "npm:^14.14.0"
     react: "npm:^18.3.1"
     react-dom: "npm:^18.3.1"
-    react-hook-form: "npm:^7.92.0"
+    react-hook-form: "npm:^7.93.0"
     react-i18next: "npm:^16.6.6"
     react-is: "npm:^17.0.2"
     react-router-dom: "npm:^6.30.6"
@@ -2793,7 +2793,7 @@ __metadata:
     react: "npm:^18.3.1"
     react-day-picker: "npm:^10.0.2"
     react-dom: "npm:^18.3.1"
-    react-hook-form: "npm:^7.92.0"
+    react-hook-form: "npm:^7.93.0"
     react-i18next: "npm:^16.6.6"
     react-is: "npm:^17.0.2"
     react-router-dom: "npm:^6.30.6"
@@ -3031,7 +3031,7 @@ __metadata:
     react-aria-components: "npm:1.23.0"
     react-day-picker: "npm:^10.0.2"
     react-dom: "npm:^18.3.1"
-    react-hook-form: "npm:^7.92.0"
+    react-hook-form: "npm:^7.93.0"
     react-i18next: "npm:16.x"
     react-is: "npm:^19.3.1"
     react-resizable-panels: "npm:^4"
@@ -18427,16 +18427,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-hook-form@npm:^7.92.0":
-  version: 7.92.0
-  resolution: "react-hook-form@npm:7.92.0"
+"react-hook-form@npm:^7.93.0":
+  version: 7.93.0
+  resolution: "react-hook-form@npm:7.93.0"
   peerDependencies:
     "@types/react": "*"
     react: ^16.8.0 || ^17 || ^18 || ^19
   peerDependenciesMeta:
     "@types/react":
       optional: true
-  checksum: 10/902034af23c4d1b3828c77d08f31f1762db10fcc5e04dad7064b66850dbb5bd9179cb115a83cfe5cb4f67bf2a3334026f829c83154460acff155b5ef2da2c52f
+  checksum: 10/323bdebbda67e8c447632a71c3ed12c6213274d15548087bcc86830aa878e34290655f906f726a12bbd4b708c6d0afd90ec773883bd7a943ac1e99c582a26fe0
   languageName: node
   linkType: hard
 
