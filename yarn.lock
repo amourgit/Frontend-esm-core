@@ -984,7 +984,7 @@ __metadata:
     "@egen-civitas/webpack-config": "npm:^2.0.0"
     "@egen/esm-app-shell": "workspace:*"
     "@inquirer/prompts": "npm:8.8.1"
-    "@inquirer/testing": "npm:^3.3.2"
+    "@inquirer/testing": "npm:^4.0.0"
     "@pnpm/npm-conf": "npm:^3.0.3"
     "@rspack/cli": "npm:1.7.12"
     "@rspack/core": "npm:1.7.12"
@@ -3862,13 +3862,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@inquirer/testing@npm:^3.3.2":
-  version: 3.4.2
-  resolution: "@inquirer/testing@npm:3.4.2"
+"@inquirer/testing@npm:^4.0.0":
+  version: 4.0.0
+  resolution: "@inquirer/testing@npm:4.0.0"
   dependencies:
-    "@inquirer/type": "npm:4.3.2"
+    "@inquirer/type": "npm:5.0.0"
     "@xterm/headless": "npm:^6.0.0"
-    mute-stream: "npm:^3.0.0"
+    mute-stream: "npm:^4.0.0"
   peerDependencies:
     "@inquirer/checkbox": ">=1.0.0"
     "@inquirer/confirm": ">=1.0.0"
@@ -3919,7 +3919,7 @@ __metadata:
       optional: true
     vitest:
       optional: true
-  checksum: 10/6c08663a024ac84d82f85cdd3d915cc0a5f2ed2ee4aa02afdb805eaa970f00f754d8f23bba566e5a6e1495aac626feb5b5f5a2701510c0e48519032bb02b9efb
+  checksum: 10/cf73350d647062c40c8d511edc10f47aceca1d0fe4fddf932bcffe72863835e9fe708b19a414d362d579c6054f7ee1b1dca97e7dc34ff2959f8850b6dfb15347
   languageName: node
   linkType: hard
 
@@ -3932,6 +3932,18 @@ __metadata:
     "@types/node":
       optional: true
   checksum: 10/5a59c515255a2d2a4a97adaf8bdb53a5fd89c036daaa542c5302de04f41ea57d56b38de034bfabc83364ac1500e621104850237dda6e18b34c60b5ca4d3f55db
+  languageName: node
+  linkType: hard
+
+"@inquirer/type@npm:5.0.0":
+  version: 5.0.0
+  resolution: "@inquirer/type@npm:5.0.0"
+  peerDependencies:
+    "@types/node": ">=18"
+  peerDependenciesMeta:
+    "@types/node":
+      optional: true
+  checksum: 10/57d2355c850bc6d74e549b1e427b6983d472c0af4d1d61f8ed3b852db3e17685e1eefb79207979084e6ebfdd8d882af1af3ddec388a4e91d765701f4e3844f4d
   languageName: node
   linkType: hard
 
@@ -16825,6 +16837,13 @@ __metadata:
   version: 3.0.0
   resolution: "mute-stream@npm:3.0.0"
   checksum: 10/bee5db5c996a4585dbffc49e51fea10f3582d7f65441db9bc63126f16269541713c6ccb5a6fe37e08f627967b6eb28dd6b35e54a8dce53cf3837d7e010917b43
+  languageName: node
+  linkType: hard
+
+"mute-stream@npm:^4.0.0":
+  version: 4.0.0
+  resolution: "mute-stream@npm:4.0.0"
+  checksum: 10/ba222dabc89a9ec08a35fc826d1096f6ef9f183f119e5ebd89b6f1207a9329ac1da730297a1135e967f3c5b18d0c3f71c3da74650beacced567db7b76d7d2ad8
   languageName: node
   linkType: hard
 

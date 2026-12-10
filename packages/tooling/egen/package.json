@@ -108,7 +108,7 @@
   },
   "devDependencies": {
     "@egen/esm-app-shell": "workspace:*",
-    "@inquirer/testing": "^3.3.2",
+    "@inquirer/testing": "^4.0.0",
     "@swc/cli": "0.8.2",
     "@types/express": "^5.0.6",
     "@types/lodash": "^4.17.21",
