@@ -2,7 +2,7 @@
 
 import { BadgeCheck, Bell, ChevronsUpDown, CreditCard, LogOut, Sparkles } from 'lucide-react';
 
-import { Avatar, AvatarFallback, AvatarImage } from '@egen-civitas/ui-kit/components/ui/avatar';
+import { Avatar, AvatarFallback, AvatarImage } from '@egen/ui-kit/components/ui/avatar';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -11,8 +11,8 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@egen-civitas/ui-kit/components/ui/dropdown-menu';
-import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from '@egen-civitas/ui-kit/components/ui/sidebar';
+} from '@egen/ui-kit/components/ui/dropdown-menu';
+import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from '@egen/ui-kit/components/ui/sidebar';
 
 export function NavUser({
   user,

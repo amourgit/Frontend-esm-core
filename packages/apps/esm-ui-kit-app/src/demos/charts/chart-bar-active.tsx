@@ -4,8 +4,8 @@ import { TrendingUp } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, Rectangle, XAxis } from 'recharts';
 import type { BarShapeProps } from 'recharts/types/cartesian/Bar';
 
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@egen-civitas/ui-kit/components/ui/card';
-import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@egen-civitas/ui-kit/components/ui/chart';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@egen/ui-kit/components/ui/card';
+import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@egen/ui-kit/components/ui/chart';
 
 export const description = 'A bar chart with an active bar';
 

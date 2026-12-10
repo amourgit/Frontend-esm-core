@@ -1,5 +1,5 @@
 import React from 'react';
-import { setToolWindowBadge } from '@egen-civitas/ui-kit/internal';
+import { setToolWindowBadge } from '@egen/ui-kit/internal';
 import ImportMap from './import-map.component';
 import { DEVTOOLS_TOOL_WINDOW, overriddenBadge } from '../constants';
 import styles from './devtools-panel.styles.module.css';

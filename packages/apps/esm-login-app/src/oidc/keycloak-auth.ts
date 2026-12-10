@@ -56,7 +56,7 @@ interface JwtClaims {
   [key: string]: unknown;
 }
 
-const MODULE_NAME = '@egen-civitas/esm-login-app';
+const MODULE_NAME = '@egen/esm-login-app';
 /** Marge avant expiration pour considérer un access token périmé. */
 const EXPIRY_MARGIN_MS = 30_000;
 /** Préférence de langue choisie via POST /session { locale } (persistée localement). */

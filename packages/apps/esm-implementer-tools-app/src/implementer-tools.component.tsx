@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { showToast } from '@egen-civitas/ui-kit/internal';
+import { showToast } from '@egen/ui-kit/internal';
 import { UserHasAccess, useStore } from '@egen-civitas/esm-framework';
 import { implementerToolsStore, showModuleDiagnostics } from './store';
 import { hasInvalidDependencies } from './backend-dependencies/egen-backend-dependencies';

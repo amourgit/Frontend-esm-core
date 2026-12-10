@@ -1,4 +1,4 @@
-import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@egen-civitas/ui-kit/components/ui/resizable';
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@egen/ui-kit/components/ui/resizable';
 
 export default function ResizableHandleDemo() {
   return (

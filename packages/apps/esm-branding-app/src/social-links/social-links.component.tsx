@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { GridMenu, GridMenuItem, GridMenuRow } from '@egen-civitas/ui-kit/components/grid/grid-menu';
+import { GridMenu, GridMenuItem, GridMenuRow } from '@egen/ui-kit/components/grid/grid-menu';
 import { socialLinkRows } from './social-links.data';
 
 // =============================================================================

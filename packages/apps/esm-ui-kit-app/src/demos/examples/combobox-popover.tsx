@@ -2,9 +2,16 @@
 
 import * as React from 'react';
 
-import { Button } from '@egen-civitas/ui-kit/components/ui/button';
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@egen-civitas/ui-kit/components/ui/command';
-import { Popover, PopoverContent, PopoverTrigger } from '@egen-civitas/ui-kit/components/ui/popover';
+import { Button } from '@egen/ui-kit/components/ui/button';
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from '@egen/ui-kit/components/ui/command';
+import { Popover, PopoverContent, PopoverTrigger } from '@egen/ui-kit/components/ui/popover';
 
 type Status = {
   value: string;

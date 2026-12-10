@@ -9,7 +9,7 @@ import {
   ChartTooltip,
   ChartTooltipContent,
   type ChartConfig,
-} from '@egen-civitas/ui-kit/components/ui/chart';
+} from '@egen/ui-kit/components/ui/chart';
 
 const chartData = [
   { month: 'January', desktop: 186, mobile: 80 },

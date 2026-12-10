@@ -36,7 +36,7 @@ function getGlobalStoreStub(name: string, initial: unknown) {
 }
 
 // Mock du framework pour les tests de rendu : on garde les VRAIS composants de
-// @egen-civitas/ui-kit utilisés par l'app (FilterBar, système de fond de page) et on ne
+// @egen/ui-kit utilisés par l'app (FilterBar, système de fond de page) et on ne
 // remplace que ce qui touche à l'audio / aux toasts. L'alias `@egen-test/ui-kit-dist`
 // est défini dans vitest.config.ts (résolu depuis node_modules).
 export async function frameworkMock() {
@@ -53,9 +53,9 @@ export async function frameworkMock() {
   };
 }
 
-// Les composants styleguide sont désormais importés depuis `@egen-civitas/ui-kit/internal` :
+// Les composants styleguide sont désormais importés depuis `@egen/ui-kit/internal` :
 // on conserve le vrai barrel et on ne remplace que audio / toasts / CardModal.
 export async function uiKitMock() {
-  const actual = await vi.importActual<Record<string, unknown>>('@egen-civitas/ui-kit/internal');
+  const actual = await vi.importActual<Record<string, unknown>>('@egen/ui-kit/internal');
   return { ...actual, CardModal: CardModalStub, playXboxSound: vi.fn(), showToast: vi.fn() };
 }

@@ -1,5 +1,5 @@
-import { Input } from '@egen-civitas/ui-kit/components/ui/input';
-import { Label } from '@egen-civitas/ui-kit/components/ui/label';
+import { Input } from '@egen/ui-kit/components/ui/input';
+import { Label } from '@egen/ui-kit/components/ui/label';
 
 export default function InputWithText() {
   return (

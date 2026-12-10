@@ -1,6 +1,6 @@
 import { CheckIcon, CreditCardIcon, InfoIcon, MailIcon, SearchIcon, StarIcon } from 'lucide-react';
 
-import { InputGroup, InputGroupAddon, InputGroupInput } from '@egen-civitas/ui-kit/components/ui/input-group';
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@egen/ui-kit/components/ui/input-group';
 
 export default function InputGroupIcon() {
   return (

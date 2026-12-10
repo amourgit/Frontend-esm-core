@@ -12,7 +12,7 @@ import {
   MenubarSubContent,
   MenubarSubTrigger,
   MenubarTrigger,
-} from '@egen-civitas/ui-kit/components/ui/menubar';
+} from '@egen/ui-kit/components/ui/menubar';
 
 export default function MenubarDemo() {
   return (

@@ -1,5 +1,5 @@
 {
-  "name": "@egen-civitas/esm-login-app",
+  "name": "@egen/esm-login-app",
   "version": "10.0.0",
   "private": true,
   "license": "MPL-2.0",
@@ -61,7 +61,7 @@
     "@egen-civitas/esm-translations": "^1.0.5",
     "@egen-civitas/esm-utils": "^2.0.2",
     "@egen-civitas/tailwind-preset": "^3.2.0",
-    "@egen-civitas/ui-kit": "workspace:*",
+    "@egen/ui-kit": "workspace:*",
     "@hookform/resolvers": "^7.0.10",
     "canvas-confetti": "^1.9.3",
     "class-variance-authority": "^0.7.1",

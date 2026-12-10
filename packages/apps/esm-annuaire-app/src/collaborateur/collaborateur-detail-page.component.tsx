@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
-import { PageBackground, playXboxSound } from '@egen-civitas/ui-kit/internal';
+import { PageBackground, playXboxSound } from '@egen/ui-kit/internal';
 import {
   DIRECTORY_EMPLOYEES,
   type DirectoryEmployee,

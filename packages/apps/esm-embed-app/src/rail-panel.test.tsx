@@ -9,7 +9,7 @@ vi.mock('@egen-civitas/esm-framework', async () => {
     getExtensionRegistration: vi.fn(),
   };
 });
-vi.mock('@egen-civitas/ui-kit/internal', () => ({
+vi.mock('@egen/ui-kit/internal', () => ({
   SectionNavPanel: ({ section }: { section: string }) => <div data-testid="section-nav">{section}</div>,
 }));
 

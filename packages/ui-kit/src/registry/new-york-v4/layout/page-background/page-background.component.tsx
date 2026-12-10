@@ -321,7 +321,7 @@ export function PageBackground({
 }
 
 /* ============================================================================
- *  GUIDE D'UTILISATION — @egen-civitas/ui-kit/page-background
+ *  GUIDE D'UTILISATION — @egen/ui-kit/page-background
  * ============================================================================
  *  Système d'arrière-plan de page en Tailwind (utilitaire pur, pas de SCSS
  *  ni de CSS Modules). Porté et durci depuis Civitas-GED, où il habillait
@@ -359,7 +359,7 @@ export function PageBackground({
  *
  *  2. USAGE DANS UNE PAGE (déclaratif, cas le plus courant)
  *  ----------------------------------------------------------------------
- *    import { PageBackground } from '@egen-civitas/ui-kit';
+ *    import { PageBackground } from '@egen/ui-kit';
  *
  *    function SallesPage() {
  *      return (
@@ -392,7 +392,7 @@ export function PageBackground({
  *  4. SURCHARGER LE FOND (SCSS non-layered) AVEC DES CLASSES TAILWIND
  *  ----------------------------------------------------------------------
  *  Ce dossier est déjà 100% Tailwind : les classes normales suffisent. Le
- *  suffixe `!` (bg-primary!) n'est nécessaire QUE pour surcharger un * composant SCSS existant du framework (Card, Panel...) partageant le même * sélecteur — voir le commentaire en tête de tailwind.tw.css. * * 5. GRADIENT WAVE SEUL (sans le système PageBackground) * ---------------------------------------------------------------------- * import { GradientWave } from '@egen-civitas/ui-kit'; * * <div className="relative h-64 w-full overflow-hidden rounded-xl!"> * <GradientWave colors={['#4f46e5', '#0ea5e9', '#064e3b']} /> * </div> * * Le composant gère un canvas WebGL enfant en `absolute inset-0` — le
+ *  suffixe `!` (bg-primary!) n'est nécessaire QUE pour surcharger un * composant SCSS existant du framework (Card, Panel...) partageant le même * sélecteur — voir le commentaire en tête de tailwind.tw.css. * * 5. GRADIENT WAVE SEUL (sans le système PageBackground) * ---------------------------------------------------------------------- * import { GradientWave } from '@egen/ui-kit'; * * <div className="relative h-64 w-full overflow-hidden rounded-xl!"> * <GradientWave colors={['#4f46e5', '#0ea5e9', '#064e3b']} /> * </div> * * Le composant gère un canvas WebGL enfant en `absolute inset-0` — le
  *  parent doit être positionné (`relative`) et avoir une taille définie.
  *  Les props autres que `isPlaying` ne sont lues qu'AU MONTAGE (perf : le
  *  contexte WebGL n'est jamais reconstruit) — pour changer `colors` ou

@@ -13,10 +13,10 @@ vi.mock('@egen-civitas/esm-framework', () => ({
   getSessionStore: vi.fn(),
   userHasAccess: vi.fn(),
 }));
-vi.mock('@egen-civitas/ui-kit/internal', () => ({ showSnackbar: vi.fn() }));
+vi.mock('@egen/ui-kit/internal', () => ({ showSnackbar: vi.fn() }));
 
 import * as fw from '@egen-civitas/esm-framework';
-import { showSnackbar } from '@egen-civitas/ui-kit/internal';
+import { showSnackbar } from '@egen/ui-kit/internal';
 import {
   toNotificationShown,
   coreRouteExists,

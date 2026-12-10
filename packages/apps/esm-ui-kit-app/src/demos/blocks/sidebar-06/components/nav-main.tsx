@@ -2,8 +2,19 @@
 
 import { MoreHorizontal, type LucideIcon } from 'lucide-react';
 
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@egen-civitas/ui-kit/components/ui/dropdown-menu';
-import { SidebarGroup, SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from '@egen-civitas/ui-kit/components/ui/sidebar';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@egen/ui-kit/components/ui/dropdown-menu';
+import {
+  SidebarGroup,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  useSidebar,
+} from '@egen/ui-kit/components/ui/sidebar';
 
 export function NavMain({
   items,

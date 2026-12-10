@@ -2,7 +2,7 @@ import React from 'react';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { render, screen } from '@testing-library/react';
-import { showSnackbar } from '@egen-civitas/ui-kit/internal';
+import { showSnackbar } from '@egen/ui-kit/internal';
 import { type LoggedInUser, type Session, useSession } from '@egen-civitas/esm-framework';
 import ChangeLanguageModal from './change-language.modal';
 
@@ -25,9 +25,9 @@ vi.mock('@egen-civitas/esm-framework', async (importOriginal) => {
   };
 });
 
-vi.mock('@egen-civitas/ui-kit/internal', async (importOriginal) => {
+vi.mock('@egen/ui-kit/internal', async (importOriginal) => {
   // eslint-disable-next-line @typescript-eslint/consistent-type-imports
-  const actual = await importOriginal<typeof import('@egen-civitas/ui-kit/internal')>();
+  const actual = await importOriginal<typeof import('@egen/ui-kit/internal')>();
   return {
     ...actual,
     showSnackbar: vi.fn(),

@@ -18,7 +18,7 @@ test('tout paquet du Core est sous le scope npm @egen-civitas (le scope @egen nâ
 });
 
 /** Liste blanche : seuls ces paquets sortent sur npm. Tout autre paquet doit rester `private` (apps comprises). */
-const PUBLIC_PACKAGES = ['@egen/egen', '@egen/esm-app-shell', '@egen-civitas/ui-kit'];
+const PUBLIC_PACKAGES = ['@egen/egen', '@egen/esm-app-shell', '@egen/ui-kit'];
 
 test('seuls les paquets de la liste blanche sont publics', () => {
   assert.deepEqual(publics.map(({ name }) => name).sort(), PUBLIC_PACKAGES);

@@ -5,10 +5,10 @@ import { cn } from 'cn';
 import { addDays, format } from 'date-fns';
 import { CalendarIcon } from 'lucide-react';
 
-import { Button } from '@egen-civitas/ui-kit/components/ui/button';
-import { Calendar } from '@egen-civitas/ui-kit/components/ui/calendar';
-import { Popover, PopoverContent, PopoverTrigger } from '@egen-civitas/ui-kit/components/ui/popover';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@egen-civitas/ui-kit/components/ui/select';
+import { Button } from '@egen/ui-kit/components/ui/button';
+import { Calendar } from '@egen/ui-kit/components/ui/calendar';
+import { Popover, PopoverContent, PopoverTrigger } from '@egen/ui-kit/components/ui/popover';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@egen/ui-kit/components/ui/select';
 
 export default function DatePickerWithPresets() {
   const [date, setDate] = React.useState<Date>();

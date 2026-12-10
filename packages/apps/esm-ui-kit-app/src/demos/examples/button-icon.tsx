@@ -1,6 +1,6 @@
 import { CircleFadingArrowUpIcon } from 'lucide-react';
 
-import { Button } from '@egen-civitas/ui-kit/components/ui/button';
+import { Button } from '@egen/ui-kit/components/ui/button';
 
 export default function ButtonIcon() {
   return (

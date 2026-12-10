@@ -2,8 +2,8 @@
 
 import { ArrowLeftIcon, ArrowRightIcon } from 'lucide-react';
 
-import { Button } from '@egen-civitas/ui-kit/components/ui/button';
-import { ButtonGroup } from '@egen-civitas/ui-kit/components/ui/button-group';
+import { Button } from '@egen/ui-kit/components/ui/button';
+import { ButtonGroup } from '@egen/ui-kit/components/ui/button-group';
 
 export default function ButtonGroupNested() {
   return (

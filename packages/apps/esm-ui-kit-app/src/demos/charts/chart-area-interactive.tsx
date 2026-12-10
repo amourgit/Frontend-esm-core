@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { Area, AreaChart, CartesianGrid, XAxis } from 'recharts';
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@egen-civitas/ui-kit/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@egen/ui-kit/components/ui/card';
 import {
   ChartContainer,
   ChartLegend,
@@ -11,8 +11,8 @@ import {
   ChartTooltip,
   ChartTooltipContent,
   type ChartConfig,
-} from '@egen-civitas/ui-kit/components/ui/chart';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@egen-civitas/ui-kit/components/ui/select';
+} from '@egen/ui-kit/components/ui/chart';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@egen/ui-kit/components/ui/select';
 
 export const description = 'An interactive area chart';
 

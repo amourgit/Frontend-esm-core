@@ -5,7 +5,7 @@ import ThemeToggleComponent from './appearance/theme-toggle.component';
 export const importTranslation = require.context('../translations', false, /.json$/, 'lazy');
 
 // Le thème de base et la surcharge utilisateur (localStorage) sont appliqués
-// au démarrage par le shell via `@egen-civitas/ui-kit/setup` (`applyBootTheme`) :
+// au démarrage par le shell via `@egen/ui-kit/setup` (`applyBootTheme`) :
 // ils couvrent toutes les routes, y compris les pages publiques où cette app
 // — réduite ici à ses extensions de personnalisation — n'est pas montée.
 

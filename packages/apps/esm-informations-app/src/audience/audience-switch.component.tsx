@@ -1,7 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Layers } from 'lucide-react';
-import { playXboxSound } from '@egen-civitas/ui-kit/internal';
+import { playXboxSound } from '@egen/ui-kit/internal';
 import { cn } from '../utils/cn';
 import { AUDIENCE_ORDER, type AudienceFilter } from './audience';
 import { AUDIENCE_LABELS } from './audience-badge.component';

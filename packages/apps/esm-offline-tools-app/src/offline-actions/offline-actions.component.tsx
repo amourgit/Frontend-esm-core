@@ -1,5 +1,5 @@
 import type { SyncItem } from '@egen-civitas/esm-framework/src/internal';
-import { showModal } from '@egen-civitas/ui-kit/internal';
+import { showModal } from '@egen/ui-kit/internal';
 import {
   deleteSynchronizationItem,
   getOfflineSynchronizationStore,

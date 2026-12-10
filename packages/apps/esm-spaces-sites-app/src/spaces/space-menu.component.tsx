@@ -6,7 +6,7 @@ import {
   MorphSelectItem,
   MorphSelectTrigger,
   MorphSelectValue,
-} from '@egen-civitas/ui-kit/internal';
+} from '@egen/ui-kit/internal';
 import { ContextGate } from '../kernel/context-gate';
 import { useEntityLabel } from '../labels/entity-label.component';
 import { setActiveSpace, useSpacesSites } from '../store/spaces-sites.store';

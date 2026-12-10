@@ -1,5 +1,5 @@
-import { Field, FieldContent, FieldDescription, FieldLabel } from '@egen-civitas/ui-kit/components/ui/field';
-import { Switch } from '@egen-civitas/ui-kit/components/ui/switch';
+import { Field, FieldContent, FieldDescription, FieldLabel } from '@egen/ui-kit/components/ui/field';
+import { Switch } from '@egen/ui-kit/components/ui/switch';
 
 export default function FieldSwitch() {
   return (

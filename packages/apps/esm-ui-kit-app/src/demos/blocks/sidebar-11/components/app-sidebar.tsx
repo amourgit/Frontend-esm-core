@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { ChevronRight, File, Folder } from 'lucide-react';
 
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@egen-civitas/ui-kit/components/ui/collapsible';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@egen/ui-kit/components/ui/collapsible';
 import {
   Sidebar,
   SidebarContent,
@@ -14,7 +14,7 @@ import {
   SidebarMenuItem,
   SidebarMenuSub,
   SidebarRail,
-} from '@egen-civitas/ui-kit/components/ui/sidebar';
+} from '@egen/ui-kit/components/ui/sidebar';
 
 // This is sample data.
 const data = {

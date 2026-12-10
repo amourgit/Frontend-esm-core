@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Bookmark } from 'lucide-react';
-import { Section, SectionAction } from '@egen-civitas/ui-kit';
+import { Section, SectionAction } from '@egen/ui-kit';
 import { ArticleCardList } from '../../components/article-card-list.component';
 import { type ArticleCardItem, type ArticleCardOptions } from '../../components/article-card.component';
 import { BlogArticleModal } from './blog-article-modal.component';

@@ -8,7 +8,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@egen-civitas/ui-kit/components/ui/dropdown-menu';
+} from '@egen/ui-kit/components/ui/dropdown-menu';
 import {
   SidebarGroup,
   SidebarGroupLabel,
@@ -17,7 +17,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
-} from '@egen-civitas/ui-kit/components/ui/sidebar';
+} from '@egen/ui-kit/components/ui/sidebar';
 
 export function NavProjects({
   projects,

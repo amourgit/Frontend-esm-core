@@ -1,4 +1,10 @@
-import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText, InputGroupTextarea } from '@egen-civitas/ui-kit/components/ui/input-group';
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  InputGroupText,
+  InputGroupTextarea,
+} from '@egen/ui-kit/components/ui/input-group';
 
 export default function InputGroupTextExample() {
   return (

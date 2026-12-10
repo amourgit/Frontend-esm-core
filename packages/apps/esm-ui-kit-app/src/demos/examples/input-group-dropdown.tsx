@@ -1,7 +1,12 @@
 import { ChevronDownIcon, MoreHorizontal } from 'lucide-react';
 
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@egen-civitas/ui-kit/components/ui/dropdown-menu';
-import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@egen-civitas/ui-kit/components/ui/input-group';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@egen/ui-kit/components/ui/dropdown-menu';
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@egen/ui-kit/components/ui/input-group';
 
 export default function InputGroupDropdown() {
   return (

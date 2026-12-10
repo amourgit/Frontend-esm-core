@@ -14,7 +14,7 @@ import {
   SidebarMenuItem,
   SidebarProvider,
   SidebarTrigger,
-} from '@egen-civitas/ui-kit/components/ui/sidebar';
+} from '@egen/ui-kit/components/ui/sidebar';
 
 // Menu items.
 const items = [

@@ -1,7 +1,7 @@
 import { IconPlus } from '@tabler/icons-react';
 
-import { Button } from '@egen-civitas/ui-kit/components/ui/button';
-import { ButtonGroup, ButtonGroupSeparator } from '@egen-civitas/ui-kit/components/ui/button-group';
+import { Button } from '@egen/ui-kit/components/ui/button';
+import { ButtonGroup, ButtonGroupSeparator } from '@egen/ui-kit/components/ui/button-group';
 
 export default function ButtonGroupSplit() {
   return (

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Button, ModalBody, ModalFooter, ModalHeader } from '@egen-civitas/ui-kit/internal';
+import { Button, ModalBody, ModalFooter, ModalHeader } from '@egen/ui-kit/internal';
 import React from 'react';
 
 export interface ConfirmationModalProps {

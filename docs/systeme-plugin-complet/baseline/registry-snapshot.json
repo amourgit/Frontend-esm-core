@@ -734,7 +734,7 @@
       ],
       "modals": []
     },
-    "@egen-civitas/esm-login-app": {
+    "@egen/esm-login-app": {
       "dir": "esm-login-app",
       "pages": [
         {

@@ -75,13 +75,13 @@ describe('resolvePackages', () => {
 
       mockFs({
         '/repo/package.json': { name: 'root', workspaces: ['packages/apps/*', 'packages/libs/*'] },
-        '/repo/packages/apps/login/package.json': { name: '@egen-civitas/esm-login-app' },
+        '/repo/packages/apps/login/package.json': { name: '@egen/esm-login-app' },
         '/repo/packages/libs/utils/package.json': { name: '@egen-civitas/esm-utils' },
       });
       // glob is called once per pattern
       mockGlob.mockResolvedValueOnce(['packages/apps/login']).mockResolvedValueOnce(['packages/libs/utils']);
 
-      const result = await resolvePackages(['@egen-civitas/esm-login-app']);
+      const result = await resolvePackages(['@egen/esm-login-app']);
       expect(result).toEqual(['/repo/packages/apps/login']);
       expect(mockGlob).toHaveBeenCalledTimes(2);
     });

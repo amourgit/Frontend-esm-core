@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Layer, Tile } from '@egen-civitas/ui-kit/internal';
+import { Layer, Tile } from '@egen/ui-kit/internal';
 import { useLayoutType } from '@egen-civitas/esm-framework';
 import { EmptyDataIllustration } from './empty-data-illustration.component';
 import styles from './empty-state.module.css';

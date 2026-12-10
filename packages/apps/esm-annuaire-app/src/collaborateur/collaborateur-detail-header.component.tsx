@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Mail, MoreHorizontal, Send, CheckCircle2, Sparkles, ArrowLeft } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { type DirectoryEmployee, getEmployeeUuid } from '../data/directory-data';
-import { playXboxSound } from '@egen-civitas/ui-kit/internal';
+import { playXboxSound } from '@egen/ui-kit/internal';
 
 export type CollaborateurTabKey =
   'purchase-history' | 'wishlist' | 'review' | 'loyalty' | 'support' | 'insight' | 'activity';

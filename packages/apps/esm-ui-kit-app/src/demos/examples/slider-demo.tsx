@@ -1,6 +1,6 @@
 import { cn } from 'cn';
 
-import { Slider } from '@egen-civitas/ui-kit/components/ui/slider';
+import { Slider } from '@egen/ui-kit/components/ui/slider';
 
 type SliderProps = React.ComponentProps<typeof Slider>;
 

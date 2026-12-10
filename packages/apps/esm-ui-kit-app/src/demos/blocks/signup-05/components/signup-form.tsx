@@ -1,9 +1,9 @@
 import { cn } from 'cn';
 import { GalleryVerticalEnd } from 'lucide-react';
 
-import { Button } from '@egen-civitas/ui-kit/components/ui/button';
-import { Field, FieldDescription, FieldGroup, FieldLabel, FieldSeparator } from '@egen-civitas/ui-kit/components/ui/field';
-import { Input } from '@egen-civitas/ui-kit/components/ui/input';
+import { Button } from '@egen/ui-kit/components/ui/button';
+import { Field, FieldDescription, FieldGroup, FieldLabel, FieldSeparator } from '@egen/ui-kit/components/ui/field';
+import { Input } from '@egen/ui-kit/components/ui/input';
 
 export function SignupForm({ className, ...props }: React.ComponentProps<'div'>) {
   return (

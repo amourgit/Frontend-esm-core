@@ -1,4 +1,4 @@
-import { Checkbox } from '@egen-civitas/ui-kit/components/ui/checkbox';
+import { Checkbox } from '@egen/ui-kit/components/ui/checkbox';
 import {
   Field,
   FieldContent,
@@ -8,7 +8,7 @@ import {
   FieldLegend,
   FieldSeparator,
   FieldSet,
-} from '@egen-civitas/ui-kit/components/ui/field';
+} from '@egen/ui-kit/components/ui/field';
 
 export default function FieldCheckbox() {
   return (

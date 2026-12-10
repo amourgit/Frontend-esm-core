@@ -15,7 +15,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-} from '@egen-civitas/ui-kit/components/ui/sidebar';
+} from '@egen/ui-kit/components/ui/sidebar';
 
 const data = {
   user: {

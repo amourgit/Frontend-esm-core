@@ -3,9 +3,16 @@
 import * as React from 'react';
 import { cn } from 'cn';
 
-import { useMediaQuery } from '@egen-civitas/ui-kit/hooks/use-media-query';
-import { Button } from '@egen-civitas/ui-kit/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@egen-civitas/ui-kit/components/ui/dialog';
+import { useMediaQuery } from '@egen/ui-kit/hooks/use-media-query';
+import { Button } from '@egen/ui-kit/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@egen/ui-kit/components/ui/dialog';
 import {
   Drawer,
   DrawerClose,
@@ -15,9 +22,9 @@ import {
   DrawerHeader,
   DrawerTitle,
   DrawerTrigger,
-} from '@egen-civitas/ui-kit/components/ui/drawer';
-import { Input } from '@egen-civitas/ui-kit/components/ui/input';
-import { Label } from '@egen-civitas/ui-kit/components/ui/label';
+} from '@egen/ui-kit/components/ui/drawer';
+import { Input } from '@egen/ui-kit/components/ui/input';
+import { Label } from '@egen/ui-kit/components/ui/label';
 
 export default function DrawerDialogDemo() {
   const [open, setOpen] = React.useState(false);

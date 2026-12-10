@@ -1,7 +1,7 @@
 import { ShieldAlertIcon } from 'lucide-react';
 
-import { Button } from '@egen-civitas/ui-kit/components/ui/button';
-import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@egen-civitas/ui-kit/components/ui/item';
+import { Button } from '@egen/ui-kit/components/ui/button';
+import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@egen/ui-kit/components/ui/item';
 
 export default function ItemIcon() {
   return (

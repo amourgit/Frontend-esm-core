@@ -4,10 +4,17 @@ import { useForm } from '@tanstack/react-form';
 import { toast } from 'sonner';
 import * as z from 'zod';
 
-import { Button } from '@egen-civitas/ui-kit/components/ui/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@egen-civitas/ui-kit/components/ui/card';
-import { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@egen-civitas/ui-kit/components/ui/field';
-import { Switch } from '@egen-civitas/ui-kit/components/ui/switch';
+import { Button } from '@egen/ui-kit/components/ui/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@egen/ui-kit/components/ui/card';
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from '@egen/ui-kit/components/ui/field';
+import { Switch } from '@egen/ui-kit/components/ui/switch';
 
 const formSchema = z.object({
   twoFactor: z.boolean().refine((val) => val === true, {

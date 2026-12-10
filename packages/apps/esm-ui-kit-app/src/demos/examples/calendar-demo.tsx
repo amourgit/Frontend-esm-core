@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 
-import { Calendar } from '@egen-civitas/ui-kit/components/ui/calendar';
+import { Calendar } from '@egen/ui-kit/components/ui/calendar';
 
 export default function CalendarDemo() {
   const [date, setDate] = React.useState<Date | undefined>(new Date());

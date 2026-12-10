@@ -5,7 +5,7 @@ import { Slot } from 'radix-ui';
 import { ensureGlassStyles } from './glass';
 
 // =============================================================================
-//  Button — « verre dépoli » (@egen-civitas/ui-kit, registry new-york-v4)
+//  Button — « verre dépoli » (@egen/ui-kit, registry new-york-v4)
 //
 //  Le Button de base EST le bouton glass : plus d'ancien style plein.
 //  Structure : wrap > button > text (+ shadow). Bordure conique animée

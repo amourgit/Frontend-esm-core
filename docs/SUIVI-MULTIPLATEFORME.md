@@ -341,7 +341,7 @@ Variables de `serve-prod` : `PORT`, `HOST`, `EGEN_SPA_PATH`, `EGEN_API_URL`, `EG
 # processus long : l'URL du serveur est affichée par la commande (ne pas supposer le port)
 yarn start --sources packages/apps/esm-login-app
 # tests de la même app en continu (autre commande)
-yarn workspace @egen-civitas/esm-login-app test:watch
+yarn workspace @egen/esm-login-app test:watch
 ```
 
 **Séquence C — vérifier UNE app** :

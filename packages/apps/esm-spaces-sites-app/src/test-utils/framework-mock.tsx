@@ -105,7 +105,7 @@ export async function createFrameworkMock() {
   };
 }
 
-// Les sélecteurs MorphSelect/Combobox et showSnackbar sont importés depuis `@egen-civitas/ui-kit/internal`
+// Les sélecteurs MorphSelect/Combobox et showSnackbar sont importés depuis `@egen/ui-kit/internal`
 // (ex-styleguide) : même surface de mocks, cible différente.
 export function createUiKitMock() {
   return {

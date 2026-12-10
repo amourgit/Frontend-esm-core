@@ -1,8 +1,8 @@
 import { Plus } from 'lucide-react';
 
-import { Avatar, AvatarFallback, AvatarImage } from '@egen-civitas/ui-kit/components/ui/avatar';
-import { Button } from '@egen-civitas/ui-kit/components/ui/button';
-import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@egen-civitas/ui-kit/components/ui/item';
+import { Avatar, AvatarFallback, AvatarImage } from '@egen/ui-kit/components/ui/avatar';
+import { Button } from '@egen/ui-kit/components/ui/button';
+import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@egen/ui-kit/components/ui/item';
 
 export default function ItemAvatar() {
   return (

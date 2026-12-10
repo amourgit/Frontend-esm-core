@@ -9,4 +9,4 @@
 ### Patch Changes
 
 - Updated dependencies [47beb6c]
-  - @egen-civitas/ui-kit@0.2.0
+  - @egen/ui-kit@0.2.0

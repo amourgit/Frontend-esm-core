@@ -1,5 +1,5 @@
-import { Field, FieldDescription, FieldLabel, FieldSet } from '@egen-civitas/ui-kit/components/ui/field';
-import { RadioGroup, RadioGroupItem } from '@egen-civitas/ui-kit/components/ui/radio-group';
+import { Field, FieldDescription, FieldLabel, FieldSet } from '@egen/ui-kit/components/ui/field';
+import { RadioGroup, RadioGroupItem } from '@egen/ui-kit/components/ui/radio-group';
 
 export default function FieldRadio() {
   return (

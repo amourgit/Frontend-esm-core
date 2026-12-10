@@ -1,7 +1,7 @@
 'use client';
 
-import { Checkbox } from '@egen-civitas/ui-kit/components/ui/checkbox';
-import { Label } from '@egen-civitas/ui-kit/components/ui/label';
+import { Checkbox } from '@egen/ui-kit/components/ui/checkbox';
+import { Label } from '@egen/ui-kit/components/ui/label';
 
 export default function CheckboxDemo() {
   return (

@@ -26,7 +26,7 @@ import {
   type GridMenuItemFlip,
   type GridMenuItemHover,
   type GridMenuItemSize,
-} from '@egen-civitas/ui-kit/components/grid/grid-menu';
+} from '@egen/ui-kit/components/grid/grid-menu';
 
 // =============================================================================
 //  GridMenuShowcase — démo pilotable par props de « GridMenu »

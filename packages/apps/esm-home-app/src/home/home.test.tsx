@@ -12,7 +12,7 @@ vi.mock('@egen-civitas/esm-framework', () => ({
   PageBackground: () => null,
 }));
 
-vi.mock('@egen-civitas/ui-kit', () => ({
+vi.mock('@egen/ui-kit', () => ({
   SectionSlot: (props: Record<string, unknown>) => {
     slots.push(props);
     return <div data-testid="section-slot" data-name={String(props.name)} />;

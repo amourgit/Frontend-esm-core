@@ -20,7 +20,7 @@ import { NavMain } from './nav-main';
 import { NavSecondary } from './nav-secondary';
 import { NavWorkspaces } from './nav-workspaces';
 import { TeamSwitcher } from './team-switcher';
-import { Sidebar, SidebarContent, SidebarHeader, SidebarRail } from '@egen-civitas/ui-kit/components/ui/sidebar';
+import { Sidebar, SidebarContent, SidebarHeader, SidebarRail } from '@egen/ui-kit/components/ui/sidebar';
 
 // This is sample data.
 const data = {

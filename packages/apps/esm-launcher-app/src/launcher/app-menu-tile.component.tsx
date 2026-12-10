@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pictogram, pictogramIds, type PictogramId, resolveWorkbenchIcon } from '@egen-civitas/ui-kit/internal';
+import { Pictogram, pictogramIds, type PictogramId, resolveWorkbenchIcon } from '@egen/ui-kit/internal';
 import { type ExtensionMeta, isSafeToolWindowIconUrl } from '@egen-civitas/esm-framework';
 import styles from './launcher.module.css';
 

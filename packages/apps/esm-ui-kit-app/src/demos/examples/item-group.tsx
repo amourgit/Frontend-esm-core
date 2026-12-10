@@ -1,8 +1,8 @@
 import * as React from 'react';
 import { PlusIcon } from 'lucide-react';
 
-import { Avatar, AvatarFallback, AvatarImage } from '@egen-civitas/ui-kit/components/ui/avatar';
-import { Button } from '@egen-civitas/ui-kit/components/ui/button';
+import { Avatar, AvatarFallback, AvatarImage } from '@egen/ui-kit/components/ui/avatar';
+import { Button } from '@egen/ui-kit/components/ui/button';
 import {
   Item,
   ItemActions,
@@ -12,7 +12,7 @@ import {
   ItemMedia,
   ItemSeparator,
   ItemTitle,
-} from '@egen-civitas/ui-kit/components/ui/item';
+} from '@egen/ui-kit/components/ui/item';
 
 const people = [
   {

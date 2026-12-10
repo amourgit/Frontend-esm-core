@@ -11,7 +11,7 @@ import {
   Eye,
   Maximize2,
 } from 'lucide-react';
-import { CardModal, playXboxSound } from '@egen-civitas/ui-kit/internal';
+import { CardModal, playXboxSound } from '@egen/ui-kit/internal';
 
 export interface CollaborateurReviewItem {
   id: string;

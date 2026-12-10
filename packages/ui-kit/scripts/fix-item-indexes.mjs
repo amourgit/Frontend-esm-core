@@ -5,7 +5,7 @@
 //  `export *` ne ré-exporte pas les `export default`. Les fichiers registry
 //  shadcn utilisent massivement `export default function XDemo` : on ajoute donc
 //  `export { default as <Nom> } from '<fichier>'` pour chaque default nommé,
-//  afin que les entrées catalogue (`import { X } from '@egen-civitas/ui-kit/src/...')
+//  afin que les entrées catalogue (`import { X } from '@egen/ui-kit/src/...')
 //  résolvent correctement.
 // =============================================================================
 

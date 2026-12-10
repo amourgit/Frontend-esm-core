@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // =============================================================================
 //  add-component — importe des composants depuis un registry open-source
-//  (format shadcn : `{ files: [{ path, content }] }`) dans @egen-civitas/ui-kit.
+//  (format shadcn : `{ files: [{ path, content }] }`) dans @egen/ui-kit.
 //
 //  Usage :
-//    yarn workspace @egen-civitas/ui-kit add:component <source|url> <item> [options]
-//    yarn workspace @egen-civitas/ui-kit add:component <source> --all [options]
-//    yarn workspace @egen-civitas/ui-kit add:component <source> --list=<fichier.json> [options]
+//    yarn workspace @egen/ui-kit add:component <source|url> <item> [options]
+//    yarn workspace @egen/ui-kit add:component <source> --all [options]
+//    yarn workspace @egen/ui-kit add:component <source> --list=<fichier.json> [options]
 //
 //  Options :
 //    --category=<cat>   Catégorie de l'item (data, forms, feedback, layout,
@@ -175,14 +175,14 @@ const relImport = (fromFile, toNoExt) => {
 
 /**
  * Réécrit `@/registry/new-york-v4/X` : relatif dans le registry du paquet ; pour une démo, relatif entre démos et
- * `@egen-civitas/ui-kit/registry/...` vers le paquet. Le paquet n'importe jamais une démo (couches : layers.json).
+ * `@egen/ui-kit/registry/...` vers le paquet. Le paquet n'importe jamais une démo (couches : layers.json).
  */
 const rewriteRegistryImports = (content, filePath) => {
   const demo = filePath.startsWith(DEMOS_ROOT + sep);
   return content.replace(/(@\/registry\/new-york-v4\/)([A-Za-z0-9_./-]+)/g, (_m, _p, spec) => {
     const targetIsDemo = isDemo(spec);
     if (!demo && targetIsDemo) fail(`« ${spec} » est une démo : le paquet ne peut pas l'importer (${filePath})`);
-    if (demo && !targetIsDemo) return `@egen-civitas/ui-kit/registry/new-york-v4/${spec.replace(/\.(tsx?|jsx?)$/, '')}`;
+    if (demo && !targetIsDemo) return `@egen/ui-kit/registry/new-york-v4/${spec.replace(/\.(tsx?|jsx?)$/, '')}`;
     const root = targetIsDemo ? DEMOS_ROOT : SHARED_REGISTRY;
     return relImport(filePath, join(root, spec.replace(/\.(tsx?|jsx?)$/, '')));
   });
@@ -196,7 +196,7 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================
 //  ${slug} — entrée vitrine générée par packages/ui-kit/scripts/add-component.mjs
-//  Données de démo + documentation (le composant vit dans @egen-civitas/ui-kit, ou dans src/demos pour une démo).
+//  Données de démo + documentation (le composant vit dans @egen/ui-kit, ou dans src/demos pour une démo).
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
@@ -320,7 +320,7 @@ const importItem = async ({ url, slug, category: requestedCategory, catalog }) =
     const target =
       demo && main
         ? relImport(join(APP_CATALOG_ROOT, category, slug, 'index.tsx'), main.replace(/\.(tsx?)$/, ''))
-        : `@egen-civitas/ui-kit/components/${category}/${slug}`;
+        : `@egen/ui-kit/components/${category}/${slug}`;
     const importLine =
       demo && !named ? `import ${componentName} from '${target}';` : `import { ${componentName} } from '${target}';`;
     await ensureCatalogStub({ slug, category, componentName, group, importLine });
@@ -373,7 +373,7 @@ const main = async () => {
 
   if (!sourceOrUrl) {
     fail(
-      'Usage : yarn workspace @egen-civitas/ui-kit add:component <source|url> <item|--all|--list=f> [--category=cat] [--name=slug] [--no-catalog]',
+      'Usage : yarn workspace @egen/ui-kit add:component <source|url> <item|--all|--list=f> [--category=cat] [--name=slug] [--no-catalog]',
     );
   }
 

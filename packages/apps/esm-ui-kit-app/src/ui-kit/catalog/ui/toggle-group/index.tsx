@@ -1,5 +1,5 @@
 import React from 'react';
-import { ToggleGroup, ToggleGroupItem } from '@egen-civitas/ui-kit/components/ui/toggle-group';
+import { ToggleGroup, ToggleGroupItem } from '@egen/ui-kit/components/ui/toggle-group';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

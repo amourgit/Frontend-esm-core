@@ -96,7 +96,7 @@
     "@egen-civitas/esm-state": "^1.0.5",
     "@egen-civitas/esm-translations": "^1.0.5",
     "@egen-civitas/esm-utils": "^2.0.2",
-    "@egen-civitas/ui-kit": "workspace:*",
+    "@egen/ui-kit": "workspace:*",
     "dayjs": "^1.11.23",
     "motion": "^14.14.0",
     "rxjs": "^7.8.1",

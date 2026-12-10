@@ -1,6 +1,6 @@
 import React from 'react';
 import { Bar, BarChart, CartesianGrid, XAxis } from 'recharts';
-import { ChartContainer, type ChartConfig } from '@egen-civitas/ui-kit/components/ui/chart';
+import { ChartContainer, type ChartConfig } from '@egen/ui-kit/components/ui/chart';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

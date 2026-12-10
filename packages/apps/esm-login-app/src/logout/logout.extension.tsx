@@ -1,7 +1,7 @@
 import React, { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { navigate } from '@egen-civitas/esm-framework';
-import { PanelItem } from '@egen-civitas/ui-kit';
+import { PanelItem } from '@egen/ui-kit';
 import { LogOut } from 'lucide-react';
 
 /** Option « Déconnexion » du panneau utilisateur (slot `user-panel-bottom-slot`). */

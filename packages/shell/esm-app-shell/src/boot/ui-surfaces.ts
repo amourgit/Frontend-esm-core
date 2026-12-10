@@ -15,7 +15,7 @@ import {
   showNotification,
   showSnackbar,
   showToast,
-} from '@egen-civitas/ui-kit/internal';
+} from '@egen/ui-kit/internal';
 import {
   subscribeActionableNotificationShown,
   subscribeNotificationShown,

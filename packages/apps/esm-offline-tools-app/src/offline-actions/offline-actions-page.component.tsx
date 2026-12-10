@@ -1,5 +1,5 @@
 import React from 'react';
-import { Button } from '@egen-civitas/ui-kit/internal';
+import { Button } from '@egen/ui-kit/internal';
 import {
   getOfflineSynchronizationStore,
   isDesktop,

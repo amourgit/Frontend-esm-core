@@ -1,10 +1,10 @@
 import { AppWindowIcon, CodeIcon } from 'lucide-react';
 
-import { Button } from '@egen-civitas/ui-kit/components/ui/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@egen-civitas/ui-kit/components/ui/card';
-import { Input } from '@egen-civitas/ui-kit/components/ui/input';
-import { Label } from '@egen-civitas/ui-kit/components/ui/label';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@egen-civitas/ui-kit/components/ui/tabs';
+import { Button } from '@egen/ui-kit/components/ui/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@egen/ui-kit/components/ui/card';
+import { Input } from '@egen/ui-kit/components/ui/input';
+import { Label } from '@egen/ui-kit/components/ui/label';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@egen/ui-kit/components/ui/tabs';
 
 export default function TabsDemo() {
   return (

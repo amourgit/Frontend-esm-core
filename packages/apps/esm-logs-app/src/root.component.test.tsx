@@ -2,12 +2,12 @@ import React from 'react';
 import '@testing-library/jest-dom/vitest';
 import { act, render } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { setToolWindowBadge } from '@egen-civitas/ui-kit/internal';
+import { setToolWindowBadge } from '@egen/ui-kit/internal';
 import { LOGS_TOOL_ID } from './constants';
 import { pushLog, resetLogStoreForTests } from './logs/log-store';
 import Root from './root.component';
 
-vi.mock('@egen-civitas/ui-kit/internal', () => ({ setToolWindowBadge: vi.fn() }));
+vi.mock('@egen/ui-kit/internal', () => ({ setToolWindowBadge: vi.fn() }));
 
 const settle = () => act(() => new Promise<void>((resolve) => setTimeout(resolve, 40)));
 

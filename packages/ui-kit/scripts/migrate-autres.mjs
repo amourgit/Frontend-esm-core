@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * Migration des apps : `@egen-civitas/ui-kit/components/autres/<nom>` → `…/components/<section>/<nom>`.
+ * Migration des apps : `@egen/ui-kit/components/autres/<nom>` → `…/components/<section>/<nom>`.
  * La section est lue dans le paquet installé (aucune table à maintenir).
  *
- *   node node_modules/@egen-civitas/ui-kit/scripts/migrate-autres.mjs src [--dry-run]
+ *   node node_modules/@egen/ui-kit/scripts/migrate-autres.mjs src [--dry-run]
  */
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';

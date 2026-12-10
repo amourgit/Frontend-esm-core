@@ -3,8 +3,15 @@
 import * as React from 'react';
 import { MoreHorizontal } from 'lucide-react';
 
-import { Button } from '@egen-civitas/ui-kit/components/ui/button';
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@egen-civitas/ui-kit/components/ui/command';
+import { Button } from '@egen/ui-kit/components/ui/button';
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from '@egen/ui-kit/components/ui/command';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,7 +24,7 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-} from '@egen-civitas/ui-kit/components/ui/dropdown-menu';
+} from '@egen/ui-kit/components/ui/dropdown-menu';
 
 const labels = ['feature', 'bug', 'enhancement', 'documentation', 'design', 'question', 'maintenance'];
 

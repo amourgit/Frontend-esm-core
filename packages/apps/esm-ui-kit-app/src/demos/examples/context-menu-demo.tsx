@@ -12,7 +12,7 @@ import {
   ContextMenuSubContent,
   ContextMenuSubTrigger,
   ContextMenuTrigger,
-} from '@egen-civitas/ui-kit/components/ui/context-menu';
+} from '@egen/ui-kit/components/ui/context-menu';
 
 export default function ContextMenuDemo() {
   return (

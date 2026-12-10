@@ -2,9 +2,9 @@ import { createRequire } from 'node:module';
 import { dirname } from 'node:path';
 import { defineConfig } from 'vitest/config';
 
-// Dossier `dist` de @egen-civitas/ui-kit installé : les tests de rendu y importent les vrais
+// Dossier `dist` de @egen/ui-kit installé : les tests de rendu y importent les vrais
 // composants (FilterBar, fond de page) sans dépendre d'un chemin propre à une machine.
-const uiKitDist = dirname(createRequire(import.meta.url).resolve('@egen-civitas/ui-kit'));
+const uiKitDist = dirname(createRequire(import.meta.url).resolve('@egen/ui-kit'));
 
 export default defineConfig({
   test: {

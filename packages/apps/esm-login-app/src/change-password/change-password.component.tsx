@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, FieldError, useForm, type SubmitHandler } from 'react-hook-form';
-import { Button, InlineLoading, PasswordInput, showSnackbar, Tile } from '@egen-civitas/ui-kit/internal';
+import { Button, InlineLoading, PasswordInput, showSnackbar, Tile } from '@egen/ui-kit/internal';
 import { changeUserPassword } from './change-password.resource';
 import Logo from '../logo.component';
 import styles from './change-password.module.css';

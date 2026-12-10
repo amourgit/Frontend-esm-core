@@ -13,7 +13,7 @@ import type { UiKitComponentEntry } from './types';
 //  (`import.meta.glob` n'est pas supporté par rspack — d'où l'index explicite.)
 //
 //  Le catalog ne contient QUE la vitrine (données de démo, actions, doc) : les
-//  composants eux-mêmes vivent dans @egen-civitas/ui-kit (packages/ui-kit) et sont
+//  composants eux-mêmes vivent dans @egen/ui-kit (packages/ui-kit) et sont
 //  importés par les entrées — l'app reste un consommateur comme n'importe quelle
 //  app du core.
 //

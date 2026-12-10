@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Building2, FolderTree } from 'lucide-react';
-import { Combobox, showSnackbar, type ComboboxItemData } from '@egen-civitas/ui-kit/internal';
+import { Combobox, showSnackbar, type ComboboxItemData } from '@egen/ui-kit/internal';
 import { useConfig } from '@egen-civitas/esm-framework';
 import { type ConfigSchema } from '../config-schema';
 import { useEntityLabel } from '../labels/entity-label.component';

@@ -75,7 +75,7 @@ les variantes utilisées (chacune est embarquée dans son bundle).
 Consommateurs : `esm-branding-app` (TopBar, écran de chargement), `esm-login-app`
 (via son `src/brand.ts`, qui ré-exporte depuis `default-logo`), `esm-footer-app`
 (crédit CIVITAS), `esm-ui-kit-app` (vitrine du composant `loading-glass-logo`, qui
-reçoit le logo en prop — `@egen-civitas/ui-kit` reste neutre et n'importe aucun logo).
+reçoit le logo en prop — `@egen/ui-kit` reste neutre et n'importe aucun logo).
 
 ## Favicon et icône PWA (app-shell du framework)
 

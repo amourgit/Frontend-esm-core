@@ -1,8 +1,15 @@
 import { IconFolderCode } from '@tabler/icons-react';
 import { ArrowUpRightIcon } from 'lucide-react';
 
-import { Button } from '@egen-civitas/ui-kit/components/ui/button';
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@egen-civitas/ui-kit/components/ui/empty';
+import { Button } from '@egen/ui-kit/components/ui/button';
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@egen/ui-kit/components/ui/empty';
 
 export default function EmptyDemo() {
   return (

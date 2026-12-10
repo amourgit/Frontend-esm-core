@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { Check, ChevronRight } from 'lucide-react';
 
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@egen-civitas/ui-kit/components/ui/collapsible';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@egen/ui-kit/components/ui/collapsible';
 import {
   SidebarGroup,
   SidebarGroupContent,
@@ -10,7 +10,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarSeparator,
-} from '@egen-civitas/ui-kit/components/ui/sidebar';
+} from '@egen/ui-kit/components/ui/sidebar';
 
 export function Calendars({
   calendars,

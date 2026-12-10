@@ -1,7 +1,7 @@
 import { Search } from 'lucide-react';
 
-import { Label } from '@egen-civitas/ui-kit/components/ui/label';
-import { SidebarGroup, SidebarGroupContent, SidebarInput } from '@egen-civitas/ui-kit/components/ui/sidebar';
+import { Label } from '@egen/ui-kit/components/ui/label';
+import { SidebarGroup, SidebarGroupContent, SidebarInput } from '@egen/ui-kit/components/ui/sidebar';
 
 export function SearchForm({ ...props }: React.ComponentProps<'form'>) {
   return (

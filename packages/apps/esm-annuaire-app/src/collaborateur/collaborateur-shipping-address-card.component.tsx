@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Pencil, MapPin, ExternalLink, Navigation } from 'lucide-react';
 import { type DirectoryEmployee } from '../data/directory-data';
-import { playXboxSound } from '@egen-civitas/ui-kit/internal';
+import { playXboxSound } from '@egen/ui-kit/internal';
 
 interface CollaborateurShippingAddressCardProps {
   employee: DirectoryEmployee;

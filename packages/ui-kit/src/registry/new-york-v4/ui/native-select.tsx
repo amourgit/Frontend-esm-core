@@ -4,7 +4,7 @@ import { ChevronDownIcon } from 'lucide-react';
 import { ensureGlassFieldStyles } from './glass-field';
 
 // =============================================================================
-//  NativeSelect — « verre dépoli » (@egen-civitas/ui-kit, registry new-york-v4)
+//  NativeSelect — « verre dépoli » (@egen/ui-kit, registry new-york-v4)
 //
 //  Même verre que Input/Textarea (voir glass-field.ts). Le <select> natif reste
 //  la field ; le chevron est un sibling absolu au-dessus de la surface.

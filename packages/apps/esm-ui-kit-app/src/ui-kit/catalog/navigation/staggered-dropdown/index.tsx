@@ -1,14 +1,14 @@
 import type React from 'react';
 import { Pencil, Share2, Copy, Trash2 } from 'lucide-react';
-import { showToast } from '@egen-civitas/ui-kit/internal';
-import { StaggeredDropdown, type StaggeredDropdownItem } from '@egen-civitas/ui-kit';
-import { Card } from '@egen-civitas/ui-kit/components/ui/card';
+import { showToast } from '@egen/ui-kit/internal';
+import { StaggeredDropdown, type StaggeredDropdownItem } from '@egen/ui-kit';
+import { Card } from '@egen/ui-kit/components/ui/card';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================
 //  staggered-dropdown — entrée vitrine (catalog)
 //
-//  Le composant vit dans @egen-civitas/ui-kit (packages/ui-kit) ; ici on ne fait que
+//  Le composant vit dans @egen/ui-kit (packages/ui-kit) ; ici on ne fait que
 //  le consommer : jeu d'options de démo et documentation pour la vitrine.
 // =============================================================================
 
@@ -32,7 +32,7 @@ const demoPanel = (content: React.ReactNode) => (
 const entry: UiKitComponentEntry = {
   name: 'staggered-dropdown',
   description:
-    'Menu déroulant à apparition en cascade (@egen-civitas/ui-kit) : panneau scaleY + options en stagger, icônes et états par item. Déclencheur par défaut ou sur mesure, ouverture au survol possible.',
+    'Menu déroulant à apparition en cascade (@egen/ui-kit) : panneau scaleY + options en stagger, icônes et états par item. Déclencheur par défaut ou sur mesure, ouverture au survol possible.',
   component: StaggeredDropdown as unknown as React.ComponentType<Record<string, unknown>>,
   defaultProps: { label: 'Actions', items: DEMO_ITEMS, renderPanel: demoPanel },
   variants: [
@@ -55,8 +55,8 @@ const entry: UiKitComponentEntry = {
       props: { label: 'Survol', items: DEMO_ITEMS, openOnHover: true, renderPanel: demoPanel },
     },
   ],
-  usage: `import { StaggeredDropdown } from '@egen-civitas/ui-kit';
-import { Card } from '@egen-civitas/ui-kit/components/ui/card';
+  usage: `import { StaggeredDropdown } from '@egen/ui-kit';
+import { Card } from '@egen/ui-kit/components/ui/card';
 
 // Le panneau n'a ni surface ni taille : le consommateur les fournit via
 // renderPanel — ici une Card glass à largeur fluide (w-fit).

@@ -4,10 +4,10 @@ import { useForm } from '@tanstack/react-form';
 import { toast } from 'sonner';
 import * as z from 'zod';
 
-import { Button } from '@egen-civitas/ui-kit/components/ui/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@egen-civitas/ui-kit/components/ui/card';
-import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@egen-civitas/ui-kit/components/ui/field';
-import { Textarea } from '@egen-civitas/ui-kit/components/ui/textarea';
+import { Button } from '@egen/ui-kit/components/ui/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@egen/ui-kit/components/ui/card';
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@egen/ui-kit/components/ui/field';
+import { Textarea } from '@egen/ui-kit/components/ui/textarea';
 
 const formSchema = z.object({
   about: z.string().min(10, 'Please provide at least 10 characters.').max(200, 'Please keep it under 200 characters.'),

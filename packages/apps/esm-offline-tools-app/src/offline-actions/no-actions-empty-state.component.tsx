@@ -1,5 +1,5 @@
 import React from 'react';
-import { Layer, Tile } from '@egen-civitas/ui-kit/internal';
+import { Layer, Tile } from '@egen/ui-kit/internal';
 import { useTranslation } from 'react-i18next';
 import successNotification from '../assets/success-notification.svg';
 import styles from './no-actions-empty-state.styles.module.css';

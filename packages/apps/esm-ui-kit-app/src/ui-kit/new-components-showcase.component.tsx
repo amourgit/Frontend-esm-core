@@ -15,7 +15,7 @@ import {
   type AutocompleteItemData,
   type ComboboxItemData,
   type XboxSoundType,
-} from '@egen-civitas/ui-kit/internal';
+} from '@egen/ui-kit/internal';
 import styles from './component-showcase.module.css';
 
 // =============================================================================

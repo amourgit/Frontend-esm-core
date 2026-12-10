@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { interpolateUrl, navigate, useConfig } from '@egen-civitas/esm-framework';
 import { type ConfigSchema } from '../config-schema';
 import { GooeyInput } from './gooey-input.component';
-import { Button } from '@egen-civitas/ui-kit/components/ui/button';
+import { Button } from '@egen/ui-kit/components/ui/button';
 
 /**
  * État de la TopBar reçu en props (extension du slot `topbar-slot`). Chaque prop est facultative :

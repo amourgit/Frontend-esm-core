@@ -5,7 +5,7 @@ import type { UiKitComponentEntry, UiKitPropDoc, UiKitVariant } from '../../../k
 // =============================================================================
 //  card — « DecoratedCard » — vitrine
 //
-//  Le composant vit dans @egen-civitas/ui-kit (registry/new-york-v4/ui/card.tsx) et
+//  Le composant vit dans @egen/ui-kit (registry/new-york-v4/ui/card.tsx) et
 //  remplace l'ancienne Card shadcn. Cette fiche rend la démo pilotable
 //  `CardShowcase` : toutes les props de Card y sont passées à plat, l'atelier
 //  JSON permet de les essayer à chaud. Chaque variante est autonome (les
@@ -313,7 +313,7 @@ const entry: UiKitComponentEntry = {
   component: CardShowcase as unknown as React.ComponentType<Record<string, unknown>>,
   defaultProps: { variant: 'default' },
   variants,
-  usage: `import { Card, CardHeader, CardTitle, CardDescription, CardAction, CardContent, CardFooter } from '@egen-civitas/ui-kit/components/ui/card';
+  usage: `import { Card, CardHeader, CardTitle, CardDescription, CardAction, CardContent, CardFooter } from '@egen/ui-kit/components/ui/card';
 
 // Par props — la carte s'adapte à son contenu
 <Card variant="lifted" title="Statut de l'espace" description="Actif depuis 3 mois">

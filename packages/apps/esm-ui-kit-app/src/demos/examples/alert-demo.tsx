@@ -1,6 +1,6 @@
 import { AlertCircleIcon, CheckCircle2Icon, PopcornIcon } from 'lucide-react';
 
-import { Alert, AlertDescription, AlertTitle } from '@egen-civitas/ui-kit/components/ui/alert';
+import { Alert, AlertDescription, AlertTitle } from '@egen/ui-kit/components/ui/alert';
 
 export default function AlertDemo() {
   return (

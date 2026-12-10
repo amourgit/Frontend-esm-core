@@ -1,7 +1,7 @@
-import { Button } from '@egen-civitas/ui-kit/components/ui/button';
-import { ButtonGroup } from '@egen-civitas/ui-kit/components/ui/button-group';
-import { Kbd, KbdGroup } from '@egen-civitas/ui-kit/components/ui/kbd';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@egen-civitas/ui-kit/components/ui/tooltip';
+import { Button } from '@egen/ui-kit/components/ui/button';
+import { ButtonGroup } from '@egen/ui-kit/components/ui/button-group';
+import { Kbd, KbdGroup } from '@egen/ui-kit/components/ui/kbd';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@egen/ui-kit/components/ui/tooltip';
 
 export default function KbdTooltip() {
   return (

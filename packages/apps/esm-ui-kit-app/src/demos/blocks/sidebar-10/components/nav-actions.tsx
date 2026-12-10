@@ -19,8 +19,8 @@ import {
   Trash2,
 } from 'lucide-react';
 
-import { Button } from '@egen-civitas/ui-kit/components/ui/button';
-import { Popover, PopoverContent, PopoverTrigger } from '@egen-civitas/ui-kit/components/ui/popover';
+import { Button } from '@egen/ui-kit/components/ui/button';
+import { Popover, PopoverContent, PopoverTrigger } from '@egen/ui-kit/components/ui/popover';
 import {
   Sidebar,
   SidebarContent,
@@ -29,7 +29,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-} from '@egen-civitas/ui-kit/components/ui/sidebar';
+} from '@egen/ui-kit/components/ui/sidebar';
 
 const data = [
   [

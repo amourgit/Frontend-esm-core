@@ -5,7 +5,7 @@ import changePasswordLinkComponent from './change-password/change-password-link.
 import logoutButtonComponent from './logout/logout.extension';
 import rootComponent from './root.component';
 
-const moduleName = '@egen-civitas/esm-login-app';
+const moduleName = '@egen/esm-login-app';
 
 const options = {
   featureName: 'login',

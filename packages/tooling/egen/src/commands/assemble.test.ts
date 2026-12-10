@@ -232,7 +232,7 @@ describe('runAssemble', () => {
         objects: [
           { package: { name: '@egen-civitas/esm-home-app', version: '1.0.0' } },
           { package: { name: '@egen-civitas/esm-utils', version: '2.0.0' } },
-          { package: { name: '@egen-civitas/esm-login-app', version: '3.0.0' } },
+          { package: { name: '@egen/esm-login-app', version: '3.0.0' } },
         ],
         total: 3,
       });
@@ -248,7 +248,7 @@ describe('runAssemble', () => {
       const checkboxConfig = mockCheckbox.mock.calls[0][0];
       const choiceNames = checkboxConfig.choices.map((c: any) => c.name);
       expect(choiceNames).toContain('@egen-civitas/esm-home-app');
-      expect(choiceNames).toContain('@egen-civitas/esm-login-app');
+      expect(choiceNames).toContain('@egen/esm-login-app');
       expect(choiceNames).not.toContain('@egen-civitas/esm-utils');
     });
 

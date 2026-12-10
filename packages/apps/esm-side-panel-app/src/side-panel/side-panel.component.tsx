@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { MenuToggleButton, StaggeredMenuPanel } from '@egen-civitas/ui-kit/internal';
+import { MenuToggleButton, StaggeredMenuPanel } from '@egen/ui-kit/internal';
 import styles from './side-panel.module.css';
 import closeStyles from './side-panel-close.module.css';
 import backdropStyles from './side-panel-backdrop.module.css';

@@ -1,6 +1,6 @@
 import React from 'react';
-import { Button } from '@egen-civitas/ui-kit/components/ui/button';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@egen-civitas/ui-kit/components/ui/tooltip';
+import { Button } from '@egen/ui-kit/components/ui/button';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@egen/ui-kit/components/ui/tooltip';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

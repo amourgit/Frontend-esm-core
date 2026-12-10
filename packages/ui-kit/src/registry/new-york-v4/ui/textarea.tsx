@@ -3,7 +3,7 @@ import { cn } from 'cn';
 import { ensureGlassFieldStyles } from './glass-field';
 
 // =============================================================================
-//  Textarea — « verre dépoli » (@egen-civitas/ui-kit, registry new-york-v4)
+//  Textarea — « verre dépoli » (@egen/ui-kit, registry new-york-v4)
 //
 //  Même verre que Input (voir input.tsx / glass-field.ts) ; la surface passe
 //  en hauteur libre (--egen-gi-field-h = hauteur min) et le texte garde son

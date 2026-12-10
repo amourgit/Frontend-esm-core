@@ -14,11 +14,11 @@ vi.mock('@egen-civitas/esm-react-utils', () => ({
     value ? <>{children}</> : null,
 }));
 
-// Le barrel `@egen-civitas/ui-kit/internal` tire l'ensemble du registry (workbench, single-spa…).
+// Le barrel `@egen/ui-kit/internal` tire l'ensemble du registry (workbench, single-spa…).
 // On charge donc directement le module testé depuis le dist du package
 // (selections : react / motion uniquement) ; le reste passe par le mock.
-vi.mock('@egen-civitas/ui-kit/internal', async () => {
-  const selections = await import('@egen-civitas/ui-kit/registry/new-york-v4/forms/selections/index');
+vi.mock('@egen/ui-kit/internal', async () => {
+  const selections = await import('@egen/ui-kit/registry/new-york-v4/forms/selections/index');
   return {
     ...selections,
     // Audio : non exécutable sous happy-dom, remplacé par des stubs.

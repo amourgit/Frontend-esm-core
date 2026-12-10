@@ -1,10 +1,10 @@
 import type React from 'react';
-import { NativeSelect } from '@egen-civitas/ui-kit/components/ui/native-select';
+import { NativeSelect } from '@egen/ui-kit/components/ui/native-select';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================
 //  native-select — entrée vitrine générée par packages/ui-kit/scripts/add-component.mjs
-//  Le composant vit dans @egen-civitas/ui-kit ; ici : données de démo + documentation.
+//  Le composant vit dans @egen/ui-kit ; ici : données de démo + documentation.
 // =============================================================================
 
 const entry: UiKitComponentEntry = {

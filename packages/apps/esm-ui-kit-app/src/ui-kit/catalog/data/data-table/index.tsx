@@ -1,13 +1,13 @@
 import React from 'react';
-import { showToast } from '@egen-civitas/ui-kit/internal';
-import { DataTable, type DataTableColumn } from '@egen-civitas/ui-kit';
+import { showToast } from '@egen/ui-kit/internal';
+import { DataTable, type DataTableColumn } from '@egen/ui-kit';
 import type { UiKitComponentEntry } from '../../../kit/types';
 import styles from '../../../component-showcase.module.css';
 
 // =============================================================================
 //  data-table — entrée vitrine (catalog)
 //
-//  Le composant vit dans @egen-civitas/ui-kit (packages/ui-kit) ; ici on ne fait que
+//  Le composant vit dans @egen/ui-kit (packages/ui-kit) ; ici on ne fait que
 //  le consommer : données de démo, actions métier (showToast) et documentation
 //  pour la vitrine. C'est le pattern attendu pour tout composant du kit.
 // =============================================================================
@@ -36,7 +36,7 @@ const demoActions = (row: Record<string, unknown>) => (
 
 const entry: UiKitComponentEntry = {
   name: 'data-table',
-  description: 'Tableau de données (@egen-civitas/ui-kit) : colonnes déclaratives, recherche, pagination et actions par ligne.',
+  description: 'Tableau de données (@egen/ui-kit) : colonnes déclaratives, recherche, pagination et actions par ligne.',
   component: DataTable as unknown as unknown as React.ComponentType<Record<string, unknown>>,
   defaultProps: {
     columns: DEMO_COLUMNS,
@@ -61,7 +61,7 @@ const entry: UiKitComponentEntry = {
       props: { columns: DEMO_COLUMNS, rows: DEMO_ROWS, pageSize: 10, searchable: true },
     },
   ],
-  usage: `import { DataTable } from '@egen-civitas/ui-kit';
+  usage: `import { DataTable } from '@egen/ui-kit';
 
 <DataTable
   columns={[{ key: 'name', label: 'Nom' }, { key: 'role', label: 'Rôle' }]}

@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion } from 'framer-motion';
 import { BellRing, ChevronDown, Search, X } from 'lucide-react';
-import { playXboxSound } from '@egen-civitas/ui-kit/internal';
+import { playXboxSound } from '@egen/ui-kit/internal';
 import { cn } from '../utils/cn';
 import { type AudienceFilter, matchesAudience } from '../audience/audience';
 import { AudienceBadge } from '../audience/audience-badge.component';

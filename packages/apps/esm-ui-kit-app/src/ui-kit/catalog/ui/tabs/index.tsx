@@ -5,7 +5,7 @@ import type { UiKitComponentEntry, UiKitPropDoc, UiKitVariant } from '../../../k
 // =============================================================================
 //  tabs — « Liquid Waterline » (version de base) — vitrine
 //
-//  Le composant vit dans @egen-civitas/ui-kit (registry/new-york-v4/ui/tabs.tsx). Cette
+//  Le composant vit dans @egen/ui-kit (registry/new-york-v4/ui/tabs.tsx). Cette
 //  fiche rend la démo pilotable `TabsLiquidShowcase` : toutes les props de
 //  TabsList y sont passées à plat, l'atelier JSON permet de les essayer à chaud.
 //  Chaque variante est autonome (les variantes ne sont pas fusionnées avec les
@@ -318,7 +318,7 @@ const entry: UiKitComponentEntry = {
   component: TabsLiquidShowcase as unknown as React.ComponentType<Record<string, unknown>>,
   defaultProps: {},
   variants,
-  usage: `import { Tabs, TabsList, TabsTrigger, TabsContent } from '@egen-civitas/ui-kit/components/ui/tabs';
+  usage: `import { Tabs, TabsList, TabsTrigger, TabsContent } from '@egen/ui-kit/components/ui/tabs';
 
 // Base — horizontal, liste collée, eau d'origine
 <Tabs defaultValue="home">

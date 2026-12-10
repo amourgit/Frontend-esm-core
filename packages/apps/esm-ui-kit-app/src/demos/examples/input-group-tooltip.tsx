@@ -1,7 +1,7 @@
 import { HelpCircle, InfoIcon } from 'lucide-react';
 
-import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@egen-civitas/ui-kit/components/ui/input-group';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@egen-civitas/ui-kit/components/ui/tooltip';
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@egen/ui-kit/components/ui/input-group';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@egen/ui-kit/components/ui/tooltip';
 
 export default function InputGroupTooltip() {
   return (

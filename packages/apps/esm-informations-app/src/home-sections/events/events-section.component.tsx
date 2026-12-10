@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Clock, MapPin, Users, Video } from 'lucide-react';
-import { Section, SectionAction, SectionCardTitleButton, SectionGrid } from '@egen-civitas/ui-kit';
+import { Section, SectionAction, SectionCardTitleButton, SectionGrid } from '@egen/ui-kit';
 import { cx } from '../shared/cx';
 
 // =============================================================================

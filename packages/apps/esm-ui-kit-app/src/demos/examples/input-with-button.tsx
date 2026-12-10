@@ -1,5 +1,5 @@
-import { Button } from '@egen-civitas/ui-kit/components/ui/button';
-import { Input } from '@egen-civitas/ui-kit/components/ui/input';
+import { Button } from '@egen/ui-kit/components/ui/button';
+import { Input } from '@egen/ui-kit/components/ui/input';
 
 export default function InputWithButton() {
   return (

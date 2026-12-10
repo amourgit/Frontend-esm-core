@@ -8,7 +8,7 @@ import {
   ChevronUpIcon,
   DownloadIcon,
   TrashCanIcon,
-} from '@egen-civitas/ui-kit/internal';
+} from '@egen/ui-kit/internal';
 import { useTranslation } from 'react-i18next';
 import { cloneDeep, isEmpty } from 'lodash-es';
 import type { Config } from '@egen-civitas/esm-framework/src/internal';

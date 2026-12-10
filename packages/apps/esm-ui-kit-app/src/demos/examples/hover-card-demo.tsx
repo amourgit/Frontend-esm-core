@@ -1,8 +1,8 @@
 import { CalendarIcon } from 'lucide-react';
 
-import { Avatar, AvatarFallback, AvatarImage } from '@egen-civitas/ui-kit/components/ui/avatar';
-import { Button } from '@egen-civitas/ui-kit/components/ui/button';
-import { HoverCard, HoverCardContent, HoverCardTrigger } from '@egen-civitas/ui-kit/components/ui/hover-card';
+import { Avatar, AvatarFallback, AvatarImage } from '@egen/ui-kit/components/ui/avatar';
+import { Button } from '@egen/ui-kit/components/ui/button';
+import { HoverCard, HoverCardContent, HoverCardTrigger } from '@egen/ui-kit/components/ui/hover-card';
 
 export default function HoverCardDemo() {
   return (

@@ -1,6 +1,6 @@
 # 03 — État des lieux (vérifié dans le code) et écarts
 
-> **Mise à jour du 8 décembre 2026** : voir `16-reforme-de-decembre-divergences-et-decisions.md`. Depuis la rédaction : plus de tenant (D34) ; le shell et le CLI `egen` sont des paquets du Core ; `esm-styleguide` est fusionné dans `@egen-civitas/ui-kit` ; framework `8.0.0` ; le framework est **neutre** (aucun mot espace/site dans son code) et prépare le pipeline FW-05. Les lignes ci-dessous qui citent `isNavEntryInWorkspace` du framework, `esm-tenant` ou le shell « pré-compilé » décrivent l'état **d'origine**.
+> **Mise à jour du 8 décembre 2026** : voir `16-reforme-de-decembre-divergences-et-decisions.md`. Depuis la rédaction : plus de tenant (D34) ; le shell et le CLI `egen` sont des paquets du Core ; `esm-styleguide` est fusionné dans `@egen/ui-kit` ; framework `8.0.0` ; le framework est **neutre** (aucun mot espace/site dans son code) et prépare le pipeline FW-05. Les lignes ci-dessous qui citent `isNavEntryInWorkspace` du framework, `esm-tenant` ou le shell « pré-compilé » décrivent l'état **d'origine**.
 
 > Constats relevés dans `Frontend-esm-core` (commit `2065570`) et `Frontend-esm-framework` au moment de la rédaction.
 > Un développeur qui démarre une phase **revérifie** les points qui la concernent (les dépôts évoluent).

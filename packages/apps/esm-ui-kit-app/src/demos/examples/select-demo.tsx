@@ -1,6 +1,14 @@
 import * as React from 'react';
 
-import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@egen-civitas/ui-kit/components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from '@egen/ui-kit/components/ui/select';
 
 export default function SelectDemo() {
   return (

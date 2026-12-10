@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import { Bookmark, Share2, Check } from 'lucide-react';
-import { CardModal } from '@egen-civitas/ui-kit/internal';
+import { CardModal } from '@egen/ui-kit/internal';
 import type { BlogArticle } from './blog-section.component';
 import styles from './blog-section.module.css';
 

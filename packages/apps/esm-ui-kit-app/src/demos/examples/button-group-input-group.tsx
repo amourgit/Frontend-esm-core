@@ -3,10 +3,10 @@
 import * as React from 'react';
 import { AudioLinesIcon, PlusIcon } from 'lucide-react';
 
-import { Button } from '@egen-civitas/ui-kit/components/ui/button';
-import { ButtonGroup } from '@egen-civitas/ui-kit/components/ui/button-group';
-import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@egen-civitas/ui-kit/components/ui/input-group';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@egen-civitas/ui-kit/components/ui/tooltip';
+import { Button } from '@egen/ui-kit/components/ui/button';
+import { ButtonGroup } from '@egen/ui-kit/components/ui/button-group';
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@egen/ui-kit/components/ui/input-group';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@egen/ui-kit/components/ui/tooltip';
 
 export default function ButtonGroupInputGroup() {
   const [voiceEnabled, setVoiceEnabled] = React.useState(false);

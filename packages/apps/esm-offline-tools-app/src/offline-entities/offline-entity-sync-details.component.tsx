@@ -3,7 +3,7 @@ import classNames from 'classnames';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { CircleCheckBigIcon as CheckmarkFilled, TriangleAlertIcon as WarningFilled } from 'lucide-react';
-import { Layer, Tile } from '@egen-civitas/ui-kit/internal';
+import { Layer, Tile } from '@egen/ui-kit/internal';
 import { getDynamicOfflineDataHandlers } from '@egen-civitas/esm-framework';
 import { useLastSyncStateOfEntity } from '../hooks/offline-entity-data-hooks';
 import SharedPageLayout from '../components/shared-page-layout.component';

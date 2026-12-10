@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import classNames from 'classnames';
 import { type TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
-import { CloseIcon, Button, IconButton, openToolWindow } from '@egen-civitas/ui-kit/internal';
+import { CloseIcon, Button, IconButton, openToolWindow } from '@egen/ui-kit/internal';
 import { getExtensionInternalStore, useStore, useStoreWithActions } from '@egen-civitas/esm-framework/src/internal';
 import { ExtensionOverlay } from './extension-overlay.component';
 import { Portal } from './portal';

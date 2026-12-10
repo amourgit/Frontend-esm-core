@@ -1,10 +1,10 @@
 import type React from 'react';
-import { HoverCard } from '@egen-civitas/ui-kit/components/ui/hover-card';
+import { HoverCard } from '@egen/ui-kit/components/ui/hover-card';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================
 //  hover-card — entrée vitrine générée par packages/ui-kit/scripts/add-component.mjs
-//  Le composant vit dans @egen-civitas/ui-kit ; ici : données de démo + documentation.
+//  Le composant vit dans @egen/ui-kit ; ici : données de démo + documentation.
 // =============================================================================
 
 const entry: UiKitComponentEntry = {

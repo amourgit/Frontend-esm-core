@@ -6,8 +6,8 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from '@egen-civitas/ui-kit/components/ui/breadcrumb';
-import { SidebarInset, SidebarProvider, SidebarTrigger } from '@egen-civitas/ui-kit/components/ui/sidebar';
+} from '@egen/ui-kit/components/ui/breadcrumb';
+import { SidebarInset, SidebarProvider, SidebarTrigger } from '@egen/ui-kit/components/ui/sidebar';
 
 export default function Page() {
   return (

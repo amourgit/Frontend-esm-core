@@ -1,4 +1,4 @@
-import { setToolWindowBadge } from '@egen-civitas/ui-kit/internal';
+import { setToolWindowBadge } from '@egen/ui-kit/internal';
 import { getAsyncLifecycle, registerToolWindow } from '@egen-civitas/esm-framework';
 import { DEVTOOLS_ICON_URL, DEVTOOLS_TOOL_WINDOW, overriddenBadge } from './constants';
 import { importMapOverridden } from './devtools/import-map.component';

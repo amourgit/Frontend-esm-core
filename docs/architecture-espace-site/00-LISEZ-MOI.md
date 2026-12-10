@@ -1,7 +1,7 @@
 # Architecture Espace → Site → Apps — Dossier de conception
 
 > **Amendement D34 (7 décembre 2026)** : le système tenant n'existe plus (ADR-21 du framework : une instance EGEN = une organisation). La chaîne est **Espace → Site → Apps**. Tout passage de ce dossier qui mentionne `esm-tenant`, `EGEN_TENANT_*`, `X-Tenant-ID`, `EGEN_CTX_TENANT_SCOPED` ou `tenantScoped` est **historique et ne fait plus foi** ; l'étape 9.6 est retirée.
-> **Amendement D35 à D42 (8 décembre 2026)** : réforme du framework et du Core (framework neutre, pipeline de politiques de visibilité FW-05, shell et CLI `egen` passés dans le Core, `esm-styleguide` fusionné dans `@egen-civitas/ui-kit`). **Lire `16-reforme-de-decembre-divergences-et-decisions.md`** : la phase 3 est **reconstruite** ; tout passage contraire des autres documents ne fait plus foi.
+> **Amendement D35 à D42 (8 décembre 2026)** : réforme du framework et du Core (framework neutre, pipeline de politiques de visibilité FW-05, shell et CLI `egen` passés dans le Core, `esm-styleguide` fusionné dans `@egen/ui-kit`). **Lire `16-reforme-de-decembre-divergences-et-decisions.md`** : la phase 3 est **reconstruite** ; tout passage contraire des autres documents ne fait plus foi.
 
 > **Statut** : plan détaillé validé pour exécution — **aucune ligne de code n'est encore écrite**.
 > **Dépôts concernés** : `Frontend-esm-core` (système métier, **propriétaire** du sujet) et, de façon

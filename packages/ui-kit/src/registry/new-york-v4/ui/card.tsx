@@ -4,7 +4,7 @@ import * as React from 'react';
 import { cn } from 'cn';
 
 // =============================================================================
-//  Card — « DecoratedCard » (@egen-civitas/ui-kit, registry new-york-v4)
+//  Card — « DecoratedCard » (@egen/ui-kit, registry new-york-v4)
 //
 //  Portage de DecoratedCard (framework, ui-kit/cards/decorated-card)
 //  sur l'architecture du kit : 10 traitements décoratifs du cadre (`variant`),

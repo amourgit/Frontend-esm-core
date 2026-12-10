@@ -13,8 +13,8 @@ import {
   Trash2Icon,
 } from 'lucide-react';
 
-import { Button } from '@egen-civitas/ui-kit/components/ui/button';
-import { ButtonGroup } from '@egen-civitas/ui-kit/components/ui/button-group';
+import { Button } from '@egen/ui-kit/components/ui/button';
+import { ButtonGroup } from '@egen/ui-kit/components/ui/button-group';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -27,7 +27,7 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-} from '@egen-civitas/ui-kit/components/ui/dropdown-menu';
+} from '@egen/ui-kit/components/ui/dropdown-menu';
 
 export default function ButtonGroupDemo() {
   const [label, setLabel] = React.useState('personal');

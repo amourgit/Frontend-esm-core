@@ -2,11 +2,18 @@
 
 import * as React from 'react';
 
-import { useMediaQuery } from '@egen-civitas/ui-kit/hooks/use-media-query';
-import { Button } from '@egen-civitas/ui-kit/components/ui/button';
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@egen-civitas/ui-kit/components/ui/command';
-import { Drawer, DrawerContent, DrawerTrigger } from '@egen-civitas/ui-kit/components/ui/drawer';
-import { Popover, PopoverContent, PopoverTrigger } from '@egen-civitas/ui-kit/components/ui/popover';
+import { useMediaQuery } from '@egen/ui-kit/hooks/use-media-query';
+import { Button } from '@egen/ui-kit/components/ui/button';
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from '@egen/ui-kit/components/ui/command';
+import { Drawer, DrawerContent, DrawerTrigger } from '@egen/ui-kit/components/ui/drawer';
+import { Popover, PopoverContent, PopoverTrigger } from '@egen/ui-kit/components/ui/popover';
 
 type Status = {
   value: string;

@@ -6,7 +6,7 @@ import { defineConfigSchema, getConfig, useConfig, useExtensionSlotMeta } from '
 vi.mock('@egen-civitas/esm-framework', async () =>
   (await import('../test-utils/framework-mock')).createFrameworkMock(),
 );
-vi.mock('@egen-civitas/ui-kit/internal', async () => (await import('../test-utils/framework-mock')).createUiKitMock());
+vi.mock('@egen/ui-kit/internal', async () => (await import('../test-utils/framework-mock')).createUiKitMock());
 
 import ContextSelectors from '../context-selectors/context-selectors.component';
 import SpaceMenu from '../spaces/space-menu.component';

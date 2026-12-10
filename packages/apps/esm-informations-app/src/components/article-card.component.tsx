@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Clock, Bookmark, Share2, Check, ArrowRight, Eye, Heart, Tag, Sparkles } from 'lucide-react';
-import { playXboxSound } from '@egen-civitas/ui-kit/internal';
+import { playXboxSound } from '@egen/ui-kit/internal';
 import { AudienceBadge } from '../audience/audience-badge.component';
 import { type Audience } from '../audience/audience';
 import { cn } from '../utils/cn';

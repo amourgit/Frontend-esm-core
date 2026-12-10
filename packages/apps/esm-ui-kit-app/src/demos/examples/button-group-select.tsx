@@ -3,10 +3,10 @@
 import * as React from 'react';
 import { ArrowRightIcon } from 'lucide-react';
 
-import { Button } from '@egen-civitas/ui-kit/components/ui/button';
-import { ButtonGroup } from '@egen-civitas/ui-kit/components/ui/button-group';
-import { Input } from '@egen-civitas/ui-kit/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger } from '@egen-civitas/ui-kit/components/ui/select';
+import { Button } from '@egen/ui-kit/components/ui/button';
+import { ButtonGroup } from '@egen/ui-kit/components/ui/button-group';
+import { Input } from '@egen/ui-kit/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger } from '@egen/ui-kit/components/ui/select';
 
 const CURRENCIES = [
   {

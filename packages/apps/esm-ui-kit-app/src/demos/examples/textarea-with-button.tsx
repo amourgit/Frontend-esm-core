@@ -1,5 +1,5 @@
-import { Button } from '@egen-civitas/ui-kit/components/ui/button';
-import { Textarea } from '@egen-civitas/ui-kit/components/ui/textarea';
+import { Button } from '@egen/ui-kit/components/ui/button';
+import { Textarea } from '@egen/ui-kit/components/ui/textarea';
 
 export default function TextareaWithButton() {
   return (

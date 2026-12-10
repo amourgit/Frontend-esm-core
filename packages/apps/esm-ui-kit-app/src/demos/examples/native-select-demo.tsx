@@ -1,4 +1,4 @@
-import { NativeSelect, NativeSelectOption } from '@egen-civitas/ui-kit/components/ui/native-select';
+import { NativeSelect, NativeSelectOption } from '@egen/ui-kit/components/ui/native-select';
 
 export default function NativeSelectDemo() {
   return (

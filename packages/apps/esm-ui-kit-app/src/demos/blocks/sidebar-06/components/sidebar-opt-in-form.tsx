@@ -1,6 +1,6 @@
-import { Button } from '@egen-civitas/ui-kit/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@egen-civitas/ui-kit/components/ui/card';
-import { SidebarInput } from '@egen-civitas/ui-kit/components/ui/sidebar';
+import { Button } from '@egen/ui-kit/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@egen/ui-kit/components/ui/card';
+import { SidebarInput } from '@egen/ui-kit/components/ui/sidebar';
 
 export function SidebarOptInForm() {
   return (

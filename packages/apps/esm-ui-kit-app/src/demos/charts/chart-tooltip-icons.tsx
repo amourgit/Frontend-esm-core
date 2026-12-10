@@ -3,8 +3,8 @@
 import { Footprints, Waves } from 'lucide-react';
 import { Bar, BarChart, XAxis } from 'recharts';
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@egen-civitas/ui-kit/components/ui/card';
-import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@egen-civitas/ui-kit/components/ui/chart';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@egen/ui-kit/components/ui/card';
+import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@egen/ui-kit/components/ui/chart';
 
 export const description = 'A stacked bar chart with a legend';
 

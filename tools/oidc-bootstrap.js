@@ -3,7 +3,7 @@
 //  bundle du shell (voir tools/serve-prod.mjs).
 //
 //  POURQUOI : le shell appelle setupApiModule() → refetchCurrentUser() →
-//  GET /session dès le boot, alors que le chunk lazy d'@egen-civitas/esm-login-app
+//  GET /session dès le boot, alors que le chunk lazy d'@egen/esm-login-app
 //  (qui installe normalement l'interception via initOidcAuth) n'est pas encore
 //  chargé — et peut ne JAMAIS l'être sur une route protégée. Sans ce script,
 //  le premier /session tape le vrai backend (502), la session est marquée

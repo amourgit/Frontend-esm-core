@@ -1,6 +1,6 @@
 import { ChevronRightIcon, ExternalLinkIcon } from 'lucide-react';
 
-import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from '@egen-civitas/ui-kit/components/ui/item';
+import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from '@egen/ui-kit/components/ui/item';
 
 export default function ItemLink() {
   return (

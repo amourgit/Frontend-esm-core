@@ -614,7 +614,7 @@ Stratégies cookie/jeton isolées ; login et déconnexion natifs ; garde de sess
 
 | # | Commande | Résultat attendu |
 | --- | --- | --- |
-| 1 | `yarn workspace @egen-civitas/esm-login-app test` | vert, dont les 5 fichiers d'origine **non modifiés** |
+| 1 | `yarn workspace @egen/esm-login-app test` | vert, dont les 5 fichiers d'origine **non modifiés** |
 | 2 | `yarn e2e:native --grep "E-1[0-9]"` | E-10 à E-18 verts |
 | 3 | `yarn e2e:native --grep "E-14"` | aucune clé/cookie/IndexedDB ne contient le jeton |
 | 4 | `yarn e2e:native --grep "E-90"` | le login **Web** (Basic + cookie) est inchangé |

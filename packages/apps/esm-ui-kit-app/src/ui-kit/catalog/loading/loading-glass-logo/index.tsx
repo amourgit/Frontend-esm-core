@@ -1,10 +1,10 @@
 import type React from 'react';
-import { LoadingGlassLogo } from '@egen-civitas/ui-kit/components/loading/loading-glass-logo';
+import { LoadingGlassLogo } from '@egen/ui-kit/components/loading/loading-glass-logo';
 import { logoDefaultIcon } from '../../../../../../esm-branding-app/src/default-logo';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================
-//  loading-glass-logo — révélation « verre » du logo (@egen-civitas/ui-kit)
+//  loading-glass-logo — révélation « verre » du logo (@egen/ui-kit)
 //
 //  Logo de l'entreprise (ici `logoDefaultIcon` depuis esm-branding-app, la
 //  source unique) révélé par une dalle de verre WebGL2 : la marque reste un
@@ -38,7 +38,7 @@ const entry: UiKitComponentEntry = {
       props: { logo: logoDefaultIcon, label: 'EGEN', transparent: false, look: 'light', className: 'h-44 w-44' },
     },
   ],
-  usage: `import { LoadingGlassLogo } from '@egen-civitas/ui-kit/components/loading/loading-glass-logo';
+  usage: `import { LoadingGlassLogo } from '@egen/ui-kit/components/loading/loading-glass-logo';
 import { logoDefaultIcon } from '<chemin vers esm-branding-app>/src/default-logo';
 
 <LoadingGlassLogo logo={logoDefaultIcon} label="EGEN" className="h-44 w-44" look="dark" loop />`,

@@ -1,8 +1,8 @@
 import { Link2Icon } from 'lucide-react';
 
-import { ButtonGroup, ButtonGroupText } from '@egen-civitas/ui-kit/components/ui/button-group';
-import { InputGroup, InputGroupAddon, InputGroupInput } from '@egen-civitas/ui-kit/components/ui/input-group';
-import { Label } from '@egen-civitas/ui-kit/components/ui/label';
+import { ButtonGroup, ButtonGroupText } from '@egen/ui-kit/components/ui/button-group';
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@egen/ui-kit/components/ui/input-group';
+import { Label } from '@egen/ui-kit/components/ui/label';
 
 export default function InputGroupButtonGroup() {
   return (

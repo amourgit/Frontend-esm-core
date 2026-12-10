@@ -4,8 +4,8 @@ import { useForm } from '@tanstack/react-form';
 import { toast } from 'sonner';
 import * as z from 'zod';
 
-import { Button } from '@egen-civitas/ui-kit/components/ui/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@egen-civitas/ui-kit/components/ui/card';
+import { Button } from '@egen/ui-kit/components/ui/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@egen/ui-kit/components/ui/card';
 import {
   Field,
   FieldContent,
@@ -16,8 +16,8 @@ import {
   FieldLegend,
   FieldSet,
   FieldTitle,
-} from '@egen-civitas/ui-kit/components/ui/field';
-import { RadioGroup, RadioGroupItem } from '@egen-civitas/ui-kit/components/ui/radio-group';
+} from '@egen/ui-kit/components/ui/field';
+import { RadioGroup, RadioGroupItem } from '@egen/ui-kit/components/ui/radio-group';
 
 const plans = [
   {

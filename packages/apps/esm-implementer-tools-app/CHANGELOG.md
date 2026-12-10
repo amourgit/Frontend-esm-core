@@ -12,4 +12,4 @@
   - `esm-login-app` : suppression du sélecteur de lieu de connexion (page `login/location`, extension `location-picker`, lien « changer de lieu » `location-changer`) et de la configuration `chooseLocation` ; le changement d'espace passe par le sélecteur d'espace de la navigation. Le texte « poweredBySubtext » ne mentionne plus de système de dossier médical.
 
 - Updated dependencies [47beb6c]
-  - @egen-civitas/ui-kit@0.2.0
+  - @egen/ui-kit@0.2.0

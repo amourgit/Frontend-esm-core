@@ -35,4 +35,4 @@ Les 28 apps du Core, `core-contracts`, `esm-core` et `storybook` sont `private` 
 ## Registre shadcn du ui-kit
 
 `dist/r/` est livré dans le tarball ; jsDelivr le sert, versionné :
-`https://cdn.jsdelivr.net/npm/@egen-civitas/ui-kit@0/dist/r/{name}.json`.
+`https://cdn.jsdelivr.net/npm/@egen/ui-kit@0/dist/r/{name}.json`.

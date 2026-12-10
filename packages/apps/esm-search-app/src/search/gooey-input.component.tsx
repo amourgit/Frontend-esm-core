@@ -13,8 +13,8 @@ import React, {
 import { motion } from 'motion/react';
 import { cn } from '../utils/cn';
 import { X } from 'lucide-react';
-import { Button } from '@egen-civitas/ui-kit/components/ui/button';
-import { Input } from '@egen-civitas/ui-kit/components/ui/input';
+import { Button } from '@egen/ui-kit/components/ui/button';
+import { Input } from '@egen/ui-kit/components/ui/input';
 
 // =============================================================================
 //  GooeyInput — champ de recherche de la TopBar (app esm-search-app)
@@ -23,7 +23,7 @@ import { Input } from '@egen-civitas/ui-kit/components/ui/input';
 //  étendue), morph `layoutId` de l'icône loupe entre la capsule et la bulle
 //  détachée, bulle qui se détache à l'ouverture.
 //
-//  Surface et contrôles : `Input` et `Button` « verre dépoli » de @egen-civitas/ui-kit
+//  Surface et contrôles : `Input` et `Button` « verre dépoli » de @egen/ui-kit
 //  — couleurs 100 % tokens du thème, héritées automatiquement (clair/sombre,
 //  surcharges runtime). La couche gooey SVG d'origine est retirée : le verre
 //  ui-kit la remplace.
@@ -242,7 +242,7 @@ export function GooeyInput({
         classNames?.root,
       )}
     >
-      {/* Contenu interactif — Input et Button « verre dépoli » (@egen-civitas/ui-kit).
+      {/* Contenu interactif — Input et Button « verre dépoli » (@egen/ui-kit).
           Aucune dimension fixe : le Input glass et les Button définissent
           eux-mêmes leur boîte via les tokens du thème. */}
       <div className="relative flex items-center overflow-visible">

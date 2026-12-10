@@ -1,4 +1,4 @@
-import { openToolWindow } from '@egen-civitas/ui-kit/internal';
+import { openToolWindow } from '@egen/ui-kit/internal';
 import { createGlobalStore } from '@egen-civitas/esm-framework';
 
 export interface ImplementerToolsStore {

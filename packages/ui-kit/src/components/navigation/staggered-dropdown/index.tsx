@@ -4,7 +4,7 @@ import { ChevronDown } from 'lucide-react';
 import { cn } from 'cn';
 
 // =============================================================================
-//  StaggeredDropdown — menu déroulant à apparition en cascade (@egen-civitas/ui-kit)
+//  StaggeredDropdown — menu déroulant à apparition en cascade (@egen/ui-kit)
 //
 //  Bouton déclencheur + panneau d'options : le panneau se déplie (`scaleY`),
 //  chaque option apparaît en cascade (`staggerChildren`) avec son icône, et le

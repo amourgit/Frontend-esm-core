@@ -1,6 +1,6 @@
 import React, { Fragment, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Switch, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@egen-civitas/ui-kit/internal';
+import { Switch, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@egen/ui-kit/internal';
 import { useStore } from '@egen-civitas/esm-framework';
 import { featureFlagsStore, setFeatureFlag } from '@egen-civitas/esm-framework/src/internal';
 import styles from './feature-flags.module.css';

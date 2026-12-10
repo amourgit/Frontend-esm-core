@@ -10,7 +10,7 @@
 
 | Élément | Valeur |
 | --- | --- |
-| Dépôt Core | `main` à jour (8 décembre : étapes 2.1 à 2.12 et 2.16 faites ; retrait du tenant D34 ; shell et `egen` dans le Core ; `@egen-civitas/ui-kit` a absorbé `esm-styleguide`). Aucune branche non fusionnée. |
+| Dépôt Core | `main` à jour (8 décembre : étapes 2.1 à 2.12 et 2.16 faites ; retrait du tenant D34 ; shell et `egen` dans le Core ; `@egen/ui-kit` a absorbé `esm-styleguide`). Aucune branche non fusionnée. |
 | Dépôt framework | `main` à jour ; **framework 8.0.0** (`esm-extensions` 2.7.1, `esm-react-utils` 3.2.0) ; le framework n'a plus ni shell, ni `egen`, ni `esm-styleguide`, ni tenant ; FW-05 **pas encore livré**. |
 | Chaîne de vérification | `yarn verify` vert (91/91) ; tests de l'app `esm-spaces-sites-app` : **532** ; tests d'outils (`yarn test:tools`) : **102** |
 | Étapes faites | Phase 0 (8/8) · Phase 1 (15/16, **1.15 reste manuelle**) · Phase 2 : **2.1 à 2.11 et 2.16** |
@@ -78,7 +78,7 @@ de filtrer, administration non filtrée, test d'intégration). Le filtre local `
 6. `git add -A && git commit` (hooks : lint-staged + extraction des traductions ; un hook qui échoue = **pas de commit**, corriger puis recommencer).
 7. `git pull --rebase origin main` → `yarn install` (le `yarn.lock` bouge souvent) → **`yarn verify --concurrency=3` en tranches** (`timeout 295`, relancer jusqu'à 91/91 : le cache turbo avance) → `git pull --rebase origin main` → **`git push origin main` immédiatement** (si le hook est tué faute de mémoire, relancer avec `TURBO_CONCURRENCY=1`)
    (le hook pre-push rejoue `yarn verify` : cache chaud = quelques secondes). **Jamais `--no-verify`.**
-8. Si le push échoue sur `@egen-civitas/ui-kit#test` (erreur asynchrone « animation canceled ») ou un code 129 : instabilité connue, pas un défaut du chantier ; relancer l'étape 7.
+8. Si le push échoue sur `@egen/ui-kit#test` (erreur asynchrone « animation canceled ») ou un code 129 : instabilité connue, pas un défaut du chantier ; relancer l'étape 7.
 9. Si un commit distant (du propriétaire) casse une autre app : ne corriger que le **minimum**, dans un **commit séparé**, et le consigner dans le suivi.
 10. Décisions de conception : les prendre soi-même (préférence du propriétaire), les consigner dans le suivi §6 ; ne demander que sur un vrai blocage.
 

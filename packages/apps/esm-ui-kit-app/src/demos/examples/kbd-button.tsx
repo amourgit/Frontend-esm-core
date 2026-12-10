@@ -1,5 +1,5 @@
-import { Button } from '@egen-civitas/ui-kit/components/ui/button';
-import { Kbd } from '@egen-civitas/ui-kit/components/ui/kbd';
+import { Button } from '@egen/ui-kit/components/ui/button';
+import { Kbd } from '@egen/ui-kit/components/ui/kbd';
 
 export default function KbdButton() {
   return (

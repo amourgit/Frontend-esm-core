@@ -1,8 +1,8 @@
 import { SearchIcon } from 'lucide-react';
 
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '@egen-civitas/ui-kit/components/ui/empty';
-import { InputGroup, InputGroupAddon, InputGroupInput } from '@egen-civitas/ui-kit/components/ui/input-group';
-import { Kbd } from '@egen-civitas/ui-kit/components/ui/kbd';
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '@egen/ui-kit/components/ui/empty';
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@egen/ui-kit/components/ui/input-group';
+import { Kbd } from '@egen/ui-kit/components/ui/kbd';
 
 export default function EmptyInputGroup() {
   return (

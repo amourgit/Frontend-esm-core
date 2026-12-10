@@ -1,8 +1,8 @@
 'use client';
 
-import { Button } from '@egen-civitas/ui-kit/components/ui/button';
-import { Input } from '@egen-civitas/ui-kit/components/ui/input';
-import { Label } from '@egen-civitas/ui-kit/components/ui/label';
+import { Button } from '@egen/ui-kit/components/ui/button';
+import { Input } from '@egen/ui-kit/components/ui/input';
+import { Label } from '@egen/ui-kit/components/ui/label';
 import {
   Sheet,
   SheetClose,
@@ -12,7 +12,7 @@ import {
   SheetHeader,
   SheetTitle,
   SheetTrigger,
-} from '@egen-civitas/ui-kit/components/ui/sheet';
+} from '@egen/ui-kit/components/ui/sheet';
 
 const SHEET_SIDES = ['top', 'right', 'bottom', 'left'] as const;
 

@@ -1,7 +1,7 @@
 import React, { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { PasswordIcon, showModal } from '@egen-civitas/ui-kit/internal';
-import { PanelItem } from '@egen-civitas/ui-kit';
+import { PasswordIcon, showModal } from '@egen/ui-kit/internal';
+import { PanelItem } from '@egen/ui-kit';
 import { ChevronRight } from 'lucide-react';
 
 /** Option « Mot de passe » du panneau utilisateur (slot `user-panel-slot`) : ouvre la modale de changement. */

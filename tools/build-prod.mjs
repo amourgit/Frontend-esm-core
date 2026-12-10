@@ -7,10 +7,10 @@
 import { workspaceNames, hasSelect, stripSelect, selectFilters, run } from './build-lib.mjs';
 
 const args = process.argv.slice(2);
-// `@egen-civitas/ui-kit` n'est pas une app (`packages/ui-kit/`) mais fait partie du build prod :
+// `@egen/ui-kit` n'est pas une app (`packages/ui-kit/`) mais fait partie du build prod :
 // le filtre turbo `@egen-civitas/*-app` l'incluait via les dépendances. On le rend sélectionnable.
 // `@egen/esm-app-shell` (`packages/shell/`) non plus : serve-prod/egen servent son dist/.
-const EXTRA = new Set(['@egen-civitas/ui-kit', '@egen/esm-app-shell']);
+const EXTRA = new Set(['@egen/ui-kit', '@egen/esm-app-shell']);
 const isProdTarget = (n) => (n.startsWith('@egen-civitas/') && n.endsWith('-app')) || EXTRA.has(n);
 
 async function prod(filters) {

@@ -86,7 +86,7 @@ describe('assemble survey mode (integration with real @inquirer/prompts)', () =>
     mockNpmFetchJson.mockResolvedValue({
       objects: [
         { package: { name: '@egen-civitas/esm-home-app', version: '1.0.0' } },
-        { package: { name: '@egen-civitas/esm-login-app', version: '2.0.0' } },
+        { package: { name: '@egen/esm-login-app', version: '2.0.0' } },
       ],
       total: 2,
     });
@@ -106,7 +106,7 @@ describe('assemble survey mode (integration with real @inquirer/prompts)', () =>
     await screen.next();
     expect(screen.getScreen()).toContain('Select frontend modules to include');
     expect(screen.getScreen()).toContain('@egen-civitas/esm-home-app');
-    expect(screen.getScreen()).toContain('@egen-civitas/esm-login-app');
+    expect(screen.getScreen()).toContain('@egen/esm-login-app');
 
     // Select the first package (cursor starts on first item)
     screen.keypress('space');
@@ -239,7 +239,7 @@ describe('assemble survey mode (integration with real @inquirer/prompts)', () =>
     mockNpmFetchJson.mockResolvedValue({
       objects: [
         { package: { name: '@egen-civitas/esm-home-app', version: '1.0.0' } },
-        { package: { name: '@egen-civitas/esm-login-app', version: '2.0.0' } },
+        { package: { name: '@egen/esm-login-app', version: '2.0.0' } },
       ],
       total: 2,
     });
@@ -251,7 +251,7 @@ describe('assemble survey mode (integration with real @inquirer/prompts)', () =>
     mockPacoteTarball.mockResolvedValue(Buffer.from('tarball'));
     mockUntar
       .mockResolvedValueOnce(fakeUntarResult('@egen-civitas/esm-home-app', '1.0.0'))
-      .mockResolvedValueOnce(fakeUntarResult('@egen-civitas/esm-login-app', '2.0.0'));
+      .mockResolvedValueOnce(fakeUntarResult('@egen/esm-login-app', '2.0.0'));
     mockExistsSync.mockReturnValue(false);
 
     const resultPromise = runAssemble(defaultArgs());
@@ -272,7 +272,7 @@ describe('assemble survey mode (integration with real @inquirer/prompts)', () =>
 
     // Second version prompt (login-app)
     await screen.next();
-    expect(screen.getScreen()).toContain('@egen-civitas/esm-login-app');
+    expect(screen.getScreen()).toContain('@egen/esm-login-app');
     screen.keypress('enter'); // accept default 2.0.0
 
     await resultPromise;
@@ -280,6 +280,6 @@ describe('assemble survey mode (integration with real @inquirer/prompts)', () =>
     // Both packages should have been downloaded
     expect(mockPacoteManifest).toHaveBeenCalledTimes(2);
     expect(mockPacoteManifest).toHaveBeenCalledWith('@egen-civitas/esm-home-app@1.0.0', expect.any(Object));
-    expect(mockPacoteManifest).toHaveBeenCalledWith('@egen-civitas/esm-login-app@2.0.0', expect.any(Object));
+    expect(mockPacoteManifest).toHaveBeenCalledWith('@egen/esm-login-app@2.0.0', expect.any(Object));
   });
 });

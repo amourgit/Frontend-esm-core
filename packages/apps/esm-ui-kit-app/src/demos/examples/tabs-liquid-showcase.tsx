@@ -20,7 +20,7 @@ import {
   type TabsContentAnimation,
   type TabsFx,
   type TabsListProps,
-} from '@egen-civitas/ui-kit/components/ui/tabs';
+} from '@egen/ui-kit/components/ui/tabs';
 
 // =============================================================================
 //  TabsLiquidShowcase — démo pilotable par props de « Liquid Waterline »

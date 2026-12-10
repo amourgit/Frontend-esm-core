@@ -9,7 +9,7 @@ import {
   TableHeader,
   TableRow,
   showModal,
-} from '@egen-civitas/ui-kit/internal';
+} from '@egen/ui-kit/internal';
 import classNames from 'classnames';
 import { useTranslation } from 'react-i18next';
 import fuzzy from 'fuzzy';

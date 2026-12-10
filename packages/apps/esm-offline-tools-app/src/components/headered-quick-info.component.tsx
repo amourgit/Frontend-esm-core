@@ -1,5 +1,5 @@
 import React, { type ReactNode } from 'react';
-import { Skeleton } from '@egen-civitas/ui-kit/internal';
+import { Skeleton } from '@egen/ui-kit/internal';
 import styles from './headered-quick-info.styles.module.css';
 
 export interface HeaderedQuickInfoProps {

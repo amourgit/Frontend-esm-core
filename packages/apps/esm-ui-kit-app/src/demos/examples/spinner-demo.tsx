@@ -1,5 +1,5 @@
-import { Item, ItemContent, ItemMedia, ItemTitle } from '@egen-civitas/ui-kit/components/ui/item';
-import { Spinner } from '@egen-civitas/ui-kit/components/ui/spinner';
+import { Item, ItemContent, ItemMedia, ItemTitle } from '@egen/ui-kit/components/ui/item';
+import { Spinner } from '@egen/ui-kit/components/ui/spinner';
 
 export default function SpinnerDemo() {
   return (

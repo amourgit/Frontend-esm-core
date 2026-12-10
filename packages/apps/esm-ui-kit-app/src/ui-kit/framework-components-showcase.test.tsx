@@ -25,7 +25,7 @@ const mocks = vi.hoisted(() => ({
   showSnackbar: vi.fn(),
 }));
 
-vi.mock('@egen-civitas/ui-kit/internal', () => {
+vi.mock('@egen/ui-kit/internal', () => {
   const stub = (name: string) => {
     const Stub = ({ children }: { children?: React.ReactNode }) => <div data-stub={name}>{children}</div>;
     Stub.displayName = name;

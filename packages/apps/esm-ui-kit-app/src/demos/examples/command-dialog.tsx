@@ -12,7 +12,7 @@ import {
   CommandList,
   CommandSeparator,
   CommandShortcut,
-} from '@egen-civitas/ui-kit/components/ui/command';
+} from '@egen/ui-kit/components/ui/command';
 
 export default function CommandDialogDemo() {
   const [open, setOpen] = React.useState(false);

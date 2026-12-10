@@ -1,5 +1,5 @@
 import React from 'react';
-import { Autocomplete } from '@egen-civitas/ui-kit/internal';
+import { Autocomplete } from '@egen/ui-kit/internal';
 import { useAssignedExtensions } from '@egen-civitas/esm-framework';
 
 export function ExtensionSlotRemove({ slotName, slotModuleName, value, setValue }) {

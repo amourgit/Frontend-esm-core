@@ -9,7 +9,7 @@ import type React from 'react';
 //  suffit à faire apparaître la fiche dans la vitrine, sans autre déclaration.
 //
 //  L'entrée ne contient QUE la vitrine : données de démo, actions, doc. Le
-//  composant testé est importé depuis @egen-civitas/ui-kit (packages/ui-kit).
+//  composant testé est importé depuis @egen/ui-kit (packages/ui-kit).
 // =============================================================================
 
 /** Documentation d'une prop (tableau « Props » de la carte). */

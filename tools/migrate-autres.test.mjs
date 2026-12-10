@@ -5,13 +5,13 @@ import { migrate, sectionIndex } from '../packages/ui-kit/scripts/migrate-autres
 const index = sectionIndex();
 
 test('réécrit un ancien import vers sa section', () => {
-  const { code, unresolved } = migrate("import { Button } from '@egen-civitas/ui-kit/components/autres/button';", index);
-  assert.equal(code, "import { Button } from '@egen-civitas/ui-kit/components/ui/button';");
+  const { code, unresolved } = migrate("import { Button } from '@egen/ui-kit/components/autres/button';", index);
+  assert.equal(code, "import { Button } from '@egen/ui-kit/components/ui/button';");
   assert.deepEqual(unresolved, []);
 });
 
 test('signale un nom inconnu sans le modifier', () => {
-  const input = "import x from '@egen-civitas/ui-kit/components/autres/inexistant';";
+  const input = "import x from '@egen/ui-kit/components/autres/inexistant';";
   assert.deepEqual(migrate(input, index), { code: input, unresolved: ['inexistant'] });
 });
 

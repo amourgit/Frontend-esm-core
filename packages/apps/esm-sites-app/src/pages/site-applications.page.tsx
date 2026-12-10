@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { playXboxSound, SiteApplicationsPanel } from '@egen-civitas/ui-kit/internal';
+import { playXboxSound, SiteApplicationsPanel } from '@egen/ui-kit/internal';
 import { SITE_APPLICATIONS } from '../data/sites-data';
 
 /** `/sites/:siteId/applications` */

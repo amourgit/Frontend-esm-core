@@ -11,7 +11,7 @@ This is the **Egen 3.x (O3) Frontend Core** monorepo. It contains the frontend a
 ```
 packages/
   apps/                  # Frontend module apps (@egen-civitas/esm-*-app, 28 packages)
-  ui-kit/                # Shared UI component library (@egen-civitas/ui-kit)
+  ui-kit/                # Shared UI component library (@egen/ui-kit)
   shell/
     esm-app-shell/       # The app shell (@egen/esm-app-shell) that bootstraps the SPA
   tooling/
@@ -48,10 +48,10 @@ yarn install
 yarn turbo run build
 
 # Build a single app
-yarn turbo run build --filter="@egen-civitas/esm-login-app"
+yarn turbo run build --filter="@egen/esm-login-app"
 ```
 
-The `@egen-civitas/esm-*` framework packages come **prebuilt from npm** — only workspace packages (`@egen-civitas/ui-kit`, `@egen/esm-app-shell`, `@egen/egen`) are built here. Turborepo handles workspace dependency order automatically via `dependsOn: ["^build"]` in `turbo.json`.
+The `@egen-civitas/esm-*` framework packages come **prebuilt from npm** — only workspace packages (`@egen/ui-kit`, `@egen/esm-app-shell`, `@egen/egen`) are built here. Turborepo handles workspace dependency order automatically via `dependsOn: ["^build"]` in `turbo.json`.
 
 ### Test (Vitest)
 
@@ -60,7 +60,7 @@ The `@egen-civitas/esm-*` framework packages come **prebuilt from npm** — only
 yarn turbo run test
 
 # Run tests for one package (~4s)
-yarn turbo run test --filter="@egen-civitas/esm-login-app"
+yarn turbo run test --filter="@egen/esm-login-app"
 
 # Bypass turbo cache
 yarn turbo run test --force
@@ -72,14 +72,14 @@ Tests use **Vitest** (not Jest) with `happy-dom` environment. Test files are `*.
 
 ```sh
 yarn turbo run lint
-yarn turbo run lint --filter="@egen-civitas/esm-login-app"
+yarn turbo run lint --filter="@egen/esm-login-app"
 ```
 
 ### TypeScript type checking
 
 ```sh
 yarn turbo run typescript
-yarn turbo run typescript --filter="@egen-civitas/esm-login-app"
+yarn turbo run typescript --filter="@egen/esm-login-app"
 ```
 
 ### Full verification (lint + test + typecheck, same as CI)
@@ -129,7 +129,7 @@ Follow the conventions at https://egen.alpha.vercel.com/docs/coding-conventions/
 
 **Imports:** Use `import { type Foo }` (inline type imports) - enforced by ESLint rule `@typescript-eslint/consistent-type-imports`. Import Carbon components from `@carbon/react` (not `carbon-components-react`). Import Carbon icons from `@carbon/react/icons` (not `@carbon/icons-react`). Import lodash-es methods individually: `import { map } from 'lodash-es'`.
 
-**Styling:** Tailwind CSS first (classes in the JSX, theme tokens `bg-card`, `text-muted-foreground`, `border-input`…), CSS Modules (`.module.css`) only for what Tailwind cannot express. Carbon and SCSS were removed: never import `@carbon/*` or create `.scss` files. UI components come from `@egen-civitas/ui-kit` (local workspace) and `@egen-civitas/esm-framework` / `@egen-civitas/esm-styleguide` (npm: `Button`, `Tile`, `Dialog`, `Table`, `Tabs`, `TextInput`…). Use the `classnames` library for conditional classes.
+**Styling:** Tailwind CSS first (classes in the JSX, theme tokens `bg-card`, `text-muted-foreground`, `border-input`…), CSS Modules (`.module.css`) only for what Tailwind cannot express. Carbon and SCSS were removed: never import `@carbon/*` or create `.scss` files. UI components come from `@egen/ui-kit` (local workspace) and `@egen-civitas/esm-framework` / `@egen-civitas/esm-styleguide` (npm: `Button`, `Tile`, `Dialog`, `Table`, `Tabs`, `TextInput`…). Use the `classnames` library for conditional classes.
 
 **Data fetching:** Place in `*.resource.ts` files. Use SWR hooks (`useSWR`, `useSWRImmutable`, `useEgenSWR`). Name hooks `use<Resource>`. Always memoize return values and return `{ data, error, isLoading }`.
 

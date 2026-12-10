@@ -2,8 +2,8 @@
 
 import { Pie, PieChart } from 'recharts';
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@egen-civitas/ui-kit/components/ui/card';
-import { ChartContainer, ChartLegend, ChartLegendContent, type ChartConfig } from '@egen-civitas/ui-kit/components/ui/chart';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@egen/ui-kit/components/ui/card';
+import { ChartContainer, ChartLegend, ChartLegendContent, type ChartConfig } from '@egen/ui-kit/components/ui/chart';
 
 export const description = 'A pie chart with a legend';
 

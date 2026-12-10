@@ -19,7 +19,7 @@ A set of frontend modules provides the core technical functionality of the appli
 - [@egen-civitas/esm-settings-app](packages/apps/esm-settings-app)
 - [@egen-civitas/esm-help-menu-app](packages/apps/esm-help-menu-app)
 - [@egen-civitas/esm-implementer-tools-app](packages/apps/esm-implementer-tools-app)
-- [@egen-civitas/esm-login-app](packages/apps/esm-login-app)
+- [@egen/esm-login-app](packages/apps/esm-login-app)
 - [@egen-civitas/esm-search-app](packages/apps/esm-search-app)
 - [@egen-civitas/esm-launcher-app](packages/apps/esm-launcher-app)
 - [@egen-civitas/esm-side-panel-app](packages/apps/esm-side-panel-app)

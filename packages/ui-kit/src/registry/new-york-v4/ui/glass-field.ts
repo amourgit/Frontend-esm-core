@@ -1,7 +1,7 @@
 import { ensureGlassStyles } from './glass';
 
 // =============================================================================
-//  GlassField — point d'entrée « champs verre dépoli » (@egen-civitas/ui-kit,
+//  GlassField — point d'entrée « champs verre dépoli » (@egen/ui-kit,
 //  registry new-york-v4)
 //
 //  Toute la feuille de style glass vit désormais dans ./glass.ts (partagée

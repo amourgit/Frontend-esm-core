@@ -3,8 +3,8 @@
 // sur la dernière version publiée sur npm.
 //   node tools/sync-egen-deps.mjs          -> réécrit les package.json (puis lancer `yarn install`)
 //   node tools/sync-egen-deps.mjs --check  -> n'écrit rien, échoue si une plage n'est pas à jour
-//   node tools/sync-egen-deps.mjs --ignore @egen-civitas/esm-theme,@egen-civitas/ui-kit
-//   node tools/sync-egen-deps.mjs --ignore=@egen-civitas/esm-theme --ignore=@egen-civitas/ui-kit
+//   node tools/sync-egen-deps.mjs --ignore @egen-civitas/esm-theme,@egen/ui-kit
+//   node tools/sync-egen-deps.mjs --ignore=@egen-civitas/esm-theme --ignore=@egen/ui-kit
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 

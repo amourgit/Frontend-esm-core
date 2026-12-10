@@ -1,5 +1,5 @@
 import React, { type FormEvent, useCallback, useState } from 'react';
-import { Button, ModalBody, ModalFooter, ModalHeader, TextInput } from '@egen-civitas/ui-kit/internal';
+import { Button, ModalBody, ModalFooter, ModalHeader, TextInput } from '@egen/ui-kit/internal';
 import { useTranslation } from 'react-i18next';
 import {
   addImportMapOverride,

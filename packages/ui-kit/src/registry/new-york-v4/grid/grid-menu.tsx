@@ -5,7 +5,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from 'cn';
 
 // =============================================================================
-//  GridMenu — grille de liens à révélation directionnelle (@egen-civitas/ui-kit,
+//  GridMenu — grille de liens à révélation directionnelle (@egen/ui-kit,
 //  registry new-york-v4/grid)
 //
 //  Portage du « ClipPathLinks » (grille de liens sociaux à clip-path) sur les

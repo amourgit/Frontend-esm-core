@@ -1,7 +1,13 @@
 import { ArrowUpIcon } from 'lucide-react';
 
-import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, InputGroupTextarea } from '@egen-civitas/ui-kit/components/ui/input-group';
-import { Spinner } from '@egen-civitas/ui-kit/components/ui/spinner';
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+  InputGroupTextarea,
+} from '@egen/ui-kit/components/ui/input-group';
+import { Spinner } from '@egen/ui-kit/components/ui/spinner';
 
 export default function SpinnerInputGroup() {
   return (

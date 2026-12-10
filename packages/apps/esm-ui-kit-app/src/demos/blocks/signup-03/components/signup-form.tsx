@@ -1,9 +1,9 @@
 import { cn } from 'cn';
 
-import { Button } from '@egen-civitas/ui-kit/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@egen-civitas/ui-kit/components/ui/card';
-import { Field, FieldDescription, FieldGroup, FieldLabel } from '@egen-civitas/ui-kit/components/ui/field';
-import { Input } from '@egen-civitas/ui-kit/components/ui/input';
+import { Button } from '@egen/ui-kit/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@egen/ui-kit/components/ui/card';
+import { Field, FieldDescription, FieldGroup, FieldLabel } from '@egen/ui-kit/components/ui/field';
+import { Input } from '@egen/ui-kit/components/ui/input';
 
 export function SignupForm({ className, ...props }: React.ComponentProps<'div'>) {
   return (

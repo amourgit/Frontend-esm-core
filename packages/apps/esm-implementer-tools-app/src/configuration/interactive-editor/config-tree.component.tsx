@@ -1,5 +1,5 @@
 import React from 'react';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@egen-civitas/ui-kit/internal';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@egen/ui-kit/internal';
 import { ConfigTreeForModule } from './config-tree-for-module.component';
 import { implementerToolsStore } from '../../store';
 import { useStore } from 'zustand';

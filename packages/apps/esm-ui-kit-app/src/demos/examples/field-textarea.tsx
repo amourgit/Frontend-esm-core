@@ -1,5 +1,5 @@
-import { Field, FieldDescription, FieldGroup, FieldLabel, FieldSet } from '@egen-civitas/ui-kit/components/ui/field';
-import { Textarea } from '@egen-civitas/ui-kit/components/ui/textarea';
+import { Field, FieldDescription, FieldGroup, FieldLabel, FieldSet } from '@egen/ui-kit/components/ui/field';
+import { Textarea } from '@egen/ui-kit/components/ui/textarea';
 
 export default function FieldTextarea() {
   return (

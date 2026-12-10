@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Tabs, TabsList, TabsTrigger } from '@egen-civitas/ui-kit/components/ui/tabs';
+import { Tabs, TabsList, TabsTrigger } from '@egen/ui-kit/components/ui/tabs';
 import { useTranslation } from 'react-i18next';
 import { Configuration } from '../configuration/configuration.component';
 import { FrontendModules } from '../frontend-modules/frontend-modules.component';
