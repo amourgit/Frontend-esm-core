@@ -5,14 +5,14 @@ import {
   type SiteNode,
   type Space,
   type SpacesSitesState,
-} from '@egen-civitas/core-contracts';
+} from '@egen/core-contracts';
 import { isEqual } from 'lodash-es';
 
 // =============================================================================
 //  CONTEXTE ACTIF : ESPACE + SITE
 //
 //  Un store global du framework (`egen-spaces-sites`) : n'importe quelle app peut le lire SANS dépendance de code
-//  (contrat dans `@egen-civitas/core-contracts`), comme la TopBar le fait pour sa navigation et son fil d'Ariane. Seule cette
+//  (contrat dans `@egen/core-contracts`), comme la TopBar le fait pour sa navigation et son fil d'Ariane. Seule cette
 //  app l'écrit.
 //
 //    spaces   : les Espaces disponibles (config du déploiement)
@@ -21,7 +21,7 @@ import { isEqual } from 'lodash-es';
 //    siteId   : le site actif (n'importe quel niveau de l'arbre), ou `null` = « tous les sites »
 // =============================================================================
 
-export { SPACES_SITES_STORE, getSpacesSitesStore } from '@egen-civitas/core-contracts';
+export { SPACES_SITES_STORE, getSpacesSitesStore } from '@egen/core-contracts';
 export type { SiteNode, Space, SpacesSitesState };
 
 export function useSpacesSites(): SpacesSitesState {

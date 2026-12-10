@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** Garde-fou : un nom de store déclaré dans `@egen-civitas/core-contracts` n'est réécrit dans aucun autre fichier source. */
+/** Garde-fou : un nom de store déclaré dans `@egen/core-contracts` n'est réécrit dans aucun autre fichier source. */
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
@@ -25,7 +25,7 @@ for (const file of files) {
 }
 
 if (offenders.length) {
-  console.error(`✗ store partagé redéclaré hors de @egen-civitas/core-contracts :\n  ${offenders.join('\n  ')}`);
+  console.error(`✗ store partagé redéclaré hors de @egen/core-contracts :\n  ${offenders.join('\n  ')}`);
   process.exit(1);
 }
 console.log(`✓ ${names.length} stores partagés, déclarés une seule fois`);

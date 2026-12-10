@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { EMPTY_BREADCRUMB_CONTEXT, getBreadcrumbContextStore } from '@egen-civitas/core-contracts';
+import { EMPTY_BREADCRUMB_CONTEXT, getBreadcrumbContextStore } from '@egen/core-contracts';
 import { type DirectoryEmployee } from '../data/directory-data';
 
 // =============================================================================

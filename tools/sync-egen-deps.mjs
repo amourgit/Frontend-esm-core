@@ -31,7 +31,7 @@ if (ignoreIndex !== -1) {
 const SECTIONS = ['dependencies', 'devDependencies', 'optionalDependencies', 'resolutions', 'overrides'];
 
 const files = ['package.json'];
-for (const dir of ['packages/apps', 'packages/shell', 'packages/tooling', 'packages/ui-kit', 'tools', 'e2e']) {
+for (const dir of ['packages/apps', 'packages/shell', 'packages/contracts', 'packages/tooling', 'packages/ui-kit', 'tools', 'e2e']) {
   if (!existsSync(dir)) continue;
   if (existsSync(join(dir, 'package.json'))) files.push(join(dir, 'package.json'));
   for (const d of readdirSync(dir, { withFileTypes: true })) {

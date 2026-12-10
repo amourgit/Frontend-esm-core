@@ -95,7 +95,7 @@
       "config": {}
     },
     {
-      "url": "http://localhost:3300",
+      "url": "http://localhost:8888",
       "grants": {
         "notifications": false,
         "events": false,
