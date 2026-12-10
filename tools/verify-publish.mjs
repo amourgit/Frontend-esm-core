@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Verrou de publication : pour chaque bibliothèque publiée, lance `publint` contre le VRAI tarball (`npm pack`,
+ * Verrou de publication : pour chaque cible de tools/publish-targets.mjs, lance `publint` contre le VRAI tarball (`npm pack`,
  * le mécanisme de `changeset publish`) et vérifie que les fichiers promis aux consommateurs y sont.
  * Ne construit rien : `dist/` doit exister (yarn build). `prepack` est neutralisé pour ne pas reconstruire.
  *
@@ -12,31 +12,17 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { PUBLISH_TARGETS } from './publish-targets.mjs';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const publint = join(root, 'node_modules', '.bin', 'publint');
 
-/** dir → fichiers qui doivent figurer dans le tarball. */
-const LIBRARIES = {
-  'packages/ui-kit': [
-    'dist/index.js',
-    'dist/internal.js',
-    'dist/r/registry.json',
-    'dist/r/button.json',
-    'dist/r/theme.json',
-    'egen.tw.css',
-    'styles.css',
-  ],
-  'packages/tooling/egen': ['default-rspack-config.cjs', 'dist/cli.js'],
-  'packages/shell/esm-app-shell': ['dist/index.html'],
-};
-
 const env = { ...process.env, npm_config_ignore_scripts: 'true' };
 let failed = false;
 
-for (const [dir, expected] of Object.entries(LIBRARIES)) {
+for (const { dir, expectedFiles: expected, npmName } of PUBLISH_TARGETS) {
   const cwd = join(root, dir);
-  const { name } = JSON.parse(readFileSync(join(cwd, 'package.json'), 'utf8'));
+  const name = `${JSON.parse(readFileSync(join(cwd, 'package.json'), 'utf8')).name} → ${npmName}`;
   if (!existsSync(join(cwd, 'dist'))) {
     console.error(`✗ ${name} : dist/ absent (lancer « yarn build » avant)`);
     failed = true;

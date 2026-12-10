@@ -1,5 +1,9 @@
 # @egen/ui-kit
 
+> Workspace : `@egen/ui-kit` (Shell, apps et tooling du Core, en `workspace:*`). Publié sur npm sous
+> **`@egen-civitas/ui-kit`** pour les applications externes : remplacer `@egen/ui-kit` par `@egen-civitas/ui-kit`
+> dans les imports ci-dessous. Voir `docs/publication-npm.md`.
+
 Bibliothèque de composants React réutilisables du core EGEN — le « styleguide applicatif ».
 
 Elle complète `@egen-civitas/esm-styleguide` (primitives stables) : ici vivent les composants
@@ -135,7 +139,7 @@ node node_modules/@egen/ui-kit/scripts/migrate-autres.mjs src            # --dry
 Mode copie, dans le `components.json` de l'app :
 
 ```json
-{ "registries": { "@egen": "https://cdn.jsdelivr.net/npm/@egen/ui-kit@0/dist/r/{name}.json" } }
+{ "registries": { "@egen": "https://cdn.jsdelivr.net/npm/@egen-civitas/ui-kit@0/dist/r/{name}.json" } }
 ```
 
 Le registre est servi par npm (via jsDelivr) : il est versionné avec le paquet, `@0` suit les mises à jour compatibles.

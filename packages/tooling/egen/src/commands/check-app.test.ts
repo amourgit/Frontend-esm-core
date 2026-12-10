@@ -63,7 +63,7 @@ describe('check-app — app native (liste G4)', () => {
         'error',
       ),
     ).toContain('N-VAR');
-    expect(containerName('@egen/esm-demo-app')).toBe('_egen_civitas_esm_demo_app');
+    expect(containerName('@egen/esm-demo-app')).toBe('_egen_esm_demo_app');
   });
 
   it('browser, peerDependencies et ./start (main) obligatoires ; entrée introuvable', async () => {

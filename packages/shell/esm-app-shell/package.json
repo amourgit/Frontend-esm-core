@@ -1,6 +1,7 @@
 {
   "name": "@egen/esm-app-shell",
   "version": "6.0.0",
+  "private": true,
   "license": "MPL-2.0",
   "files": [
     "dist",
@@ -39,9 +40,6 @@
     "url": "https://github.com/amourgit/Frontend-esm-core/issues"
   },
   "homepage": "https://github.com/amourgit/Frontend-esm-core/tree/main/packages/shell/esm-app-shell#readme",
-  "publishConfig": {
-    "access": "public"
-  },
   "dependencies": {
     "@egen-civitas/esm-api": "^4.1.0",
     "@egen-civitas/esm-config": "^2.0.2",

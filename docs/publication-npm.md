@@ -1,15 +1,24 @@
 # Publication npm
 
-Tous les paquets publics du Core se publient sous le scope **`@egen-civitas`**, comme le framework, avec **Changesets**.
+Le Core ne publie qu'un paquet : le **ui-kit**, sous le nom npm **`@egen-civitas/ui-kit`**.
+
+Dans le workspace, il reste **`@egen/ui-kit`** : le Shell, les 28 apps et `tooling/egen` le consomment en
+`workspace:*`, jamais depuis npm. Le renommage n'a lieu que dans le tarball, au moment de la publication.
+La source unique est `tools/publish-targets.mjs` (nom de workspace → nom npm, fichiers attendus).
 
 | Étape | Qui | Quoi |
 |---|---|---|
-| 1 | développeur | `yarn changeset` : une note par changement de paquet publié (patch, minor, major) |
+| 1 | développeur | `yarn changeset` sur `@egen/ui-kit` (patch, minor, major) |
 | 2 | `release.yml` (push sur `main`) | build, `yarn verify:publish`, puis ouvre ou met à jour la PR « chore: release packages » |
-| 3 | mainteneur | fusionne cette PR : versions et changelogs sont écrits |
-| 4 | `release.yml` (push suivant) | plus de changeset en attente : `changeset publish` publie ce qui n'est pas encore sur npm |
+| 3 | mainteneur | fusionne cette PR : version et changelog du ui-kit sont écrits |
+| 4 | `release.yml` (push suivant) | `yarn ci:publish` publie `@egen-civitas/ui-kit@<version>` s'il n'est pas déjà sur npm |
 
-`publish-next.yml` (manuel) publie les versions courantes en tag `next`. `ci.yml` ne publie jamais.
+`yarn ci:publish` (`tools/ci-publish.mjs`) : `npm pack` sans scripts (le `dist/` est déjà construit), renommage du
+manifeste extrait (`name` → `@egen-civitas/ui-kit`, scripts de cycle de vie retirés, refus de tout `workspace:`
+résiduel), puis `npm publish`. `changeset publish` n'est pas utilisé : il publierait le nom de workspace. Un
+`npm publish` direct depuis `packages/ui-kit` est refusé par `scripts/guard-publish.mjs` (`prepublishOnly`).
+
+`publish-next.yml` (manuel) publie la version courante en tag `next` (`yarn ci:publish-next`). `ci.yml` ne publie jamais.
 
 ## Prérequis, une fois
 
@@ -18,21 +27,19 @@ Tous les paquets publics du Core se publient sous le scope **`@egen-civitas`**, 
 
 ## Verrou `yarn verify:publish`
 
-Pour `ui-kit`, `egen` et `esm-app-shell` : `publint` sur le vrai tarball (`npm pack`) et présence des fichiers promis
-(`dist/r/*.json`, `styles.css`, `egen.tw.css`…). Exécuté à chaque PR et avant chaque publication.
-`attw` n'est pas un verrou : ces paquets ciblent les bundlers (imports sans extension).
+Pour chaque cible de `tools/publish-targets.mjs` : `publint` sur le vrai tarball (`npm pack`) et présence des
+fichiers promis (`dist/r/*.json`, `styles.css`, `egen.tw.css`…). Exécuté à chaque PR et avant chaque publication.
 
-## Ce qui est publié
+## Règles testées (`tools/publish-pipeline.test.mjs`)
 
-Uniquement ce qui est consommé publiquement : **`ui-kit`**, **`egen`** (CLI et preset rspack des apps externes) et
-**`esm-app-shell`** (hôte sur lequel tournent les apps externes). La liste blanche est testée
-(`tools/publish-pipeline.test.mjs`) : tout autre paquet doit être `private`.
+- Tout paquet du workspace est sous `@egen/*` ; le nom publié est sous `@egen-civitas/*`.
+- Seul `@egen/ui-kit` est public ; le Shell (`esm-app-shell`), `egen`, les apps, `core-contracts`, `esm-core` et
+  `storybook` sont `private`.
+- Aucun paquet du Core ne dépend de `@egen-civitas/ui-kit` ; toute dépendance à `@egen/ui-kit` est en `workspace:`.
 
-Les 28 apps du Core, `core-contracts`, `esm-core` et `storybook` sont `private` : elles se déploient avec le Core
-(import map), pas via npm. Publier une nouvelle bibliothèque = retirer `private`, l'ajouter à la liste blanche et à
-`LIBRARIES` dans `tools/verify-publish.mjs`.
+Publier une autre bibliothèque = retirer `private` et l'ajouter à `tools/publish-targets.mjs`.
 
 ## Registre shadcn du ui-kit
 
 `dist/r/` est livré dans le tarball ; jsDelivr le sert, versionné :
-`https://cdn.jsdelivr.net/npm/@egen/ui-kit@0/dist/r/{name}.json`.
+`https://cdn.jsdelivr.net/npm/@egen-civitas/ui-kit@0/dist/r/{name}.json`.

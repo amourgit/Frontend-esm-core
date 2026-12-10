@@ -8,9 +8,7 @@ You need Node.js (>= 20.11.0) with NPM. We recommend using version 22 (LTS) or l
 
 ## Installation
 
-You can run the tool without installation using `npx`, which is part of NPM. Just make sure to fulfill the prerequisites.
-
-Alternatively, install the application globally using `npm i -g @egen/egen`. Then you can run the tool without `npx`, e.g., instead of `npx @egen/egen ...` you run `egen ...`.
+`@egen/egen` is a private workspace package of the Core (not published on npm): after `yarn install` at the Core root, run it through the workspace (`yarn egen ...`).
 
 ## Available Commands
 

@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
+import { NPM_SCOPE, PUBLISH_TARGETS, toPublishedManifest } from './publish-targets.mjs';
 
 const manifests = execFileSync('git', ['ls-files', 'package.json', 'packages/*/package.json', 'packages/*/*/package.json'], {
   encoding: 'utf8',
@@ -13,15 +14,39 @@ const manifests = execFileSync('git', ['ls-files', 'package.json', 'packages/*/p
 
 const publics = manifests.filter((manifest) => !manifest.private);
 
-test('tout paquet du Core est sous le scope npm @egen-civitas (le scope @egen n’est pas publiable)', () => {
-  assert.deepEqual(manifests.filter(({ name }) => !name.startsWith('@egen-civitas/')).map(({ name }) => name), []);
+test('le workspace garde le scope @egen ; seul le nom publié est sous @egen-civitas', () => {
+  assert.deepEqual(manifests.filter(({ name }) => !name.startsWith('@egen/')).map(({ name }) => name), []);
+  for (const target of PUBLISH_TARGETS) assert.ok(target.npmName.startsWith(NPM_SCOPE), target.npmName);
 });
 
-/** Liste blanche : seuls ces paquets sortent sur npm. Tout autre paquet doit rester `private` (apps comprises). */
-const PUBLIC_PACKAGES = ['@egen/egen', '@egen/esm-app-shell', '@egen/ui-kit'];
+test('seul le ui-kit est public, et il est déclaré comme cible de publication', () => {
+  assert.deepEqual(publics.map(({ name }) => name).sort(), ['@egen/ui-kit']);
+  assert.deepEqual(PUBLISH_TARGETS.map(({ workspaceName }) => workspaceName).sort(), ['@egen/ui-kit']);
+  for (const target of PUBLISH_TARGETS) {
+    assert.equal(JSON.parse(readFileSync(`${target.dir}/package.json`, 'utf8')).name, target.workspaceName);
+  }
+});
 
-test('seuls les paquets de la liste blanche sont publics', () => {
-  assert.deepEqual(publics.map(({ name }) => name).sort(), PUBLIC_PACKAGES);
+test('le Shell, les apps et le tooling consomment le ui-kit du workspace, jamais npm', () => {
+  for (const manifest of manifests) {
+    for (const field of ['dependencies', 'devDependencies', 'peerDependencies']) {
+      assert.equal(manifest[field]?.['@egen-civitas/ui-kit'], undefined, `${manifest.file} → ${field}`);
+      const range = manifest[field]?.['@egen/ui-kit'];
+      if (range && field !== 'peerDependencies') assert.match(range, /^workspace:/, `${manifest.file} → ${field}`);
+    }
+  }
+});
+
+test('le manifeste publié est renommé, non privé, sans workspace: ni scripts de cycle de vie', () => {
+  const [target] = PUBLISH_TARGETS;
+  const source = JSON.parse(readFileSync(`${target.dir}/package.json`, 'utf8'));
+  const published = toPublishedManifest({ ...source, private: true }, target);
+  assert.equal(published.name, '@egen-civitas/ui-kit');
+  assert.equal(published.private, undefined);
+  assert.equal(published.scripts?.prepublishOnly, undefined);
+  assert.equal(published.version, source.version);
+  assert.throws(() => toPublishedManifest({ ...source, dependencies: { x: 'workspace:*' } }, target), /workspace:/);
+  assert.throws(() => toPublishedManifest({ ...source, name: '@egen/autre' }, target), /attendu/);
 });
 
 test('un paquet public porte les métadonnées de publication', () => {

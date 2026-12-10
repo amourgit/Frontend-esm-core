@@ -93,7 +93,8 @@
     "test:watch": "cross-env TZ=UTC vitest watch",
     "typescript": "tsc --project tsconfig.build.json --noEmit",
     "lint": "eslint src --ext ts,tsx",
-    "coverage": "cross-env TZ=UTC vitest run --coverage --passWithNoTests"
+    "coverage": "cross-env TZ=UTC vitest run --coverage --passWithNoTests",
+    "prepublishOnly": "node scripts/guard-publish.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

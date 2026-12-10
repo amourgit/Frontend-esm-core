@@ -9,7 +9,7 @@
       "pauseWhenHidden": true
     }
   },
-  "@egen-civitas/esm-login-app": {
+  "@egen/esm-login-app": {
     "provider": {
       "type": "oidc",
       "tokenUrl": "http://auth.localhost:98/authentification/realms/master/protocol/openid-connect/token",
@@ -18,7 +18,7 @@
       "sessionCheckIntervalMs": 3000
     }
   },
-  "@egen-civitas/esm-branding-app": {
+  "@egen/esm-branding-app": {
     "logo": {
       "height": 40,
       "compactHeight": 32

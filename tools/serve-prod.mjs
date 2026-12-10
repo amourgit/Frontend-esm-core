@@ -17,7 +17,7 @@
  * Variables : PORT, HOST, EGEN_SPA_PATH, EGEN_API_URL, EGEN_BACKEND,
  *             EGEN_BRAND_DIR, EGEN_OFFLINE, EGEN_CTX_* (cf. RUNTIME_BRIDGED_VARS),
  *             EGEN_EXTERNAL_DIR, EGEN_EXTERNAL_STRICT, EGEN_EXTERNAL_ALLOW_HTTP,
- *             EGEN_ROUTES_FROM_SRC, EGEN_IMPORTMAP_ALIASES,
+ *             EGEN_ROUTES_FROM_SRC,
  *             EGEN_CONFIG_FILE, EGEN_CONFIG_URLS (configuration runtime des apps, voir runtime-config.mjs).
  */
 import http from 'node:http';
@@ -60,10 +60,7 @@ const SERVICE_WORKER = !['false', '0', 'no'].includes(String(env.EGEN_SERVICE_WO
 const API = egenPath(env, 'EGEN_API_URL');
 const BACKEND = env.EGEN_BACKEND ? new URL(env.EGEN_BACKEND) : null;
 const OFFLINE = env.EGEN_OFFLINE === 'true';
-// Alias d'import map : namespace i18n/config des apps internes (`@egen-civitas/<app>`) -> nom du paquet
-// (`@egen-civitas/<app>`), pour que le Shell retrouve les traductions (cf. docs/integration-apps/08, écart E2).
 const ROUTES_FROM_SRC = env.EGEN_ROUTES_FROM_SRC === 'true'; // true : ignorer dist/routes.json (dépannage)
-const IMPORTMAP_ALIASES = env.EGEN_IMPORTMAP_ALIASES !== 'false';
 const EXTERNAL_DIR = resolve(ROOT, env.EGEN_EXTERNAL_DIR || 'external-apps');
 const EXTERNAL_STRICT = env.EGEN_EXTERNAL_STRICT === 'true';
 const EXTERNAL_ALLOW_HTTP = env.EGEN_EXTERNAL_ALLOW_HTTP === 'true';
@@ -94,7 +91,6 @@ for (const [k, w, t] of BRIDGED) if (env[k] !== undefined) overrides[w] = t === 
 // ── Découverte des apps (lecture de fichiers uniquement, aucun import JS) ───
 const appsDir = resolve(ROOT, 'packages/apps');
 const importMap = {};
-const aliases = {};
 const routes = {};
 const withoutRange = [];
 const mounts = new Map(); // dirName -> dossier dist
@@ -110,8 +106,6 @@ for (const dir of readdirSync(appsDir)) {
   }
   mounts.set(dir, distDir);
   importMap[pkg.name] = `${SPA}/apps/${dir}/${basename(entry)}`;
-  const alias = `@egen-civitas/${pkg.name.split('/').pop()}`;
-  if (IMPORTMAP_ALIASES && alias !== pkg.name) aliases[alias] = pkg.name;
   // `dist/routes.json` est copié au build par rspack-config et estampillé (`version`, `frameworkRange`) :
   // c'est lui qui active le garde-fou de compatibilité du Shell (écart G3). Repli sur la source.
   const built = join(distDir, 'routes.json');
@@ -142,9 +136,8 @@ function publishRegistries() {
   const ext = loadExternalApps({ dir: EXTERNAL_DIR, spaPath: SPA, internalNames, allowHttp: EXTERNAL_ALLOW_HTTP, reservedRoutes });
   externalMounts = ext.mounts;
   const imports = { ...importMap, ...ext.importMap };
-  // un nom présent dans `imports` (ex. app externe homonyme) n'est jamais remplacé par un alias
-  const effectiveAliases = Object.fromEntries(Object.entries(aliases).filter(([k, v]) => !(k in imports) && v in imports));
-  importMapJson = JSON.stringify(Object.keys(effectiveAliases).length ? { imports, aliases: effectiveAliases } : { imports });
+  // moduleName = nom du paquet (écart E2 résolu à la source) : aucune table d'alias à émettre.
+  importMapJson = JSON.stringify({ imports });
   const merged = { ...routes, ...ext.routes };
   embedConfigJson = JSON.stringify({ version: 1, apps: [] });
   if (ext.embed.length) {

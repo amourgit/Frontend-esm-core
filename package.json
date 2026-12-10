@@ -55,7 +55,7 @@
     "changeset": "changeset",
     "release": "changeset version && YARN_ENABLE_IMMUTABLE_INSTALLS=false yarn install --mode=skip-build",
     "ci:publish": "node tools/ci-publish.mjs",
-    "ci:publish-next": "changeset publish --tag next",
+    "ci:publish-next": "node tools/ci-publish.mjs --tag next",
     "verify:publish": "node tools/verify-publish.mjs"
   },
   "devDependencies": {

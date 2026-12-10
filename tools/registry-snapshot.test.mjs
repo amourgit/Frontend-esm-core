@@ -11,7 +11,7 @@ test('l’instantané courant égale la référence commitée', () => {
 });
 test('chaque app a un nom de paquet et des tableaux', () => {
   for (const [name, a] of Object.entries(buildSnapshot().apps)) {
-    assert.match(name, /^@egen-civitas\//);
+    assert.match(name, /^@egen\//);
     assert.ok(Array.isArray(a.pages) && Array.isArray(a.extensions) && Array.isArray(a.modals));
   }
 });
