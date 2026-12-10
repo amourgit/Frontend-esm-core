@@ -28,7 +28,7 @@ sa vague, [04](04-PLAN-PHASES.md) §P6). Ainsi une app **incomplète n'est jamai
 
 | Cat. | Nombre | Apps |
 | --- | --- | --- |
-| A | 6 | branding, clock, notifications, quick-access, settings, spaces-sites |
+| A | 6 | branding, clock, notifications, quick-access, settings, dimensions |
 | B | 13 | annuaire, appearance, footer, help-menu, home, informations, language, login, not-found, primary-navigation, sites, user-profile |
 | C | 2 | offline-tools, tenant-routing |
 | D | 3 | devtools, implementer-tools, logs |
@@ -68,7 +68,7 @@ du §1).
     "esm-quick-access-app":       { "category": "A", "platforms": ["web", "android", "ios"], "requiredCapabilities": [] },
     "esm-settings-app":           { "category": "A", "platforms": ["web", "android", "ios"], "requiredCapabilities": [] },
     "esm-sites-app":              { "category": "B", "platforms": ["web", "android", "ios"], "requiredCapabilities": [] },
-    "esm-spaces-sites-app":       { "category": "A", "platforms": ["web", "android", "ios"], "requiredCapabilities": [] },
+    "esm-dimensions-app":       { "category": "A", "platforms": ["web", "android", "ios"], "requiredCapabilities": [] },
     "esm-tenant-routing-app":     { "category": "C", "platforms": ["web"],                   "requiredCapabilities": [] },
     "esm-user-profile-app":       { "category": "B", "platforms": ["web", "android", "ios"], "requiredCapabilities": [] }
   }
@@ -313,7 +313,7 @@ Aucune incompatibilité trouvée. Pour chacune : (a) déclaration `platforms` (P
 | `esm-notifications-app` | Panneau de notifications (rail droit) | Rail droit sur petit écran ; futur push natif = P10 |
 | `esm-quick-access-app` | Accès rapide (rail droit, 6 extensions) | **Erratum** : l'app existe toujours (le suivi de la TopBar T9 a supprimé un *bouton* mort, pas l'app) ; `window.addEventListener('online')` conforme |
 | `esm-settings-app` | Réglages (rail droit, apparence, langue) | Dépend de `appearance` et `language` (vague 1) |
-| `esm-spaces-sites-app` | Sélecteurs de contexte (barre supérieure) | `sites/site-route.ts:32` lit `pathname` : test sous la base `/app/` |
+| `esm-dimensions-app` | Sélecteurs de contexte (barre supérieure) | `sites/site-route.ts:32` lit `pathname` : test sous la base `/app/` |
 
 ### 6.15 Apps de catégorie C — web seulement
 

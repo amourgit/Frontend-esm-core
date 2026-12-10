@@ -6,12 +6,12 @@ import { Check, ChevronDown, Copy } from 'lucide-react';
 import { StaggeredDropdown } from '@egen/ui-kit';
 import { Card } from '@egen/ui-kit/components/ui/card';
 import { Breadcrumb, BreadcrumbList, BreadcrumbSeparator } from '../ui/breadcrumb';
-import { useWorkspace } from '../../context/WorkspaceContext';
+import { useNavigationContext } from '../../context/NavigationContext';
 import { bindNavSelection } from '../../utils/navSelection';
 import { buildBreadcrumbModel, type Crumb } from '../../utils/buildBreadcrumbModel';
 import { computeBreadcrumbCollapse } from '../../utils/computeBreadcrumbCollapse';
-import { useSpacesSitesState } from '../../hooks/useSpacesSitesState';
-import { findSiteChain } from '../../utils/findSiteChain';
+import { getDimensionContextStore, useStore } from '@egen-civitas/esm-framework';
+import { findInstanceChain } from '../../utils/findInstanceChain';
 import { useBreadcrumbContext } from '../../breadcrumb-context';
 
 // =============================================================================
@@ -23,7 +23,7 @@ import { useBreadcrumbContext } from '../../breadcrumb-context';
 //  Qui fait quoi, dans l'ordre :
 //   1. `buildBreadcrumbModel` (utils/) lit l'arbre de navigation + le chemin courant et produit
 //      les maillons « Accueil › Section › Entrée » AVEC, pour chacun, ses alternatives de même niveau.
-//   2. Ce composant y ajoute les maillons de contexte (sites, maillons publiés par la page) puis les affiche.
+//   2. Ce composant y ajoute les maillons de contexte (instances, maillons publiés par la page) puis les affiche.
 //   3. Un maillon qui a des alternatives ouvre un menu en verre qui les liste ; sinon c'est un lien
 //      (ou la page courante s'il est le dernier).
 //   4. Si le fil ne tient pas dans la largeur, `computeBreadcrumbCollapse` dit combien de maillons
@@ -44,7 +44,7 @@ interface ChainItem {
   key: string;
   label: string;
   crumb?: Crumb;
-  /** Maillon de contexte (site, maillon publié par la page) : contenu libre, sans alternatives. */
+  /** Maillon de contexte (instance, maillon publié par la page) : contenu libre, sans alternatives. */
   custom?: React.ReactNode;
 }
 
@@ -53,7 +53,7 @@ const TEXT = 'text-[11px] sm:text-xs md:text-sm';
 export function BreadcrumbNav({ onToggleFullMenu }: Props) {
   const location = useLocation();
   const navigate = useNavigate();
-  const { workspaceId, currentWorkspace } = useWorkspace();
+  const { navItems: declaredItems, contextId, contextLabel } = useNavigationContext();
 
   const navRef = useRef<HTMLElement | null>(null);
   const measureRef = useRef<HTMLOListElement | null>(null);
@@ -64,13 +64,13 @@ export function BreadcrumbNav({ onToggleFullMenu }: Props) {
   // ── 1. Arbre de navigation (déclaré par les apps) → modèle du fil ─────────────────────────
   const navItems = useMemo(
     () =>
-      bindNavSelection(currentWorkspace?.navItems ?? [], {
-        workspaceId,
+      bindNavSelection(declaredItems, {
+        workspaceId: contextId,
         runDefault: (route) => {
           if (route) navigate(`/${route}`);
         },
       }),
-    [currentWorkspace, workspaceId, navigate],
+    [declaredItems, contextId, navigate],
   );
 
   const goHome = useCallback(() => {
@@ -82,11 +82,10 @@ export function BreadcrumbNav({ onToggleFullMenu }: Props) {
     [navItems, location.pathname, goHome],
   );
 
-  // ── 2. Contexte propre à certaines pages : sites (registre partagé) et maillons publiés par la page elle-même ─────
+  // ── 2. Contexte propre à certaines pages : instances désignées par l'adresse et maillons publiés par la page ─────
   const path = location.pathname.toLowerCase();
-  // Les sites viennent du registre partagé (app des sites) : arbre de profondeur illimitée, donc une chaîne de sites.
-  const { sites } = useSpacesSitesState();
-  const siteChain = useMemo(() => findSiteChain(sites, path), [sites, path]);
+  const { instances } = useStore(getDimensionContextStore());
+  const instanceChain = useMemo(() => findInstanceChain(instances, path), [instances, path]);
 
   // Maillons de contexte (fiche, dossier…) et titre de repli : publiés par la page (`breadcrumb-context.ts`), jamais déduits ici.
   const pageContext = useBreadcrumbContext();
@@ -100,29 +99,29 @@ export function BreadcrumbNav({ onToggleFullMenu }: Props) {
     setTimeout(() => setCopied(null), 2000);
   };
 
-  // ── 3. Chaîne ordonnée : Accueil › Section › [sites] › [contexte de la page] › Entrée ───────────
+  // ── 3. Chaîne ordonnée : Accueil › Section › [instances] › [contexte de la page] › Entrée ───────────
   const items: ChainItem[] = useMemo(() => {
     const chain: ChainItem[] = [{ key: model.home.key, label: model.home.label, crumb: model.home }];
     if (model.section) chain.push({ key: model.section.key, label: model.section.label, crumb: model.section });
 
-    // Un repère par site de la chaîne ; seul le dernier (le plus profond) porte l'identifiant copiable.
-    siteChain.forEach((site, index) => {
-      const label = site.shortName || site.name;
-      const isLast = index === siteChain.length - 1;
+    // Un repère par instance de la chaîne ; seul le dernier (le plus profond) porte l'identifiant copiable.
+    instanceChain.forEach((instance, index) => {
+      const label = instance.name;
+      const isLast = index === instanceChain.length - 1;
       chain.push({
-        key: `site-${site.id}`,
+        key: `instance-${instance.id}`,
         label,
         custom: isLast ? (
           <span className="inline-flex min-w-0 max-w-full items-center gap-1">
             <span className={`truncate font-bold text-(--foreground) ${TEXT}`}>{label}</span>
             <button
               type="button"
-              onClick={(e) => copy(site.id, `site-${site.id}`, e)}
+              onClick={(e) => copy(instance.id, `instance-${instance.id}`, e)}
               className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded bg-(--primary)/10 px-1.5 py-0.5 font-mono text-[9px] text-(--primary) transition-colors hover:bg-(--primary)/20"
-              title="Cliquer pour copier l'identifiant du site"
+              title="Cliquer pour copier l'identifiant"
             >
-              <span>({site.id})</span>
-              {copied === `site-${site.id}` ? (
+              <span>({instance.id})</span>
+              {copied === `instance-${instance.id}` ? (
                 <Check className="h-2.5 w-2.5 text-(--success)" />
               ) : (
                 <Copy className="h-2.5 w-2.5 text-(--primary)" />
@@ -182,7 +181,7 @@ export function BreadcrumbNav({ onToggleFullMenu }: Props) {
     }
     return chain;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [model, siteChain, contextCrumbs, fallbackEntryTitle, copied]);
+  }, [model, instanceChain, contextCrumbs, fallbackEntryTitle, copied]);
 
   // ── 4. Repli sous « … » quand le fil ne tient pas ────────────────────────────────────────
   const itemsSignature = items.map((i) => `${i.key}:${i.label}`).join('|');
@@ -430,9 +429,7 @@ export function BreadcrumbNav({ onToggleFullMenu }: Props) {
         >
           Menu complet
         </button>
-        <span className="hidden text-xs font-medium text-(--muted-foreground) md:inline-block">
-          {currentWorkspace.name}
-        </span>
+        <span className="hidden text-xs font-medium text-(--muted-foreground) md:inline-block">{contextLabel}</span>
       </div>
     </div>
   );

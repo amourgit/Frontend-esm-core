@@ -3,9 +3,9 @@
   "totals": {
     "apps": 28,
     "pages": 17,
-    "extensions": 86,
+    "extensions": 78,
     "modals": 3,
-    "slots": 19
+    "slots": 18
   },
   "apps": {
     "@egen/esm-annuaire-app": {
@@ -227,6 +227,51 @@
           "component": "importmapOverrideModal"
         }
       ]
+    },
+    "@egen/esm-dimensions-app": {
+      "dir": "esm-dimensions-app",
+      "pages": [],
+      "extensions": [
+        {
+          "name": "dimension-selectors",
+          "slot": "topbar-slot",
+          "component": "topbarSelectors",
+          "order": 10,
+          "online": true,
+          "offline": true,
+          "meta": {
+            "global": true,
+            "dimensions": [
+              "*"
+            ],
+            "topbar": {
+              "level": "main",
+              "rank": 10,
+              "region": "left",
+              "after": "brand-logo"
+            }
+          }
+        },
+        {
+          "name": "dimension-selectors-menu",
+          "slot": "staggered-menu-slot",
+          "component": "menuSelectors",
+          "online": true,
+          "offline": true,
+          "meta": {
+            "title": "Contexte",
+            "area": "top",
+            "order": 0,
+            "priority": 100,
+            "global": true,
+            "showTitle": false,
+            "dimensions": [
+              "*"
+            ]
+          }
+        }
+      ],
+      "modals": []
     },
     "@egen/esm-embed-app": {
       "dir": "esm-embed-app",
@@ -1235,146 +1280,6 @@
           }
         },
         {
-          "name": "sites-nav-dsi",
-          "slot": "topbar-nav-slot",
-          "component": "navEntry",
-          "order": 541,
-          "online": true,
-          "offline": false,
-          "meta": {
-            "section": "sites",
-            "sectionLabel": "Sites",
-            "sectionRoute": "sites",
-            "group": "directions",
-            "groupLabel": "Directions",
-            "label": "DSI — Direction des Systèmes d'Information",
-            "description": "Responsable : M. Jean-Luc BIKANGA",
-            "icon": "Building2",
-            "route": "sites/srv-8f92a10b/applications"
-          }
-        },
-        {
-          "name": "sites-nav-drh",
-          "slot": "topbar-nav-slot",
-          "component": "navEntry",
-          "order": 542,
-          "online": true,
-          "offline": false,
-          "meta": {
-            "section": "sites",
-            "sectionLabel": "Sites",
-            "sectionRoute": "sites",
-            "group": "directions",
-            "groupLabel": "Directions",
-            "label": "DRH — Direction des Ressources Humaines",
-            "description": "Responsable : Mme Marie-Claire MBUYI",
-            "icon": "Building2",
-            "route": "sites/srv-3c71e92d/applications"
-          }
-        },
-        {
-          "name": "sites-nav-dlb",
-          "slot": "topbar-nav-slot",
-          "component": "navEntry",
-          "order": 543,
-          "online": true,
-          "offline": false,
-          "meta": {
-            "section": "sites",
-            "sectionLabel": "Sites",
-            "sectionRoute": "sites",
-            "group": "directions",
-            "groupLabel": "Directions",
-            "label": "DLB — Direction de la Logistique & Bâtiments",
-            "description": "Responsable : M. Serge KABEYA",
-            "icon": "Building2",
-            "route": "sites/srv-6a10f44e/applications"
-          }
-        },
-        {
-          "name": "sites-nav-dfc",
-          "slot": "topbar-nav-slot",
-          "component": "navEntry",
-          "order": 544,
-          "online": true,
-          "offline": false,
-          "meta": {
-            "section": "sites",
-            "sectionLabel": "Sites",
-            "sectionRoute": "sites",
-            "group": "directions",
-            "groupLabel": "Directions",
-            "label": "DFC — Direction Financière & Comptabilité",
-            "description": "Responsable : Mme Patricia TSHILOMBA",
-            "icon": "Building2",
-            "route": "sites/srv-9d82b51c/applications"
-          }
-        },
-        {
-          "name": "sites-registry-dsi",
-          "slot": "sites-registry-slot",
-          "component": "siteDeclaration",
-          "online": true,
-          "offline": true,
-          "meta": {
-            "site": {
-              "id": "srv-8f92a10b",
-              "name": "Direction des Systèmes d'Information",
-              "shortName": "DSI",
-              "category": "Technologies & Infras",
-              "description": "Infrastructures cloud, sécurité IAM, réseaux d'entreprise, support utilisateur et gouvernance GED."
-            }
-          }
-        },
-        {
-          "name": "sites-registry-drh",
-          "slot": "sites-registry-slot",
-          "component": "siteDeclaration",
-          "online": true,
-          "offline": true,
-          "meta": {
-            "site": {
-              "id": "srv-3c71e92d",
-              "name": "Direction des Ressources Humaines",
-              "shortName": "DRH",
-              "category": "Administration & Personnel",
-              "description": "Gestion des talents, paie, mobilités internes, carrières et formations professionnelles."
-            }
-          }
-        },
-        {
-          "name": "sites-registry-dlb",
-          "slot": "sites-registry-slot",
-          "component": "siteDeclaration",
-          "online": true,
-          "offline": true,
-          "meta": {
-            "site": {
-              "id": "srv-6a10f44e",
-              "name": "Direction de la Logistique & Bâtiments",
-              "shortName": "DLB",
-              "category": "Moyens Généraux",
-              "description": "Gestion des véhicules, approvisionnements, maintenance du patrimoine et accès physiques."
-            }
-          }
-        },
-        {
-          "name": "sites-registry-dfc",
-          "slot": "sites-registry-slot",
-          "component": "siteDeclaration",
-          "online": true,
-          "offline": true,
-          "meta": {
-            "site": {
-              "id": "srv-9d82b51c",
-              "name": "Direction Financière & Comptabilité",
-              "shortName": "DFC",
-              "category": "Finances & Budget",
-              "description": "Engagements budgétaires, trésorerie, facturation, contrôle de gestion et audits financiers."
-            }
-          }
-        },
-        {
           "name": "sites-home-sites-section",
           "slot": "home-sections",
           "component": "homeSitesSection",
@@ -1383,45 +1288,6 @@
           "offline": false,
           "meta": {
             "title": "Nos sites"
-          }
-        }
-      ],
-      "modals": []
-    },
-    "@egen/esm-spaces-sites-app": {
-      "dir": "esm-spaces-sites-app",
-      "pages": [],
-      "extensions": [
-        {
-          "name": "context-selectors",
-          "slot": "topbar-slot",
-          "component": "contextSelectors",
-          "order": 10,
-          "online": true,
-          "offline": true,
-          "meta": {
-            "global": true,
-            "topbar": {
-              "level": "main",
-              "rank": 10,
-              "region": "left",
-              "after": "brand-logo"
-            }
-          }
-        },
-        {
-          "name": "space-selector-menu",
-          "slot": "staggered-menu-slot",
-          "component": "spaceMenu",
-          "online": true,
-          "offline": true,
-          "meta": {
-            "title": "Espace",
-            "area": "top",
-            "order": 0,
-            "priority": 100,
-            "global": true,
-            "showTitle": false
           }
         }
       ],

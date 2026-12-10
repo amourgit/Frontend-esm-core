@@ -21,7 +21,6 @@ describe.each(FRAMEWORKS)('gabarit « %s-embedded »', (framework) => {
     dir,
     title: 'Mon App',
     sdkVersion: '9.9.9',
-    egenVersion: '8.8.8',
   });
 
   it('génère les fichiers attendus, sans aucun marqueur non substitué', () => {
@@ -35,7 +34,7 @@ describe.each(FRAMEWORKS)('gabarit « %s-embedded »', (framework) => {
     const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
     expect(pkg.name).toBe('mon-app');
     expect({ ...pkg.dependencies, ...pkg.devDependencies }['@egen-civitas/sdk']).toBe('^9.9.9');
-    expect(pkg.devDependencies['@egen/egen']).toBe('^8.8.8');
+    expect(pkg.devDependencies['@egen/egen']).toBe('workspace:*');
     expect(pkg.scripts.check).toBe('egen check-app');
   });
 

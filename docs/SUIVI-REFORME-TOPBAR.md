@@ -33,7 +33,7 @@ session, ni sélecteur, ni bouton. Chaque **app spécialisée** injecte son él�
 | T1 | Logo / identité de l'entreprise | `esm-branding-app` | `brand-logo` → main · left · 0 ; config `organization`, `logo` (modifiable à chaud) |
 | T2 | Profil utilisateur + session | `esm-user-profile-app` | `user-menu` → main · right · 90 ; `default-user-panel` → `user-panel-slot` ; pages `sessionGuard` (renvoi vers la connexion) et `rootRedirect` (racine → accueil) |
 | T3 | Niveaux déclarés par les apps | *(TopBar)* | slot unique `topbar-slot` + `meta.topbar` ; plus aucun `topbar-l<N>-…` dans le code |
-| T4 | Espace + Site (arbre infini) | `esm-spaces-sites-app` | `context-selectors` → main · left · après `brand-logo` ; `space-selector-menu` → `staggered-menu-slot` ; store global `egen-spaces-sites` ; registre des sites (slot de données `sites-registry-slot` + config) |
+| T4 | Espace + Site (arbre infini) | `esm-dimensions-app` | `context-selectors` → main · left · après `brand-logo` ; `dimension-selectors-menu` → `staggered-menu-slot` ; store global `egen-spaces-sites` ; registre des sites (slot de données `sites-registry-slot` + config) |
 | T5 | Éradication hospitalière | *(framework + core)* | patients / FHIR / hôpital supprimés ; voir §6 |
 | T6 | Langue | `esm-language-app` | `language-switcher` → main · right · 10 ; `change-language` → `user-panel-slot` ; modale `change-language-modal` |
 | T7 | Apparence + horloge | `esm-appearance-app`, `esm-clock-app` | `fullscreen-toggle` → main · right · 60 ; `theme-toggle` → main · right · 70 ; `clock` → main · right · 100 |
@@ -113,7 +113,7 @@ Carbon (`@carbon/*`) et SCSS (`sass*`) sont retirés de tout le core. Les compos
   dans `esm-user-profile-app`) en **composants du framework** (styleguide), — le lanceur (T9) a ajouté un 3ᵉ exemplaire de `GlassPanel` et un `OptionButton` à pastille ; T10 en aura encore besoin. Nécessite une
   version publiée du framework (le core le consomme depuis npm).
 - **Sites en trois exemplaires** : `esm-sites-app` garde ses propres jeux de données pour ses pages (`data/sites-data.ts`,
-  `home-sections/sites/sites.data.ts`) ; à rebrancher sur le registre `egen-spaces-sites`.
+  `home-sections/sites/sites.data.ts`) ; à rebrancher sur le contexte `egen-dimension-context`.
 - **Token / session** : aucune surveillance ni relance périodique du token n'existe dans le dépôt (la session vit dans le framework,
   `esm-api`). Si on la veut, l'ajouter dans `esm-user-profile-app`.
 - **Éradication hospitalière** (faite) — décisions laissées ouvertes : `LICENSE` (clause « Healthcare Disclaimer » d'origine, avis

@@ -29,8 +29,6 @@ function createTempDir(): string {
 
 afterEach(() => {
   delete process.env.EGEN_BRAND_DIR;
-  delete process.env.EGEN_CTX_MODE;
-  delete process.env.EGEN_CTX_SPACE_PARAM;
   for (const controller of controllers) {
     controller.abort();
   }
@@ -101,32 +99,6 @@ describe('runDevelop', () => {
       const html = await res.text();
       expect(html).toContain('env: "development"');
       expect(html).toContain('https://example.com/config.json');
-    }, 15_000);
-
-    it('relaie EGEN_CTX_* vers window.egenCtx* (pont de dev) et éteint le système par défaut', async () => {
-      // Hermétique : le `.env.development` du dépôt (déploiement de référence, mode `full`) appartient au CONSOMMATEUR et
-      // est chargé depuis la racine du monorepo. On s'exécute donc depuis un dossier neutre, sans aucun `.env` : seul le
-      // défaut du framework (`.env.defaults`) s'applique.
-      const cwd = vi.spyOn(process, 'cwd').mockReturnValue(createTempDir());
-      try {
-        const port = await getAvailablePort(19000);
-        const baseUrl = await startDevServer(defaultArgs({ port }));
-        const html = await (await fetch(`${baseUrl}/egen/home`)).text();
-        // Défaut sûr du framework (.env.defaults) : le système de contexte est éteint.
-        expect(html).toContain('"egenCtxMode":"off"');
-      } finally {
-        cwd.mockRestore();
-      }
-    }, 15_000);
-
-    it('transmet les valeurs EGEN_CTX_* du process à window (chaînes, sans interprétation)', async () => {
-      process.env.EGEN_CTX_MODE = 'full';
-      process.env.EGEN_CTX_SPACE_PARAM = 'sp';
-      const port = await getAvailablePort(19000);
-      const baseUrl = await startDevServer(defaultArgs({ port }));
-      const html = await (await fetch(`${baseUrl}/egen/home`)).text();
-      expect(html).toContain('"egenCtxMode":"full"');
-      expect(html).toContain('"egenCtxSpaceParam":"sp"');
     }, 15_000);
 
     it('serves the inline importmap at /importmap.json', async () => {

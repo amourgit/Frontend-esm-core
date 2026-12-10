@@ -9,10 +9,10 @@ app métier**.
 
 | Source | Rôle |
 | --- | --- |
-| slot `topbar-nav-slot` | Arbre de navigation : sections et entrées (`meta` validée par `isNavEntryMeta`, filtrée par Espace via `meta.workspaces`). **Contrat inchangé.** |
+| slot `topbar-nav-slot` | Arbre de navigation : sections et entrées (`meta` validée par `isNavEntryMeta`). Le framework ne livre que les entrées visibles dans le contexte actif (`meta.dimensions`). |
 | slot `topbar-nav-start-slot` | Contenu juste avant la navigation. |
 | slot `top-nav-breadcrumb-slot` | Maillons déclaratifs du fil (composant `breadcrumb-item`). |
-| store `egen-spaces-sites` | Espace actif (filtre de l'arbre) et chaîne de sites du chemin. Lecture seule (`esm-spaces-sites-app`). |
+| store `egen-dimension-context` | Contexte de dimensions actif et chaîne d'instances du chemin. Lecture seule (`esm-dimensions-app`). |
 | comportements `registerNavBehavior` | Une app peut surcharger la logique appliquée au clic d'un bouton de navigation. |
 | store `egen-breadcrumb-context` | **Contexte publié par la page** (voir ci-dessous). |
 

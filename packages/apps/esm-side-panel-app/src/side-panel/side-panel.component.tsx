@@ -14,8 +14,8 @@ import backdropStyles from './side-panel-backdrop.module.css';
 //     clic à côté ou par Échap. Ce bouton est fourni ICI (`PanelCloseButton`) et non par le panneau du shell :
 //     il reste donc présent quel que soit le panneau que le shell exécute (`showCloseButton={false}` évite le
 //     doublon avec celui des versions récentes).
-//   • Son contenu est entièrement fourni par les apps (slot `staggered-menu-slot`) : les Espaces y sont posés par
-//     `space-selector-menu` (esm-spaces-sites-app).
+//   • Son contenu est entièrement fourni par les apps (slot `staggered-menu-slot`) : les sélecteurs de dimensions y sont posés par
+//     `dimension-selectors-menu` (esm-dimensions-app).
 //
 //  Le panneau est monté dans `document.body` (portail) : la TopBar a un fond « verre » (backdrop-filter),
 //  qui deviendrait le repère de son `position: fixed` et le ferait sortir de l'écran.

@@ -15,7 +15,7 @@
  * rejetée, jamais publiée), rechargeables à chaud par `kill -HUP <pid>`.
  *
  * Variables : PORT, HOST, EGEN_SPA_PATH, EGEN_API_URL, EGEN_BACKEND,
- *             EGEN_BRAND_DIR, EGEN_OFFLINE, EGEN_CTX_* (cf. RUNTIME_BRIDGED_VARS),
+ *             EGEN_BRAND_DIR, EGEN_OFFLINE,
  *             EGEN_EXTERNAL_DIR, EGEN_EXTERNAL_STRICT, EGEN_EXTERNAL_ALLOW_HTTP,
  *             EGEN_ROUTES_FROM_SRC,
  *             EGEN_CONFIG_FILE, EGEN_CONFIG_URLS (configuration runtime des apps, voir runtime-config.mjs).
@@ -28,7 +28,6 @@ import { createReadStream, existsSync, readFileSync, readdirSync, statSync } fro
 import { basename, dirname, extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { formatReport, loadExternalApps } from './external-apps.mjs';
-import { assertCtxEnv } from './ctx-env.mjs';
 import { EMBED_APP_NAME, buildEmbedConfig } from './embed-apps.mjs';
 import { RuntimeConfigError, buildConfigUrls, loadRuntimeConfig } from './runtime-config.mjs';
 import { egenPath } from './egen-paths.mjs';
@@ -48,8 +47,6 @@ loadDotenv(resolve(ROOT, '.env.production'));
 loadDotenv(resolve(ROOT, '.env'));
 
 const env = process.env;
-// Système de contexte activé sans ses noms par défaut (ou réglage invalide) : le serveur REFUSE de démarrer, message explicite.
-assertCtxEnv(env, { source: 'process.env, .env.production et .env' });
 const trim = (s) => s.replace(/\/+$/, '');
 const PORT = Number(env.PORT || 8080);
 const HOST = env.HOST || '0.0.0.0';
@@ -70,20 +67,6 @@ const BRIDGED = [
   ['EGEN_DEV_NO_AUTH', 'egenDevNoAuth', 'boolean'],
   // Système de contexte organisationnel (Espace/Site) : mêmes couples, même ordre que le pont du framework
   // (esm-app-shell/rspack.config.js). Verrouillé par tools/env-bridge-drift.test.mjs.
-  ['EGEN_CTX_MODE', 'egenCtxMode', 'string'],
-  ['EGEN_CTX_DEFAULT_SPACE', 'egenCtxDefaultSpace', 'string'],
-  ['EGEN_CTX_DEFAULT_SPACE_NAME', 'egenCtxDefaultSpaceName', 'string'],
-  ['EGEN_CTX_DEFAULT_SITE_NAME', 'egenCtxDefaultSiteName', 'string'],
-  ['EGEN_CTX_PRESET', 'egenCtxPreset', 'string'],
-  ['EGEN_CTX_BOOTSTRAP_URL', 'egenCtxBootstrapUrl', 'string'],
-  ['EGEN_CTX_ADMIN', 'egenCtxAdmin', 'string'],
-  ['EGEN_CTX_ADMIN_PRIVILEGE', 'egenCtxAdminPrivilege', 'string'],
-  ['EGEN_CTX_LOCK', 'egenCtxLock', 'string'],
-  ['EGEN_CTX_PERSIST', 'egenCtxPersist', 'string'],
-  ['EGEN_CTX_PERSIST_URL', 'egenCtxPersistUrl', 'string'],
-  ['EGEN_CTX_REMEMBER', 'egenCtxRemember', 'string'],
-  ['EGEN_CTX_URL_SYNC', 'egenCtxUrlSync', 'string'],
-  ['EGEN_CTX_SPACE_PARAM', 'egenCtxSpaceParam', 'string'],
 ];
 const overrides = {};
 for (const [k, w, t] of BRIDGED) if (env[k] !== undefined) overrides[w] = t === 'boolean' ? env[k] === 'true' : env[k];

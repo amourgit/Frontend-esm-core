@@ -1,12 +1,12 @@
 :wave: New to our project? Be sure to review the [Egen 3 Frontend Developer Documentation](https://egen.atlassian.net/wiki/x/IABBHg). You may find the [Introduction](https://egen.atlassian.net/wiki/x/94ABCQ) especially helpful.
 
-> **Séparation Framework / Core :** depuis la restructuration, ce dépôt (`Frontend-esm-core`) ne contient plus que le code spécifique à l'application ESM Core (les frontend modules sous `packages/apps/*`). Tout le code générique et réutilisable (`@egen-civitas/esm-*`, l'app shell, le CLI `egen`) vit désormais dans le dépôt séparé [`Frontend-esm-framework`](https://github.com/amourgit/Frontend-esm-framework), publié sur npm sous le scope `@egen-civitas` et consommé ici comme une vraie dépendance externe versionnée (voir `docs/analyse-separation-framework.md` pour l'historique de la migration).
+> **Séparation Framework / Core :** depuis la restructuration, ce dépôt (`Frontend-esm-core`) ne contient plus que l'application ESM Core : ses apps (`packages/apps/*`), le shell, le CLI `egen` et `ui-kit`, tous en `@egen/*` (voir `AGENTS.md`). Le framework générique (`@egen-civitas/esm-*`) vit dans le dépôt séparé [`Frontend-esm-framework`](https://github.com/amourgit/Frontend-esm-framework), publié sur npm sous le scope `@egen-civitas` et consommé ici comme une vraie dépendance externe versionnée (voir `docs/analyse-separation-framework.md` pour l'historique de la migration).
 
 Below is the documentation for this repository.
 
 # ESM Core
 
-This repository contains the application-specific frontend modules for ESM Core. It consumes [`Frontend-esm-framework`](https://github.com/amourgit/Frontend-esm-framework) — the app shell, the `egen` CLI, and all the `@egen-civitas/esm-*` framework packages (configuration, extension system, state management, styleguide, etc.) — as an external dependency rather than embedding that code here.
+This repository contains the application-specific frontend modules for ESM Core. It also holds the app shell and the `egen` CLI, and consumes [`Frontend-esm-framework`](https://github.com/amourgit/Frontend-esm-framework) — the `@egen-civitas/esm-*` framework packages (configuration, extension system, state management, styleguide, etc.) — as an external dependency rather than embedding that code here.
 
 ## Available Packages
 
@@ -28,7 +28,7 @@ A set of frontend modules provides the core technical functionality of the appli
 - [@egen/esm-offline-tools-app](packages/apps/esm-offline-tools-app)
 - [@egen/esm-branding-app](packages/apps/esm-branding-app)
 - [@egen/esm-user-profile-app](packages/apps/esm-user-profile-app)
-- [@egen/esm-spaces-sites-app](packages/apps/esm-spaces-sites-app)
+- [@egen/esm-dimensions-app](packages/apps/esm-dimensions-app)
 - [@egen/esm-language-app](packages/apps/esm-language-app)
 - [@egen/esm-appearance-app](packages/apps/esm-appearance-app)
 - [@egen/esm-clock-app](packages/apps/esm-clock-app)
@@ -258,5 +258,5 @@ Une Gateway centrale peut gérer ces domaines, mais chacun pointe vers son propr
 infrastructure constituent le périmètre organisationnel d'exécution ; l'instance n'a besoin d'aucune sélection, résolution ou
 identification de tenant pour démarrer.
 
-L'organisation **interne** à une instance reste portée par les **Espaces** et les **Sites** (`@egen/esm-spaces-sites-app`, variables
-`EGEN_CTX_*`), et l'identité par l'authentification de l'instance (Keycloak). Voir `docs/architecture-espace-site/`.
+L'organisation **interne** à une instance est décrite par le **système de dimensions** (`@egen/esm-dimensions-app` : templates,
+instances, contexte actif), et l'identité par l'authentification de l'instance (Keycloak). Voir `docs/dimensions/README.md`.

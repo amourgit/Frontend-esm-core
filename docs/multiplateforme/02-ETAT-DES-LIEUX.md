@@ -76,7 +76,7 @@ permet de le re-vérifier. Les **constats** (`F-xx`, §12) en sont tirés ; les 
 | esm-quick-access-app | 1.0.0 | 15 | 1 | — | 6 |
 | esm-settings-app | 1.0.0 | 8 | 1 | — | 3 |
 | esm-sites-app | 1.0.0 | 26 | 2 | `sites` | 10 |
-| esm-spaces-sites-app | 1.0.0 | 20 | 7 | — | 2 |
+| esm-dimensions-app | 1.0.0 | 20 | 7 | — | 2 |
 | esm-tenant-routing-app | 1.0.0 | 7 | **0** | `.*` (toutes) | 0 |
 | esm-user-profile-app | 1.0.0 | 13 | 5 | tout sauf login…, et la racine | 2 |
 
@@ -199,7 +199,7 @@ Usages de `window.location` (hors tests) et ce qu'ils deviennent en natif (servi
 | `esm-language-app/src/change-language/change-language.resource.ts` (22, 34) | `location.reload()` après changement de langue | Exige que le Host serve `index.html` pour toute route (H-02) |
 | `esm-devtools-app/…/list.component.tsx` (259, 284) ; `import-map.modal.tsx` (25-32) | rechargement ; URL `localhost:<port>` | Outil de développement : sans objet en production |
 | `esm-user-profile-app/src/session/session-guard.component.tsx` (29) | lit `pathname` et le découpe avec `getEgenSpaBase()` | Correct sous `/app` (utilise la base) ; à tester |
-| `esm-spaces-sites-app/src/sites/site-route.ts` (32) | lit `pathname` | Idem, à tester |
+| `esm-dimensions-app/src/sites/site-route.ts` (32) | lit `pathname` | Idem, à tester |
 | `esm-tenant-routing-app/src/guard/*` | analyse du **hostname** (sous-domaine) et `login` | En natif le nom d'hôte est local : aucune information de tenant |
 | `esm-informations-app` (4 fichiers) | `navigator.clipboard.writeText(window.location.href \| origin + '/informations/agenda?event=…')` | Le lien copié est une URL **locale** non partageable |
 

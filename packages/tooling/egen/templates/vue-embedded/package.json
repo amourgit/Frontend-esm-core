@@ -15,7 +15,7 @@
     "vue": "^3.5.0"
   },
   "devDependencies": {
-    "@egen/egen": "^__EGEN_VERSION__",
+    "@egen/egen": "workspace:*",
     "@vitejs/plugin-vue": "^5.2.0",
     "typescript": "^5.8.3",
     "vite": "^6.0.0",

@@ -20,7 +20,6 @@ export interface CreateAppOptions {
   /** Surcharges pour les tests. */
   templatesDir?: string;
   sdkVersion?: string;
-  egenVersion?: string;
 }
 
 export interface CreateAppResult {
@@ -77,9 +76,6 @@ export function createApp(o: CreateAppOptions): CreateAppResult {
     __NAME__: o.name,
     __TITLE__: o.title ?? titleOf(o.name),
     __SDK_VERSION__: o.sdkVersion ?? (require('@egen-civitas/sdk/package.json') as { version: string }).version,
-    __EGEN_VERSION__:
-      o.egenVersion ??
-      (JSON.parse(readFileSync(join(PKG_ROOT, 'package.json'), 'utf8')) as { version: string }).version,
   };
   const substitute = (text: string) => text.replace(/__[A-Z_]+__/g, (m) => vars[m] ?? m);
 

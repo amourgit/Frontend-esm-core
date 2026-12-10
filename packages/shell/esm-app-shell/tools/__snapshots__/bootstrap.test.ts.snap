@@ -65,7 +65,6 @@ exports[`index.ejs rendu > Web : inchangé > rendu de référence : le HTML Web 
 
 
 
-
     <!-- Fond et centrage des modales (showModal). CSS simple : la fenêtre elle-même est stylée en ligne par esm-styleguide. -->
     <style>
       .egen-modals-container {

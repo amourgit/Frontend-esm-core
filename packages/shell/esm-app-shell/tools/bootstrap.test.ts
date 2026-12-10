@@ -151,13 +151,13 @@ describe('thème de la dernière visite : posé dès le <head>, fichier natif �
 describe('buildHeadBootstrap', () => {
   it('thème d’abord, puis chaque pont fourni ; les ponts absents sont ignorés', () => {
     const source = buildHeadBootstrap({
-      bridges: ['{"egenTarget":"ios"}', null, undefined, false, '{"egenCtxMode":"off"}'],
+      bridges: ['{"egenTarget":"ios"}', null, undefined, false, '{"egenOther":"off"}'],
     });
     expect(source.startsWith(THEME_SCRIPT)).toBe(true);
     expect(source).toContain('Object.assign(window, {"egenTarget":"ios"});');
-    expect(source).toContain('Object.assign(window, {"egenCtxMode":"off"});');
+    expect(source).toContain('Object.assign(window, {"egenOther":"off"});');
     expect(source.match(/Object\.assign/g)).toHaveLength(2);
-    expect(source.indexOf('egenTarget')).toBeLessThan(source.indexOf('egenCtxMode'));
+    expect(source.indexOf('egenTarget')).toBeLessThan(source.indexOf('egenOther'));
   });
 
   it('sans pont : uniquement le thème, et pas de code qui référence un script HTML', () => {
@@ -306,7 +306,6 @@ describe('index.ejs rendu', () => {
       egenRoutesUrl: '/app/routes.registry.json',
       egenCoreImportmap: false,
       egenCoreRoutes: false,
-      egenCtxConfigDef: null,
       egenTargetConfigDef: null,
       egenApiUrl: '/egen',
       egenEnvironment: 'production',
@@ -346,15 +345,6 @@ describe('index.ejs rendu', () => {
       // à celui du gabarit précédent sur 32 combinaisons de paramètres avant d'être figé. Toute modification
       // volontaire du HTML Web doit mettre ce fichier à jour (`vitest -u`) et être justifiée en revue.
       expect(webHtml).toMatchSnapshot();
-    });
-
-    it("n'ajoute aucune trace du pont EGEN_CTX_* quand aucune variable n'est définie (rendu inchangé)", () => {
-      expect(webHtml).not.toContain('egenCtx');
-    });
-
-    it('pose le pont EGEN_CTX_* (window.egenCtx*) quand des variables sont définies', () => {
-      const html = render({ egenCtxConfigDef: '{"egenCtxMode":"full"}' });
-      expect(html).toContain('Object.assign(window, {"egenCtxMode":"full"});');
     });
 
     it('ne pose pas le pont egenTarget (cible web)', () => {

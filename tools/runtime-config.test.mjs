@@ -79,7 +79,7 @@ const SPA_ENV = { EGEN_SPA_PATH: SPA, EGEN_API_URL: '/egen-civitas' };
 function serverRoot() {
   const root = mkdtempSync(join(tmpdir(), 'egen-sp-'));
   mkdirSync(join(root, 'tools'));
-  for (const f of ['serve-prod.mjs', 'ctx-env.mjs', 'external-apps.mjs', 'embed-apps.mjs', 'runtime-config.mjs', 'egen-paths.mjs', 'oidc-bootstrap.js']) cpSync(join(HERE, f), join(root, 'tools', f));
+  for (const f of ['serve-prod.mjs', 'external-apps.mjs', 'embed-apps.mjs', 'runtime-config.mjs', 'egen-paths.mjs', 'oidc-bootstrap.js']) cpSync(join(HERE, f), join(root, 'tools', f));
   // app interne minimale (serve-prod refuse de démarrer sans aucune app compilée)
   const app = join(root, 'packages/apps/esm-int-app');
   mkdirSync(join(app, 'dist'), { recursive: true });

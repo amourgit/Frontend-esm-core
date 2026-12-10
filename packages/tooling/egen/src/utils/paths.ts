@@ -5,7 +5,7 @@ import { removeTrailingSlash } from './helpers';
 /**
  * Chemins EGEN_* (EGEN_SPA_PATH, EGEN_PUBLIC_PATH, EGEN_API_URL) : jamais de valeur en dur
  * dans le code — elles viennent exclusivement des variables d'environnement. `resolvePublicEnv`
- * ne les expose pas (il ne filtre que les préfixes EGEN_DEV_ et EGEN_CTX_), d'où ce chargeur dédié, aligné sur
+ * ne les expose pas (il ne filtre que les préfixes EGEN_DEV_), d'où ce chargeur dédié, aligné sur
  * la hiérarchie de loadMonorepoEnv : .env < .env.local < .env.<mode> < .env.<mode>.local,
  * puis process.env en couche prioritaire. Absente ou vide : erreur explicite.
  */

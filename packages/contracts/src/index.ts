@@ -7,56 +7,6 @@
  */
 import { getGlobalStore } from '@egen-civitas/esm-framework';
 
-// Espaces et sites — écrivain : esm-spaces-sites-app.
-
-export const SPACES_SITES_STORE = 'egen-spaces-sites';
-
-export interface Space {
-  id: string;
-  name: string;
-  nameKey?: string;
-  subtitle?: string;
-}
-
-export interface SiteNode {
-  id: string;
-  parentId?: string | null;
-  name: string;
-  nameKey?: string;
-  shortName?: string;
-  category?: string;
-  description?: string;
-  order?: number;
-  spaces?: string[];
-}
-
-export interface SpacesSitesState {
-  enabled: boolean;
-  levels: { spaces: boolean; sites: boolean };
-  version: 1;
-  spaces: Space[];
-  spaceId: string | null;
-  defaultSpaceId: string | null;
-  sites: SiteNode[];
-  siteId: string | null;
-  defaultSiteId: string | null;
-}
-
-export const INITIAL_SPACES_SITES_STATE: SpacesSitesState = {
-  enabled: false,
-  levels: { spaces: false, sites: false },
-  version: 1,
-  spaces: [],
-  spaceId: null,
-  defaultSpaceId: null,
-  sites: [],
-  siteId: null,
-  defaultSiteId: null,
-};
-
-export const getSpacesSitesStore = () =>
-  getGlobalStore<SpacesSitesState>(SPACES_SITES_STORE, INITIAL_SPACES_SITES_STATE);
-
 // Contexte du fil d'Ariane — écrivain : l'app de la page affichée ; lecteur : esm-navigation-app.
 
 export const BREADCRUMB_CONTEXT_STORE = 'egen-breadcrumb-context';

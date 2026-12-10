@@ -5,23 +5,6 @@ import { type SlotNavEntry } from '../hooks/useSlotNavEntries';
 
 type Translate = (key: string, defaultValue: string) => string;
 
-/**
- * Visibilité d'une entrée dans un Espace (règle d'amorçage, docs/architecture-espace-site/14 §4) :
- *  - sans Espace actif (système éteint) : AUCUN filtrage, tout s'affiche ;
- *  - entrée qui déclare `'*'` : tous les Espaces ; qui déclare des Espaces : ceux-là ;
- *  - entrée SANS déclaration : elle appartient à l'Espace PAR DÉFAUT (et seulement lui). Au déploiement toutes les apps y
- *    sont ; un Espace créé ensuite démarre vide jusqu'à ce qu'on y affecte des apps.
- * Clé `spaces` ; l'ancienne `workspaces` reste lue (la nouvelle prime).
- * Règle locale volontairement : la fonction du framework (`isNavEntryInWorkspace`) traite « non déclaré » comme « tous »
- * et sera remplacée par `isContributionVisible` à la phase 3.
- */
-function visibleInWorkspace(meta: NavEntryMeta, workspaceId: string | null, defaultSpaceId: string | null): boolean {
-  if (!workspaceId) return true;
-  const declared = (meta as NavEntryMeta & { spaces?: string[] }).spaces ?? meta.workspaces;
-  if (!declared || declared.length === 0) return defaultSpaceId ? workspaceId === defaultSpaceId : true;
-  return declared.includes('*') || declared.includes(workspaceId);
-}
-
 const stripSlashes = (route: string) => route.replace(/^\/+|\/+$/g, '');
 const toLink = (route: string) => `/${stripSlashes(route)}`;
 
@@ -39,10 +22,7 @@ interface SectionDraft {
  * Construit la navigation de la TopBar à partir des SEULES entrées déclarées par les apps sur le slot
  * `topbar-nav-slot`. Aucune donnée codée en dur : sans déclaration, la navigation est vide.
  *
- * - Filtrage par espace : une entrée n'est retenue que si `isNavEntryInWorkspace(meta, workspaceId)`.
- *   SANS Espace actif (`workspaceId` nul ou vide : système de contexte éteint, ou aucun Espace configuré), rien n'est
- *   filtré : tout s'affiche, comme si le système n'existait pas. La section d'un espace est composée des seules entrées qui y sont visibles ; une section sans
- *   entrée visible n'apparaît pas.
+ * - Aucun filtrage ici : le slot ne livre que les entrées visibles dans le contexte actif (pipeline du framework).
  * - Ordre : celui du slot (`order` dans routes.json) ; les sections sont ordonnées par leur première entrée.
  * - Une app peut contribuer à la section d'une autre app (même `section`).
  * - Forme du bouton de section :
@@ -50,17 +30,11 @@ interface SectionDraft {
  *   - sinon → menu déroulant ; les entrées sans `group` forment une colonne sans titre, en tête.
  *   - `sectionRoute` rend en plus le bouton de section cliquable (navigation) en plus de son menu.
  */
-export function buildNavItemsFromSlot(
-  entries: SlotNavEntry[],
-  workspaceId: string | null,
-  t: Translate,
-  defaultSpaceId: string | null = null,
-): NavItem[] {
+export function buildNavItemsFromSlot(entries: SlotNavEntry[], t: Translate): NavItem[] {
   const sections = new Map<string, SectionDraft>();
 
   for (const entry of entries) {
     const e = entry.meta;
-    if (!visibleInWorkspace(e, workspaceId, defaultSpaceId)) continue;
 
     let section = sections.get(e.section);
     if (!section) {

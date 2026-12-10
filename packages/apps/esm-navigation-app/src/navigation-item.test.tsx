@@ -9,9 +9,9 @@ vi.mock('./components/shell/DropdownNavigation', () => ({
 vi.mock('./components/navigation/BreadcrumbNav', () => ({
   BreadcrumbNav: () => <div data-testid="breadcrumb" />,
 }));
-vi.mock('./context/WorkspaceContext', () => ({
-  WorkspaceProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
-  useWorkspace: () => ({ currentWorkspace: { id: 'intranet', name: 'Intranet', navItems: [] }, workspaceId: 'intranet' }),
+vi.mock('./context/NavigationContext', () => ({
+  NavigationProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  useNavigationContext: () => ({ navItems: [], contextId: 'default' }),
 }));
 import Navigation from './navigation-item.component';
 

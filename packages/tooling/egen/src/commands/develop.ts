@@ -23,10 +23,7 @@ import {
  * plus être changé par le .env du consommateur — seule une valeur posée sur
  * `window` APRÈS coup, au moment où la page est servie, le peut encore.
  *
- * `windowKey` suit la même convention que les globales de esm-globals/src/types.ts — la table EGEN_CTX_*
- * ci-dessous est recopiée à l'identique depuis EGEN_CTX_ENV_TO_WINDOW_KEY
- * dans esm-app-shell/rspack.config.js (même mapping, deux moments différents
- * : build du framework là-bas, service par `egen develop` ici).
+ * `windowKey` suit la convention des globales de esm-globals/src/types.ts.
  *
  * `envKey` doit rester dans une convention reconnue par PUBLIC_ENV_PREFIXES
  * (@egen-civitas/rspack-config) pour que build-time et runtime restent
@@ -42,22 +39,6 @@ import {
  */
 const RUNTIME_BRIDGED_VARS: ReadonlyArray<{ envKey: string; windowKey: string; type: 'boolean' | 'string' }> = [
   { envKey: 'EGEN_DEV_NO_AUTH', windowKey: 'egenDevNoAuth', type: 'boolean' },
-  // Système de contexte organisationnel (Espace/Site) — recopie de EGEN_CTX_ENV_TO_WINDOW_KEY
-  // (esm-app-shell/rspack.config.js), même ordre ; verrouillé par tools/env-bridge-drift.test.ts.
-  { envKey: 'EGEN_CTX_MODE', windowKey: 'egenCtxMode', type: 'string' },
-  { envKey: 'EGEN_CTX_DEFAULT_SPACE', windowKey: 'egenCtxDefaultSpace', type: 'string' },
-  { envKey: 'EGEN_CTX_DEFAULT_SPACE_NAME', windowKey: 'egenCtxDefaultSpaceName', type: 'string' },
-  { envKey: 'EGEN_CTX_DEFAULT_SITE_NAME', windowKey: 'egenCtxDefaultSiteName', type: 'string' },
-  { envKey: 'EGEN_CTX_PRESET', windowKey: 'egenCtxPreset', type: 'string' },
-  { envKey: 'EGEN_CTX_BOOTSTRAP_URL', windowKey: 'egenCtxBootstrapUrl', type: 'string' },
-  { envKey: 'EGEN_CTX_ADMIN', windowKey: 'egenCtxAdmin', type: 'string' },
-  { envKey: 'EGEN_CTX_ADMIN_PRIVILEGE', windowKey: 'egenCtxAdminPrivilege', type: 'string' },
-  { envKey: 'EGEN_CTX_LOCK', windowKey: 'egenCtxLock', type: 'string' },
-  { envKey: 'EGEN_CTX_PERSIST', windowKey: 'egenCtxPersist', type: 'string' },
-  { envKey: 'EGEN_CTX_PERSIST_URL', windowKey: 'egenCtxPersistUrl', type: 'string' },
-  { envKey: 'EGEN_CTX_REMEMBER', windowKey: 'egenCtxRemember', type: 'string' },
-  { envKey: 'EGEN_CTX_URL_SYNC', windowKey: 'egenCtxUrlSync', type: 'string' },
-  { envKey: 'EGEN_CTX_SPACE_PARAM', windowKey: 'egenCtxSpaceParam', type: 'string' },
 ];
 
 export interface DevelopArgs {
@@ -132,9 +113,6 @@ export async function runDevelop(args: DevelopArgs, signal?: AbortSignal) {
 
   if (runtimeWindowOverrides.egenDevNoAuth) {
     logInfo("EGEN_DEV_NO_AUTH=true — bypass d'authentification actif (session admin fictive, sans backend).");
-  }
-  if (runtimeWindowOverrides.egenCtxMode && runtimeWindowOverrides.egenCtxMode !== 'off') {
-    logInfo(`EGEN_CTX_MODE=${runtimeWindowOverrides.egenCtxMode} — système de contexte (Espace/Site) actif.`);
   }
 
   // URL same-origin du flux de logs du terminal, lue par l'app de logs du shell.

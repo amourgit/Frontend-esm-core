@@ -3,7 +3,7 @@ import { BrowserRouter, useLocation, useNavigate } from 'react-router-dom';
 import { ExtensionSlot } from '@egen-civitas/esm-framework';
 import { BreadcrumbNav } from './components/navigation/BreadcrumbNav';
 import { DropdownNavigation, type NavItem } from './components/shell/DropdownNavigation';
-import { WorkspaceProvider, useWorkspace } from './context/WorkspaceContext';
+import { NavigationProvider, useNavigationContext } from './context/NavigationContext';
 import { bindNavSelection } from './utils/navSelection';
 import styles from './components/navigation/navigation.module.css';
 
@@ -40,7 +40,7 @@ export interface TopBarState {
 const NavigationContent: React.FC<TopBarState> = (props) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { currentWorkspace } = useWorkspace();
+  const { navItems: declaredItems, contextId } = useNavigationContext();
   const currentPath = location.pathname.replace(/\/+$/, '') || '/';
   const isHome = HOME_PATHS.includes(currentPath);
   const [showFullNav, setShowFullNav] = useState(false);
@@ -53,14 +53,14 @@ const NavigationContent: React.FC<TopBarState> = (props) => {
   // Arborescence déclarée par les apps (slot), reliée à la logique de clic globale.
   const navItems = useMemo<NavItem[]>(
     () =>
-      bindNavSelection(currentWorkspace.navItems || [], {
-        workspaceId: currentWorkspace.id,
+      bindNavSelection(declaredItems, {
+        workspaceId: contextId,
         runDefault: (route) => {
           setShowFullNav(false);
           if (route) navigate(`/${route}`);
         },
       }),
-    [currentWorkspace, navigate],
+    [declaredItems, contextId, navigate],
   );
 
   const {
@@ -124,9 +124,9 @@ const NavigationContent: React.FC<TopBarState> = (props) => {
 
 const Navigation: React.FC<TopBarState> = (props) => (
   <BrowserRouter basename={window.getEgenSpaBase()}>
-    <WorkspaceProvider>
+    <NavigationProvider>
       <NavigationContent {...props} />
-    </WorkspaceProvider>
+    </NavigationProvider>
   </BrowserRouter>
 );
 

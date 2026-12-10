@@ -1,7 +1,7 @@
 # @egen/esm-primary-navigation-app
 
 Rend la topbar principale de l'application EGEN : la barre de navigation
-persistante affichée en haut de tous les espaces authentifiés.
+persistante affichée en haut de toutes les pages authentifiées.
 
 ## Architecture — des niveaux déclarés par les apps, trois régions chacun
 
@@ -50,7 +50,7 @@ apps qui y placent leurs extensions (`meta.topbar`). Disposition d'usine, résul
 
 | Niveau       | Gauche            | Centre                                | Droite                                                                 |
 |--------------|-------------------|---------------------------------------|------------------------------------------------------------------------|
-| `main`       | logo + Espace/Site (apps) | —                                     | recherche · langue · séparateur · apps · plein écran · thème · utilisateur · horloge · panneau latéral |
+| `main`       | logo + sélecteurs de dimensions (apps) | —                                     | recherche · langue · séparateur · apps · plein écran · thème · utilisateur · horloge · panneau latéral |
 | `navigation` | identité de l'app active | navigation déroulante ou fil d'Ariane | contributions globales (ex. assistant IA)                         |
 
 ### Niveau éphémère (annonce, bandeau)
@@ -178,12 +178,12 @@ store.setState((s) => ({
 
 « Implementer tools » n'est plus dans la TopBar : option du rail droit (bas).
 
-**Espace et Site : jamais dans la TopBar.** Les sélecteurs, la liste des Espaces et l'arbre des sites viennent de
-`@egen/esm-spaces-sites-app` (extension du slot `topbar-slot`). La TopBar ne fait que LIRE l'Espace actif et le registre des
-sites dans le store global `egen-spaces-sites` (navigation filtrée par Espace, fil d'Ariane avec la chaîne de sites).
+**Dimensions : jamais dans la TopBar.** Les sélecteurs viennent de `@egen/esm-dimensions-app` (extension du slot
+`topbar-slot`). La navigation ne filtre rien : le framework ne livre que les entrées visibles dans le contexte actif ; elle LIT
+le store `egen-dimension-context` pour le fil d'Ariane.
 
 **Navigation : jamais dans la TopBar.** Le menu déroulant, le fil d'Ariane, la lecture des entrées `topbar-nav-slot` et de
-l'Espace actif viennent de `@egen/esm-navigation-app`. Les apps fournissent leurs propres maillons de fil d'Ariane : voir son
+le contexte actif viennent de `@egen/esm-navigation-app`. Les apps fournissent leurs propres maillons de fil d'Ariane : voir son
 README (store `egen-breadcrumb-context`).
 
 **Panneau latéral : jamais dans la TopBar.** Le bouton et le panneau (`staggered-menu-slot`) viennent de `@egen/esm-side-panel-app`.
