@@ -1,6 +1,6 @@
 {
   "name": "@egen-civitas/esm-notifications-app",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "license": "MPL-2.0",
   "description": "Notifications : fenêtre d’outils du rail droit (panneau, pastille) et slot notifications-nav-menu-slot où les apps injectent leurs entrées",
   "browser": "dist/egen-esm-notifications-app.js",

@@ -1,6 +1,6 @@
 {
   "name": "@egen-civitas/esm-offline-tools-app",
-  "version": "9.0.2",
+  "version": "10.0.0",
   "license": "MPL-2.0",
   "description": "The offline tools microfrontend for the Egen SPA",
   "browser": "dist/egen-esm-offline-tools-app.js",

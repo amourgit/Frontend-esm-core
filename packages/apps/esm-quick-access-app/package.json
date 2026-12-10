@@ -1,6 +1,6 @@
 {
   "name": "@egen-civitas/esm-quick-access-app",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "license": "MPL-2.0",
   "description": "Accès rapide : fenêtre d’outils du rail droit (raccourcis, informations rapides) et slot quick-access-section-slot où les apps injectent leurs sections",
   "browser": "dist/egen-esm-quick-access-app.js",

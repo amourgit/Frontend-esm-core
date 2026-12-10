@@ -1,6 +1,6 @@
 {
   "name": "@egen-civitas/esm-implementer-tools-app",
-  "version": "9.0.2",
+  "version": "9.0.3",
   "license": "MPL-2.0",
   "description": "The admin interface for Egen Frontend",
   "browser": "dist/egen-esm-implementer-tools-app.js",

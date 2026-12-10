@@ -1,5 +1,21 @@
 # @egen/egen
 
+## 4.0.0
+
+### Major Changes
+
+- 47beb6c: Le Core publie désormais sous le scope `@egen-civitas`, comme le framework (les noms `@egen/*` n'ont jamais été publiés).
+  `egen` et `esm-app-shell` poursuivent leur lignée npm existante.
+
+  **Rupture (`egen`)** : Node.js `^22.22.2 || ^24.15.0 || >=26` requis (yargs 18, pacote 22).
+  `esm-app-shell` : démarrage découpé en modules (`src/boot`), runtime du ui-kit partagé en singleton Module Federation.
+
+### Patch Changes
+
+- Updated dependencies [9f3593f]
+- Updated dependencies [47beb6c]
+  - @egen-civitas/esm-app-shell@6.0.0
+
 ## 3.4.0
 
 ### Minor Changes

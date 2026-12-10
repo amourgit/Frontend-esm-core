@@ -1,6 +1,6 @@
 {
   "name": "@egen-civitas/esm-search-app",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "license": "MPL-2.0",
   "description": "Recherche : champ animé injecté dans la TopBar par extension",
   "browser": "dist/egen-esm-search-app.js",
