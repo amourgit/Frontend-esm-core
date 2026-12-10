@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * `yarn build:prod` — build des apps (`@egen-civitas/*-app`, concurrence 2) + précompression brotli.
+ * `yarn build:prod` — build des apps (`@egen/*-app`, concurrence 2) + précompression brotli.
  * `yarn build:prod --select` — choix interactif des apps à builder, puis précompression.
  * Tout autre argument est transmis tel quel à turbo.
  */
@@ -8,10 +8,10 @@ import { workspaceNames, hasSelect, stripSelect, selectFilters, run } from './bu
 
 const args = process.argv.slice(2);
 // `@egen/ui-kit` n'est pas une app (`packages/ui-kit/`) mais fait partie du build prod :
-// le filtre turbo `@egen-civitas/*-app` l'incluait via les dépendances. On le rend sélectionnable.
+// le filtre turbo `@egen/*-app` l'incluait via les dépendances. On le rend sélectionnable.
 // `@egen/esm-app-shell` (`packages/shell/`) non plus : serve-prod/egen servent son dist/.
 const EXTRA = new Set(['@egen/ui-kit', '@egen/esm-app-shell']);
-const isProdTarget = (n) => (n.startsWith('@egen-civitas/') && n.endsWith('-app')) || EXTRA.has(n);
+const isProdTarget = (n) => (n.startsWith('@egen/') && n.endsWith('-app')) || EXTRA.has(n);
 
 async function prod(filters) {
   const code = run('yarn', ['turbo', 'run', 'build', ...filters, '--concurrency=2', ...stripSelect(args)]);
@@ -20,7 +20,7 @@ async function prod(filters) {
 }
 
 if (!hasSelect(args)) {
-  await prod(['--filter=@egen-civitas/*-app', '--filter=@egen/esm-app-shell']);
+  await prod(['--filter=@egen/*-app', '--filter=@egen/esm-app-shell']);
 }
 
 const names = workspaceNames().filter(isProdTarget);

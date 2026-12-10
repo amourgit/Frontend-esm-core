@@ -21,7 +21,7 @@
   "scripts": {
     "run:egen": "egen",
     "build": "node tools/build.mjs",
-    "build:apps": "turbo run build --filter='@egen-civitas/*-app'",
+    "build:apps": "turbo run build --filter='@egen/*-app'",
     "build:prod": "node tools/build-prod.mjs",
     "clean:dist": "node tools/clean-dist.mjs",
     "clean:nodemodules": "node tools/clean-nodemodules.mjs",
