@@ -21,7 +21,7 @@ Chaque règle est classée **A** obligatoire · **B** acceptable · **C** accept
 
 | Pratique | Pourquoi c'est compatible |
 | --- | --- |
-| Nommage de dossier/paquet hors `esm-*-app` pour une app **externe** | seuls `egen assemble --mode survey` (suffixe `-app`) et le filtre `@egen/*-app` du Core y sont sensibles |
+| Nommage de dossier/paquet hors `esm-*-app` pour une app **externe** | seuls `egen assemble --mode survey` (suffixe `-app`) et le filtre `@egen-civitas/*-app` du Core y sont sensibles |
 | `version` différente (1.0.0 / 9.0.2 dans le Core) | purement informative |
 | Pas de `startupApp` | facultatif (8 apps du Core n'en ont pas) |
 | Pas de `config-schema.ts`, pas de `fr.json`, pas de `README` | conventions locales |

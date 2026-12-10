@@ -1,4 +1,4 @@
-# @egen/esm-primary-navigation-app
+# @egen-civitas/esm-primary-navigation-app
 
 Rend la topbar principale de l'application EGEN : la barre de navigation
 persistante affichée en haut de tous les espaces authentifiés.
@@ -93,7 +93,7 @@ widget compact (hauteur 32 px, `rounded-lg`, survol `hover:bg-white/10`) ; voir
 
 `top-nav-breadcrumb-slot` : entièrement invisible (hauteur 0) tant qu'aucune
 extension n'y est assignée. Utiliser le composant générique `breadcrumb-item`
-(fourni par `@egen/esm-navigation-app`, aucun code à écrire) :
+(fourni par `@egen-civitas/esm-navigation-app`, aucun code à écrire) :
 
 ```json
 {
@@ -121,7 +121,7 @@ deux items et le style "actif" du dernier sont gérés automatiquement.
 
 ## Composants génériques réutilisables (enregistrés sans slot fixe)
 
-Ces composants (fournis par `@egen/esm-navigation-app`) ne sont attachés à aucun slot par cette app — n'importe quelle
+Ces composants (fournis par `@egen-civitas/esm-navigation-app`) ne sont attachés à aucun slot par cette app — n'importe quelle
 autre app les utilise depuis son propre `routes.json` en les pointant vers le
 slot de son choix :
 
@@ -134,7 +134,7 @@ slot de son choix :
 |-----------------------|------------------------------|------------------------------------------------------------|
 | `logo.src/alt/name/link` | —                          | Personnalisation du logo (voir `config-schema.ts`)        |
 
-La recherche n'est plus dans cette app : voir `@egen/esm-search-app` (config `search.path`).
+La recherche n'est plus dans cette app : voir `@egen-civitas/esm-search-app` (config `search.path`).
 
 ## TopBar modulaire (niveaux déclarés par les apps)
 
@@ -179,24 +179,24 @@ store.setState((s) => ({
 « Implementer tools » n'est plus dans la TopBar : option du rail droit (bas).
 
 **Espace et Site : jamais dans la TopBar.** Les sélecteurs, la liste des Espaces et l'arbre des sites viennent de
-`@egen/esm-spaces-sites-app` (extension du slot `topbar-slot`). La TopBar ne fait que LIRE l'Espace actif et le registre des
+`@egen-civitas/esm-spaces-sites-app` (extension du slot `topbar-slot`). La TopBar ne fait que LIRE l'Espace actif et le registre des
 sites dans le store global `egen-spaces-sites` (navigation filtrée par Espace, fil d'Ariane avec la chaîne de sites).
 
 **Navigation : jamais dans la TopBar.** Le menu déroulant, le fil d'Ariane, la lecture des entrées `topbar-nav-slot` et de
-l'Espace actif viennent de `@egen/esm-navigation-app`. Les apps fournissent leurs propres maillons de fil d'Ariane : voir son
+l'Espace actif viennent de `@egen-civitas/esm-navigation-app`. Les apps fournissent leurs propres maillons de fil d'Ariane : voir son
 README (store `egen-breadcrumb-context`).
 
-**Panneau latéral : jamais dans la TopBar.** Le bouton et le panneau (`staggered-menu-slot`) viennent de `@egen/esm-side-panel-app`.
+**Panneau latéral : jamais dans la TopBar.** Le bouton et le panneau (`staggered-menu-slot`) viennent de `@egen-civitas/esm-side-panel-app`.
 
-**Lanceur d'applications : jamais dans la TopBar.** Le bouton, le panneau, le séparateur et les liens externes (`externalRefLinks`) viennent de `@egen/esm-launcher-app` ; il lit le slot `app-menu-slot`. Il n'existe plus de panneau « Raccourcis » dans la TopBar : l'app `quick-access` passe par le rail droit.
+**Lanceur d'applications : jamais dans la TopBar.** Le bouton, le panneau, le séparateur et les liens externes (`externalRefLinks`) viennent de `@egen-civitas/esm-launcher-app` ; il lit le slot `app-menu-slot`. Il n'existe plus de panneau « Raccourcis » dans la TopBar : l'app `quick-access` passe par le rail droit.
 
-**Recherche : jamais dans la TopBar.** Le champ animé et sa destination (`search.path`) viennent de `@egen/esm-search-app`.
+**Recherche : jamais dans la TopBar.** Le champ animé et sa destination (`search.path`) viennent de `@egen-civitas/esm-search-app`.
 
 **Identité et session : jamais dans la TopBar.** Le menu utilisateur, le garde d'authentification et la redirection de la
-racine viennent de `@egen/esm-user-profile-app`.
+racine viennent de `@egen-civitas/esm-user-profile-app`.
 
 **Identité d'entreprise : jamais dans la TopBar.** Le logo (et le nom, le slogan) est injecté par l'app
-`@egen/esm-branding-app` comme extension du slot neutre `topbar-slot` (`meta.topbar` : niveau `main`, région gauche). Une région rend ses
+`@egen-civitas/esm-branding-app` comme extension du slot neutre `topbar-slot` (`meta.topbar` : niveau `main`, région gauche). Une région rend ses
 extensions dans UN SEUL ordre, trié par `order` (celui de `meta.topbar`, ou à défaut celui du `routes.json` de
 l'extension), les références `before` / `after` s'appliquant ensuite.
 

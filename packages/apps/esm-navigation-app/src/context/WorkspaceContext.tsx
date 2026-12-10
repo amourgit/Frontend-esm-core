@@ -8,7 +8,7 @@ import { buildNavItemsFromSlot } from '../utils/buildNavItemsFromSlot';
 // =============================================================================
 //  ESPACE ACTIF ET NAVIGATION DE CET ESPACE
 //
-//  L'Espace actif (et la liste des Espaces) appartiennent à `@egen/esm-spaces-sites-app` : ici, on le LIT dans son store
+//  L'Espace actif (et la liste des Espaces) appartiennent à `@egen-civitas/esm-spaces-sites-app` : ici, on le LIT dans son store
 //  partagé. La TopBar n'en connaît ni la liste, ni le choix. Elle en tire uniquement sa navigation, construite des entrées
 //  que les apps déclarent sur le slot `topbar-nav-slot`, filtrées pour l'Espace actif.
 // =============================================================================

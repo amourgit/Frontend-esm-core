@@ -1,4 +1,4 @@
-import { Button } from '@egen/ui-kit/components/ui/button';
+import { Button } from '@egen-civitas/ui-kit/components/ui/button';
 import {
   Dialog,
   DialogClose,
@@ -8,9 +8,9 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@egen/ui-kit/components/ui/dialog';
-import { Input } from '@egen/ui-kit/components/ui/input';
-import { Label } from '@egen/ui-kit/components/ui/label';
+} from '@egen-civitas/ui-kit/components/ui/dialog';
+import { Input } from '@egen-civitas/ui-kit/components/ui/input';
+import { Label } from '@egen-civitas/ui-kit/components/ui/label';
 
 export default function DialogCloseButton() {
   return (

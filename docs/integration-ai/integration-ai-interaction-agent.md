@@ -1979,8 +1979,8 @@ Chaque point de variation est une **interface** (P13) :
 | Framework | `@egen-civitas/esm-agent-testing` | Simulateur de canal et utilitaires de test (F1). |
 | Framework | `esm-styleguide/src/agent/` | Kit d'interface (F5). |
 | Framework | extension de `esm-embed-client` / `esm-embed-host` / `esm-embed-protocol` | Capacité `agent-tools`, routage par `frameId` (F7). |
-| Core | `@egen/esm-agent-app` | Panneau d'activité, indicateur, approbations, réglages (F6). |
-| Core | `@egen/esm-tutorials-app` | Bibliothèque de tutoriels (F9). |
+| Core | `@egen-civitas/esm-agent-app` | Panneau d'activité, indicateur, approbations, réglages (F6). |
+| Core | `@egen-civitas/esm-tutorials-app` | Bibliothèque de tutoriels (F9). |
 | Backend d'agents | Planificateur, Gateway, Journal, Moteur de rejeu | §11, §12, §16, §19. |
 | Backend | Atelier de rendu | §20.6. |
 | Transversal | Runtime Providers | §15. |

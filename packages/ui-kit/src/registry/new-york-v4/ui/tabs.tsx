@@ -6,7 +6,7 @@ import { cn } from 'cn';
 import { Tabs as TabsPrimitive } from 'radix-ui';
 
 // =============================================================================
-//  Tabs — « Liquid Waterline » (@egen/ui-kit, registry new-york-v4)
+//  Tabs — « Liquid Waterline » (@egen-civitas/ui-kit, registry new-york-v4)
 //
 //  Portage du LiquidNavbar « Waterline » (Nimbus UI) sur la primitive Radix
 //  Tabs : la liste EST la pilule d'eau, l'onglet actif est la goutte qui

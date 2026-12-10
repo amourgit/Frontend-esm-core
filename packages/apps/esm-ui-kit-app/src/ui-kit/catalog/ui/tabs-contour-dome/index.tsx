@@ -5,7 +5,7 @@ import type { UiKitComponentEntry, UiKitPropDoc, UiKitVariant } from '../../../k
 // =============================================================================
 //  tabs-contour-dome — « Contour Dome » — vitrine
 //
-//  Le composant vit dans @egen/ui-kit (registry/new-york-v4/ui/tabs-contour-dome.tsx).
+//  Le composant vit dans @egen-civitas/ui-kit (registry/new-york-v4/ui/tabs-contour-dome.tsx).
 //  Barre de sections en verre : une ligne court le long de la barre et s'élève en
 //  dôme autour de l'élément courant. Horizontale ou verticale, collée (sticky).
 //  Cette fiche rend la démo pilotable `TabsContourDomeShowcase` : toutes les props
@@ -318,7 +318,7 @@ const entry: UiKitComponentEntry = {
   component: TabsContourDomeShowcase as unknown as React.ComponentType<Record<string, unknown>>,
   defaultProps: {},
   variants,
-  usage: `import { TabsContourDome, useSectionSpy } from '@egen/ui-kit/components/ui/tabs-contour-dome';
+  usage: `import { TabsContourDome, useSectionSpy } from '@egen-civitas/ui-kit/components/ui/tabs-contour-dome';
 
 const SECTIONS = [
   { id: 'overview', label: 'Aperçu', href: '#overview', icon: <HomeIcon /> },

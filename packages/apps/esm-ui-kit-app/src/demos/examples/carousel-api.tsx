@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 
-import { Card, CardContent } from '@egen/ui-kit/components/ui/card';
+import { Card, CardContent } from '@egen-civitas/ui-kit/components/ui/card';
 import {
   Carousel,
   CarouselContent,
@@ -10,7 +10,7 @@ import {
   CarouselNext,
   CarouselPrevious,
   type CarouselApi,
-} from '@egen/ui-kit/components/ui/carousel';
+} from '@egen-civitas/ui-kit/components/ui/carousel';
 
 export default function CarouselDApiDemo() {
   const [api, setApi] = React.useState<CarouselApi>();

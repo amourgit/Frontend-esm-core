@@ -15,7 +15,7 @@ import {
 import { cn } from 'cn';
 
 // =============================================================================
-//  Tabs — « Contour Dome » (@egen/ui-kit, registry new-york-v4)
+//  Tabs — « Contour Dome » (@egen-civitas/ui-kit, registry new-york-v4)
 //
 //  Portage de « Liquid Glass Contour Navigation » (MIT, Troy Lorents /
 //  AutomateFlows) sur l'architecture du kit. Barre de sections pour pages

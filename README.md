@@ -14,24 +14,24 @@ This repository contains the application-specific frontend modules for ESM Core.
 
 A set of frontend modules provides the core technical functionality of the application.
 
-- [@egen/esm-devtools-app](packages/apps/esm-devtools-app)
-- [@egen/esm-notifications-app](packages/apps/esm-notifications-app)
-- [@egen/esm-settings-app](packages/apps/esm-settings-app)
-- [@egen/esm-help-menu-app](packages/apps/esm-help-menu-app)
-- [@egen/esm-implementer-tools-app](packages/apps/esm-implementer-tools-app)
-- [@egen/esm-login-app](packages/apps/esm-login-app)
-- [@egen/esm-search-app](packages/apps/esm-search-app)
-- [@egen/esm-launcher-app](packages/apps/esm-launcher-app)
-- [@egen/esm-side-panel-app](packages/apps/esm-side-panel-app)
-- [@egen/esm-navigation-app](packages/apps/esm-navigation-app)
-- [@egen/esm-primary-navigation-app](packages/apps/esm-primary-navigation-app)
-- [@egen/esm-offline-tools-app](packages/apps/esm-offline-tools-app)
-- [@egen/esm-branding-app](packages/apps/esm-branding-app)
-- [@egen/esm-user-profile-app](packages/apps/esm-user-profile-app)
-- [@egen/esm-spaces-sites-app](packages/apps/esm-spaces-sites-app)
-- [@egen/esm-language-app](packages/apps/esm-language-app)
-- [@egen/esm-appearance-app](packages/apps/esm-appearance-app)
-- [@egen/esm-clock-app](packages/apps/esm-clock-app)
+- [@egen-civitas/esm-devtools-app](packages/apps/esm-devtools-app)
+- [@egen-civitas/esm-notifications-app](packages/apps/esm-notifications-app)
+- [@egen-civitas/esm-settings-app](packages/apps/esm-settings-app)
+- [@egen-civitas/esm-help-menu-app](packages/apps/esm-help-menu-app)
+- [@egen-civitas/esm-implementer-tools-app](packages/apps/esm-implementer-tools-app)
+- [@egen-civitas/esm-login-app](packages/apps/esm-login-app)
+- [@egen-civitas/esm-search-app](packages/apps/esm-search-app)
+- [@egen-civitas/esm-launcher-app](packages/apps/esm-launcher-app)
+- [@egen-civitas/esm-side-panel-app](packages/apps/esm-side-panel-app)
+- [@egen-civitas/esm-navigation-app](packages/apps/esm-navigation-app)
+- [@egen-civitas/esm-primary-navigation-app](packages/apps/esm-primary-navigation-app)
+- [@egen-civitas/esm-offline-tools-app](packages/apps/esm-offline-tools-app)
+- [@egen-civitas/esm-branding-app](packages/apps/esm-branding-app)
+- [@egen-civitas/esm-user-profile-app](packages/apps/esm-user-profile-app)
+- [@egen-civitas/esm-spaces-sites-app](packages/apps/esm-spaces-sites-app)
+- [@egen-civitas/esm-language-app](packages/apps/esm-language-app)
+- [@egen-civitas/esm-appearance-app](packages/apps/esm-appearance-app)
+- [@egen-civitas/esm-clock-app](packages/apps/esm-clock-app)
 
 ## Development
 
@@ -90,7 +90,7 @@ This will spin up a development server with hot module reloading so any changes 
 
 ### Running the tooling
 
-The `egen` CLI lives in this monorepo at `packages/tooling/egen` (`@egen/egen`, workspace). Just run it directly:
+The `egen` CLI lives in this monorepo at `packages/tooling/egen` (`@egen-civitas/egen`, workspace). Just run it directly:
 
 ```sh
 yarn run:egen --help
@@ -258,5 +258,5 @@ Une Gateway centrale peut gérer ces domaines, mais chacun pointe vers son propr
 infrastructure constituent le périmètre organisationnel d'exécution ; l'instance n'a besoin d'aucune sélection, résolution ou
 identification de tenant pour démarrer.
 
-L'organisation **interne** à une instance reste portée par les **Espaces** et les **Sites** (`@egen/esm-spaces-sites-app`, variables
+L'organisation **interne** à une instance reste portée par les **Espaces** et les **Sites** (`@egen-civitas/esm-spaces-sites-app`, variables
 `EGEN_CTX_*`), et l'identité par l'authentification de l'instance (Keycloak). Voir `docs/architecture-espace-site/`.

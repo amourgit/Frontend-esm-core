@@ -3,7 +3,7 @@ import { cn } from 'cn';
 import { ensureGlassFieldStyles } from './glass-field';
 
 // =============================================================================
-//  Input — « verre dépoli » (@egen/ui-kit, registry new-york-v4)
+//  Input — « verre dépoli » (@egen-civitas/ui-kit, registry new-york-v4)
 //
 //  Structure : wrap > surface (.egen-glass-input) > input (.egen-glass-input-field).
 //  La surface porte tout le verre (background, backdrop-filter, ombres,

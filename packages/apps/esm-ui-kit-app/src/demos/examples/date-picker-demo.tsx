@@ -5,9 +5,9 @@ import { cn } from 'cn';
 import { format } from 'date-fns';
 import { CalendarIcon } from 'lucide-react';
 
-import { Button } from '@egen/ui-kit/components/ui/button';
-import { Calendar } from '@egen/ui-kit/components/ui/calendar';
-import { Popover, PopoverContent, PopoverTrigger } from '@egen/ui-kit/components/ui/popover';
+import { Button } from '@egen-civitas/ui-kit/components/ui/button';
+import { Calendar } from '@egen-civitas/ui-kit/components/ui/calendar';
+import { Popover, PopoverContent, PopoverTrigger } from '@egen-civitas/ui-kit/components/ui/popover';
 
 export default function DatePickerDemo() {
   const [date, setDate] = React.useState<Date>();

@@ -1,6 +1,6 @@
 import { IconBrandJavascript, IconCopy, IconCornerDownLeft, IconRefresh } from '@tabler/icons-react';
 
-import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupText, InputGroupTextarea } from '@egen/ui-kit/components/ui/input-group';
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupText, InputGroupTextarea } from '@egen-civitas/ui-kit/components/ui/input-group';
 
 export default function InputGroupTextareaExample() {
   return (

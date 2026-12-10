@@ -1,8 +1,8 @@
 import { PlusIcon } from 'lucide-react';
 
-import { Avatar, AvatarFallback, AvatarImage } from '@egen/ui-kit/components/ui/avatar';
-import { Button } from '@egen/ui-kit/components/ui/button';
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@egen/ui-kit/components/ui/empty';
+import { Avatar, AvatarFallback, AvatarImage } from '@egen-civitas/ui-kit/components/ui/avatar';
+import { Button } from '@egen-civitas/ui-kit/components/ui/button';
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@egen-civitas/ui-kit/components/ui/empty';
 
 export default function EmptyAvatarGroup() {
   return (

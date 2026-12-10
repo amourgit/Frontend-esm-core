@@ -36,7 +36,7 @@ external-apps.json ──► yarn external:sync ──► external-apps/        
 
 ## 2 bis. Troisième sorte : apps embarquées (`embed`, protocole v2)
 
-> Spécification : [17](17-sdk-embed-protocole-v2.md) · plan : [18](18-plan-phases-sdk-embed.md). **Voie unique pour les apps en iframe** (décision du 2026-11-26) : les enveloppes « wrapper » par app et le pont 1.1 sont **retirés** (plan P8 : Framework #160, Core, dépôts des trois apps). **Livré (phase P5) : outillage + app générique `packages/apps/esm-embed-app` (`@egen/esm-embed-app`).**
+> Spécification : [17](17-sdk-embed-protocole-v2.md) · plan : [18](18-plan-phases-sdk-embed.md). **Voie unique pour les apps en iframe** (décision du 2026-11-26) : les enveloppes « wrapper » par app et le pont 1.1 sont **retirés** (plan P8 : Framework #160, Core, dépôts des trois apps). **Livré (phase P5) : outillage + app générique `packages/apps/esm-embed-app` (`@egen-civitas/esm-embed-app`).**
 
 Une app embarquée est une application **autonome dans une iframe** (Next.js, Penpot, tweakcn…). Elle n'a **aucun bundle** et **aucun paquet « wrapper »** : elle **publie elle-même sa déclaration** `egen-config.json` à la racine de son URL (manifeste + configuration publique + droits d'iframe demandés), et l'opérateur approuve les droits dans `external-apps.json` — qui reste le **second recours** si l'app n'a pas publié son fichier (doc 17 §7).
 
@@ -61,7 +61,7 @@ Le bloc `iframe` des grants est le **plafond** des droits `sandbox`/`allow` de l
 | `yarn external:sync` | Récupère le manifeste (URL https ou chemin local), le **valide**, l'écrit figé dans `external-apps/embed/manifests/`, inscrit dans le verrou : version, empreintes SHA-256 (figé et source), plafond approuvé, limites, `config` |
 | `yarn external:check` | Détecte la **dérive** : le manifeste publié a changé depuis la synchronisation → code 1 |
 | démarrage de `serve-prod` | Revérifie l'empreinte du manifeste figé, valide manifeste + plafond, refuse une **route déjà prise** (page du Core ou autre app embarquée) ou un nom déjà pris |
-| registry | **Fusionne** une page par app et une extension par contribution **approuvée** (`extensionView`, `railPanel` ou `navEntry`, doc 17 §5 bis) dans le registry de l'app générique `@egen/esm-embed-app` ; publie `<spa>/embed-apps.json` (manifestes, plafonds, `config`, contributions ; `no-store`) |
+| registry | **Fusionne** une page par app et une extension par contribution **approuvée** (`extensionView`, `railPanel` ou `navEntry`, doc 17 §5 bis) dans le registry de l'app générique `@egen-civitas/esm-embed-app` ; publie `<spa>/embed-apps.json` (manifestes, plafonds, `config`, contributions ; `no-store`) |
 | navigateur | L'app générique (`esm-embed-app`) retrouve l'entrée par la route, calcule les **grants effectifs** (`effectiveGrants` du protocole : demandé ∩ approuvé) et monte l'hôte `esm-embed-host` |
 
 **Toasts** : le Core affiche les notifications des apps embarquées (attribuées à l'app, dédoublonnées par `id`, plafonnées) ; politique par app dans le grant `notifications` : `exclusive` (défaut : le Core affiche seul, l'app n'affiche pas les siens) et `rate` (doc 17 §5 ter).
@@ -111,7 +111,7 @@ Configuration runtime des apps (`serve-prod`) : `EGEN_CONFIG_FILE` (fichier JSON
 
 ## 5. Ce que doit fournir l'équipe de l'app externe
 
-Voir 05 §2–3 et le contrat de 01 §2. En pratique : un paquet npm (ou tarball) dont le dossier `dirname(browser)` contient le bundle **et** `routes.json` ; `"files": ["dist"]` ; build par `@egen/egen` (React) ou config équivalente (Vue/Angular, voir 06).
+Voir 05 §2–3 et le contrat de 01 §2. En pratique : un paquet npm (ou tarball) dont le dossier `dirname(browser)` contient le bundle **et** `routes.json` ; `"files": ["dist"]` ; build par `@egen-civitas/egen` (React) ou config équivalente (Vue/Angular, voir 06).
 
 ## 6. Limites connues
 

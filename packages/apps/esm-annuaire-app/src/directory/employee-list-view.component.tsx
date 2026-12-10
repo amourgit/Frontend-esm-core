@@ -1,7 +1,7 @@
 import React from 'react';
 import { Phone, Mail, MapPin, QrCode, ExternalLink } from 'lucide-react';
 import { type DirectoryEmployee } from '../data/directory-data';
-import { playXboxSound } from '@egen/ui-kit/internal';
+import { playXboxSound } from '@egen-civitas/ui-kit/internal';
 
 interface EmployeeListViewProps {
   employees: DirectoryEmployee[];

@@ -1,5 +1,5 @@
 import React from 'react';
-import { StructuredList, StructuredListBody, StructuredListCell, StructuredListRow } from '@egen/ui-kit/internal';
+import { StructuredList, StructuredListBody, StructuredListCell, StructuredListRow } from '@egen-civitas/ui-kit/internal';
 import styles from './layout.styles.module.css';
 
 export interface SubtreeProps {

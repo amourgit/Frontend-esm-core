@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 
-import { Button } from '@egen/ui-kit/components/ui/button';
+import { Button } from '@egen-civitas/ui-kit/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -11,7 +11,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@egen/ui-kit/components/ui/dropdown-menu';
+} from '@egen-civitas/ui-kit/components/ui/dropdown-menu';
 
 export default function DropdownMenuRadioGroupDemo() {
   const [position, setPosition] = React.useState('bottom');

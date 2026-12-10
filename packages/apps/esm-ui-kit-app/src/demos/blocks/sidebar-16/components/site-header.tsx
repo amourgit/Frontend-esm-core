@@ -10,10 +10,10 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from '@egen/ui-kit/components/ui/breadcrumb';
-import { Button } from '@egen/ui-kit/components/ui/button';
-import { Separator } from '@egen/ui-kit/components/ui/separator';
-import { useSidebar } from '@egen/ui-kit/components/ui/sidebar';
+} from '@egen-civitas/ui-kit/components/ui/breadcrumb';
+import { Button } from '@egen-civitas/ui-kit/components/ui/button';
+import { Separator } from '@egen-civitas/ui-kit/components/ui/separator';
+import { useSidebar } from '@egen-civitas/ui-kit/components/ui/sidebar';
 
 export function SiteHeader() {
   const { toggleSidebar } = useSidebar();

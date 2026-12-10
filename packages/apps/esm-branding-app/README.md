@@ -1,4 +1,4 @@
-# @egen/esm-branding-app
+# @egen-civitas/esm-branding-app
 
 Identité de l'entreprise qui déploie la solution : logo, nom, description. C'est l'app qui **injecte ces éléments dans
 la TopBar** ; la TopBar elle-même ne contient ni logo ni nom d'entreprise.

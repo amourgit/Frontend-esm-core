@@ -2,7 +2,7 @@
 
 import { ChevronDownIcon, LifeBuoyIcon, SendIcon } from 'lucide-react';
 
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@egen/ui-kit/components/ui/collapsible';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@egen-civitas/ui-kit/components/ui/collapsible';
 import {
   Sidebar,
   SidebarContent,
@@ -13,7 +13,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
-} from '@egen/ui-kit/components/ui/sidebar';
+} from '@egen-civitas/ui-kit/components/ui/sidebar';
 
 export default function AppSidebar() {
   return (

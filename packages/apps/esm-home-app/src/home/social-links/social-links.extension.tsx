@@ -1,5 +1,5 @@
 import React from 'react';
-import { Section } from '@egen/ui-kit';
+import { Section } from '@egen-civitas/ui-kit';
 import { SocialLinks } from './social-links.component';
 import { socialLinkRows } from './social-links.data';
 

@@ -6,9 +6,9 @@ import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import * as z from 'zod';
 
-import { Button } from '@egen/ui-kit/components/ui/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@egen/ui-kit/components/ui/card';
-import { Checkbox } from '@egen/ui-kit/components/ui/checkbox';
+import { Button } from '@egen-civitas/ui-kit/components/ui/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@egen-civitas/ui-kit/components/ui/card';
+import { Checkbox } from '@egen-civitas/ui-kit/components/ui/checkbox';
 import {
   Field,
   FieldDescription,
@@ -18,7 +18,7 @@ import {
   FieldLegend,
   FieldSeparator,
   FieldSet,
-} from '@egen/ui-kit/components/ui/field';
+} from '@egen-civitas/ui-kit/components/ui/field';
 
 const tasks = [
   {

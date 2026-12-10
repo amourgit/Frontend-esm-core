@@ -492,7 +492,7 @@ async function withServer({ embedAppBuilt }, fn) {
     writeFileSync(join(root, 'packages/apps', dir, `dist/${dir}.js`), 'var x;');
     writeFileSync(join(root, 'packages/apps', dir, 'src/routes.json'), JSON.stringify({ pages }));
   };
-  mkApp('esm-int-app', '@egen/esm-int-app', [{ component: 'root', route: 'int' }]);
+  mkApp('esm-int-app', '@egen-civitas/esm-int-app', [{ component: 'root', route: 'int' }]);
   if (embedAppBuilt) mkApp('esm-embed-app', EMBED_APP_NAME, []);
   mkdirSync(join(root, 'shell'));
   writeFileSync(join(root, 'shell/index.html'), '<html><script>initializeSpa({})</script></html>');
@@ -517,7 +517,7 @@ test('serve-prod : fusionne les pages embarquées dans le registry de l’app g�
     const reg = await (await fetch(`${base}/routes.registry.json`)).json();
     assert.deepEqual(reg[EMBED_APP_NAME].pages, [{ component: 'root', route: 'studio', online: true, offline: false }]);
     assert.deepEqual(reg[EMBED_APP_NAME].extensions.map((e) => e.component).sort(), ['extensionView', 'navEntry', 'railPanel']);
-    assert.deepEqual(reg['@egen/esm-int-app'].pages.map((p) => p.route), ['int']);
+    assert.deepEqual(reg['@egen-civitas/esm-int-app'].pages.map((p) => p.route), ['int']);
     const cfgRes = await fetch(`${base}/embed-apps.json`);
     assert.equal(cfgRes.headers.get('cache-control'), 'no-store');
     const cfg = await cfgRes.json();

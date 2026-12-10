@@ -11,7 +11,7 @@ import {
   SendIcon,
 } from 'lucide-react';
 
-import { Button } from '@egen/ui-kit/components/ui/button';
+import { Button } from '@egen-civitas/ui-kit/components/ui/button';
 import {
   Sidebar,
   SidebarContent,
@@ -23,7 +23,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
-} from '@egen/ui-kit/components/ui/sidebar';
+} from '@egen-civitas/ui-kit/components/ui/sidebar';
 
 const projects = [
   {

@@ -1,5 +1,5 @@
-import { Checkbox } from '@egen/ui-kit/components/ui/checkbox';
-import { Field, FieldDescription, FieldGroup, FieldLabel, FieldSeparator, FieldSet } from '@egen/ui-kit/components/ui/field';
+import { Checkbox } from '@egen-civitas/ui-kit/components/ui/checkbox';
+import { Field, FieldDescription, FieldGroup, FieldLabel, FieldSeparator, FieldSet } from '@egen-civitas/ui-kit/components/ui/field';
 
 export default function FieldGroupExample() {
   return (

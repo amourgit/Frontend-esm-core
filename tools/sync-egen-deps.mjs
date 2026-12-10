@@ -3,8 +3,8 @@
 // sur la dernière version publiée sur npm.
 //   node tools/sync-egen-deps.mjs          -> réécrit les package.json (puis lancer `yarn install`)
 //   node tools/sync-egen-deps.mjs --check  -> n'écrit rien, échoue si une plage n'est pas à jour
-//   node tools/sync-egen-deps.mjs --ignore @egen-civitas/esm-theme,@egen/ui-kit
-//   node tools/sync-egen-deps.mjs --ignore=@egen-civitas/esm-theme --ignore=@egen/ui-kit
+//   node tools/sync-egen-deps.mjs --ignore @egen-civitas/esm-theme,@egen-civitas/ui-kit
+//   node tools/sync-egen-deps.mjs --ignore=@egen-civitas/esm-theme --ignore=@egen-civitas/ui-kit
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -41,8 +41,8 @@ for (const dir of ['packages/apps', 'packages/shell', 'packages/tooling', 'packa
 }
 
 const docs = new Map(files.map((f) => [f, readFileSync(f, 'utf8')]));
-// Workspaces du Core qui portent le scope @egen-civitas/* (ex. @egen/egen,
-// @egen/esm-app-shell) : ils existent aussi sur npm, mais ici ce sont des
+// Workspaces du Core qui portent le scope @egen-civitas/* (ex. @egen-civitas/egen,
+// @egen-civitas/esm-app-shell) : ils existent aussi sur npm, mais ici ce sont des
 // paquets du dépôt référencés en `workspace:*` — ni comparés au « latest » npm,
 // ni passés à `yarn up -R`.
 const localNames = new Set();

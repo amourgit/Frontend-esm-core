@@ -2,7 +2,7 @@
 
 import { Bar, BarChart, CartesianGrid, XAxis } from 'recharts';
 
-import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@egen/ui-kit/components/ui/chart';
+import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@egen-civitas/ui-kit/components/ui/chart';
 
 const chartData = [
   { month: 'January', desktop: 186, mobile: 80 },

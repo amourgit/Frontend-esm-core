@@ -1,5 +1,5 @@
-import { Calendar } from '@egen/ui-kit/components/ui/calendar';
-import { SidebarGroup, SidebarGroupContent } from '@egen/ui-kit/components/ui/sidebar';
+import { Calendar } from '@egen-civitas/ui-kit/components/ui/calendar';
+import { SidebarGroup, SidebarGroupContent } from '@egen-civitas/ui-kit/components/ui/sidebar';
 
 export function DatePicker() {
   return (

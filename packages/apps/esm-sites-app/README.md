@@ -1,4 +1,4 @@
-# @egen/esm-sites-app
+# @egen-civitas/esm-sites-app
 
 Application **Sites** : choix d'un site/direction (carrousel, recherche, filtres) puis espace du site.
 Tous les composants visuels viennent de la catégorie `sites` de `@egen-civitas/esm-styleguide` ; l'app ne

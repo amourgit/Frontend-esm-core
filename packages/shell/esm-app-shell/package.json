@@ -1,5 +1,5 @@
 {
-  "name": "@egen/esm-app-shell",
+  "name": "@egen-civitas/esm-app-shell",
   "version": "5.0.1",
   "license": "MPL-2.0",
   "files": [
@@ -56,7 +56,7 @@
     "@egen-civitas/esm-theme": "^3.0.0",
     "@egen-civitas/esm-translations": "^1.0.5",
     "@egen-civitas/esm-utils": "^2.0.2",
-    "@egen/ui-kit": "workspace:*",
+    "@egen-civitas/ui-kit": "workspace:*",
     "@internationalized/date": "^3.8.0",
     "@rspack/cli": "1.7.12",
     "@rspack/core": "1.7.12",

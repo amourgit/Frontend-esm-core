@@ -14,7 +14,7 @@ import {
   TableHeader,
   TableRow,
   TextLink,
-} from '@egen/ui-kit/internal';
+} from '@egen-civitas/ui-kit/internal';
 import {
   beginEditSynchronizationItem,
   canBeginEditSynchronizationItemsOfType,

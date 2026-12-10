@@ -1,10 +1,10 @@
-# @egen/ui-kit
+# @egen-civitas/ui-kit
 
 Bibliothèque de composants React réutilisables du core EGEN — le « styleguide applicatif ».
 
 Elle complète `@egen-civitas/esm-styleguide` (primitives stables) : ici vivent les composants
 métier et les imports open-source, organisés par catégorie, consommables par n'importe quelle
-app via `import { ... } from '@egen/ui-kit'`.
+app via `import { ... } from '@egen-civitas/ui-kit'`.
 
 ## Structure
 
@@ -42,10 +42,10 @@ clair + sombre, mode `.dark`, surcharges) :
 
 | Cas | Ce qu'il faut faire |
 | --- | --- |
-| App interne du core | Rien — le shell a déjà appelé `setupTheme()` (singleton). Utiliser `getThemeMode()` / `toggleThemeMode()` depuis `@egen/ui-kit/theme` si besoin. |
-| Application externe (Storybook…) | `import { setupUiKitTheme } from '@egen/ui-kit/theme'` puis `await setupUiKitTheme({ app: 'mon-app' })` au démarrage. Si l'app est servie à la **même origine** que le Core, `GET /api/theme` renvoie le thème résolu de la session (tenant, utilisateur, surcharges) — le thème courant exact. Sinon, le thème de repli embarqué dans esm-theme s'applique. |
+| App interne du core | Rien — le shell a déjà appelé `setupTheme()` (singleton). Utiliser `getThemeMode()` / `toggleThemeMode()` depuis `@egen-civitas/ui-kit/theme` si besoin. |
+| Application externe (Storybook…) | `import { setupUiKitTheme } from '@egen-civitas/ui-kit/theme'` puis `await setupUiKitTheme({ app: 'mon-app' })` au démarrage. Si l'app est servie à la **même origine** que le Core, `GET /api/theme` renvoie le thème résolu de la session (tenant, utilisateur, surcharges) — le thème courant exact. Sinon, le thème de repli embarqué dans esm-theme s'applique. |
 
-`@egen/ui-kit/theme` ré-exporte l'API complète d'esm-theme (`setupTheme`,
+`@egen-civitas/ui-kit/theme` ré-exporte l'API complète d'esm-theme (`setupTheme`,
 `getTheme`, `getThemeMode`, `setThemeMode`, `toggleThemeMode`, `reloadTheme`,
 `ThemeStylesRuntime`, `defaultThemeStyles`, `themeStylesToCss`, types).
 
@@ -55,7 +55,7 @@ clair + sombre, mode `.dark`, surcharges) :
 n'ont pas `@egen-civitas/tailwind-preset` (Storybook, app externe) :
 
 ```ts
-import '@egen/ui-kit/egen.tw.css';   // une fois, avant les composants
+import '@egen-civitas/ui-kit/egen.tw.css';   // une fois, avant les composants
 ```
 
 Elle génère les utilitaires des composants du kit (`@source "./dist"`) et les
@@ -66,11 +66,11 @@ utilisent le preset du framework et ajoutent `@source` vers `ui-kit/dist`
 ## Consommer
 
 ```ts
-import { DataTable } from '@egen/ui-kit';                                     // composant promu (barrel)
-import { DataTable } from '@egen/ui-kit/components/data/data-table';          // idem, sous-chemin explicite
-import { Badge } from '@egen/ui-kit/components/ui/badge';                     // section 'ui' du registry
-import { Button } from '@egen/ui-kit/registry/new-york-v4/ui/button';         // source registry brute
-import { useMediaQuery } from '@egen/ui-kit/hooks/use-media-query';           // hook
+import { DataTable } from '@egen-civitas/ui-kit';                                     // composant promu (barrel)
+import { DataTable } from '@egen-civitas/ui-kit/components/data/data-table';          // idem, sous-chemin explicite
+import { Badge } from '@egen-civitas/ui-kit/components/ui/badge';                     // section 'ui' du registry
+import { Button } from '@egen-civitas/ui-kit/registry/new-york-v4/ui/button';         // source registry brute
+import { useMediaQuery } from '@egen-civitas/ui-kit/hooks/use-media-query';           // hook
 ```
 
 | Sous-chemin | Contenu |
@@ -89,9 +89,9 @@ Promotion : déplacer `components/<cat>/<slug>.ts` vers sa catégorie et ajouter
 ## Build & publication
 
 ```bash
-yarn workspace @egen/ui-kit build     # swc → dist + tsc → .d.ts (comme esm-styleguide)
-yarn workspace @egen/ui-kit test      # vitest
-yarn workspace @egen/ui-kit typescript
+yarn workspace @egen-civitas/ui-kit build     # swc → dist + tsc → .d.ts (comme esm-styleguide)
+yarn workspace @egen-civitas/ui-kit test      # vitest
+yarn workspace @egen-civitas/ui-kit typescript
 ```
 
 `dist/` est généré (gitignoré) ; `files`/`exports`/`publishConfig.access:
@@ -101,46 +101,48 @@ client. `prepack` lance le build automatiquement.
 ## Importer des composants open-source
 
 ```bash
-yarn workspace @egen/ui-kit add:component <source> <item> [--category=<cat>] [--name=<slug>]
-yarn workspace @egen/ui-kit add:component <source> --all               # tout le registry, rangé par section
-yarn workspace @egen/ui-kit add:component <source> --list=items.json   # liste locale
+yarn workspace @egen-civitas/ui-kit add:component <source> <item> [--category=<cat>] [--name=<slug>]
+yarn workspace @egen-civitas/ui-kit add:component <source> --all               # tout le registry, rangé par section
+yarn workspace @egen-civitas/ui-kit add:component <source> --list=items.json   # liste locale
 ```
 
 - `<source>` : nom d'une entrée de `sources.json` (`shadcn`) ou URL de registry.
 - Format accepté : registry shadcn `{ files: [{ path, content }] }`.
 - Les items dépendant de `next/*` sont ignorés (incompatibles MF).
-- Le script affiche les dépendances npm requises → `yarn workspace @egen/ui-kit add …`.
+- Le script affiche les dépendances npm requises → `yarn workspace @egen-civitas/ui-kit add …`.
 - Un stub de vitrine est généré dans `esm-ui-kit-app/src/ui-kit/catalog/<cat>/<slug>/`.
 
 ## Vitrine de test
 
-`@egen/esm-ui-kit-app` (route `ui-kit`) consomme le package comme n'importe quelle app :
+`@egen-civitas/esm-ui-kit-app` (route `ui-kit`) consomme le package comme n'importe quelle app :
 le `catalog/` contient les entrées de démonstration (données mocks, actions, variantes,
 atelier JSON de props) auto-découvertes par `import.meta.glob`.
 
 ## Migrer une app depuis `components/autres/*`
 
 ```sh
-node node_modules/@egen/ui-kit/scripts/migrate-autres.mjs src            # --dry-run pour prévisualiser
+node node_modules/@egen-civitas/ui-kit/scripts/migrate-autres.mjs src            # --dry-run pour prévisualiser
 ```
 
 ## Distribution
 
 | Consommateur | Mode | Comment |
 |---|---|---|
-| App du Core | paquet workspace | `@egen/ui-kit` (sans état) et `@egen/ui-kit/internal` (runtime, singleton fourni par le shell) |
-| App externe | dépendance npm | mêmes surfaces ; preset `@egen/egen/default-rspack-config` pour partager le runtime |
+| App du Core | paquet workspace | `@egen-civitas/ui-kit` (sans état) et `@egen-civitas/ui-kit/internal` (runtime, singleton fourni par le shell) |
+| App externe | dépendance npm | mêmes surfaces ; preset `@egen-civitas/egen/default-rspack-config` pour partager le runtime |
 | App externe | copie des sources (primitives) | registry shadcn généré dans `dist/r/` |
 
 Mode copie, dans le `components.json` de l'app :
 
 ```json
-{ "registries": { "@egen": "https://<hébergement de dist/r>/{name}.json" } }
+{ "registries": { "@egen": "https://cdn.jsdelivr.net/npm/@egen-civitas/ui-kit@0/dist/r/{name}.json" } }
 ```
 
+Le registre est servi par npm (via jsDelivr) : il est versionné avec le paquet, `@0` suit les mises à jour compatibles.
+
 ```sh
-npx shadcn@latest add @egen/button
-npx shadcn@latest add @egen/theme    # optionnel : couleurs EGEN (écrase les variables de l'app)
+npx shadcn@latest add @egen-civitas/button
+npx shadcn@latest add @egen-civitas/theme    # optionnel : couleurs EGEN (écrase les variables de l'app)
 ```
 
 ## Couches

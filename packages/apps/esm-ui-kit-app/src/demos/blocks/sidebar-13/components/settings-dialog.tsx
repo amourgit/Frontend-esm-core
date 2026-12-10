@@ -23,9 +23,9 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from '@egen/ui-kit/components/ui/breadcrumb';
-import { Button } from '@egen/ui-kit/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@egen/ui-kit/components/ui/dialog';
+} from '@egen-civitas/ui-kit/components/ui/breadcrumb';
+import { Button } from '@egen-civitas/ui-kit/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@egen-civitas/ui-kit/components/ui/dialog';
 import {
   Sidebar,
   SidebarContent,
@@ -35,7 +35,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
-} from '@egen/ui-kit/components/ui/sidebar';
+} from '@egen-civitas/ui-kit/components/ui/sidebar';
 
 const data = {
   nav: [

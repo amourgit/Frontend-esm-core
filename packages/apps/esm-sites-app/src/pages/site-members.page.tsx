@@ -1,5 +1,5 @@
 import React from 'react';
-import { SiteMembersPanel } from '@egen/ui-kit/internal';
+import { SiteMembersPanel } from '@egen-civitas/ui-kit/internal';
 import { SITE_MEMBERS, SITE_TEAMS } from '../data/sites-data';
 import { useSiteOutlet } from './site-context';
 

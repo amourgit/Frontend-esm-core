@@ -2,8 +2,8 @@
 
 import { useState } from 'react';
 
-import { Field, FieldDescription, FieldTitle } from '@egen/ui-kit/components/ui/field';
-import { Slider } from '@egen/ui-kit/components/ui/slider';
+import { Field, FieldDescription, FieldTitle } from '@egen-civitas/ui-kit/components/ui/field';
+import { Slider } from '@egen-civitas/ui-kit/components/ui/slider';
 
 export default function FieldSlider() {
   const [value, setValue] = useState([200, 800]);

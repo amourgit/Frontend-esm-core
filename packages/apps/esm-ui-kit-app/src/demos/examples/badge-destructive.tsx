@@ -1,4 +1,4 @@
-import { Badge } from '@egen/ui-kit/components/ui/badge';
+import { Badge } from '@egen-civitas/ui-kit/components/ui/badge';
 
 export default function BadgeDestructive() {
   return <Badge variant="destructive">Destructive</Badge>;

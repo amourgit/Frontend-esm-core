@@ -8,7 +8,7 @@ import {
   useSectionSpy,
   type TabsContourDomeProps,
   type TabsContourItem,
-} from '@egen/ui-kit/components/ui/tabs-contour-dome';
+} from '@egen-civitas/ui-kit/components/ui/tabs-contour-dome';
 
 // =============================================================================
 //  TabsContourDomeShowcase — démo pilotable par props de « Tabs Contour Dome »

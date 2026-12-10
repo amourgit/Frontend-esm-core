@@ -4,7 +4,7 @@ import * as React from 'react';
 import { ArchiveX, Command, File, Inbox, Send, Trash2 } from 'lucide-react';
 
 import { NavUser } from './nav-user';
-import { Label } from '@egen/ui-kit/components/ui/label';
+import { Label } from '@egen-civitas/ui-kit/components/ui/label';
 import {
   Sidebar,
   SidebarContent,
@@ -17,8 +17,8 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
-} from '@egen/ui-kit/components/ui/sidebar';
-import { Switch } from '@egen/ui-kit/components/ui/switch';
+} from '@egen-civitas/ui-kit/components/ui/sidebar';
+import { Switch } from '@egen-civitas/ui-kit/components/ui/switch';
 
 // This is sample data
 const data = {

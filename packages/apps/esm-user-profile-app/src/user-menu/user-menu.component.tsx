@@ -1,9 +1,9 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { MenuDivider, MenuList } from '@egen/ui-kit/internal';
+import { MenuDivider, MenuList } from '@egen-civitas/ui-kit/internal';
 import { ExtensionSlot, useAssignedExtensions, useSession } from '@egen-civitas/esm-framework';
-import { StaggeredDropdown } from '@egen/ui-kit';
-import { Card } from '@egen/ui-kit/components/ui/card';
+import { StaggeredDropdown } from '@egen-civitas/ui-kit';
+import { Card } from '@egen-civitas/ui-kit/components/ui/card';
 import styles from './user-menu.module.css';
 
 // =============================================================================

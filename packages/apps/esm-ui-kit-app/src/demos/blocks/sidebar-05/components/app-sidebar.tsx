@@ -2,7 +2,7 @@ import * as React from 'react';
 import { GalleryVerticalEnd, Minus, Plus } from 'lucide-react';
 
 import { SearchForm } from './search-form';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@egen/ui-kit/components/ui/collapsible';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@egen-civitas/ui-kit/components/ui/collapsible';
 import {
   Sidebar,
   SidebarContent,
@@ -15,7 +15,7 @@ import {
   SidebarMenuSubButton,
   SidebarMenuSubItem,
   SidebarRail,
-} from '@egen/ui-kit/components/ui/sidebar';
+} from '@egen-civitas/ui-kit/components/ui/sidebar';
 
 // This is sample data.
 const data = {

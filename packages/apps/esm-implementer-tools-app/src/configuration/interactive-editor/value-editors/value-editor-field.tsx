@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import uniqueId from 'lodash-es/uniqueId';
-import { Checkbox, TextInput } from '@egen/ui-kit/internal';
+import { Checkbox, TextInput } from '@egen-civitas/ui-kit/internal';
 import { Type } from '@egen-civitas/esm-framework';
 import type { ConfigValueDescriptor } from '../editable-value.component';
 import type { ValueType } from '../value-editor';

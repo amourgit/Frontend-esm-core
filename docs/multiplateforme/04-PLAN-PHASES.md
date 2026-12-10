@@ -96,7 +96,7 @@ disparue (F-17) ; rien n'est mesuré (aucune baseline).
 ### T0.3 — Écrire la politique de version et de publication, et la rendre vérifiable
 
 - **Contenu à écrire** (section « Publier une app » dans le `README.md` racine, avec renvoi vers [08](08-DECISIONS-ET-RISQUES.md)) :
-  versions **indépendantes** par app (`D-02`), noms `@egen/*-app` **inchangés** (`D-03`), règle de montée (patch/minor/major),
+  versions **indépendantes** par app (`D-02`), noms `@egen-civitas/*-app` **inchangés** (`D-03`), règle de montée (patch/minor/major),
   règle « pas d'incrément = pas de publication », rôle de `.changeset/` (notes sans outil, `D-19`).
 - **Outil** : `tools/check-version-bump.mjs` — pour une PR, compare la branche à `origin/main` : pour chaque dossier
   `packages/apps/<x>/` dont des fichiers de `src/` ou `package.json` (hors `version`) changent, vérifie que `version` a changé.
@@ -122,7 +122,7 @@ disparue (F-17) ; rien n'est mesuré (aucune baseline).
   seul `packages/apps/*` existe ; il se consomme par npm). Ce fichier est dans `tools/shared-paths.txt` : la modification se
   propage aux dépôts jumeaux par la synchronisation (voir R-10) ; la préparer comme **une PR dédiée** avec la mention
   « à synchroniser ».
-- **`docs/analyse-auth-session.md`** : ajouter en tête un bandeau « Historique — les paquets `@egen/esm-*` du framework sont
+- **`docs/analyse-auth-session.md`** : ajouter en tête un bandeau « Historique — les paquets `@egen-civitas/esm-*` du framework sont
   devenus `@egen-civitas/*` ; la référence actuelle pour le natif est `docs/multiplateforme/05-CONTRAT-SESSION-LOGIN.md` ».
 - **`docs/analyse-esm-tenant.md`** : même bandeau.
 - **`README.md`** (racine) : la section « Multiplateforme » (liens vers `docs/multiplateforme/README.md` et `docs/SUIVI-MULTIPLATEFORME.md`) est **déjà
@@ -379,7 +379,7 @@ Configuration ESLint en cascade ; outil de ressources distantes ; composant `Ext
 | 2 | `yarn verify` | code 0 |
 | 3 | `yarn lint --max-warnings=9999 \| grep -c "N-04"` | ≥ 14 |
 | 4 | `node tools/check-remote-assets.mjs --json \| jq '.findings\|length'` | ≥ 100 |
-| 5 | `node tools/check-shared-copies.mjs && yarn workspace @egen/esm-footer-app test` | code 0 ; tests `ExternalLink` Web et natif verts |
+| 5 | `node tools/check-shared-copies.mjs && yarn workspace @egen-civitas/esm-footer-app test` | code 0 ; tests `ExternalLink` Web et natif verts |
 
 ### Résultats attendus
 
@@ -513,7 +513,7 @@ suivante, on voit le nombre d'échecs connus **diminuer**.
 | Risque | Parade |
 | --- | --- |
 | `egen build --platform` refuse la configuration du core | Corriger la **configuration** (API en https, import map non vide…) ; ne jamais assouplir une règle du framework ; si c'est un défaut du framework, ouvrir un `FW-REQ` |
-| Le build du shell est trop lent pour la CI | Mettre en cache `node_modules/@egen/esm-app-shell/dist` ; ne reconstruire le shell que si l'import map change |
+| Le build du shell est trop lent pour la CI | Mettre en cache `node_modules/@egen-civitas/esm-app-shell/dist` ; ne reconstruire le shell que si l'import map change |
 | Un asset d'app (image locale) ne se charge pas depuis `/app/apps/<dir>/` | Cas couvert par le **témoin positif** de T5.2 ; correction de `publicPath` à étudier avec le framework |
 
 ---
@@ -614,7 +614,7 @@ Stratégies cookie/jeton isolées ; login et déconnexion natifs ; garde de sess
 
 | # | Commande | Résultat attendu |
 | --- | --- | --- |
-| 1 | `yarn workspace @egen/esm-login-app test` | vert, dont les 5 fichiers d'origine **non modifiés** |
+| 1 | `yarn workspace @egen-civitas/esm-login-app test` | vert, dont les 5 fichiers d'origine **non modifiés** |
 | 2 | `yarn e2e:native --grep "E-1[0-9]"` | E-10 à E-18 verts |
 | 3 | `yarn e2e:native --grep "E-14"` | aucune clé/cookie/IndexedDB ne contient le jeton |
 | 4 | `yarn e2e:native --grep "E-90"` | le login **Web** (Basic + cookie) est inchangé |

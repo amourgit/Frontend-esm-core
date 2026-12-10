@@ -44,7 +44,7 @@ export interface SetupUiKitThemeOptions extends SetupThemeOptions {
 }
 
 /**
- * Initialise le thème pour une application externe qui consomme @egen/ui-kit.
+ * Initialise le thème pour une application externe qui consomme @egen-civitas/ui-kit.
  * Ne lève jamais : le thème de repli d'esm-theme reste appliqué en cas
  * d'échec réseau ou de réponse invalide.
  */

@@ -3,8 +3,8 @@
 import * as React from 'react';
 import Autoplay from 'embla-carousel-autoplay';
 
-import { Card, CardContent } from '@egen/ui-kit/components/ui/card';
-import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@egen/ui-kit/components/ui/carousel';
+import { Card, CardContent } from '@egen-civitas/ui-kit/components/ui/card';
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@egen-civitas/ui-kit/components/ui/carousel';
 
 export default function CarouselPlugin() {
   const plugin = React.useRef(Autoplay({ delay: 2000, stopOnInteraction: true }));

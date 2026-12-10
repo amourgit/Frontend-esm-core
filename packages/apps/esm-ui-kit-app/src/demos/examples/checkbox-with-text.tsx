@@ -1,6 +1,6 @@
 'use client';
 
-import { Checkbox } from '@egen/ui-kit/components/ui/checkbox';
+import { Checkbox } from '@egen-civitas/ui-kit/components/ui/checkbox';
 
 export default function CheckboxWithText() {
   return (

@@ -9,7 +9,7 @@
     "check": "egen check-app"
   },
   "devDependencies": {
-    "@egen/egen": "^__EGEN_VERSION__",
+    "@egen-civitas/egen": "^__EGEN_VERSION__",
     "@egen-civitas/sdk": "^__SDK_VERSION__"
   }
 }

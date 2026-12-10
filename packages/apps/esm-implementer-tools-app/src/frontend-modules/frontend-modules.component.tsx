@@ -1,5 +1,5 @@
 import React, { Fragment, useMemo } from 'react';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@egen/ui-kit/internal';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@egen-civitas/ui-kit/internal';
 import { useTranslation } from 'react-i18next';
 import type { FrontendModule } from '../types';
 import styles from './frontend-modules.module.css';

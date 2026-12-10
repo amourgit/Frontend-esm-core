@@ -1,11 +1,11 @@
 import { useEffect } from 'react';
-import { EMPTY_BREADCRUMB_CONTEXT, getBreadcrumbContextStore } from '@egen/core-contracts';
+import { EMPTY_BREADCRUMB_CONTEXT, getBreadcrumbContextStore } from '@egen-civitas/core-contracts';
 import { type DirectoryEmployee } from '../data/directory-data';
 
 // =============================================================================
 //  FIL D'ARIANE — contexte de la fiche collaborateur
 //
-//  Le fil d'Ariane de la TopBar (`@egen/esm-navigation-app`) ne connaît aucune app : c'est la page qui publie son contexte
+//  Le fil d'Ariane de la TopBar (`@egen-civitas/esm-navigation-app`) ne connaît aucune app : c'est la page qui publie son contexte
 //  dans le store global `egen-breadcrumb-context` (maillon du collaborateur, titre de l'onglet) et le retire en partant.
 // =============================================================================
 

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isEqual, cloneDeep, unset } from 'lodash-es';
-import { Button, EditIcon, IconButton, ResetIcon } from '@egen/ui-kit/internal';
+import { Button, EditIcon, IconButton, ResetIcon } from '@egen-civitas/ui-kit/internal';
 import {
   clearConfigErrors,
   temporaryConfigStore,

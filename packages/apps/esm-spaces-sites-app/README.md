@@ -1,4 +1,4 @@
-# @egen/esm-spaces-sites-app
+# @egen-civitas/esm-spaces-sites-app
 
 Les **Espaces** (les audiences que l'organisation définit : interne, externe, public…) et les **sites** (un arbre à **profondeur illimitée**) : leurs
 sélecteurs dans la TopBar, le contexte actif partagé avec les autres apps, et le registre des sites. La TopBar, elle, ne
@@ -62,7 +62,7 @@ conservé), parent introuvable ou site parent de lui-même (le site devient une 
    }
    ```
 
-   Un site de plus, ou un sous-site, = une extension de plus. Aujourd'hui `@egen/esm-sites-app` déclare ainsi ses 4 directions.
+   Un site de plus, ou un sous-site, = une extension de plus. Aujourd'hui `@egen-civitas/esm-sites-app` déclare ainsi ses 4 directions.
 
 2. **La configuration du déploiement** (`sites.items`) : même forme, à plat. Pour un même identifiant, la configuration
    complète et remplace la déclaration de l'app (le déploiement a le dernier mot).

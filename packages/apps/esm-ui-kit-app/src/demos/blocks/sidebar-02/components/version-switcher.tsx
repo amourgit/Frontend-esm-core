@@ -3,8 +3,8 @@
 import * as React from 'react';
 import { Check, ChevronsUpDown, GalleryVerticalEnd } from 'lucide-react';
 
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@egen/ui-kit/components/ui/dropdown-menu';
-import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@egen/ui-kit/components/ui/sidebar';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@egen-civitas/ui-kit/components/ui/dropdown-menu';
+import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@egen-civitas/ui-kit/components/ui/sidebar';
 
 export function VersionSwitcher({ versions, defaultVersion }: { versions: string[]; defaultVersion: string }) {
   const [selectedVersion, setSelectedVersion] = React.useState(defaultVersion);

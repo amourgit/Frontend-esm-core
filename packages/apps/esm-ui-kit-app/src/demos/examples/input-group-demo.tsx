@@ -1,7 +1,7 @@
 import { IconCheck, IconInfoCircle, IconPlus } from '@tabler/icons-react';
 import { ArrowUpIcon, Search } from 'lucide-react';
 
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@egen/ui-kit/components/ui/dropdown-menu';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@egen-civitas/ui-kit/components/ui/dropdown-menu';
 import {
   InputGroup,
   InputGroupAddon,
@@ -9,9 +9,9 @@ import {
   InputGroupInput,
   InputGroupText,
   InputGroupTextarea,
-} from '@egen/ui-kit/components/ui/input-group';
-import { Separator } from '@egen/ui-kit/components/ui/separator';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@egen/ui-kit/components/ui/tooltip';
+} from '@egen-civitas/ui-kit/components/ui/input-group';
+import { Separator } from '@egen-civitas/ui-kit/components/ui/separator';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@egen-civitas/ui-kit/components/ui/tooltip';
 
 export default function InputGroupDemo() {
   return (

@@ -4,7 +4,7 @@
 > toucher au code. Les écrans appellent des **commandes** du noyau ; rien n'écrit directement dans un store.
 > **Dépôt** : Core (`esm-spaces-sites-app/src/admin/` + `src/kernel/commands.ts`). **Prérequis** : phases 2, 3, 4
 > (affectations). La **persistance** est la phase 7 : ici les changements s'appliquent **en mémoire** et l'interface le dit.
-> **Règles de l'interface** : modales et composants de base **de `@egen/ui-kit`** (le styleguide du framework a été retiré : D39) ; **ne pas construire de modales maison**. Styles selon la convention de l'app (Tailwind/SCSS : lire ce
+> **Règles de l'interface** : modales et composants de base **de `@egen-civitas/ui-kit`** (le styleguide du framework a été retiré : D39) ; **ne pas construire de modales maison**. Styles selon la convention de l'app (Tailwind/SCSS : lire ce
 > que fait déjà l'app, ne pas mélanger).
 
 ---

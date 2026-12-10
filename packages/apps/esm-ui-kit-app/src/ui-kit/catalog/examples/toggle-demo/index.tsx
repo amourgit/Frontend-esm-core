@@ -4,7 +4,7 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================
 //  toggle-demo — entrée vitrine générée par packages/ui-kit/scripts/add-component.mjs
-//  Le composant vit dans @egen/ui-kit ; ici : données de démo + documentation.
+//  Le composant vit dans @egen-civitas/ui-kit ; ici : données de démo + documentation.
 // =============================================================================
 
 const entry: UiKitComponentEntry = {

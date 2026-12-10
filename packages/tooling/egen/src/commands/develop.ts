@@ -15,7 +15,7 @@ import {
 } from '../utils';
 
 /**
- * Variables qui doivent atteindre @egen/esm-app-shell au RUNTIME
+ * Variables qui doivent atteindre @egen-civitas/esm-app-shell au RUNTIME
  * plutôt qu'au build. Nécessaire uniquement parce que ce paquet est
  * PRÉ-COMPILÉ (voir le commentaire détaillé plus bas, à l'endroit où cette
  * liste est consommée) : `egen develop` ne le reconstruit jamais, donc rien
@@ -101,10 +101,10 @@ export async function runDevelop(args: DevelopArgs, signal?: AbortSignal) {
   const localConfigUrls = configFiles.map((path) => `${spaPath}/${localConfigUrlPrefix}/${basename(path)}`);
 
   const require = createRequire(import.meta.url);
-  const source = resolve(require.resolve('@egen/esm-app-shell/package.json'), '..', 'dist');
+  const source = resolve(require.resolve('@egen-civitas/esm-app-shell/package.json'), '..', 'dist');
   const index = resolve(source, 'index.html');
 
-  // @egen/esm-app-shell est un paquet npm PRÉ-COMPILÉ : son bundle a
+  // @egen-civitas/esm-app-shell est un paquet npm PRÉ-COMPILÉ : son bundle a
   // déjà été construit (et process.env.EGEN_DEV_NO_AUTH/etc. figés
   // par rspack DefinePlugin) au moment du build du repo framework, bien
   // avant que `egen develop` ne tourne ici avec le .env de l'app

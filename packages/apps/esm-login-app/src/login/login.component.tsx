@@ -17,7 +17,7 @@ import { getThemeMode } from '@egen-civitas/esm-theme';
 import { type ConfigSchema } from '../config-schema';
 import { oidcPasswordLogin } from '../oidc/keycloak-auth';
 import { cn } from '../utils/cn';
-import { Input } from '@egen/ui-kit/components/ui/input';
+import { Input } from '@egen-civitas/ui-kit/components/ui/input';
 import { BlurFade } from './ui/blur-fade.component';
 import { Confetti, type ConfettiRef } from './ui/confetti.component';
 import { GlassButton } from './ui/glass-button.component';

@@ -8,7 +8,7 @@ import {
   tabsIconExpandDefaultItems,
   type TabsIconExpandItem,
   type TabsIconExpandProps,
-} from '@egen/ui-kit/components/ui/tabs-icon-expand';
+} from '@egen-civitas/ui-kit/components/ui/tabs-icon-expand';
 
 // =============================================================================
 //  TabsIconExpandShowcase — démo pilotable par props de « Tabs Icon Expand »

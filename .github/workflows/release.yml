@@ -1,0 +1,54 @@
+name: Release
+
+# Publication npm des paquets @egen-civitas/* par Changesets (même mécanique que le framework).
+#  - des changesets en attente  -> ouvre / met à jour la PR « chore: release packages » (RIEN n'est publié) ;
+#  - plus de changeset en attente (PR fusionnée) -> publie sur npm ce qui n'y est pas encore.
+# Secret requis : NPM_TOKEN (ou NPM_AUTH_TOKEN), token npm autorisé sur le scope @egen-civitas.
+# Réglage requis : Settings > Actions > General > « Allow GitHub Actions to create and approve pull requests ».
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release:
+    name: Release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Node, Corepack et dépendances
+        uses: ./.github/actions/setup-yarn
+
+      - name: Variables d'environnement de build
+        run: cp example.env .env
+
+      - name: Build
+        run: yarn turbo run build --concurrency=5
+
+      # Verrou bloquant : aucun tarball non conforme (export manquant, fichier promis absent) n'est publié.
+      - name: Vérifier les tarballs (publint + contenu)
+        run: yarn verify:publish
+
+      - name: Créer la PR de release ou publier
+        uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+        with:
+          publish-script: yarn ci:publish
+          version-script: yarn release
+          commit-message: 'chore: release packages'
+          pr-title: 'chore: release packages'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NPM_AUTH_TOKEN: ${{ secrets.NPM_TOKEN || secrets.NPM_AUTH_TOKEN }}
+          YARN_NPM_AUTH_TOKEN: ${{ secrets.NPM_TOKEN || secrets.NPM_AUTH_TOKEN }}

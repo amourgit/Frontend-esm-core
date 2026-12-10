@@ -1,6 +1,6 @@
 import { useStore } from '@egen-civitas/esm-framework';
 import { useLocation } from 'react-router-dom';
-import { EMPTY_BREADCRUMB_CONTEXT, getBreadcrumbContextStore, type BreadcrumbContextState } from '@egen/core-contracts';
+import { EMPTY_BREADCRUMB_CONTEXT, getBreadcrumbContextStore, type BreadcrumbContextState } from '@egen-civitas/core-contracts';
 
 export { EMPTY_BREADCRUMB_CONTEXT, type BreadcrumbContextState };
 

@@ -1,4 +1,4 @@
-# @egen/esm-quick-access-app
+# @egen-civitas/esm-quick-access-app
 
 App **Accès rapide** : elle possède le panneau des raccourcis / informations rapides et son option dans le **rail droit** (zone droite du plan de travail), visible quelle que soit l'app active — comme `esm-notifications-app` et `esm-settings-app`.
 

@@ -17,7 +17,7 @@ function root({ built = true } = {}) {
   }
   const app = join(r, 'packages/apps/esm-int-app');
   mkdirSync(join(app, 'src'), { recursive: true });
-  writeFileSync(join(app, 'package.json'), JSON.stringify({ name: '@egen/esm-int-app', version: '1.0.0', browser: 'dist/egen-esm-int-app.js' }));
+  writeFileSync(join(app, 'package.json'), JSON.stringify({ name: '@egen-civitas/esm-int-app', version: '1.0.0', browser: 'dist/egen-esm-int-app.js' }));
   if (built) {
     mkdirSync(join(app, 'dist'), { recursive: true });
     writeFileSync(join(app, 'dist/egen-esm-int-app.js'), 'x'.repeat(5000));
@@ -111,7 +111,7 @@ test('app partiellement compilée : avertissement, mais pas d\'échec', () => {
   const r = root();
   const second = join(r, 'packages/apps/esm-autre-app');
   mkdirSync(second, { recursive: true });
-  writeFileSync(join(second, 'package.json'), JSON.stringify({ name: '@egen/esm-autre-app', version: '1.0.0' }));
+  writeFileSync(join(second, 'package.json'), JSON.stringify({ name: '@egen-civitas/esm-autre-app', version: '1.0.0' }));
   const { code, out } = prepare(r);
   assert.equal(code, 0, out);
   assert.match(out, /1\/2 apps compilées/);

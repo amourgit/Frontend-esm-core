@@ -5,7 +5,7 @@ import '@testing-library/jest-dom/vitest';
 
 const declared: Array<{ customComponent?: React.ReactElement }> = [];
 
-vi.mock('@egen/ui-kit/internal', () => ({
+vi.mock('@egen-civitas/ui-kit/internal', () => ({
   AnimatedHomeBackground: () => null,
   PageBackground: (props: { customComponent?: React.ReactElement }) => {
     declared.push(props);
@@ -13,7 +13,7 @@ vi.mock('@egen/ui-kit/internal', () => ({
   },
 }));
 
-import { AnimatedHomeBackground } from '@egen/ui-kit/internal';
+import { AnimatedHomeBackground } from '@egen-civitas/ui-kit/internal';
 import { HomeBackground } from './home-background.component';
 
 describe('HomeBackground', () => {

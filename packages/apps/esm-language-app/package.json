@@ -1,5 +1,5 @@
 {
-  "name": "@egen/esm-language-app",
+  "name": "@egen-civitas/esm-language-app",
   "version": "1.0.0",
   "license": "MPL-2.0",
   "description": "Langue : bouton de la TopBar (extension), choix de la langue dans le menu utilisateur et fenêtre de changement de langue",
@@ -93,7 +93,7 @@
     "@egen-civitas/esm-state": "^1.0.5",
     "@egen-civitas/esm-translations": "^1.0.5",
     "@egen-civitas/esm-utils": "^2.0.2",
-    "@egen/ui-kit": "workspace:*",
+    "@egen-civitas/ui-kit": "workspace:*",
     "dayjs": "^1.11.23",
     "lodash-es": "^4.18.1",
     "rxjs": "^7.8.1",

@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 
-import { InputOTP, InputOTPGroup, InputOTPSlot } from '@egen/ui-kit/components/ui/input-otp';
+import { InputOTP, InputOTPGroup, InputOTPSlot } from '@egen-civitas/ui-kit/components/ui/input-otp';
 
 export default function InputOTPControlled() {
   const [value, setValue] = React.useState('');

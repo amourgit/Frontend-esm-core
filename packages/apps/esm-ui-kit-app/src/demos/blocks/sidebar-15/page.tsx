@@ -1,8 +1,8 @@
 import { SidebarLeft } from './components/sidebar-left';
 import { SidebarRight } from './components/sidebar-right';
-import { Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage } from '@egen/ui-kit/components/ui/breadcrumb';
-import { Separator } from '@egen/ui-kit/components/ui/separator';
-import { SidebarInset, SidebarProvider, SidebarTrigger } from '@egen/ui-kit/components/ui/sidebar';
+import { Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage } from '@egen-civitas/ui-kit/components/ui/breadcrumb';
+import { Separator } from '@egen-civitas/ui-kit/components/ui/separator';
+import { SidebarInset, SidebarProvider, SidebarTrigger } from '@egen-civitas/ui-kit/components/ui/sidebar';
 
 export default function Page() {
   return (

@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { type EventItem } from '../types/events';
 import { AudienceBadge } from '../audience/audience-badge.component';
-import { playXboxSound } from '@egen/ui-kit/internal';
+import { playXboxSound } from '@egen-civitas/ui-kit/internal';
 
 export interface EventCardProps {
   key?: React.Key;

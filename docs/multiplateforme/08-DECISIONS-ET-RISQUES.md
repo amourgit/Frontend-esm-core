@@ -19,7 +19,7 @@ Statuts d'une décision : **Décidée** (en vigueur) · **Proposée** (recommand
 - **Écartées** : unifier à 9.x (saut artificiel) ; versionnement synchrone de toutes les apps (republication inutile de 26 paquets).
 - **Utilisé par** : T0.3, P-9.
 
-### D-03 — Noms de paquets `@egen/*-app` inchangés — *Décidée*
+### D-03 — Noms de paquets `@egen-civitas/*-app` inchangés — *Décidée*
 - **Pourquoi** : le nom d'une app est son **identifiant** dans l'import map, le registre de routes, le filtrage de plateforme et `frameworkRange` ; il est publié sur npm. Le renommer casse tous les consommateurs.
 - **Écartée** : migration vers `@egen-civitas/*` (aucun gain fonctionnel, risque élevé).
 
@@ -127,7 +127,7 @@ Chaque demande est formulée pour être **envoyée telle quelle**.
 
 ### 2.4 À `egen-distributions` (`DIST-REQ-1`)
 
-Consommer `node tools/list-apps.mjs --platform <p> --production --json` et les paquets `@egen/*-app` publiés ; n'inclure **aucune** app de catégorie D ; fixer `EGEN_TENANT_MODE`/`EGEN_TENANT_ID` et fournir `publicBaseUrl` (`D-16`) ; ne pas embarquer les `.map` (`D-10`).
+Consommer `node tools/list-apps.mjs --platform <p> --production --json` et les paquets `@egen-civitas/*-app` publiés ; n'inclure **aucune** app de catégorie D ; fixer `EGEN_TENANT_MODE`/`EGEN_TENANT_ID` et fournir `publicBaseUrl` (`D-16`) ; ne pas embarquer les `.map` (`D-10`).
 
 ## 3. Registre des risques
 

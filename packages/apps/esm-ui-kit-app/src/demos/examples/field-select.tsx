@@ -1,5 +1,5 @@
-import { Field, FieldDescription, FieldLabel } from '@egen/ui-kit/components/ui/field';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@egen/ui-kit/components/ui/select';
+import { Field, FieldDescription, FieldLabel } from '@egen-civitas/ui-kit/components/ui/field';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@egen-civitas/ui-kit/components/ui/select';
 
 export default function FieldSelect() {
   return (

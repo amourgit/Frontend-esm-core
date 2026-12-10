@@ -1,7 +1,7 @@
 import { SearchIcon } from 'lucide-react';
 
-import { InputGroup, InputGroupAddon, InputGroupInput } from '@egen/ui-kit/components/ui/input-group';
-import { Kbd } from '@egen/ui-kit/components/ui/kbd';
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@egen-civitas/ui-kit/components/ui/input-group';
+import { Kbd } from '@egen-civitas/ui-kit/components/ui/kbd';
 
 export default function KbdInputGroup() {
   return (

@@ -1,6 +1,6 @@
 import { ChevronRight, MoreHorizontal, Plus } from 'lucide-react';
 
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@egen/ui-kit/components/ui/collapsible';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@egen-civitas/ui-kit/components/ui/collapsible';
 import {
   SidebarGroup,
   SidebarGroupContent,
@@ -12,7 +12,7 @@ import {
   SidebarMenuSub,
   SidebarMenuSubButton,
   SidebarMenuSubItem,
-} from '@egen/ui-kit/components/ui/sidebar';
+} from '@egen-civitas/ui-kit/components/ui/sidebar';
 
 export function NavWorkspaces({
   workspaces,

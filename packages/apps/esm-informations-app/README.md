@@ -1,4 +1,4 @@
-# @egen/esm-informations-app
+# @egen-civitas/esm-informations-app
 
 Application **Informations** : News & Publications, Annonces & Flash Info et Agenda & Calendrier,
 pour trois audiences — **interne**, **extranet** et **public**.

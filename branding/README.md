@@ -75,7 +75,7 @@ les variantes utilisées (chacune est embarquée dans son bundle).
 Consommateurs : `esm-branding-app` (TopBar, écran de chargement), `esm-login-app`
 (via son `src/brand.ts`, qui ré-exporte depuis `default-logo`), `esm-footer-app`
 (crédit CIVITAS), `esm-ui-kit-app` (vitrine du composant `loading-glass-logo`, qui
-reçoit le logo en prop — `@egen/ui-kit` reste neutre et n'importe aucun logo).
+reçoit le logo en prop — `@egen-civitas/ui-kit` reste neutre et n'importe aucun logo).
 
 ## Favicon et icône PWA (app-shell du framework)
 
@@ -84,7 +84,7 @@ par défaut. Le core les remplace en pointant `EGEN_BRAND_DIR` vers `branding/sh
 (déjà fait dans `.env.development` et `example.env`). Les fichiers de ce dossier
 doivent garder exactement ces noms : `favicon.ico` et `icon-512.png`.
 
-> Nécessite `@egen/egen` et `@egen/esm-app-shell` dans une version
+> Nécessite `@egen-civitas/egen` et `@egen-civitas/esm-app-shell` dans une version
 > qui supporte `EGEN_BRAND_DIR`. Avec une version plus ancienne, la variable est
 > simplement ignorée (aucun effet, aucune erreur).
 

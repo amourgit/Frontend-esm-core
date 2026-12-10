@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowRightIcon, Button, Layer, Tile } from '@egen/ui-kit/internal';
+import { ArrowRightIcon, Button, Layer, Tile } from '@egen-civitas/ui-kit/internal';
 import { navigate } from '@egen-civitas/esm-framework';
 import styles from './overview-card.styles.module.css';
 

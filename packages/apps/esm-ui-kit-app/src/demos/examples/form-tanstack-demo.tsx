@@ -5,11 +5,11 @@ import { useForm } from '@tanstack/react-form';
 import { toast } from 'sonner';
 import * as z from 'zod';
 
-import { Button } from '@egen/ui-kit/components/ui/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@egen/ui-kit/components/ui/card';
-import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@egen/ui-kit/components/ui/field';
-import { Input } from '@egen/ui-kit/components/ui/input';
-import { InputGroup, InputGroupAddon, InputGroupText, InputGroupTextarea } from '@egen/ui-kit/components/ui/input-group';
+import { Button } from '@egen-civitas/ui-kit/components/ui/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@egen-civitas/ui-kit/components/ui/card';
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@egen-civitas/ui-kit/components/ui/field';
+import { Input } from '@egen-civitas/ui-kit/components/ui/input';
+import { InputGroup, InputGroupAddon, InputGroupText, InputGroupTextarea } from '@egen-civitas/ui-kit/components/ui/input-group';
 
 const formSchema = z.object({
   title: z

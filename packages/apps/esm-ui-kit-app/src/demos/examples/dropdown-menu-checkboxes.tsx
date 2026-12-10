@@ -3,7 +3,7 @@
 import * as React from 'react';
 import type { DropdownMenu as DropdownMenuPrimitive } from 'radix-ui';
 
-import { Button } from '@egen/ui-kit/components/ui/button';
+import { Button } from '@egen-civitas/ui-kit/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -11,7 +11,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@egen/ui-kit/components/ui/dropdown-menu';
+} from '@egen-civitas/ui-kit/components/ui/dropdown-menu';
 
 type Checked = React.ComponentProps<typeof DropdownMenuPrimitive.CheckboxItem>['checked'];
 

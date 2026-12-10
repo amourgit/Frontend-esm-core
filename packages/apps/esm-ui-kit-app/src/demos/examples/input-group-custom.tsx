@@ -2,7 +2,7 @@
 
 import TextareaAutosize from 'react-textarea-autosize';
 
-import { InputGroup, InputGroupAddon, InputGroupButton } from '@egen/ui-kit/components/ui/input-group';
+import { InputGroup, InputGroupAddon, InputGroupButton } from '@egen-civitas/ui-kit/components/ui/input-group';
 
 export default function InputGroupCustom() {
   return (

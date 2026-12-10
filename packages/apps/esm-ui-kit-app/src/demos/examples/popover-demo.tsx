@@ -1,7 +1,7 @@
-import { Button } from '@egen/ui-kit/components/ui/button';
-import { Input } from '@egen/ui-kit/components/ui/input';
-import { Label } from '@egen/ui-kit/components/ui/label';
-import { Popover, PopoverContent, PopoverTrigger } from '@egen/ui-kit/components/ui/popover';
+import { Button } from '@egen-civitas/ui-kit/components/ui/button';
+import { Input } from '@egen-civitas/ui-kit/components/ui/input';
+import { Label } from '@egen-civitas/ui-kit/components/ui/label';
+import { Popover, PopoverContent, PopoverTrigger } from '@egen-civitas/ui-kit/components/ui/popover';
 
 export default function PopoverDemo() {
   return (

@@ -336,7 +336,7 @@ describe('proxyImportmapAndRoutes', () => {
         type: 'inline',
         value: JSON.stringify({
           imports: {
-            '@egen/esm-example-app': 'http://localhost:8082/egen-esm-example-app.js',
+            '@egen-civitas/esm-example-app': 'http://localhost:8082/egen-esm-example-app.js',
             '@egen-civitas/remote': 'http://localhost:8082/egen/remote.js',
           },
         }),
@@ -345,10 +345,10 @@ describe('proxyImportmapAndRoutes', () => {
       watchedRoutesPaths: {},
     };
 
-    const result = proxyImportmapAndRoutes(input, localBackend, spaPath, ['@egen/esm-example-app']);
+    const result = proxyImportmapAndRoutes(input, localBackend, spaPath, ['@egen-civitas/esm-example-app']);
 
     const map = JSON.parse(result.importmap.value);
-    expect(map.imports['@egen/esm-example-app']).toBe('http://localhost:8082/egen-esm-example-app.js');
+    expect(map.imports['@egen-civitas/esm-example-app']).toBe('http://localhost:8082/egen-esm-example-app.js');
     expect(map.imports['@egen-civitas/remote']).toBe('./remote.js');
   });
 
@@ -357,15 +357,15 @@ describe('proxyImportmapAndRoutes', () => {
     const input: ImportmapAndRoutesWithWatches = {
       importMap: {
         type: 'inline',
-        value: JSON.stringify({ imports: { '@egen/local': 'http://localhost:8082/local.js' } }),
+        value: JSON.stringify({ imports: { '@egen-civitas/local': 'http://localhost:8082/local.js' } }),
       },
       routes: { type: 'inline', value: '{}' },
       watchedRoutesPaths: {},
     };
 
-    const result = proxyImportmapAndRoutes(input, localBackend, spaPath, new Set(['@egen/local']));
+    const result = proxyImportmapAndRoutes(input, localBackend, spaPath, new Set(['@egen-civitas/local']));
 
-    expect(JSON.parse(result.importmap.value).imports['@egen/local']).toBe('http://localhost:8082/local.js');
+    expect(JSON.parse(result.importmap.value).imports['@egen-civitas/local']).toBe('http://localhost:8082/local.js');
   });
 
   it('handles URLs with search params and hash fragments', () => {

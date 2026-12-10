@@ -1,9 +1,9 @@
 ---
-'@egen/esm-primary-navigation-app': major
-'@egen/esm-sites-app': minor
+'@egen-civitas/esm-primary-navigation-app': major
+'@egen-civitas/esm-sites-app': minor
 ---
 
-Les sélecteurs d'Espace et de Site sortent de la TopBar : la nouvelle app `@egen/esm-spaces-sites-app` les injecte par extension (slot neutre `topbar-slot`, `meta.topbar`) et gère les Espaces (liste ouverte, en configuration) et un arbre de sites à profondeur illimitée (cascade de sélecteurs). Le contexte actif est partagé par le store global `egen-spaces-sites`.
+Les sélecteurs d'Espace et de Site sortent de la TopBar : la nouvelle app `@egen-civitas/esm-spaces-sites-app` les injecte par extension (slot neutre `topbar-slot`, `meta.topbar`) et gère les Espaces (liste ouverte, en configuration) et un arbre de sites à profondeur illimitée (cascade de sélecteurs). Le contexte actif est partagé par le store global `egen-spaces-sites`.
 
 `esm-primary-navigation-app` :
 

@@ -14,7 +14,7 @@ import {
   TableHeader,
   TableRow,
   showModal,
-} from '@egen/ui-kit/internal';
+} from '@egen-civitas/ui-kit/internal';
 import {
   deleteSynchronizationItem,
   getDynamicOfflineDataEntries,

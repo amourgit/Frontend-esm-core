@@ -2,7 +2,7 @@
 
 import { type LucideIcon } from 'lucide-react';
 
-import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@egen/ui-kit/components/ui/sidebar';
+import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@egen-civitas/ui-kit/components/ui/sidebar';
 
 export function NavMain({
   items,

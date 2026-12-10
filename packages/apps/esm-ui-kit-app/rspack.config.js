@@ -2,4 +2,4 @@
 // par rspack) — régénéré à chaque invocation : build, serve, analyze.
 require('./scripts/generate-catalog.mjs').generateCatalogIndex();
 
-module.exports = require('@egen/egen/default-rspack-config');
+module.exports = require('@egen-civitas/egen/default-rspack-config');

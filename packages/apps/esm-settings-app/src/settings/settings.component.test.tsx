@@ -2,7 +2,7 @@ import React from 'react';
 import '@testing-library/jest-dom/vitest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { showModal } from '@egen/ui-kit/internal';
+import { showModal } from '@egen-civitas/ui-kit/internal';
 import { toggleThemeMode } from '@egen-civitas/esm-theme';
 import SettingsPanel from './settings-panel.component';
 import AppearanceSection from './appearance-section.component';
@@ -12,7 +12,7 @@ vi.mock('@egen-civitas/esm-framework', () => ({
   ExtensionSlot: ({ name }: { name: string }) => <div data-testid={`slot-${name}`} />,
   useSession: () => ({ locale: 'fr' }),
 }));
-vi.mock('@egen/ui-kit/internal', () => ({ showModal: vi.fn(() => vi.fn()) }));
+vi.mock('@egen-civitas/ui-kit/internal', () => ({ showModal: vi.fn(() => vi.fn()) }));
 vi.mock('@egen-civitas/esm-theme', () => ({
   getThemeMode: () => 'dark',
   getTheme: () => ({ subscribe: () => () => undefined }),

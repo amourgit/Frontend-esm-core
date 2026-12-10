@@ -1,5 +1,5 @@
 import { triggerAppChange } from 'single-spa';
-import { showNotification, showToast } from '@egen/ui-kit/internal';
+import { showNotification, showToast } from '@egen-civitas/ui-kit/internal';
 import {
   activateOfflineCapability,
   dispatchConnectivityChanged,

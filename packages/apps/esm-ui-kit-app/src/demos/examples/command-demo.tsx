@@ -9,7 +9,7 @@ import {
   CommandList,
   CommandSeparator,
   CommandShortcut,
-} from '@egen/ui-kit/components/ui/command';
+} from '@egen-civitas/ui-kit/components/ui/command';
 
 export default function CommandDemo() {
   return (

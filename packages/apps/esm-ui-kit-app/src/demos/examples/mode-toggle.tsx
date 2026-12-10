@@ -4,8 +4,8 @@ import * as React from 'react';
 import { Moon, Sun } from 'lucide-react';
 import { useTheme } from 'next-themes';
 
-import { Button } from '@egen/ui-kit/components/ui/button';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@egen/ui-kit/components/ui/dropdown-menu';
+import { Button } from '@egen-civitas/ui-kit/components/ui/button';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@egen-civitas/ui-kit/components/ui/dropdown-menu';
 
 export default function ModeToggle() {
   const { setTheme } = useTheme();

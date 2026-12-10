@@ -20,7 +20,7 @@ export function startupApp() {
 }
 
 // Page : la TopBar. Squelette neutre : elle ne connaît ni la session ni l'authentification (garde et redirection
-// racine : @egen/esm-user-profile-app), ni le logo (@egen/esm-branding-app).
+// racine : @egen-civitas/esm-user-profile-app), ni le logo (@egen-civitas/esm-branding-app).
 export const root = getSyncLifecycle(primaryNavRootComponent, options);
 
 // ─── NOTE ARCHITECTURE ───────────────────────────────────────────────────────

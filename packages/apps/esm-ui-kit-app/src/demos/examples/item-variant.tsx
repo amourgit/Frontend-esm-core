@@ -1,5 +1,5 @@
-import { Button } from '@egen/ui-kit/components/ui/button';
-import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from '@egen/ui-kit/components/ui/item';
+import { Button } from '@egen-civitas/ui-kit/components/ui/button';
+import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from '@egen-civitas/ui-kit/components/ui/item';
 
 export default function ItemVariant() {
   return (

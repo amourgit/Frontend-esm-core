@@ -1,4 +1,4 @@
-import { Avatar, AvatarFallback, AvatarImage } from '@egen/ui-kit/components/ui/avatar';
+import { Avatar, AvatarFallback, AvatarImage } from '@egen-civitas/ui-kit/components/ui/avatar';
 
 export default function AvatarDemo() {
   return (

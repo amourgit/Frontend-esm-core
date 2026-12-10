@@ -1,10 +1,10 @@
 import type React from 'react';
-import { Separator } from '@egen/ui-kit/components/ui/separator';
+import { Separator } from '@egen-civitas/ui-kit/components/ui/separator';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================
 //  separator — entrée vitrine générée par packages/ui-kit/scripts/add-component.mjs
-//  Le composant vit dans @egen/ui-kit ; ici : données de démo + documentation.
+//  Le composant vit dans @egen-civitas/ui-kit ; ici : données de démo + documentation.
 // =============================================================================
 
 const entry: UiKitComponentEntry = {

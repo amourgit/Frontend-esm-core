@@ -2,7 +2,7 @@
 
 import { Bar, BarChart } from 'recharts';
 
-import { ChartContainer, type ChartConfig } from '@egen/ui-kit/components/ui/chart';
+import { ChartContainer, type ChartConfig } from '@egen-civitas/ui-kit/components/ui/chart';
 
 const chartData = [
   { month: 'January', desktop: 186, mobile: 80 },

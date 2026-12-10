@@ -2,7 +2,7 @@
 
 import { REGEXP_ONLY_DIGITS_AND_CHARS } from 'input-otp';
 
-import { InputOTP, InputOTPGroup, InputOTPSlot } from '@egen/ui-kit/components/ui/input-otp';
+import { InputOTP, InputOTPGroup, InputOTPSlot } from '@egen-civitas/ui-kit/components/ui/input-otp';
 
 export default function InputOTPPattern() {
   return (

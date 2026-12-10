@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
-import { Button, CloseIcon, SaveIcon } from '@egen/ui-kit/internal';
+import { Button, CloseIcon, SaveIcon } from '@egen-civitas/ui-kit/internal';
 import { getCoreTranslation, Type, type Config, type ConfigSchema } from '@egen-civitas/esm-framework';
 import type { ConfigValueDescriptor } from './editable-value.component';
 import { ValueEditorField } from './value-editors/value-editor-field';

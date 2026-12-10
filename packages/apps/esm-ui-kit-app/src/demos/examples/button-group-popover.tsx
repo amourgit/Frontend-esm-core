@@ -1,10 +1,10 @@
 import { BotIcon, ChevronDownIcon } from 'lucide-react';
 
-import { Button } from '@egen/ui-kit/components/ui/button';
-import { ButtonGroup } from '@egen/ui-kit/components/ui/button-group';
-import { Popover, PopoverContent, PopoverTrigger } from '@egen/ui-kit/components/ui/popover';
-import { Separator } from '@egen/ui-kit/components/ui/separator';
-import { Textarea } from '@egen/ui-kit/components/ui/textarea';
+import { Button } from '@egen-civitas/ui-kit/components/ui/button';
+import { ButtonGroup } from '@egen-civitas/ui-kit/components/ui/button-group';
+import { Popover, PopoverContent, PopoverTrigger } from '@egen-civitas/ui-kit/components/ui/popover';
+import { Separator } from '@egen-civitas/ui-kit/components/ui/separator';
+import { Textarea } from '@egen-civitas/ui-kit/components/ui/textarea';
 
 export default function ButtonGroupPopover() {
   return (

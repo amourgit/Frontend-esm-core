@@ -1,4 +1,4 @@
-# @egen/esm-annuaire-app
+# @egen-civitas/esm-annuaire-app
 
 Application **Annuaire** : annuaire des collaborateurs (cartes, liste, galerie « click-expand »),
 organigramme, structures (sites) et fiche détaillée d'un collaborateur.

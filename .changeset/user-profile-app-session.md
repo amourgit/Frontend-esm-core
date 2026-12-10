@@ -1,8 +1,8 @@
 ---
-'@egen/esm-primary-navigation-app': major
+'@egen-civitas/esm-primary-navigation-app': major
 ---
 
-La TopBar ne connaît plus la session ni le profil utilisateur : ils passent dans la nouvelle app `@egen/esm-user-profile-app`, qui injecte son menu par extension (slot neutre `topbar-l1-right-slot`, ordre 90, à la place historique) et porte le garde d'authentification et la redirection de la racine.
+La TopBar ne connaît plus la session ni le profil utilisateur : ils passent dans la nouvelle app `@egen-civitas/esm-user-profile-app`, qui injecte son menu par extension (slot neutre `topbar-l1-right-slot`, ordre 90, à la place historique) et porte le garde d'authentification et la redirection de la racine.
 
 Changements dans `esm-primary-navigation-app` :
 

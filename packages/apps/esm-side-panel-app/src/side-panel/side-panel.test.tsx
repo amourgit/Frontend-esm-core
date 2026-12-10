@@ -6,7 +6,7 @@ import SidePanel from './side-panel.component';
 
 const panelProps = vi.hoisted(() => ({ last: {} as Record<string, unknown> }));
 
-vi.mock('@egen/ui-kit/internal', () => ({
+vi.mock('@egen-civitas/ui-kit/internal', () => ({
   MenuToggleButton: ({ isOpen, onToggle, className }: any) => (
     <button type="button" className={className} aria-expanded={isOpen} onClick={onToggle}>
       toggle

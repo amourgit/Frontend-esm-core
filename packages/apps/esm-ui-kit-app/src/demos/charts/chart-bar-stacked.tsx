@@ -3,7 +3,7 @@
 import { TrendingUp } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, XAxis } from 'recharts';
 
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@egen/ui-kit/components/ui/card';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@egen-civitas/ui-kit/components/ui/card';
 import {
   ChartContainer,
   ChartLegend,
@@ -11,7 +11,7 @@ import {
   ChartTooltip,
   ChartTooltipContent,
   type ChartConfig,
-} from '@egen/ui-kit/components/ui/chart';
+} from '@egen-civitas/ui-kit/components/ui/chart';
 
 export const description = 'A stacked bar chart with a legend';
 

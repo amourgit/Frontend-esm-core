@@ -48,4 +48,4 @@ jobs:
 
           echo "Sender ${SENDER} is not in egen/dev-5; removing skip-docs"
           gh pr edit "${PR_NUMBER}" --repo "${REPO}" --remove-label skip-docs
-          gh pr comment "${PR_NUMBER}" --repo "${REPO}" --body "The \`skip-docs\` label can only be applied by members of \`@egen/dev-5\`. The label has been removed automatically. If you believe this PR should bypass documentation regeneration, please request a maintainer apply the label."
+          gh pr comment "${PR_NUMBER}" --repo "${REPO}" --body "The \`skip-docs\` label can only be applied by members of \`@egen-civitas/dev-5\`. The label has been removed automatically. If you believe this PR should bypass documentation regeneration, please request a maintainer apply the label."

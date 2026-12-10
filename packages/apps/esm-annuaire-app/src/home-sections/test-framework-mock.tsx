@@ -1,6 +1,6 @@
 import React from 'react';
 
-// Stubs minimaux des composants `Section` (désormais dans @egen/ui-kit) pour tester les SECTIONS
+// Stubs minimaux des composants `Section` (désormais dans @egen-civitas/ui-kit) pour tester les SECTIONS
 // (assemblage, filtres, navigation) ; le rendu du squelette `Section` lui-même est testé dans
 // ui-kit. `navigate` reçoit l'URL déjà interpolée.
 function createSectionStubs() {

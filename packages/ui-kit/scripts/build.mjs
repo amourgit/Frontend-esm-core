@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Build @egen/ui-kit — calqué sur le pattern des packages framework
+ * Build @egen-civitas/ui-kit — calqué sur le pattern des packages framework
  * (swc transpile src → dist + tsc pour les .d.ts, voir tsconfig.build.json).
  *
  * - .ts/.tsx (hors *.test.*, *.d.ts) → transpilés en .js ESM (JSX automatique)
@@ -58,4 +58,4 @@ for await (const file of walk(SRC)) {
   }
 }
 
-console.log(`@egen/ui-kit build: ${transpiled} fichier(s) transpilé(s), ${copied} copié(s) → dist/`);
+console.log(`@egen-civitas/ui-kit build: ${transpiled} fichier(s) transpilé(s), ${copied} copié(s) → dist/`);

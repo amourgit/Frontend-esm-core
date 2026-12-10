@@ -14,7 +14,7 @@ import styles from './component-showcase.module.css';
 //    ui-kit                      → vue d'ensemble : tuiles des groupes
 //    ui-kit/<groupe>             → grille des composants du groupe
 //    ui-kit/<groupe>/<nom>       → fiche complète (ComponentCard)
-//    ui-kit/framework            → vitrine des composants @egen/ui-kit
+//    ui-kit/framework            → vitrine des composants @egen-civitas/ui-kit
 //
 //  La zone de gauche (rail-panel) pilote la navigation via `navigate()` ; cette
 //  page réagit aux paramètres d'URL et reste dans la zone principale scrollable.
@@ -31,7 +31,7 @@ const OverviewView: React.FC = () => {
         <p className={styles.pageSubtitle}>
           {t(
             'uiKitBrowserSubtitle',
-            'Composants de @egen/ui-kit testés avec des données mocks — documentation, variantes et atelier de props pour chaque entrée.',
+            'Composants de @egen-civitas/ui-kit testés avec des données mocks — documentation, variantes et atelier de props pour chaque entrée.',
           )}
         </p>
       </header>
@@ -44,7 +44,7 @@ const OverviewView: React.FC = () => {
               <li key={source.name}>
                 <strong>{source.name}</strong>
                 {source.description && <span>— {source.description}</span>}
-                <code>yarn workspace @egen/ui-kit add:component {source.name} &lt;composant&gt;</code>
+                <code>yarn workspace @egen-civitas/ui-kit add:component {source.name} &lt;composant&gt;</code>
               </li>
             ))}
           </ul>

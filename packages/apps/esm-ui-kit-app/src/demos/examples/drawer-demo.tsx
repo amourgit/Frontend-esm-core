@@ -4,7 +4,7 @@ import * as React from 'react';
 import { Minus, Plus } from 'lucide-react';
 import { Bar, BarChart, ResponsiveContainer } from 'recharts';
 
-import { Button } from '@egen/ui-kit/components/ui/button';
+import { Button } from '@egen-civitas/ui-kit/components/ui/button';
 import {
   Drawer,
   DrawerClose,
@@ -14,7 +14,7 @@ import {
   DrawerHeader,
   DrawerTitle,
   DrawerTrigger,
-} from '@egen/ui-kit/components/ui/drawer';
+} from '@egen-civitas/ui-kit/components/ui/drawer';
 
 const data = [
   {

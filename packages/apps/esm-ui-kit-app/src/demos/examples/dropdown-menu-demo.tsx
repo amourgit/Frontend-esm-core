@@ -1,4 +1,4 @@
-import { Button } from '@egen/ui-kit/components/ui/button';
+import { Button } from '@egen-civitas/ui-kit/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,7 +12,7 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-} from '@egen/ui-kit/components/ui/dropdown-menu';
+} from '@egen-civitas/ui-kit/components/ui/dropdown-menu';
 
 export default function DropdownMenuDemo() {
   return (

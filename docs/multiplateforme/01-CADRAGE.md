@@ -13,7 +13,7 @@ L'écosystème EGEN est composé de quatre briques qui ne se mélangent pas. Cha
         │ consommé comme paquets npm (@egen-civitas/*), jamais en lien workspace
         │
   egen-core ───────────────────► les applications (microfrontends métier)        [CE DÉPÔT : Frontend-esm-core]
-        │ publiées sur npm (@egen/*-app)
+        │ publiées sur npm (@egen-civitas/*-app)
         ▼
   egen-distributions ──────────► assemble « quel produit, quelles apps, quelle cible » → artefact SPA   [à créer]
         │ dossier statique autonome
@@ -168,7 +168,7 @@ Le programme est terminé quand **toutes** les conditions suivantes sont vraies 
 | HOST-REQ-1 | Servir l'artefact sous `/app` avec repli sur `index.html` | `egen-mobile` | P9 | Dépôt inexistant | Avant P9 |
 | HOST-REQ-2 | Capacités `session`, `secureStorage`, `openExternal`, `lifecycle` annoncées au handshake | `egen-mobile` | P4 (test réel), P9 | Dépôt inexistant | Avant P9 |
 | HOST-REQ-3 | Rafraîchissement du jeton côté Host (`session.refresh`) contre l'endpoint de `BE-REQ-1` | `egen-mobile` | P4 (test réel), P9 | Dépôt inexistant | Avant P9 |
-| DIST-REQ-1 | Consommer `list-apps --platform <cible>` et les paquets `@egen/*-app` publiés | `egen-distributions` | P8 | Dépôt inexistant | Avant P8 |
+| DIST-REQ-1 | Consommer `list-apps --platform <cible>` et les paquets `@egen-civitas/*-app` publiés | `egen-distributions` | P8 | Dépôt inexistant | Avant P8 |
 
 **Règle de lecture** : une phase peut démarrer sans sa dépendance externe si elle est **simulée** par le banc de test de
 P3 (faux Host, API interceptée). Seule la validation réelle (P9) exige les vrais Host, backend et distributions.

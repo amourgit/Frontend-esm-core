@@ -30,7 +30,7 @@ def scaffold(app: str, description: str, extra_deps=None, subdirs=()):
         shutil.copy(nav / f, dst / f)
 
     pkg = json.loads((ref / 'package.json').read_text(encoding='utf-8'))
-    pkg.update(name=f'@egen/{app}', version='1.0.0', description=description, browser=f'dist/egen-{app}.js')
+    pkg.update(name=f'@egen-civitas/{app}', version='1.0.0', description=description, browser=f'dist/egen-{app}.js')
     pkg['repository']['directory'] = f'packages/apps/{app}'
     pkg['homepage'] = f'https://github.com/amourgit/Frontend-esm-core/tree/main/packages/apps/{app}#readme'
     for section in ('peerDependencies', 'devDependencies'):

@@ -34,7 +34,7 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "react-is"
         update-types: ["version-update:semver-major"]
-      # i18next / react-i18next : contrat de pairs d'esm-framework, esm-react-utils et @egen/ui-kit
+      # i18next / react-i18next : contrat de pairs d'esm-framework, esm-react-utils et @egen-civitas/ui-kit
       # (i18next 25.x, react-i18next 16.x) — à migrer d'abord côté framework et app-shell
       - dependency-name: "i18next"
         update-types: ["version-update:semver-major"]
@@ -45,7 +45,7 @@ updates:
         update-types: ["version-update:semver-major"]
       # css-loader/style-loader : css-loader 7 active modules.namedExport par défaut et ne pose
       # plus `.locals` sur l'export par défaut — `import styles from './x.module.css'` retourne
-      # alors undefined et casse tous les CSS Modules (esm-app-shell et @egen/ui-kit).
+      # alors undefined et casse tous les CSS Modules (esm-app-shell et @egen-civitas/ui-kit).
       # Versions alignées sur 5.2.7 / 3.3.4 comme @egen-civitas/rspack-config et webpack-config.
       - dependency-name: "css-loader"
         update-types: ["version-update:semver-major"]

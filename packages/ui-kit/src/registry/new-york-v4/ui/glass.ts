@@ -1,6 +1,6 @@
 // =============================================================================
 //  Glass — feuille de style partagée de TOUS les composants « verre dépoli »
-//  (@egen/ui-kit, registry new-york-v4)
+//  (@egen-civitas/ui-kit, registry new-york-v4)
 //
 //  Source unique de l'effet glass : Button (button.tsx), champs
 //  input/textarea/native-select/select/radio/switch/slider (glass-field.ts)

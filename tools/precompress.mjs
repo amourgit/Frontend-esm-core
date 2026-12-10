@@ -34,7 +34,7 @@ for (const app of await fs.readdir(join(ROOT, 'packages/apps'))) {
 // Résolution via require.resolve comme serve-prod.mjs : suit le workspace, pas un chemin en dur.
 const require = createRequire(import.meta.url);
 try {
-  const shellDist = join(dirname(require.resolve('@egen/esm-app-shell/package.json')), 'dist');
+  const shellDist = join(dirname(require.resolve('@egen-civitas/esm-app-shell/package.json')), 'dist');
   await walk(shellDist);
 } catch {}
 

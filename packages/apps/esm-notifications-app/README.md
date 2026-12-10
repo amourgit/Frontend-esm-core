@@ -1,4 +1,4 @@
-# @egen/esm-notifications-app
+# @egen-civitas/esm-notifications-app
 
 App **Notifications** : elle possède toute la logique des notifications et son option dans le **rail droit** (zone droite du plan de travail), visible quelle que soit l'app active.
 

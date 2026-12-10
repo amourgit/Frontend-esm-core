@@ -1,10 +1,10 @@
 import * as React from 'react';
 
-import { Button } from '@egen/ui-kit/components/ui/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@egen/ui-kit/components/ui/card';
-import { Input } from '@egen/ui-kit/components/ui/input';
-import { Label } from '@egen/ui-kit/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@egen/ui-kit/components/ui/select';
+import { Button } from '@egen-civitas/ui-kit/components/ui/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@egen-civitas/ui-kit/components/ui/card';
+import { Input } from '@egen-civitas/ui-kit/components/ui/input';
+import { Label } from '@egen-civitas/ui-kit/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@egen-civitas/ui-kit/components/ui/select';
 
 export default function CardWithForm() {
   return (

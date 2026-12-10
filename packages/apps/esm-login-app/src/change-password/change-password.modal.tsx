@@ -12,7 +12,7 @@ import {
   NotificationBanner,
   PasswordInput,
   showSnackbar,
-} from '@egen/ui-kit/internal';
+} from '@egen-civitas/ui-kit/internal';
 import { changeUserPassword } from './change-password.resource';
 import styles from './change-password-modal.module.css';
 

@@ -1,7 +1,7 @@
-import { Button } from '@egen/ui-kit/components/ui/button';
-import { Item, ItemActions, ItemContent, ItemDescription, ItemFooter, ItemMedia, ItemTitle } from '@egen/ui-kit/components/ui/item';
-import { Progress } from '@egen/ui-kit/components/ui/progress';
-import { Spinner } from '@egen/ui-kit/components/ui/spinner';
+import { Button } from '@egen-civitas/ui-kit/components/ui/button';
+import { Item, ItemActions, ItemContent, ItemDescription, ItemFooter, ItemMedia, ItemTitle } from '@egen-civitas/ui-kit/components/ui/item';
+import { Progress } from '@egen-civitas/ui-kit/components/ui/progress';
+import { Spinner } from '@egen-civitas/ui-kit/components/ui/spinner';
 
 export default function SpinnerItem() {
   return (

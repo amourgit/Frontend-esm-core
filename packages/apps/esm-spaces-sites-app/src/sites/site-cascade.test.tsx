@@ -2,13 +2,13 @@ import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { showSnackbar } from '@egen/ui-kit/internal';
+import { showSnackbar } from '@egen-civitas/ui-kit/internal';
 import { navigate, useConfig } from '@egen-civitas/esm-framework';
 
 vi.mock('@egen-civitas/esm-framework', async () =>
   (await import('../test-utils/framework-mock')).createFrameworkMock(),
 );
-vi.mock('@egen/ui-kit/internal', async () => (await import('../test-utils/framework-mock')).createUiKitMock());
+vi.mock('@egen-civitas/ui-kit/internal', async () => (await import('../test-utils/framework-mock')).createUiKitMock());
 
 import { resetTestStores } from '../test-utils/framework-mock';
 import { getSpacesSitesStore, setActiveSite, setSites, type SiteNode } from '../store/spaces-sites.store';

@@ -3,8 +3,8 @@
 import * as React from 'react';
 import { Bar, BarChart, CartesianGrid, XAxis } from 'recharts';
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@egen/ui-kit/components/ui/card';
-import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@egen/ui-kit/components/ui/chart';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@egen-civitas/ui-kit/components/ui/card';
+import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@egen-civitas/ui-kit/components/ui/chart';
 
 export const description = 'An interactive bar chart';
 

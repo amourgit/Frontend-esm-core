@@ -6,9 +6,9 @@ import { addDays, format } from 'date-fns';
 import { CalendarIcon } from 'lucide-react';
 import { type DateRange } from 'react-day-picker';
 
-import { Button } from '@egen/ui-kit/components/ui/button';
-import { Calendar } from '@egen/ui-kit/components/ui/calendar';
-import { Popover, PopoverContent, PopoverTrigger } from '@egen/ui-kit/components/ui/popover';
+import { Button } from '@egen-civitas/ui-kit/components/ui/button';
+import { Calendar } from '@egen-civitas/ui-kit/components/ui/calendar';
+import { Popover, PopoverContent, PopoverTrigger } from '@egen-civitas/ui-kit/components/ui/popover';
 
 export default function DatePickerWithRange({ className }: React.HTMLAttributes<HTMLDivElement>) {
   const [date, setDate] = React.useState<DateRange | undefined>({

@@ -15,7 +15,7 @@
 //    4. nettoie les dossiers registry/ vidés dans les items
 //
 //  Après ça, `autres/*` est hors du barrel racine (src/index.ts) : les items
-//  sont consommés par import profond `@egen/ui-kit/src/components/<cat>/<slug>`.
+//  sont consommés par import profond `@egen-civitas/ui-kit/src/components/<cat>/<slug>`.
 // =============================================================================
 
 import { mkdir, writeFile, readFile, readdir, rename, rm, access } from 'node:fs/promises';

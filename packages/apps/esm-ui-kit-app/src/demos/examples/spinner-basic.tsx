@@ -1,4 +1,4 @@
-import { Spinner } from '@egen/ui-kit/components/ui/spinner';
+import { Spinner } from '@egen-civitas/ui-kit/components/ui/spinner';
 
 export default function SpinnerBasic() {
   return (

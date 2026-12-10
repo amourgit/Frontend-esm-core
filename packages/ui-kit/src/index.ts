@@ -1,4 +1,4 @@
-/** `@egen/ui-kit` : composants sans état. Le runtime (modales, workspaces…) s'importe de `@egen/ui-kit/internal`. */
+/** `@egen-civitas/ui-kit` : composants sans état. Le runtime (modales, workspaces…) s'importe de `@egen-civitas/ui-kit/internal`. */
 export * from './foundation';
 export * from './components/data/data-table';
 export * from './components/layout/sections';

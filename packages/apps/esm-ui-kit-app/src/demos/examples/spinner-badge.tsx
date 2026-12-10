@@ -1,5 +1,5 @@
-import { Badge } from '@egen/ui-kit/components/ui/badge';
-import { Spinner } from '@egen/ui-kit/components/ui/spinner';
+import { Badge } from '@egen-civitas/ui-kit/components/ui/badge';
+import { Spinner } from '@egen-civitas/ui-kit/components/ui/spinner';
 
 export default function SpinnerBadge() {
   return (

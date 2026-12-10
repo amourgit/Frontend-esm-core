@@ -1,8 +1,8 @@
 ---
-'@egen/esm-home-app': patch
-'@egen/esm-implementer-tools-app': patch
-'@egen/esm-login-app': major
-'@egen/esm-offline-tools-app': major
+'@egen-civitas/esm-home-app': patch
+'@egen-civitas/esm-implementer-tools-app': patch
+'@egen-civitas/esm-login-app': major
+'@egen-civitas/esm-offline-tools-app': major
 ---
 
 Compatibilité avec le framework 3.x (couche clinique retirée) : les apps n'utilisent plus d'API supprimées, et restent compatibles avec les versions 2.x actuellement publiées.

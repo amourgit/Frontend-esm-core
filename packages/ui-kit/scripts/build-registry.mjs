@@ -4,7 +4,7 @@
  * à partir des primitives `ui` et des hooks qu'elles utilisent. Rien n'est maintenu à la main.
  *
  * Côté app consommatrice (components.json) : "registries": { "@egen": "<url de dist/r>/{name}.json" }
- * puis `npx shadcn@latest add @egen/button`.
+ * puis `npx shadcn@latest add @egen-civitas/button`.
  */
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -57,7 +57,7 @@ export async function buildRegistry() {
       name,
       type,
       dependencies: [...dependencies].sort(),
-      registryDependencies: [...registryDependencies].sort().map((dependency) => `@egen/${dependency}`),
+      registryDependencies: [...registryDependencies].sort().map((dependency) => `@egen-civitas/${dependency}`),
       files: [{ path: `registry/new-york-v4/${folder}/${file}`, type, content }],
     });
     for (const dependency of registryDependencies) await add(dependency);
@@ -68,7 +68,7 @@ export async function buildRegistry() {
 }
 
 /**
- * Thème de base EGEN, item OPTIONNEL (`shadcn add @egen/theme`) : aucun composant n'en dépend, pour ne jamais
+ * Thème de base EGEN, item OPTIONNEL (`shadcn add @egen-civitas/theme`) : aucun composant n'en dépend, pour ne jamais
  * écraser le thème d'une app sans qu'elle le demande.
  */
 export async function buildThemeItem() {

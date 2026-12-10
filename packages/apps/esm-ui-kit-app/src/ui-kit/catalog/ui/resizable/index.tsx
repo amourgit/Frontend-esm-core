@@ -1,5 +1,5 @@
 import React from 'react';
-import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@egen/ui-kit/components/ui/resizable';
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@egen-civitas/ui-kit/components/ui/resizable';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================

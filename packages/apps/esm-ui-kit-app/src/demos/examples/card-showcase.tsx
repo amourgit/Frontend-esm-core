@@ -3,9 +3,9 @@
 import * as React from 'react';
 import { ActivityIcon, ArrowRightIcon, MoreHorizontalIcon, SparklesIcon } from 'lucide-react';
 
-import { Badge } from '@egen/ui-kit/components/ui/badge';
-import { Button } from '@egen/ui-kit/components/ui/button';
-import { Card, type CardProps } from '@egen/ui-kit/components/ui/card';
+import { Badge } from '@egen-civitas/ui-kit/components/ui/badge';
+import { Button } from '@egen-civitas/ui-kit/components/ui/button';
+import { Card, type CardProps } from '@egen-civitas/ui-kit/components/ui/card';
 
 // =============================================================================
 //  CardShowcase — démo pilotable par props de « Card » (DecoratedCard)

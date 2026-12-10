@@ -1,5 +1,5 @@
 import React from 'react';
-import { showToast } from '@egen/ui-kit/internal';
+import { showToast } from '@egen-civitas/ui-kit/internal';
 import { go } from '../shared/go';
 import { BlogSection } from './blog-section.component';
 import { blogArticles } from './news.data';

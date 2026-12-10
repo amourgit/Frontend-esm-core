@@ -9,7 +9,7 @@ import { applyStoredThemeOverride } from './override-live';
  * et l'ordre cascade base → surcharge est garanti par ThemeStylesRuntime
  * (la base #egen-theme est toujours insérée avant les overrides).
  *
- * Le shell l'exécute via l'import d'effets de bord `@egen/ui-kit/setup`,
+ * Le shell l'exécute via l'import d'effets de bord `@egen-civitas/ui-kit/setup`,
  * en parallèle de `setupTheme()` : le thème est donc complet sur TOUTES
  * les routes, y compris les pages publiques (login, logout…) où l'app
  * appearance — qui ne fait plus que personnaliser — n'est pas montée.

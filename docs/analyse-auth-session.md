@@ -13,13 +13,13 @@ qui ne se propageait pas en mode bypass).
 
 ---
 
-## 1. Le vrai problème : `@egen/esm-state` n'était partagé nulle part
+## 1. Le vrai problème : `@egen-civitas/esm-state` n'était partagé nulle part
 
 `sessionStore` (`esm-api/src/current-user.ts`) est créé via
-`createGlobalStore('session', ...)` de `@egen/esm-state` — exactement le même
+`createGlobalStore('session', ...)` de `@egen-civitas/esm-state` — exactement le même
 mécanisme que le store tenant déjà audité (voir `docs/analyse-esm-tenant.md`).
 Ce store n'est un véritable singleton partagé entre le shell et chaque app
-fédérée QUE si `@egen/esm-state` est marqué `shared: { singleton: true }`
+fédérée QUE si `@egen-civitas/esm-state` est marqué `shared: { singleton: true }`
 dans la configuration Module Federation de **chaque conteneur**.
 
 Audit systématique de tout le monorepo (`peerDependencies` de chaque
@@ -27,14 +27,14 @@ Audit systématique de tout le monorepo (`peerDependencies` de chaque
 
 | Package | Utilisé par | Déclaré partagé avant cette session |
 |---|---|---|
-| `@egen/esm-state` | tenant, session, config, navigation, extensions, offline, styleguide (`createGlobalStore`, plusieurs packages ; deux paquets de l'ancienne couche d'assistance ont été retirés depuis) | Seulement 4 apps (celles déjà corrigées pour le tenant) |
-| `@egen/esm-api` | `sessionStore`, `egenFetch`, `getTenantId` | **Aucune app**, y compris le shell (déclaré en `dependencies` mais jamais en `shared`) |
-| `@egen/esm-react-utils` | `useSession()` (cache module-scope) | **Aucune app** |
-| `@egen/esm-config` | `provide()`/`getConfig()` — utilisé par `egenFetch` pour lire `redirectAuthFailure` | **Aucune app**, y compris le shell |
+| `@egen-civitas/esm-state` | tenant, session, config, navigation, extensions, offline, styleguide (`createGlobalStore`, plusieurs packages ; deux paquets de l'ancienne couche d'assistance ont été retirés depuis) | Seulement 4 apps (celles déjà corrigées pour le tenant) |
+| `@egen-civitas/esm-api` | `sessionStore`, `egenFetch`, `getTenantId` | **Aucune app**, y compris le shell (déclaré en `dependencies` mais jamais en `shared`) |
+| `@egen-civitas/esm-react-utils` | `useSession()` (cache module-scope) | **Aucune app** |
+| `@egen-civitas/esm-config` | `provide()`/`getConfig()` — utilisé par `egenFetch` pour lire `redirectAuthFailure` | **Aucune app**, y compris le shell |
 
 Concrètement : le shell importe `initDevAuthBypass` **directement** depuis
-`@egen/esm-api` (`run.ts`), alors que les apps remote l'utilisent quasi
-toujours **via le barrel `@egen/esm-framework`** (toujours partagé, lui). Deux
+`@egen-civitas/esm-api` (`run.ts`), alors que les apps remote l'utilisent quasi
+toujours **via le barrel `@egen-civitas/esm-framework`** (toujours partagé, lui). Deux
 chemins de résolution différents pour le même package, sans qu'aucun des deux
 soit déclaré comme singleton par le conteneur qui l'utilise directement (le
 shell) → risque réel de double instance du store de session entre le shell et
@@ -42,18 +42,18 @@ les apps, du même ordre que ce qui avait été diagnostiqué pour le tenant.
 
 ### Correctif
 
-`@egen/esm-api`, `@egen/esm-config`, `@egen/esm-react-utils` et
-`@egen/esm-state` sont désormais déclarés en `dependencies` **et**
+`@egen-civitas/esm-api`, `@egen-civitas/esm-config`, `@egen-civitas/esm-react-utils` et
+`@egen-civitas/esm-state` sont désormais déclarés en `dependencies` **et**
 `peerDependencies` dans les **10 apps** du monorepo, et ajoutés à
 `esm-app-shell/dependencies.json` (shared Module Federation) — même
-traitement que ce qui avait déjà été fait pour `@egen/esm-tenant`. Comme ces
+traitement que ce qui avait déjà été fait pour `@egen-civitas/esm-tenant`. Comme ces
 4 packages sont le socle (`createGlobalStore`) de plusieurs autres packages
 (config, tenant, session, navigation, extensions, offline, styleguide),
 ce correctif résout la classe de bug entière, pas seulement la session.
 
 ---
 
-## 2. Faute de frappe : `@igen/esm-api` au lieu de `@egen/esm-api`
+## 2. Faute de frappe : `@igen/esm-api` au lieu de `@egen-civitas/esm-api`
 
 Dans `esm-app-shell/src/run.ts`, la désactivation de la redirection 401→/login
 en mode bypass était enregistrée via :
@@ -63,12 +63,12 @@ provide({ '@igen/esm-api': { redirectAuthFailure: { enabled: false, ... } } }, '
 ```
 
 Reliquat de l'ancien nom du projet (IGEN → EGEN). Comme `getConfig()` lit la
-config par clé exacte (`getConfig('@egen/esm-api')`, voir `egen-fetch.ts`),
+config par clé exacte (`getConfig('@egen-civitas/esm-api')`, voir `egen-fetch.ts`),
 cette surcharge ne s'appliquait **jamais** au vrai module — `redirectAuthFailure.enabled`
 restait à sa valeur par défaut (`true`). En bypass, un 401/403 inattendu sur
 un appel API (hors session, non intercepté) aurait donc quand même pu
 déclencher une redirection vers `/login`, ce qui va à l'encontre de l'objectif
-du mode bypass. Corrigé (`@egen/esm-api`, label renommé
+du mode bypass. Corrigé (`@egen-civitas/esm-api`, label renommé
 `egen-dev-no-auth-config`). Un balayage complet du repo n'a trouvé aucune
 autre occurrence de `@igen/` résiduelle.
 
@@ -164,7 +164,7 @@ monorepo via `yarn install` échoue dans cet environnement sandbox sur une
 limitation WASM, empêchant l'exécution de la suite de tests). À valider une
 fois un build réel possible :
 
-1. `yarn workspace @egen/esm-api test` — couvre le nouveau fichier
+1. `yarn workspace @egen-civitas/esm-api test` — couvre le nouveau fichier
    `dev-auth-bypass.test.ts` (injection au boot, logout, ré-authentification).
 2. Lancer le shell avec `EGEN_DEV_NO_AUTH=true` et vérifier dans les DevTools
    que la topbar, l'assistant IA et toute autre app affichent immédiatement
@@ -173,5 +173,5 @@ fois un build réel possible :
    l'état reste bien déconnecté (pas de ré-authentification silencieuse).
 4. Optionnel mais recommandé : inspecter le Module Federation shared scope
    dans les DevTools réseau/sources pour confirmer qu'une seule instance de
-   `@egen/esm-state` est chargée à travers shell + apps (pas une par
+   `@egen-civitas/esm-state` est chargée à travers shell + apps (pas une par
    conteneur).

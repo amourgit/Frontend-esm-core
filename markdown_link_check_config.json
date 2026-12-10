@@ -15,7 +15,7 @@
       "pattern": "^https://egen.alpha.vercel.com"
     },
     {
-      "pattern": "^https://www.npmjs.com/package/@egen/"
+      "pattern": "^https://www.npmjs.com/package/@egen-civitas/"
     },
     {
       "pattern": "^http://localhost"

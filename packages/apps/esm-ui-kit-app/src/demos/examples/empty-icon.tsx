@@ -1,6 +1,6 @@
 import { IconBookmark, IconHeart, IconInbox, IconStar } from '@tabler/icons-react';
 
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@egen/ui-kit/components/ui/empty';
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@egen-civitas/ui-kit/components/ui/empty';
 
 export default function EmptyIcon() {
   return (

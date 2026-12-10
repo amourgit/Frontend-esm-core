@@ -5,8 +5,8 @@ import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { ChevronDown } from 'lucide-react';
 import { RandomLetterSwap } from '../ui/random-letter-swap';
-import { StaggeredDropdown } from '@egen/ui-kit';
-import { Card } from '@egen/ui-kit/components/ui/card';
+import { StaggeredDropdown } from '@egen-civitas/ui-kit';
+import { Card } from '@egen-civitas/ui-kit/components/ui/card';
 
 export type NavSubMenuItem = {
   label: string;

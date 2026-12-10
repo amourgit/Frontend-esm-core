@@ -1,9 +1,9 @@
 /* ============================================================================
- *  @egen/ui-kit — entrée Tailwind v4 autonome (consommateurs externes)
+ *  @egen-civitas/ui-kit — entrée Tailwind v4 autonome (consommateurs externes)
  * ============================================================================
  *  Usage (une fois par app, avant tout autre import de style) :
  *
- *    import '@egen/ui-kit/egen.tw.css';
+ *    import '@egen-civitas/ui-kit/egen.tw.css';
  *
  *  À utiliser quand l'application n'a PAS déjà `@egen-civitas/tailwind-preset`
  *  (Storybook, app externe…). Dans le core, préférer le preset du framework et
@@ -31,7 +31,7 @@
 /* ----------------------------------------------------------------------------
  *  Pont vers le thème : contrat de variables CSS (Tweakcn/shadcn).
  *  Les valeurs viennent du runtime `@egen-civitas/esm-theme` (package
- *  framework, `@egen/ui-kit/theme`) — aucune valeur de thème n'est codée
+ *  framework, `@egen-civitas/ui-kit/theme`) — aucune valeur de thème n'est codée
  *  en dur ici ni dans ce package.
  * --------------------------------------------------------------------------*/
 @theme inline {

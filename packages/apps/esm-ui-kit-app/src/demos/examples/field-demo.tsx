@@ -1,9 +1,9 @@
-import { Button } from '@egen/ui-kit/components/ui/button';
-import { Checkbox } from '@egen/ui-kit/components/ui/checkbox';
-import { Field, FieldDescription, FieldGroup, FieldLabel, FieldLegend, FieldSeparator, FieldSet } from '@egen/ui-kit/components/ui/field';
-import { Input } from '@egen/ui-kit/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@egen/ui-kit/components/ui/select';
-import { Textarea } from '@egen/ui-kit/components/ui/textarea';
+import { Button } from '@egen-civitas/ui-kit/components/ui/button';
+import { Checkbox } from '@egen-civitas/ui-kit/components/ui/checkbox';
+import { Field, FieldDescription, FieldGroup, FieldLabel, FieldLegend, FieldSeparator, FieldSet } from '@egen-civitas/ui-kit/components/ui/field';
+import { Input } from '@egen-civitas/ui-kit/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@egen-civitas/ui-kit/components/ui/select';
+import { Textarea } from '@egen-civitas/ui-kit/components/ui/textarea';
 
 export default function FieldDemo() {
   return (

@@ -1,6 +1,6 @@
 import { AppSidebar } from './components/app-sidebar';
 import { SiteHeader } from './components/site-header';
-import { SidebarInset, SidebarProvider } from '@egen/ui-kit/components/ui/sidebar';
+import { SidebarInset, SidebarProvider } from '@egen-civitas/ui-kit/components/ui/sidebar';
 
 export const iframeHeight = '800px';
 

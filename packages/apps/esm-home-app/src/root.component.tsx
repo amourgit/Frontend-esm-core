@@ -11,8 +11,8 @@ import HomePage from './home/home.component';
 //  s'affiche naturellement au-dessus : cette app ne gère plus sa propre
 //  navigation ni de garde d'authentification.
 //
-//  L'ancienne vitrine de test des composants @egen/ui-kit a été
-//  déplacée dans @egen/esm-ui-kit-app (route 'ui-kit').
+//  L'ancienne vitrine de test des composants @egen-civitas/ui-kit a été
+//  déplacée dans @egen-civitas/esm-ui-kit-app (route 'ui-kit').
 // =============================================================================
 
 const Root: React.FC = () => {

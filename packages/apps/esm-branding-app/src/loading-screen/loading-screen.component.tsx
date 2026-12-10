@@ -10,7 +10,7 @@ import type { ConfigSchema } from '../config-schema';
 // légère pour monter vite, et le chunk moteur est préchargé (`webpackPrefetch`) dès que
 // l'entrée est fetchée — il est donc souvent déjà en cache au moment du montage du parcel.
 const LoadingGlassLogo = React.lazy(() =>
-  import(/* webpackPrefetch: true */ '@egen/ui-kit/components/loading/loading-glass-logo').then((m) => ({
+  import(/* webpackPrefetch: true */ '@egen-civitas/ui-kit/components/loading/loading-glass-logo').then((m) => ({
     default: m.LoadingGlassLogo,
   })),
 );

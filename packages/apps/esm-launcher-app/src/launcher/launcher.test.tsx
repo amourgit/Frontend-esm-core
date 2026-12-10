@@ -10,7 +10,7 @@ import Divider from './divider.component';
 
 const mockExtensions = vi.mocked(useAssignedExtensions);
 const mockConfig = vi.mocked(useConfig);
-const ext = (id: string) => ({ id, name: id, moduleName: '@egen/esm-x-app', meta: {} }) as never;
+const ext = (id: string) => ({ id, name: id, moduleName: '@egen-civitas/esm-x-app', meta: {} }) as never;
 
 describe('Launcher', () => {
   beforeEach(() => {

@@ -1,5 +1,5 @@
-import { Field, FieldDescription, FieldGroup, FieldLabel, FieldSet } from '@egen/ui-kit/components/ui/field';
-import { Input } from '@egen/ui-kit/components/ui/input';
+import { Field, FieldDescription, FieldGroup, FieldLabel, FieldSet } from '@egen-civitas/ui-kit/components/ui/field';
+import { Input } from '@egen-civitas/ui-kit/components/ui/input';
 
 export default function FieldInput() {
   return (

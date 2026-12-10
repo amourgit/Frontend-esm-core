@@ -1,5 +1,5 @@
 import React from 'react';
-import { AnimatedHomeBackground, PageBackground } from '@egen/ui-kit/internal';
+import { AnimatedHomeBackground, PageBackground } from '@egen-civitas/ui-kit/internal';
 
 // =============================================================================
 //  HOME BACKGROUND — Arrière-plan de la page d'accueil

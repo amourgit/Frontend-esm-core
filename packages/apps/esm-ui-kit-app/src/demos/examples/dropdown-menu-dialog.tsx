@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { MoreHorizontalIcon } from 'lucide-react';
 
-import { Button } from '@egen/ui-kit/components/ui/button';
+import { Button } from '@egen-civitas/ui-kit/components/ui/button';
 import {
   Dialog,
   DialogClose,
@@ -12,7 +12,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@egen/ui-kit/components/ui/dialog';
+} from '@egen-civitas/ui-kit/components/ui/dialog';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -20,11 +20,11 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuTrigger,
-} from '@egen/ui-kit/components/ui/dropdown-menu';
-import { Field, FieldGroup, FieldLabel } from '@egen/ui-kit/components/ui/field';
-import { Input } from '@egen/ui-kit/components/ui/input';
-import { Label } from '@egen/ui-kit/components/ui/label';
-import { Textarea } from '@egen/ui-kit/components/ui/textarea';
+} from '@egen-civitas/ui-kit/components/ui/dropdown-menu';
+import { Field, FieldGroup, FieldLabel } from '@egen-civitas/ui-kit/components/ui/field';
+import { Input } from '@egen-civitas/ui-kit/components/ui/input';
+import { Label } from '@egen-civitas/ui-kit/components/ui/label';
+import { Textarea } from '@egen-civitas/ui-kit/components/ui/textarea';
 
 export default function DropdownMenuDialog() {
   const [showNewDialog, setShowNewDialog] = useState(false);

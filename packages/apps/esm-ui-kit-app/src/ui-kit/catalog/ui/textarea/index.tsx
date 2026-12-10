@@ -1,10 +1,10 @@
 import type React from 'react';
-import { Textarea } from '@egen/ui-kit/components/ui/textarea';
+import { Textarea } from '@egen-civitas/ui-kit/components/ui/textarea';
 import type { UiKitComponentEntry } from '../../../kit/types';
 
 // =============================================================================
 //  textarea — entrée vitrine générée par packages/ui-kit/scripts/add-component.mjs
-//  Le composant vit dans @egen/ui-kit ; ici : données de démo + documentation.
+//  Le composant vit dans @egen-civitas/ui-kit ; ici : données de démo + documentation.
 // =============================================================================
 
 const entry: UiKitComponentEntry = {

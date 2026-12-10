@@ -39,7 +39,7 @@ Génération du squelette : `python3 tools/scaffold-app.py esm-hello-app "Page d
 ### `package.json`
 ```json
 {
-  "name": "@egen/esm-hello-app",
+  "name": "@egen-civitas/esm-hello-app",
   "version": "1.0.0",
   "license": "MPL-2.0",
   "description": "Page de démonstration",
@@ -87,13 +87,13 @@ Génération du squelette : `python3 tools/scaffold-app.py esm-hello-app "Page d
 
 ### `rspack.config.js`
 ```js
-module.exports = require('@egen/egen/default-rspack-config');
+module.exports = require('@egen-civitas/egen/default-rspack-config');
 ```
 
 ### `src/constants.ts`
 ```ts
 // moduleName = name du package.json (voir 04 §3 / 08 E2)
-export const moduleName = '@egen/esm-hello-app';
+export const moduleName = '@egen-civitas/esm-hello-app';
 ```
 
 ### `src/index.ts` (point d'entrée = ce que `./start` expose)
@@ -174,9 +174,9 @@ dist/<chunks>.js                            # chunk de helloModal (import())
 **Aucun** : `serve-prod.mjs` et `egen develop --sources "packages/apps/*"` trouvent le dossier. Condition : `dist/egen-esm-hello-app.js` existe (sinon `SKIP`).
 
 ### Cheminement de chargement
-1. `serve-prod` → import map `{"@egen/esm-hello-app": "/…/apps/esm-hello-app/egen-esm-hello-app.js"}`, registry `{"@egen/esm-hello-app": {pages…, version}}`.
-2. Shell : `setupApps` → `registerApp` → `registerApplication("@egen/esm-hello-app-page-0")`.
-3. URL `<spaBase>/hello` : activité vraie → `loadLifeCycles('@egen/esm-hello-app','root')`.
+1. `serve-prod` → import map `{"@egen-civitas/esm-hello-app": "/…/apps/esm-hello-app/egen-esm-hello-app.js"}`, registry `{"@egen-civitas/esm-hello-app": {pages…, version}}`.
+2. Shell : `setupApps` → `registerApp` → `registerApplication("@egen-civitas/esm-hello-app-page-0")`.
+3. URL `<spaBase>/hello` : activité vraie → `loadLifeCycles('@egen-civitas/esm-hello-app','root')`.
 4. `importDynamic` : `<script>` du bundle, `window._egen_esm_hello_app`, `init`, `get('./start')`.
 5. `root()` → lifecycle → Single-SPA monte dans `#egen-apps-container`.
 6. `showModal('hello-modal')` → parcel monté avec `domElement`.
@@ -223,7 +223,7 @@ esm-acme-hello-app/                 # son propre dépôt
   },
   "dependencies": { "@egen-civitas/esm-framework": "^5.0.1" },
   "devDependencies": {
-    "@egen/egen": "^2.3.0",
+    "@egen-civitas/egen": "^2.3.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-i18next": "^16.6.6",
@@ -235,11 +235,11 @@ esm-acme-hello-app/                 # son propre dépôt
   }
 }
 ```
-Points clés : `"files": ["dist"]` (le tarball **doit** contenir `dist/` avec `routes.json`) ; `swr` installé (la config EGEN le requiert dès qu'il est en peer) ; `@egen/egen` apporte `rspack`/`swc`.
+Points clés : `"files": ["dist"]` (le tarball **doit** contenir `dist/` avec `routes.json`) ; `swr` installé (la config EGEN le requiert dès qu'il est en peer) ; `@egen-civitas/egen` apporte `rspack`/`swc`.
 
 ### `rspack.config.js`
 ```js
-module.exports = require('@egen/egen/default-rspack-config');
+module.exports = require('@egen-civitas/egen/default-rspack-config');
 ```
 
 ### `src/index.ts`
@@ -274,7 +274,7 @@ npm run build && npm pack                          # → acme-esm-hello-app-1.0.
   ```json
   // spa-build-config.json
   { "publicUrl": ".", "frontendModules": {
-      "@egen/esm-footer-app": "1.0.0",
+      "@egen-civitas/esm-footer-app": "1.0.0",
       "@acme/esm-hello-app": "file:./acme-esm-hello-app-1.0.0.tgz" } }
   ```
   ```bash

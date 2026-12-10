@@ -1,5 +1,5 @@
 {
-  "name": "@egen/esm-navigation-app",
+  "name": "@egen-civitas/esm-navigation-app",
   "version": "1.0.0",
   "license": "MPL-2.0",
   "description": "Navigation de la TopBar : menu déroulant et fil d'Ariane injectés par extension, alimentés par les apps",
@@ -64,7 +64,7 @@
     "swr": "2.x"
   },
   "devDependencies": {
-    "@egen/core-contracts": "workspace:*",
+    "@egen-civitas/core-contracts": "workspace:*",
     "cross-env": "^10.1.0",
     "happy-dom": "^21.0.4",
     "i18next": "^25.10.10",
@@ -95,7 +95,7 @@
     "@egen-civitas/esm-state": "^1.0.5",
     "@egen-civitas/esm-translations": "^1.0.5",
     "@egen-civitas/esm-utils": "^2.0.2",
-    "@egen/ui-kit": "workspace:*",
+    "@egen-civitas/ui-kit": "workspace:*",
     "dayjs": "^1.11.23",
     "lucide-react": "^1.88.0",
     "motion": "^14.14.0",

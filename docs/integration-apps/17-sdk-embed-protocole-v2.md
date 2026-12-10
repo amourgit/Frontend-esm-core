@@ -283,7 +283,7 @@ Règles de forme (validées par `validateManifest`, doc 17 §7 historique) : `ma
 
 - Les **droits effectifs** (capacités et iframe) = demandé ∩ approuvé, calculés dans le navigateur par le protocole (une seule implémentation : `effectiveGrants` pour les capacités, `effectiveIframe` pour l'iframe). Le verrou `external-apps.lock.json` fige : déclaration (SHA-256), plafond approuvé, limites, `config`.
 - Une déclaration modifiée sans nouvelle synchro → **rejet au démarrage** (même logique que les bundles hébergés, doc 15 A7).
-- Plus de paquet wrapper : l'app générique `@egen/esm-embed-app` fabrique la page et monte l'hôte ; `serve-prod` fusionne pages et extensions dans le registry et publie `<spa>/embed-apps.json`.
+- Plus de paquet wrapper : l'app générique `@egen-civitas/esm-embed-app` fabrique la page et monte l'hôte ; `serve-prod` fusionne pages et extensions dans le registry et publie `<spa>/embed-apps.json`.
 
 ### 7 bis. Droits de l'iframe : `sandbox` et `allow` négociés
 
@@ -311,7 +311,7 @@ Règles :
 | `@egen-civitas/esm-embed-client` | Framework | côté app : `connectToEgen()`, façades typées par capacité, mode autonome, liaison `/react` (`useEgenLocale`, `useEgenExtensions`, `useEgenEvent`) | protocole |
 | `@egen-civitas/esm-embed-host` | Framework | côté Core : iframe, poignée de main, application des grants, interfaces de fournisseurs (`HostProviders`), navigation partagée, compatibilité du pont 1.1 (sans session) | protocole |
 | `@egen-civitas/esm-embed-testing` | Framework | hôte de test en mémoire, suite de conformité, simulateur (`egen-embed-sim`), vérificateur (`egen-embed-check`) | protocole, client, host |
-| `@egen/esm-embed-app` | Core | app générique : page, vues d'extension, panneau de rail, entrée de navigation ; adaptateurs sur les services du Core | host, protocole |
+| `@egen-civitas/esm-embed-app` | Core | app générique : page, vues d'extension, panneau de rail, entrée de navigation ; adaptateurs sur les services du Core | host, protocole |
 
 `esm-nextjs-utils` est déprécié (P6.4) puis supprimé (P8) avec le pont 1.1 de l'hôte, une fois aucune app déployée ne l'utilisant ; `esm-integration-utils` reste (apps Module Federation). L'hôte est embarqué dans `esm-embed-app` (Core), pas dans le Shell : la chaîne de release d'une nouvelle capacité se réduit à Framework → Core.
 

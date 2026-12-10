@@ -12,7 +12,7 @@ import {
   RadioGroup,
   RadioGroupItem,
   showSnackbar,
-} from '@egen/ui-kit/internal';
+} from '@egen-civitas/ui-kit/internal';
 import { useAbortController, useSession } from '@egen-civitas/esm-framework';
 import { updateSessionLocale, updateUserProperties } from './change-language.resource';
 import styles from './change-language.module.css';

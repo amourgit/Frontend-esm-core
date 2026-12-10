@@ -1,5 +1,5 @@
 {
-  "name": "@egen/esm-embed-app",
+  "name": "@egen-civitas/esm-embed-app",
   "version": "0.1.0",
   "license": "MPL-2.0",
   "description": "App générique qui monte les applications embarquées (iframe, protocole v2) déclarées dans external-apps.json (kind: embed)",
@@ -94,7 +94,7 @@
     "@egen-civitas/esm-state": "^1.0.5",
     "@egen-civitas/esm-translations": "^1.0.5",
     "@egen-civitas/esm-utils": "^2.0.2",
-    "@egen/ui-kit": "workspace:*",
+    "@egen-civitas/ui-kit": "workspace:*",
     "dayjs": "^1.11.23",
     "rxjs": "^7.8.1",
     "single-spa": "^6.0.0",

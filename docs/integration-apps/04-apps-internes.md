@@ -28,7 +28,7 @@ Une app **interne** vit dans `core/packages/apps/<nom>/`, est un *workspace* Yar
 | Élément | Règle | Pourquoi |
 | --- | --- | --- |
 | Dossier | `esm-<nom>-app` | convention des 28 apps |
-| `name` | `@egen/esm-<nom>-app` | `build:apps` filtre `--filter='@egen/*-app'` (`core/package.json`) : **un nom hors de ce motif n'est pas compilé par `yarn build:apps`/`build:prod`** |
+| `name` | `@egen-civitas/esm-<nom>-app` | `build:apps` filtre `--filter='@egen-civitas/*-app'` (`core/package.json`) : **un nom hors de ce motif n'est pas compilé par `yarn build:apps`/`build:prod`** |
 | `browser` | `dist/egen-esm-<nom>-app.js` | identique pour les 28 ; `filename`/`outDir` du build en sont déduits |
 | `main` | `src/index.ts` | 28/28 ; `exposes['./start']` pointe dessus |
 | clé import map / registry | = `name` | `makeIdent` retire le scope et le suffixe `-app` pour le **préfixe CSS Modules** uniquement |
@@ -62,7 +62,7 @@ Une app **interne** vit dans `core/packages/apps/<nom>/`, est un *workspace* Yar
 - Le Core déclare **les deux** pour les paquets EGEN (`dependencies: ^x.y` pour l'installation, `peerDependencies: >=x.y` pour le partage). C'est la forme qu'attend `scaffold-app.py`.
 
 ### `rspack.config.js`
-- **27/28** : exactement `module.exports = require('@egen/egen/default-rspack-config');`.
+- **27/28** : exactement `module.exports = require('@egen-civitas/egen/default-rspack-config');`.
 - **1/28** : l'ancienne app d'assistant (retirée) enveloppe la config par défaut pour forcer l'alias de la build de **production** de `react-reconciler` (moteur de `@react-three/fiber`) : le React du Shell est de production, alors que le code de l'app est compilé en mode du serveur de dev. Exemple d'**exception légitime et documentée** : personnalisation par `createConfig(env, argv)` puis modification de `config.resolve`.
 - Points d'extension de la config par défaut (objets mutables exportés) : `overrides`, `additionalConfig`, `scriptRuleConfig`, `cssRuleConfig`, `tailwindRuleConfig`, `assetRuleConfig`, `watchConfig`, `optimizationConfig`.
 
@@ -99,7 +99,7 @@ export const root = getSyncLifecycle(footerRootComponent, options);
 | `export function startupApp()` | `loadLifeCycles.initializeApp` | **facultatif** (20/28) | exécutée **une fois par module**, avant le premier export chargé ; peut être asynchrone ; une erreur fait échouer le chargement. Lieu naturel de `defineConfigSchema`. |
 | `export const importTranslation` | `esm-app-shell/src/locale.ts` | **requis pour les traductions** (28/28) | **doit** valoir `require.context(dir, false, /.json$/, 'lazy')` : le Shell vérifie que la valeur de retour est une `Promise` (« Did you forget to set require.context mode to 'lazy'? »). Appelée avec `./<langue>.json` (`-` → `_`, donc `pt_BR.json`). Si absente, `Module <ns> does not export an importTranslation function` (capturé : traductions vides pour ce module). |
 
-`moduleName` est l'**espace de noms i18n** (`defaultNS` du décorateur) et le nom sous lequel `defineConfigSchema` enregistre le schéma. ⚠️ **Dans les 28 apps du Core, `moduleName` vaut `@egen-civitas/<app>` alors que le `name` du paquet (donc la clé de l'import map et du registry) vaut `@egen/<app>`** (0/28 identiques). Or le Shell charge les traductions d'un namespace par `importDynamic(namespace)`, qui cherche **ce nom dans l'import map** (`locale.ts` → `dynamic-loading.ts`). Voir 08, écart **E2** (✅ confirmé à l'exécution ; correctif par table d'alias dans l'import map, sans renommage). Règle sûre pour une nouvelle app : **`moduleName` = `name` du `package.json`**.
+`moduleName` est l'**espace de noms i18n** (`defaultNS` du décorateur) et le nom sous lequel `defineConfigSchema` enregistre le schéma. ⚠️ **Dans les 28 apps du Core, `moduleName` vaut `@egen-civitas/<app>` alors que le `name` du paquet (donc la clé de l'import map et du registry) vaut `@egen-civitas/<app>`** (0/28 identiques). Or le Shell charge les traductions d'un namespace par `importDynamic(namespace)`, qui cherche **ce nom dans l'import map** (`locale.ts` → `dynamic-loading.ts`). Voir 08, écart **E2** (✅ confirmé à l'exécution ; correctif par table d'alias dans l'import map, sans renommage). Règle sûre pour une nouvelle app : **`moduleName` = `name` du `package.json`**.
 
 ### Les trois fabriques de lifecycle (`esm-react-utils/src/getLifecycle.ts`)
 
@@ -129,7 +129,7 @@ Voir [02](02-declarations-routes-json.md). Règle d'or du Core : **le Core n'a p
 
 ## 6. Cycle de développement complet (commandes réelles)
 
-**Création** — `python3 tools/scaffold-app.py esm-foo-app "Description" "dep1,dep2" sous-dossier1,sous-dossier2` (`core/tools/scaffold-app.py`) : copie `rspack.config.js`, `tsconfig.json`, `src/declarations.d.ts` depuis `esm-user-profile-app`, `vitest.config.ts` et `setup-tests.ts` depuis `esm-primary-navigation-app`, dérive le `package.json` (`name: @egen/<app>`, `version: 1.0.0`, `browser: dist/egen-<app>.js`) et crée `translations/en.json` vide. **Reste manuel** : `src/index.ts`, `src/routes.json`, `config-schema.ts`, composants, tests, README, entrée dans le README racine, changeset, `yarn install`. ⚠️ Le script **dépend de `esm-user-profile-app` et `esm-primary-navigation-app`** : leur retrait casserait l'outil.
+**Création** — `python3 tools/scaffold-app.py esm-foo-app "Description" "dep1,dep2" sous-dossier1,sous-dossier2` (`core/tools/scaffold-app.py`) : copie `rspack.config.js`, `tsconfig.json`, `src/declarations.d.ts` depuis `esm-user-profile-app`, `vitest.config.ts` et `setup-tests.ts` depuis `esm-primary-navigation-app`, dérive le `package.json` (`name: @egen-civitas/<app>`, `version: 1.0.0`, `browser: dist/egen-<app>.js`) et crée `translations/en.json` vide. **Reste manuel** : `src/index.ts`, `src/routes.json`, `config-schema.ts`, composants, tests, README, entrée dans le README racine, changeset, `yarn install`. ⚠️ Le script **dépend de `esm-user-profile-app` et `esm-primary-navigation-app`** : leur retrait casserait l'outil.
 
 | Étape | Commande | Ce qui se passe (✅) |
 | --- | --- | --- |
@@ -140,7 +140,7 @@ Voir [02](02-declarations-routes-json.md). Règle d'or du Core : **le Core n'a p
 | Contrôler | `yarn verify` = `node tools/check-nav-routes.mjs && turbo run lint test typescript` | cohérence navigation/rails + lint + tests + types |
 | Compiler | `yarn build` (turbo) / `yarn build:apps` / dans l'app `yarn build` (= `rspack --mode=production`) ; `yarn build:development` | produit `dist/egen-<nom>.js`, `dist/routes.json` (estampillé), `dist/*.buildmanifest.json`, chunks |
 | Analyser | `yarn analyze` (`--env analyze=true`) | ouvre le Bundle Analyzer |
-| Production | `yarn build:prod` (`build` filtré `@egen/*-app`, concurrence 2, puis `tools/precompress.mjs`) puis `yarn start:prod` (`node --max-old-space-size=256 tools/serve-prod.mjs`) | voir 05 §4 |
+| Production | `yarn build:prod` (`build` filtré `@egen-civitas/*-app`, concurrence 2, puis `tools/precompress.mjs`) puis `yarn start:prod` (`node --max-old-space-size=256 tools/serve-prod.mjs`) | voir 05 §4 |
 | Traductions | `yarn extract-translations` | `i18next-parser` sur `src/**/*.component.tsx` |
 | Dépendances EGEN | `yarn deps:egen` / `yarn deps:egen:check` | aligne les plages `@egen-civitas/*` sur le publié |
 

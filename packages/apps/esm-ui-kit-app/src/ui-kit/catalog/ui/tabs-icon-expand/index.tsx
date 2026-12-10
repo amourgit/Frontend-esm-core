@@ -5,7 +5,7 @@ import type { UiKitComponentEntry, UiKitPropDoc, UiKitVariant } from '../../../k
 // =============================================================================
 //  tabs-icon-expand — « Icon Expand » — vitrine
 //
-//  Le composant vit dans @egen/ui-kit (registry/new-york-v4/ui/tabs-icon-expand.tsx).
+//  Le composant vit dans @egen-civitas/ui-kit (registry/new-york-v4/ui/tabs-icon-expand.tsx).
 //  Des pastilles réduites à leur icône : l'active s'étend en ressort pour révéler
 //  son libellé. Horizontal ou vertical, liste collée (sticky), construit sur Radix
 //  Tabs (rôles, clavier, panneaux). Cette fiche rend la démo pilotable
@@ -287,7 +287,7 @@ const entry: UiKitComponentEntry = {
   component: TabsIconExpandShowcase as unknown as React.ComponentType<Record<string, unknown>>,
   defaultProps: {},
   variants,
-  usage: `import { TabsIconExpand } from '@egen/ui-kit/components/ui/tabs-icon-expand';
+  usage: `import { TabsIconExpand } from '@egen-civitas/ui-kit/components/ui/tabs-icon-expand';
 
 // Les trois onglets d'origine (Inbox, Planner, Alerts)
 <TabsIconExpand />

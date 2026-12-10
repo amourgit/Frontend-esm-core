@@ -37,7 +37,7 @@ Légende de preuve : voir 00. Chemins `fw/` = Frontend-esm-framework.
 **Mode A — contrat seul** (aucune API EGEN utilisée) : aucun paquet `@egen-civitas/*` à l'exécution. Il faut seulement produire le conteneur et les lifecycles (voir 06 pour Vue/Angular). Le Shell fournit en partage `react`, `react-dom`, `react-router-dom`, `react-i18next`, `i18next`, `dayjs`, `rxjs`, `single-spa`, `swr` (`dependencies.json`) : une app non-React peut simplement ne **pas** les déclarer en peer.
 
 **Mode B — contrat + services** :
-- devDependency **`@egen/egen`** : apporte `rspack` (bin), `@rspack/core`, `@swc/core`, `rspack-config`, le Shell (pour `egen develop`) — pas besoin de les déclarer séparément (✅ `dependencies` de `egen` et `rspack-config`).
+- devDependency **`@egen-civitas/egen`** : apporte `rspack` (bin), `@rspack/core`, `@swc/core`, `rspack-config`, le Shell (pour `egen develop`) — pas besoin de les déclarer séparément (✅ `dependencies` de `egen` et `rspack-config`).
 - `@egen-civitas/esm-framework` en `peerDependencies` (plage `^M.m.p` de la majeure utilisée, ex. `^5.0.1` : c'est elle qui devient `frameworkRange`) **et** en `dependencies`.
 - Les `peerDependencies` listés deviennent les `shared` Module Federation ; ⚠️ si `swr` est listé, `require('swr/package.json')` est exécuté au build : `swr` doit être installé.
 - `react`/`react-dom` **18** (le décorateur utilise `react-dom/client` : `ReactDOMClient`, `singleSpaReact`).
@@ -46,7 +46,7 @@ Légende de preuve : voir 00. Chemins `fw/` = Frontend-esm-framework.
 
 | Voie | Quand | Garanties |
 | --- | --- | --- |
-| **Config EGEN** : `module.exports = require('@egen/egen/default-rspack-config')` | projets React/TS | `./start`, `library var`, `shared`, `routes.json` estampillé, `.env`, `buildmanifest` fournis ; **le plus sûr** |
+| **Config EGEN** : `module.exports = require('@egen-civitas/egen/default-rspack-config')` | projets React/TS | `./start`, `library var`, `shared`, `routes.json` estampillé, `.env`, `buildmanifest` fournis ; **le plus sûr** |
 | **Config maison** (Webpack/Rspack/autre) | Vue, Angular, existant | à vous de reproduire **exactement** : `name`, `library:{type:'var',name:slugify(name)}`, `exposes:{'./start':…}`, `filename`, `publicPath:'auto'`, `shared` singleton, copie de `routes.json` dans le dossier de sortie. **Rien dans EGEN ne le vérifie** (⛔ pas de validateur de conformité). |
 
 ✅ La config par défaut ne définit pas `entry` : Rspack applique son entrée par défaut (`./src` → `src/index.*`). **Vérifié par essai** (Rspack 1.7, config équivalente) : sans `src/index.*` la compilation échoue (*Can't resolve './src'*). Toujours fournir `src/index.ts(x)`.
@@ -121,12 +121,12 @@ for (const dir of readdirSync(appsDir)) {
   {
     "publicUrl": ".",
     "frontendModules": {
-      "@egen/esm-footer-app": "1.0.0",
+      "@egen-civitas/esm-footer-app": "1.0.0",
       "@acme/esm-mon-app": "^2.1.0",
       "@acme/esm-locale-app": "file:../esm-locale-app/acme-esm-locale-app-1.0.0.tgz",
       "@acme/esm-ext-app": "https://exemple.org/releases/esm-ext-app-1.2.0.tgz"
     },
-    "frontendModuleExcludes": ["@egen/esm-footer-app"]
+    "frontendModuleExcludes": ["@egen-civitas/esm-footer-app"]
   }
   ```
 - **Sources acceptées** par module : plage semver (registre npm, `--registry` ou config npm `@pnpm/npm-conf`), `file:<chemin>` (tarball local), `https://…` (tarball). ✅ `downloadPackage`.

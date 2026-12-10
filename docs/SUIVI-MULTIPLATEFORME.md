@@ -263,7 +263,7 @@ Ce § est la **référence pratique** pour continuer sans rien redécouvrir : le
 
 1. **Un test = une promesse observable**, formulée du point de vue de l'utilisateur ou du contrat (« le clic sur l'e-mail ouvre la messagerie »), jamais du point de vue de l'implémentation.
 2. **Rouge puis vert** : écrire le test, **le voir échouer pour le bon motif** (message d'échec lu), puis écrire le correctif, puis le voir passer. Un test jamais vu rouge ne prouve rien.
-3. **Deux tests au minimum par changement de comportement** : un **`Web :`** (non-régression : le Web ne change pas) et un **`Natif :`** (le nouveau comportement). Le titre porte le préfixe pour qu'on puisse les filtrer : `yarn workspace @egen/<app> test -t "Web :"`.
+3. **Deux tests au minimum par changement de comportement** : un **`Web :`** (non-régression : le Web ne change pas) et un **`Natif :`** (le nouveau comportement). Le titre porte le préfixe pour qu'on puisse les filtrer : `yarn workspace @egen-civitas/<app> test -t "Web :"`.
 4. **Simuler le natif** par `window.egenTarget = 'android'` (nettoyer dans `afterEach` avec `delete window.egenTarget`) ; capacités par `createMockPlatform` importé de `@egen-civitas/esm-framework/mock` (**pas** du paquet réel). Un mock partiel d'`@egen-civitas/esm-framework` doit inclure `isNativePlatform`.
 5. **Aucun réseau réel, aucune attente fixe** (`waitForTimeout` interdit) : on attend un état observable (`waitFor`, `findBy…`, `expect.poll`).
 6. **Défaut connu ⇒ `test.fail(true, '<F-xx> → <T…>')`** avec référence de tâche ; quand le défaut est corrigé le test devient rouge et **oblige** à retirer l'annotation (§8.3).
@@ -341,17 +341,17 @@ Variables de `serve-prod` : `PORT`, `HOST`, `EGEN_SPA_PATH`, `EGEN_API_URL`, `EG
 # processus long : l'URL du serveur est affichée par la commande (ne pas supposer le port)
 yarn start --sources packages/apps/esm-login-app
 # tests de la même app en continu (autre commande)
-yarn workspace @egen/esm-login-app test:watch
+yarn workspace @egen-civitas/esm-login-app test:watch
 ```
 
 **Séquence C — vérifier UNE app** :
 
 ```bash
-yarn workspace @egen/<app> test                       # tests unitaires (Vitest, TZ=UTC)
-yarn workspace @egen/<app> test -t "Web :"            # seulement les non-régressions Web
-yarn workspace @egen/<app> test -t "Natif :"          # seulement les tests natifs
-yarn workspace @egen/<app> lint                       # ESLint (src, ts/tsx)
-yarn workspace @egen/<app> typescript                 # tsc
+yarn workspace @egen-civitas/<app> test                       # tests unitaires (Vitest, TZ=UTC)
+yarn workspace @egen-civitas/<app> test -t "Web :"            # seulement les non-régressions Web
+yarn workspace @egen-civitas/<app> test -t "Natif :"          # seulement les tests natifs
+yarn workspace @egen-civitas/<app> lint                       # ESLint (src, ts/tsx)
+yarn workspace @egen-civitas/<app> typescript                 # tsc
 ```
 
 **Séquence D — vérification globale** : `yarn verify` (= `check-nav-routes` puis `turbo run lint test typescript`). **Comparer à `BASELINE.md`** : il peut exister des échecs préexistants (suivi TopBar §6) ; seuls les échecs **nouveaux** comptent.

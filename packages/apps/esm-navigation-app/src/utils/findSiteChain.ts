@@ -1,4 +1,4 @@
-import { type SiteNode } from '@egen/core-contracts';
+import { type SiteNode } from '@egen-civitas/core-contracts';
 
 /**
  * La chaîne de sites (racine → site) du site le PLUS PROFOND dont l'identifiant figure comme segment du chemin d'URL.

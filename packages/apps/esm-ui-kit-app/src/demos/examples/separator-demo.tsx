@@ -1,4 +1,4 @@
-import { Separator } from '@egen/ui-kit/components/ui/separator';
+import { Separator } from '@egen-civitas/ui-kit/components/ui/separator';
 
 export default function SeparatorDemo() {
   return (

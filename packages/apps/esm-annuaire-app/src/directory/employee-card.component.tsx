@@ -3,7 +3,7 @@ import { Phone, Mail, MapPin, QrCode, PhoneCall, ExternalLink } from 'lucide-rea
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { type DirectoryEmployee, getEmployeeUuid } from '../data/directory-data';
-import { playXboxSound } from '@egen/ui-kit/internal';
+import { playXboxSound } from '@egen-civitas/ui-kit/internal';
 
 interface EmployeeCardProps {
   employee: DirectoryEmployee;

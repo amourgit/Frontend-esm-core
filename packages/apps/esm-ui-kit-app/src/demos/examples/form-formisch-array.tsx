@@ -7,10 +7,10 @@ import { XIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import * as v from 'valibot';
 
-import { Button } from '@egen/ui-kit/components/ui/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@egen/ui-kit/components/ui/card';
-import { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLegend, FieldSet } from '@egen/ui-kit/components/ui/field';
-import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@egen/ui-kit/components/ui/input-group';
+import { Button } from '@egen-civitas/ui-kit/components/ui/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@egen-civitas/ui-kit/components/ui/card';
+import { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLegend, FieldSet } from '@egen-civitas/ui-kit/components/ui/field';
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@egen-civitas/ui-kit/components/ui/input-group';
 
 const FormSchema = v.object({
   emails: v.pipe(

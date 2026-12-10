@@ -3,7 +3,7 @@
  * ============================================================================
  *  Preset du framework (mapping utilitaires → variables du thème) + sources :
  *   - les classes des composants du styleguide publié (via le preset) ;
- *   - les classes des composants de @egen/ui-kit (dist/, workspace) ;
+ *   - les classes des composants de @egen-civitas/ui-kit (dist/, workspace) ;
  *   - les classes des composants propres à cette app (src/).
  *  Le thème lui-même n'est PAS ici : il est appliqué à l'exécution par
  *  @egen-civitas/esm-theme (shell du core).

@@ -6,9 +6,9 @@ import type { SubmitHandler } from '@formisch/react';
 import { toast } from 'sonner';
 import * as v from 'valibot';
 
-import { Button } from '@egen/ui-kit/components/ui/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@egen/ui-kit/components/ui/card';
-import { Checkbox } from '@egen/ui-kit/components/ui/checkbox';
+import { Button } from '@egen-civitas/ui-kit/components/ui/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@egen-civitas/ui-kit/components/ui/card';
+import { Checkbox } from '@egen-civitas/ui-kit/components/ui/checkbox';
 import {
   Field,
   FieldContent,
@@ -20,10 +20,10 @@ import {
   FieldSeparator,
   FieldSet,
   FieldTitle,
-} from '@egen/ui-kit/components/ui/field';
-import { RadioGroup, RadioGroupItem } from '@egen/ui-kit/components/ui/radio-group';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@egen/ui-kit/components/ui/select';
-import { Switch } from '@egen/ui-kit/components/ui/switch';
+} from '@egen-civitas/ui-kit/components/ui/field';
+import { RadioGroup, RadioGroupItem } from '@egen-civitas/ui-kit/components/ui/radio-group';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@egen-civitas/ui-kit/components/ui/select';
+import { Switch } from '@egen-civitas/ui-kit/components/ui/switch';
 
 const addons = [
   {

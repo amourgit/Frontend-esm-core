@@ -3,8 +3,8 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Check, ChevronDown, Copy } from 'lucide-react';
-import { StaggeredDropdown } from '@egen/ui-kit';
-import { Card } from '@egen/ui-kit/components/ui/card';
+import { StaggeredDropdown } from '@egen-civitas/ui-kit';
+import { Card } from '@egen-civitas/ui-kit/components/ui/card';
 import { Breadcrumb, BreadcrumbList, BreadcrumbSeparator } from '../ui/breadcrumb';
 import { useWorkspace } from '../../context/WorkspaceContext';
 import { bindNavSelection } from '../../utils/navSelection';

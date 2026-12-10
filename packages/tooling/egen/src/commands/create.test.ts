@@ -35,7 +35,7 @@ describe.each(FRAMEWORKS)('gabarit « %s-embedded »', (framework) => {
     const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
     expect(pkg.name).toBe('mon-app');
     expect({ ...pkg.dependencies, ...pkg.devDependencies }['@egen-civitas/sdk']).toBe('^9.9.9');
-    expect(pkg.devDependencies['@egen/egen']).toBe('^8.8.8');
+    expect(pkg.devDependencies['@egen-civitas/egen']).toBe('^8.8.8');
     expect(pkg.scripts.check).toBe('egen check-app');
   });
 

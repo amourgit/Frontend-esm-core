@@ -57,11 +57,11 @@ exports[`index.ejs rendu > Web : inchangé > rendu de référence : le HTML Web 
     <script src="/app/egen.js"></script>
 
 
-    <script type="systemjs-importmap">{"imports":{"@egen/x":"./x.js"}}</script>
+    <script type="systemjs-importmap">{"imports":{"@egen-civitas/x":"./x.js"}}</script>
 
 
 
-  <script type="egen-routes">{"@egen/x":{}}</script>
+  <script type="egen-routes">{"@egen-civitas/x":{}}</script>
 
 
 

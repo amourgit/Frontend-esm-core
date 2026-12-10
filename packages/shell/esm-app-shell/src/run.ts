@@ -3,7 +3,7 @@ import './routing-events.js';
 import './events.js';
 import { setupTheme } from '@egen-civitas/esm-theme';
 import { type CalendarIdentifier } from '@internationalized/date';
-import { type StyleguideConfigObject } from '@egen/ui-kit/internal';
+import { type StyleguideConfigObject } from '@egen-civitas/ui-kit/internal';
 import {
   finishRegisteringAllApps,
   fireEgenEvent,
@@ -80,7 +80,7 @@ export function run(configUrls: Array<string>) {
     runtime: { fonts: getPlatform().environment === 'web' ? {} : false },
   });
 
-  return Promise.all([import('@egen/ui-kit/setup'), themeReady]).then(() => {
+  return Promise.all([import('@egen-civitas/ui-kit/setup'), themeReady]).then(() => {
     mountUiSurfaces();
     subscribePrecacheStaticDependencies(precacheGlobalStaticDependencies);
     setupApiModule();

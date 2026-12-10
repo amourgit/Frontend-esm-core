@@ -14,7 +14,7 @@ test('aucun module n’est listé deux fois dans les barrels', () => {
   }
 });
 
-test('la racine @egen/ui-kit n’exporte aucun module à état (sinon le singleton est contourné)', () => {
+test('la racine @egen-civitas/ui-kit n’exporte aucun module à état (sinon le singleton est contourné)', () => {
   const root = [...exportsOf('index.ts'), ...exportsOf('foundation.ts')];
   assert.deepEqual(root.filter((name) => runtime.includes(name) || name === './runtime'), []);
 });

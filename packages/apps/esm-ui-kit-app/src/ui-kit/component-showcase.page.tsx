@@ -40,7 +40,7 @@ import {
   type SelectOption,
   type NavigationItem,
   type TestimonialItem,
-} from '@egen/ui-kit/internal';
+} from '@egen-civitas/ui-kit/internal';
 import { useConfig } from '@egen-civitas/esm-framework';
 import type { EmblaOptionsType } from 'embla-carousel';
 import Autoplay from 'embla-carousel-autoplay';
@@ -57,11 +57,11 @@ import { SoundsShowcase, SelectionsShowcase } from './new-components-showcase.co
 import styles from './component-showcase.module.css';
 
 // =============================================================================
-//  Icônes de démo — InteractiveSelector (@egen/ui-kit/selections)
+//  Icônes de démo — InteractiveSelector (@egen-civitas/ui-kit/selections)
 //
 //  Le composant source utilisait react-icons/fa (FaCampground, FaFire...),
 //  librairie absente du monorepo (aucune trace dans les package.json — le
-//  set d'icônes du projet est @egen/ui-kit/icons, un registre fermé
+//  set d'icônes du projet est @egen-civitas/ui-kit/icons, un registre fermé
 //  de pictos administratifs/médicaux sans équivalent thématique "glamping").
 //  InteractiveSelector lui-même reste 100% agnostique (icon: ReactNode) —
 //  ces 5 SVG minimalistes (currentColor, 24px, même esprit que les icônes
@@ -153,9 +153,9 @@ const DemoHikingIcon = () => (
 // =============================================================================
 //  UI KIT — Vitrine des composants réutilisables
 //
-//  Page unique de @egen/esm-ui-kit-app (route 'ui-kit'), déplacée depuis
+//  Page unique de @egen-civitas/esm-ui-kit-app (route 'ui-kit'), déplacée depuis
 //  'home/showcase' de esm-home-app. Rôle : catalogue de test et de validation
-//  visuelle des composants — primitives @egen/ui-kit et, à
+//  visuelle des composants — primitives @egen-civitas/ui-kit et, à
 //  terme, composants du UI kit applicatif du client. Chaque composant est
 //  présenté dans une section dédiée, avec ses variantes.
 // =============================================================================
@@ -164,13 +164,13 @@ const ComponentShowcasePage: React.FC = () => {
   const { t } = useTranslation();
   const config = useConfig<ConfigSchema>();
 
-  // ── Démo : DynamicField (@egen/ui-kit/fields) ──────────────────────
+  // ── Démo : DynamicField (@egen-civitas/ui-kit/fields) ──────────────────────
   const [outlinedValue, setOutlinedValue] = useState('');
   const [filledValue, setFilledValue] = useState('');
   const [standardValue, setStandardValue] = useState('');
   const [kineticValue, setKineticValue] = useState('');
 
-  // ── Démo : StaggeredMenuPanel / MenuToggleButton (@egen/ui-kit/staggered-menu) ──
+  // ── Démo : StaggeredMenuPanel / MenuToggleButton (@egen-civitas/ui-kit/staggered-menu) ──
   const [staggeredMenuOpen, setStaggeredMenuOpen] = useState(false);
   // Défaut = config.staggeredMenu.position, mais surchargeable en direct dans
   // la vitrine via le contrôle gauche/droite ci-dessous — pour tester les deux
@@ -186,7 +186,7 @@ const ComponentShowcasePage: React.FC = () => {
     { label: 'LinkedIn', link: 'https://linkedin.com' },
   ];
 
-  // ── Démo : CascadingNavDropdown (@egen/ui-kit/cascading-nav-dropdown) ──
+  // ── Démo : CascadingNavDropdown (@egen-civitas/ui-kit/cascading-nav-dropdown) ──
   const demoNavigationTree: NavigationItem[] = [
     {
       id: 'education',
@@ -212,7 +212,7 @@ const ComponentShowcasePage: React.FC = () => {
     { id: 'edugabon', label: 'EDUGABON', path: '#' },
   ];
 
-  // ── Démo : Toast (@egen/ui-kit/toasts) ──────────────────────────────
+  // ── Démo : Toast (@egen-civitas/ui-kit/toasts) ──────────────────────────────
   const handleTransferDemo = () => {
     const toastKey = `demo-transfer-${Date.now()}`;
     let progress = 0;
@@ -240,7 +240,7 @@ const ComponentShowcasePage: React.FC = () => {
     }, 400);
   };
 
-  // ── Démo : EntityDetailBrowser (@egen/ui-kit/master-detail/entity-detail-browser) ──
+  // ── Démo : EntityDetailBrowser (@egen-civitas/ui-kit/master-detail/entity-detail-browser) ──
   // Exemple générique (un cours et ses leçons) — preuve que le composant
   // n'a aucune donnée en dur et ne suppose aucun domaine particulier.
   const demoItems: EntityDetailBrowserItem[] = [
@@ -262,7 +262,7 @@ const ComponentShowcasePage: React.FC = () => {
     { id: 4, title: 'Bonnes pratiques SCSS', meta: '15 min' },
   ];
 
-  // ── Démo : ImageSwiper (@egen/ui-kit/carousel/image-swiper) ────────
+  // ── Démo : ImageSwiper (@egen-civitas/ui-kit/carousel/image-swiper) ────────
   const demoSwiperImages = [
     'https://picsum.photos/seed/swiper-1/400/560',
     'https://picsum.photos/seed/swiper-2/400/560',
@@ -271,7 +271,7 @@ const ComponentShowcasePage: React.FC = () => {
     'https://picsum.photos/seed/swiper-5/400/560',
   ];
 
-  // ── Démo : CircularGallery (@egen/ui-kit/carousel/circular-gallery) ──
+  // ── Démo : CircularGallery (@egen-civitas/ui-kit/carousel/circular-gallery) ──
   const demoCircularGalleryImages = [
     { title: 'Pochette 1', url: 'https://picsum.photos/seed/circular-1/600/600' },
     { title: 'Pochette 2', url: 'https://picsum.photos/seed/circular-2/600/600' },
@@ -281,7 +281,7 @@ const ComponentShowcasePage: React.FC = () => {
     { title: 'Pochette 6', url: 'https://picsum.photos/seed/circular-6/600/600' },
   ];
 
-  // ── Démo : Carousel/ThumbsSlider (@egen/ui-kit/carousel/slider) ─────
+  // ── Démo : Carousel/ThumbsSlider (@egen-civitas/ui-kit/carousel/slider) ─────
   const verticalSliderOptions: EmblaOptionsType = { loop: false, axis: 'y' };
   const demoVerticalSliderImages = [
     {
@@ -306,7 +306,7 @@ const ComponentShowcasePage: React.FC = () => {
     },
   ];
 
-  // ── Démo : InteractiveSelector (@egen/ui-kit/selections) ───────────
+  // ── Démo : InteractiveSelector (@egen-civitas/ui-kit/selections) ───────────
   const demoInteractiveSelectorOptions: InteractiveSelectorOption[] = [
     {
       title: 'Luxury Tent',
@@ -340,7 +340,7 @@ const ComponentShowcasePage: React.FC = () => {
     },
   ];
 
-  // ── Démo : LayoutGrid (@egen/ui-kit/containers) ─────────────────────
+  // ── Démo : LayoutGrid (@egen-civitas/ui-kit/containers) ─────────────────────
   const demoLayoutGridItems: LayoutGridItem[] = [
     {
       id: 1,
@@ -392,7 +392,7 @@ const ComponentShowcasePage: React.FC = () => {
     },
   ];
 
-  // ── Démo : TestimonialCardStack (@egen/ui-kit/carousel/testimonial-card) ──
+  // ── Démo : TestimonialCardStack (@egen-civitas/ui-kit/carousel/testimonial-card) ──
   const demoTestimonials: TestimonialItem[] = [
     {
       id: 1,
@@ -411,7 +411,7 @@ const ComponentShowcasePage: React.FC = () => {
     },
   ];
 
-  // ── Démo : Select (@egen/ui-kit/selections/select-popover) ─────────
+  // ── Démo : Select (@egen-civitas/ui-kit/selections/select-popover) ─────────
   const demoOrganizations: SelectOption[] = [
     {
       id: 'eigen-national',
@@ -425,7 +425,7 @@ const ComponentShowcasePage: React.FC = () => {
   ];
   const [selectedOrganizationId, setSelectedOrganizationId] = useState('eigen-national');
 
-  // ── Démo : DecoratedCard (@egen/ui-kit/cards/decorated-card) ────────
+  // ── Démo : DecoratedCard (@egen-civitas/ui-kit/cards/decorated-card) ────────
   const cardVariants: CardVariant[] = [
     'default',
     'dots',
@@ -440,7 +440,7 @@ const ComponentShowcasePage: React.FC = () => {
   ];
   const [selectedCardVariant, setSelectedCardVariant] = useState<CardVariant>('default');
 
-  // ── Démo : CardModal (@egen/ui-kit/dialogs/card-modal) ──────────────
+  // ── Démo : CardModal (@egen-civitas/ui-kit/dialogs/card-modal) ──────────────
   // Combinaisons entièrement libres : n'importe quelle variante de carte
   // ci-dessus × n'importe quelle animation × déplaçable ou non.
   const modalAnimations: CardModalAnimationPreset[] = [
@@ -468,7 +468,7 @@ const ComponentShowcasePage: React.FC = () => {
   const [modalDockable, setModalDockable] = useState(false);
   const [isDemoModalOpen, setIsDemoModalOpen] = useState(false);
 
-  // ── Démo : FolderGallery (@egen/ui-kit/containers/folder-gallery) ──
+  // ── Démo : FolderGallery (@egen-civitas/ui-kit/containers/folder-gallery) ──
   // Dossier n°1 : des photos (nature "image")
   const demoPhotoItems = [
     'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=800&auto=format&fit=crop',

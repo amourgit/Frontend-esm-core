@@ -41,7 +41,7 @@ Le mécanisme ne doit jamais s'imposer : une app qui ne l'utilise pas voit exact
 
 ## API (côté app)
 
-Dans `@egen/ui-kit`, sous `src/hooks/` (exposition par sous-chemin `@egen/ui-kit/hooks/*`, convention existante) :
+Dans `@egen-civitas/ui-kit`, sous `src/hooks/` (exposition par sous-chemin `@egen-civitas/ui-kit/hooks/*`, convention existante) :
 
 ```ts
 export interface ChromeMask {

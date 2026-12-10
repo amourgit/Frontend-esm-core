@@ -21,19 +21,19 @@
   1. `git checkout main && git pull && yarn install`.
   2. Lancer, **un par un**, et noter le résultat (vert / rouge + noms des tests rouges) :
      ```sh
-     yarn turbo run test --filter="@egen/esm-spaces-sites-app"
-     yarn turbo run test --filter="@egen/esm-sites-app"
-     yarn turbo run test --filter="@egen/esm-navigation-app"
-     yarn turbo run build --filter="@egen/esm-spaces-sites-app"
-     yarn turbo run typescript --filter="@egen/esm-spaces-sites-app"
+     yarn turbo run test --filter="@egen-civitas/esm-spaces-sites-app"
+     yarn turbo run test --filter="@egen-civitas/esm-sites-app"
+     yarn turbo run test --filter="@egen-civitas/esm-navigation-app"
+     yarn turbo run build --filter="@egen-civitas/esm-spaces-sites-app"
+     yarn turbo run typescript --filter="@egen-civitas/esm-spaces-sites-app"
      ```
   3. Dans le **framework** : `yarn workspace @egen-civitas/esm-extensions test` et
      `yarn workspace @egen-civitas/esm-tenant test`.
 - **Vérifier** : un tableau « état de référence » est recopié dans `SUIVI-ESPACE-SITE.md` §« Base de référence ».
 - **Pourquoi** : sans cette mesure, on ne sait pas distinguer *vos* échecs des échecs **anciens** (déjà connus :
   typecheck/tests anciens, cf. règle `--no-verify`).
-- **Piège** : le nom exact des paquets (`@egen/…` ou `@egen-civitas/…`) — lire le champ `name` du `package.json` de
-  chaque app avant de filtrer (ex. `esm-spaces-sites-app` s'appelle `@egen/esm-spaces-sites-app`).
+- **Piège** : le nom exact des paquets (`@egen-civitas/…` ou `@egen-civitas/…`) — lire le champ `name` du `package.json` de
+  chaque app avant de filtrer (ex. `esm-spaces-sites-app` s'appelle `@egen-civitas/esm-spaces-sites-app`).
 
 ## Étape 0.3 — Convention de branches et de publication
 

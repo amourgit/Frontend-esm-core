@@ -1,7 +1,7 @@
 import React from 'react';
 import { Navigate, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
-import { playXboxSound, SiteTabbedLayout, type SiteTabOption } from '@egen/ui-kit/internal';
+import { playXboxSound, SiteTabbedLayout, type SiteTabOption } from '@egen-civitas/ui-kit/internal';
 import { getSiteByUuid, isSiteTab, type SiteTabId } from '../data/sites-data';
 
 const TABS: SiteTabOption<SiteTabId>[] = [

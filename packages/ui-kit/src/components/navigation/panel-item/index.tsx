@@ -2,7 +2,7 @@ import React from 'react';
 import { cn } from 'cn';
 
 // =============================================================================
-//  PanelItem — ligne d'option d'un panneau du shell (@egen/ui-kit)
+//  PanelItem — ligne d'option d'un panneau du shell (@egen-civitas/ui-kit)
 //
 //  Contrat visuel des contributions aux panneaux à slots (menu utilisateur
 //  `user-panel-slot` / `user-panel-bottom-slot`, panneaux latéraux…) : une

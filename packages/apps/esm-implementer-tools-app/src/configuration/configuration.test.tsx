@@ -7,7 +7,7 @@ import userEvent from '@testing-library/user-event';
 import { implementerToolsConfigStore, temporaryConfigStore, Type } from '@egen-civitas/esm-framework/src/internal';
 import { Configuration } from './configuration.component';
 const mockImplToolsConfig = {
-  '@egen/mario': {
+  '@egen-civitas/mario': {
     hasHat: {
       _type: Type.Boolean,
       _default: true,
@@ -39,7 +39,7 @@ const mockImplToolsConfig = {
       _source: 'temporary config',
     },
   },
-  '@egen/luigi': {
+  '@egen-civitas/luigi': {
     favoriteNumbers: {
       _type: Type.Array,
       _elements: { _type: Type.Number },
@@ -48,7 +48,7 @@ const mockImplToolsConfig = {
       _source: 'provided',
     },
   },
-  '@egen/bowser': {
+  '@egen-civitas/bowser': {
     minions: {
       _type: Type.Array,
       _elements: {
@@ -63,7 +63,7 @@ const mockImplToolsConfig = {
       _source: 'provided',
     },
   },
-  '@egen/peach': {
+  '@egen-civitas/peach': {
     weapons: {
       _type: Type.Object,
       _elements: { _type: Type.Number },
@@ -98,7 +98,7 @@ describe('Configuration', () => {
 
     implementerToolsConfigStore.setState({
       config: {
-        '@egen/mario': mockImplToolsConfig['@egen/mario'],
+        '@egen-civitas/mario': mockImplToolsConfig['@egen-civitas/mario'],
       },
     });
 
@@ -120,7 +120,7 @@ describe('Configuration', () => {
       await user.click(row.getByText('Save'));
 
       expect(temporaryConfigStore.setState).toHaveBeenCalledWith({
-        config: { '@egen/mario': { hasHat: true } },
+        config: { '@egen-civitas/mario': { hasHat: true } },
       });
     }
   });
@@ -130,7 +130,7 @@ describe('Configuration', () => {
 
     implementerToolsConfigStore.setState({
       config: {
-        '@egen/mario': mockImplToolsConfig['@egen/mario'],
+        '@egen-civitas/mario': mockImplToolsConfig['@egen-civitas/mario'],
       },
     });
 
@@ -158,7 +158,7 @@ describe('Configuration', () => {
       await user.click(row.getByText('Save'));
 
       expect(temporaryConfigStore.setState).toHaveBeenCalledWith({
-        config: { '@egen/mario': { numberFingers: 11 } },
+        config: { '@egen-civitas/mario': { numberFingers: 11 } },
       });
     }
   });
@@ -168,7 +168,7 @@ describe('Configuration', () => {
 
     implementerToolsConfigStore.setState({
       config: {
-        '@egen/mario': mockImplToolsConfig['@egen/mario'],
+        '@egen-civitas/mario': mockImplToolsConfig['@egen-civitas/mario'],
       },
     });
 
@@ -191,7 +191,7 @@ describe('Configuration', () => {
       await user.click(row.getByText('Save'));
 
       expect(temporaryConfigStore.setState).toHaveBeenCalledWith({
-        config: { '@egen/mario': { nemesisName: 'Bowser' } },
+        config: { '@egen-civitas/mario': { nemesisName: 'Bowser' } },
       });
     }
   });
@@ -201,7 +201,7 @@ describe('Configuration', () => {
 
     implementerToolsConfigStore.setState({
       config: {
-        '@egen/mario': mockImplToolsConfig['@egen/mario'],
+        '@egen-civitas/mario': mockImplToolsConfig['@egen-civitas/mario'],
       },
     });
 
@@ -227,7 +227,7 @@ describe('Configuration', () => {
       await user.click(row.getByText('Save'));
 
       expect(temporaryConfigStore.setState).toHaveBeenCalledWith({
-        config: { '@egen/mario': { mustacheUuid: newUuid } },
+        config: { '@egen-civitas/mario': { mustacheUuid: newUuid } },
       });
     }
   });
@@ -237,7 +237,7 @@ describe('Configuration', () => {
 
     implementerToolsConfigStore.setState({
       config: {
-        '@egen/luigi': mockImplToolsConfig['@egen/luigi'],
+        '@egen-civitas/luigi': mockImplToolsConfig['@egen-civitas/luigi'],
       },
     });
 
@@ -280,7 +280,7 @@ describe('Configuration', () => {
       // newInput = rows[rows.length - 1];
       // user.type(newInput, "13");
       // user.click(row.getByText("Save"));
-      // expect(mockSetTemporaryConfigValue).toHaveBeenCalledWith(["@egen/luigi", "favoriteNumbers"], [5, 11, 13]);
+      // expect(mockSetTemporaryConfigValue).toHaveBeenCalledWith(["@egen-civitas/luigi", "favoriteNumbers"], [5, 11, 13]);
     }
   });
 
@@ -289,8 +289,8 @@ describe('Configuration', () => {
 
     implementerToolsConfigStore.setState({
       config: {
-        '@egen/mario': {
-          hasHat: mockImplToolsConfig['@egen/mario'].hasHat,
+        '@egen-civitas/mario': {
+          hasHat: mockImplToolsConfig['@egen-civitas/mario'].hasHat,
           weapons: {
             gloves: {
               _type: Type.Number,

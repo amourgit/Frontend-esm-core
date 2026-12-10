@@ -1,5 +1,5 @@
 {
-  "name": "@egen/esm-login-app",
+  "name": "@egen-civitas/esm-login-app",
   "version": "9.0.2",
   "license": "MPL-2.0",
   "description": "The login microfrontend for the Egen SPA",
@@ -60,7 +60,7 @@
     "@egen-civitas/esm-translations": "^1.0.5",
     "@egen-civitas/esm-utils": "^2.0.2",
     "@egen-civitas/tailwind-preset": "^3.2.0",
-    "@egen/ui-kit": "workspace:*",
+    "@egen-civitas/ui-kit": "workspace:*",
     "@hookform/resolvers": "^7.0.10",
     "canvas-confetti": "^1.9.3",
     "class-variance-authority": "^0.7.1",

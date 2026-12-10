@@ -7,9 +7,9 @@ Tous les points sont ✅ sauf mention contraire. Chemins : `fw/` = Frontend-esm-
 | Acteur | Ce qu'il est | Ce qu'il fait réellement | Où |
 | --- | --- | --- | --- |
 | **Application** | Un paquet npm qui produit **un bundle** `dist/egen-<nom>.js` (conteneur Module Federation) + un `routes.json` | Exporte des composants sous forme de *lifecycles* ; déclare ses contributions dans `routes.json` | `core/packages/apps/*` ou dépôt externe |
-| **Shell** (`@egen/esm-app-shell`) | La page hôte (`index.html` + JS) | Lit l'import map et le routes registry **dans le DOM**, enregistre les pages dans Single-SPA, fournit les conteneurs (zones, rails, modales…), partage les dépendances | `core/packages/shell/esm-app-shell` |
+| **Shell** (`@egen-civitas/esm-app-shell`) | La page hôte (`index.html` + JS) | Lit l'import map et le routes registry **dans le DOM**, enregistre les pages dans Single-SPA, fournit les conteneurs (zones, rails, modales…), partage les dépendances | `core/packages/shell/esm-app-shell` |
 | **Framework** (`@egen-civitas/esm-*`) | Bibliothèques partagées | Chargement dynamique, enregistrement des routes/extensions, config, état, API, hooks React, styleguide | `fw/packages/framework/*` |
-| **Outillage** (`@egen/egen`, `rspack-config`) | CLI + config de build | `egen develop/build/assemble/start`, config Rspack/Module Federation par défaut | `core/packages/tooling/egen` (CLI), `fw/packages/tooling/*` (rspack-config) |
+| **Outillage** (`@egen-civitas/egen`, `rspack-config`) | CLI + config de build | `egen develop/build/assemble/start`, config Rspack/Module Federation par défaut | `core/packages/tooling/egen` (CLI), `fw/packages/tooling/*` (rspack-config) |
 | **Core** (`Frontend-esm-core`) | Monorepo d'applications | Fournit les 28 apps, `tools/serve-prod.mjs`, `tools/check-nav-routes.mjs`, `tools/scaffold-app.py`. **Vendorise le Shell et la CLI** (`packages/shell/esm-app-shell`, `packages/tooling/egen`, résolus en `workspace:*`) et les publie sur npm ; les autres paquets `@egen-civitas/*` restent des dépendances npm du framework | `core/` |
 
 **Conséquence clé** : la « découverte » et le « chargement » ne sont pas dans le Core. Le Core ne fait qu'**assembler deux fichiers** (import map + routes registry) et les donner au Shell. Le Shell charge ce que ces deux fichiers décrivent, rien d'autre.
@@ -56,7 +56,7 @@ Chaque maillon est détaillé ci-dessous avec sa preuve.
 `fw/packages/framework/esm-dynamic-loading/src/dynamic-loading.ts` :
 
 1. `preloadImport(nom)` : si `window[slug(nom)]` n'existe pas, cherche `nom` dans l'import map (erreur `Could not find the package <nom> defined in the current importmap` sinon), puis injecte un `<script async src=url>` (dédupliqué ; avertissement console si pas chargé en 5 s).
-2. `slug(nom) = nom.replace(/[\/\-@]/g, '_')` : `@egen/esm-footer-app` → `_egen_esm_footer_app`. Le bundle doit définir **cette variable globale** (config `library: { type: 'var', name: slugify(name) }` dans `rspack-config`).
+2. `slug(nom) = nom.replace(/[\/\-@]/g, '_')` : `@egen-civitas/esm-footer-app` → `_egen_esm_footer_app`. Le bundle doit définir **cette variable globale** (config `library: { type: 'var', name: slugify(name) }` dans `rspack-config`).
 3. Le global doit être un conteneur fédéré : objet avec `init` et `get` (sinon `The global variable … does not refer to a federated module`).
 4. `container.init(__webpack_share_scopes__.default)` puis `container.get('./start')` : **le nom d'exposition est fixé à `./start`** (valeur par défaut du paramètre `share`).
 5. Délai maximal de chargement par défaut : **600 000 ms**.

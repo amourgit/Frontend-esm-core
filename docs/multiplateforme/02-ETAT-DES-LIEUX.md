@@ -36,7 +36,7 @@ permet de le re-vérifier. Les **constats** (`F-xx`, §12) en sont tirés ; les 
 
 | Élément | Valeur constatée | Vérification |
 | --- | --- | --- |
-| Paquet racine | `@egen/esm-core`, version `9.0.2`, `private: true` | `jq '.name,.version,.private' package.json` |
+| Paquet racine | `@egen-civitas/esm-core`, version `9.0.2`, `private: true` | `jq '.name,.version,.private' package.json` |
 | Gestionnaire | Yarn `4.10.3`, `nodeLinker: node-modules` | `.yarnrc.yml`, `package.json` (`packageManager`) |
 | Espaces de travail | `packages/apps/*` uniquement (le framework n'est **pas** dans ce dépôt) | `jq .workspaces package.json` |
 | Applications | **26** dossiers dans `packages/apps/` | `ls packages/apps \| wc -l` |
@@ -46,14 +46,14 @@ permet de le re-vérifier. Les **constats** (`F-xx`, §12) en sont tirés ; les 
 | E2E existant | 3 specs Playwright (`login`, `logout`, `navbar`) dans `e2e/specs`, lancés par `yarn test-e2e` (environnement Docker) | `ls e2e/specs` |
 | CI | `ci.yml` : job « Build & verify » (`turbo build` puis `yarn verify`), job informatif de dérive des dépendances `@egen-civitas` (`deps-freshness`), job « Publication npm » (déclenché sur `release`/`push`, ignoré sans secret npm) ; autres workflows : e2e, bundle-size, docs, CodeQL, titres de PR | `ls .github/workflows` |
 | Conventions de PR | Titre `feat(portée): Résumé` ou `(feat) Résumé` ; types `feat`, `fix`, `chore`, `docs`, `test` ; **`refactor` refusé** ; modèle de PR avec cases à cocher | `.github/workflows/pr-title-check.yml`, `.github/pull_request_template.md` |
-| Publication | `yarn ci:publish` = `yarn workspaces foreach --all --topological --exclude @egen/esm-core --exclude @egen/storybook npm publish --tolerate-republish --access public --tag latest`. **C'est le champ `version` du `package.json` de chaque app qui décide** : une version déjà publiée est ignorée sans erreur (`--tolerate-republish`). Le dossier `.changeset/` contient **24 notes** mais **aucun `config.json` ni script `changeset`** : elles ne sont pas consommées par un outil (certaines visent d'anciens paquets, ex. `@egen/esm-app-shell`) | `package.json` (lignes 19-20), `ls -la .changeset` |
+| Publication | Changesets (`.github/workflows/release.yml`) : PR « chore: release packages », puis `yarn ci:publish` (`changeset publish`) à la fusion, scope `@egen-civitas`. Voir `docs/publication-npm.md`. |
 | Dépôts jumeaux | `civitas-tv-frontend` reçoit les fichiers listés dans `tools/shared-paths.txt` (`serve-prod.mjs`, `precompress.mjs`, `sync-egen-deps.mjs`, `turbo.json`, `.eslintrc`, `.github`…) | `tools/shared-paths.txt`, `docs/SYNC-CORE-TV.md` |
 
 ## 2. Les 24 applications auditées le 15/11 (hors les 2 retirées depuis)
 
 « Fichiers source » compte les `.ts`/`.tsx` de `src/` (tests compris).
 
-| App (`@egen/<nom>`) | Version | Fichiers source | Fichiers de test | Pages (`route`) | Extensions |
+| App (`@egen-civitas/<nom>`) | Version | Fichiers source | Fichiers de test | Pages (`route`) | Extensions |
 | --- | --- | --- | --- | --- | --- |
 | ancienne app d'assistant (retirée) | 1.0.0 | 49 | 6 | tout sauf login/logout/change-password | 2 |
 | esm-annuaire-app | 1.0.0 | 43 | 5 | `annuaire` | 5 |
@@ -128,7 +128,7 @@ ont été abandonnés pour des raisons mesurées (voir `docs/dev-lien-local-fram
 
 ## 4. Construction et service des apps (Web)
 
-- Chaque app se construit avec `rspack.config.js` = `module.exports = require('@egen/egen/default-rspack-config')`.
+- Chaque app se construit avec `rspack.config.js` = `module.exports = require('@egen-civitas/egen/default-rspack-config')`.
 - Le bundle est `dist/egen-<nom>.js` (champ `browser` du `package.json`), conteneur Module Federation ; `main` vaut
   `src/index.ts`.
 - `tools/serve-prod.mjs` (Web uniquement) : lit les `package.json` et `src/routes.json` de **toutes** les apps, génère
@@ -138,7 +138,7 @@ ont été abandonnés pour des raisons mesurées (voir `docs/dev-lien-local-fram
 - **Il n'existe aucun artefact natif** : rien dans le core ne construit le shell avec `EGEN_TARGET=android|ios`.
 - `tools/check-nav-routes.mjs` vérifie que les entrées de navigation pointent vers des routes existantes.
 - `tools/scaffold-app.py` crée une nouvelle app d'après `esm-user-profile-app` ; il ne connaît pas `platforms`.
-- Publication : les apps sont publiques sur npm sous `@egen/*` (`publishConfig.access: public`, mot-clé `egen`) ; le
+- Publication : les apps sont publiques sur npm sous `@egen-civitas/*` (`publishConfig.access: public`, mot-clé `egen`) ; le
   framework les assemble avec `egen assemble`, qui extrait du paquet publié le dossier de l'entrée `browser` (`dist/`)
   **et attend `routes.json` dans ce dossier**.
 
@@ -146,7 +146,7 @@ ont été abandonnés pour des raisons mesurées (voir `docs/dev-lien-local-fram
 
 | Élément | Constat |
 | --- | --- |
-| Noms des apps | `@egen/esm-<nom>-app` (portée `@egen`) |
+| Noms des apps | `@egen-civitas/esm-<nom>-app` (portée `@egen`) |
 | Noms des paquets du framework | `@egen-civitas/*` (portée `@egen-civitas`) |
 | Versions des apps | 9.0.2 (6 apps : devtools, help-menu, implementer-tools, login, offline-tools, primary-navigation), 1.0.0 (18 autres ; 22 sur les 28 apps actuelles) |
 | Rôle du nom d'une app | C'est son **identifiant** dans l'import map, dans le registre de routes, dans le filtrage de plateforme et dans `frameworkRange` : le renommer casse tous les consommateurs |
@@ -243,7 +243,7 @@ Vérification : `grep -rlE "images.unsplash.com|picsum.photos|cdn.21st.dev" pack
 
 | Document | État |
 | --- | --- |
-| `docs/analyse-auth-session.md` | Valide sur le fond, mais écrit avec l'ancienne portée `@egen/esm-*` pour les paquets du framework (désormais `@egen-civitas/*`) |
+| `docs/analyse-auth-session.md` | Valide sur le fond, mais écrit avec l'ancienne portée `@egen-civitas/esm-*` pour les paquets du framework (désormais `@egen-civitas/*`) |
 | `docs/analyse-separation-framework.md`, `docs/dev-lien-local-framework.md` | Historiques (statut indiqué en tête) |
 | `.github/copilot-instructions.md` | **Obsolète** : décrit `packages/framework`, `packages/shell` et `packages/tooling` comme faisant partie du dépôt ; ils n'y sont plus |
 | `docs/SUIVI-REFORME-TOPBAR.md` | Valide ; fixe la **convention de suivi** reprise ici |

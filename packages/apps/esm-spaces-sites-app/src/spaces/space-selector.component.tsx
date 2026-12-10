@@ -7,7 +7,7 @@ import {
   MorphSelectTrigger,
   MorphSelectValue,
   showSnackbar,
-} from '@egen/ui-kit/internal';
+} from '@egen-civitas/ui-kit/internal';
 import { useEntityLabel } from '../labels/entity-label.component';
 import { setActiveSpace, useSpacesSites } from '../store/spaces-sites.store';
 import styles from '../context-selectors/context-selectors.module.css';

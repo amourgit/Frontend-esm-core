@@ -1,5 +1,5 @@
 {
-  "name": "@egen/esm-home-app",
+  "name": "@egen-civitas/esm-home-app",
   "version": "1.0.0",
   "license": "MPL-2.0",
   "description": "Page d'accueil SaaS publique du framework EGEN — présentation produit, fonctionnalités, tarifs et cas d'usages.",
@@ -58,7 +58,7 @@
     "@egen-civitas/esm-theme": "^3.0.0",
     "@egen-civitas/esm-translations": "^1.0.5",
     "@egen-civitas/esm-utils": "^2.0.2",
-    "@egen/ui-kit": "workspace:*",
+    "@egen-civitas/ui-kit": "workspace:*",
     "dayjs": "^1.11.23",
     "embla-carousel": "^8.0.0",
     "embla-carousel-autoplay": "^8.6.0",

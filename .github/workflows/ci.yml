@@ -6,17 +6,10 @@ name: Egen CI
 
 on:
   workflow_dispatch:
-    inputs:
-      publish_next:
-        description: 'Publier une pré-version sur npm (tag « next ») à la demande. Nécessite le secret NPM_AUTH_TOKEN.'
-        type: boolean
-        default: false
   push:
     branches: [main]
   pull_request:
     branches: [main]
-  release:
-    types: [created]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -55,6 +48,10 @@ jobs:
       - name: Verify
         run: yarn verify --concurrency=5
 
+      # Les tarballs publiés sont contrôlés à chaque PR, pas seulement à la release.
+      - name: Vérifier les tarballs (publint + contenu)
+        run: yarn verify:publish
+
   # Informatif : ne bloque jamais. Signale (annotation) les plages ou yarn.lock en retard sur npm.
   deps-freshness:
     name: Dépendances @egen-civitas (informatif)
@@ -75,60 +72,3 @@ jobs:
           if ! node tools/sync-egen-deps.mjs --check; then
             echo "::warning title=Dépendances @egen-civitas en retard::Lancer « yarn deps:egen » puis committer package.json et yarn.lock."
           fi
-
-  # Publication npm :
-  #  - pré-version (tag « next ») à chaque push sur main, et à la demande (workflow_dispatch + publish_next) ;
-  #  - version finale (tag « latest ») à la création d'une release GitHub.
-  # Nécessite le secret NPM_AUTH_TOKEN. Sur un push, son absence ne produit qu'un avertissement (job vert,
-  # rien publié) ; sur une release ou un lancement manuel, elle est une erreur.
-  release:
-    name: Publication npm
-    needs: verify
-    if: github.event_name == 'release' || github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish_next)
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    env:
-      YARN_NPM_AUTH_TOKEN: ${{ secrets.NPM_AUTH_TOKEN }}
-    steps:
-      - name: Vérifier le secret npm
-        id: secret
-        run: |
-          if [ -n "$YARN_NPM_AUTH_TOKEN" ]; then
-            echo "skip=false" >> "$GITHUB_OUTPUT"
-          elif [ "$GITHUB_EVENT_NAME" = "push" ]; then
-            echo "::warning title=NPM_AUTH_TOKEN absent::Publication de la pré-version ignorée (Settings > Secrets and variables > Actions)."
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "::error title=Secret manquant::NPM_AUTH_TOKEN n'est pas défini (Settings > Secrets and variables > Actions)."
-            exit 1
-          fi
-
-      - name: Checkout
-        if: steps.secret.outputs.skip != 'true'
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Node, Corepack et dépendances
-        if: steps.secret.outputs.skip != 'true'
-        uses: ./.github/actions/setup-yarn
-
-      - name: Variables d'environnement de build
-        if: steps.secret.outputs.skip != 'true'
-        run: cp example.env .env
-
-      - name: Build
-        if: steps.secret.outputs.skip != 'true'
-        run: yarn turbo run build --concurrency=5
-
-      - name: Version de pré-release
-        if: steps.secret.outputs.skip != 'true' && github.event_name != 'release'
-        run: |
-          PRERELEASE_VERSION="$(node -p "require('./package.json').version")-pre.${GITHUB_RUN_NUMBER}"
-          yarn workspaces foreach --worktree --topological --exclude @egen/esm-core version "$PRERELEASE_VERSION"
-
-      - name: Publier (tag next)
-        if: steps.secret.outputs.skip != 'true' && github.event_name != 'release'
-        run: yarn run ci:publish-next
-
-      - name: Publier (tag latest)
-        if: steps.secret.outputs.skip != 'true' && github.event_name == 'release'
-        run: yarn run ci:publish

@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * Migration des apps : `@egen/ui-kit/components/autres/<nom>` → `…/components/<section>/<nom>`.
+ * Migration des apps : `@egen-civitas/ui-kit/components/autres/<nom>` → `…/components/<section>/<nom>`.
  * La section est lue dans le paquet installé (aucune table à maintenir).
  *
- *   node node_modules/@egen/ui-kit/scripts/migrate-autres.mjs src [--dry-run]
+ *   node node_modules/@egen-civitas/ui-kit/scripts/migrate-autres.mjs src [--dry-run]
  */
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -25,7 +25,7 @@ export function sectionIndex(componentsDir = [join(root, 'src/components'), join
 /** Réécrit les imports ; un nom inconnu ou ambigu est laissé tel quel et signalé. */
 export function migrate(source, index) {
   const unresolved = [];
-  const code = source.replace(/(@egen\/ui-kit\/components\/)autres\/([a-z0-9-]+)/g, (match, prefix, name) => {
+  const code = source.replace(/(@egen(?:-civitas)?\/ui-kit\/components\/)autres\/([a-z0-9-]+)/g, (match, prefix, name) => {
     const sections = name === 'utils' ? ['ui'] : index.get(name);
     if (sections?.length === 1) return `${prefix}${sections[0]}/${name}`;
     unresolved.push(name);

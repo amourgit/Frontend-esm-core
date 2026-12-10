@@ -9,7 +9,7 @@ import { SectionNavPanel } from './section-nav-panel.component';
 vi.mock('@egen-civitas/esm-navigation', () => ({ navigate: vi.fn() }));
 
 function entry(name: string, meta: Record<string, unknown>): AssignedExtension {
-  return { id: name, name, moduleName: '@egen/esm-informations-app', meta, config: null };
+  return { id: name, name, moduleName: '@egen-civitas/esm-informations-app', meta, config: null };
 }
 
 const nav = (route: string) => ({ section: 'informations', route, label: route, workspaces: ['intranet'] });

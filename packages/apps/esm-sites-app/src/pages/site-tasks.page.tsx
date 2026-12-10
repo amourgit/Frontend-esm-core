@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { playXboxSound, SiteTasksPanel, type SiteTask, type SiteTaskStatus } from '@egen/ui-kit/internal';
+import { playXboxSound, SiteTasksPanel, type SiteTask, type SiteTaskStatus } from '@egen-civitas/ui-kit/internal';
 import { INITIAL_SITE_TASKS } from '../data/sites-data';
 import { notify } from '../utils/notify';
 import { useSiteOutlet } from './site-context';

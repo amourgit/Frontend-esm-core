@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Pencil, Mail, Phone, Copy, Check } from 'lucide-react';
 import { type DirectoryEmployee } from '../data/directory-data';
-import { playXboxSound } from '@egen/ui-kit/internal';
+import { playXboxSound } from '@egen-civitas/ui-kit/internal';
 
 interface CollaborateurContactInfoCardProps {
   employee: DirectoryEmployee;

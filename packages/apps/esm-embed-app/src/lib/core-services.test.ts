@@ -13,10 +13,10 @@ vi.mock('@egen-civitas/esm-framework', () => ({
   getSessionStore: vi.fn(),
   userHasAccess: vi.fn(),
 }));
-vi.mock('@egen/ui-kit/internal', () => ({ showSnackbar: vi.fn() }));
+vi.mock('@egen-civitas/ui-kit/internal', () => ({ showSnackbar: vi.fn() }));
 
 import * as fw from '@egen-civitas/esm-framework';
-import { showSnackbar } from '@egen/ui-kit/internal';
+import { showSnackbar } from '@egen-civitas/ui-kit/internal';
 import {
   toNotificationShown,
   coreRouteExists,
@@ -31,7 +31,7 @@ const m = <T>(f: unknown) => f as ReturnType<typeof vi.fn> & T;
 const assigned = (id: string, over: Record<string, unknown> = {}) => ({
   id,
   name: id,
-  moduleName: `@egen/${id}`,
+  moduleName: `@egen-civitas/${id}`,
   meta: { label: id },
   config: null,
   ...over,
@@ -70,7 +70,7 @@ describe('listExtensions (le Core reste l’autorité d’affichage)', () => {
     m(fw.userHasAccess).mockReturnValue(false);
     const r = listExtensions('topbar-nav-slot');
     expect(r.map((e) => e.name)).toEqual(['a', 'open']);
-    expect(r[0]).toEqual({ name: 'a', moduleName: '@egen/a', order: 2, meta: { label: 'a' } });
+    expect(r[0]).toEqual({ name: 'a', moduleName: '@egen-civitas/a', order: 2, meta: { label: 'a' } });
     expect(fw.userHasAccess).toHaveBeenCalledWith(['Voir X'], user);
   });
 

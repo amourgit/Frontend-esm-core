@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Button } from '@egen/ui-kit/internal';
+import { Button } from '@egen-civitas/ui-kit/internal';
 import classNames from 'classnames';
 import AceEditor from 'react-ace';
 import { useTranslation } from 'react-i18next';

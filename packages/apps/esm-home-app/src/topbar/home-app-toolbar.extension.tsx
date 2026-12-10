@@ -8,7 +8,7 @@ import { navigate } from '@egen-civitas/esm-framework';
 //  Rendue à gauche des options de navigation, UNIQUEMENT tant qu'une page de cette
 //  app est montée (le filtrage est assuré par la TopBar). Chaque app déclare ainsi son
 //  identité (logo + nom) et ses actions propres. Voir NAVIGATION.md de
-//  @egen/esm-primary-navigation-app.
+//  @egen-civitas/esm-primary-navigation-app.
 // =============================================================================
 
 export default function HomeAppToolbar() {

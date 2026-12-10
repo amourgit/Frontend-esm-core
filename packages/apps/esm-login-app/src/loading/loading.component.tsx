@@ -1,5 +1,5 @@
 import React from 'react';
-import { Spinner } from '@egen/ui-kit/internal';
+import { Spinner } from '@egen-civitas/ui-kit/internal';
 import styles from './loading.module.css';
 
 const LoadingIcon: React.FC = () => (

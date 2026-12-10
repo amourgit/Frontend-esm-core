@@ -1,5 +1,5 @@
-import { Label } from '@egen/ui-kit/components/ui/label';
-import { Switch } from '@egen/ui-kit/components/ui/switch';
+import { Label } from '@egen-civitas/ui-kit/components/ui/label';
+import { Switch } from '@egen-civitas/ui-kit/components/ui/switch';
 
 export default function SwitchDemo() {
   return (

@@ -3,8 +3,8 @@
 import * as React from 'react';
 import { ChevronsUpDown } from 'lucide-react';
 
-import { Button } from '@egen/ui-kit/components/ui/button';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@egen/ui-kit/components/ui/collapsible';
+import { Button } from '@egen-civitas/ui-kit/components/ui/button';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@egen-civitas/ui-kit/components/ui/collapsible';
 
 export default function CollapsibleDemo() {
   const [isOpen, setIsOpen] = React.useState(false);

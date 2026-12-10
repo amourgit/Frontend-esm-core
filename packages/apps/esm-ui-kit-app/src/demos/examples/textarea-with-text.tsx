@@ -1,5 +1,5 @@
-import { Label } from '@egen/ui-kit/components/ui/label';
-import { Textarea } from '@egen/ui-kit/components/ui/textarea';
+import { Label } from '@egen-civitas/ui-kit/components/ui/label';
+import { Textarea } from '@egen-civitas/ui-kit/components/ui/textarea';
 
 export default function TextareaWithText() {
   return (

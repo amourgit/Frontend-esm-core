@@ -1,5 +1,5 @@
 import React from 'react';
-import { SiteResourcesPanel } from '@egen/ui-kit/internal';
+import { SiteResourcesPanel } from '@egen-civitas/ui-kit/internal';
 import { SITE_RESOURCES } from '../data/sites-data';
 
 /** `/sites/:siteId/ressources` */

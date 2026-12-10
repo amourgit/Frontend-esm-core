@@ -99,8 +99,8 @@ describe('runBuild', () => {
         target,
         platform: 'android',
         apiUrl: 'https://api.exemple.ga/egen',
-        importmap: '{"imports":{"@egen/esm-home-app":"./home/app.js"}}',
-        routes: '{"@egen/esm-home-app":{"pages":[]}}',
+        importmap: '{"imports":{"@egen-civitas/esm-home-app":"./home/app.js"}}',
+        routes: '{"@egen-civitas/esm-home-app":{"pages":[]}}',
       }),
     );
 

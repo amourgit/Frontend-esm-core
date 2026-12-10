@@ -1,5 +1,5 @@
 {
-  "name": "@egen/esm-implementer-tools-app",
+  "name": "@egen-civitas/esm-implementer-tools-app",
   "version": "9.0.2",
   "license": "MPL-2.0",
   "description": "The admin interface for Egen Frontend",
@@ -58,7 +58,7 @@
     "@egen-civitas/esm-state": "^1.0.5",
     "@egen-civitas/esm-translations": "^1.0.5",
     "@egen-civitas/esm-utils": "^2.0.2",
-    "@egen/ui-kit": "workspace:*",
+    "@egen-civitas/ui-kit": "workspace:*",
     "dayjs": "^1.11.23",
     "lodash-es": "^4.18.1",
     "rxjs": "^7.8.1",

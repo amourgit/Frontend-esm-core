@@ -16,8 +16,8 @@ test('le shell fournit tous les singletons que les apps consomment', () => {
 test('toute app qui dépend du ui-kit passe par le preset rspack du Core', () => {
   for (const app of readdirSync(new URL('../packages/apps/', import.meta.url))) {
     const manifest = json(`packages/apps/${app}/package.json`);
-    if (!manifest.dependencies?.['@egen/ui-kit']) continue;
+    if (!manifest.dependencies?.['@egen-civitas/ui-kit']) continue;
     const config = require(`../packages/apps/${app}/rspack.config.js`);
-    assert.ok(config.CORE_SINGLETONS, `${app} contourne @egen/egen/default-rspack-config`);
+    assert.ok(config.CORE_SINGLETONS, `${app} contourne @egen-civitas/egen/default-rspack-config`);
   }
 });

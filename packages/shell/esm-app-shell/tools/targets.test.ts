@@ -6,8 +6,8 @@ const { resolveTarget, targetWindowBridge, buildNativeCsp, TARGETS, NATIVE_PUBLI
 
 type Env = Record<string, string | undefined>;
 
-const IMPORTMAP = '{"imports":{"@egen/x-app":"./x.js"}}';
-const ROUTES = '{"@egen/x-app":{"pages":[]}}';
+const IMPORTMAP = '{"imports":{"@egen-civitas/x-app":"./x.js"}}';
+const ROUTES = '{"@egen-civitas/x-app":{"pages":[]}}';
 
 /** Environnement natif valide : chaque test d'erreur en retire/modifie exactement une valeur. */
 const validNative = (overrides: Env = {}): Env => ({

@@ -63,7 +63,7 @@ const ui: TopBarUi = {
 const fullSkin = { row: 'row', left: 'left', center: 'center', right: 'right' };
 const firstRowFull = ({ isFirst }: { isFirst: boolean }) => (isFirst ? fullSkin : COMPACT_SKIN);
 
-const APP = '@egen/esm-annuaire-app';
+const APP = '@egen-civitas/esm-annuaire-app';
 
 /** Une app attache `id` au slot unique et DÉCLARE son placement dans `meta.topbar`. */
 function declare(id: string, topbar: unknown, moduleName = APP, meta: Meta = {}, order?: number) {
@@ -117,10 +117,10 @@ describe('TopBarLevels — niveaux déclarés par les apps', () => {
   });
 
   it('plusieurs apps déclarent le même niveau : il est créé une fois et assemble leurs composants', () => {
-    state.active = new Set([APP, '@egen/esm-sites-app']);
+    state.active = new Set([APP, '@egen-civitas/esm-sites-app']);
     declare('a', { level: 'promo', region: 'right', order: 20 });
-    declare('b', { level: 'promo', region: 'right', order: 10 }, '@egen/esm-sites-app');
-    declare('c', { level: 'promo', region: 'left' }, '@egen/esm-sites-app');
+    declare('b', { level: 'promo', region: 'right', order: 10 }, '@egen-civitas/esm-sites-app');
+    declare('c', { level: 'promo', region: 'left' }, '@egen-civitas/esm-sites-app');
     const { container } = renderBar();
     expect(levelsRendered(container)).toEqual(['promo']);
     expect(content(container, 'promo', 'right')).toEqual(['b', 'a']);
@@ -128,8 +128,8 @@ describe('TopBarLevels — niveaux déclarés par les apps', () => {
   });
 
   it('une extension d’une app inactive n’apparaît pas, sauf si elle est globale', () => {
-    declare('locale', { level: 'promo' }, '@egen/esm-autre-app');
-    declare('globale', { level: 'main' }, '@egen/esm-autre-app', { global: true });
+    declare('locale', { level: 'promo' }, '@egen-civitas/esm-autre-app');
+    declare('globale', { level: 'main' }, '@egen-civitas/esm-autre-app', { global: true });
     const { container } = renderBar();
     expect(levelsRendered(container)).toEqual(['main']);
     expect(screen.queryByText('locale')).not.toBeInTheDocument();
@@ -242,7 +242,7 @@ describe('TopBarLevels — niveaux déclarés par les apps', () => {
       expect(content(withApp, 'main', 'right')).toEqual(['reste']);
       unmount();
 
-      state.active = new Set(['@egen/esm-autre-app']);
+      state.active = new Set(['@egen-civitas/esm-autre-app']);
       const { container: withoutApp } = renderBar();
       expect(content(withoutApp, 'main', 'right')).toEqual(['cible', 'reste']);
     });

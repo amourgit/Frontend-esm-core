@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import styles from './data-table.module.css';
 
 // =============================================================================
-//  DataTable — composant du UI Kit (@egen/ui-kit)
+//  DataTable — composant du UI Kit (@egen-civitas/ui-kit)
 //
 //  Tableau de données générique : colonnes déclaratives, recherche, pagination
 //  et colonne d'actions. Composant de référence du package — les autres

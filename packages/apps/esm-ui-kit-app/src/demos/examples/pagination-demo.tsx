@@ -6,7 +6,7 @@ import {
   PaginationLink,
   PaginationNext,
   PaginationPrevious,
-} from '@egen/ui-kit/components/ui/pagination';
+} from '@egen-civitas/ui-kit/components/ui/pagination';
 
 export default function PaginationDemo() {
   return (

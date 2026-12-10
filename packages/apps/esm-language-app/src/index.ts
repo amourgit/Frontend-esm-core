@@ -14,5 +14,5 @@ const options = {
 // Bouton de langue : extension du slot neutre `topbar-slot` (placement dans `meta.topbar`, voir routes.json).
 export const languageSwitcher = getSyncLifecycle(LanguageSwitcherComponent, options);
 
-// Lien « Changer de langue » du menu utilisateur (slot `user-panel-slot`, alimenté par @egen/esm-user-profile-app).
+// Lien « Changer de langue » du menu utilisateur (slot `user-panel-slot`, alimenté par @egen-civitas/esm-user-profile-app).
 export const changeLanguageLink = getSyncLifecycle(ChangeLanguageLinkComponent, options);

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Autocomplete } from '@egen/ui-kit/internal';
+import { Autocomplete } from '@egen-civitas/ui-kit/internal';
 import type { ExtensionInternalStore } from '@egen-civitas/esm-framework/src/internal';
 import { getExtensionInternalStore } from '@egen-civitas/esm-framework/src/internal';
 

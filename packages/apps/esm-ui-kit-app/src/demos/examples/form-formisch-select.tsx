@@ -6,10 +6,10 @@ import type { SubmitHandler } from '@formisch/react';
 import { toast } from 'sonner';
 import * as v from 'valibot';
 
-import { Button } from '@egen/ui-kit/components/ui/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@egen/ui-kit/components/ui/card';
-import { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@egen/ui-kit/components/ui/field';
-import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from '@egen/ui-kit/components/ui/select';
+import { Button } from '@egen-civitas/ui-kit/components/ui/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@egen-civitas/ui-kit/components/ui/card';
+import { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@egen-civitas/ui-kit/components/ui/field';
+import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from '@egen-civitas/ui-kit/components/ui/select';
 
 const spokenLanguages = [
   { label: 'English', value: 'en' },

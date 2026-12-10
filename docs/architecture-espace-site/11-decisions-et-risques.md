@@ -40,7 +40,7 @@
 | D36 | Contrat de contexte (types, constante, `isContributionVisible`) **dans le noyau du Core** ; types seuls exposés aux apps | Paquet partagé ; contrat dans le framework | FW-06 retire `NavEntryMeta` du framework ; pas de couplage d'exécution | Retenue |
 | D37 | Politique enregistrée **seulement si mode ≠ `off`**, désenregistrée au retour à `off`, `invalidateVisibility()` à chaque changement du store | Toujours enregistrée | « Éteint = rien » ; réactivité sans polling | Retenue |
 | D38 | **Filtrage universel** des contributions assignées ; l'administration lit les contributions **sans filtre** (accès fourni à l'étape 3.11) | Filtrer app par app | Une seule règle ; l'administration doit pouvoir tout affecter | Retenue |
-| D39 | `@egen/ui-kit` remplace `esm-styleguide` dans toutes les phases | — | Styleguide retiré du framework, UI centralisée dans le Core | Retenue |
+| D39 | `@egen-civitas/ui-kit` remplace `esm-styleguide` dans toutes les phases | — | Styleguide retiré du framework, UI centralisée dans le Core | Retenue |
 | D40 | Contrat HTTP inchangé ; écrivain autorisé = Plugin Manager à terme ; affectation additive « tout le plugin » (`plugin: <id>`) | Réécrire le contrat | CO-03 ; additif, aucun test existant ne casse | Retenue |
 | D41 | Pont `.env`, build du shell et `serve-prod` modifiés **dans le Core en un commit** ; « publier le framework » ne concerne plus que FW-05 ; `deps:egen` ignore les paquets du workspace | Cycle framework → publication pour le shell | Le shell et `egen` sont des paquets du Core | Retenue |
 | D42 | Axes limités à **espace → site** ; axes configurables = horizon (phase 11) | Implémenter des axes génériques | Rester sur l'objectif | Retenue |

@@ -22,8 +22,8 @@ import {
 } from '@tanstack/react-table';
 import { ArrowUpDown, ChevronDown, MoreHorizontal } from 'lucide-react';
 
-import { Button } from '@egen/ui-kit/components/ui/button';
-import { Checkbox } from '@egen/ui-kit/components/ui/checkbox';
+import { Button } from '@egen-civitas/ui-kit/components/ui/button';
+import { Checkbox } from '@egen-civitas/ui-kit/components/ui/checkbox';
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -32,9 +32,9 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@egen/ui-kit/components/ui/dropdown-menu';
-import { Input } from '@egen/ui-kit/components/ui/input';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@egen/ui-kit/components/ui/table';
+} from '@egen-civitas/ui-kit/components/ui/dropdown-menu';
+import { Input } from '@egen-civitas/ui-kit/components/ui/input';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@egen-civitas/ui-kit/components/ui/table';
 
 // New in v9: declare the features this table uses — anything you don't
 // register is tree-shaken out of the bundle.

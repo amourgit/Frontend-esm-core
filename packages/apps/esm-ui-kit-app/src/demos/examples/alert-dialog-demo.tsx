@@ -8,8 +8,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from '@egen/ui-kit/components/ui/alert-dialog';
-import { Button } from '@egen/ui-kit/components/ui/button';
+} from '@egen-civitas/ui-kit/components/ui/alert-dialog';
+import { Button } from '@egen-civitas/ui-kit/components/ui/button';
 
 export default function AlertDialogDemo() {
   return (

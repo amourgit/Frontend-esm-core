@@ -61,7 +61,7 @@ const API = egenPath(env, 'EGEN_API_URL');
 const BACKEND = env.EGEN_BACKEND ? new URL(env.EGEN_BACKEND) : null;
 const OFFLINE = env.EGEN_OFFLINE === 'true';
 // Alias d'import map : namespace i18n/config des apps internes (`@egen-civitas/<app>`) -> nom du paquet
-// (`@egen/<app>`), pour que le Shell retrouve les traductions (cf. docs/integration-apps/08, écart E2).
+// (`@egen-civitas/<app>`), pour que le Shell retrouve les traductions (cf. docs/integration-apps/08, écart E2).
 const ROUTES_FROM_SRC = env.EGEN_ROUTES_FROM_SRC === 'true'; // true : ignorer dist/routes.json (dépannage)
 const IMPORTMAP_ALIASES = env.EGEN_IMPORTMAP_ALIASES !== 'false';
 const EXTERNAL_DIR = resolve(ROOT, env.EGEN_EXTERNAL_DIR || 'external-apps');
@@ -228,7 +228,7 @@ if (CONFIG_URLS.length) log(`configuration runtime : ${CONFIG_URLS.join(', ')}`)
 const require = createRequire(import.meta.url);
 const SHELL = env.EGEN_SHELL_DIR
   ? resolve(env.EGEN_SHELL_DIR)
-  : resolve(dirname(require.resolve('@egen/esm-app-shell/package.json')), 'dist');
+  : resolve(dirname(require.resolve('@egen-civitas/esm-app-shell/package.json')), 'dist');
 const BRAND = env.EGEN_BRAND_DIR ? resolve(ROOT, env.EGEN_BRAND_DIR) : null;
 // Bootstrap OIDC inline : doit s'exécuter AVANT le bundle shell pour que le
 // premier GET /session (setupApiModule → refetchCurrentUser) soit répondu

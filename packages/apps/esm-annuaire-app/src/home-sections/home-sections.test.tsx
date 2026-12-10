@@ -7,7 +7,7 @@ const navigate = vi.hoisted(() => vi.fn());
 vi.mock('@egen-civitas/esm-framework', async () =>
   (await import('./test-framework-mock')).createFrameworkMock(navigate),
 );
-vi.mock('@egen/ui-kit', async () => (await import('./test-framework-mock')).createUiKitMock());
+vi.mock('@egen-civitas/ui-kit', async () => (await import('./test-framework-mock')).createUiKitMock());
 
 const region = (name: string) => screen.getByRole('region', { name });
 const cards = (name: string) => within(region(name)).getAllByRole('article');

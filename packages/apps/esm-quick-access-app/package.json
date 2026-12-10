@@ -1,5 +1,5 @@
 {
-  "name": "@egen/esm-quick-access-app",
+  "name": "@egen-civitas/esm-quick-access-app",
   "version": "1.0.0",
   "license": "MPL-2.0",
   "description": "Accès rapide : fenêtre d’outils du rail droit (raccourcis, informations rapides) et slot quick-access-section-slot où les apps injectent leurs sections",
@@ -94,7 +94,7 @@
     "@egen-civitas/esm-state": "^1.0.5",
     "@egen-civitas/esm-translations": "^1.0.5",
     "@egen-civitas/esm-utils": "^2.0.2",
-    "@egen/ui-kit": "workspace:*",
+    "@egen-civitas/ui-kit": "workspace:*",
     "dayjs": "^1.11.23",
     "lucide-react": "^1.88.0",
     "rxjs": "^7.8.1",

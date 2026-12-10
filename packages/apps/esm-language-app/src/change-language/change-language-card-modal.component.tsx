@@ -1,5 +1,5 @@
 import React, { Suspense, lazy } from 'react';
-import { CardModal } from '@egen/ui-kit/internal';
+import { CardModal } from '@egen-civitas/ui-kit/internal';
 import styles from './change-language-card-modal.module.css';
 
 const ChangeLanguageModalContent = lazy(() => import('./change-language.modal'));

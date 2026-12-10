@@ -1,4 +1,4 @@
-import { Kbd, KbdGroup } from '@egen/ui-kit/components/ui/kbd';
+import { Kbd, KbdGroup } from '@egen-civitas/ui-kit/components/ui/kbd';
 
 export default function KbdGroupExample() {
   return (

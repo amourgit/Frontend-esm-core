@@ -1,4 +1,4 @@
-import { showToast } from '@egen/ui-kit/internal';
+import { showToast } from '@egen-civitas/ui-kit/internal';
 
 // =============================================================================
 //  NOTIFY — Pont entre les callbacks `onShowNotification` / `onShowToast`

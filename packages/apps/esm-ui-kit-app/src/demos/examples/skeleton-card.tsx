@@ -1,4 +1,4 @@
-import { Skeleton } from '@egen/ui-kit/components/ui/skeleton';
+import { Skeleton } from '@egen-civitas/ui-kit/components/ui/skeleton';
 
 export default function SkeletonCard() {
   return (

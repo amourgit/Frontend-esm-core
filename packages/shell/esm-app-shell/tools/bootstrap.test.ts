@@ -181,8 +181,8 @@ function nativeEnv() {
     EGEN_TARGET: 'android',
     EGEN_ENV: 'production',
     EGEN_API_URL: 'https://api.exemple.ga/egen',
-    EGEN_ESM_IMPORTMAP: '{"imports":{"@egen/x":"./x.js"}}',
-    EGEN_ROUTES: '{"@egen/x":{}}',
+    EGEN_ESM_IMPORTMAP: '{"imports":{"@egen-civitas/x":"./x.js"}}',
+    EGEN_ROUTES: '{"@egen-civitas/x":{}}',
   };
 }
 
@@ -300,9 +300,9 @@ describe('index.ejs rendu', () => {
       egenCssFilename: 'egen.css',
       htmlWebpackPlugin: { tags: { headTags: '<script src="/app/egen.js"></script>', bodyTags: '' } },
       egenExtraAssets: [],
-      egenImportmapDef: '{"imports":{"@egen/x":"./x.js"}}',
+      egenImportmapDef: '{"imports":{"@egen-civitas/x":"./x.js"}}',
       egenImportmapUrl: '/app/importmap.json',
-      egenRoutesDef: '{"@egen/x":{}}',
+      egenRoutesDef: '{"@egen-civitas/x":{}}',
       egenRoutesUrl: '/app/routes.registry.json',
       egenCoreImportmap: false,
       egenCoreRoutes: false,

@@ -82,13 +82,13 @@ Les sept paquets de l'ancienne couche d'assistance ont été supprimés le 25/11
 
 | Paquet | Rôle |
 | --- | --- |
-| `@egen/egen` | CLI `egen` (`develop`, `build`, `assemble`, `start`, `debug`) ; réexporte `default-rspack-config` / `default-webpack-config` ; dépend de `esm-app-shell`, `rspack-config`, `webpack-config` |
+| `@egen-civitas/egen` | CLI `egen` (`develop`, `build`, `assemble`, `start`, `debug`) ; réexporte `default-rspack-config` / `default-webpack-config` ; dépend de `esm-app-shell`, `rspack-config`, `webpack-config` |
 | `@egen-civitas/rspack-config` | Config Rspack par défaut (Module Federation, `routes.json`, `.env`). **Le plus structurant pour une app.** |
 | `@egen-civitas/webpack-config` | Équivalent Webpack (pour apps Webpack ; compatibilité) 🟡 non examiné en détail |
 | `browserslist-config-egen` | Cibles navigateurs (déclarées dans `browserslist` des apps) |
 | `@egen-civitas/storybook`, `typedoc-plugin-file-categories` | Documentation / démos, hors intégration |
 
-### 3.6 Le Shell (`@egen/esm-app-shell`)
+### 3.6 Le Shell (`@egen-civitas/esm-app-shell`)
 
 Contient `index.ejs`, `run.ts`, `locale.ts` (chargement des traductions par app), service worker (cache de l'import map), `tools/targets.js` (cibles `web|android|ios`), `dependencies.json` (partage). Il est **consommé compilé** par le Core (`yarn start:prod` lit `esm-app-shell/dist`).
 

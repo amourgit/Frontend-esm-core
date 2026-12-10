@@ -31,18 +31,18 @@ function extension(name: string, moduleName: string, meta: Record<string, unknow
 let slots: Record<string, AssignedExtension[]> = {};
 
 beforeEach(() => {
-  mounted.apps = ['@egen/esm-annuaire-app-page-0'];
+  mounted.apps = ['@egen-civitas/esm-annuaire-app-page-0'];
   slots = {
     'shell-rail-left-slot': [
-      extension('annuaire-tree', '@egen/esm-annuaire-app', { title: 'Annuaire', icon: 'Users', order: 2 }),
-      extension('annuaire-search', '@egen/esm-annuaire-app', { title: 'Recherche', icon: 'Search', order: 1 }),
-      extension('sites-tree', '@egen/esm-sites-app', { title: 'Sites', icon: 'MapPin' }),
-      extension('broken', '@egen/esm-annuaire-app', { icon: 'Users' }),
+      extension('annuaire-tree', '@egen-civitas/esm-annuaire-app', { title: 'Annuaire', icon: 'Users', order: 2 }),
+      extension('annuaire-search', '@egen-civitas/esm-annuaire-app', { title: 'Recherche', icon: 'Search', order: 1 }),
+      extension('sites-tree', '@egen-civitas/esm-sites-app', { title: 'Sites', icon: 'MapPin' }),
+      extension('broken', '@egen-civitas/esm-annuaire-app', { icon: 'Users' }),
     ],
     'shell-rail-bottom-slot': [
-      extension('terminal', '@egen/esm-annuaire-app', { title: 'Terminal', icon: 'Terminal' }),
+      extension('terminal', '@egen-civitas/esm-annuaire-app', { title: 'Terminal', icon: 'Terminal' }),
     ],
-    'shell-rail-right-slot': [extension('notifications', '@egen/esm-notifications-app', { title: 'Notifications' })],
+    'shell-rail-right-slot': [extension('notifications', '@egen-civitas/esm-notifications-app', { title: 'Notifications' })],
   };
   vi.mocked(useAssignedExtensions).mockImplementation((slot: string) => slots[slot] ?? []);
   vi.mocked(ExtensionSlot).mockImplementation((({ name, select }: any) => (
@@ -120,7 +120,7 @@ describe('store du plan de travail', () => {
 describe('rails', () => {
   it('rail droit : une option de la zone basse (meta.rail = right) vit en bas du rail droit, pas du gauche', () => {
     slots['shell-rail-bottom-slot'].push(
-      extension('flash', '@egen/esm-annuaire-app', { title: 'Flash info', icon: 'Megaphone', rail: 'right' }),
+      extension('flash', '@egen-civitas/esm-annuaire-app', { title: 'Flash info', icon: 'Megaphone', rail: 'right' }),
     );
     const { unmount } = render(<RightRail />);
     const bottomRight = within(screen.getByRole('group', { name: 'Panneau inférieur' }));
@@ -140,16 +140,16 @@ describe('rails', () => {
   });
 
   it("rail gauche : le contenu change avec l'app active", () => {
-    mounted.apps = ['@egen/esm-sites-app-page-0'];
+    mounted.apps = ['@egen-civitas/esm-sites-app-page-0'];
     render(<LeftRail />);
     expect(screen.getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual(['Sites']);
   });
 
   it("rail gauche : une fenêtre `global` reste affichée quelle que soit l'app active", () => {
     slots['shell-rail-left-slot'].push(
-      extension('annuaire-global', '@egen/esm-annuaire-app', { title: 'Annuaire global', icon: 'Users', global: true }),
+      extension('annuaire-global', '@egen-civitas/esm-annuaire-app', { title: 'Annuaire global', icon: 'Users', global: true }),
     );
-    mounted.apps = ['@egen/esm-sites-app-page-0'];
+    mounted.apps = ['@egen-civitas/esm-sites-app-page-0'];
     const view = render(<LeftRail />);
     // Sans `order`, l'ordre est celui du slot : l'option globale vient après `sites-tree`.
     expect(screen.getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual([
@@ -419,13 +419,13 @@ describe('icône personnalisée de rail (apps distantes)', () => {
 describe('compartiments verticaux des zones latérales', () => {
   beforeEach(() => {
     slots['shell-rail-right-slot'] = [
-      extension('notifications', '@egen/esm-notifications-app', { title: 'Notifications' }),
-      extension('chat', '@egen/esm-chat-app', {
+      extension('notifications', '@egen-civitas/esm-notifications-app', { title: 'Notifications' }),
+      extension('chat', '@egen-civitas/esm-chat-app', {
         title: 'Discussion',
         compartment: { height: 40, minHeight: 20, maxHeight: 70 },
       }),
-      extension('agenda', '@egen/esm-agenda-app', { title: 'Agenda', compartment: { height: 30 } }),
-      extension('bad', '@egen/esm-agenda-app', { title: 'Bad', compartment: { height: 500 } }),
+      extension('agenda', '@egen-civitas/esm-agenda-app', { title: 'Agenda', compartment: { height: 30 } }),
+      extension('bad', '@egen-civitas/esm-agenda-app', { title: 'Bad', compartment: { height: 500 } }),
     ];
   });
 

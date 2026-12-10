@@ -1,5 +1,5 @@
 import React from 'react';
-import { AnimatedHomeBackground, PageBackground } from '@egen/ui-kit/internal';
+import { AnimatedHomeBackground, PageBackground } from '@egen-civitas/ui-kit/internal';
 
 // Fond de page de l'app Informations (rendu par l'unique arrière-plan global du shell).
 //

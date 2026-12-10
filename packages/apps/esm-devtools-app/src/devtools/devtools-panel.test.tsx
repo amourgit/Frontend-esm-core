@@ -4,7 +4,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 
 const setToolWindowBadge = vi.hoisted(() => vi.fn());
-vi.mock('@egen/ui-kit/internal', () => ({ setToolWindowBadge }));
+vi.mock('@egen-civitas/ui-kit/internal', () => ({ setToolWindowBadge }));
 vi.mock('./import-map.component', () => ({
   default: ({ toggleOverridden }: { toggleOverridden: (o: boolean) => void }) => (
     <button onClick={() => toggleOverridden(true)}>Mock Import Map</button>

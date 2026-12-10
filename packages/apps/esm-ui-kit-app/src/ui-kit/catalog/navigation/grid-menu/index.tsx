@@ -6,7 +6,7 @@ import type { UiKitComponentEntry, UiKitPropDoc, UiKitVariant } from '../../../k
 // =============================================================================
 //  grid-menu — grille de liens à révélation directionnelle — vitrine
 //
-//  Le composant vit dans @egen/ui-kit (registry/new-york-v4/grid/grid-menu.tsx).
+//  Le composant vit dans @egen-civitas/ui-kit (registry/new-york-v4/grid/grid-menu.tsx).
 //  Cette fiche rend la démo pilotable `GridMenuShowcase` : les réglages du menu
 //  et des items sont passés à plat, l'atelier JSON permet de les essayer à chaud.
 //  Chaque variante est autonome.
@@ -251,7 +251,7 @@ const entry: UiKitComponentEntry = {
   component: GridMenuShowcase as unknown as React.ComponentType<Record<string, unknown>>,
   defaultProps: {},
   variants,
-  usage: `import { GridMenu, GridMenuRow, GridMenuItem } from '@egen/ui-kit/components/grid/grid-menu';
+  usage: `import { GridMenu, GridMenuRow, GridMenuItem } from '@egen-civitas/ui-kit/components/grid/grid-menu';
 import { IconBrandGithub, IconBrandX, IconBrandLinkedin, IconBrandInstagram, IconMail, IconCode, IconWorld } from '@tabler/icons-react';
 
 <GridMenu>

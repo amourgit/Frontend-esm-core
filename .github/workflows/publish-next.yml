@@ -1,0 +1,36 @@
+name: Publish Next (canary)
+
+# Publication manuelle d'une version canary (tag « next ») depuis main. Ne touche ni aux versions ni aux changesets :
+# publie les versions courantes qui ne sont pas encore sur npm. Même secret que release.yml.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish-next:
+    name: Publish @next
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Node, Corepack et dépendances
+        uses: ./.github/actions/setup-yarn
+
+      - name: Variables d'environnement de build
+        run: cp example.env .env
+
+      - name: Build
+        run: yarn turbo run build --concurrency=5
+
+      - name: Vérifier les tarballs (publint + contenu)
+        run: yarn verify:publish
+
+      - name: Publier (tag next)
+        run: yarn ci:publish-next
+        env:
+          NPM_AUTH_TOKEN: ${{ secrets.NPM_TOKEN || secrets.NPM_AUTH_TOKEN }}
+          YARN_NPM_AUTH_TOKEN: ${{ secrets.NPM_TOKEN || secrets.NPM_AUTH_TOKEN }}

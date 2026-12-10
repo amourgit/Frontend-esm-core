@@ -1,5 +1,5 @@
 {
-  "name": "@egen/esm-launcher-app",
+  "name": "@egen-civitas/esm-launcher-app",
   "version": "1.0.0",
   "license": "MPL-2.0",
   "description": "Lanceur d'applications : bouton, grille des apps et séparateur injectés dans la TopBar par extensions",
@@ -93,7 +93,7 @@
     "@egen-civitas/esm-state": "^1.0.5",
     "@egen-civitas/esm-translations": "^1.0.5",
     "@egen-civitas/esm-utils": "^2.0.2",
-    "@egen/ui-kit": "workspace:*",
+    "@egen-civitas/ui-kit": "workspace:*",
     "dayjs": "^1.11.23",
     "lucide-react": "^1.88.0",
     "motion": "^14.14.0",

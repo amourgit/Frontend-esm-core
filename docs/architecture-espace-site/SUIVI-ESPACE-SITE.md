@@ -39,15 +39,15 @@ Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait · `[!]` bloqué (voir
 
 | Commande | Résultat (vert/rouge) | Tests rouges connus (noms) | Date |
 | --- | --- | --- | --- |
-| `test` — `@egen/esm-spaces-sites-app` | vert | aucun | 2026-12-01 |
-| `test` — `@egen/esm-sites-app` | vert (13 tests) | aucun | 2026-12-01 |
-| `test` — `@egen/esm-navigation-app` | vert (51 tests) | aucun | 2026-12-01 |
-| `build` — `@egen/esm-spaces-sites-app` | vert | aucun | 2026-12-01 |
-| `typescript` — `@egen/esm-spaces-sites-app` | vert | aucun | 2026-12-01 |
+| `test` — `@egen-civitas/esm-spaces-sites-app` | vert | aucun | 2026-12-01 |
+| `test` — `@egen-civitas/esm-sites-app` | vert (13 tests) | aucun | 2026-12-01 |
+| `test` — `@egen-civitas/esm-navigation-app` | vert (51 tests) | aucun | 2026-12-01 |
+| `build` — `@egen-civitas/esm-spaces-sites-app` | vert | aucun | 2026-12-01 |
+| `typescript` — `@egen-civitas/esm-spaces-sites-app` | vert | aucun | 2026-12-01 |
 | framework `esm-extensions` (test) | vert (101 tests) **après build complet** des paquets internes (sans `dist`, les suites échouent à l'import) | aucun | 2026-12-01 |
 | framework `esm-tenant` (test) | vert (42 tests) après build complet | aucun | 2026-12-01 |
 | framework : chaîne complète `turbo run lint test typescript` | tests et typescript **verts** (98 tâches) ; `lint` **rouge préexistant** dans 8 paquets (`egen`, `esm-angular-utils`, `esm-app-shell`, `esm-embed-*`, `esm-styleguide`, `esm-vue-utils`) sur des fichiers non touchés par le chantier ; le lint n'est pas dans la CI du framework | à traiter hors chantier | 2026-12-01 |
-| **Chaîne complète Core** `yarn verify` (checks + `turbo run lint test typescript`, 91 tâches) | **vert** avec `--concurrency=4` ; un test de `@egen/ui-kit` (AbortError « animation canceled ») échoue parfois en pleine charge, vert seul (2/2) | `@egen/ui-kit` : instabilité préexistante, non liée au chantier | 2026-12-01 |
+| **Chaîne complète Core** `yarn verify` (checks + `turbo run lint test typescript`, 91 tâches) | **vert** avec `--concurrency=4` ; un test de `@egen-civitas/ui-kit` (AbortError « animation canceled ») échoue parfois en pleine charge, vert seul (2/2) | `@egen-civitas/ui-kit` : instabilité préexistante, non liée au chantier | 2026-12-01 |
 | `yarn test:tools` | vert (78/78) | aucun | 2026-12-01 |
 | `yarn deps:egen:check` | **rouge préexistant** : 3 plages et 2 entrées `yarn.lock` `@egen-civitas/*` en retard (ex. `esm-embed-host` 0.6.0 → 0.7.0) | à traiter hors chantier (ne pas mélanger) | 2026-12-01 |
 
@@ -283,7 +283,7 @@ Toute décision **modifiée ou ajoutée** en cours de route se note ici : `date 
 
 | Date | Décision | Changement | Raison |
 | --- | --- | --- | --- |
-| 2026-12-08 | **D35** à **D42** (nouvelles) | Voir `16-reforme-de-decembre-divergences-et-decisions.md` §3 : phase 3 reconstruite sur FW-05/CO-02 (D35) ; contrat dans le noyau du Core (D36) ; politique active seulement hors mode `off` (D37) ; filtrage universel, administration non filtrée (D38) ; `@egen/ui-kit` remplace `esm-styleguide` (D39) ; affectation additive « tout le plugin », Plugin Manager écrivain (D40) ; shell et pont `.env` dans le Core, `deps:egen` ignore le workspace (D41) ; axes limités à espace → site (D42) | Réforme du framework (neutralité, système de plugins) et du Core (shell, `egen`, ui-kit) |
+| 2026-12-08 | **D35** à **D42** (nouvelles) | Voir `16-reforme-de-decembre-divergences-et-decisions.md` §3 : phase 3 reconstruite sur FW-05/CO-02 (D35) ; contrat dans le noyau du Core (D36) ; politique active seulement hors mode `off` (D37) ; filtrage universel, administration non filtrée (D38) ; `@egen-civitas/ui-kit` remplace `esm-styleguide` (D39) ; affectation additive « tout le plugin », Plugin Manager écrivain (D40) ; shell et pont `.env` dans le Core, `deps:egen` ignore le workspace (D41) ; axes limités à espace → site (D42) | Réforme du framework (neutralité, système de plugins) et du Core (shell, `egen`, ui-kit) |
 | 2026-12-07 | **D34** (nouvelle) | Le tenant n'existe plus (ADR-21 du framework) : chaîne **Espace → Site → Apps** ; `EGEN_CTX_TENANT_SCOPED` / `tenantScoped` supprimés (14 variables `EGEN_CTX_*`) ; clé de mémoire unique `egen:ctx:space` ; **étape 9.6 retirée** ; D17 caduque | Le framework a supprimé `esm-tenant` ; retrait côté Core fait par Samuel (c9fb04e2) |
 | 2026-12-02 | **D33** (nouvelle) | Noms de l'Espace et du Site par défaut fournis par le `.env` (`EGEN_CTX_DEFAULT_SPACE_NAME`, `EGEN_CTX_DEFAULT_SITE_NAME`), obligatoires dès que le système est actif ; démarrage REFUSÉ sinon (serveur : `tools/ctx-env.mjs` ; application : `DeploymentError`) ; remplace les noms par clés de traduction | Consigne du propriétaire du produit |
 | 2026-12-02 | **D27 à D32** (nouvelles) ; **D4 caduque** ; **D26 remplacée par D32** | Règle d'amorçage `14` : Espace par défaut et Site par défaut fournis par le système ; contribution non déclarée = élément par défaut ; Espace/Site actifs toujours définis ; aucune structure d'organisation dans le dépôt | Consigne du propriétaire du produit : « 100 % configuré, pas de données en dur ; au déploiement seulement l'Espace et le Site par défaut, toutes les apps dedans, tout modifiable à chaud » |
@@ -299,7 +299,7 @@ Décisions **ouvertes** à trancher : **D20** (éditeur générique de paramètr
 | --- | --- | --- | --- |
 | 2026-12-02 | 2.11 | Démarrer la synchronisation store → URL AVANT la résolution initiale : l'initialisation du store pose l'Espace par défaut, l'écouteur l'écrit dans l'URL et efface `?space=` avant qu'on le lise | `syncStarted ||= (startSpaceSync(...), true)` seulement après `applyInitialSpace` |
 | 2026-12-02 | 2.11 | Les écouteurs du store reçoivent des arguments différents selon l'implémentation (mock sans argument, store réel avec état) | Toujours relire `store.getState()` dans l'écouteur |
-| 2026-12-02 | 2.4 | Le push est bloqué par une instabilité de `@egen/ui-kit` (test) ou par des commits distants qui invalident le cache turbo en cours de route | `yarn verify --concurrency=3` en tranches (`timeout 295`) pour remplir le cache, `git pull --rebase`, puis `git push` immédiat |
+| 2026-12-02 | 2.4 | Le push est bloqué par une instabilité de `@egen-civitas/ui-kit` (test) ou par des commits distants qui invalident le cache turbo en cours de route | `yarn verify --concurrency=3` en tranches (`timeout 295`) pour remplir le cache, `git pull --rebase`, puis `git push` immédiat |
 | 2026-12-02 | 2.16 | Le pont `.env` est dans le framework : ajouter 2 variables exige une release du framework AVANT toute mise en ligne du Core (sinon `window.egenCtxDefault*Name` est vide et l'application refuse de démarrer) | PR framework #204 fusionnée ; le Core n'est poussé qu'après la publication (#208) et `yarn deps:egen` |
 | 2026-12-02 | 2.16 | Le motif de contrôle `/[\u0000-\u001f]/` est refusé par ESLint (`no-control-regex`) | Test par code de caractère (`codePointAt`), identique côté serveur |
 | 2026-12-02 | 2.16 | `i18next` utilise « . » comme séparateur de clés : l'extracteur écrit `ctx.defaults.x` en JSON IMBRIQUÉ ; `fr.json` à la main doit l'être aussi | Plus de clé pour les noms par défaut (D33) ; pour toute autre clé à points, JSON imbriqué |

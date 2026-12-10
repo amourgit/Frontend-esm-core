@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { capitalize } from 'lodash-es';
-import { ChevronRightIcon, TranslateIcon } from '@egen/ui-kit/internal';
+import { ChevronRightIcon, TranslateIcon } from '@egen-civitas/ui-kit/internal';
 import { useSession } from '@egen-civitas/esm-framework';
-import { PanelItem } from '@egen/ui-kit';
+import { PanelItem } from '@egen-civitas/ui-kit';
 import { ChangeLanguageCardModal } from './change-language-card-modal.component';
 
 /**

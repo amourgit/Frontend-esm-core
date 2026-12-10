@@ -2,7 +2,7 @@
  * Masque de chrome (docs/shell-core/chrome-mask.md).
  *
  * Les apps posent des attributs `data-egen-hide-*` sur <html> via
- * `@egen/ui-kit/hooks/chrome-mask` ; `data-egen-chrome-mask` marque qu'au moins
+ * `@egen-civitas/ui-kit/hooks/chrome-mask` ; `data-egen-chrome-mask` marque qu'au moins
  * une partie est masquée. Cette feuille est concaténée APRÈS la feuille globale
  * (styles.css du styleguide) dans egen.css : à spécificité égale, nos
  * grid-template-* gagnent.

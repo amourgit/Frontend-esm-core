@@ -11,7 +11,7 @@ import {
   StructuredListRow,
   Tile,
   TrashCanIcon,
-} from '@egen/ui-kit/internal';
+} from '@egen-civitas/ui-kit/internal';
 import { Type } from '@egen-civitas/esm-framework';
 import { ValueEditorField } from './value-editor-field';
 import type { ConfigValueDescriptor } from '../editable-value.component';

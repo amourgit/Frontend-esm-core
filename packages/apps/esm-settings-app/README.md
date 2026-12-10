@@ -1,4 +1,4 @@
-# @egen/esm-settings-app
+# @egen-civitas/esm-settings-app
 
 App **Paramètres** : elle possède le panneau des paramètres et son option dans le **rail droit** (zone droite du plan de travail), visible quelle que soit l'app active.
 

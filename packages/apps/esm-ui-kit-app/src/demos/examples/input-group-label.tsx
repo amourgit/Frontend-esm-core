@@ -1,8 +1,8 @@
 import { InfoIcon } from 'lucide-react';
 
-import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@egen/ui-kit/components/ui/input-group';
-import { Label } from '@egen/ui-kit/components/ui/label';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@egen/ui-kit/components/ui/tooltip';
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@egen-civitas/ui-kit/components/ui/input-group';
+import { Label } from '@egen-civitas/ui-kit/components/ui/label';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@egen-civitas/ui-kit/components/ui/tooltip';
 
 export default function InputGroupLabel() {
   return (

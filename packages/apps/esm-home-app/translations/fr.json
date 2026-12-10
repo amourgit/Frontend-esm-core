@@ -1,6 +1,6 @@
 {
   "homeAppName": "Accueil",
-  "showcaseSubtitle": "Composants @egen/ui-kit en cours de validation visuelle.",
+  "showcaseSubtitle": "Composants @egen-civitas/ui-kit en cours de validation visuelle.",
   "showcaseFieldsDescription": "Champ de saisie unique, multi-variante (outlined / filled / standard / kinetic).",
   "showcaseMenuDescription": "Panneau de navigation latéral animé (GSAP) — côté configurable : gauche ou droite.",
   "showcaseCascadingNavDescription": "Dropdown de navigation en cascade, ouverture vers le bas ou vers le haut selon la prop direction.",

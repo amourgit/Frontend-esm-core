@@ -1,4 +1,4 @@
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@egen/ui-kit/components/ui/accordion';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@egen-civitas/ui-kit/components/ui/accordion';
 
 export default function AccordionDemo() {
   return (

@@ -6,7 +6,7 @@ import { Tabs as TabsPrimitive } from 'radix-ui';
 import { cn } from 'cn';
 
 // =============================================================================
-//  Tabs — « Icon Expand » (@egen/ui-kit, registry new-york-v4)
+//  Tabs — « Icon Expand » (@egen-civitas/ui-kit, registry new-york-v4)
 //
 //  Portage de « Discrete Tabs » sur l'architecture du kit. Des pastilles
 //  réduites à leur icône : la pastille active s'étend en un ressort pour révéler

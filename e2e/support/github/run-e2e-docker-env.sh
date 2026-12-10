@@ -193,7 +193,7 @@ echo "Creating packed archives of apps..."
 # For each app
 for app in $apps
 do
-  # @egen/esm-whatever -> _egen_esm_whatever
+  # @egen-civitas/esm-whatever -> _egen_esm_whatever
   app_name=$(echo "$app" | tr '[:punct:]' '_');
   # Add to our array
   app_names+=("$app_name.tgz");
@@ -210,9 +210,9 @@ jq -n \
   --arg apps "$apps" \
   --arg app_names "$(echo ${app_names[@]})" \
   '{
-    "@egen/esm-home-app": "next",
-    "@egen/esm-system-admin-app": "next",
-    "@egen/esm-user-onboarding-app": "next"
+    "@egen-civitas/esm-home-app": "next",
+    "@egen-civitas/esm-system-admin-app": "next",
+    "@egen-civitas/esm-user-onboarding-app": "next"
   } + (
     ($apps | split("\n")) as $apps | ($app_names | split(" ") | map("/app/" + .)) as $app_files
     | [$apps, $app_files]

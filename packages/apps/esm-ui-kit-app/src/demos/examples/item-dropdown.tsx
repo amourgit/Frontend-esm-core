@@ -2,10 +2,10 @@
 
 import { ChevronDownIcon } from 'lucide-react';
 
-import { Avatar, AvatarFallback, AvatarImage } from '@egen/ui-kit/components/ui/avatar';
-import { Button } from '@egen/ui-kit/components/ui/button';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@egen/ui-kit/components/ui/dropdown-menu';
-import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@egen/ui-kit/components/ui/item';
+import { Avatar, AvatarFallback, AvatarImage } from '@egen-civitas/ui-kit/components/ui/avatar';
+import { Button } from '@egen-civitas/ui-kit/components/ui/button';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@egen-civitas/ui-kit/components/ui/dropdown-menu';
+import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@egen-civitas/ui-kit/components/ui/item';
 
 const people = [
   {

@@ -1,6 +1,6 @@
 /**
  * Modules à état d'exécution (modales, toasts, workspaces, workbench, sons, fond de page) : une seule instance par page.
- * Exportés UNIQUEMENT par `@egen/ui-kit/internal`, que le shell fournit en singleton Module Federation.
+ * Exportés UNIQUEMENT par `@egen-civitas/ui-kit/internal`, que le shell fournit en singleton Module Federation.
  */
 export * from './registry/new-york-v4/lib/ui-sound';
 export * from './registry/new-york-v4/layout/page-background';

@@ -34,7 +34,7 @@ Messages **exacts** relevés dans le code (✅). La console du navigateur est le
 
 ## 2. Checklist — app interne (Core)
 
-- [ ] Dossier `packages/apps/esm-<nom>-app/` ; `name` = `@egen/esm-<nom>-app` (filtre `build:apps`)
+- [ ] Dossier `packages/apps/esm-<nom>-app/` ; `name` = `@egen-civitas/esm-<nom>-app` (filtre `build:apps`)
 - [ ] `package.json` : `browser: dist/egen-esm-<nom>-app.js`, `main: src/index.ts`, `peerDependencies` défini
 - [ ] Peers partagés : `react`, `react-dom`, `react-i18next`, `rxjs`, `swr` (+ `@egen-civitas/*` utilisés)
 - [ ] `rspack.config.js` = config par défaut (ou enveloppe documentée)

@@ -3,9 +3,9 @@
 import * as React from 'react';
 import { IconCheck, IconCopy, IconInfoCircle, IconStar } from '@tabler/icons-react';
 
-import { useCopyToClipboard } from '@egen/ui-kit/hooks/use-copy-to-clipboard';
-import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@egen/ui-kit/components/ui/input-group';
-import { Popover, PopoverContent, PopoverTrigger } from '@egen/ui-kit/components/ui/popover';
+import { useCopyToClipboard } from '@egen-civitas/ui-kit/hooks/use-copy-to-clipboard';
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@egen-civitas/ui-kit/components/ui/input-group';
+import { Popover, PopoverContent, PopoverTrigger } from '@egen-civitas/ui-kit/components/ui/popover';
 
 export default function InputGroupButtonExample() {
   const { copyToClipboard, isCopied } = useCopyToClipboard();
