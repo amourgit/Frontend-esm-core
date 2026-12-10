@@ -1,4 +1,4 @@
-# @egen-civitas/esm-annuaire-app
+# @egen/esm-annuaire-app
 
 ## 1.1.0
 

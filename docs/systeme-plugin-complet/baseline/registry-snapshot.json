@@ -8,7 +8,7 @@
     "slots": 19
   },
   "apps": {
-    "@egen-civitas/esm-annuaire-app": {
+    "@egen/esm-annuaire-app": {
       "dir": "esm-annuaire-app",
       "pages": [
         {
@@ -101,7 +101,7 @@
       ],
       "modals": []
     },
-    "@egen-civitas/esm-appearance-app": {
+    "@egen/esm-appearance-app": {
       "dir": "esm-appearance-app",
       "pages": [],
       "extensions": [
@@ -143,7 +143,7 @@
       ],
       "modals": []
     },
-    "@egen-civitas/esm-branding-app": {
+    "@egen/esm-branding-app": {
       "dir": "esm-branding-app",
       "pages": [],
       "extensions": [
@@ -193,7 +193,7 @@
       ],
       "modals": []
     },
-    "@egen-civitas/esm-clock-app": {
+    "@egen/esm-clock-app": {
       "dir": "esm-clock-app",
       "pages": [],
       "extensions": [
@@ -217,7 +217,7 @@
       ],
       "modals": []
     },
-    "@egen-civitas/esm-devtools-app": {
+    "@egen/esm-devtools-app": {
       "dir": "esm-devtools-app",
       "pages": [],
       "extensions": [],
@@ -228,13 +228,13 @@
         }
       ]
     },
-    "@egen-civitas/esm-embed-app": {
+    "@egen/esm-embed-app": {
       "dir": "esm-embed-app",
       "pages": [],
       "extensions": [],
       "modals": []
     },
-    "@egen-civitas/esm-footer-app": {
+    "@egen/esm-footer-app": {
       "dir": "esm-footer-app",
       "pages": [
         {
@@ -246,7 +246,7 @@
       "extensions": [],
       "modals": []
     },
-    "@egen-civitas/esm-help-menu-app": {
+    "@egen/esm-help-menu-app": {
       "dir": "esm-help-menu-app",
       "pages": [],
       "extensions": [
@@ -290,7 +290,7 @@
       ],
       "modals": []
     },
-    "@egen-civitas/esm-home-app": {
+    "@egen/esm-home-app": {
       "dir": "esm-home-app",
       "pages": [
         {
@@ -345,7 +345,7 @@
       ],
       "modals": []
     },
-    "@egen-civitas/esm-implementer-tools-app": {
+    "@egen/esm-implementer-tools-app": {
       "dir": "esm-implementer-tools-app",
       "pages": [
         {
@@ -373,7 +373,7 @@
       ],
       "modals": []
     },
-    "@egen-civitas/esm-informations-app": {
+    "@egen/esm-informations-app": {
       "dir": "esm-informations-app",
       "pages": [
         {
@@ -661,7 +661,7 @@
       ],
       "modals": []
     },
-    "@egen-civitas/esm-language-app": {
+    "@egen/esm-language-app": {
       "dir": "esm-language-app",
       "pages": [],
       "extensions": [
@@ -693,7 +693,7 @@
       ],
       "modals": []
     },
-    "@egen-civitas/esm-launcher-app": {
+    "@egen/esm-launcher-app": {
       "dir": "esm-launcher-app",
       "pages": [],
       "extensions": [
@@ -779,7 +779,7 @@
         }
       ]
     },
-    "@egen-civitas/esm-logs-app": {
+    "@egen/esm-logs-app": {
       "dir": "esm-logs-app",
       "pages": [
         {
@@ -808,7 +808,7 @@
       ],
       "modals": []
     },
-    "@egen-civitas/esm-navigation-app": {
+    "@egen/esm-navigation-app": {
       "dir": "esm-navigation-app",
       "pages": [],
       "extensions": [
@@ -844,7 +844,7 @@
       ],
       "modals": []
     },
-    "@egen-civitas/esm-not-found-app": {
+    "@egen/esm-not-found-app": {
       "dir": "esm-not-found-app",
       "pages": [
         {
@@ -856,7 +856,7 @@
       "extensions": [],
       "modals": []
     },
-    "@egen-civitas/esm-notifications-app": {
+    "@egen/esm-notifications-app": {
       "dir": "esm-notifications-app",
       "pages": [
         {
@@ -883,7 +883,7 @@
       ],
       "modals": []
     },
-    "@egen-civitas/esm-offline-tools-app": {
+    "@egen/esm-offline-tools-app": {
       "dir": "esm-offline-tools-app",
       "pages": [
         {
@@ -1046,7 +1046,7 @@
         }
       ]
     },
-    "@egen-civitas/esm-primary-navigation-app": {
+    "@egen/esm-primary-navigation-app": {
       "dir": "esm-primary-navigation-app",
       "pages": [
         {
@@ -1058,7 +1058,7 @@
       "extensions": [],
       "modals": []
     },
-    "@egen-civitas/esm-quick-access-app": {
+    "@egen/esm-quick-access-app": {
       "dir": "esm-quick-access-app",
       "pages": [],
       "extensions": [
@@ -1119,7 +1119,7 @@
       ],
       "modals": []
     },
-    "@egen-civitas/esm-search-app": {
+    "@egen/esm-search-app": {
       "dir": "esm-search-app",
       "pages": [],
       "extensions": [
@@ -1143,7 +1143,7 @@
       ],
       "modals": []
     },
-    "@egen-civitas/esm-settings-app": {
+    "@egen/esm-settings-app": {
       "dir": "esm-settings-app",
       "pages": [],
       "extensions": [
@@ -1180,7 +1180,7 @@
       ],
       "modals": []
     },
-    "@egen-civitas/esm-side-panel-app": {
+    "@egen/esm-side-panel-app": {
       "dir": "esm-side-panel-app",
       "pages": [],
       "extensions": [
@@ -1204,7 +1204,7 @@
       ],
       "modals": []
     },
-    "@egen-civitas/esm-sites-app": {
+    "@egen/esm-sites-app": {
       "dir": "esm-sites-app",
       "pages": [
         {
@@ -1388,7 +1388,7 @@
       ],
       "modals": []
     },
-    "@egen-civitas/esm-spaces-sites-app": {
+    "@egen/esm-spaces-sites-app": {
       "dir": "esm-spaces-sites-app",
       "pages": [],
       "extensions": [
@@ -1427,7 +1427,7 @@
       ],
       "modals": []
     },
-    "@egen-civitas/esm-ui-kit-app": {
+    "@egen/esm-ui-kit-app": {
       "dir": "esm-ui-kit-app",
       "pages": [
         {
@@ -1473,7 +1473,7 @@
       ],
       "modals": []
     },
-    "@egen-civitas/esm-user-profile-app": {
+    "@egen/esm-user-profile-app": {
       "dir": "esm-user-profile-app",
       "pages": [
         {

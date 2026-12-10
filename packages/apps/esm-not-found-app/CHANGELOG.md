@@ -1,4 +1,4 @@
-# @egen-civitas/esm-not-found-app
+# @egen/esm-not-found-app
 
 ## 1.0.1
 

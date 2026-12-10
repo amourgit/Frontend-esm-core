@@ -6,7 +6,7 @@ import SocialLinksComponent from './social-links/social-links.component';
 
 export const importTranslation = require.context('../translations', false, /.json$/, 'lazy');
 
-const moduleName = '@egen-civitas/esm-branding-app';
+const moduleName = '@egen/esm-branding-app';
 
 const options = {
   featureName: 'branding',

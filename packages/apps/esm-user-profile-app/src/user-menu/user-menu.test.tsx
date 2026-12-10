@@ -8,7 +8,7 @@ import UserMenu from './user-menu.component';
 const mockUseSession = vi.mocked(useSession);
 const mockUseAssignedExtensions = vi.mocked(useAssignedExtensions);
 
-const ext = (id: string) => ({ id, name: id, moduleName: '@egen-civitas/esm-x-app', meta: {} }) as never;
+const ext = (id: string) => ({ id, name: id, moduleName: '@egen/esm-x-app', meta: {} }) as never;
 
 function withPanelItems() {
   mockUseAssignedExtensions.mockImplementation(((slot: string) =>

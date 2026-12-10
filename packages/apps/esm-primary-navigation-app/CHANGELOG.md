@@ -1,14 +1,14 @@
-# @egen-civitas/esm-primary-navigation-app
+# @egen/esm-primary-navigation-app
 
 ## 10.0.0
 
 ### Major Changes
 
-- 9dfba3e: Le thème, le plein écran et l'horloge sortent de la TopBar : `@egen-civitas/esm-appearance-app` injecte la bascule clair/sombre et le plein écran, `@egen-civitas/esm-clock-app` l'horloge, tous par extensions du slot neutre `topbar-slot` (`meta.topbar` : niveau `main`, région droite, ordres 70, 60 et 100, comme avant).
+- 9dfba3e: Le thème, le plein écran et l'horloge sortent de la TopBar : `@egen/esm-appearance-app` injecte la bascule clair/sombre et le plein écran, `@egen/esm-clock-app` l'horloge, tous par extensions du slot neutre `topbar-slot` (`meta.topbar` : niveau `main`, région droite, ordres 70, 60 et 100, comme avant).
 
   Retirés de `esm-primary-navigation-app` : `ThemeToggleOption`, `FullscreenOption`, les éléments globaux `theme`, `fullscreen` et `clock` (et leurs clés de placement `topbar.placement`), et les styles de l'horloge. Les sons d'interface qui accompagnaient ces boutons disparaissent avec eux.
 
-- 1376356: La TopBar ne contient plus de logo : il est injecté par la nouvelle app `@egen-civitas/esm-branding-app` (extension `brand-logo` sur le slot neutre `topbar-l1-left-slot`, configurable et modifiable à chaud, sans toucher à la TopBar).
+- 1376356: La TopBar ne contient plus de logo : il est injecté par la nouvelle app `@egen/esm-branding-app` (extension `brand-logo` sur le slot neutre `topbar-l1-left-slot`, configurable et modifiable à chaud, sans toucher à la TopBar).
 
   Changements dans `esm-primary-navigation-app` :
 
@@ -17,29 +17,29 @@
   - dans une région, les extensions sont rendues AVANT les éléments globaux (règle transitoire : ces éléments migrent vers des apps), ce qui garde le logo injecté à gauche des sélecteurs ;
   - le son de clic du logo (`playXboxSound`) disparaît avec lui.
 
-- 9d5a50a: La langue sort de la TopBar : la nouvelle app `@egen-civitas/esm-language-app` injecte le bouton de langue (extension du slot neutre `topbar-slot`, `meta.topbar` : niveau `main`, région droite, ordre 10), le lien « Changer de langue » du menu utilisateur (`user-panel-slot`) et la fenêtre `change-language-modal`.
+- 9d5a50a: La langue sort de la TopBar : la nouvelle app `@egen/esm-language-app` injecte le bouton de langue (extension du slot neutre `topbar-slot`, `meta.topbar` : niveau `main`, région droite, ordre 10), le lien « Changer de langue » du menu utilisateur (`user-panel-slot`) et la fenêtre `change-language-modal`.
 
   Retirés de `esm-primary-navigation-app` : `LanguageOption`, l'élément global `language` (et sa clé de placement), le dossier `components/change-language` (déplacé, historique git conservé), l'extension `change-language`, la modale `change-language-modal` et les traductions correspondantes (déplacées).
 
-- 2cd7585: Le lanceur d'applications sort de la TopBar : `@egen-civitas/esm-launcher-app` injecte le séparateur et le bouton « Applications » (panneau lu dans le slot `app-menu-slot`, inchangé) par des extensions du slot neutre `topbar-slot` (`meta.topbar` : niveau `main`, région droite, ordres 20 et 30, comme avant). La config `externalRefLinks` déménage dans cette app.
+- 2cd7585: Le lanceur d'applications sort de la TopBar : `@egen/esm-launcher-app` injecte le séparateur et le bouton « Applications » (panneau lu dans le slot `app-menu-slot`, inchangé) par des extensions du slot neutre `topbar-slot` (`meta.topbar` : niveau `main`, région droite, ordres 20 et 30, comme avant). La config `externalRefLinks` déménage dans cette app.
 
   Retirés de `esm-primary-navigation-app` : `AppsMenuOption`, `TopBarOptionButton`, les éléments globaux `divider`, `apps` et `quick-access` (et leurs clés de placement `topbar.placement`), la config `externalRefLinks` et la clé de traduction `AppMenuTooltip`. Le panneau « Raccourcis » de la TopBar est supprimé (bouton mort : le slot `quick-access-slot` n'avait aucune extension ; l'app `esm-quick-access-app` passe par le rail droit).
 
-- 922ece9: La navigation sort de la TopBar : `@egen-civitas/esm-navigation-app` injecte le menu déroulant et le fil d'Ariane par une extension du slot neutre `topbar-slot` (`meta.topbar` : niveau `navigation`, rang 20, région centre, ordre 0, comme avant). Elle porte aussi la lecture de l'Espace actif et des entrées `topbar-nav-slot` (contrat inchangé), ainsi que les extensions `link` et `breadcrumb-item`.
+- 922ece9: La navigation sort de la TopBar : `@egen/esm-navigation-app` injecte le menu déroulant et le fil d'Ariane par une extension du slot neutre `topbar-slot` (`meta.topbar` : niveau `navigation`, rang 20, région centre, ordre 0, comme avant). Elle porte aussi la lecture de l'Espace actif et des entrées `topbar-nav-slot` (contrat inchangé), ainsi que les extensions `link` et `breadcrumb-item`.
 
   Le fil d'Ariane ne contient plus aucune logique propre à une app : l'annuaire codé en dur (`/annuaire/<param>`, onglets, copie de `directoryData.ts`) disparaît. Une page publie désormais son propre contexte dans le store global `egen-breadcrumb-context` (contrat documenté dans le README de `esm-navigation-app`) ; `esm-annuaire-app` publie la fiche collaborateur.
 
   Retirés de `esm-primary-navigation-app` : `BreadcrumbNav`, `DropdownNavigation`, `WorkspaceContext` et les hooks/utilitaires de navigation, les éléments globaux (`global/` : l'élément `nav`, son placement, `NavContext`), la config `topbar.placement` et les extensions `link` / `breadcrumb-item`. Les sons d'interface de la navigation disparaissent avec elle. La TopBar ne déclare plus aucune extension.
 
-- 02d6e76: La recherche sort de la TopBar : `@egen-civitas/esm-search-app` injecte le champ animé par une extension du slot neutre `topbar-slot` (`meta.topbar` : niveau `main`, région droite, ordre 0, comme avant). La config `search.path` déménage dans cette app.
+- 02d6e76: La recherche sort de la TopBar : `@egen/esm-search-app` injecte le champ animé par une extension du slot neutre `topbar-slot` (`meta.topbar` : niveau `main`, région droite, ordre 0, comme avant). La config `search.path` déménage dans cette app.
 
   Retirés de `esm-primary-navigation-app` : l'élément global `search` (et sa clé de placement `topbar.placement`), `GooeyInput` (déplacé dans l'app de recherche), la config `search.path`, le callback mort `onOpenGlobalSearch` et `GlobalCallbacks`. Le son d'interface qui accompagnait le champ disparaît avec lui.
 
-- c5a55a3: Le panneau latéral sort de la TopBar : `@egen-civitas/esm-side-panel-app` injecte le bouton et le `StaggeredMenuPanel` (contenu du slot `staggered-menu-slot`, inchangé) par une extension du slot neutre `topbar-slot` (`meta.topbar` : niveau `main`, région droite, ordre 110, comme avant).
+- c5a55a3: Le panneau latéral sort de la TopBar : `@egen/esm-side-panel-app` injecte le bouton et le `StaggeredMenuPanel` (contenu du slot `staggered-menu-slot`, inchangé) par une extension du slot neutre `topbar-slot` (`meta.topbar` : niveau `main`, région droite, ordre 110, comme avant).
 
   Retirés de `esm-primary-navigation-app` : `TopBarMenuPanel` (déplacé, avec son test et ses styles), l'élément global `menu-panel` (et sa clé de placement `topbar.placement`). Il ne reste qu'un élément global : `nav`.
 
-- 6c25f5e: Les sélecteurs d'Espace et de Site sortent de la TopBar : la nouvelle app `@egen-civitas/esm-spaces-sites-app` les injecte par extension (slot neutre `topbar-slot`, `meta.topbar`) et gère les Espaces (liste ouverte, en configuration) et un arbre de sites à profondeur illimitée (cascade de sélecteurs). Le contexte actif est partagé par le store global `egen-spaces-sites`.
+- 6c25f5e: Les sélecteurs d'Espace et de Site sortent de la TopBar : la nouvelle app `@egen/esm-spaces-sites-app` les injecte par extension (slot neutre `topbar-slot`, `meta.topbar`) et gère les Espaces (liste ouverte, en configuration) et un arbre de sites à profondeur illimitée (cascade de sélecteurs). Le contexte actif est partagé par le store global `egen-spaces-sites`.
 
   `esm-primary-navigation-app` :
 
@@ -51,7 +51,7 @@
   `esm-sites-app` : déclare ses 4 sites dans le registre partagé (slot de données `sites-registry-slot`, `meta.site`).
 
 - cf09c18: Fin de la réforme : la TopBar est un squelette neutre. Le registre d'éléments du kit (`registerTopBarItem`, `TopBarItem`, `useTopBarItems`, `hideOnSearch`, `visibleFrom`) est supprimé : tout ce qui s'affiche est une extension d'app du slot `topbar-slot`, placée par `meta.topbar`. Le module de sons d'interface (`xboxAudio.ts`, 822 lignes) et le son d'ouverture des panneaux disparaissent. Les règles `only` / `hide` / `hideGlobal` du layout-store portent désormais uniquement sur les noms d'extensions. Dépendances inutilisées retirées (`lucide-react`, `motion`, `@carbon/react`).
-- 9b25ce6: La TopBar ne connaît plus la session ni le profil utilisateur : ils passent dans la nouvelle app `@egen-civitas/esm-user-profile-app`, qui injecte son menu par extension (slot neutre `topbar-l1-right-slot`, ordre 90, à la place historique) et porte le garde d'authentification et la redirection de la racine.
+- 9b25ce6: La TopBar ne connaît plus la session ni le profil utilisateur : ils passent dans la nouvelle app `@egen/esm-user-profile-app`, qui injecte son menu par extension (slot neutre `topbar-l1-right-slot`, ordre 90, à la place historique) et porte le garde d'authentification et la redirection de la racine.
 
   Changements dans `esm-primary-navigation-app` :
 

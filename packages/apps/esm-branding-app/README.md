@@ -1,4 +1,4 @@
-# @egen-civitas/esm-branding-app
+# @egen/esm-branding-app
 
 Identité de l'entreprise qui déploie la solution : logo, nom, description. C'est l'app qui **injecte ces éléments dans
 la TopBar** ; la TopBar elle-même ne contient ni logo ni nom d'entreprise.
@@ -23,7 +23,7 @@ contribue au slot (framework seul, ou extension retirée par la configuration de
 
 ## Configuration
 
-Clé de config : `@egen-civitas/esm-branding-app`.
+Clé de config : `@egen/esm-branding-app`.
 
 | Clé | Défaut | Rôle |
 | --- | --- | --- |
@@ -39,7 +39,7 @@ Clé de config : `@egen-civitas/esm-branding-app`.
 
 ```json
 {
-  "@egen-civitas/esm-branding-app": {
+  "@egen/esm-branding-app": {
     "organization": { "name": "Acme", "description": "Gouvernance numérique" },
     "logo": { "src": "https://cdn.acme.org/logo.svg", "link": "${egenSpaBase}/home", "height": 48 }
   }

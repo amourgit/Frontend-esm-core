@@ -1,4 +1,4 @@
-# @egen-civitas/esm-branding-app
+# @egen/esm-branding-app
 
 ## 1.1.0
 

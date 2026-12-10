@@ -13,7 +13,7 @@ import { describe, expect, it } from 'vitest';
  */
 const ROOT = resolve(__dirname, '../../../../..');
 const APPS = join(ROOT, 'packages/apps');
-const MODULE = '@egen-civitas/esm-spaces-sites-app';
+const MODULE = '@egen/esm-spaces-sites-app';
 
 const walk = (value: unknown, visit: (key: string, value: unknown, path: string) => void, path = ''): void => {
   if (Array.isArray(value)) value.forEach((item, i) => walk(item, visit, `${path}[${i}]`));

@@ -500,7 +500,7 @@ describe('workspace system', () => {
     const store = getWorkspaceStore();
     registerExtension({
       name: 'lab-results',
-      moduleName: '@egen-civitas/esm-lab-results-app',
+      moduleName: '@egen/esm-lab-results-app',
       load: vi.fn(),
       meta: { title: 'Lab Results', screenSize: 'maximized' },
     });
@@ -593,7 +593,7 @@ describe('workspace system', () => {
         title: 'Entity Workspace',
         load: vi.fn(),
         type: 'workspace-group',
-        moduleName: '@egen-civitas/esm-unit-app',
+        moduleName: '@egen/esm-unit-app',
       });
 
       registerWorkspaceGroup({
@@ -627,7 +627,7 @@ describe('workspace system', () => {
         title: 'Entity Workspace',
         load: vi.fn(),
         type: 'workspace-group',
-        moduleName: '@egen-civitas/esm-unit-app',
+        moduleName: '@egen/esm-unit-app',
       });
       registerWorkspaceGroup({
         name: 'entity-workspace-group',
@@ -657,14 +657,14 @@ describe('workspace system', () => {
         title: 'Entity Workspace',
         load: vi.fn(),
         type: 'workspace-group',
-        moduleName: '@egen-civitas/esm-unit-app',
+        moduleName: '@egen/esm-unit-app',
       });
       registerWorkspace({
         name: 'transfer-entity-workspace',
         title: 'Transfer Entity Workspace',
         load: vi.fn(),
         type: 'transfer-entity',
-        moduleName: '@egen-civitas/esm-unit-app',
+        moduleName: '@egen/esm-unit-app',
       });
       registerWorkspaceGroup({
         name: workspaceGroup,
@@ -701,14 +701,14 @@ describe('workspace system', () => {
         title: 'Entity Workspace',
         load: vi.fn(),
         type: 'workspace-group',
-        moduleName: '@egen-civitas/esm-unit-app',
+        moduleName: '@egen/esm-unit-app',
       });
       registerWorkspace({
         name: 'transfer-entity-workspace',
         title: 'Transfer Entity Workspace',
         load: vi.fn(),
         type: 'transfer-entity',
-        moduleName: '@egen-civitas/esm-unit-app',
+        moduleName: '@egen/esm-unit-app',
       });
 
       registerWorkspaceGroup({
@@ -756,7 +756,7 @@ describe('workspace system', () => {
         title: 'Entity Workspace',
         load: vi.fn(),
         type: 'workspace-group',
-        moduleName: '@egen-civitas/esm-unit-app',
+        moduleName: '@egen/esm-unit-app',
         canHide: true,
       });
       registerWorkspace({
@@ -764,7 +764,7 @@ describe('workspace system', () => {
         title: 'Transfer Entity Workspace',
         load: vi.fn(),
         type: 'transfer-entity',
-        moduleName: '@egen-civitas/esm-unit-app',
+        moduleName: '@egen/esm-unit-app',
       });
 
       registerWorkspaceGroup({
@@ -799,7 +799,7 @@ describe('workspace system', () => {
         title: 'Entity Workspace',
         load: vi.fn(),
         type: 'workspace-group',
-        moduleName: '@egen-civitas/esm-unit-app',
+        moduleName: '@egen/esm-unit-app',
       });
       registerWorkspaceGroup({
         name: 'entity-workspace-group',

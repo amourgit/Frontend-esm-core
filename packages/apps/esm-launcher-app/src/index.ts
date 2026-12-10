@@ -5,7 +5,7 @@ import LauncherComponent from './launcher/launcher.component';
 
 export const importTranslation = require.context('../translations', false, /.json$/, 'lazy');
 
-const moduleName = '@egen-civitas/esm-launcher-app';
+const moduleName = '@egen/esm-launcher-app';
 
 const options = {
   featureName: 'launcher',

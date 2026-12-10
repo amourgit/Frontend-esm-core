@@ -8,7 +8,7 @@ export const importTranslation = require.context('../translations', false, /.jso
 
 const options = {
   featureName: 'help-menu',
-  moduleName: '@egen-civitas/esm-help-menu-app',
+  moduleName: '@egen/esm-help-menu-app',
 };
 
 // Option du rail droit (bas) : contenu de la zone du bas. Remplace l'ancien bouton « ? » flottant.

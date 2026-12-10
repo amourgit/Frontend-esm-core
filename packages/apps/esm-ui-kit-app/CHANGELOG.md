@@ -1,4 +1,4 @@
-# @egen-civitas/esm-ui-kit-app
+# @egen/esm-ui-kit-app
 
 ## 1.0.1
 

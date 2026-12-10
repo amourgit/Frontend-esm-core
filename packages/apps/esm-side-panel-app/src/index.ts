@@ -3,7 +3,7 @@ import SidePanelComponent from './side-panel/side-panel.component';
 
 export const importTranslation = require.context('../translations', false, /.json$/, 'lazy');
 
-const moduleName = '@egen-civitas/esm-side-panel-app';
+const moduleName = '@egen/esm-side-panel-app';
 
 const options = {
   featureName: 'side-panel',

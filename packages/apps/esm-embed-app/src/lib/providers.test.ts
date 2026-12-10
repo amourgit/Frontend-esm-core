@@ -22,7 +22,7 @@ function fakeCore(over: Partial<CoreServices> = {}): CoreServices {
     notify: vi.fn(),
     confirm: vi.fn(async () => true),
     log: vi.fn(),
-    listExtensions: vi.fn(() => [{ name: 'nav-x', moduleName: '@egen-civitas/esm-x-app', meta: { label: 'X' } }]),
+    listExtensions: vi.fn(() => [{ name: 'nav-x', moduleName: '@egen/esm-x-app', meta: { label: 'X' } }]),
     subscribeExtensions: vi.fn(() => () => undefined),
     ...over,
   };

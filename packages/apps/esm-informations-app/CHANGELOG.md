@@ -1,4 +1,4 @@
-# @egen-civitas/esm-informations-app
+# @egen/esm-informations-app
 
 ## 1.1.0
 

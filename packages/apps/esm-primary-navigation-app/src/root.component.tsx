@@ -21,7 +21,7 @@ import styles from './root.module.css';
 //  Routes authentifiées (Navbar rendue) :
 //    /*                    Toutes les autres routes (espace authentifié), y
 //                           compris /home — désormais l'écran d'accueil
-//                           authentifié (@egen-civitas/esm-home-app), plus une
+//                           authentifié (@egen/esm-home-app), plus une
 //                           landing page publique.
 // =============================================================================
 

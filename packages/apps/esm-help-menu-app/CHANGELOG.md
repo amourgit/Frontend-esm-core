@@ -1,4 +1,4 @@
-# @egen-civitas/esm-help-menu-app
+# @egen/esm-help-menu-app
 
 ## 9.0.3
 

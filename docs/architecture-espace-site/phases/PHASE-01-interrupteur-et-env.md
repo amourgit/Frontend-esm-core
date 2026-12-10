@@ -143,7 +143,7 @@
   6. **Mémoïsation** : la lecture est idempotente et peu coûteuse ; exposer `resetDeploymentCache()` pour les tests.
 - **Tests** (table, `09` §2.1) : défaut sans global ; chaque valeur valide ; valeur inconnue → défaut + **un seul**
   `console.warn` ; booléens `false`/`0`/`FALSE`/`''` ; niveaux par mode ; `http` sans URL ; priorité `overrides`.
-- **Vérifier** : `yarn workspace @egen-civitas/esm-spaces-sites-app test` vert.
+- **Vérifier** : `yarn workspace @egen/esm-spaces-sites-app test` vert.
 - **Piège** : ne **pas** lire `window` au chargement du module (import-time) : lire à l'appel, pour que les tests
   puissent poser `window.egenCtxMode` avant.
 

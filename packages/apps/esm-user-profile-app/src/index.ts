@@ -7,7 +7,7 @@ import { createRootRedirect } from './session/root-redirect';
 
 export const importTranslation = require.context('../translations', false, /.json$/, 'lazy');
 
-export const moduleName = '@egen-civitas/esm-user-profile-app';
+export const moduleName = '@egen/esm-user-profile-app';
 
 const options = {
   featureName: 'user profile',

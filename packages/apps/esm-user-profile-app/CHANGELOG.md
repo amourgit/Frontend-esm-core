@@ -1,4 +1,4 @@
-# @egen-civitas/esm-user-profile-app
+# @egen/esm-user-profile-app
 
 ## 1.1.0
 

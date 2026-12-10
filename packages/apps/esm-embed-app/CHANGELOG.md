@@ -1,4 +1,4 @@
-# @egen-civitas/esm-embed-app
+# @egen/esm-embed-app
 
 ## 0.2.0
 

@@ -1,4 +1,4 @@
-# @egen-civitas/esm-side-panel-app
+# @egen/esm-side-panel-app
 
 ## 1.0.1
 

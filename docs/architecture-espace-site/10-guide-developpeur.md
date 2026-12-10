@@ -21,7 +21,7 @@ git clone https://github.com/amourgit/Frontend-esm-core.git && cd Frontend-esm-c
 git checkout main && git pull
 yarn install                         # Yarn 4 (jamais npm)
 yarn deps:egen:check                 # vérifie l'alignement des @egen-civitas/*
-yarn turbo run test --filter="@egen-civitas/esm-spaces-sites-app"   # état de référence de l'app
+yarn turbo run test --filter="@egen/esm-spaces-sites-app"   # état de référence de l'app
 
 # Framework (dépôt séparé, uniquement quand une étape le demande)
 git clone https://github.com/amourgit/Frontend-esm-framework.git

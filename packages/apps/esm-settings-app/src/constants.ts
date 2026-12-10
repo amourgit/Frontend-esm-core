@@ -1,4 +1,4 @@
-export const moduleName = '@egen-civitas/esm-settings-app';
+export const moduleName = '@egen/esm-settings-app';
 
 /**
  * Contrat public de cette app : toute app injecte sa section de paramètres dans ce slot

@@ -1,4 +1,4 @@
-# @egen-civitas/esm-search-app
+# @egen/esm-search-app
 
 ## 1.0.1
 

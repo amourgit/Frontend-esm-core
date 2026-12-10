@@ -21,11 +21,11 @@
   1. `git checkout main && git pull && yarn install`.
   2. Lancer, **un par un**, et noter le résultat (vert / rouge + noms des tests rouges) :
      ```sh
-     yarn turbo run test --filter="@egen-civitas/esm-spaces-sites-app"
-     yarn turbo run test --filter="@egen-civitas/esm-sites-app"
-     yarn turbo run test --filter="@egen-civitas/esm-navigation-app"
-     yarn turbo run build --filter="@egen-civitas/esm-spaces-sites-app"
-     yarn turbo run typescript --filter="@egen-civitas/esm-spaces-sites-app"
+     yarn turbo run test --filter="@egen/esm-spaces-sites-app"
+     yarn turbo run test --filter="@egen/esm-sites-app"
+     yarn turbo run test --filter="@egen/esm-navigation-app"
+     yarn turbo run build --filter="@egen/esm-spaces-sites-app"
+     yarn turbo run typescript --filter="@egen/esm-spaces-sites-app"
      ```
   3. Dans le **framework** : `yarn workspace @egen-civitas/esm-extensions test` et
      `yarn workspace @egen-civitas/esm-tenant test`.
@@ -33,7 +33,7 @@
 - **Pourquoi** : sans cette mesure, on ne sait pas distinguer *vos* échecs des échecs **anciens** (déjà connus :
   typecheck/tests anciens, cf. règle `--no-verify`).
 - **Piège** : le nom exact des paquets (`@egen-civitas/…` ou `@egen-civitas/…`) — lire le champ `name` du `package.json` de
-  chaque app avant de filtrer (ex. `esm-spaces-sites-app` s'appelle `@egen-civitas/esm-spaces-sites-app`).
+  chaque app avant de filtrer (ex. `esm-spaces-sites-app` s'appelle `@egen/esm-spaces-sites-app`).
 
 ## Étape 0.3 — Convention de branches et de publication
 
@@ -70,7 +70,7 @@
 
 - **Où** : `core/tools/runtime-config.mjs`, `core/egen-config.example.json`, `core/docs/integration-apps/`
   (parties « configuration »).
-- **Faire** : retrouver comment une clé de module (`@egen-civitas/esm-spaces-sites-app`) d'un fichier `configUrls`
+- **Faire** : retrouver comment une clé de module (`@egen/esm-spaces-sites-app`) d'un fichier `configUrls`
   atteint `getConfig(moduleName)`.
 - **Vérifier** : vous pouvez créer un `egen-config.json` local avec **un** espace et le voir dans les sélecteurs
   (test manuel, avant toute modification).

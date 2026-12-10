@@ -1,4 +1,4 @@
-# @egen-civitas/esm-language-app
+# @egen/esm-language-app
 
 ## 1.0.1
 

@@ -65,7 +65,7 @@ const TopBarContent: React.FC = () => {
 //
 //  Rend toujours la pile de niveaux ; elle ne connaît NI la session NI l'authentification. Le renvoi vers la
 //  connexion d'un utilisateur sans session, la redirection de la racine du SPA et le menu utilisateur appartiennent à
-//  `@egen-civitas/esm-user-profile-app` ; le logo à `@egen-civitas/esm-branding-app`. Chacune de ces apps injecte son élément par
+//  `@egen/esm-user-profile-app` ; le logo à `@egen/esm-branding-app`. Chacune de ces apps injecte son élément par
 //  extension, là où elle le décide.
 // =============================================================================
 const TopBar: React.FC = () => <TopBarContent />;

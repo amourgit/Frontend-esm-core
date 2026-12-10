@@ -1,4 +1,4 @@
-# @egen-civitas/esm-devtools-app
+# @egen/esm-devtools-app
 
 ## 10.0.0
 

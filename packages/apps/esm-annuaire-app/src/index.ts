@@ -8,10 +8,10 @@ import RailPanel from './rail-panel.component';
 //  Application « Annuaire » : annuaire des collaborateurs (cartes, liste,
 //  galerie), organigramme, structures et fiche détaillée d'un collaborateur.
 //  Rendue dans le contenu de la SPA (route 'annuaire') sous la TopBar de
-//  @egen-civitas/esm-primary-navigation-app.
+//  @egen/esm-primary-navigation-app.
 // =============================================================================
 
-const moduleName = '@egen-civitas/esm-annuaire-app';
+const moduleName = '@egen/esm-annuaire-app';
 
 const options = {
   featureName: 'annuaire',

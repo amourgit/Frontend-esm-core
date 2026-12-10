@@ -379,7 +379,7 @@ Configuration ESLint en cascade ; outil de ressources distantes ; composant `Ext
 | 2 | `yarn verify` | code 0 |
 | 3 | `yarn lint --max-warnings=9999 \| grep -c "N-04"` | ≥ 14 |
 | 4 | `node tools/check-remote-assets.mjs --json \| jq '.findings\|length'` | ≥ 100 |
-| 5 | `node tools/check-shared-copies.mjs && yarn workspace @egen-civitas/esm-footer-app test` | code 0 ; tests `ExternalLink` Web et natif verts |
+| 5 | `node tools/check-shared-copies.mjs && yarn workspace @egen/esm-footer-app test` | code 0 ; tests `ExternalLink` Web et natif verts |
 
 ### Résultats attendus
 

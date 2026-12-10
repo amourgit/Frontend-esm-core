@@ -1,4 +1,4 @@
-export const moduleName = '@egen-civitas/esm-notifications-app';
+export const moduleName = '@egen/esm-notifications-app';
 
 /**
  * Contrat public de cette app : les autres apps y injectent leurs entrées de notification

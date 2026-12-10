@@ -6,13 +6,13 @@ import HomeAppToolbar from './topbar/home-app-toolbar.extension';
 // =============================================================================
 //  ESM HOME APP — Point d'entrée
 //  Écran d'accueil de l'espace authentifié (route 'home'), rendue dans le
-//  contenu de la SPA pendant que @egen-civitas/esm-primary-navigation-app
+//  contenu de la SPA pendant que @egen/esm-primary-navigation-app
 //  affiche sa TopBar au-dessus. L'ancienne vitrine des composants
-//  @egen/ui-kit a été déplacée dans @egen-civitas/esm-ui-kit-app
+//  @egen/ui-kit a été déplacée dans @egen/esm-ui-kit-app
 //  (route 'ui-kit').
 // =============================================================================
 
-const moduleName = '@egen-civitas/esm-home-app';
+const moduleName = '@egen/esm-home-app';
 
 const options = {
   featureName: 'home',

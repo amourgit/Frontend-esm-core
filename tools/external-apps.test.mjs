@@ -124,7 +124,7 @@ test('serve-prod : publie, héberge et recharge à chaud une app externe', async
   // app interne minimale
   mkdirSync(join(root, 'packages/apps/esm-int-app/dist'), { recursive: true });
   mkdirSync(join(root, 'packages/apps/esm-int-app/src'), { recursive: true });
-  writeFileSync(join(root, 'packages/apps/esm-int-app/package.json'), JSON.stringify({ name: '@egen-civitas/esm-int-app', version: '1.0.0', browser: 'dist/egen-esm-int-app.js' }));
+  writeFileSync(join(root, 'packages/apps/esm-int-app/package.json'), JSON.stringify({ name: '@egen/esm-int-app', version: '1.0.0', browser: 'dist/egen-esm-int-app.js' }));
   writeFileSync(join(root, 'packages/apps/esm-int-app/dist/egen-esm-int-app.js'), 'var _egen_esm_int_app;');
   writeFileSync(join(root, 'packages/apps/esm-int-app/src/routes.json'), JSON.stringify({ pages: [{ component: 'root', route: 'int' }] }));
   // shell factice
@@ -143,7 +143,7 @@ test('serve-prod : publie, héberge et recharge à chaud une app externe', async
     const base = `http://127.0.0.1:${port}${SPA}`;
     await waitFor(`http://127.0.0.1:${port}/healthz`);
     let im = await (await fetch(`${base}/importmap.json`)).json();
-    assert.deepEqual(Object.keys(im.imports), ['@egen-civitas/esm-int-app']);
+    assert.deepEqual(Object.keys(im.imports), ['@egen/esm-int-app']);
     assert.equal(im.aliases, undefined, 'nom de module = nom de paquet : plus d’alias (écart E2 résolu à la source)');
 
     // dépôt d'une app externe puis SIGHUP
@@ -154,17 +154,17 @@ test('serve-prod : publie, héberge et recharge à chaud une app externe', async
     writeFileSync(join(ext, appDir, 'routes.json'), JSON.stringify({ pages: [{ component: 'root', route: 'hello' }], frameworkRange: '>=4.0.0' }));
     writeFileSync(join(ext, LOCK_FILE), JSON.stringify({ lockVersion: LOCK_VERSION, apps: {
       '@acme/esm-hello-app': { kind: 'hosted', version: '1.0.0', dir: appDir, entry: 'acme-esm-hello-app.js', sha256: sha256(Buffer.from(bundle)) },
-      '@egen-civitas/esm-int-app': { kind: 'hosted', version: '9.9.9', dir: appDir, entry: 'acme-esm-hello-app.js' },
+      '@egen/esm-int-app': { kind: 'hosted', version: '9.9.9', dir: appDir, entry: 'acme-esm-hello-app.js' },
     } }));
     child.kill('SIGHUP');
     await new Promise((r) => setTimeout(r, 500));
 
     im = await (await fetch(`${base}/importmap.json`)).json();
     assert.equal(im.imports['@acme/esm-hello-app'], `${SPA}/external/${appDir}/acme-esm-hello-app.js`);
-    assert.match(im.imports['@egen-civitas/esm-int-app'], /\/apps\/esm-int-app\//, "l'app interne prime");
+    assert.match(im.imports['@egen/esm-int-app'], /\/apps\/esm-int-app\//, "l'app interne prime");
     const routes = await (await fetch(`${base}/routes.registry.json`)).json();
     assert.equal(routes['@acme/esm-hello-app'].version, '1.0.0');
-    assert.equal(routes['@egen-civitas/esm-int-app'].version, '1.0.0');
+    assert.equal(routes['@egen/esm-int-app'].version, '1.0.0');
 
     const js = await fetch(`${im.imports['@acme/esm-hello-app'].replace(SPA, base)}`);
     assert.equal(js.status, 200);
@@ -174,7 +174,7 @@ test('serve-prod : publie, héberge et recharge à chaud une app externe', async
     const status = await (await fetch(`${base}/external-apps.status.json`)).json();
     const byName = Object.fromEntries(status.apps.map((a) => [a.name, a.status]));
     assert.equal(byName['@acme/esm-hello-app'], 'accepted');
-    assert.equal(byName['@egen-civitas/esm-int-app'], 'rejected');
+    assert.equal(byName['@egen/esm-int-app'], 'rejected');
   } finally {
     child.kill('SIGTERM');
     rmSync(root, { recursive: true, force: true });
@@ -216,7 +216,7 @@ test('serve-prod publie le frameworkRange de dist/routes.json', async () => {
   const app = join(root, 'packages/apps/esm-x-app');
   mkdirSync(join(app, 'dist'), { recursive: true });
   mkdirSync(join(app, 'src'), { recursive: true });
-  writeFileSync(join(app, 'package.json'), JSON.stringify({ name: '@egen-civitas/esm-x-app', version: '2.0.0', browser: 'dist/egen-esm-x-app.js' }));
+  writeFileSync(join(app, 'package.json'), JSON.stringify({ name: '@egen/esm-x-app', version: '2.0.0', browser: 'dist/egen-esm-x-app.js' }));
   writeFileSync(join(app, 'dist/egen-esm-x-app.js'), 'var _egen_esm_x_app;');
   writeFileSync(join(app, 'src/routes.json'), JSON.stringify({ pages: [{ component: 'root', route: 'src-version' }] }));
   writeFileSync(join(app, 'dist/routes.json'), JSON.stringify({ pages: [{ component: 'root', route: 'dist-version' }], frameworkRange: '^5.0.1', version: '2.0.0' }));
@@ -238,11 +238,11 @@ test('serve-prod publie le frameworkRange de dist/routes.json', async () => {
   };
   try {
     const built = await run({});
-    assert.equal(built['@egen-civitas/esm-x-app'].frameworkRange, '^5.0.1');
-    assert.equal(built['@egen-civitas/esm-x-app'].pages[0].route, 'dist-version');
+    assert.equal(built['@egen/esm-x-app'].frameworkRange, '^5.0.1');
+    assert.equal(built['@egen/esm-x-app'].pages[0].route, 'dist-version');
     const fromSrc = await run({ EGEN_ROUTES_FROM_SRC: 'true' });
-    assert.equal(fromSrc['@egen-civitas/esm-x-app'].frameworkRange, undefined);
-    assert.equal(fromSrc['@egen-civitas/esm-x-app'].pages[0].route, 'src-version');
+    assert.equal(fromSrc['@egen/esm-x-app'].frameworkRange, undefined);
+    assert.equal(fromSrc['@egen/esm-x-app'].pages[0].route, 'src-version');
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

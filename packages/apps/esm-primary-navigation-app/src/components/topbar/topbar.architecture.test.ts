@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 // Règle d'architecture : la TopBar est un squelette neutre. Elle ne connaît NI la session, NI l'authentification, NI
-// l'identité de l'utilisateur : tout cela appartient à `@egen-civitas/esm-user-profile-app`, qui injecte son élément par
+// l'identité de l'utilisateur : tout cela appartient à `@egen/esm-user-profile-app`, qui injecte son élément par
 // extension. Ces tests verrouillent la règle contre une réintroduction accidentelle.
 
 const read = (relative: string) => readFileSync(resolve(__dirname, '../..', relative), 'utf8');
@@ -21,7 +21,7 @@ describe('TopBar : aucune logique de session ni de profil', () => {
   it("n'embarque plus ni menu utilisateur ni panneau d'identité", () => {
     expect(() => read('intranet-topbar/components/options/UserMenuOption.tsx')).toThrow();
     expect(() => read('components/user-panel-switcher/user-panel-switcher.component.tsx')).toThrow();
-    // La langue (bouton, lien, fenêtre) appartient à `@egen-civitas/esm-language-app`.
+    // La langue (bouton, lien, fenêtre) appartient à `@egen/esm-language-app`.
     expect(() => read('intranet-topbar/components/options/LanguageOption.tsx')).toThrow();
     expect(() => read('components/change-language/change-language.modal.tsx')).toThrow();
   });
@@ -40,7 +40,7 @@ describe('TopBar : aucune logique de session ni de profil', () => {
     expect(routes.extensions ?? []).toEqual([]);
   });
 
-  it("n'embarque plus la navigation (menu déroulant, fil d'Ariane, Espace actif) : c'est `@egen-civitas/esm-navigation-app`", () => {
+  it("n'embarque plus la navigation (menu déroulant, fil d'Ariane, Espace actif) : c'est `@egen/esm-navigation-app`", () => {
     for (const file of [
       'intranet-topbar/components/navigation/BreadcrumbNav.tsx',
       'intranet-topbar/components/shell/DropdownNavigation.tsx',

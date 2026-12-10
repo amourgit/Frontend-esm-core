@@ -5,7 +5,7 @@ import { importMapOverridden } from './devtools/import-map.component';
 
 const options = {
   featureName: 'devtools',
-  moduleName: '@egen-civitas/esm-devtools-app',
+  moduleName: '@egen/esm-devtools-app',
 };
 
 export const importTranslation = require.context('../translations', false, /.json$/, 'lazy');

@@ -114,7 +114,7 @@ yarn workspace @egen/ui-kit add:component <source> --list=items.json   # liste l
 
 ## Vitrine de test
 
-`@egen-civitas/esm-ui-kit-app` (route `ui-kit`) consomme le package comme n'importe quelle app :
+`@egen/esm-ui-kit-app` (route `ui-kit`) consomme le package comme n'importe quelle app :
 le `catalog/` contient les entrées de démonstration (données mocks, actions, variantes,
 atelier JSON de props) auto-découvertes par `import.meta.glob`.
 

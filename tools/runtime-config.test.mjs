@@ -84,7 +84,7 @@ function serverRoot() {
   const app = join(root, 'packages/apps/esm-int-app');
   mkdirSync(join(app, 'dist'), { recursive: true });
   mkdirSync(join(app, 'src'), { recursive: true });
-  writeFileSync(join(app, 'package.json'), JSON.stringify({ name: '@egen-civitas/esm-int-app', version: '1.0.0', browser: 'dist/egen-esm-int-app.js' }));
+  writeFileSync(join(app, 'package.json'), JSON.stringify({ name: '@egen/esm-int-app', version: '1.0.0', browser: 'dist/egen-esm-int-app.js' }));
   writeFileSync(join(app, 'dist/egen-esm-int-app.js'), 'var _egen_esm_int_app;');
   writeFileSync(join(app, 'src/routes.json'), JSON.stringify({ pages: [{ component: 'root', route: 'int' }] }));
   mkdirSync(join(root, 'shell'));

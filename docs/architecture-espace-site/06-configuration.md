@@ -19,7 +19,7 @@ contredire).
  1. Valeurs par défaut du code           aucune autre structure : ni espace, ni site
  2. EGEN_CTX_DEFAULT_SPACE (.env)        seul champ de structure admis dans l'.env : désigne l'Espace par défaut (un `id`)
  3. Gabarit d'amorçage                   EGEN_CTX_BOOTSTRAP_URL, sinon EGEN_CTX_PRESET
- 4. Configuration runtime                clé @egen-civitas/esm-spaces-sites-app de egen-config.json / configUrls
+ 4. Configuration runtime                clé @egen/esm-spaces-sites-app de egen-config.json / configUrls
  5. Couche persistée                     ce que l'adaptateur de persistance a conservé (phase 7)
  6. Administration (en session)          provide(…, 'admin-ui') : effet immédiat, persisté selon l'adaptateur
  7. Déclarations des apps                sites déclarés via `sites-registry-slot` (S'AJOUTENT, ne remplacent pas)

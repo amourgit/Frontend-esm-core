@@ -24,11 +24,13 @@ function fakeSessionStore(initial: FakeState) {
   };
 }
 
-async function mountRedirect(moduleName = '@egen-civitas/esm-user-profile-app') {
-  const lifecycles = (await (createRootRedirect(moduleName) as unknown as (props: object) => Promise<{
-    mount: (props: object) => Promise<void>;
-    unmount: (props: object) => Promise<void>;
-  }>)({})) as { mount: (props: object) => Promise<void>; unmount: (props: object) => Promise<void> };
+async function mountRedirect(moduleName = '@egen/esm-user-profile-app') {
+  const lifecycles = (await (
+    createRootRedirect(moduleName) as unknown as (props: object) => Promise<{
+      mount: (props: object) => Promise<void>;
+      unmount: (props: object) => Promise<void>;
+    }>
+  )({})) as { mount: (props: object) => Promise<void>; unmount: (props: object) => Promise<void> };
   await lifecycles.mount({});
   return lifecycles;
 }
@@ -40,7 +42,9 @@ describe('rootRedirect', () => {
   });
 
   it("envoie l'utilisateur authentifié vers l'accueil dès le montage", async () => {
-    vi.mocked(getSessionStore).mockReturnValue(fakeSessionStore({ loaded: true, session: { authenticated: true } }) as never);
+    vi.mocked(getSessionStore).mockReturnValue(
+      fakeSessionStore({ loaded: true, session: { authenticated: true } }) as never,
+    );
     await mountRedirect();
 
     expect(navigate).toHaveBeenCalledTimes(1);
@@ -56,13 +60,15 @@ describe('rootRedirect', () => {
   });
 
   it("n'agit pas avant que la session soit chargée", async () => {
-    vi.mocked(getSessionStore).mockReturnValue(fakeSessionStore({ loaded: false, session: { authenticated: true } }) as never);
+    vi.mocked(getSessionStore).mockReturnValue(
+      fakeSessionStore({ loaded: false, session: { authenticated: true } }) as never,
+    );
     await mountRedirect();
 
     expect(navigate).not.toHaveBeenCalled();
   });
 
-  it("redirige une seule fois quand la session devient authentifiée après le montage, puis se désabonne", async () => {
+  it('redirige une seule fois quand la session devient authentifiée après le montage, puis se désabonne', async () => {
     const store = fakeSessionStore({ loaded: false, session: null });
     vi.mocked(getSessionStore).mockReturnValue(store as never);
     await mountRedirect();
@@ -88,7 +94,9 @@ describe('rootRedirect', () => {
   });
 
   it("la destination est celle de la configuration, avec repli sur l'accueil par défaut", async () => {
-    vi.mocked(getSessionStore).mockReturnValue(fakeSessionStore({ loaded: true, session: { authenticated: true } }) as never);
+    vi.mocked(getSessionStore).mockReturnValue(
+      fakeSessionStore({ loaded: true, session: { authenticated: true } }) as never,
+    );
     vi.mocked(getConfig).mockResolvedValue({ session: { homeRoute: '${egenSpaBase}/tableau-de-bord' } });
     await mountRedirect();
     expect(navigate).toHaveBeenLastCalledWith({ to: '/spa/tableau-de-bord' });

@@ -5,7 +5,7 @@ import NavigationComponent from './navigation-item.component';
 
 export const importTranslation = require.context('../translations', false, /.json$/, 'lazy');
 
-const moduleName = '@egen-civitas/esm-navigation-app';
+const moduleName = '@egen/esm-navigation-app';
 
 const options = {
   featureName: 'navigation',

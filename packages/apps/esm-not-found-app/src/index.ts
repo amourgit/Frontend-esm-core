@@ -11,7 +11,7 @@ import rootComponent from './root.component';
 //  shell, comme esm-login-app) ce qui masque la TopBar, les rails et le footer.
 // =============================================================================
 
-const moduleName = '@egen-civitas/esm-not-found-app';
+const moduleName = '@egen/esm-not-found-app';
 
 const options = {
   featureName: 'not-found',

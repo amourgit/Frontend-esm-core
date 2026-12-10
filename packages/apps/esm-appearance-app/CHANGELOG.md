@@ -1,4 +1,4 @@
-# @egen-civitas/esm-appearance-app
+# @egen/esm-appearance-app
 
 ## 1.0.1
 

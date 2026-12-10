@@ -8,7 +8,7 @@
  .env (EGEN_CTX_*) ──build──► window.egenCtx* ─────────┐   (orientation du déploiement, AUTORITAIRE)
                                                         ▼
  gabarit ─► configUrls ─► config du module ───►  NOYAU DE CONTEXTE  ◄── Administration (provide + persistance)
- (structure)  (structure)   (@egen-civitas/esm-spaces-sites-app)         (pilotage à chaud)
+ (structure)  (structure)   (@egen/esm-spaces-sites-app)         (pilotage à chaud)
                                     │
               ┌─────────────────────┼──────────────────────────┐
               ▼                     ▼                          ▼
@@ -43,7 +43,7 @@ framework, c'est qu'elle a été mal découpée : la remonter dans le journal du
 
 ## 3. Modèle de données (tout en configuration)
 
-### 3.1 Configuration du module (`@egen-civitas/esm-spaces-sites-app`)
+### 3.1 Configuration du module (`@egen/esm-spaces-sites-app`)
 
 ```jsonc
 {

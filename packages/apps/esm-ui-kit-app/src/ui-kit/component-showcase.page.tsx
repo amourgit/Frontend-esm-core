@@ -153,7 +153,7 @@ const DemoHikingIcon = () => (
 // =============================================================================
 //  UI KIT — Vitrine des composants réutilisables
 //
-//  Page unique de @egen-civitas/esm-ui-kit-app (route 'ui-kit'), déplacée depuis
+//  Page unique de @egen/esm-ui-kit-app (route 'ui-kit'), déplacée depuis
 //  'home/showcase' de esm-home-app. Rôle : catalogue de test et de validation
 //  visuelle des composants — primitives @egen/ui-kit et, à
 //  terme, composants du UI kit applicatif du client. Chaque composant est

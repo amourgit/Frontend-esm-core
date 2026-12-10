@@ -168,8 +168,8 @@ test('… refuse …', () => assert.deepEqual(validateCtxEnv({ EGEN_CTX_MODE: 'f
 ## 8. Commandes utiles
 
 ```sh
-yarn turbo run lint typescript test build --filter="@egen-civitas/esm-spaces-sites-app"   # chaîne de l'app (depuis la racine)
-yarn turbo run test --filter="@egen-civitas/esm-spaces-sites-app" -- src/kernel             # un sous-ensemble
+yarn turbo run lint typescript test build --filter="@egen/esm-spaces-sites-app"   # chaîne de l'app (depuis la racine)
+yarn turbo run test --filter="@egen/esm-spaces-sites-app" -- src/kernel             # un sous-ensemble
 yarn test:tools                                                                     # tests des outils Node
 node tools/ctx-env.mjs --dev                                                        # contrôle des EGEN_CTX_* comme `yarn start`
 node tools/check-naming.mjs && node tools/check-nav-routes.mjs                      # contrôles du dépôt

@@ -42,16 +42,16 @@ let slots: Record<string, AssignedExtension[]> = {};
 let lastState: unknown;
 
 beforeEach(() => {
-  mounted.apps = ['@egen-civitas/esm-annuaire-app-page-0'];
+  mounted.apps = ['@egen/esm-annuaire-app-page-0'];
   slots = {
     'staggered-menu-slot': [
-      extension('annuaire-raccourcis', '@egen-civitas/esm-annuaire-app', { title: 'Raccourcis', order: 2 }),
-      extension('annuaire-recherche', '@egen-civitas/esm-annuaire-app', { title: 'Recherche', area: 'top', showTitle: true }),
-      extension('sites-resume', '@egen-civitas/esm-sites-app', { title: 'Sites' }),
-      extension('news-pied', '@egen-civitas/esm-news-app', { title: 'News', global: true, area: 'bottom' }),
-      extension('invalide', '@egen-civitas/esm-annuaire-app', { global: true }),
+      extension('annuaire-raccourcis', '@egen/esm-annuaire-app', { title: 'Raccourcis', order: 2 }),
+      extension('annuaire-recherche', '@egen/esm-annuaire-app', { title: 'Recherche', area: 'top', showTitle: true }),
+      extension('sites-resume', '@egen/esm-sites-app', { title: 'Sites' }),
+      extension('news-pied', '@egen/esm-news-app', { title: 'News', global: true, area: 'bottom' }),
+      extension('invalide', '@egen/esm-annuaire-app', { global: true }),
     ],
-    'autre-slot': [extension('autre', '@egen-civitas/esm-sites-app', { title: 'Autre', global: true })],
+    'autre-slot': [extension('autre', '@egen/esm-sites-app', { title: 'Autre', global: true })],
   };
   vi.mocked(useAssignedExtensions).mockImplementation((slot: string) => slots[slot] ?? []);
   vi.mocked(ExtensionSlot).mockImplementation((({ name, select, state }: any) => {

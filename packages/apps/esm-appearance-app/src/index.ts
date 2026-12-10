@@ -9,7 +9,7 @@ export const importTranslation = require.context('../translations', false, /.jso
 // ils couvrent toutes les routes, y compris les pages publiques où cette app
 // — réduite ici à ses extensions de personnalisation — n'est pas montée.
 
-export const moduleName = '@egen-civitas/esm-appearance-app';
+export const moduleName = '@egen/esm-appearance-app';
 
 const options = {
   featureName: 'appearance',

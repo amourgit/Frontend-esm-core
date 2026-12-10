@@ -1,4 +1,4 @@
-# @egen-civitas/esm-settings-app
+# @egen/esm-settings-app
 
 ## 1.0.1
 

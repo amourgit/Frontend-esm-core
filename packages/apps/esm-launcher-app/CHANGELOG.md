@@ -1,4 +1,4 @@
-# @egen-civitas/esm-launcher-app
+# @egen/esm-launcher-app
 
 ## 1.0.1
 

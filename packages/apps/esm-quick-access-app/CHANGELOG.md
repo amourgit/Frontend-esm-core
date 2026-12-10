@@ -1,4 +1,4 @@
-# @egen-civitas/esm-quick-access-app
+# @egen/esm-quick-access-app
 
 ## 1.0.1
 

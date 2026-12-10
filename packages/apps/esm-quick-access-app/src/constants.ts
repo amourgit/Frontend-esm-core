@@ -1,4 +1,4 @@
-export const moduleName = '@egen-civitas/esm-quick-access-app';
+export const moduleName = '@egen/esm-quick-access-app';
 
 /**
  * Contrat public de cette app : toute app injecte sa section d'accès rapide dans ce slot

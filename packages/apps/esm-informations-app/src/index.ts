@@ -8,10 +8,10 @@ import RailPanel from './rail-panel.component';
 //  Application « Informations » : News & Publications, Annonces & Flash Info et
 //  Agenda. Regroupe l'information interne, extranet et publique. Rendue dans le
 //  contenu de la SPA (route 'informations') sous la TopBar de
-//  @egen-civitas/esm-primary-navigation-app.
+//  @egen/esm-primary-navigation-app.
 // =============================================================================
 
-const moduleName = '@egen-civitas/esm-informations-app';
+const moduleName = '@egen/esm-informations-app';
 
 const options = {
   featureName: 'informations',

@@ -1,4 +1,4 @@
-# @egen-civitas/esm-logs-app
+# @egen/esm-logs-app
 
 ## 1.0.1
 

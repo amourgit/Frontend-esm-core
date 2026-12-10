@@ -137,10 +137,10 @@ describe('resolvePackages', () => {
       vi.spyOn(process, 'cwd').mockReturnValue('/projects/lab-app');
 
       mockFs({
-        '/projects/lab-app/package.json': { name: '@egen-civitas/esm-laboratory-app' },
+        '/projects/lab-app/package.json': { name: '@egen/esm-laboratory-app' },
       });
 
-      const result = await resolvePackages(['@egen-civitas/esm-laboratory-app']);
+      const result = await resolvePackages(['@egen/esm-laboratory-app']);
       expect(result).toEqual(['/projects/lab-app']);
     });
   });

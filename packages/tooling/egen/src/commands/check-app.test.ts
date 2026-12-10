@@ -17,7 +17,7 @@ function project(files: Record<string, string | object>): string {
 afterEach(() => (dirs.length = 0));
 
 const nativePkg = {
-  name: '@egen-civitas/esm-demo-app',
+  name: '@egen/esm-demo-app',
   browser: 'dist/egen-esm-demo-app.js',
   main: 'src/index.ts',
   peerDependencies: { react: '*' },
@@ -63,7 +63,7 @@ describe('check-app — app native (liste G4)', () => {
         'error',
       ),
     ).toContain('N-VAR');
-    expect(containerName('@egen-civitas/esm-demo-app')).toBe('_egen_civitas_esm_demo_app');
+    expect(containerName('@egen/esm-demo-app')).toBe('_egen_civitas_esm_demo_app');
   });
 
   it('browser, peerDependencies et ./start (main) obligatoires ; entrée introuvable', async () => {

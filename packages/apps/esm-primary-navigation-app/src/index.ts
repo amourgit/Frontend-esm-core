@@ -1,9 +1,5 @@
 import './tailwind.tw.css';
-import {
-  defineConfigSchema,
-  getAsyncLifecycle,
-  getSyncLifecycle,
-} from '@egen-civitas/esm-framework';
+import { defineConfigSchema, getAsyncLifecycle, getSyncLifecycle } from '@egen-civitas/esm-framework';
 import { configSchema } from './config-schema';
 import { moduleName } from './constants';
 import primaryNavRootComponent from './root.component';
@@ -20,7 +16,7 @@ export function startupApp() {
 }
 
 // Page : la TopBar. Squelette neutre : elle ne connaît ni la session ni l'authentification (garde et redirection
-// racine : @egen-civitas/esm-user-profile-app), ni le logo (@egen-civitas/esm-branding-app).
+// racine : @egen/esm-user-profile-app), ni le logo (@egen/esm-branding-app).
 export const root = getSyncLifecycle(primaryNavRootComponent, options);
 
 // ─── NOTE ARCHITECTURE ───────────────────────────────────────────────────────

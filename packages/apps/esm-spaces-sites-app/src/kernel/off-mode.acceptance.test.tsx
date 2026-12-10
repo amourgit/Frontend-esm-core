@@ -16,7 +16,7 @@ import { resetTestStores } from '../test-utils/framework-mock';
 import { startContextSystem } from './boot';
 import { getContributionContextStore } from './contribution-context';
 
-const MODULE = '@egen-civitas/esm-spaces-sites-app';
+const MODULE = '@egen/esm-spaces-sites-app';
 const config = {
   spaces: [
     { id: 'espace-a', name: 'Espace A', subtitle: '' },

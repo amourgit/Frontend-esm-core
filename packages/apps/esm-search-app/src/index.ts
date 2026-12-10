@@ -4,7 +4,7 @@ import SearchComponent from './search/search.component';
 
 export const importTranslation = require.context('../translations', false, /.json$/, 'lazy');
 
-const moduleName = '@egen-civitas/esm-search-app';
+const moduleName = '@egen/esm-search-app';
 
 const options = {
   featureName: 'search',

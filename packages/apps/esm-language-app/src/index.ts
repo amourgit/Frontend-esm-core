@@ -4,7 +4,7 @@ import LanguageSwitcherComponent from './language-switcher/language-switcher.com
 
 export const importTranslation = require.context('../translations', false, /.json$/, 'lazy');
 
-export const moduleName = '@egen-civitas/esm-language-app';
+export const moduleName = '@egen/esm-language-app';
 
 const options = {
   featureName: 'language',
@@ -14,5 +14,5 @@ const options = {
 // Bouton de langue : extension du slot neutre `topbar-slot` (placement dans `meta.topbar`, voir routes.json).
 export const languageSwitcher = getSyncLifecycle(LanguageSwitcherComponent, options);
 
-// Lien « Changer de langue » du menu utilisateur (slot `user-panel-slot`, alimenté par @egen-civitas/esm-user-profile-app).
+// Lien « Changer de langue » du menu utilisateur (slot `user-panel-slot`, alimenté par @egen/esm-user-profile-app).
 export const changeLanguageLink = getSyncLifecycle(ChangeLanguageLinkComponent, options);

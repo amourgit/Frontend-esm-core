@@ -205,8 +205,8 @@ git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$
 | Paquet du guidage et de la relecture | `@egen-civitas/esm-agent-guide` |
 | Paquet de test (simulateur de canal, fixtures) | `@egen-civitas/esm-agent-testing` |
 | Kit d'interface | `esm-styleguide/src/agent/` |
-| App de réglages et de suivi (Core) | `@egen-civitas/esm-agent-app` |
-| App bibliothèque de tutoriels (Core) | `@egen-civitas/esm-tutorials-app` |
+| App de réglages et de suivi (Core) | `@egen/esm-agent-app` |
+| App bibliothèque de tutoriels (Core) | `@egen/esm-tutorials-app` |
 | Capacité du SDK embed | `agent-tools` |
 | Attributs de balisage | `data-agent-id`, `data-agent-risk`, `data-agent-sensitive`, `data-agent-forbidden`, `data-agent-busy` |
 | Droits | `agent.runs.audit`, `agent.tutorials.create`, `agent.tutorials.publish` |
@@ -493,9 +493,9 @@ git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$
 **Règle de conception.** L'app n'a **aucune logique métier** : elle **assemble** les paquets du framework, **configure** et **affiche**.
 
 - [ ] **F6.1 — Création de l'app**
-  - **À faire.** `python3 tools/scaffold-app.py` pour créer `packages/apps/esm-agent-app` (`@egen-civitas/esm-agent-app`), avec `routes.json`, `config-schema`, i18n `en`/`fr`, tests.
+  - **À faire.** `python3 tools/scaffold-app.py` pour créer `packages/apps/esm-agent-app` (`@egen/esm-agent-app`), avec `routes.json`, `config-schema`, i18n `en`/`fr`, tests.
   - **Résultat attendu.** L'app est chargée par le shell sans rien afficher d'anormal.
-  - **Vérification.** `yarn verify:nav`, `yarn turbo run build typescript test --filter=@egen-civitas/esm-agent-app`.
+  - **Vérification.** `yarn verify:nav`, `yarn turbo run build typescript test --filter=@egen/esm-agent-app`.
 
 - [ ] **F6.2 — Démarrage**
   - **À faire.** Au démarrage de l'app : créer le canal (`esm-agent-channel`), installer l'Interaction Runtime, monter l'overlay **une seule fois**, enregistrer les outils. À l'arrêt : tout démonter proprement (écouteurs, overlay, canal).
@@ -625,7 +625,7 @@ git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$
 **Pré-requis.** F8.
 
 - [ ] **F9.1 — Création de l'app**
-  - **À faire.** `tools/scaffold-app.py` → `@egen-civitas/esm-tutorials-app`, avec `routes.json`, i18n `en`/`fr`, tests. Une **responsabilité distincte** de `esm-agent-app`.
+  - **À faire.** `tools/scaffold-app.py` → `@egen/esm-tutorials-app`, avec `routes.json`, i18n `en`/`fr`, tests. Une **responsabilité distincte** de `esm-agent-app`.
   - **Vérification.** `yarn verify:nav` et build/tests de l'app.
 
 - [ ] **F9.2 — Liste et recherche**

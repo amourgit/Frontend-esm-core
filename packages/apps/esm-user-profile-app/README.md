@@ -1,4 +1,4 @@
-# @egen-civitas/esm-user-profile-app
+# @egen/esm-user-profile-app
 
 Profil utilisateur et **session**. Cette app injecte le menu utilisateur dans la TopBar, et porte la logique qui renvoie
 vers la connexion un utilisateur sans session. La TopBar, elle, ne sait rien de tout cela : c'est un squelette neutre.
@@ -32,7 +32,7 @@ son état.
 
 ## Configuration
 
-Clé de config : `@egen-civitas/esm-user-profile-app`.
+Clé de config : `@egen/esm-user-profile-app`.
 
 | Clé | Défaut | Rôle |
 | --- | --- | --- |

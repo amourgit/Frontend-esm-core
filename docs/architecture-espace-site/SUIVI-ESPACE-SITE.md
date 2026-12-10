@@ -39,11 +39,11 @@ Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait · `[!]` bloqué (voir
 
 | Commande | Résultat (vert/rouge) | Tests rouges connus (noms) | Date |
 | --- | --- | --- | --- |
-| `test` — `@egen-civitas/esm-spaces-sites-app` | vert | aucun | 2026-12-01 |
-| `test` — `@egen-civitas/esm-sites-app` | vert (13 tests) | aucun | 2026-12-01 |
-| `test` — `@egen-civitas/esm-navigation-app` | vert (51 tests) | aucun | 2026-12-01 |
-| `build` — `@egen-civitas/esm-spaces-sites-app` | vert | aucun | 2026-12-01 |
-| `typescript` — `@egen-civitas/esm-spaces-sites-app` | vert | aucun | 2026-12-01 |
+| `test` — `@egen/esm-spaces-sites-app` | vert | aucun | 2026-12-01 |
+| `test` — `@egen/esm-sites-app` | vert (13 tests) | aucun | 2026-12-01 |
+| `test` — `@egen/esm-navigation-app` | vert (51 tests) | aucun | 2026-12-01 |
+| `build` — `@egen/esm-spaces-sites-app` | vert | aucun | 2026-12-01 |
+| `typescript` — `@egen/esm-spaces-sites-app` | vert | aucun | 2026-12-01 |
 | framework `esm-extensions` (test) | vert (101 tests) **après build complet** des paquets internes (sans `dist`, les suites échouent à l'import) | aucun | 2026-12-01 |
 | framework `esm-tenant` (test) | vert (42 tests) après build complet | aucun | 2026-12-01 |
 | framework : chaîne complète `turbo run lint test typescript` | tests et typescript **verts** (98 tâches) ; `lint` **rouge préexistant** dans 8 paquets (`egen`, `esm-angular-utils`, `esm-app-shell`, `esm-embed-*`, `esm-styleguide`, `esm-vue-utils`) sur des fichiers non touchés par le chantier ; le lint n'est pas dans la CI du framework | à traiter hors chantier | 2026-12-01 |

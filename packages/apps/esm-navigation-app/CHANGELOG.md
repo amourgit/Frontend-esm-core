@@ -1,4 +1,4 @@
-# @egen-civitas/esm-navigation-app
+# @egen/esm-navigation-app
 
 ## 1.0.1
 

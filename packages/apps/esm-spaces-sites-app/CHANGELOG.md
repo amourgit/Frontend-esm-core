@@ -1,4 +1,4 @@
-# @egen-civitas/esm-spaces-sites-app
+# @egen/esm-spaces-sites-app
 
 ## 1.0.1
 

@@ -121,12 +121,12 @@ for (const dir of readdirSync(appsDir)) {
   {
     "publicUrl": ".",
     "frontendModules": {
-      "@egen-civitas/esm-footer-app": "1.0.0",
+      "@egen/esm-footer-app": "1.0.0",
       "@acme/esm-mon-app": "^2.1.0",
       "@acme/esm-locale-app": "file:../esm-locale-app/acme-esm-locale-app-1.0.0.tgz",
       "@acme/esm-ext-app": "https://exemple.org/releases/esm-ext-app-1.2.0.tgz"
     },
-    "frontendModuleExcludes": ["@egen-civitas/esm-footer-app"]
+    "frontendModuleExcludes": ["@egen/esm-footer-app"]
   }
   ```
 - **Sources acceptées** par module : plage semver (registre npm, `--registry` ou config npm `@pnpm/npm-conf`), `file:<chemin>` (tarball local), `https://…` (tarball). ✅ `downloadPackage`.

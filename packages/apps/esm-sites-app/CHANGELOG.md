@@ -1,4 +1,4 @@
-# @egen-civitas/esm-sites-app
+# @egen/esm-sites-app
 
 ## 1.1.0
 
@@ -6,7 +6,7 @@
 
 - 1fe62aa: Accueil : les sections ne sont plus codées en dur dans la page. `esm-home-app` expose le slot d'extensions `home-sections` (`SectionSlot`, en-têtes de section collants) et chaque app y branche sa propre section depuis son `routes.json` : Informations (À la une, Actualités, Annonces, Événements à venir — order 10 à 40), Annuaire (50), Sites (60), et « Nous suivre » côté Accueil (90). Composants, données d'exemple et tests des sections déplacés dans l'app propriétaire. Nécessite `@egen-civitas/esm-styleguide` >= 2.2.0 (`SectionSlot`, `SectionCard`) via `esm-app-shell` >= 2.6.5.
 - 428fc69: Nouvelle app « Sites » (route `sites`) : choix d'un site (carrousel, recherche, filtres) puis espace du site en pages distinctes (`applications`, `membres`, `ressources`, `taches`, `activite`, `parametres`), construites avec les composants `sites` du styleguide. Sa navigation est injectée dans le niveau 2 de la TopBar (slot `topbar-level2-nav`, espace Intranet) : section « Sites » avec « Tous les sites » et une entrée par direction. La route `sites` est exclue du `routeRegex` de `esm-not-found-app`.
-- 6c25f5e: Les sélecteurs d'Espace et de Site sortent de la TopBar : la nouvelle app `@egen-civitas/esm-spaces-sites-app` les injecte par extension (slot neutre `topbar-slot`, `meta.topbar`) et gère les Espaces (liste ouverte, en configuration) et un arbre de sites à profondeur illimitée (cascade de sélecteurs). Le contexte actif est partagé par le store global `egen-spaces-sites`.
+- 6c25f5e: Les sélecteurs d'Espace et de Site sortent de la TopBar : la nouvelle app `@egen/esm-spaces-sites-app` les injecte par extension (slot neutre `topbar-slot`, `meta.topbar`) et gère les Espaces (liste ouverte, en configuration) et un arbre de sites à profondeur illimitée (cascade de sélecteurs). Le contexte actif est partagé par le store global `egen-spaces-sites`.
 
   `esm-primary-navigation-app` :
 

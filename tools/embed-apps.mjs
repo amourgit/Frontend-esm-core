@@ -12,7 +12,7 @@
  */
 
 /** Nom de l'app générique (packages/apps/esm-embed-app) qui monte toutes les apps embarquées. */
-export const EMBED_APP_NAME = '@egen-civitas/esm-embed-app';
+export const EMBED_APP_NAME = '@egen/esm-embed-app';
 
 export const CAPABILITY_IDS = [
   'locale', 'navigation', 'events', 'notifications', 'dialogs', 'flags', 'config', 'telemetry', 'extensions', 'lifecycle',

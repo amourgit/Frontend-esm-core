@@ -1,4 +1,4 @@
-# @egen-civitas/esm-notifications-app
+# @egen/esm-notifications-app
 
 ## 1.0.1
 

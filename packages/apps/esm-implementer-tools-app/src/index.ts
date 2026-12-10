@@ -4,7 +4,7 @@ import implementerToolsPanelComponent from './implementer-tools-panel.component'
 
 export const importTranslation = require.context('../translations', false, /.json$/, 'lazy');
 
-const moduleName = '@egen-civitas/esm-implementer-tools-app';
+const moduleName = '@egen/esm-implementer-tools-app';
 const options = {
   featureName: 'Implementer Tools',
   moduleName,

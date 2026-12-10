@@ -15,7 +15,7 @@ import RailPanel from './rail-panel.component';
 
 export const importTranslation = require.context('../translations', false, /.json$/, 'lazy');
 
-const moduleName = '@egen-civitas/esm-offline-tools-app';
+const moduleName = '@egen/esm-offline-tools-app';
 const options = {
   featureName: 'offline-tools',
   moduleName,
@@ -30,7 +30,10 @@ export const offlineToolsRail = getSyncLifecycle(RailPanel, { ...options, featur
 
 // Entrées de navigation (slot `topbar-nav-slot`) et enregistrement des pages (slot `offline-tools-page-slot`) :
 // ne rendent rien, seule leur `meta` (routes.json) est lue (sous-options du rail, TopBar niveau 2, page).
-export const offlineToolsNavEntry = getSyncLifecycle(() => null, { ...options, featureName: 'offline-tools-nav-entry' });
+export const offlineToolsNavEntry = getSyncLifecycle(() => null, {
+  ...options,
+  featureName: 'offline-tools-nav-entry',
+});
 
 export const offlineToolsConfirmationModal = getSyncLifecycle(offlineToolsConfirmationModalComponent, options);
 

@@ -1,4 +1,4 @@
-# @egen-civitas/esm-offline-tools-app
+# @egen/esm-offline-tools-app
 
 ## 10.0.0
 

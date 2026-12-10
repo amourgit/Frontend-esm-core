@@ -7,11 +7,11 @@ import rootComponent from './root.component';
 //  Application « Sites » : sélection d'un site/direction (carrousel, recherche,
 //  filtres) puis espace du site (applications, membres, ressources, tâches,
 //  activité, paramètres). Rendue dans le contenu de la SPA (route 'sites')
-//  sous la TopBar de @egen-civitas/esm-primary-navigation-app.
+//  sous la TopBar de @egen/esm-primary-navigation-app.
 //  Tous les composants visuels viennent de la catégorie `sites` du styleguide.
 // =============================================================================
 
-const moduleName = '@egen-civitas/esm-sites-app';
+const moduleName = '@egen/esm-sites-app';
 
 const options = {
   featureName: 'sites',
@@ -30,7 +30,7 @@ export const root = getSyncLifecycle(rootComponent, options);
 // `meta` (déclarée dans routes.json) est lue par la TopBar du niveau 2.
 export const navEntry = getSyncLifecycle(() => null, { ...options, featureName: 'sites-nav-entry' });
 
-// Déclaration d'un site dans le registre partagé (slot de DONNÉES `sites-registry-slot`, lu par @egen-civitas/esm-spaces-sites-app) :
+// Déclaration d'un site dans le registre partagé (slot de DONNÉES `sites-registry-slot`, lu par @egen/esm-spaces-sites-app) :
 // le site est décrit dans `meta.site` de routes.json ; ce composant ne rend rien. Un site de plus = une entrée de plus.
 export const siteDeclaration = getSyncLifecycle(() => null, { ...options, featureName: 'sites-registry-declaration' });
 

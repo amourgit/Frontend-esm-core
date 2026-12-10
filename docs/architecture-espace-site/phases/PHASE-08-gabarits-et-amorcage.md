@@ -36,7 +36,7 @@
 ### Étape 8.4 — Corriger `egen-config.example.json`
 
 - **Où** : `egen-config.example.json` (racine du Core).
-- **Faire** : ajouter la section `@egen-civitas/esm-spaces-sites-app` avec une structure **neutre et courte** (deux
+- **Faire** : ajouter la section `@egen/esm-spaces-sites-app` avec une structure **neutre et courte** (deux
   espaces `espace-a`/`espace-b`, deux sites) **marquée comme exemple**, en conservant l'existant. Ajouter un
   commentaire de tête dans le README de `config/presets/` expliquant la différence « gabarit » / « config ».
 - **Vérifier** : copier le fichier en `egen-config.json` local → le système (mode `full`) affiche ces éléments.

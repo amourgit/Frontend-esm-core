@@ -3,7 +3,7 @@ import { startContextSystem } from './kernel/boot';
 
 export const importTranslation = require.context('../translations', false, /.json$/, 'lazy');
 
-export const moduleName = '@egen-civitas/esm-spaces-sites-app';
+export const moduleName = '@egen/esm-spaces-sites-app';
 
 const options = {
   featureName: 'spaces and sites',

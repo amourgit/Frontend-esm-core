@@ -224,7 +224,7 @@ Si un script manque, le rajouter (§2).
 | Retirer les apps du core inutiles, ajouter les apps métier | `packages/apps/<app>` |
 | Ajouter des libs métier (optionnel) | créer `packages/libs/*` **et** ajouter `"packages/libs/*"` à `workspaces` dans `package.json` |
 
-Règle d'une app (sinon `serve-prod` l'ignore) : son `package.json` doit avoir un `name` (`@egen-civitas/esm-xxx-app`) et un champ `browser` (ou `module`/`main`) vers le bundle compilé (ex. `dist/egen-esm-xxx-app.js`) ; ses routes sont dans `src/routes.json`.
+Règle d'une app (sinon `serve-prod` l'ignore) : son `package.json` doit avoir un `name` (`@egen/esm-xxx-app`) et un champ `browser` (ou `module`/`main`) vers le bundle compilé (ex. `dist/egen-esm-xxx-app.js`) ; ses routes sont dans `src/routes.json`.
 
 **Étape 5 — Tester en local AVANT de déployer**
 

@@ -1,4 +1,4 @@
-# @egen-civitas/esm-footer-app
+# @egen/esm-footer-app
 
 Micro-frontend affichant le pied de page minimaliste de la plateforme EGEN :
 les informations de l'entreprise à l'origine du projet (nom, accroche,
@@ -18,7 +18,7 @@ Tout le contenu est piloté par `config-schema.ts` (aucune valeur en dur) :
 
 ```json
 {
-  "@egen-civitas/esm-footer-app": {
+  "@egen/esm-footer-app": {
     "company": {
       "name": "CIVITAS",
       "tagline": "Solutions d'intégration IA",

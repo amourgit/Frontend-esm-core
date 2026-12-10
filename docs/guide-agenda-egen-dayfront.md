@@ -110,10 +110,10 @@ Apps existantes (13) : `esm-annuaire-app`, `esm-devtools-app`, `esm-footer-app`,
 
 **`esm-annuaire-app` est le modèle de référence** : app métier autonome, route `annuaire`, entrées de navigation de niveau 2, portée depuis un projet externe (`Civitas---GED`) « par copie intégrale puis adaptation » — exactement ce qu'on fait avec DayFront. Ce qu'elle montre :
 
-- **`package.json`** : `name: "@egen-civitas/esm-annuaire-app"`, `browser: "dist/egen-esm-annuaire-app.js"`, `main: "src/index.ts"`, `source: true`, scripts `start` (`egen develop`), `serve`, `build` (`rspack --mode=production`), `test` (`cross-env TZ=UTC vitest run --passWithNoTests`), `typescript` (`tsc`), `lint`, `extract-translations`. `dependencies` = tout `@egen-civitas/*` + libs métier (`framer-motion`, `lucide-react`, `swr`, `dayjs`…). **`peerDependencies` = les paquets `@egen-civitas/*` en `1.x`/`2.x` + `react 18.x`, `react-dom 18.x`, `react-i18next 16.x`, `react-router-dom 6.x`, `rxjs 7.x`, `single-spa 6.x`, `swr 2.x`, `dayjs 1.x`, `@carbon/react 1.x`.**
+- **`package.json`** : `name: "@egen/esm-annuaire-app"`, `browser: "dist/egen-esm-annuaire-app.js"`, `main: "src/index.ts"`, `source: true`, scripts `start` (`egen develop`), `serve`, `build` (`rspack --mode=production`), `test` (`cross-env TZ=UTC vitest run --passWithNoTests`), `typescript` (`tsc`), `lint`, `extract-translations`. `dependencies` = tout `@egen-civitas/*` + libs métier (`framer-motion`, `lucide-react`, `swr`, `dayjs`…). **`peerDependencies` = les paquets `@egen-civitas/*` en `1.x`/`2.x` + `react 18.x`, `react-dom 18.x`, `react-i18next 16.x`, `react-router-dom 6.x`, `rxjs 7.x`, `single-spa 6.x`, `swr 2.x`, `dayjs 1.x`, `@carbon/react 1.x`.**
 - **`rspack.config.js`** : une seule ligne — `module.exports = require('@egen/egen/default-rspack-config');`
 - **`src/index.ts`** : `getSyncLifecycle(rootComponent, { featureName, moduleName })`, `defineConfigSchema(moduleName, configSchema)` dans `startupApp`, `importTranslation = require.context('../translations', false, /.json$/, 'lazy')`, et une extension `navEntry` qui ne rend rien (`getSyncLifecycle(() => null, …)`).
-  - ⚠ **Incohérence à connaître** : `package.json` dit `@egen-civitas/esm-annuaire-app` mais `index.ts` utilise `moduleName = '@egen-civitas/esm-annuaire-app'`. Le nom Module Federation vient du `package.json` ; le `moduleName` sert à la config/traductions. Pour l'agenda, **choisis une convention et tiens-la** (recommandation : même motif que l'annuaire pour rester homogène, et documenter l'écart) — **⚠ À VÉRIFIER** l'effet exact sur `importTranslation`/`getConfig`.
+  - ⚠ **Incohérence à connaître** : `package.json` dit `@egen/esm-annuaire-app` mais `index.ts` utilise `moduleName = '@egen/esm-annuaire-app'`. Le nom Module Federation vient du `package.json` ; le `moduleName` sert à la config/traductions. Pour l'agenda, **choisis une convention et tiens-la** (recommandation : même motif que l'annuaire pour rester homogène, et documenter l'écart) — **⚠ À VÉRIFIER** l'effet exact sur `importTranslation`/`getConfig`.
 - **`src/root.component.tsx`** : `BrowserRouter basename={window.getEgenSpaBase()}` + `Routes`. Import Tailwind en tout premier.
 - **`src/routes.json`** : 1 `pages[]` (`component: "root"`, `route: "annuaire"`, `online: true`, `offline: false`) + `extensions[]` sur le slot **`topbar-nav-slot`** (composant `navEntry`, `order`, `meta: { section, sectionLabel, group, groupLabel, label, description, icon, route }`).
 - **Tests** : `vitest.config.ts` (environnement `happy-dom`, alias `@egen-civitas/esm-framework` → `@egen-civitas/esm-framework/mock`), `src/test-utils/{setup.tsx,framework-mock.ts,shell-background.ts}`.
@@ -133,7 +133,7 @@ Apps existantes (13) : `esm-annuaire-app`, `esm-devtools-app`, `esm-footer-app`,
 
 **Environnement** (`.env.development`, `example.env`) : `EGEN_DEV_NO_AUTH=true` par défaut en dev (session admin fictive **côté navigateur uniquement** : voir ADR-4 pour l'impact sur l'agenda), `EGEN_TENANT_MODE=multi`, `EGEN_PUBLIC_PATH=/egen`, `EGEN_API_URL=/egen`, `EGEN_PROXY_TARGET=http://localhost:8081/` (« ton backend EGEN local (FastAPI / Keycloak) »).
 
-**CI** (`.github/workflows/ci.yml`) : `yarn install --immutable` → `yarn turbo run build --concurrency=5` → `yarn verify --concurrency=5` (= `check-nav-routes` + `turbo run lint test typescript`). Publication npm **sur release GitHub** ou `workflow_dispatch` (`ci:publish` publie **tous** les workspaces sauf `@egen/esm-core` et `@egen-civitas/storybook`) — donc une nouvelle app sera publiée sous `@egen-civitas/esm-agenda-app` sauf si tu la marques `private`.
+**CI** (`.github/workflows/ci.yml`) : `yarn install --immutable` → `yarn turbo run build --concurrency=5` → `yarn verify --concurrency=5` (= `check-nav-routes` + `turbo run lint test typescript`). Publication npm **sur release GitHub** ou `workflow_dispatch` (`ci:publish` publie **tous** les workspaces sauf `@egen/esm-core` et `@egen-civitas/storybook`) — donc une nouvelle app sera publiée sous `@egen/esm-agenda-app` sauf si tu la marques `private`.
 
 ### 2.3 `DayFront` (`8aef796`, v1.4.0, MIT)
 
@@ -286,7 +286,7 @@ Objectif : **ne pas brûler de tokens** sur ce qui est générique. Trois niveau
 
 | Composant | Rôle | Où vit le code | Nature |
 |---|---|---|---|
-| **`esm-agenda-app`** | UI : calendrier, dialogues, tâches ; intégrée au shell | `Frontend-esm-core/packages/apps/esm-agenda-app/` | Microfrontend (Module Federation), publié sous `@egen-civitas/esm-agenda-app` |
+| **`esm-agenda-app`** | UI : calendrier, dialogues, tâches ; intégrée au shell | `Frontend-esm-core/packages/apps/esm-agenda-app/` | Microfrontend (Module Federation), publié sous `@egen/esm-agenda-app` |
 | **`agenda-gateway`** | API JSON ↔ CalDAV ; **identité EGEN → principal Radicale** | Nouveau dépôt, ex. `amourgit/EGEN-agenda-gateway` (fork de DayFront, **sans `apps/web`**) | Service Node 24 conteneurisé |
 | **Radicale** | Stockage CalDAV | Image officielle + `config` + `rights` versionnés dans le dépôt d'infra | Service interne |
 
@@ -343,7 +343,7 @@ Chaque ADR donne la décision **recommandée**, les alternatives, et ce qui te f
 ### ADR-6 — Chargement : `getAsyncLifecycle` plutôt que `getSyncLifecycle`
 
 - **Décision** : `export const root = getAsyncLifecycle(() => import('./root.component'), options)`.
-- **Pourquoi** : FullCalendar (6 paquets) est lourd ; avec un lifecycle asynchrone, son code n'est chargé qu'à la première visite de `/agenda`. L'annuaire utilise `getSyncLifecycle`, mais il n'embarque pas de bibliothèque de ce poids. **⚠ À VÉRIFIER** par `yarn workspace @egen-civitas/esm-agenda-app analyze` (cible : mesurer avant/après). `splitChunks.maxAsyncRequests: 3` est une contrainte à garder en tête.
+- **Pourquoi** : FullCalendar (6 paquets) est lourd ; avec un lifecycle asynchrone, son code n'est chargé qu'à la première visite de `/agenda`. L'annuaire utilise `getSyncLifecycle`, mais il n'embarque pas de bibliothèque de ce poids. **⚠ À VÉRIFIER** par `yarn workspace @egen/esm-agenda-app analyze` (cible : mesurer avant/après). `splitChunks.maxAsyncRequests: 3` est une contrainte à garder en tête.
 
 ### ADR-7 — Portage « fidèle d'abord, refactor ensuite »
 
@@ -685,7 +685,7 @@ cp packages/apps/esm-annuaire-app/package.json            $A/
 
 Annexe **A.5** (complet). Points à comprendre :
 
-- `name: "@egen-civitas/esm-agenda-app"`, `browser: "dist/egen-esm-agenda-app.js"` (le nom de fichier suit le motif de l'annuaire), `main: "src/index.ts"`, `source: true`.
+- `name: "@egen/esm-agenda-app"`, `browser: "dist/egen-esm-agenda-app.js"` (le nom de fichier suit le motif de l'annuaire), `main: "src/index.ts"`, `source: true`.
 - **`dependencies`** : tous les `@egen-civitas/*` de l'annuaire (mêmes plages) + **`@fullcalendar/*` ×6 en version exacte `6.1.21`** + `zod` + `lucide-react` (déjà utilisé dans le Core) + `dayjs`, `swr`, `rxjs`, `single-spa`…
 - **`peerDependencies`** : **copie conservatrice** de la liste de l'annuaire. **N'y mets pas** `@fullcalendar/*` ni `zod` (sinon ils deviennent partagés/singleton et exigent une version compatible dans le shell). Rappel : la liste des peers **est** la liste des modules partagés (`rspack-config`).
 - Après modification : `yarn install` à la **racine** (met à jour `yarn.lock` ; **commite-le** : la CI fait `--immutable`).
@@ -708,14 +708,14 @@ Exemple de fichier de config pour `egen develop --config-file` :
 
 ```json
 {
-  "@egen-civitas/esm-agenda-app": {
+  "@egen/esm-agenda-app": {
     "defaultView": "week",
     "timeFormat": "24h"
   }
 }
 ```
 
-> **⚠ Cohérence du nom de module** : la clé de config est le `moduleName` passé à `defineConfigSchema`. Dans l'annuaire c'est `@egen-civitas/esm-annuaire-app` alors que le paquet s'appelle `@egen-civitas/esm-annuaire-app`. Pour l'agenda, **utilise la même chaîne dans `index.ts` (`moduleName`) et dans tes fichiers de config** ; et note-la dans le README de l'app.
+> **⚠ Cohérence du nom de module** : la clé de config est le `moduleName` passé à `defineConfigSchema`. Dans l'annuaire c'est `@egen/esm-annuaire-app` alors que le paquet s'appelle `@egen/esm-annuaire-app`. Pour l'agenda, **utilise la même chaîne dans `index.ts` (`moduleName`) et dans tes fichiers de config** ; et note-la dans le README de l'app.
 
 #### 3.6 `src/root.component.tsx` minimal (pour valider la route)
 
@@ -752,10 +752,10 @@ Ouvre `/egen/agenda` : tu dois voir « Agenda — en construction ». Si tu vois
 #### 3.8 Vérification de la phase 3
 
 ```bash
-yarn workspace @egen-civitas/esm-agenda-app build
-yarn workspace @egen-civitas/esm-agenda-app typescript
-yarn workspace @egen-civitas/esm-agenda-app lint
-yarn workspace @egen-civitas/esm-agenda-app test          # --passWithNoTests tant qu'il n'y en a pas
+yarn workspace @egen/esm-agenda-app build
+yarn workspace @egen/esm-agenda-app typescript
+yarn workspace @egen/esm-agenda-app lint
+yarn workspace @egen/esm-agenda-app test          # --passWithNoTests tant qu'il n'y en a pas
 node tools/check-nav-routes.mjs
 ```
 
@@ -888,10 +888,10 @@ et dériver `timeFormat`, `sidebar` de `config` directement (plus d'état initia
 #### 4.8 Dépendances à ajouter
 
 ```bash
-yarn workspace @egen-civitas/esm-agenda-app add --exact \
+yarn workspace @egen/esm-agenda-app add --exact \
   @fullcalendar/core@6.1.21 @fullcalendar/daygrid@6.1.21 @fullcalendar/interaction@6.1.21 \
   @fullcalendar/list@6.1.21 @fullcalendar/react@6.1.21 @fullcalendar/timegrid@6.1.21
-yarn workspace @egen-civitas/esm-agenda-app add zod
+yarn workspace @egen/esm-agenda-app add zod
 ```
 
 (Versions **exactes** et **identiques entre elles** : les paquets FullCalendar exigent des versions alignées — `@fullcalendar/react` déclare `@fullcalendar/core ~6.1.21`.)
@@ -955,7 +955,7 @@ yarn verify:nav            # = node tools/check-nav-routes.mjs
 
 #### 6.1 i18n (FR par défaut, EN en second)
 
-**Mécanisme du Core** : `react-i18next` ; fichiers `translations/en.json` et `translations/fr.json` ; chargés via `importTranslation = require.context('../translations', false, /.json$/, 'lazy')` dans `index.ts` ; extraction automatique : `yarn workspace @egen-civitas/esm-agenda-app extract-translations` (parcourt `src/**/*.component.tsx`, `*.extension.tsx` avec `tools/i18next-parser.config.js`).
+**Mécanisme du Core** : `react-i18next` ; fichiers `translations/en.json` et `translations/fr.json` ; chargés via `importTranslation = require.context('../translations', false, /.json$/, 'lazy')` dans `index.ts` ; extraction automatique : `yarn workspace @egen/esm-agenda-app extract-translations` (parcourt `src/**/*.component.tsx`, `*.extension.tsx` avec `tools/i18next-parser.config.js`).
 
 **Procédure** :
 
@@ -1027,11 +1027,11 @@ yarn verify:nav            # = node tools/check-nav-routes.mjs
 - **Obligatoire** : `yarn.lock` mis à jour et commité (`yarn install --immutable` en CI).
 - **PR** : le dépôt contient `pr-title-check.yml` et `pr-description-check.yml` (⚠ non lus) — **lis-les avant d'ouvrir la PR** pour respecter le format de titre/description. Utilise aussi `.changeset/` si ton flux de release l'exige (dossier présent dans le Core ; ⚠ vérifier son usage actuel).
 - **Publication npm** : seuls `ui-kit`, `egen` et `esm-app-shell` sont publics (liste blanche testée) ; les apps sont `private`. Voir `docs/publication-npm.md`.
-- **Taille du bundle** : `yarn workspace @egen-civitas/esm-agenda-app analyze` ; ordre de grandeur à documenter dans la PR (ADR-6). Le workflow `bundle-size.yml` existe (⚠ non lu).
+- **Taille du bundle** : `yarn workspace @egen/esm-agenda-app analyze` ; ordre de grandeur à documenter dans la PR (ADR-6). Le workflow `bundle-size.yml` existe (⚠ non lu).
 
 #### 8.2 Comment l'app arrive dans le SPA de production
 
-Le CLI `egen` a une commande `assemble` (`tooling/egen/src/commands/assemble.ts`, 321 lignes) alimentée par une **configuration de build du SPA** (`--build-config`, défaut `spa-build-config.json`) et construit un **import map** + **registre de routes**. Le détail de ce fichier **n'a pas été lu** : **⚠ À VÉRIFIER** (niveau 2) comment ton déploiement actuel déclare la liste des modules frontend (nom de paquet + version) et **ajoute-y `@egen-civitas/esm-agenda-app`** à côté de l'annuaire. Sans cette entrée, l'agenda fonctionnera en dev (`--sources`) **mais pas en production**.
+Le CLI `egen` a une commande `assemble` (`tooling/egen/src/commands/assemble.ts`, 321 lignes) alimentée par une **configuration de build du SPA** (`--build-config`, défaut `spa-build-config.json`) et construit un **import map** + **registre de routes**. Le détail de ce fichier **n'a pas été lu** : **⚠ À VÉRIFIER** (niveau 2) comment ton déploiement actuel déclare la liste des modules frontend (nom de paquet + version) et **ajoute-y `@egen/esm-agenda-app`** à côté de l'annuaire. Sans cette entrée, l'agenda fonctionnera en dev (`--sources`) **mais pas en production**.
 
 #### 8.3 Gateway — CI
 
@@ -1157,7 +1157,7 @@ Le front n'est **jamais** une couche de sécurité : masquer un bouton « Réser
 - [ ] Thème aligné (clair/sombre)
 
 ### 8.3 Technique
-- [ ] `yarn workspace @egen-civitas/esm-agenda-app build` / `typescript` / `lint` / `test` verts
+- [ ] `yarn workspace @egen/esm-agenda-app build` / `typescript` / `lint` / `test` verts
 - [ ] `yarn verify` (racine) vert
 - [ ] **Aucune règle CSS globale** (script `check-css-scope`) ; aucune modification de `document.documentElement` ou `document.body`
 - [ ] `peerDependencies` = copie de l'annuaire ; FullCalendar et zod **absents** des peers
@@ -1200,7 +1200,7 @@ Le front n'est **jamais** une couche de sécurité : masquer un bouton « Réser
 3. **Tenant ↔ session** : le backend renvoie-t-il le tenant de l'utilisateur, pour vérifier la cohérence avec `X-Tenant-ID` ?
 4. **Calendriers collectifs au MVP ?** (Direction/IT/salles). Si oui, la Phase 9.2 entre dans le chemin critique (+4-6 j).
 5. **Emplacement dans la navigation** : l'agenda est-il une section autonome (`agenda`) ou reste-t-il sous « Informations » (liens actuels `/informations/agenda`) ?
-6. **Publication** : l'app doit-elle être publiée sur npm sous `@egen-civitas/esm-agenda-app` dès le début, ou rester `private` ?
+6. **Publication** : l'app doit-elle être publiée sur npm sous `@egen/esm-agenda-app` dès le début, ou rester `private` ?
 7. **Hébergement** : où tournent gateway + Radicale (même hôte que le backend EGEN ? Kubernetes ? Docker Compose) ? Node 24 disponible ?
 8. **Clients natifs** : faut-il pouvoir synchroniser un téléphone ? (change radicalement l'exposition de Radicale — section 9.3).
 9. **Rétention et conformité** : durée de conservation, procédure de suppression d'un compte.
@@ -1644,7 +1644,7 @@ CMD ["node", "dist/server.js"]
 
 ```json
 {
-  "name": "@egen-civitas/esm-agenda-app",
+  "name": "@egen/esm-agenda-app",
   "version": "1.0.0",
   "license": "MPL-2.0",
   "description": "Agenda EGEN — calendrier CalDAV (mois, semaine, jour, agenda), événements, récurrences, tâches. UI portée de DayFront (MIT).",
@@ -1987,7 +1987,7 @@ import { configSchema } from './config-schema';
 
 // ⚠ Même convention que l'annuaire (moduleName en @egen-civitas/…, paquet en @egen-civitas/…) :
 //   à garder IDENTIQUE dans les fichiers de configuration runtime.
-const moduleName = '@egen-civitas/esm-agenda-app';
+const moduleName = '@egen/esm-agenda-app';
 
 const options = { featureName: 'agenda', moduleName };
 

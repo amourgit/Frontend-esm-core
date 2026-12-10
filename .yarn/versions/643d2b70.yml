@@ -1,9 +1,9 @@
 undecided:
-  - "@egen-civitas/esm-devtools-app"
-  - "@egen-civitas/esm-implementer-tools-app"
+  - "@egen/esm-devtools-app"
+  - "@egen/esm-implementer-tools-app"
   - "@egen/esm-login-app"
-  - "@egen-civitas/esm-offline-tools-app"
-  - "@egen-civitas/esm-primary-navigation-app"
+  - "@egen/esm-offline-tools-app"
+  - "@egen/esm-primary-navigation-app"
   - "@egen-civitas/esm-api"
   - "@egen-civitas/esm-breadcrumbs"
   - "@egen-civitas/esm-config"

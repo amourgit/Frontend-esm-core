@@ -11,7 +11,7 @@ import RailPanel from './ui-kit/kit/rail-panel.component';
 //  ses propres composants réutilisables.
 // =============================================================================
 
-const moduleName = '@egen-civitas/esm-ui-kit-app';
+const moduleName = '@egen/esm-ui-kit-app';
 
 const options = {
   featureName: 'ui-kit',

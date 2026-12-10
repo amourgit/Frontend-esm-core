@@ -210,9 +210,9 @@ jq -n \
   --arg apps "$apps" \
   --arg app_names "$(echo ${app_names[@]})" \
   '{
-    "@egen-civitas/esm-home-app": "next",
-    "@egen-civitas/esm-system-admin-app": "next",
-    "@egen-civitas/esm-user-onboarding-app": "next"
+    "@egen/esm-home-app": "next",
+    "@egen/esm-system-admin-app": "next",
+    "@egen/esm-user-onboarding-app": "next"
   } + (
     ($apps | split("\n")) as $apps | ($app_names | split(" ") | map("/app/" + .)) as $app_files
     | [$apps, $app_files]

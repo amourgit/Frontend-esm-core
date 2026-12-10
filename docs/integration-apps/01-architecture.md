@@ -56,7 +56,7 @@ Chaque maillon est détaillé ci-dessous avec sa preuve.
 `fw/packages/framework/esm-dynamic-loading/src/dynamic-loading.ts` :
 
 1. `preloadImport(nom)` : si `window[slug(nom)]` n'existe pas, cherche `nom` dans l'import map (erreur `Could not find the package <nom> defined in the current importmap` sinon), puis injecte un `<script async src=url>` (dédupliqué ; avertissement console si pas chargé en 5 s).
-2. `slug(nom) = nom.replace(/[\/\-@]/g, '_')` : `@egen-civitas/esm-footer-app` → `_egen_esm_footer_app`. Le bundle doit définir **cette variable globale** (config `library: { type: 'var', name: slugify(name) }` dans `rspack-config`).
+2. `slug(nom) = nom.replace(/[\/\-@]/g, '_')` : `@egen/esm-footer-app` → `_egen_esm_footer_app`. Le bundle doit définir **cette variable globale** (config `library: { type: 'var', name: slugify(name) }` dans `rspack-config`).
 3. Le global doit être un conteneur fédéré : objet avec `init` et `get` (sinon `The global variable … does not refer to a federated module`).
 4. `container.init(__webpack_share_scopes__.default)` puis `container.get('./start')` : **le nom d'exposition est fixé à `./start`** (valeur par défaut du paramètre `share`).
 5. Délai maximal de chargement par défaut : **600 000 ms**.
