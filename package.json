@@ -54,7 +54,7 @@
     "e2e:shell": "node e2e/shell/build-artifact.mjs web && node e2e/shell/build-artifact.mjs android && yarn playwright test --config e2e/shell/playwright.config.mjs",
     "changeset": "changeset",
     "release": "changeset version && YARN_ENABLE_IMMUTABLE_INSTALLS=false yarn install --mode=skip-build",
-    "ci:publish": "changeset publish",
+    "ci:publish": "node tools/ci-publish.mjs",
     "ci:publish-next": "changeset publish --tag next",
     "verify:publish": "node tools/verify-publish.mjs"
   },
