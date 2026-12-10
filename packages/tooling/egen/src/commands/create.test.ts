@@ -30,7 +30,7 @@ describe.each(FRAMEWORKS)('gabarit « %s-embedded »', (framework) => {
     for (const f of result.files) expect(readFileSync(join(dir, f), 'utf8'), f).not.toMatch(/__[A-Z_]+__/);
   });
 
-  it('épingle le SDK et la CLI sur les versions données', () => {
+  it('épingle le SDK et prend la CLI du workspace', () => {
     const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
     expect(pkg.name).toBe('mon-app');
     expect({ ...pkg.dependencies, ...pkg.devDependencies }['@egen-civitas/sdk']).toBe('^9.9.9');

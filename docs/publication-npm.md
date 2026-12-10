@@ -35,7 +35,9 @@ fichiers promis (`dist/r/*.json`, `styles.css`, `egen.tw.css`…). Exécuté à 
 - Tout paquet du workspace est sous `@egen/*` ; le nom publié est sous `@egen-civitas/*`.
 - Seul `@egen/ui-kit` est public ; le Shell (`esm-app-shell`), `egen`, les apps, `core-contracts`, `esm-core` et
   `storybook` sont `private`.
-- Aucun paquet du Core ne dépend de `@egen-civitas/ui-kit` ; toute dépendance à `@egen/ui-kit` est en `workspace:`.
+- Le Core ne consomme ses propres paquets (ui-kit, Shell, `egen`…) qu'en `workspace:` — y compris les gabarits de
+  `egen create` ; les anciens noms npm `@egen-civitas/ui-kit`, `@egen-civitas/esm-app-shell` et `@egen-civitas/egen`
+  sont interdits en dépendance (les versions déjà publiées restent sur npm, inutilisées).
 
 Publier une autre bibliothèque = retirer `private` et l'ajouter à `tools/publish-targets.mjs`.
 

@@ -85,9 +85,9 @@ export async function runDevelop(args: DevelopArgs, signal?: AbortSignal) {
   const source = resolve(require.resolve('@egen/esm-app-shell/package.json'), '..', 'dist');
   const index = resolve(source, 'index.html');
 
-  // @egen/esm-app-shell est un paquet npm PRÉ-COMPILÉ : son bundle a
+  // @egen/esm-app-shell (workspace du Core) est servi PRÉ-COMPILÉ : son bundle a
   // déjà été construit (et process.env.EGEN_DEV_NO_AUTH/etc. figés
-  // par rspack DefinePlugin) au moment du build du repo framework, bien
+  // par rspack DefinePlugin) au moment de son propre build, bien
   // avant que `egen develop` ne tourne ici avec le .env de l'app
   // consommatrice. Un DefinePlugin ne peut plus aider — il faudrait rebuild
   // le shell à chaque session de dev de l'app consommatrice, ce qui n'arrive

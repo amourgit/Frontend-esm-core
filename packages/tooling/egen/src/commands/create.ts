@@ -13,7 +13,10 @@ export interface CreateAppOptions {
   framework?: Framework;
   /** Seule `embedded` (iframe) est disponible : les gabarits natifs et Web Component viendront avec leurs apps de référence. */
   integration?: Integration;
-  /** Répertoire à créer (défaut : `./<name>`). Refusé s'il existe et n'est pas vide. */
+  /**
+   * Répertoire à créer (défaut : `./<name>`). Refusé s'il existe et n'est pas vide. Le projet dépend de la CLI du
+   * workspace (`@egen/egen` en `workspace:*`) : le créer dans un workspace du Core (ex. `packages/apps/<name>`).
+   */
   dir?: string;
   /** Titre affiché (défaut : le nom, lisible). */
   title?: string;

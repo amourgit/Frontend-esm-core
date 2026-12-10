@@ -12,7 +12,7 @@ You need Node.js (>= 20.11.0) with NPM. We recommend using version 22 (LTS) or l
 
 ## Available Commands
 
-The following commands are available. For an up-to-date help on your installation run `npx @egen/egen --help`.
+The following commands are available. For an up-to-date help on your installation run `yarn egen --help` from the Core root.
 
 The `--help` flag can also be applied to any command below, resulting in detailed information about the available options.
 
@@ -26,7 +26,7 @@ Example:
 
 ```sh
 # run the command
-npx @egen/egen
+yarn egen
 ```
 
 ### `develop`
@@ -39,7 +39,7 @@ Example:
 
 ```sh
 # run the command
-npx @egen/egen develop
+yarn egen develop
 ```
 
 ### `build`
@@ -52,7 +52,7 @@ Example:
 
 ```sh
 # run the command
-npx @egen/egen build
+yarn egen build
 ```
 
 ### `assemble`
@@ -65,17 +65,17 @@ Example:
 
 ```sh
 # run the command
-npx @egen/egen assemble
+yarn egen assemble
 ```
 
 ### `create`
 
-Crée une app EGEN **embarquée** à partir d'un gabarit versionné (épinglé sur la version du SDK avec laquelle il a été testé) :
+Crée une app EGEN **embarquée** à partir d'un gabarit versionné (épinglé sur la version du SDK avec laquelle il a été testé), dans un workspace du Core (la CLI y est référencée en `workspace:*`) :
 
 ```bash
-egen create mon-app                       # React + Vite (défaut)
-egen create mon-app --framework vue       # Vue 3 + Vite
-egen create mon-app --framework vanilla   # JavaScript natif, sans bundler (import map)
+yarn egen create mon-app --dir packages/apps/mon-app                     # React + Vite (défaut)
+yarn egen create mon-app --dir packages/apps/mon-app --framework vue     # Vue 3 + Vite
+yarn egen create mon-app --dir packages/apps/mon-app --framework vanilla # JavaScript natif, sans bundler (import map)
 ```
 
 Seule l'intégration `embedded` (iframe) est disponible pour le moment. Le projet est refusé si le répertoire existe et n'est pas vide.

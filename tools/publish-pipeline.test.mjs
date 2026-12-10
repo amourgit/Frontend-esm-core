@@ -27,12 +27,20 @@ test('seul le ui-kit est public, et il est déclaré comme cible de publication'
   }
 });
 
-test('le Shell, les apps et le tooling consomment le ui-kit du workspace, jamais npm', () => {
-  for (const manifest of manifests) {
-    for (const field of ['dependencies', 'devDependencies', 'peerDependencies']) {
-      assert.equal(manifest[field]?.['@egen-civitas/ui-kit'], undefined, `${manifest.file} → ${field}`);
-      const range = manifest[field]?.['@egen/ui-kit'];
-      if (range && field !== 'peerDependencies') assert.match(range, /^workspace:/, `${manifest.file} → ${field}`);
+test('le Core ne consomme ses propres paquets qu’en workspace, jamais depuis npm', () => {
+  const internal = new Set(manifests.map(({ name }) => name));
+  // anciens noms npm de paquets désormais internes au Core (ère framework) : interdits en dépendance
+  const legacy = ['@egen-civitas/ui-kit', '@egen-civitas/esm-app-shell', '@egen-civitas/egen'];
+  const templates = execFileSync('git', ['ls-files', 'packages/tooling/egen/templates/*/package.json'], { encoding: 'utf8' })
+    .split('\n')
+    .filter(Boolean)
+    .map((file) => ({ file, ...JSON.parse(readFileSync(file, 'utf8')) }));
+  for (const manifest of [...manifests, ...templates]) {
+    for (const field of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
+      for (const [dep, range] of Object.entries(manifest[field] ?? {})) {
+        assert.ok(!legacy.includes(dep), `${manifest.file} → ${field}.${dep}`);
+        if (internal.has(dep)) assert.match(String(range), /^workspace:/, `${manifest.file} → ${field}.${dep}`);
+      }
     }
   }
 });

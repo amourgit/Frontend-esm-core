@@ -260,8 +260,8 @@ export const root = getSyncLifecycle(Root, { featureName: 'acme-hello', moduleNa
 ### Commandes
 ```bash
 npm install
-npx egen develop --sources .                      # dev avec le Shell EGEN (hors Core)
-npx egen develop --sources . --importmap https://env.exemple.org/importmap.json \
+yarn egen develop --sources packages/apps/acme-esm-hello-app   # depuis la racine du Core (CLI et Shell du workspace)
+yarn egen develop --sources packages/apps/acme-esm-hello-app --importmap https://env.exemple.org/importmap.json \
                  --routes https://env.exemple.org/routes.registry.json   # branché sur un environnement déployé
 npm run build && npm pack                          # → acme-esm-hello-app-1.0.0.tgz
 ```
@@ -278,8 +278,8 @@ npm run build && npm pack                          # → acme-esm-hello-app-1.0.
       "@acme/esm-hello-app": "file:./acme-esm-hello-app-1.0.0.tgz" } }
   ```
   ```bash
-  npx egen assemble --mode config --config spa-build-config.json --target dist/assembled --manifest
-  npx egen build --build-config spa-build-config.json --importmap dist/assembled/importmap.json --routes dist/assembled/routes.registry.json
+  yarn egen assemble --mode config --config spa-build-config.json --target dist/assembled --manifest
+  yarn egen build --build-config spa-build-config.json --importmap dist/assembled/importmap.json --routes dist/assembled/routes.registry.json
   ```
   (les noms de fichiers produits sont ceux d'`assemble`, éventuellement hachés : vérifier la sortie — 🟡 non exécuté.)
 - **E3 — URL** : publier `dist/` sur un hébergement stable, puis ajouter à l'import map `"@acme/esm-hello-app": "https://cdn.exemple.org/hello/1.0.0/acme-esm-hello-app.js"` et au registry l'entrée `"@acme/esm-hello-app": <contenu de dist/routes.json>`.
