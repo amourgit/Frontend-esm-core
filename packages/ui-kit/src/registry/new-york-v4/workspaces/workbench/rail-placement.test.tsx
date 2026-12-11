@@ -131,4 +131,76 @@ describe('emplacement des options de rail (configurable à chaud)', () => {
     fireEvent.keyDown(menu, { key: 'Escape' });
     expect(screen.queryByTestId('workbench-rail-menu')).not.toBeInTheDocument();
   });
+
+  describe("mode d'ouverture de la zone (défaut / séparé)", () => {
+    const radio = (name: RegExp) =>
+      within(screen.getByTestId('workbench-rail-menu')).getByRole('menuitemradio', { name });
+    const openMenu = (name: string) =>
+      fireEvent.contextMenu(screen.getByRole('button', { name }), { clientX: 10, clientY: 10 });
+
+    it("propose le mode de l'app (coché) et permet de le changer, de façon persistée", () => {
+      render(
+        <>
+          <LeftRail />
+          <RightRail />
+        </>,
+      );
+      openMenu('Discussion');
+      expect(radio(/compartiment séparé/)).toHaveAttribute('aria-checked', 'true');
+      expect(radio(/compartiment séparé/)).toHaveTextContent("proposé par l'app");
+      expect(radio(/zone par défaut/)).toHaveAttribute('aria-checked', 'false');
+      fireEvent.click(radio(/zone par défaut/));
+      expect(JSON.parse(window.localStorage.getItem(RAIL_LAYOUT_STORAGE_KEY)!).modes).toEqual({ chat: 'default' });
+      fireEvent.click(screen.getByRole('button', { name: 'Discussion' }));
+      expect(workbenchStore.getState()).toMatchObject({ active: { right: 'chat' }, compartments: { right: [] } });
+    });
+
+    it('une option ouverte se rouvre aussitôt dans le nouveau mode', () => {
+      render(
+        <>
+          <LeftRail />
+          <RightRail />
+        </>,
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'Annuaire' }));
+      expect(workbenchStore.getState().active.left).toBe('annuaire');
+      openMenu('Annuaire');
+      fireEvent.click(radio(/compartiment séparé/));
+      expect(workbenchStore.getState()).toMatchObject({ active: { left: null }, compartments: { left: ['annuaire'] } });
+      openMenu('Annuaire');
+      fireEvent.click(radio(/zone par défaut/));
+      expect(workbenchStore.getState()).toMatchObject({ active: { left: 'annuaire' }, compartments: { left: [] } });
+    });
+
+    it('le mode choisi suit l’option quand elle change de rail, et disparaît du menu en zone basse', () => {
+      render(
+        <>
+          <LeftRail />
+          <RightRail />
+        </>,
+      );
+      openMenu('Annuaire');
+      fireEvent.click(radio(/compartiment séparé/));
+      moveVia(screen.getByRole('button', { name: 'Annuaire' }), /Rail droit — haut/);
+      fireEvent.click(within(screen.getByTestId('workbench-rail-right')).getByRole('button', { name: 'Annuaire' }));
+      expect(workbenchStore.getState().compartments.right).toEqual(['annuaire']);
+      moveVia(screen.getByRole('button', { name: 'Annuaire' }), /Rail droit — bas/);
+      expect(workbenchStore.getState()).toMatchObject({ active: { bottom: 'annuaire' }, compartments: { right: [] } });
+      openMenu('Annuaire');
+      expect(within(screen.getByTestId('workbench-rail-menu')).queryByRole('menuitemradio')).not.toBeInTheDocument();
+    });
+
+    it("« Rétablir l'emplacement proposé » rend aussi le mode de l'app", () => {
+      render(
+        <>
+          <LeftRail />
+          <RightRail />
+        </>,
+      );
+      openMenu('Discussion');
+      fireEvent.click(radio(/zone par défaut/));
+      moveVia(screen.getByRole('button', { name: 'Discussion' }), /Rétablir/);
+      expect(railLayoutStore.getState()).toMatchObject({ placements: {}, modes: {} });
+    });
+  });
 });

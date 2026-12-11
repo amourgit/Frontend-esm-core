@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
+  applyOpenMode,
   applyRailMove,
   finalizeRailDrop,
   previewRailDragOver,
   railGroupDropId,
   mergeOrder,
   parseRailLayout,
+  proposedOpenMode,
   proposedRailPosition,
   resolveRailGroups,
   withoutOverrides,
@@ -13,7 +15,7 @@ import {
   type RailLayoutState,
 } from './rail-layout';
 
-const empty = (): RailLayoutState => ({ placements: {}, order: {} });
+const empty = (): RailLayoutState => ({ placements: {}, modes: {}, order: {} });
 
 describe('disposition des rails (modèle)', () => {
   it("déduit l'emplacement proposé de la déclaration de l'app", () => {
@@ -66,7 +68,7 @@ describe('disposition des rails (modèle)', () => {
   });
 
   it("garde la place d'une option invisible (app non montée) quand on réordonne le reste", () => {
-    const layout: RailLayoutState = { placements: {}, order: { 'left:top': ['x', 'hidden', 'y'] } };
+    const layout: RailLayoutState = { placements: {}, modes: {}, order: { 'left:top': ['x', 'hidden', 'y'] } };
     const next = applyRailMove(layout, {
       id: 'y',
       proposed: { rail: 'left', group: 'top' },
@@ -77,7 +79,7 @@ describe('disposition des rails (modèle)', () => {
   });
 
   it('une nouvelle app arrive à son emplacement proposé, sans bousculer les choix', () => {
-    const layout: RailLayoutState = { placements: {}, order: { 'left:top': ['b', 'a'] } };
+    const layout: RailLayoutState = { placements: {}, modes: {}, order: { 'left:top': ['b', 'a'] } };
     const entries = ['a', 'new', 'b'].map((id) => ({ id, proposed: { rail: 'left', group: 'top' } as const }));
     expect(resolveRailGroups(entries, layout)['left:top']).toEqual(['b', 'a', 'new']);
   });
@@ -91,7 +93,31 @@ describe('disposition des rails (modèle)', () => {
         placements: { a: { rail: 'right', group: 'bottom' }, bad: { rail: 'up', group: 'top' } },
         order: { 'left:top': ['a', 'a', 3, ''], nope: ['x'] },
       }),
-    ).toEqual({ placements: { a: { rail: 'right', group: 'bottom' } }, order: { 'left:top': ['a'] } });
+    ).toEqual({ placements: { a: { rail: 'right', group: 'bottom' } }, modes: {}, order: { 'left:top': ['a'] } });
+  });
+
+  it("propose le mode d'ouverture depuis meta.compartment, et ne retient que les écarts", () => {
+    expect(proposedOpenMode({})).toBe('default');
+    expect(proposedOpenMode({ compartment: 'default' })).toBe('default');
+    expect(proposedOpenMode({ compartment: { height: 50 } })).toBe('separate');
+    const chosen = applyOpenMode(empty(), 'a', 'default', 'separate');
+    expect(chosen.modes).toEqual({ a: 'separate' });
+    expect(applyOpenMode(chosen, 'a', 'default', 'default').modes).toEqual({});
+    expect(withoutOverrides(chosen, 'a').modes).toEqual({});
+  });
+
+  it('un déplacement garde le mode choisi ; la lecture ignore les modes invalides', () => {
+    const chosen = applyOpenMode(empty(), 'a', 'default', 'separate');
+    const moved = applyRailMove(chosen, {
+      id: 'a',
+      proposed: { rail: 'left', group: 'top' },
+      to: { rail: 'right', group: 'top' },
+      groups: { 'left:top': [], 'left:bottom': [], 'right:top': ['a'], 'right:bottom': [] },
+    });
+    expect(moved.modes).toEqual({ a: 'separate' });
+    expect(parseRailLayout({ version: 1, modes: { a: 'separate', b: 'autre', c: 3 } }).modes).toEqual({
+      a: 'separate',
+    });
   });
 
   describe('glisser-déposer (aperçu et dépôt)', () => {

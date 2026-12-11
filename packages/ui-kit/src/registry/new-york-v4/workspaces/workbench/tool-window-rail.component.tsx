@@ -33,19 +33,18 @@ import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-
 import { CSS } from '@dnd-kit/utilities';
 import { isSafeToolWindowIconUrl } from '@egen-civitas/esm-extensions';
 import { useStore } from '@egen-civitas/esm-react-utils';
+import { buildRailMenu } from './rail-menu';
 import { resolveWorkbenchIcon } from './workbench-icons';
 import { toolWindowTitle, useRailLayout, type ToolWindow } from './use-tool-windows';
 import {
   finalizeRailDrop,
   findRailGroup,
   isRailGroupDropId,
-  isSameRailPosition,
   parseRailGroupKey,
   previewRailDragOver,
   railGroupDropId,
   railGroupKey,
   RAIL_GROUP_KEYS,
-  resetRailLayout,
   type RailGroupKey,
   type RailPosition,
   type RailSide,
@@ -53,7 +52,6 @@ import {
 import {
   getOpenCompartments,
   moveToolWindow,
-  restoreToolWindowPlacement,
   toggleCompartment,
   toggleToolWindow,
   workbenchStore,
@@ -433,19 +431,6 @@ export function WorkbenchRails({ left, right }: { left: HTMLElement | null; righ
  * Menu contextuel : alternative au glisser-déposer (clavier, lecteurs d'écran, précision).
  * ---------------------------------------------------------------------------------------------------------- */
 
-const MENU_TARGETS: ReadonlyArray<{ position: RailPosition; label: string }> = [
-  { position: { rail: 'left', group: 'top' }, label: 'Rail gauche — haut (zone gauche)' },
-  { position: { rail: 'left', group: 'bottom' }, label: 'Rail gauche — bas (zone basse)' },
-  { position: { rail: 'right', group: 'top' }, label: 'Rail droit — haut (zone droite)' },
-  { position: { rail: 'right', group: 'bottom' }, label: 'Rail droit — bas (zone basse)' },
-];
-
-interface MenuItem {
-  label: string;
-  disabled?: boolean;
-  run: () => void;
-}
-
 function RailContextMenu({
   tool,
   x,
@@ -462,22 +447,7 @@ function RailContextMenu({
   const ref = useRef<HTMLDivElement>(null);
   const [point, setPoint] = useState({ x, y });
   const title = toolWindowTitle(tool);
-
-  const items: MenuItem[] = [
-    ...MENU_TARGETS.map(({ position, label }) => ({
-      label: `Déplacer vers : ${label}`,
-      disabled: isSameRailPosition(position, tool.position),
-      run: () => {
-        const to = railGroupKey(position);
-        const next = { ...groups };
-        for (const key of RAIL_GROUP_KEYS) next[key] = groups[key].filter((id) => id !== tool.id);
-        next[to] = [...next[to], tool.id];
-        moveToolWindow(tool, position, next);
-      },
-    })),
-    { label: "Rétablir l'emplacement proposé par l'app", run: () => restoreToolWindowPlacement(tool) },
-    { label: 'Réinitialiser la disposition des rails', run: () => resetRailLayout() },
-  ];
+  const sections = useMemo(() => buildRailMenu({ tool, groups }), [tool, groups]);
 
   // Garde le menu dans la fenêtre, puis donne le focus au premier élément actif.
   useLayoutEffect(() => {
@@ -534,23 +504,38 @@ function RailContextMenu({
       onContextMenu={(event) => event.preventDefault()}
     >
       <div className={styles.railMenuTitle}>{title}</div>
-      {items.map((item, index) => (
-        <React.Fragment key={item.label}>
-          {index === MENU_TARGETS.length && <div role="separator" className={styles.railMenuSeparator} />}
-          <button
-            type="button"
-            role="menuitem"
-            className={styles.railMenuItem}
-            disabled={item.disabled}
-            onClick={() => {
-              onClose();
-              item.run();
-            }}
-          >
-            {item.label}
-          </button>
-        </React.Fragment>
-      ))}
+      {sections.map((section, index) => {
+        const radio = section.kind === 'radio';
+        return (
+          <React.Fragment key={section.id}>
+            {index > 0 && <div role="separator" className={styles.railMenuSeparator} />}
+            <div role="group" aria-label={section.label}>
+              {section.label && (
+                <div aria-hidden="true" className={styles.railMenuSectionLabel}>
+                  {section.label}
+                </div>
+              )}
+              {section.items.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  role={radio ? 'menuitemradio' : 'menuitem'}
+                  aria-checked={radio ? Boolean(item.checked) : undefined}
+                  data-testid={`workbench-rail-menu-${item.id}`}
+                  className={styles.railMenuItem}
+                  disabled={item.disabled}
+                  onClick={() => {
+                    onClose();
+                    item.run();
+                  }}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          </React.Fragment>
+        );
+      })}
     </div>,
     document.body,
   );

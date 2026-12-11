@@ -12,13 +12,14 @@ Une app ne monte du contenu que dans les emplacements du shell. L'ancienne sideb
 
 ## L'app propose, l'utilisateur dispose
 
-La déclaration d'une option (slot + `meta.rail` + `meta.order`) n'est plus un emplacement absolu : c'est une **proposition**. À chaud, l'utilisateur déplace l'option par **glisser-déposer** (dans le même rail, haut ↔ bas, ou vers l'autre rail) ou par le **menu contextuel** du bouton (clic droit / Maj+F10 : « Déplacer vers », « Rétablir l'emplacement proposé », « Réinitialiser la disposition des rails »).
+La déclaration d'une option (slot + `meta.rail` + `meta.order`) n'est plus un emplacement absolu : c'est une **proposition**. À chaud, l'utilisateur déplace l'option par **glisser-déposer** (dans le même rail, haut ↔ bas, ou vers l'autre rail) ou par le **menu contextuel** du bouton (clic droit / Maj+F10 : « Déplacer vers », « Ouverture de la zone », « Rétablir l'emplacement proposé » (emplacement, rang et mode), « Réinitialiser la disposition des rails »).
 
-- La zone ouverte découle de la **position courante**, jamais de la déclaration : groupe haut → zone du même côté, groupe bas → zone basse. Une option ouverte qui change de zone s'y rouvre (compartiment propre si sa `meta.compartment` le demande et que la zone est latérale).
+- La zone ouverte découle de la **position courante**, jamais de la déclaration : groupe haut → zone du même côté, groupe bas → zone basse. Une option ouverte qui change de zone s'y rouvre, selon son mode d'ouverture.
+- **Mode d'ouverture** (zones latérales) : dans le compartiment **par défaut** de la zone (une option à la fois) ou dans un compartiment **séparé** (empilé, ouvert indépendamment). `meta.compartment` (`'default'` ou objet de hauteurs) le *propose* ; le menu contextuel (« Ouverture de la zone ») le règle pour chaque option, quel que soit son emplacement, et le choix est mémorisé. Séparé sans hauteurs déclarées : hauteurs par défaut. Sans effet dans la zone basse ; le choix est conservé si l'option y passe puis revient sur un côté.
 - Le contenu reste rendu par le slot déclaré : l'app n'a rien à modifier. `openToolWindow(ancre, id)` ouvre la zone réelle de l'option ; l'ancre passée n'est qu'un repli.
 - La visibilité suit la déclaration (rail droit = global ; sinon app active ou `meta.global`), quel que soit l'emplacement choisi.
-- Seules les surcharges sont mémorisées (`localStorage`, clé `egen-workbench-rail-layout`, versionnée) : une nouvelle app arrive à l'emplacement qu'elle propose, et la place des options d'apps non montées est conservée.
-- Code : `rail-layout.ts` (modèle pur + store), `use-tool-windows.ts` (résolution), `tool-window-rail.component.tsx` (`@dnd-kit`, un seul contexte pour les deux rails via portails), `workbench.store.ts` (`moveToolWindow`, `restoreToolWindowPlacement`).
+- Le menu est composé de sections (`rail-menu.ts`, `registerRailMenuSection` pour en ajouter). Seules les surcharges (emplacements, modes d'ouverture, ordres) sont mémorisées (`localStorage`, clé `egen-workbench-rail-layout`, versionnée) : une nouvelle app arrive à l'emplacement qu'elle propose, et la place des options d'apps non montées est conservée.
+- Code : `rail-layout.ts` (modèle pur + store), `rail-menu.ts` (sections du menu), `use-tool-windows.ts` (résolution), `tool-window-rail.component.tsx` (`@dnd-kit`, un seul contexte pour les deux rails via portails), `workbench.store.ts` (`moveToolWindow`, `setToolWindowOpenMode`, `restoreToolWindowPlacement`).
 
 Règles :
 

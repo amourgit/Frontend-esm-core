@@ -12,6 +12,7 @@ import { useAssignedExtensions, useStore } from '@egen-civitas/esm-react-utils';
 import { translateFrom } from '@egen-civitas/esm-translations';
 import { useActiveAppModules } from '../../lib/active-app-modules';
 import {
+  proposedOpenMode,
   proposedRailPosition,
   railLayoutStore,
   RAIL_GROUP_KEYS,
@@ -19,6 +20,7 @@ import {
   zoneForPosition,
   type RailGroupKey,
   type RailLayoutState,
+  type RailOpenMode,
   type RailPosition,
 } from './rail-layout';
 
@@ -35,8 +37,12 @@ export interface ToolWindow {
   position: RailPosition;
   /** Zone ouverte par la fenêtre, déduite de `position`. */
   zone: ToolWindowAnchor;
+  /** Mode d'ouverture proposé par l'app (`meta.compartment`). */
+  proposedMode: RailOpenMode;
+  /** Mode d'ouverture courant (proposition, ou choix de l'utilisateur) ; mémorisé même en zone basse. */
+  openMode: RailOpenMode;
   /**
-   * Hauteurs du compartiment propre demandé par la fenêtre quand elle s'ouvre dans une zone latérale, ou `null` :
+   * Hauteurs du compartiment propre quand la fenêtre s'ouvre en mode séparé dans une zone latérale, ou `null` :
    * elle s'affiche dans le compartiment par défaut de la zone (toujours le cas dans la zone basse).
    */
   compartment: ResolvedToolWindowCompartment | null;
@@ -53,6 +59,11 @@ interface Declared {
   name: string;
   moduleName: string;
   meta: unknown;
+}
+
+/** Hauteurs du compartiment propre : celles déclarées par l'app, sinon les hauteurs par défaut (choix utilisateur). */
+function separateCompartment(meta: ToolWindowMeta): ResolvedToolWindowCompartment {
+  return getToolWindowCompartment(meta) ?? getToolWindowCompartment({ compartment: {} })!;
 }
 
 /**
@@ -77,6 +88,8 @@ export function buildToolWindows(
       const proposed = proposedRailPosition(slot, meta);
       const current = layout.placements[extension.name] ?? proposed;
       const zone = zoneForPosition(current);
+      const proposedMode = proposedOpenMode(meta);
+      const openMode = layout.modes[extension.name] ?? proposedMode;
       ranked.push({
         rank: meta.order ?? position,
         index: position,
@@ -88,7 +101,9 @@ export function buildToolWindows(
           proposed,
           position: current,
           zone,
-          compartment: zone === 'bottom' ? null : getToolWindowCompartment(meta),
+          proposedMode,
+          openMode,
+          compartment: zone === 'bottom' || openMode === 'default' ? null : separateCompartment(meta),
         },
       });
     }
@@ -125,10 +140,10 @@ export function useRailLayout() {
   const bottom = useAssignedExtensions(TOOL_WINDOW_SLOTS.bottom);
   const activeModules = useActiveAppModules();
   const layout = useStore(railLayoutStore);
-  const { placements, order } = layout;
+  const { placements, modes, order } = layout;
   return useMemo(
-    () => buildToolWindows({ left, right, bottom }, { placements, order }, visibleFor(activeModules)),
-    [left, right, bottom, activeModules, placements, order],
+    () => buildToolWindows({ left, right, bottom }, { placements, modes, order }, visibleFor(activeModules)),
+    [left, right, bottom, activeModules, placements, modes, order],
   );
 }
 

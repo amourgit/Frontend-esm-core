@@ -8,6 +8,8 @@ import type { ToolWindowAnchor, ToolWindowMeta } from '@egen-civitas/esm-extensi
  * **proposition**. L'utilisateur la remplace à chaud (glisser-déposer ou menu contextuel du rail) ; seules ses
  * surcharges sont mémorisées, si bien qu'une nouvelle app arrive toujours à l'emplacement qu'elle propose.
  *
+ * Le **mode d'ouverture** (compartiment par défaut ou séparé) se règle de la même façon.
+ *
  * La zone ouverte découle uniquement de la position courante, jamais de la déclaration :
  *
  *   rail gauche, groupe haut → zone gauche      rail droit, groupe haut → zone droite
@@ -29,9 +31,23 @@ export const RAIL_GROUP_KEYS: readonly RailGroupKey[] = ['left:top', 'left:botto
 export const RAIL_LAYOUT_STORAGE_KEY = 'egen-workbench-rail-layout';
 const RAIL_LAYOUT_VERSION = 1;
 
+/**
+ * Façon dont une option ouvre sa zone latérale :
+ * - `default` : dans le compartiment par défaut de la zone (une seule option à la fois) ;
+ * - `separate` : dans un compartiment propre, empilé à côté des autres et ouvert indépendamment.
+ * Sans effet dans la zone basse (pas de compartiments).
+ */
+export type RailOpenMode = 'default' | 'separate';
+
+export function isRailOpenMode(value: unknown): value is RailOpenMode {
+  return value === 'default' || value === 'separate';
+}
+
 export interface RailLayoutState {
   /** Emplacements choisis par l'utilisateur (seulement ceux qui diffèrent de la proposition de l'app). */
   placements: Record<string, RailPosition>;
+  /** Modes d'ouverture choisis par l'utilisateur (seulement ceux qui diffèrent de la proposition de l'app). */
+  modes: Record<string, RailOpenMode>;
   /** Ordre choisi par l'utilisateur dans chaque groupe (ids, y compris ceux d'apps momentanément absentes). */
   order: Partial<Record<RailGroupKey, string[]>>;
 }
@@ -139,19 +155,41 @@ export function applyRailMove(
     const merged = mergeOrder(visible, previous);
     if (merged.length > 0) order[key] = merged;
   }
-  return { placements, order };
+  return { ...layout, placements, order };
+}
+
+/** Mode d'ouverture proposé par l'app : compartiment propre si sa `meta.compartment` est un objet. */
+export function proposedOpenMode(meta: { compartment?: unknown }): RailOpenMode {
+  return meta.compartment !== undefined && meta.compartment !== 'default' && meta.compartment !== null
+    ? 'separate'
+    : 'default';
+}
+
+/** Nouvelle disposition après le choix d'un mode d'ouverture ; revenir au mode proposé efface la surcharge. */
+export function applyOpenMode(
+  layout: RailLayoutState,
+  id: string,
+  proposed: RailOpenMode,
+  mode: RailOpenMode,
+): RailLayoutState {
+  const modes = { ...layout.modes };
+  if (mode === proposed) delete modes[id];
+  else modes[id] = mode;
+  return { ...layout, modes };
 }
 
 /** Retire toutes les surcharges d'une option : elle retourne à l'emplacement proposé par son app. */
 export function withoutOverrides(layout: RailLayoutState, id: string): RailLayoutState {
   const placements = { ...layout.placements };
   delete placements[id];
+  const modes = { ...layout.modes };
+  delete modes[id];
   const order: RailLayoutState['order'] = {};
   for (const key of RAIL_GROUP_KEYS) {
     const rest = (layout.order[key] ?? []).filter((other) => other !== id);
     if (rest.length > 0) order[key] = rest;
   }
-  return { placements, order };
+  return { placements, modes, order };
 }
 
 /* ---------------------------------------------------------------------------------------------------------------
@@ -230,19 +268,29 @@ function isRailGroup(value: unknown): value is RailGroup {
 }
 
 function defaultLayout(): RailLayoutState {
-  return { placements: {}, order: {} };
+  return { placements: {}, modes: {}, order: {} };
 }
 
 /** Lecture tolérante : toute valeur invalide est ignorée (jamais d'erreur au démarrage du shell). */
 export function parseRailLayout(raw: unknown): RailLayoutState {
   const layout = defaultLayout();
   if (!raw || typeof raw !== 'object') return layout;
-  const { version, placements, order } = raw as { version?: unknown; placements?: unknown; order?: unknown };
+  const { version, placements, modes, order } = raw as {
+    version?: unknown;
+    placements?: unknown;
+    modes?: unknown;
+    order?: unknown;
+  };
   if (version !== RAIL_LAYOUT_VERSION) return layout;
   if (placements && typeof placements === 'object') {
     for (const [id, position] of Object.entries(placements as Record<string, unknown>)) {
       const { rail, group } = (position ?? {}) as { rail?: unknown; group?: unknown };
       if (id && isRailSide(rail) && isRailGroup(group)) layout.placements[id] = { rail, group };
+    }
+  }
+  if (modes && typeof modes === 'object') {
+    for (const [id, mode] of Object.entries(modes as Record<string, unknown>)) {
+      if (id && isRailOpenMode(mode)) layout.modes[id] = mode;
     }
   }
   if (order && typeof order === 'object') {
@@ -272,7 +320,12 @@ railLayoutStore.subscribe((state) => {
   try {
     window.localStorage.setItem(
       RAIL_LAYOUT_STORAGE_KEY,
-      JSON.stringify({ version: RAIL_LAYOUT_VERSION, placements: state.placements, order: state.order }),
+      JSON.stringify({
+        version: RAIL_LAYOUT_VERSION,
+        placements: state.placements,
+        modes: state.modes,
+        order: state.order,
+      }),
     );
   } catch {
     // stockage indisponible : la disposition reste valable pour la session
