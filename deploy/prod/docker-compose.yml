@@ -1,0 +1,48 @@
+services:
+  egen-core:
+    build:
+      context: ../..
+      dockerfile: deploy/prod/Dockerfile
+      args:
+        # Doivent correspondre aux valeurs de ../../.env (chemins bakés dans les bundles)
+        EGEN_API_URL: /egen
+        EGEN_SPA_PATH: /egen
+        EGEN_PUBLIC_PATH: /egen
+    image: egen-core:prod
+    container_name: egen-core
+    restart: unless-stopped
+
+    # Toutes les variables du projet (copie adaptée de ../../.env pour Docker)
+    env_file:
+      - .env
+
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: "8080"
+      # Évite require.resolve('@egen/esm-app-shell') : pas de node_modules à l'exécution
+      EGEN_SHELL_DIR: /app/packages/shell/esm-app-shell/dist
+
+    networks:
+      - gateway-network
+
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=gateway-network"
+      - "traefik.http.routers.egen-core.rule=Host(`egen.com`) || Host(`esm.egen.com`)"
+      - "traefik.http.routers.egen-core.entrypoints=web"
+      - "traefik.http.routers.egen-core.service=egen-core"
+      # Le serveur redirige / vers /egen/ tout seul
+      - "traefik.http.services.egen-core.loadbalancer.server.port=8080"
+
+networks:
+  gateway-network:
+    external: true
+    name: gateway-network

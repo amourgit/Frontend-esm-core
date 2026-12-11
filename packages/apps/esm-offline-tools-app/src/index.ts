@@ -11,6 +11,7 @@ import offlineToolsActionsComponent from './offline-actions/offline-actions.comp
 import offlineToolsEntitiesComponent from './offline-entities/offline-entities.component';
 import offlineToolsPageActionsComponent from './offline-actions/offline-actions-page.component';
 import offlineToolsOptInButtonComponent from './offline-actions/offline-actions-mode-button.extension';
+import OfflineAlert from './offline-alert/offline-alert.component';
 import RailPanel from './rail-panel.component';
 
 export const importTranslation = require.context('../translations', false, /.json$/, 'lazy');
@@ -50,6 +51,9 @@ export const offlineToolsEntities = getSyncLifecycle(offlineToolsEntitiesCompone
 export const offlineToolsPageActions = getSyncLifecycle(offlineToolsPageActionsComponent, options);
 
 export const offlineToolsOptInButton = getSyncLifecycle(offlineToolsOptInButtonComponent, options);
+
+// Alerte de niveau éphémère TopBar (slot `topbar-transient-slot`) : bandeau refermable à durée indéterminée.
+export const offlineToolsAlert = getSyncLifecycle(OfflineAlert, options);
 
 export function startupApp() {
   defineConfigSchema(moduleName, {});

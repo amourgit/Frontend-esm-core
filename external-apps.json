@@ -2,7 +2,7 @@
   "$comment": "Voie unique : SDK embed (docs/integration-apps/17 et 18). Chaque app publie egen-config.json à la racine de son URL ; ce fichier n'est que le lieu d'approbation des droits.",
   "embed": [
     {
-      "url": "http://localhost:3200",
+      "url": "http://themes.egen.com",
       "grants": {
         "notifications": {},
         "events": {
@@ -36,7 +36,7 @@
       "config": {}
     },
     {
-      "url": "http://localhost:9001",
+      "url": "http://design.egen.com",
       "grants": {
         "notifications": false,
         "events": false,
@@ -64,7 +64,7 @@
       "config": {}
     },
     {
-      "url": "http://localhost:9080",
+      "url": "http://factory.egen.com",
       "grants": {
         "notifications": false,
         "events": false,
@@ -95,7 +95,7 @@
       "config": {}
     },
     {
-      "url": "http://localhost:8888",
+      "url": "http://flows.egen.com",
       "grants": {
         "notifications": false,
         "events": false,
@@ -122,7 +122,7 @@
       "config": {}
     },
     {
-      "url": "http://localhost:8065",
+      "url": "http://chat.egen.com",
       "grants": {
         "notifications": false,
         "events": false,

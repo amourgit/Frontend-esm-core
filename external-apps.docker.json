@@ -1,0 +1,154 @@
+{
+  "$comment": "Voie unique : SDK embed (docs/integration-apps/17 et 18). Chaque app publie egen-config.json à la racine de son URL ; ce fichier n'est que le lieu d'approbation des droits.",
+  "embed": [
+    {
+      "url": "http://localhost:3200",
+      "grants": {
+        "notifications": {},
+        "events": {
+          "publish": [
+            "app.theme-studio.*"
+          ],
+          "subscribe": [
+            "core.*"
+          ]
+        },
+        "extensions": {
+          "contribute": [
+            "topbar-nav-slot",
+            "shell-rail-left-slot"
+          ]
+        },
+        "iframe": {
+          "sandbox": [
+            "allow-downloads",
+            "allow-modals",
+            "allow-popups-to-escape-sandbox"
+          ],
+          "allow": [
+            "clipboard-read",
+            "clipboard-write",
+            "fullscreen"
+          ]
+        }
+      },
+      "limits": {},
+      "config": {}
+    },
+    {
+      "url": "http://localhost:9001",
+      "grants": {
+        "notifications": false,
+        "events": false,
+        "extensions": {
+          "contribute": [
+            "topbar-nav-slot",
+            "shell-rail-left-slot"
+          ]
+        },
+        "iframe": {
+          "sandbox": [
+            "allow-modals",
+            "allow-popups-to-escape-sandbox",
+            "allow-downloads",
+            "allow-pointer-lock"
+          ],
+          "allow": [
+            "clipboard-read",
+            "clipboard-write",
+            "fullscreen"
+          ]
+        }
+      },
+      "limits": {},
+      "config": {}
+    },
+    {
+      "url": "http://localhost:9080",
+      "grants": {
+        "notifications": false,
+        "events": false,
+        "extensions": {
+          "contribute": [
+            "topbar-nav-slot",
+            "shell-rail-left-slot"
+          ]
+        },
+        "iframe": {
+          "sandbox": [
+            "allow-modals",
+            "allow-popups-to-escape-sandbox",
+            "allow-downloads",
+            "allow-pointer-lock",
+            "allow-same-origin"
+          ],
+          "allow": [
+            "autoplay",
+            "clipboard-read",
+            "clipboard-write",
+            "fullscreen",
+            "microphone"
+          ]
+        }
+      },
+      "limits": {},
+      "config": {}
+    },
+    {
+      "url": "http://localhost:8888",
+      "grants": {
+        "notifications": false,
+        "events": false,
+        "extensions": {
+          "contribute": [
+            "topbar-nav-slot",
+            "shell-rail-left-slot"
+          ]
+        },
+        "iframe": {
+          "sandbox": [
+            "allow-downloads",
+            "allow-modals",
+            "allow-popups-to-escape-sandbox"
+          ],
+          "allow": [
+            "clipboard-read",
+            "clipboard-write",
+            "fullscreen"
+          ]
+        }
+      },
+      "limits": {},
+      "config": {}
+    },
+    {
+      "url": "http://localhost:8085",
+      "grants": {
+        "notifications": false,
+        "events": false,
+        "extensions": {
+          "contribute": [
+            "topbar-nav-slot",
+            "shell-rail-left-slot"
+          ]
+        },
+        "iframe": {
+          "sandbox": [
+            "allow-downloads",
+            "allow-forms",
+            "allow-modals",
+            "allow-popups",
+            "allow-popups-to-escape-sandbox"
+          ],
+          "allow": [
+            "clipboard-read",
+            "clipboard-write",
+            "fullscreen"
+          ]
+        }
+      },
+      "limits": {},
+      "config": {}
+    }
+  ]
+}

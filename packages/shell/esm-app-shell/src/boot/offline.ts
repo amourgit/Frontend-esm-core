@@ -1,5 +1,5 @@
 import { triggerAppChange } from 'single-spa';
-import { showNotification, showToast } from '@egen/ui-kit/internal';
+import { showToast } from '@egen/ui-kit/internal';
 import {
   activateOfflineCapability,
   dispatchConnectivityChanged,
@@ -7,6 +7,7 @@ import {
   dispatchToastShown,
   getCurrentPageMap,
   getCurrentUser,
+  getGlobalStore,
   messageEgenServiceWorker,
   egenFetch,
   registerEgenServiceWorker,
@@ -53,12 +54,57 @@ export async function setupOffline() {
     }
   } catch (error) {
     console.error('Error while setting up offline mode.', error);
-    showNotification({
+    showOfflineAlert({
       kind: 'error',
       title: 'Offline Setup Error',
-      description: error.message,
+      description: error instanceof Error ? error.message : String(error),
     });
   }
+}
+
+// ─── Niveau éphémère TopBar ─────────────────────────────────────────────────
+// Contrat du store `egen-topbar-transient` (kit intranet-topbar) : le shell y
+// dépose une entrée que la TopBar rend via l'extension `offline-tools-alert`
+// (@egen/esm-offline-tools-app, slot `topbar-transient-slot`). `expiresAt: null`
+// = durée indéterminée ; le bouton fermer du composant clôt le niveau.
+
+interface TopBarTransientLevel {
+  id: string;
+  extension: string;
+  props?: Record<string, unknown>;
+  openedAt: number;
+  startsAt?: number | string | null;
+  expiresAt?: number | string | null;
+  ttl?: number;
+  background?: string;
+  closing: boolean;
+}
+
+interface TopBarTransientState {
+  levels: TopBarTransientLevel[];
+}
+
+const TOPBAR_TRANSIENT_STORE = 'egen-topbar-transient';
+const OFFLINE_ALERT_EXTENSION = 'offline-tools-alert';
+const OFFLINE_ALERT_LEVEL_ID = 'offline-setup-error';
+
+function showOfflineAlert(props: { kind: string; title: string; description: string }): void {
+  const store = getGlobalStore<TopBarTransientState>(TOPBAR_TRANSIENT_STORE, { levels: [] });
+  const now = Date.now();
+  store.setState((s) => ({
+    levels: [
+      ...s.levels.filter((l) => l.id !== OFFLINE_ALERT_LEVEL_ID),
+      {
+        id: OFFLINE_ALERT_LEVEL_ID,
+        extension: OFFLINE_ALERT_EXTENSION,
+        props,
+        openedAt: now,
+        startsAt: null,
+        expiresAt: null,
+        closing: false,
+      },
+    ],
+  }));
 }
 
 /**

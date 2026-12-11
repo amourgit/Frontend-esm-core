@@ -1,0 +1,27 @@
+# Dépôt et dépendances (réinstallés dans l'image)
+.git
+node_modules
+**/node_modules
+.yarn/install-state.gz
+.turbo
+**/.turbo
+
+# Sorties de build (régénérées par yarn build:prod) — uniquement à la racine
+# des packages, jamais src/**/dist|lib qui sont des sources.
+packages/*/dist
+packages/*/*/dist
+packages/*/lib
+packages/*/*/lib
+**/*.tsbuildinfo
+
+# Secrets et env locales — jamais dans l'image
+.env
+.env.*
+!.env.example
+
+# Bruit sans rapport avec le build
+test-results
+e2e/test-results
+*.log
+.eslintcache
+coverage
