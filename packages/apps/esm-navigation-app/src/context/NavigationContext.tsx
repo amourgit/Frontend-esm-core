@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getDimensionContextStore, useStore } from '@egen-civitas/esm-framework';
+import { getDimensionContextStore } from '@egen-civitas/esm-dimensions';
+import { useStore } from '@egen-civitas/esm-react-utils';
 import { type NavItem } from '../components/shell/DropdownNavigation';
 import { useSlotNavEntries } from '../hooks/useSlotNavEntries';
 import { buildNavItemsFromSlot } from '../utils/buildNavItemsFromSlot';

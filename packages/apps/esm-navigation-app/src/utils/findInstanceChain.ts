@@ -1,4 +1,4 @@
-import { type InstanceSummary, pathOf } from '@egen-civitas/esm-framework';
+import { type InstanceSummary, pathOf } from '@egen-civitas/esm-dimensions';
 
 /**
  * La chaîne (racine → instance) de l'instance la PLUS PROFONDE dont l'identifiant figure comme segment du chemin d'URL.

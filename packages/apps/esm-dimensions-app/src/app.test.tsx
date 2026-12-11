@@ -2,8 +2,13 @@ import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createDimensionSystem, EMPTY_CONTEXT, getDimensionContextStore, useConfig } from '@egen-civitas/esm-framework';
-import { type DimensionData } from '@egen-civitas/esm-framework';
+import {
+  createDimensionSystem,
+  EMPTY_CONTEXT,
+  getDimensionContextStore,
+  type DimensionData,
+} from '@egen-civitas/esm-dimensions';
+import { useConfig } from '@egen-civitas/esm-react-utils';
 import { DimensionSelectors } from './dimension-selectors.component';
 import { instanceFromPath, selectorLevels } from './levels';
 import { toSettings } from './runtime';

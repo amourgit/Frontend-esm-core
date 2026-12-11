@@ -1,4 +1,4 @@
-import { type DimensionContext, type InstanceSummary, isReachable, pathOf } from '@egen-civitas/esm-framework';
+import { type DimensionContext, type InstanceSummary, isReachable, pathOf } from '@egen-civitas/esm-dimensions';
 
 export interface SelectorLevel {
   /** Instance dont ce niveau propose les enfants ; absente au premier niveau. */

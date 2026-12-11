@@ -10,7 +10,8 @@ import { useNavigationContext } from '../../context/NavigationContext';
 import { bindNavSelection } from '../../utils/navSelection';
 import { buildBreadcrumbModel, type Crumb } from '../../utils/buildBreadcrumbModel';
 import { computeBreadcrumbCollapse } from '../../utils/computeBreadcrumbCollapse';
-import { getDimensionContextStore, useStore } from '@egen-civitas/esm-framework';
+import { getDimensionContextStore } from '@egen-civitas/esm-dimensions';
+import { useStore } from '@egen-civitas/esm-react-utils';
 import { findInstanceChain } from '../../utils/findInstanceChain';
 import { useBreadcrumbContext } from '../../breadcrumb-context';
 

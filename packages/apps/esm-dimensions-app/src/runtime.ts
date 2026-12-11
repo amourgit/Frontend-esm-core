@@ -5,15 +5,12 @@ import {
   type DimensionPorts,
   type DimensionSettings,
   type DimensionSystem,
-  getConfig,
-  getConfigStore,
   getDimensionContextStore,
-  getSessionStore,
-  interpolateUrl,
   memoryPersistence,
-  navigate,
-  userHasAccess,
-} from '@egen-civitas/esm-framework';
+} from '@egen-civitas/esm-dimensions';
+import { getConfig, getConfigStore } from '@egen-civitas/esm-config';
+import { getSessionStore, userHasAccess } from '@egen-civitas/esm-api';
+import { interpolateUrl, navigate } from '@egen-civitas/esm-navigation';
 import { type DimensionsConfig } from './config-schema';
 import { instanceFromPath } from './levels';
 

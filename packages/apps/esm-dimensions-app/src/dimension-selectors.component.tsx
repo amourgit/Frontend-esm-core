@@ -7,7 +7,8 @@ import {
   MorphSelectTrigger,
   MorphSelectValue,
 } from '@egen/ui-kit/internal';
-import { getDimensionContextStore, useConfig, useStore } from '@egen-civitas/esm-framework';
+import { getDimensionContextStore } from '@egen-civitas/esm-dimensions';
+import { useConfig, useStore } from '@egen-civitas/esm-react-utils';
 import { type DimensionsConfig } from './config-schema';
 import { selectorLevels } from './levels';
 import { chooseInstance } from './runtime';
