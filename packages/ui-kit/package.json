@@ -1,6 +1,6 @@
 {
   "name": "@egen/ui-kit",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "UI Kit EGEN — bibliothèque de composants React réutilisables, organisée par catégorie. Consommée par esm-ui-kit-app (vitrine de test) et disponible pour toute app du core ou application externe.",
   "license": "MPL-2.0",
   "repository": {
