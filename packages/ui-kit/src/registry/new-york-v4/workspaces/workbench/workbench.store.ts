@@ -1,11 +1,15 @@
 import { getGlobalStore } from '@egen-civitas/esm-state';
-import {
-  getAssignedExtensions,
-  getToolWindowCompartment,
-  TOOL_WINDOW_SLOTS,
-  type ToolWindowAnchor,
-} from '@egen-civitas/esm-extensions';
+import { getToolWindowCompartment, type ToolWindowAnchor, type ToolWindowMeta } from '@egen-civitas/esm-extensions';
 import { DEFAULT_COMPARTMENT_ID } from './compartments';
+import {
+  applyRailMove,
+  railLayoutStore,
+  withoutOverrides,
+  zoneForPosition,
+  type RailGroupKey,
+  type RailPosition,
+} from './rail-layout';
+import { resolveToolWindow } from './use-tool-windows';
 
 /**
  * État global du plan de travail du shell (rails + zones façon IntelliJ).
@@ -126,16 +130,23 @@ export function getOpenCompartments(
   return isSide(anchor) ? (state.compartments?.[anchor] ?? []) : [];
 }
 
-/** Vrai si la fenêtre d'outils `id` demande un compartiment propre (`meta.compartment`) dans la zone `anchor`. */
+/**
+ * Vrai si la fenêtre d'outils `id`, placée dans la zone `anchor`, s'y affiche dans un compartiment propre
+ * (`meta.compartment` objet, zones latérales uniquement).
+ */
 export function hasOwnCompartment(anchor: ToolWindowAnchor, id: string): boolean {
   if (!isSide(anchor)) return false;
-  try {
-    const extension = getAssignedExtensions(TOOL_WINDOW_SLOTS[anchor]).find((candidate) => candidate.name === id);
-    return Boolean(extension?.meta && getToolWindowCompartment(extension.meta as { compartment?: unknown }));
-  } catch {
-    // slot pas encore enregistré (appel d'une app avant le montage du rail) : compartiment par défaut
-    return false;
-  }
+  const meta = resolveToolWindow(id)?.meta;
+  return Boolean(meta && getToolWindowCompartment(meta));
+}
+
+/**
+ * Zone où s'ouvre réellement la fenêtre `id` : celle de son emplacement courant dans les rails. L'ancre passée
+ * par l'appelant n'est qu'un repli, pour une fenêtre pas (encore) déclarée — une app n'a donc jamais à connaître
+ * l'emplacement choisi par l'utilisateur.
+ */
+export function resolveToolWindowZone(anchor: ToolWindowAnchor, id: string): ToolWindowAnchor {
+  return resolveToolWindow(id)?.zone ?? anchor;
 }
 
 /** Ouvre la fenêtre `id` dans un compartiment propre de la zone `anchor` (sans effet si déjà ouverte). */
@@ -181,17 +192,19 @@ export function setCompartmentHeights(heights: Readonly<Record<string, number>>)
 }
 
 /**
- * Ouvre la fenêtre d'outils `id` dans la zone `anchor` ; un second appel sur la même la referme.
+ * Ouvre la fenêtre d'outils `id` dans sa zone (voir `resolveToolWindowZone`) ; un second appel sur la même la referme.
  * Selon sa `meta.compartment`, elle occupe le compartiment par défaut de la zone ou un compartiment propre.
  */
-export function toggleToolWindow(anchor: ToolWindowAnchor, id: string) {
+export function toggleToolWindow(hint: ToolWindowAnchor, id: string) {
+  const anchor = resolveToolWindowZone(hint, id);
   if (isSide(anchor) && hasOwnCompartment(anchor, id)) return toggleCompartment(anchor, id);
   const { active } = workbenchStore.getState();
   workbenchStore.setState({ active: { ...active, [anchor]: active[anchor] === id ? null : id } });
 }
 
 /** Ouvre la fenêtre d'outils `id` dans la zone `anchor` (sans la refermer si elle est déjà affichée). */
-export function openToolWindow(anchor: ToolWindowAnchor, id: string) {
+export function openToolWindow(hint: ToolWindowAnchor, id: string) {
+  const anchor = resolveToolWindowZone(hint, id);
   if (isSide(anchor) && hasOwnCompartment(anchor, id)) return openCompartment(anchor, id);
   const { active } = workbenchStore.getState();
   if (active[anchor] !== id) workbenchStore.setState({ active: { ...active, [anchor]: id } });
@@ -201,7 +214,8 @@ export function openToolWindow(anchor: ToolWindowAnchor, id: string) {
  * Replie la zone `anchor` (compartiment par défaut et compartiments propres). Avec `id`, ne referme que
  * cette fenêtre d'outils.
  */
-export function closeToolWindow(anchor: ToolWindowAnchor, id?: string) {
+export function closeToolWindow(hint: ToolWindowAnchor, id?: string) {
+  const anchor = id === undefined ? hint : resolveToolWindowZone(hint, id);
   const state = workbenchStore.getState();
   if (id !== undefined) {
     if (isSide(anchor) && getOpenCompartments(anchor, state).includes(id)) return closeCompartment(anchor, id);
@@ -226,4 +240,58 @@ export function setZoneSize(anchor: ToolWindowAnchor, size: number) {
 /** Rétablit la taille par défaut de la zone `anchor`. */
 export function resetZoneSize(anchor: ToolWindowAnchor) {
   setZoneSize(anchor, DEFAULT_ZONE_SIZES[anchor]);
+}
+
+/** Fenêtre d'outils à déplacer : identité, emplacement proposé par son app, et `meta` (compartiment). */
+export interface MovableToolWindow {
+  id: string;
+  proposed: RailPosition;
+  position: RailPosition;
+  meta: ToolWindowMeta;
+}
+
+/** Retire la fenêtre `id` de la zone `anchor` (défaut ou compartiment propre) ; vrai si elle y était ouverte. */
+function detach(anchor: ToolWindowAnchor, id: string): boolean {
+  const state = workbenchStore.getState();
+  if (state.active[anchor] === id) {
+    workbenchStore.setState({ active: { ...state.active, [anchor]: null } });
+    return true;
+  }
+  if (isSide(anchor) && getOpenCompartments(anchor, state).includes(id)) {
+    closeCompartment(anchor, id);
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Place la fenêtre d'outils `tool` dans le groupe `to` (glisser-déposer, menu du rail). `groups` est la
+ * répartition visible **après** le déplacement (ordre compris). Si la fenêtre était ouverte et change de zone,
+ * elle se rouvre dans sa nouvelle zone (compartiment propre ou par défaut selon sa `meta`) : la zone suit la
+ * position, sans que l'app ait rien à faire.
+ */
+export function moveToolWindow(
+  tool: MovableToolWindow,
+  to: RailPosition,
+  groups: Readonly<Record<RailGroupKey, readonly string[]>>,
+) {
+  railLayoutStore.setState(
+    applyRailMove(railLayoutStore.getState(), { id: tool.id, proposed: tool.proposed, to, groups }),
+  );
+  relocate(tool, zoneForPosition(tool.position), zoneForPosition(to));
+}
+
+/** Rend à la fenêtre `tool` l'emplacement et le rang proposés par son app. */
+export function restoreToolWindowPlacement(tool: MovableToolWindow) {
+  railLayoutStore.setState(withoutOverrides(railLayoutStore.getState(), tool.id));
+  relocate(tool, zoneForPosition(tool.position), zoneForPosition(tool.proposed));
+}
+
+function relocate(tool: MovableToolWindow, from: ToolWindowAnchor, to: ToolWindowAnchor) {
+  if (from === to || !detach(from, tool.id)) return;
+  if (isSide(to) && getToolWindowCompartment(tool.meta)) openCompartment(to, tool.id);
+  else {
+    const { active } = workbenchStore.getState();
+    workbenchStore.setState({ active: { ...active, [to]: tool.id } });
+  }
 }

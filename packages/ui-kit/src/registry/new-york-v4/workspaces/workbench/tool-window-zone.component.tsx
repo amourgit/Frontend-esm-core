@@ -243,9 +243,10 @@ function Compartment({ anchor, tool, height, own, single }: CompartmentProps) {
           <X size={14} aria-hidden="true" />
         </button>
       </header>
+      {/* Le contenu est rendu par le slot où l'app l'a déclaré, quelle que soit la zone où l'option a été placée. */}
       <div key={tool.id} className={`${styles.zoneBody} egen-anim-fade-in`}>
         <ComponentContext.Provider value={ZONE_CONTEXT}>
-          <ExtensionSlot name={TOOL_WINDOW_SLOTS[anchor]} select={selectTool} className={styles.zoneSlot} />
+          <ExtensionSlot name={TOOL_WINDOW_SLOTS[tool.slot]} select={selectTool} className={styles.zoneSlot} />
         </ComponentContext.Provider>
       </div>
     </section>

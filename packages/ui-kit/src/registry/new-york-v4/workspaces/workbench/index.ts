@@ -10,3 +10,4 @@ export * from './workbench.store';
 export * from './workbench-badges';
 export * from './section-nav-panel.component';
 export * from './compartments';
+export * from './rail-layout';

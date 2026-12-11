@@ -12,9 +12,17 @@ vi.mock('react-i18next', async () => vi.importActual('react-i18next'));
 // Les imports sont faits dans la fabrique : `vi.mock` est hissé avant les imports du fichier.
 vi.mock('./tool-window-rail.component.js', async () => {
   const { useContext } = await import('react');
+  const { createPortal } = await import('react-dom');
   const { ComponentContext } = await import('@egen-civitas/esm-react-utils');
   const Probe = ({ id }: { id: string }) => <span data-testid={id}>{useContext(ComponentContext).moduleName}</span>;
-  return { LeftRail: () => <Probe id="railLeft" />, RightRail: () => <Probe id="railRight" /> };
+  // Rails : une seule racine, rendue par portails dans les deux conteneurs (contexte de glisser-déposer commun).
+  const WorkbenchRails = ({ left, right }: { left: HTMLElement | null; right: HTMLElement | null }) => (
+    <>
+      {left && createPortal(<Probe id="railLeft" />, left)}
+      {right && createPortal(<Probe id="railRight" />, right)}
+    </>
+  );
+  return { WorkbenchRails };
 });
 vi.mock('./tool-window-zone.component.js', async () => {
   const { useContext } = await import('react');
@@ -60,5 +68,9 @@ describe('renderWorkbench', () => {
     for (const id of ['railLeft', 'railRight', 'zone-left', 'zone-right', 'zone-bottom']) {
       expect(document.querySelector(`[data-testid="${id}"]`)).toHaveTextContent(/^@egen-civitas\/esm-styleguide$/);
     }
+    // Chaque rail est bien rendu DANS son conteneur du shell.
+    const { railLeft, railRight } = targets as unknown as Record<string, HTMLElement>;
+    expect(railLeft.querySelector('[data-testid="railLeft"]')).not.toBeNull();
+    expect(railRight.querySelector('[data-testid="railRight"]')).not.toBeNull();
   });
 });

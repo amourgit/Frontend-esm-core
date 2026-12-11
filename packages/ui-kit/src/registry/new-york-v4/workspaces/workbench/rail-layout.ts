@@ -1,0 +1,285 @@
+import { getGlobalStore } from '@egen-civitas/esm-state';
+import type { ToolWindowAnchor, ToolWindowMeta } from '@egen-civitas/esm-extensions';
+
+/**
+ * Disposition des rails : **où** chaque fenêtre d'outils apparaît.
+ *
+ * Une app ne fixe plus l'emplacement de ses options : sa déclaration (slot + `meta.rail` + `meta.order`) est une
+ * **proposition**. L'utilisateur la remplace à chaud (glisser-déposer ou menu contextuel du rail) ; seules ses
+ * surcharges sont mémorisées, si bien qu'une nouvelle app arrive toujours à l'emplacement qu'elle propose.
+ *
+ * La zone ouverte découle uniquement de la position courante, jamais de la déclaration :
+ *
+ *   rail gauche, groupe haut → zone gauche      rail droit, groupe haut → zone droite
+ *   rail gauche, groupe bas  → zone basse       rail droit, groupe bas  → zone basse
+ */
+export type RailSide = 'left' | 'right';
+export type RailGroup = 'top' | 'bottom';
+
+export interface RailPosition {
+  rail: RailSide;
+  group: RailGroup;
+}
+
+/** Clé d'un groupe de rail : `left:top`, `left:bottom`, `right:top`, `right:bottom`. */
+export type RailGroupKey = `${RailSide}:${RailGroup}`;
+
+export const RAIL_GROUP_KEYS: readonly RailGroupKey[] = ['left:top', 'left:bottom', 'right:top', 'right:bottom'];
+
+export const RAIL_LAYOUT_STORAGE_KEY = 'egen-workbench-rail-layout';
+const RAIL_LAYOUT_VERSION = 1;
+
+export interface RailLayoutState {
+  /** Emplacements choisis par l'utilisateur (seulement ceux qui diffèrent de la proposition de l'app). */
+  placements: Record<string, RailPosition>;
+  /** Ordre choisi par l'utilisateur dans chaque groupe (ids, y compris ceux d'apps momentanément absentes). */
+  order: Partial<Record<RailGroupKey, string[]>>;
+}
+
+export function railGroupKey({ rail, group }: RailPosition): RailGroupKey {
+  return `${rail}:${group}`;
+}
+
+export function parseRailGroupKey(key: string): RailPosition | null {
+  const [rail, group] = key.split(':');
+  return isRailSide(rail) && isRailGroup(group) ? { rail, group } : null;
+}
+
+export function isSameRailPosition(a: RailPosition, b: RailPosition): boolean {
+  return a.rail === b.rail && a.group === b.group;
+}
+
+/** Zone ouverte par une option selon sa position : groupe haut → zone du même côté, groupe bas → zone basse. */
+export function zoneForPosition({ rail, group }: RailPosition): ToolWindowAnchor {
+  return group === 'bottom' ? 'bottom' : rail;
+}
+
+/** Emplacement proposé par la déclaration d'une app (slot de rail + `meta.rail` pour la zone basse). */
+export function proposedRailPosition(declared: ToolWindowAnchor, meta: Pick<ToolWindowMeta, 'rail'>): RailPosition {
+  if (declared === 'bottom') return { rail: meta.rail === 'right' ? 'right' : 'left', group: 'bottom' };
+  return { rail: declared, group: 'top' };
+}
+
+/**
+ * Fusionne deux ordres : `primary` est gardé tel quel, et chaque id de `reference` absent de `primary` est
+ * inséré juste après son plus proche prédécesseur (dans `reference`) déjà placé — ou en tête s'il n'en a pas.
+ * Sert à intégrer une nouvelle option sans bousculer l'ordre choisi, et à préserver la place des options d'apps
+ * momentanément absentes quand l'utilisateur réordonne ce qui est visible.
+ */
+export function mergeOrder(primary: readonly string[], reference: readonly string[]): string[] {
+  const result = [...new Set(primary)];
+  const placed = new Set(result);
+  reference.forEach((id, index) => {
+    if (placed.has(id)) return;
+    let at = 0;
+    for (let previous = index - 1; previous >= 0; previous--) {
+      const anchor = result.indexOf(reference[previous]);
+      if (anchor !== -1) {
+        at = anchor + 1;
+        break;
+      }
+    }
+    result.splice(at, 0, id);
+    placed.add(id);
+  });
+  return result;
+}
+
+/** Un élément à disposer : son id, l'emplacement proposé par l'app et son rang de base (`meta.order`, puis slot). */
+export interface RailLayoutEntry {
+  id: string;
+  proposed: RailPosition;
+}
+
+/**
+ * Répartit des entrées (déjà triées par rang de base) dans les quatre groupes, selon les surcharges de `layout`.
+ * Résultat : ids ordonnés par groupe.
+ */
+export function resolveRailGroups(
+  entries: readonly RailLayoutEntry[],
+  layout: RailLayoutState,
+): Record<RailGroupKey, string[]> {
+  const base = emptyGroups();
+  for (const entry of entries) base[railGroupKey(layout.placements[entry.id] ?? entry.proposed)].push(entry.id);
+  const groups = emptyGroups();
+  for (const key of RAIL_GROUP_KEYS) {
+    const present = new Set(base[key]);
+    const chosen = (layout.order[key] ?? []).filter((id) => present.has(id));
+    groups[key] = mergeOrder(chosen, base[key]);
+  }
+  return groups;
+}
+
+export function emptyGroups(): Record<RailGroupKey, string[]> {
+  return { 'left:top': [], 'left:bottom': [], 'right:top': [], 'right:bottom': [] };
+}
+
+/**
+ * Calcule la nouvelle disposition après le dépôt de `id` dans `to` : `groups` est la répartition **visible**
+ * finale (après le dépôt). Les ordres mémorisés gardent la place des options invisibles (app non montée).
+ */
+export function applyRailMove(
+  layout: RailLayoutState,
+  move: {
+    id: string;
+    proposed: RailPosition;
+    to: RailPosition;
+    groups: Readonly<Record<RailGroupKey, readonly string[]>>;
+  },
+): RailLayoutState {
+  const placements = { ...layout.placements };
+  if (isSameRailPosition(move.to, move.proposed)) delete placements[move.id];
+  else placements[move.id] = { ...move.to };
+
+  const target = railGroupKey(move.to);
+  const order: RailLayoutState['order'] = {};
+  for (const key of RAIL_GROUP_KEYS) {
+    const visible = (move.groups[key] ?? []).filter((id) => key === target || id !== move.id);
+    const previous = (layout.order[key] ?? []).filter((id) => id !== move.id);
+    const merged = mergeOrder(visible, previous);
+    if (merged.length > 0) order[key] = merged;
+  }
+  return { placements, order };
+}
+
+/** Retire toutes les surcharges d'une option : elle retourne à l'emplacement proposé par son app. */
+export function withoutOverrides(layout: RailLayoutState, id: string): RailLayoutState {
+  const placements = { ...layout.placements };
+  delete placements[id];
+  const order: RailLayoutState['order'] = {};
+  for (const key of RAIL_GROUP_KEYS) {
+    const rest = (layout.order[key] ?? []).filter((other) => other !== id);
+    if (rest.length > 0) order[key] = rest;
+  }
+  return { placements, order };
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+ * Glisser-déposer : calculs purs de l'aperçu (indépendants de la bibliothèque de drag and drop).
+ * Les cibles sont soit un id d'option, soit l'id de dépôt d'un groupe (`railGroupDropId`).
+ * ------------------------------------------------------------------------------------------------------------- */
+
+const GROUP_DROP_PREFIX = 'rail-group:';
+
+/** Id de dépôt d'un groupe entier (cible fiable même quand le groupe est vide). */
+export function railGroupDropId(key: RailGroupKey): string {
+  return `${GROUP_DROP_PREFIX}${key}`;
+}
+
+export function isRailGroupDropId(id: string): boolean {
+  return id.startsWith(GROUP_DROP_PREFIX);
+}
+
+/** Groupe désigné par `id` : celui d'un id de dépôt de groupe, ou celui qui contient l'option `id`. */
+export function findRailGroup(groups: Readonly<Record<RailGroupKey, readonly string[]>>, id: string) {
+  if (isRailGroupDropId(id)) {
+    const key = id.slice(GROUP_DROP_PREFIX.length) as RailGroupKey;
+    return RAIL_GROUP_KEYS.includes(key) ? key : undefined;
+  }
+  return RAIL_GROUP_KEYS.find((key) => groups[key].includes(id));
+}
+
+/**
+ * Aperçu pendant le survol : si `activeId` survole un autre groupe, il y est inséré avant `overId` (après si
+ * `below`), ou à la fin si la cible est le groupe lui-même. Même groupe : aucun changement (le tri visuel est
+ * géré par la liste triable). Retourne la même référence quand rien ne change.
+ */
+export function previewRailDragOver(
+  groups: Record<RailGroupKey, string[]>,
+  activeId: string,
+  overId: string,
+  below: boolean,
+): Record<RailGroupKey, string[]> {
+  const from = findRailGroup(groups, activeId);
+  const to = findRailGroup(groups, overId);
+  if (!from || !to || from === to) return groups;
+  const target = groups[to];
+  const overIndex = target.indexOf(overId);
+  const index = overIndex === -1 ? target.length : overIndex + (below ? 1 : 0);
+  return {
+    ...groups,
+    [from]: groups[from].filter((id) => id !== activeId),
+    [to]: [...target.slice(0, index), activeId, ...target.slice(index)],
+  };
+}
+
+/** Répartition finale au dépôt de `activeId` sur `overId` (réordonnancement dans le groupe d'arrivée). */
+export function finalizeRailDrop(
+  groups: Record<RailGroupKey, string[]>,
+  activeId: string,
+  overId: string,
+): { to: RailGroupKey; groups: Record<RailGroupKey, string[]> } | null {
+  const to = findRailGroup(groups, overId);
+  if (!to) return null;
+  if (findRailGroup(groups, activeId) !== to || isRailGroupDropId(overId)) return { to, groups };
+  const list = groups[to];
+  const from = list.indexOf(activeId);
+  const at = list.indexOf(overId);
+  if (from === -1 || at === -1 || from === at) return { to, groups };
+  const next = [...list];
+  next.splice(at, 0, ...next.splice(from, 1));
+  return { to, groups: { ...groups, [to]: next } };
+}
+
+function isRailSide(value: unknown): value is RailSide {
+  return value === 'left' || value === 'right';
+}
+
+function isRailGroup(value: unknown): value is RailGroup {
+  return value === 'top' || value === 'bottom';
+}
+
+function defaultLayout(): RailLayoutState {
+  return { placements: {}, order: {} };
+}
+
+/** Lecture tolérante : toute valeur invalide est ignorée (jamais d'erreur au démarrage du shell). */
+export function parseRailLayout(raw: unknown): RailLayoutState {
+  const layout = defaultLayout();
+  if (!raw || typeof raw !== 'object') return layout;
+  const { version, placements, order } = raw as { version?: unknown; placements?: unknown; order?: unknown };
+  if (version !== RAIL_LAYOUT_VERSION) return layout;
+  if (placements && typeof placements === 'object') {
+    for (const [id, position] of Object.entries(placements as Record<string, unknown>)) {
+      const { rail, group } = (position ?? {}) as { rail?: unknown; group?: unknown };
+      if (id && isRailSide(rail) && isRailGroup(group)) layout.placements[id] = { rail, group };
+    }
+  }
+  if (order && typeof order === 'object') {
+    for (const key of RAIL_GROUP_KEYS) {
+      const ids = (order as Record<string, unknown>)[key];
+      if (Array.isArray(ids)) {
+        const clean = [...new Set(ids.filter((id): id is string => typeof id === 'string' && id.length > 0))];
+        if (clean.length > 0) layout.order[key] = clean;
+      }
+    }
+  }
+  return layout;
+}
+
+function readStoredLayout(): RailLayoutState {
+  try {
+    const raw = window.localStorage.getItem(RAIL_LAYOUT_STORAGE_KEY);
+    return raw ? parseRailLayout(JSON.parse(raw)) : defaultLayout();
+  } catch {
+    return defaultLayout();
+  }
+}
+
+export const railLayoutStore = getGlobalStore<RailLayoutState>('workbench-rail-layout', readStoredLayout());
+
+railLayoutStore.subscribe((state) => {
+  try {
+    window.localStorage.setItem(
+      RAIL_LAYOUT_STORAGE_KEY,
+      JSON.stringify({ version: RAIL_LAYOUT_VERSION, placements: state.placements, order: state.order }),
+    );
+  } catch {
+    // stockage indisponible : la disposition reste valable pour la session
+  }
+});
+
+/** Rétablit, pour toutes les options, l'emplacement et l'ordre proposés par leurs apps. */
+export function resetRailLayout() {
+  railLayoutStore.setState(defaultLayout(), true);
+}
