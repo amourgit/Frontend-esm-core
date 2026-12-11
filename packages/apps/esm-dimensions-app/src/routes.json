@@ -1,5 +1,16 @@
 {
   "$schema": "https://egen.alpha.vercel.com/routes.schema.json",
+  "pages": [
+    {
+      "component": "root",
+      "route": "dimensions",
+      "online": true,
+      "offline": false,
+      "meta": {
+        "dimensions": ["*"]
+      }
+    }
+  ],
   "extensions": [
     {
       "name": "dimension-selectors",
@@ -11,7 +22,12 @@
       "meta": {
         "global": true,
         "dimensions": ["*"],
-        "topbar": { "level": "main", "rank": 10, "region": "left", "after": "brand-logo" }
+        "topbar": {
+          "level": "main",
+          "rank": 10,
+          "region": "left",
+          "after": "brand-logo"
+        }
       }
     },
     {
@@ -27,6 +43,24 @@
         "priority": 100,
         "global": true,
         "showTitle": false,
+        "dimensions": ["*"]
+      }
+    },
+    {
+      "name": "dimensions-nav-admin",
+      "slot": "topbar-nav-slot",
+      "component": "navEntry",
+      "online": true,
+      "offline": false,
+      "order": 900,
+      "privileges": "dimensions.admin",
+      "meta": {
+        "section": "administration",
+        "sectionLabel": "Administration",
+        "label": "Dimensions",
+        "description": "Templates, instances et affectations",
+        "icon": "Layers",
+        "route": "dimensions",
         "dimensions": ["*"]
       }
     }

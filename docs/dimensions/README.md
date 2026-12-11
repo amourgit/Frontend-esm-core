@@ -42,6 +42,22 @@ Configuration (module `@egen/esm-dimensions-app`) :
 
 Sans aucune configuration, la seule dimension « Général » existe et rien n'est filtré.
 
-## Reste à faire
-Interface d'administration (templates, versions, instances, affectations) : étape C4 du suivi.
-Aujourd'hui, l'administration passe par la configuration.
+## Écran d'administration (`/dimensions`)
+
+Entrée « Administration › Dimensions » de la barre de navigation, réservée au privilège `dimensions.admin`
+(réglable : `system.adminPrivilege`, ou `access` du template). Quatre onglets, construits avec les composants de `@egen/ui-kit` :
+
+| Onglet | Ce qu'on y fait |
+| --- | --- |
+| Templates | Créer, modifier, supprimer ; écrire un brouillon de version (comportement, limites, champs, verrous), le publier ou le déprécier |
+| Instances | Créer, modifier, désactiver, supprimer, définir par défaut ; l'arbre est affiché avec sa profondeur ; les instances écartées par le moteur restent visibles |
+| Affectations | Remplacer, pour une contribution `module/nom`, les instances que l'app déclare |
+| Réglages | Voir les réglages système effectifs ; générer le bloc de configuration à coller dans le déploiement |
+
+Toute écriture passe par les commandes du moteur : un refus (droit, verrou, version publiée, élément utilisé, incohérence)
+s'affiche avec son motif et rien n'est modifié. La page et son entrée de menu se déclarent `meta.dimensions: ["*"]` : aucune
+affectation ne peut enfermer l'administrateur hors de l'écran.
+
+**Où vont les changements ?** `system.persistence` : `memory` (perdus au rechargement) ou `browser` (ce navigateur seulement).
+Pour appliquer à TOUS les utilisateurs : onglet Réglages › « Générer la configuration », puis coller le bloc dans la
+configuration du déploiement. Un stockage serveur est un port à brancher plus tard (`PersistencePort`).

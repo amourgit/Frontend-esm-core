@@ -1,10 +1,13 @@
 import {
   browserPersistence,
+  type Command,
+  type CommandResult,
   createDimensionSystem,
   type DimensionData,
   type DimensionPorts,
   type DimensionSettings,
   type DimensionSystem,
+  type PersistencePort,
   getDimensionContextStore,
   memoryPersistence,
 } from '@egen-civitas/esm-dimensions';
@@ -20,6 +23,59 @@ let system: DimensionSystem | undefined;
 let config: DimensionsConfig | undefined;
 
 export const getDimensionSystem = (): DimensionSystem | undefined => system;
+export const getConfigValue = (): DimensionsConfig | undefined => config;
+
+// ── Administration : le Core garde la couche écrite pour montrer AUSSI ce que le moteur écarte (instance désactivée). ──
+let written: DimensionData = {};
+let revision = 0;
+const listeners = new Set<() => void>();
+
+const changed = () => {
+  revision += 1;
+  listeners.forEach((listener) => listener());
+};
+
+export const subscribeAdmin = (listener: () => void) => {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+};
+export const getAdminRevision = () => revision;
+
+function tracked(port: PersistencePort): PersistencePort {
+  return {
+    async load() {
+      const data = await port.load();
+      written = data ?? {};
+      return data;
+    },
+    async save(data) {
+      await port.save(data);
+      written = data;
+    },
+  };
+}
+
+/** Toutes les instances et affectations déclarées (configuration puis administration), utilisables ou non. */
+export function declaredData(): Required<Pick<DimensionData, 'instances' | 'assignments'>> {
+  const instances = new Map<string, NonNullable<DimensionData['instances']>[number]>();
+  const assignments = new Map<string, NonNullable<DimensionData['assignments']>[number]>();
+  for (const layer of [toData(config), written]) {
+    layer.removed?.instances?.forEach((id) => instances.delete(id));
+    layer.removed?.assignments?.forEach((id) => assignments.delete(id));
+    layer.instances?.forEach((instance) => instances.set(instance.id, instance));
+    layer.assignments?.forEach((assignment) => assignments.set(assignment.contribution, assignment));
+  }
+  return { instances: [...instances.values()], assignments: [...assignments.values()] };
+}
+
+export async function executeCommand(command: Command): Promise<CommandResult> {
+  if (!system) return { ok: false, error: 'LOCKED' };
+  const result = await system.execute(command);
+  if (result.ok) changed();
+  return result;
+}
 
 const toData = (value: DimensionsConfig | undefined): DimensionData =>
   ({
@@ -82,10 +138,11 @@ export async function startDimensions(moduleName: string): Promise<void> {
     settings: toSettings(config),
     ports: {
       access,
-      persistence: config?.system.persistence === 'browser' ? browserPersistence() : memoryPersistence(),
+      persistence: tracked(config?.system.persistence === 'browser' ? browserPersistence() : memoryPersistence()),
     },
   });
   await system.start();
+  changed();
   followRoutes();
   window.addEventListener('single-spa:routing-event', followRoutes);
   window.addEventListener('popstate', followRoutes);
@@ -97,5 +154,6 @@ export async function startDimensions(moduleName: string): Promise<void> {
     config = next;
     system?.setSources({ config: toData(next) });
     system?.setSettings(toSettings(next));
+    changed();
   });
 }

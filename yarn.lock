@@ -1500,6 +1500,7 @@ __metadata:
     react-dom: "npm:^18.3.1"
     react-i18next: "npm:^16.6.6"
     react-is: "npm:^17.0.2"
+    react-router-dom: "npm:^6.30.6"
     vite: "npm:^8.4.1"
     vitest: "npm:^5.1.2"
   peerDependencies:
@@ -1522,6 +1523,7 @@ __metadata:
     react: 18.x
     react-dom: 18.x
     react-i18next: 16.x
+    react-router-dom: 6.x
     rxjs: 7.x
     single-spa: 6.x
     swr: 2.x

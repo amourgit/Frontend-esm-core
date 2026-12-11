@@ -2,10 +2,10 @@
   "schema": 1,
   "totals": {
     "apps": 28,
-    "pages": 17,
-    "extensions": 78,
+    "pages": 18,
+    "extensions": 80,
     "modals": 3,
-    "slots": 18
+    "slots": 19
   },
   "apps": {
     "@egen/esm-annuaire-app": {
@@ -230,7 +230,19 @@
     },
     "@egen/esm-dimensions-app": {
       "dir": "esm-dimensions-app",
-      "pages": [],
+      "pages": [
+        {
+          "component": "root",
+          "route": "dimensions",
+          "online": true,
+          "offline": false,
+          "meta": {
+            "dimensions": [
+              "*"
+            ]
+          }
+        }
+      ],
       "extensions": [
         {
           "name": "dimension-selectors",
@@ -265,6 +277,26 @@
             "priority": 100,
             "global": true,
             "showTitle": false,
+            "dimensions": [
+              "*"
+            ]
+          }
+        },
+        {
+          "name": "dimensions-nav-admin",
+          "slot": "topbar-nav-slot",
+          "component": "navEntry",
+          "order": 900,
+          "privileges": "dimensions.admin",
+          "online": true,
+          "offline": false,
+          "meta": {
+            "section": "administration",
+            "sectionLabel": "Administration",
+            "label": "Dimensions",
+            "description": "Templates, instances et affectations",
+            "icon": "Layers",
+            "route": "dimensions",
             "dimensions": [
               "*"
             ]
@@ -1082,6 +1114,17 @@
           "order": 1,
           "online": true,
           "offline": true
+        },
+        {
+          "name": "offline-tools-alert",
+          "slot": "topbar-transient-slot",
+          "component": "offlineToolsAlert",
+          "order": 0,
+          "online": true,
+          "offline": true,
+          "meta": {
+            "global": true
+          }
         }
       ],
       "modals": [
