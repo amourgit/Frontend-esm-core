@@ -66,6 +66,12 @@ export const EXCEPTIONS = [
     reason: 'Code amont : exemples importés de shadcn (registre du ui-kit, démos de la vitrine), non modifiés (point I5 du suivi).',
     path: /^packages\/(ui-kit\/src\/registry|apps\/esm-ui-kit-app\/src\/demos)\//,
   },
+  {
+    reason:
+      "Nom de variable d'environnement hérité du .env racine, cité dans la documentation de déploiement ; aucun code du dépôt ne le lit, il est conservé pour les scripts d'exploitation. Exception limitée à la ligne qui le nomme.",
+    path: /^deploy\/prod\/\.env\.example$/,
+    line: ['EGEN_', UPPER, '_BACKEND_URL'].join(''),
+  },
 ];
 
 /* ───────── Parcours ───────── */
