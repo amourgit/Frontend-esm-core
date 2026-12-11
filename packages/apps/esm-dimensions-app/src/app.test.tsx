@@ -15,10 +15,13 @@ import { toSettings } from './runtime';
 import routes from './routes.json';
 
 const chosen = vi.hoisted(() => vi.fn());
-vi.mock('@egen-civitas/esm-framework', async () => {
+vi.mock('@egen-civitas/esm-framework', () => import('@egen-civitas/esm-framework/mock'));
+// le composant lit sa config et le store via esm-react-utils : c'est ce module qu'il faut simuler
+vi.mock('@egen-civitas/esm-react-utils', async (original) => {
   const { useSyncExternalStore: subscribe } = await import('react');
   return {
-    ...(await import('@egen-civitas/esm-framework/mock')),
+    ...(await original<object>()),
+    useConfig: vi.fn(),
     useStore: (store: { subscribe: (l: () => void) => () => void; getState: () => unknown }) =>
       subscribe(store.subscribe, store.getState),
   };
