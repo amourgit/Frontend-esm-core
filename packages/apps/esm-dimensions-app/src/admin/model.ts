@@ -10,6 +10,7 @@ export function useAdminModel() {
       instances: [],
       assignments: [],
       defaults: {},
+      settings: {},
       issues: [],
     };
     const declared = declaredData();

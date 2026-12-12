@@ -7,6 +7,7 @@ import { findInstanceChain } from './findInstanceChain';
 const make = (id: string, parentId: string | null = null) => ({
   id,
   parentId,
+  slug: id,
   templateId: 't',
   name: id,
   alsoIn: [],
