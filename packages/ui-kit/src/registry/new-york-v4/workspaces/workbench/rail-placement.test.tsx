@@ -64,7 +64,7 @@ describe('emplacement des options de rail (configurable à chaud)', () => {
         <RightRail />
       </>,
     );
-    moveVia(screen.getByRole('button', { name: 'Annuaire' }), /Rail droit — haut/);
+    moveVia(screen.getByRole('button', { name: 'Annuaire' }), /Droite · haut/);
     expect(
       within(screen.getByTestId('workbench-rail-right')).getByRole('button', { name: 'Annuaire' }),
     ).toBeInTheDocument();
@@ -79,7 +79,7 @@ describe('emplacement des options de rail (configurable à chaud)', () => {
 
   it('la zone suit la position : déplacée en bas, l’option ouvre la zone basse avec le contenu de son slot', () => {
     render(<LeftRail />);
-    moveVia(screen.getByRole('button', { name: 'Annuaire' }), /Rail gauche — bas/);
+    moveVia(screen.getByRole('button', { name: 'Annuaire' }), /Gauche · bas/);
     const group = document.querySelector('[data-rail-group="left:bottom"]') as HTMLElement;
     fireEvent.click(within(group).getByRole('button', { name: 'Annuaire' }));
     expect(workbenchStore.getState().active).toMatchObject({ bottom: 'annuaire', left: null });
@@ -97,9 +97,9 @@ describe('emplacement des options de rail (configurable à chaud)', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: 'Discussion' }));
     expect(workbenchStore.getState().compartments.right).toEqual(['chat']);
-    moveVia(screen.getByRole('button', { name: 'Discussion' }), /Rail gauche — haut/);
+    moveVia(screen.getByRole('button', { name: 'Discussion' }), /Gauche · haut/);
     expect(workbenchStore.getState().compartments).toEqual({ left: ['chat'], right: [] });
-    moveVia(screen.getByRole('button', { name: 'Discussion' }), /Rail droit — bas/);
+    moveVia(screen.getByRole('button', { name: 'Discussion' }), /Droite · bas/);
     expect(workbenchStore.getState().compartments).toEqual({ left: [], right: [] });
     expect(workbenchStore.getState().active.bottom).toBe('chat');
   });
@@ -114,12 +114,12 @@ describe('emplacement des options de rail (configurable à chaud)', () => {
 
   it("rétablit l'emplacement proposé, puis réinitialise toute la disposition", () => {
     render(<WorkbenchRails left={document.body.appendChild(document.createElement('div'))} right={null} />);
-    moveVia(screen.getByRole('button', { name: 'Logs' }), /Rail gauche — haut/);
+    moveVia(screen.getByRole('button', { name: 'Logs' }), /Gauche · haut/);
     expect(document.querySelector('[data-rail-group="left:top"]')).toHaveTextContent('L');
-    moveVia(screen.getByRole('button', { name: 'Logs' }), /Rétablir/);
+    moveVia(screen.getByRole('button', { name: 'Logs' }), /Position d'origine/);
     expect(railLayoutStore.getState().placements).toEqual({});
-    moveVia(screen.getByRole('button', { name: 'Annuaire' }), /Rail droit — bas/);
-    moveVia(screen.getByRole('button', { name: 'Logs' }), /Réinitialiser/);
+    moveVia(screen.getByRole('button', { name: 'Annuaire' }), /Droite · bas/);
+    moveVia(screen.getByRole('button', { name: 'Logs' }), /Tout réinitialiser/);
     expect(railLayoutStore.getState()).toMatchObject({ placements: {}, order: {} });
   });
 
@@ -127,7 +127,10 @@ describe('emplacement des options de rail (configurable à chaud)', () => {
     render(<LeftRail />);
     fireEvent.contextMenu(screen.getByRole('button', { name: 'Annuaire' }), { clientX: 5, clientY: 5 });
     const menu = screen.getByTestId('workbench-rail-menu');
-    expect(within(menu).getByRole('menuitem', { name: /Rail gauche — haut/ })).toBeDisabled();
+    // Même surface « glass » que le menu du profil dans la TopBar.
+    // eslint-disable-next-line testing-library/no-node-access
+    expect(menu.querySelector('.egen-card[data-variant="glass"]')).not.toBeNull();
+    expect(within(menu).getByRole('menuitem', { name: /Gauche · haut/ })).toBeDisabled();
     fireEvent.keyDown(menu, { key: 'Escape' });
     expect(screen.queryByTestId('workbench-rail-menu')).not.toBeInTheDocument();
   });
@@ -146,10 +149,10 @@ describe('emplacement des options de rail (configurable à chaud)', () => {
         </>,
       );
       openMenu('Discussion');
-      expect(radio(/compartiment séparé/)).toHaveAttribute('aria-checked', 'true');
-      expect(radio(/compartiment séparé/)).toHaveTextContent("proposé par l'app");
-      expect(radio(/zone par défaut/)).toHaveAttribute('aria-checked', 'false');
-      fireEvent.click(radio(/zone par défaut/));
+      expect(radio(/Compartiment séparé/)).toHaveAttribute('aria-checked', 'true');
+      expect(radio(/Compartiment séparé/)).toHaveTextContent('proposé');
+      expect(radio(/Zone par défaut/)).toHaveAttribute('aria-checked', 'false');
+      fireEvent.click(radio(/Zone par défaut/));
       expect(JSON.parse(window.localStorage.getItem(RAIL_LAYOUT_STORAGE_KEY)!).modes).toEqual({ chat: 'default' });
       fireEvent.click(screen.getByRole('button', { name: 'Discussion' }));
       expect(workbenchStore.getState()).toMatchObject({ active: { right: 'chat' }, compartments: { right: [] } });
@@ -165,10 +168,10 @@ describe('emplacement des options de rail (configurable à chaud)', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Annuaire' }));
       expect(workbenchStore.getState().active.left).toBe('annuaire');
       openMenu('Annuaire');
-      fireEvent.click(radio(/compartiment séparé/));
+      fireEvent.click(radio(/Compartiment séparé/));
       expect(workbenchStore.getState()).toMatchObject({ active: { left: null }, compartments: { left: ['annuaire'] } });
       openMenu('Annuaire');
-      fireEvent.click(radio(/zone par défaut/));
+      fireEvent.click(radio(/Zone par défaut/));
       expect(workbenchStore.getState()).toMatchObject({ active: { left: 'annuaire' }, compartments: { left: [] } });
     });
 
@@ -180,17 +183,17 @@ describe('emplacement des options de rail (configurable à chaud)', () => {
         </>,
       );
       openMenu('Annuaire');
-      fireEvent.click(radio(/compartiment séparé/));
-      moveVia(screen.getByRole('button', { name: 'Annuaire' }), /Rail droit — haut/);
+      fireEvent.click(radio(/Compartiment séparé/));
+      moveVia(screen.getByRole('button', { name: 'Annuaire' }), /Droite · haut/);
       fireEvent.click(within(screen.getByTestId('workbench-rail-right')).getByRole('button', { name: 'Annuaire' }));
       expect(workbenchStore.getState().compartments.right).toEqual(['annuaire']);
-      moveVia(screen.getByRole('button', { name: 'Annuaire' }), /Rail droit — bas/);
+      moveVia(screen.getByRole('button', { name: 'Annuaire' }), /Droite · bas/);
       expect(workbenchStore.getState()).toMatchObject({ active: { bottom: 'annuaire' }, compartments: { right: [] } });
       openMenu('Annuaire');
       expect(within(screen.getByTestId('workbench-rail-menu')).queryByRole('menuitemradio')).not.toBeInTheDocument();
     });
 
-    it("« Rétablir l'emplacement proposé » rend aussi le mode de l'app", () => {
+    it("« Position d'origine » rend aussi le mode de l'app", () => {
       render(
         <>
           <LeftRail />
@@ -198,8 +201,8 @@ describe('emplacement des options de rail (configurable à chaud)', () => {
         </>,
       );
       openMenu('Discussion');
-      fireEvent.click(radio(/zone par défaut/));
-      moveVia(screen.getByRole('button', { name: 'Discussion' }), /Rétablir/);
+      fireEvent.click(radio(/Zone par défaut/));
+      moveVia(screen.getByRole('button', { name: 'Discussion' }), /Position d'origine/);
       expect(railLayoutStore.getState()).toMatchObject({ placements: {}, modes: {} });
     });
   });
