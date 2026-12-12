@@ -190,7 +190,7 @@ const rewriteRegistryImports = (content, filePath) => {
 
 // ── Catalogue vitrine (esm-ui-kit-app) ──────────────────────────────────────
 
-const catalogStub = ({ slug, importLine, componentName, group }) => `import type React from 'react';
+const catalogStub = ({ slug, importLine, componentName }) => `import type React from 'react';
 ${importLine}
 import type { UiKitComponentEntry } from '../../../kit/types';
 
@@ -200,7 +200,7 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
-${group ? `  group: '${group}',\n` : ''}  name: '${slug}',
+  name: '${slug}',
   description: 'À documenter.',
   component: ${componentName} as unknown as React.ComponentType<Record<string, unknown>>,
   defaultProps: {},
@@ -211,12 +211,12 @@ ${group ? `  group: '${group}',\n` : ''}  name: '${slug}',
 export default entry;
 `;
 
-const ensureCatalogStub = async ({ slug, category, componentName, group, importLine }) => {
+const ensureCatalogStub = async ({ slug, category, componentName, importLine }) => {
   if (!(await exists(APP_CATALOG_ROOT))) return;
   const dir = join(APP_CATALOG_ROOT, category, slug);
   if (await exists(dir)) return;
   await mkdir(dir, { recursive: true });
-  await writeFile(join(dir, 'index.tsx'), catalogStub({ slug, importLine, componentName, group }), 'utf8');
+  await writeFile(join(dir, 'index.tsx'), catalogStub({ slug, importLine, componentName }), 'utf8');
 };
 
 // ── Import d'un item ────────────────────────────────────────────────────────
@@ -306,10 +306,9 @@ const importItem = async ({ url, slug, category: requestedCategory, catalog }) =
     await writeFile(itemFile, `${[...new Set(lines)].join('\n')}\n`, 'utf8');
   }
 
-  // 3. Stub de vitrine — `group` = première section du registry (ui, examples,
-  //    blocks, charts…) pour le regroupement façon shadcn.com.
+  // 3. Stub de vitrine — rangé dans `catalog/<category>/<slug>` : le dossier EST le groupe d'affichage
+  //    (section du registry ou type de démo, cf. esm-ui-kit-app/src/ui-kit/kit/taxonomy.ts).
   const componentName = detectExportName(files);
-  const group = contributed.map(({ rel }) => rel.split('/')[0]).find(Boolean);
   if (catalog && componentName) {
     const main = contributed.find(({ rel }) => /\.(tsx?)$/.test(rel) && !/index\.|\.test\./.test(rel))?.abs;
     const named =
@@ -323,7 +322,7 @@ const importItem = async ({ url, slug, category: requestedCategory, catalog }) =
         : `@egen/ui-kit/components/${category}/${slug}`;
     const importLine =
       demo && !named ? `import ${componentName} from '${target}';` : `import { ${componentName} } from '${target}';`;
-    await ensureCatalogStub({ slug, category, componentName, group, importLine });
+    await ensureCatalogStub({ slug, category, componentName, importLine });
     console.log(`  ✓ ${category}/${slug} — composant « ${componentName} », stub catalogue généré`);
   } else {
     if (catalog) warn(`pas de composant détecté — créez l'entrée catalogue manuellement`);

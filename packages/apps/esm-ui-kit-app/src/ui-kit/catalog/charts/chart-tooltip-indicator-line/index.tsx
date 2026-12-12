@@ -8,7 +8,6 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
-  group: 'charts',
   name: 'chart-tooltip-indicator-line',
   description: 'À documenter.',
   component: ChartTooltipIndicatorLine as unknown as React.ComponentType<Record<string, unknown>>,

@@ -8,7 +8,6 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
-  group: 'ui',
   name: 'pagination',
   description: 'À documenter.',
   component: Pagination as unknown as React.ComponentType<Record<string, unknown>>,

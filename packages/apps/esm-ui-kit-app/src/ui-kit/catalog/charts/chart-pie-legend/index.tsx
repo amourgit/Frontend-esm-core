@@ -8,7 +8,6 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
-  group: 'charts',
   name: 'chart-pie-legend',
   description: 'À documenter.',
   component: ChartPieLegend as unknown as React.ComponentType<Record<string, unknown>>,

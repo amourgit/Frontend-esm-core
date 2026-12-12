@@ -8,7 +8,6 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
-  group: 'ui',
   name: 'hover-card',
   description: 'À documenter.',
   component: HoverCard as unknown as React.ComponentType<Record<string, unknown>>,

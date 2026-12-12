@@ -8,7 +8,6 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
-  group: 'examples',
   name: 'input-file',
   description: 'À documenter.',
   component: InputFile as unknown as React.ComponentType<Record<string, unknown>>,

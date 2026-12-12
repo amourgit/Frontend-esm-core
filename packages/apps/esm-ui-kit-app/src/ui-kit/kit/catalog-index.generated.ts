@@ -325,20 +325,20 @@ import catalogEntry317 from '../catalog/examples/typography-muted/index';
 import catalogEntry318 from '../catalog/examples/typography-p/index';
 import catalogEntry319 from '../catalog/examples/typography-small/index';
 import catalogEntry320 from '../catalog/examples/typography-table/index';
-import catalogEntry321 from '../catalog/internal/sidebar-controlled/index';
-import catalogEntry322 from '../catalog/internal/sidebar-demo/index';
-import catalogEntry323 from '../catalog/internal/sidebar-footer/index';
-import catalogEntry324 from '../catalog/internal/sidebar-group/index';
-import catalogEntry325 from '../catalog/internal/sidebar-group-action/index';
-import catalogEntry326 from '../catalog/internal/sidebar-group-collapsible/index';
-import catalogEntry327 from '../catalog/internal/sidebar-header/index';
-import catalogEntry328 from '../catalog/internal/sidebar-menu/index';
-import catalogEntry329 from '../catalog/internal/sidebar-menu-action/index';
-import catalogEntry330 from '../catalog/internal/sidebar-menu-badge/index';
-import catalogEntry331 from '../catalog/internal/sidebar-menu-collapsible/index';
-import catalogEntry332 from '../catalog/internal/sidebar-menu-sub/index';
-import catalogEntry333 from '../catalog/loading/loading-glass-logo/index';
-import catalogEntry334 from '../catalog/navigation/grid-menu/index';
+import catalogEntry321 from '../catalog/grid/grid-menu/index';
+import catalogEntry322 from '../catalog/internal/sidebar-controlled/index';
+import catalogEntry323 from '../catalog/internal/sidebar-demo/index';
+import catalogEntry324 from '../catalog/internal/sidebar-footer/index';
+import catalogEntry325 from '../catalog/internal/sidebar-group/index';
+import catalogEntry326 from '../catalog/internal/sidebar-group-action/index';
+import catalogEntry327 from '../catalog/internal/sidebar-group-collapsible/index';
+import catalogEntry328 from '../catalog/internal/sidebar-header/index';
+import catalogEntry329 from '../catalog/internal/sidebar-menu/index';
+import catalogEntry330 from '../catalog/internal/sidebar-menu-action/index';
+import catalogEntry331 from '../catalog/internal/sidebar-menu-badge/index';
+import catalogEntry332 from '../catalog/internal/sidebar-menu-collapsible/index';
+import catalogEntry333 from '../catalog/internal/sidebar-menu-sub/index';
+import catalogEntry334 from '../catalog/loading/loading-glass-logo/index';
 import catalogEntry335 from '../catalog/navigation/staggered-dropdown/index';
 import catalogEntry336 from '../catalog/ui/accordion/index';
 import catalogEntry337 from '../catalog/ui/alert/index';
@@ -729,20 +729,20 @@ export const uiKitCatalogModules: UiKitCatalogModule[] = [
   { category: 'examples', entry: catalogEntry318 }, // typography-p
   { category: 'examples', entry: catalogEntry319 }, // typography-small
   { category: 'examples', entry: catalogEntry320 }, // typography-table
-  { category: 'internal', entry: catalogEntry321 }, // sidebar-controlled
-  { category: 'internal', entry: catalogEntry322 }, // sidebar-demo
-  { category: 'internal', entry: catalogEntry323 }, // sidebar-footer
-  { category: 'internal', entry: catalogEntry324 }, // sidebar-group
-  { category: 'internal', entry: catalogEntry325 }, // sidebar-group-action
-  { category: 'internal', entry: catalogEntry326 }, // sidebar-group-collapsible
-  { category: 'internal', entry: catalogEntry327 }, // sidebar-header
-  { category: 'internal', entry: catalogEntry328 }, // sidebar-menu
-  { category: 'internal', entry: catalogEntry329 }, // sidebar-menu-action
-  { category: 'internal', entry: catalogEntry330 }, // sidebar-menu-badge
-  { category: 'internal', entry: catalogEntry331 }, // sidebar-menu-collapsible
-  { category: 'internal', entry: catalogEntry332 }, // sidebar-menu-sub
-  { category: 'loading', entry: catalogEntry333 }, // loading-glass-logo
-  { category: 'navigation', entry: catalogEntry334 }, // grid-menu
+  { category: 'grid', entry: catalogEntry321 }, // grid-menu
+  { category: 'internal', entry: catalogEntry322 }, // sidebar-controlled
+  { category: 'internal', entry: catalogEntry323 }, // sidebar-demo
+  { category: 'internal', entry: catalogEntry324 }, // sidebar-footer
+  { category: 'internal', entry: catalogEntry325 }, // sidebar-group
+  { category: 'internal', entry: catalogEntry326 }, // sidebar-group-action
+  { category: 'internal', entry: catalogEntry327 }, // sidebar-group-collapsible
+  { category: 'internal', entry: catalogEntry328 }, // sidebar-header
+  { category: 'internal', entry: catalogEntry329 }, // sidebar-menu
+  { category: 'internal', entry: catalogEntry330 }, // sidebar-menu-action
+  { category: 'internal', entry: catalogEntry331 }, // sidebar-menu-badge
+  { category: 'internal', entry: catalogEntry332 }, // sidebar-menu-collapsible
+  { category: 'internal', entry: catalogEntry333 }, // sidebar-menu-sub
+  { category: 'loading', entry: catalogEntry334 }, // loading-glass-logo
   { category: 'navigation', entry: catalogEntry335 }, // staggered-dropdown
   { category: 'ui', entry: catalogEntry336 }, // accordion
   { category: 'ui', entry: catalogEntry337 }, // alert

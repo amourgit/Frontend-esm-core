@@ -8,7 +8,6 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
-  group: 'examples',
   name: 'tabs-demo',
   description:
     'Exemple shadcn : deux onglets (Account / Password) dans des cartes, sur la base « Liquid Waterline ». La fiche `tabs` détaille toutes les variantes et props.',

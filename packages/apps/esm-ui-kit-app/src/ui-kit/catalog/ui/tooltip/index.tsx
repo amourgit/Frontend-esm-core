@@ -22,7 +22,6 @@ const TooltipDemo: React.FC = () => (
 );
 
 const entry: UiKitComponentEntry = {
-  group: 'ui',
   name: 'tooltip',
   description: 'Infobulle au survol — composition Provider + Root + Trigger + Content.',
   component: TooltipDemo,

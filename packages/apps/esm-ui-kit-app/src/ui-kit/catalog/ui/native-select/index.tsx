@@ -8,7 +8,6 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
-  group: 'ui',
   name: 'native-select',
   description: 'À documenter.',
   component: NativeSelect as unknown as React.ComponentType<Record<string, unknown>>,

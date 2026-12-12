@@ -33,7 +33,6 @@ const ChartDemo: React.FC = () => (
 );
 
 const entry: UiKitComponentEntry = {
-  group: 'charts',
   name: 'chart',
   description: 'Conteneur de graphiques Recharts — config de couleurs + Tooltips/Légendes shadcn.',
   component: ChartDemo,

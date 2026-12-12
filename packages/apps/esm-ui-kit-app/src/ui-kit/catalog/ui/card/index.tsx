@@ -306,7 +306,6 @@ const propsDoc: UiKitPropDoc[] = [
 ];
 
 const entry: UiKitComponentEntry = {
-  group: 'ui',
   name: 'card',
   description:
     'Card « DecoratedCard » : 10 traitements décoratifs du cadre (dots, gradient, plus, neubrutalism, inner, lifted, corners, glass, mirror), contenu libre sans taille imposée, API par props ou composée, entièrement configurable (gabarit, rayon, couleurs, ombre, survol, états, animations).',

@@ -311,7 +311,6 @@ const propsDoc: UiKitPropDoc[] = [
 ];
 
 const entry: UiKitComponentEntry = {
-  group: 'ui',
   name: 'tabs',
   description:
     'Tabs « Liquid Waterline » : la liste est une pilule d’eau (shader WebGL, fallback CSS), l’onglet actif une goutte qui s’étire, se scinde et ondule. Horizontal ou vertical, liste toujours collée (sticky), 7 palettes, 4 sensations, entièrement configurable.',

@@ -8,7 +8,6 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
-  group: 'examples',
   name: 'date-picker-demo',
   description: 'À documenter.',
   component: DatePickerDemo as unknown as React.ComponentType<Record<string, unknown>>,

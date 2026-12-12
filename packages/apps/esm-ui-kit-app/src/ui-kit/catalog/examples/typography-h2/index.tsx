@@ -8,7 +8,6 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
-  group: 'examples',
   name: 'typography-h2',
   description: 'À documenter.',
   component: TypographyH2 as unknown as React.ComponentType<Record<string, unknown>>,

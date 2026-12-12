@@ -8,7 +8,6 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
-  group: 'examples',
   name: 'menubar-demo',
   description: 'À documenter.',
   component: MenubarDemo as unknown as React.ComponentType<Record<string, unknown>>,

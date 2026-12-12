@@ -8,7 +8,6 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
-  group: 'examples',
   name: 'combobox-dropdown-menu',
   description: 'À documenter.',
   component: ComboboxDropdownMenu as unknown as React.ComponentType<Record<string, unknown>>,

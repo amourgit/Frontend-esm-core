@@ -1,66 +1,57 @@
 import { uiKitComponents } from './registry';
+import { findKitSection, KIT_FAMILIES, KIT_SECTIONS, type KitFamily, type KitSection } from './taxonomy';
 import type { UiKitComponentEntry } from './types';
 
 // =============================================================================
-//  Groupes d'affichage de la vitrine — taxonomie registry (façon shadcn.com)
+//  Groupes d'affichage de la vitrine — dérivés de la taxonomie (kit/taxonomy.ts)
 //
-//  `entry.group` = première section du chemin registry (ui, examples, blocks,
-//  charts…), injecté par add-component.mjs / derive-groups.mjs. À défaut, repli
-//  sur `entry.category` (dossier catalog). Les sections de support du registry
-//  (internal, hooks, lib) ne sont pas des composants : exclues de l'affichage.
+//  Un groupe = une section de la taxonomie (section du registry @egen/ui-kit ou
+//  type de démo) ; ses entrées = le contenu du dossier `catalog/<groupe>/`.
+//  Toutes les sections visibles existent, même sans fiche (elles apparaissent
+//  alors « à documenter ») : la vitrine montre ainsi la couverture réelle du
+//  registry, dans l'ordre de ses couches.
 // =============================================================================
 
 export interface UiKitGroup {
-  /** Identifiant d'URL et clé de groupe (`ui`, `examples`, `data`…). */
+  /** Identifiant d'URL = nom du dossier du catalogue. */
   id: string;
-  /** Libellé affiché dans la zone gauche et les en-têtes. */
   label: string;
+  description: string;
+  family: KitSection['family'];
   entries: UiKitComponentEntry[];
 }
 
-const GROUP_LABELS: Record<string, string> = {
-  ui: 'UI — primitives',
-  examples: 'Exemples',
-  blocks: 'Blocks',
-  charts: 'Charts',
-  data: 'Data',
-  forms: 'Formulaires',
-  feedback: 'Feedback',
-  layout: 'Layout',
-  navigation: 'Navigation',
-  media: 'Media',
-  loading: 'Chargement',
-  autres: 'Autres',
-};
-
-/** Ordre d'affichage des groupes connus ; les autres suivent alphabétiquement. */
-const GROUP_ORDER = ['ui', 'examples', 'blocks', 'charts'];
-
-const HIDDEN_GROUPS = new Set(['internal', 'hooks', 'lib']);
-
-export const displayGroupOf = (entry: UiKitComponentEntry): string => entry.group ?? entry.category ?? 'autres';
-
-const byId = new Map<string, UiKitComponentEntry[]>();
-for (const entry of uiKitComponents) {
-  const id = displayGroupOf(entry);
-  if (HIDDEN_GROUPS.has(id)) continue;
-  const list = byId.get(id) ?? [];
-  list.push(entry);
-  byId.set(id, list);
+export interface UiKitFamilyGroups extends KitFamily {
+  groups: UiKitGroup[];
 }
 
-export const uiKitGroups: UiKitGroup[] = [...byId.entries()]
-  .map(([id, entries]) => ({
-    id,
-    label: GROUP_LABELS[id] ?? id,
-    entries: entries.sort((a, b) => a.name.localeCompare(b.name)),
-  }))
-  .sort((a, b) => {
-    const ia = GROUP_ORDER.indexOf(a.id);
-    const ib = GROUP_ORDER.indexOf(b.id);
-    if (ia !== -1 || ib !== -1) return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
-    return a.id.localeCompare(b.id);
-  });
+/** Groupe d'une entrée = son dossier parent. */
+export const groupOf = (entry: UiKitComponentEntry): string => entry.category ?? '';
+
+/** Entrées dont le dossier n'appartient pas à la taxonomie (erreur de rangement — signalée par les tests). */
+export const unclassifiedEntries = uiKitComponents.filter((entry) => !findKitSection(groupOf(entry)));
+
+const byGroup = new Map<string, UiKitComponentEntry[]>();
+for (const entry of uiKitComponents) {
+  const list = byGroup.get(groupOf(entry)) ?? [];
+  list.push(entry);
+  byGroup.set(groupOf(entry), list);
+}
+
+/** Groupes visibles, dans l'ordre de la taxonomie (couches du registry, puis démos). */
+export const uiKitGroups: UiKitGroup[] = KIT_SECTIONS.filter((section) => !section.hidden).map((section) => ({
+  id: section.id,
+  label: section.label,
+  description: section.description,
+  family: section.family,
+  entries: [...(byGroup.get(section.id) ?? [])].sort((a, b) => a.name.localeCompare(b.name)),
+}));
+
+/** Groupes visibles regroupés par famille (Composants, Démos) — structure des écrans de navigation. */
+export const uiKitFamilies: UiKitFamilyGroups[] = KIT_FAMILIES.map((family) => ({
+  ...family,
+  groups: uiKitGroups.filter((group) => group.family === family.id),
+}));
 
 export const findKitEntry = (groupId: string | undefined, name: string | undefined) => {
   if (!groupId) return undefined;

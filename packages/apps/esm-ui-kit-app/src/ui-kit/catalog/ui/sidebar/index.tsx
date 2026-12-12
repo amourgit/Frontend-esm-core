@@ -52,7 +52,6 @@ const SidebarDemo: React.FC = () => (
 );
 
 const entry: UiKitComponentEntry = {
-  group: 'ui',
   name: 'sidebar',
   description: 'Barre latérale rétractable — toujours composer avec SidebarProvider.',
   component: SidebarDemo,

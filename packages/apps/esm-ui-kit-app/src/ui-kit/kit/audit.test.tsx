@@ -2,7 +2,7 @@ import React from 'react';
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { TooltipProvider } from '@egen/ui-kit/components/ui/tooltip';
-import { displayGroupOf } from './groups';
+import { groupOf } from './groups';
 import { uiKitComponents } from './registry';
 
 // =============================================================================
@@ -18,7 +18,7 @@ describe('audit — rendu isolé des entrées', () => {
   it('chaque entrée se rend sans erreur', () => {
     const failures: string[] = [];
     for (const entry of uiKitComponents) {
-      const label = `${displayGroupOf(entry)}/${entry.name}`;
+      const label = `${groupOf(entry)}/${entry.name}`;
       try {
         // L'app monte un TooltipProvider global (root.component) : les exemples
         // registry shadcn s'appuient dessus, comme dans la démo officielle.

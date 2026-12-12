@@ -280,7 +280,6 @@ const propsDoc: UiKitPropDoc[] = [
 ];
 
 const entry: UiKitComponentEntry = {
-  group: 'ui',
   name: 'tabs-icon-expand',
   description:
     'Tabs « Icon Expand » : des pastilles réduites à leur icône ; l’active s’étend en ressort pour révéler son libellé. Construit sur Radix Tabs (rôles, clavier, panneaux), horizontal ou vertical, liste toujours collée (sticky), 7 traitements de pastille, ressort et fondu réglables.',

@@ -8,7 +8,6 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
-  group: 'ui',
   name: 'badge',
   description: 'À documenter.',
   component: Badge as unknown as React.ComponentType<Record<string, unknown>>,

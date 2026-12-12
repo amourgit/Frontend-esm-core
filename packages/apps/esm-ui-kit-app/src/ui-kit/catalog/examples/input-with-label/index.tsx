@@ -8,7 +8,6 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
-  group: 'examples',
   name: 'input-with-label',
   description: 'À documenter.',
   component: InputWithLabel as unknown as React.ComponentType<Record<string, unknown>>,

@@ -14,7 +14,6 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
-  group: 'loading',
   name: 'loading-glass-logo',
   description:
     'Révélation animée du logo de l’entreprise dans une dalle de verre (WebGL2). Thinkers : écran de chargement, splash, marque.',

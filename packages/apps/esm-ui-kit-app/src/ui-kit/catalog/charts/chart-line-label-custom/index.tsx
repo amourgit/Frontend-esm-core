@@ -8,7 +8,6 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
-  group: 'charts',
   name: 'chart-line-label-custom',
   description: 'À documenter.',
   component: ChartLineLabelCustom as unknown as React.ComponentType<Record<string, unknown>>,

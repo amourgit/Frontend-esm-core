@@ -8,7 +8,6 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
-  group: 'examples',
   name: 'spinner-size',
   description: 'À documenter.',
   component: SpinnerSize as unknown as React.ComponentType<Record<string, unknown>>,

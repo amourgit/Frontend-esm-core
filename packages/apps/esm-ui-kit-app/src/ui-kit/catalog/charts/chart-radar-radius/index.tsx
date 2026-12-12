@@ -8,7 +8,6 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
-  group: 'charts',
   name: 'chart-radar-radius',
   description: 'À documenter.',
   component: ChartRadarRadius as unknown as React.ComponentType<Record<string, unknown>>,

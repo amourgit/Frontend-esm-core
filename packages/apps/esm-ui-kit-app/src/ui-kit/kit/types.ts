@@ -3,7 +3,8 @@ import type React from 'react';
 // =============================================================================
 //  Contrat d'une entrée du catalog UI Kit (vitrine)
 //
-//  Chaque entrée vit dans `src/ui-kit/catalog/<catégorie>/<nom>/index.tsx` et
+//  Chaque entrée vit dans `src/ui-kit/catalog/<groupe>/<nom>/index.tsx` (groupe = section du
+//  registry @egen/ui-kit ou type de démo, cf. kit/taxonomy.ts) et
 //  exporte par défaut une entrée de ce type. Le registry (kit/registry.ts) les
 //  découvre via l'index généré `catalog-index.generated.ts` : déposer le dossier
 //  suffit à faire apparaître la fiche dans la vitrine, sans autre déclaration.
@@ -29,13 +30,11 @@ export interface UiKitVariant {
 export interface UiKitComponentEntry {
   /** Identifiant unique — convention : le nom du dossier `<catégorie>/<nom>`. */
   name: string;
-  /** Catégorie d'organisation (dossier parent) — renseignée par le registry. */
-  category?: string;
   /**
-   * Groupe d'affichage dans la vitrine (taxonomie registry : `ui`, `examples`,
-   * `blocks`, `charts`…). Absent → repli sur `category`.
+   * Groupe d'affichage = dossier parent `catalog/<groupe>/` — renseigné par le registry de la vitrine, jamais à la
+   * main. Doit appartenir à la taxonomie (`kit/taxonomy.ts`) : section du registry @egen/ui-kit ou type de démo.
    */
-  group?: string;
+  category?: string;
   /** Description courte affichée sous le titre de la carte. */
   description?: string;
   /** Le composant React rendu dans la vitrine. */

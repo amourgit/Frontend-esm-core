@@ -8,7 +8,6 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
-  group: 'examples',
   name: 'form-rhf-radiogroup',
   description: 'À documenter.',
   component: FormRhfRadioGroup as unknown as React.ComponentType<Record<string, unknown>>,

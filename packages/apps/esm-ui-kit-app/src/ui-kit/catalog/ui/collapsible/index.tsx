@@ -8,7 +8,6 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
-  group: 'ui',
   name: 'collapsible',
   description: 'À documenter.',
   component: Collapsible as unknown as React.ComponentType<Record<string, unknown>>,

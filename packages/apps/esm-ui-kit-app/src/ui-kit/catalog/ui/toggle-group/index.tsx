@@ -18,7 +18,6 @@ const ToggleGroupDemo: React.FC = () => (
 );
 
 const entry: UiKitComponentEntry = {
-  group: 'ui',
   name: 'toggle-group',
   description: 'Groupe de boutons bascule exclusifs ou multiples — prop `type` obligatoire.',
   component: ToggleGroupDemo,

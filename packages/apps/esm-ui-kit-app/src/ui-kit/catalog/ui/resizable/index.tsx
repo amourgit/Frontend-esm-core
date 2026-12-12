@@ -23,7 +23,6 @@ const ResizableDemo: React.FC = () => (
 );
 
 const entry: UiKitComponentEntry = {
-  group: 'ui',
   name: 'resizable',
   description: 'Panneaux redimensionnables à la souris — composition PanelGroup / Panel / Handle.',
   component: ResizableDemo,

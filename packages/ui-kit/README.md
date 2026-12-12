@@ -114,13 +114,25 @@ yarn workspace @egen/ui-kit add:component <source> --list=items.json   # liste l
 - Format accepté : registry shadcn `{ files: [{ path, content }] }`.
 - Les items dépendant de `next/*` sont ignorés (incompatibles MF).
 - Le script affiche les dépendances npm requises → `yarn workspace @egen/ui-kit add …`.
-- Un stub de vitrine est généré dans `esm-ui-kit-app/src/ui-kit/catalog/<cat>/<slug>/`.
+- Un stub de vitrine est généré dans `esm-ui-kit-app/src/ui-kit/catalog/<cat>/<slug>/` (`<cat>` = section du registry).
 
 ## Vitrine de test
 
 `@egen/esm-ui-kit-app` (route `ui-kit`) consomme le package comme n'importe quelle app :
 le `catalog/` contient les entrées de démonstration (données mocks, actions, variantes,
-atelier JSON de props) auto-découvertes par `import.meta.glob`.
+atelier JSON de props), découvertes par convention (`scripts/generate-catalog.mjs`).
+
+**Organisation — une seule taxonomie** (`esm-ui-kit-app/src/ui-kit/kit/taxonomy.ts`), qui reflète le paquet :
+
+| Famille | Groupes | Source de vérité |
+| --- | --- | --- |
+| **Composants** | les sections de `registry/new-york-v4`, dans l'ordre des couches de `layers.json` (ui, media, buttons, data, forms, grid, layout, loading, navigation, sections, feedback, overlays, workspaces) | ce paquet |
+| **Démos** | `examples`, `blocks`, `charts` (`internal` masqué) | `esm-ui-kit-app/src/demos` |
+
+- Le dossier `catalog/<groupe>/<nom>/` **est** le groupe d'affichage : pas de champ `group`, pas de fourre-tout.
+- Toutes les sections visibles sont listées, même sans fiche (« à documenter ») : la vitrine montre la couverture réelle.
+- Ajouter une section au registry : la déclarer dans `layers.json` **et** dans `taxonomy.ts` — `taxonomy.test.ts` échoue tant que les deux ne sont pas alignés.
+- Ajouter un composant : `yarn workspace @egen/ui-kit add:component …`, ou déposer `catalog/<section>/<nom>/index.tsx`.
 
 ## Migrer une app depuis `components/autres/*`
 

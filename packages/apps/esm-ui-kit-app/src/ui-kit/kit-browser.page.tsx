@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
 import ComponentShowcasePage from './component-showcase.page';
 import ComponentCard from './kit/component-card.component';
-import { findKitEntry, uiKitGroups } from './kit/groups';
+import { findKitEntry, uiKitFamilies, uiKitGroups } from './kit/groups';
 import { uiKitSources } from './kit/sources';
 import styles from './component-showcase.module.css';
 
@@ -11,7 +11,7 @@ import styles from './component-showcase.module.css';
 //  KitBrowserPage — navigateur de la vitrine UI Kit
 //
 //  Routage interne (BrowserRouter dans root.component.tsx) :
-//    ui-kit                      → vue d'ensemble : tuiles des groupes
+//    ui-kit                      → vue d'ensemble : familles (Composants, Démos) et leurs groupes
 //    ui-kit/<groupe>             → grille des composants du groupe
 //    ui-kit/<groupe>/<nom>       → fiche complète (ComponentCard)
 //    ui-kit/framework            → vitrine des composants @egen/ui-kit
@@ -51,15 +51,27 @@ const OverviewView: React.FC = () => {
         </div>
       </div>
 
+      {uiKitFamilies.map((family) => (
+        <section key={family.id} aria-label={family.label}>
+          <h2 className={styles.kitGroupTitle}>{family.label}</h2>
+          <p className={styles.sectionDescription}>{family.description}</p>
+          <div className={styles.kitGrid}>
+            {family.groups.map((group) => (
+              <Link key={group.id} to={`${kitBase}/${group.id}`} className={styles.kitGroupCard}>
+                <span className={styles.kitTileName}>{group.label}</span>
+                <span className={styles.kitTileDescription}>{group.description}</span>
+                <span className={styles.kitTileDescription}>
+                  {group.entries.length > 0
+                    ? `${group.entries.length} ${t('uiKitComponentsCount', 'composants')}`
+                    : t('uiKitToDocument', 'À documenter')}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ))}
+      <h2 className={styles.kitGroupTitle}>{t('uiKitFrameworkGroup', 'Framework (styleguide)')}</h2>
       <div className={styles.kitGrid}>
-        {uiKitGroups.map((group) => (
-          <Link key={group.id} to={`${kitBase}/${group.id}`} className={styles.kitGroupCard}>
-            <span className={styles.kitTileName}>{group.label}</span>
-            <span className={styles.kitTileDescription}>
-              {group.entries.length} {t('uiKitComponentsCount', 'composants')}
-            </span>
-          </Link>
-        ))}
         <Link to={`${kitBase}/framework`} className={styles.kitGroupCard}>
           <span className={styles.kitTileName}>{t('uiKitFrameworkGroup', 'Framework (styleguide)')}</span>
           <span className={styles.kitTileDescription}>
@@ -95,6 +107,16 @@ const GroupView: React.FC<{ groupId: string }> = ({ groupId }) => {
       <h2 className={styles.kitGroupTitle}>
         {group.label} <span className={styles.kitGroupCount}>({group.entries.length})</span>
       </h2>
+      <p className={styles.sectionDescription}>{group.description}</p>
+      {group.entries.length === 0 && (
+        <p className={styles.sectionDescription}>
+          {t(
+            'uiKitGroupEmpty',
+            'Pas encore de fiche pour ce groupe. Déposez un dossier catalog/{{id}}/<nom>/index.tsx ou importez un composant avec « yarn workspace @egen/ui-kit add:component ».',
+            { id: group.id },
+          )}
+        </p>
+      )}
       <div className={styles.kitGrid}>
         {group.entries.map((entry) => (
           <Link key={entry.name} to={`${kitBase}/${group.id}/${entry.name}`} className={styles.kitTile}>

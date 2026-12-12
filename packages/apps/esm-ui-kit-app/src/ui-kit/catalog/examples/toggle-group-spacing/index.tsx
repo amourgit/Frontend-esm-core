@@ -8,7 +8,6 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
-  group: 'examples',
   name: 'toggle-group-spacing',
   description: 'À documenter.',
   component: ToggleGroupSpacing as unknown as React.ComponentType<Record<string, unknown>>,

@@ -311,7 +311,6 @@ const propsDoc: UiKitPropDoc[] = [
 ];
 
 const entry: UiKitComponentEntry = {
-  group: 'ui',
   name: 'tabs-contour-dome',
   description:
     'Tabs « Contour Dome » : une barre de sections en verre dont la ligne s’élève en dôme autour de l’élément courant. Le dôme est mesuré sur l’élément et s’étire vers sa destination. Horizontale ou verticale, toujours collée (sticky), 7 identités de verre, entièrement configurable.',

@@ -4,7 +4,7 @@ import type { UiKitComponentEntry } from './types';
 // =============================================================================
 //  Registry du UI Kit — catalogue des composants de la vitrine
 //
-//  Chaque `src/ui-kit/catalog/<catégorie>/<nom>/index.tsx` exporte par défaut
+//  Chaque `src/ui-kit/catalog/<groupe>/<nom>/index.tsx` exporte par défaut
 //  une UiKitComponentEntry. Les modules sont listés dans
 //  `catalog-index.generated.ts`, régénéré par `scripts/generate-catalog.mjs`
 //  (appelé par rspack.config.js, vitest.config.ts et le script `typescript`) :
@@ -17,9 +17,9 @@ import type { UiKitComponentEntry } from './types';
 //  importés par les entrées — l'app reste un consommateur comme n'importe quelle
 //  app du core.
 //
-//  Convention d'organisation : rangé par catégorie (`data/`, `forms/`,
-//  `ui/`, `examples/`, `blocks/`, `charts/`…), ce qui permet
-//  de filtrer et de s'y retrouver quand la bibliothèque grandit.
+//  Convention d'organisation : `catalog/<groupe>/<nom>` où <groupe> est une section
+//  du registry @egen/ui-kit (ui, forms, layout… — ordre de layers.json) ou un type de
+//  démo (examples, blocks, charts) : voir kit/taxonomy.ts, source unique.
 // =============================================================================
 
 const isEntry = (value: unknown): value is UiKitComponentEntry =>

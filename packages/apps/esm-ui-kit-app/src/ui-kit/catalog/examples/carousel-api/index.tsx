@@ -8,7 +8,6 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 // =============================================================================
 
 const entry: UiKitComponentEntry = {
-  group: 'examples',
   name: 'carousel-api',
   description: 'À documenter.',
   component: CarouselDApiDemo as unknown as React.ComponentType<Record<string, unknown>>,
