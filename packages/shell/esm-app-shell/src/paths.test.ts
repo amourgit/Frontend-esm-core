@@ -54,3 +54,18 @@ describe('resolveApiUrl (B6 : run.ts construit l’URL de session)', () => {
     );
   });
 });
+
+describe('portée de dimension', () => {
+  it('s’ajoute à la base une seule fois et sans toucher à la racine', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const win = fakeWindow();
+    setupPaths(config({}), win);
+
+    win.setEgenSpaScope!('../../x/');
+    expect(win.getEgenSpaBase()).toBe('/egen/');
+    win.setEgenSpaScope!('espace/bibliotheque/');
+    win.setEgenSpaScope!('espace/autre/');
+    expect(win.getEgenSpaBase()).toBe('/egen/espace/bibliotheque/');
+    expect(win.spaBase).toBe('/egen');
+  });
+});

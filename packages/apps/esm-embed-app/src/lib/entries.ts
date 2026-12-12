@@ -64,7 +64,11 @@ export function parseEmbedConfig(raw: unknown): EmbedConfig {
 }
 
 export async function loadEmbedConfig(spaBase: string, fetchImpl: typeof fetch = fetch): Promise<EmbedConfig> {
-  const res = await fetchImpl(`${spaBase.replace(/\/?$/, '/')}embed-apps.json`, { cache: 'no-store', credentials: 'same-origin' });
+  // `embed-apps.json` est un fichier du déploiement : racine du SPA, et non base de la dimension active.
+  const base = spaBase.replace(/\/?$/, '/');
+  const deployment = typeof window !== 'undefined' && window.spaBase ? window.spaBase.replace(/\/?$/, '/') : base;
+  const root = base.startsWith(deployment) ? deployment : base;
+  const res = await fetchImpl(`${root}embed-apps.json`, { cache: 'no-store', credentials: 'same-origin' });
   if (!res.ok) throw new Error(`embed-apps.json : HTTP ${res.status}`);
   return parseEmbedConfig(await res.json());
 }

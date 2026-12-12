@@ -1,8 +1,7 @@
 import type { SpaConfig } from '@egen-civitas/esm-framework/src/internal';
 
-function _createSpaBase(baseUrl: string) {
-  return () => baseUrl;
-}
+// Portée de dimension : des paires `slug/slug/`, rien d'autre (ni `..`, ni `?`, ni hôte).
+const SPA_SCOPE = /^(?:[a-z0-9][a-z0-9_-]{0,63}\/[a-z0-9][a-z0-9_-]{0,63}\/)+$/;
 
 /**
  * Pose les chemins globaux du shell (`egenBase`, `spaBase`, `spaEnv`, `spaVersion`, `getEgenSpaBase`), en lecture seule.
@@ -55,8 +54,23 @@ export function setupPaths(config: SpaConfig, target: Window = window) {
   });
 
   const spaBaseWithSlash = target.spaBase.endsWith('/') ? target.spaBase : target.spaBase + '/';
+  // Base courante = racine du déploiement (`spaBase`) + dimension active (vide pour la dimension par défaut).
+  // Les fichiers du déploiement (assets, `<base>`, service worker) se résolvent depuis `spaBase`, jamais depuis elle.
+  let scope = '';
   Object.defineProperty(target, 'getEgenSpaBase', {
-    value: _createSpaBase(spaBaseWithSlash),
+    value: () => `${spaBaseWithSlash}${scope}`,
+    writable: false,
+    configurable: false,
+  });
+  // Une seule pose par document : changer de dimension recharge la page (voir le moteur de dimensions).
+  Object.defineProperty(target, 'setEgenSpaScope', {
+    value: (next: string) => {
+      if (scope || !SPA_SCOPE.test(next)) {
+        console.error(`[egen] Portée d'adresse refusée : ${next}`);
+        return;
+      }
+      scope = next;
+    },
     writable: false,
     configurable: false,
   });

@@ -283,10 +283,8 @@ export function oidcLogout(): void {
 
 function defaultPostLogoutRedirectUri(): string {
   try {
-    const spaBase =
-      typeof (window as { getEgenSpaBase?: () => string }).getEgenSpaBase === 'function'
-        ? (window as { getEgenSpaBase: () => string }).getEgenSpaBase()
-        : '';
+    // Racine du déploiement : la connexion est hors dimension et l'adresse doit être celle déclarée au fournisseur.
+    const spaBase = (window as { spaBase?: string }).spaBase ?? '';
     return `${window.location.origin}${spaBase.replace(/\/$/, '')}/login`;
   } catch {
     return '';

@@ -45,7 +45,7 @@ export async function setupOffline() {
     await setupOfflineMode({
       serviceWorkerEnabled: window.serviceWorkerEnabled,
       offlineEnabled: window.offlineEnabled,
-      registerServiceWorker: () => registerEgenServiceWorker(`${window.getEgenSpaBase()}service-worker.js`),
+      registerServiceWorker: () => registerEgenServiceWorker(`${window.spaBase.replace(/\/?$/, '/')}service-worker.js`),
       activateOfflineCapability,
       startStaticDependencyPrecaching: setupOfflineStaticDependencyPrecaching,
     });

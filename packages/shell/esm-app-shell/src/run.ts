@@ -23,6 +23,7 @@ import { bindPlatformSession } from './native-session.js';
 import { applyDevNoAuthBypass } from './boot/dev-auth.js';
 import { registerCoreExtensions, setupApps, setupPlatform } from './boot/apps.js';
 import { createConfigLoader } from './boot/configs.js';
+import { runBootHooks } from './boot/hooks.js';
 import { handleInitFailure } from './boot/fatal-error.js';
 import { mountUiSurfaces, showLoadingSpinner } from './boot/ui-surfaces.js';
 import {
@@ -104,6 +105,8 @@ export function run(configUrls: Array<string>) {
         .then(offlineEnabled ? setupOfflineCssClasses : undefined)
         .then(offlineEnabled ? registerOfflineHandlers : undefined)
         .then(provideConfigs)
+        // Avant le routage : la dimension de l'adresse doit être résolue et autorisée.
+        .then(() => runBootHooks())
         .then(runShell)
         // Le splash ne se ferme que lorsque toute l'interface courante est réellement prête :
         // apps single-spa montées (premier routing-event) ET parcels d'extensions montés

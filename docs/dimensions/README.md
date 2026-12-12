@@ -8,7 +8,8 @@ Ce système REMPLACE l'ancien modèle « Espace / Site » : aucune variable `EGE
 | Élément | Rôle |
 | --- | --- |
 | `@egen-civitas/esm-dimensions` (framework) | Moteur : registre, contexte actif, visibilité, commandes |
-| `esm-dimensions-app` (Core) | Configuration, démarrage, droits, persistance, routes, sélecteurs |
+| `esm-dimensions-app` (Core) | Configuration, démarrage (`boot`), droits, persistance, recontrôles, sélecteurs |
+| Shell | Base SPA = racine + dimension (`setEgenSpaScope`), attend `boot` avant toute page |
 | Toute app | Déclare seulement `meta.dimensions: [idInstance]` sur ses pages, extensions, modals |
 
 ## Exemple de bout en bout
@@ -37,7 +38,15 @@ Configuration (module `@egen/esm-dimensions-app`) :
 1. Au démarrage, le contexte est { Intranet, DSI } et les sélecteurs « Espaces » puis « Sites » apparaissent.
 2. Une extension sans `meta.dimensions` n'est montée que dans le contexte par défaut (Intranet).
 3. Choisir « Extranet » la démonte ; une extension `meta.dimensions: ["extranet"]` apparaît.
-4. L'adresse porte `?dim.spaces=extranet` et le choix est mémorisé.
+4. L'adresse devient `/egen/spaces/extranet/…` (page rechargée) ; la dimension par défaut reste à la racine `/egen/…`.
+
+## Adresse et sécurité
+
+- `slug` (template, instance) choisit le segment ; `access: ["privilège"]` restreint une instance et sa descendance.
+- Adresse inconnue ou interdite : écran bloquant, aucune page montée. Recontrôle à chaque navigation, changement de
+  session, retour sur l'onglet et toutes les minutes.
+- `system.verifyUrl` branche le contrôle serveur. Sans backend, le contrôle navigateur ne protège pas les données :
+  contrat serveur dans le dépôt framework, `docs/dimensions/ARCHITECTURE.md` §2 bis.
 
 Sans aucune configuration, la seule dimension « Général » existe et rien n'est filtré.
 

@@ -10,7 +10,7 @@ import {
 } from '@egen-civitas/esm-dimensions';
 import { useConfig } from '@egen-civitas/esm-react-utils';
 import { DimensionSelectors } from './dimension-selectors.component';
-import { instanceFromPath, selectorLevels } from './levels';
+import { selectorLevels } from './levels';
 import { toSettings } from './runtime';
 import routes from './routes.json';
 
@@ -97,12 +97,6 @@ describe('sélecteurs de dimensions', () => {
     const [zones] = screen.getAllByRole('combobox');
     await userEvent.selectOptions(zones, 'south');
     expect(chosen).toHaveBeenCalledWith('zones', 'south');
-  });
-
-  it('reconnaît l’instance désignée par une adresse', () => {
-    expect(instanceFromPath('/spa/units/{instanceId}/apps', '/spa/units/lab/other')).toBe('lab');
-    expect(instanceFromPath('/spa/units/{instanceId}', '/spa/home')).toBeNull();
-    expect(instanceFromPath('/spa/units', '/spa/units/lab')).toBeNull();
   });
 
   it('ramène les réglages invalides aux valeurs sûres', () => {

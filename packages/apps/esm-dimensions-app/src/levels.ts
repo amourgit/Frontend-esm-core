@@ -26,14 +26,3 @@ export function selectorLevels(context: DimensionContext, templateId: string): S
   });
   return levels;
 }
-
-/** L'identifiant désigné par une adresse qui suit le modèle `…/{instanceId}/…`. */
-export function instanceFromPath(route: string, pathname: string): string | null {
-  const marker = route.indexOf('{instanceId}');
-  if (marker < 0) return null;
-  const prefix = route.slice(0, marker).replace(/^[a-z]+:\/\/[^/]+/i, '');
-  if (!pathname.startsWith(prefix)) return null;
-  // La suite de l'adresse peut différer (onglets d'une même page) : seul le préfixe désigne l'instance.
-  const value = pathname.slice(prefix.length).split('/')[0];
-  return value ? decodeURIComponent(value) : null;
-}

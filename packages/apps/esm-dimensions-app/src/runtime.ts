@@ -12,10 +12,8 @@ import {
   memoryPersistence,
 } from '@egen-civitas/esm-dimensions';
 import { getConfig, getConfigStore } from '@egen-civitas/esm-config';
-import { getSessionStore, userHasAccess } from '@egen-civitas/esm-api';
-import { interpolateUrl, navigate } from '@egen-civitas/esm-navigation';
+import { egenFetch, getSessionStore, userHasAccess } from '@egen-civitas/esm-api';
 import { type DimensionsConfig } from './config-schema';
-import { instanceFromPath } from './levels';
 
 // Point de branchement UNIQUE du Core sur le moteur : tout ce que le Core surcharge (droits, persistance, routes) est ici.
 
@@ -98,31 +96,72 @@ export function toSettings(value: DimensionsConfig | undefined): Partial<Dimensi
   };
 }
 
+/** Attente maximale de la session au démarrage : au-delà, le visiteur est traité comme non connecté. */
+const SESSION_TIMEOUT_MS = 10_000;
+const REVALIDATE_EVERY_MS = 60_000;
+
+const currentUser = () => {
+  const session = getSessionStore().getState().session;
+  return session?.authenticated ? session.user : undefined;
+};
+
 /** Lecture libre ; toute écriture exige le privilège du template, à défaut celui d'administration. */
 export const access: DimensionPorts['access'] = {
   can(action, template) {
     if (action === 'read') return true;
-    const user = getSessionStore().getState().session?.user;
+    const user = currentUser();
     if (!user) return false;
     const declared = template?.access?.[action];
     const required = declared?.length ? declared : config?.system.adminPrivilege || 'dimensions.admin';
     return userHasAccess(required, user);
   },
+  canEnter(instance) {
+    const user = currentUser();
+    return !!user && userHasAccess(instance.access ?? [], user);
+  },
+  isAuthenticated: () => !!currentUser(),
+  ready() {
+    const store = getSessionStore();
+    if (store.getState().loaded) return Promise.resolve();
+    return new Promise((resolve) => {
+      const done = () => {
+        clearTimeout(timer);
+        unsubscribe();
+        resolve();
+      };
+      const timer = setTimeout(done, SESSION_TIMEOUT_MS);
+      const unsubscribe = store.subscribe((state) => state.loaded && done());
+    });
+  },
+  /** Contrôle serveur, actif dès que `system.verifyUrl` est configurée : seul un succès HTTP ouvre la dimension. */
+  async verify(scope) {
+    const url = config?.system.verifyUrl;
+    if (!url) return true;
+    // `egenFetch` lève sur tout statut d'erreur : le moteur traite l'exception comme un refus.
+    await egenFetch(`${url}${url.includes('?') ? '&' : '?'}scope=${encodeURIComponent(scope)}`);
+    return true;
+  },
 };
 
-/** Choisit une instance et, si le template a une page, y navigue. */
+/** Choisit une instance ; le moteur met l'adresse à jour (la dimension par défaut reste à la racine). */
 export function chooseInstance(templateId: string, instanceId: string): void {
-  if (!system?.select(templateId, instanceId)) return;
-  const route = config?.system.routes?.[templateId];
-  if (route) navigate({ to: interpolateUrl(route.replace('{instanceId}', encodeURIComponent(instanceId))) });
+  system?.select(templateId, instanceId);
 }
 
-function followRoutes(): void {
-  Object.entries(config?.system.routes ?? {}).forEach(([templateId, route]) => {
-    const instanceId = instanceFromPath(interpolateUrl(route), window.location.pathname);
-    if (instanceId && getDimensionContextStore().getState().selection[templateId] !== instanceId) {
-      system?.select(templateId, instanceId);
-    }
+/** Premiers segments des pages enregistrées : un template ne peut pas les prendre comme slug. */
+export function reservedSlugs(modules = window.installedModules ?? []): string[] {
+  const routes = modules.flatMap(([, app]) => app?.pages ?? []).flatMap((page) => [page.route].flat());
+  return [...new Set(routes.flatMap((route) => (typeof route === 'string' && route ? [route.split('/')[0]] : [])))];
+}
+
+/** Droits, session, onglet, autres onglets : tout changement fait recontrôler l'adresse en direct. */
+function watch(): void {
+  const recheck = () => void system?.revalidate();
+  getSessionStore().subscribe((state) => state.loaded && recheck());
+  window.addEventListener('focus', recheck);
+  window.setInterval(recheck, REVALIDATE_EVERY_MS);
+  window.addEventListener('storage', (event) => {
+    if (event.key === 'egen:dimensions:data') void system?.reload().then(changed);
   });
 }
 
@@ -136,16 +175,16 @@ export async function startDimensions(moduleName: string): Promise<void> {
   system = createDimensionSystem({
     sources: { config: toData(config) },
     settings: toSettings(config),
+    reservedSlugs: reservedSlugs(),
     ports: {
       access,
-      persistence: tracked(config?.system.persistence === 'browser' ? browserPersistence() : memoryPersistence()),
+      persistence: tracked(config?.system.persistence === 'memory' ? memoryPersistence() : browserPersistence()),
     },
   });
+  // En attente tant que l'adresse est refusée ou redirigée : le shell ne démarre alors aucune page.
   await system.start();
   changed();
-  followRoutes();
-  window.addEventListener('single-spa:routing-event', followRoutes);
-  window.addEventListener('popstate', followRoutes);
+  watch();
 
   // Rechargement à chaud de la configuration.
   getConfigStore(moduleName).subscribe((state) => {

@@ -47,8 +47,8 @@ export const configSchema = {
     locked: { _type: Type.Boolean, _default: false, _description: 'Interdit toute écriture d’administration.' },
     persistence: {
       _type: Type.String,
-      _default: 'memory',
-      _description: 'Conservation des changements d’administration : "memory" ou "browser".',
+      _default: 'browser',
+      _description: 'Conservation des changements d’administration : "browser" ou "memory" (perdus au rechargement).',
     },
     adminPrivilege: {
       _type: Type.String,
@@ -56,11 +56,11 @@ export const configSchema = {
       _description: 'Privilège exigé pour écrire, quand le template ne précise pas ses propres droits.',
     },
     showSelectors: { _type: Type.Boolean, _default: true, _description: 'Afficher les sélecteurs.' },
-    routes: {
-      _type: Type.Object,
-      _default: {},
+    verifyUrl: {
+      _type: Type.String,
+      _default: '',
       _description:
-        'Page liée à un template : { idTemplate: "${egenSpaBase}/chemin/{instanceId}" }. Choisir une instance y navigue ; ouvrir cette adresse choisit l’instance.',
+        'API qui autorise la dimension courante (`?scope=…`) ; tout statut d’erreur bloque. Vide : contrôle navigateur seul.',
     },
   },
 };
@@ -80,6 +80,6 @@ export interface DimensionsConfig {
     persistence: string;
     adminPrivilege: string;
     showSelectors: boolean;
-    routes: Record<string, string>;
+    verifyUrl: string;
   };
 }

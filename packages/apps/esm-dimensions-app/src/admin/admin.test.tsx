@@ -31,7 +31,10 @@ vi.mock('@egen-civitas/esm-config', async (original) => ({
 }));
 vi.mock('@egen-civitas/esm-api', async (original) => ({
   ...(await original<object>()),
-  getSessionStore: () => ({ getState: () => ({ session: { user: { uuid: 'u' } } }) }),
+  getSessionStore: () => ({
+    getState: () => ({ loaded: true, session: { authenticated: true, user: { uuid: 'u' } } }),
+    subscribe: () => () => {},
+  }),
   userHasAccess: () => session.allowed,
 }));
 

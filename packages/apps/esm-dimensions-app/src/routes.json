@@ -1,5 +1,6 @@
 {
   "$schema": "https://egen.alpha.vercel.com/routes.schema.json",
+  "boot": "bootDimensions",
   "pages": [
     {
       "component": "root",
