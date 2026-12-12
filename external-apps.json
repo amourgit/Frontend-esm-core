@@ -180,7 +180,7 @@
       "config": {}
     },
     {
-      "url": "http://localhost:8090",
+      "url": "http://rh.egen.com",
       "grants": {
         "notifications": false,
         "events": false,
