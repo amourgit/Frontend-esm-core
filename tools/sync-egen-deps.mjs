@@ -5,6 +5,12 @@
 //   node tools/sync-egen-deps.mjs --check  -> n'écrit rien, échoue si une plage n'est pas à jour
 //   node tools/sync-egen-deps.mjs --ignore @egen-civitas/esm-theme,@egen/ui-kit
 //   node tools/sync-egen-deps.mjs --ignore=@egen-civitas/esm-theme --ignore=@egen/ui-kit
+//
+// peerDependencies : convention du Core (docs/integration-apps/04-apps-internes.md) —
+// `>=x.y.z` pour les paquets EGEN (plancher de partage Module Federation) et
+// `^M.m.p` pour @egen-civitas/esm-framework (estampillé frameworkRange dans
+// dist/routes.json, garde-fou check-framework-peer.mjs). L'opérateur existant
+// (`>=` ou `^`) est préservé ; à défaut `>=` est utilisé.
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -29,6 +35,7 @@ if (ignoreIndex !== -1) {
   }
 }
 const SECTIONS = ['dependencies', 'devDependencies', 'optionalDependencies', 'resolutions', 'overrides'];
+const FRAMEWORK_PKG = '@egen-civitas/esm-framework';
 
 const files = ['package.json'];
 for (const dir of ['packages/apps', 'packages/shell', 'packages/contracts', 'packages/tooling', 'packages/ui-kit', 'tools', 'e2e']) {
@@ -90,6 +97,19 @@ for (const [f, raw] of docs) {
         changed = true;
         stale++;
       }
+    }
+  }
+  // peerDependencies : `>=x.y.z` (partage MF) ou `^M.m.p` pour esm-framework —
+  // voir l'en-tête du fichier. `latest[k]` n'existe que pour les @egen-civitas/*.
+  for (const [k, range] of Object.entries(d.peerDependencies ?? {})) {
+    if (!latest[k] || range.startsWith('workspace:') || ignorePackages.has(k) || localNames.has(k)) continue;
+    const op = k === FRAMEWORK_PKG ? '^' : range.startsWith('>=') ? '>=' : range.startsWith('^') ? '^' : '>=';
+    const want = `${op}${latest[k]}`;
+    if (range !== want) {
+      console.log(`${f} [peerDependencies] ${k}: ${range} -> ${want}`);
+      d.peerDependencies[k] = want;
+      changed = true;
+      stale++;
     }
   }
   if (changed && !check) writeFileSync(f, JSON.stringify(d, null, 2) + (raw.endsWith('\n') ? '\n' : ''));

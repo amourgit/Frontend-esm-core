@@ -1,5 +1,5 @@
 const { existsSync, statSync } = require('node:fs');
-const { join, resolve } = require('node:path');
+const { isAbsolute, join, resolve } = require('node:path');
 
 /**
  * Fichiers d'identité visuelle que le shell sait recevoir d'un consommateur (voir `EGEN_BRAND_DIR`).
@@ -30,7 +30,16 @@ const isDirectory = (path) => existsSync(path) && statSync(path).isDirectory();
  */
 exports.resolveBranding = (env, { defaultAssetsDir }) => {
   const requested = env.EGEN_BRAND_DIR;
-  const brandDir = requested && isDirectory(requested) ? resolve(requested) : undefined;
+  // `EGEN_BRAND_DIR` est documenté relatif à la racine du projet, mais le build
+  // tourne avec cwd = packages/shell/esm-app-shell (turbo) : on essaie cwd puis
+  // la racine du dépôt (tools/ → esm-app-shell → shell → packages → racine).
+  const repoRoot = resolve(__dirname, '..', '..', '..', '..');
+  const candidates = requested
+    ? isAbsolute(requested)
+      ? [requested]
+      : [resolve(requested), join(repoRoot, requested)]
+    : [];
+  const brandDir = candidates.find(isDirectory);
 
   if (requested && !brandDir) {
     console.warn(`EGEN_BRAND_DIR="${requested}" n'est pas un dossier existant : assets de marque par défaut conservés.`);

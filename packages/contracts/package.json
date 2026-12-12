@@ -22,10 +22,10 @@
     "test": "vitest run"
   },
   "peerDependencies": {
-    "@egen-civitas/esm-framework": "^8.0.0"
+    "@egen-civitas/esm-framework": "^9.0.0"
   },
   "devDependencies": {
-    "@egen-civitas/esm-framework": "^8.1.1",
+    "@egen-civitas/esm-framework": "^9.0.0",
     "eslint": "^8.57.0",
     "typescript": "^5.8.3",
     "vitest": "^5.1.2"
