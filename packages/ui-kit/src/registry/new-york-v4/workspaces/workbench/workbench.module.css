@@ -98,6 +98,37 @@
   background: var(--primary);
 }
 
+.railItem {
+  display: flex;
+  justify-content: center;
+}
+
+/* Séparation entre options « zone par défaut » (dessus) et « compartiment séparé » (dessous) : se trace à l'apparition. */
+.railSeparator {
+  flex: none;
+  width: 1.25rem;
+  height: 1px;
+  margin: 0.25rem 0;
+  background: color-mix(in oklab, var(--muted-foreground) 45%, transparent);
+  transform-origin: center;
+  animation: railSeparatorIn 280ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+@keyframes railSeparatorIn {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .railSeparator {
+    animation: none;
+  }
+}
+
 .railSpacer {
   flex: 1 1 auto;
 }

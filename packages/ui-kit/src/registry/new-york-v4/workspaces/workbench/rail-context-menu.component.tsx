@@ -8,6 +8,20 @@ import { toolWindowTitle, type ToolWindow } from './use-tool-windows';
 import type { RailGroupKey } from './rail-layout';
 import styles from './workbench.module.css';
 
+/** Rectangle de l'option qui ouvre le menu (coordonnées fenêtre). */
+export interface RailMenuAnchor {
+  top: number;
+  bottom: number;
+  left: number;
+  right: number;
+}
+
+/** Écart entre le bord du bouton et le menu : il ne colle pas au rail. */
+const MENU_GAP = 14;
+/** Remontée du menu : sa première ligne se trouve à la hauteur de l'option (compense le padding du panneau). */
+const MENU_RISE = 8;
+const VIEWPORT_MARGIN = 4;
+
 /**
  * Menu contextuel d'une option de rail : même panneau « glass » que le menu du profil dans la TopBar
  * (`StaggeredDropdown` en `panelOnly` + `Card variant="glass"`), positionné au point du clic. Alternative au
@@ -15,33 +29,38 @@ import styles from './workbench.module.css';
  */
 export function RailContextMenu({
   tool,
-  x,
-  y,
+  anchor,
   groups,
   onClose,
 }: {
   tool: ToolWindow;
-  x: number;
-  y: number;
+  anchor: RailMenuAnchor;
   groups: Readonly<Record<RailGroupKey, readonly string[]>>;
   onClose: () => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [point, setPoint] = useState({ x, y });
+  const [point, setPoint] = useState<{ x: number; y: number } | null>(null);
   const title = toolWindowTitle(tool);
   const sections = useMemo(() => buildRailMenu({ tool, groups }), [tool, groups]);
 
-  // Garde le menu dans la fenêtre (tailles de mise en page : indifférentes à l'animation d'ouverture), puis donne
-  // le focus au premier élément actif.
+  // Placement : du côté de l'écran opposé au rail (rail gauche → menu à droite du bouton, rail droit → à gauche),
+  // à la hauteur de l'option, puis recalage dans la fenêtre. Les tailles de mise en page ne dépendent pas de
+  // l'animation d'ouverture. Le focus va au premier élément actif.
+  const { top, left, right } = anchor;
+  const side = tool.position.rail;
   useLayoutEffect(() => {
     const node = ref.current;
     if (!node) return;
+    const width = node.offsetWidth;
+    const height = node.offsetHeight;
+    const clamp = (value: number, size: number, max: number) =>
+      Math.max(VIEWPORT_MARGIN, Math.min(value, max - size - VIEWPORT_MARGIN));
     setPoint({
-      x: Math.max(4, Math.min(x, window.innerWidth - node.offsetWidth - 4)),
-      y: Math.max(4, Math.min(y, window.innerHeight - node.offsetHeight - 4)),
+      x: clamp(side === 'left' ? right + MENU_GAP : left - MENU_GAP - width, width, window.innerWidth),
+      y: clamp(top - MENU_RISE, height, window.innerHeight),
     });
     node.querySelector<HTMLButtonElement>('button:not([disabled])')?.focus();
-  }, [x, y]);
+  }, [top, left, right, side]);
 
   useEffect(() => {
     const onPointerDown = (event: PointerEvent) => {
@@ -79,7 +98,7 @@ export function RailContextMenu({
       ref={ref}
       data-testid="workbench-rail-menu"
       className={styles.railMenu}
-      style={{ left: point.x, top: point.y }}
+      style={point ? { left: point.x, top: point.y } : { left: 0, top: 0, visibility: 'hidden' }}
       onKeyDown={onKeyDown}
       onContextMenu={(event) => event.preventDefault()}
     >

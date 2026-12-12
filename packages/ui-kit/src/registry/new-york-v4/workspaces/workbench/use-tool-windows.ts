@@ -16,6 +16,8 @@ import {
   proposedRailPosition,
   railLayoutStore,
   RAIL_GROUP_KEYS,
+  opensSeparatelyIn,
+  partitionByOpening,
   resolveRailGroups,
   zoneForPosition,
   type RailGroupKey,
@@ -114,7 +116,9 @@ export function buildToolWindows(
     ranked.map(({ tool }) => ({ id: tool.id, proposed: tool.proposed })),
     layout,
   );
-  const pick = (key: RailGroupKey) => ids[key].map((id) => tools.get(id)!);
+  // Dans chaque groupe : zone par défaut d'abord, compartiments séparés ensuite (séparés visuellement par le rail).
+  const pick = (key: RailGroupKey) =>
+    partitionByOpening(ids[key], (id) => opensSeparatelyIn(tools.get(id)!.openMode, key)).map((id) => tools.get(id)!);
   const groups: Record<RailGroupKey, ToolWindow[]> = {
     'left:top': pick('left:top'),
     'left:bottom': pick('left:bottom'),

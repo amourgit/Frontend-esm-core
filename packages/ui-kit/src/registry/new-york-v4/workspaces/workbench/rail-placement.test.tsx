@@ -1,6 +1,6 @@
 /* eslint-disable testing-library/no-node-access -- structure rendue par portails et menus : pas de requête équivalente. */
 import React from 'react';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { type AssignedExtension } from '@egen-civitas/esm-extensions';
 import { ExtensionSlot, useAssignedExtensions } from '@egen-civitas/esm-react-utils';
@@ -204,6 +204,86 @@ describe('emplacement des options de rail (configurable à chaud)', () => {
       fireEvent.click(radio(/Zone par défaut/));
       moveVia(screen.getByRole('button', { name: 'Discussion' }), /Position d'origine/);
       expect(railLayoutStore.getState()).toMatchObject({ placements: {}, modes: {} });
+    });
+  });
+
+  describe('séparation des compartiments séparés (design, temps réel)', () => {
+    const leftTop = () => document.querySelector('[data-rail-group="left:top"]') as HTMLElement;
+    const rowsOf = (group: HTMLElement) =>
+      Array.from(group.children).map((child) =>
+        child.getAttribute('role') === 'separator'
+          ? '—'
+          : (child.querySelector('button')?.getAttribute('aria-label') ?? '?'),
+      );
+
+    beforeEach(() => {
+      mounted.slots['shell-rail-left-slot'] = [
+        extension('annuaire', '@egen/esm-annuaire-app', { title: 'Annuaire' }),
+        extension('contacts', '@egen/esm-annuaire-app', { title: 'Contacts' }),
+        extension('agenda', '@egen/esm-annuaire-app', { title: 'Agenda' }),
+      ];
+    });
+
+    it("n'affiche aucune séparation quand toutes les options ouvrent la zone par défaut", () => {
+      render(<LeftRail />);
+      expect(rowsOf(leftTop())).toEqual(['Annuaire', 'Contacts', 'Agenda']);
+    });
+
+    it('range les options en compartiment séparé sous une ligne, et suit les changements en direct', () => {
+      render(<LeftRail />);
+      fireEvent.contextMenu(screen.getByRole('button', { name: 'Annuaire' }));
+      fireEvent.click(screen.getByRole('menuitemradio', { name: /Compartiment séparé/ }));
+      expect(rowsOf(leftTop())).toEqual(['Contacts', 'Agenda', '—', 'Annuaire']);
+
+      fireEvent.contextMenu(screen.getByRole('button', { name: 'Contacts' }));
+      fireEvent.click(screen.getByRole('menuitemradio', { name: /Compartiment séparé/ }));
+      expect(rowsOf(leftTop())).toEqual(['Agenda', '—', 'Annuaire', 'Contacts']);
+
+      fireEvent.contextMenu(screen.getByRole('button', { name: 'Annuaire' }));
+      fireEvent.click(screen.getByRole('menuitemradio', { name: /Zone par défaut/ }));
+      // Revenu en zone par défaut, Annuaire retrouve son rang d'origine (avant Agenda).
+      expect(rowsOf(leftTop())).toEqual(['Annuaire', 'Agenda', '—', 'Contacts']);
+    });
+
+    it('pas de séparation quand tout est en compartiment séparé ; aucune dans le groupe du bas', () => {
+      railLayoutStore.setState({ modes: { annuaire: 'separate', contacts: 'separate', agenda: 'separate' } });
+      render(<LeftRail />);
+      expect(rowsOf(leftTop())).toEqual(['Annuaire', 'Contacts', 'Agenda']);
+      const bottom = document.querySelector('[data-rail-group="left:bottom"]') as HTMLElement;
+      act(() => railLayoutStore.setState({ placements: { annuaire: { rail: 'left', group: 'bottom' } } }));
+      // Le groupe du bas ouvre la zone basse : pas de compartiments, donc pas de séparation (même en mode « séparé »).
+      expect(rowsOf(bottom)).toEqual(['Annuaire', 'Logs']);
+    });
+  });
+
+  describe('placement du menu contextuel', () => {
+    const rect = (left: number, right: number) => ({
+      top: 100,
+      bottom: 130,
+      left,
+      right,
+      width: right - left,
+      height: 30,
+    });
+
+    it("s'ouvre à la hauteur de l'option, décalé du rail, du côté opposé à celui-ci", () => {
+      render(
+        <>
+          <LeftRail />
+          <RightRail />
+        </>,
+      );
+      const annuaire = screen.getByRole('button', { name: 'Annuaire' });
+      annuaire.getBoundingClientRect = () => rect(0, 40) as DOMRect;
+      fireEvent.contextMenu(annuaire, { clientX: 20, clientY: 115 });
+      expect(screen.getByTestId('workbench-rail-menu')).toHaveStyle({ left: '54px', top: '92px' });
+      fireEvent.keyDown(screen.getByTestId('workbench-rail-menu'), { key: 'Escape' });
+
+      const notifications = screen.getByRole('button', { name: 'Notifications' });
+      notifications.getBoundingClientRect = () => rect(980, 1020) as DOMRect;
+      fireEvent.contextMenu(notifications, { clientX: 1000, clientY: 115 });
+      // Rail droit : le menu s'ouvre à gauche du bouton (largeur nulle en jsdom).
+      expect(screen.getByTestId('workbench-rail-menu')).toHaveStyle({ left: '966px', top: '92px' });
     });
   });
 });

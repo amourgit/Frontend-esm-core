@@ -11,6 +11,7 @@ import React, {
   type ReactNode,
 } from 'react';
 import { createPortal } from 'react-dom';
+import { motion, useReducedMotion } from 'motion/react';
 import {
   closestCenter,
   DndContext,
@@ -33,14 +34,16 @@ import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-
 import { CSS } from '@dnd-kit/utilities';
 import { isSafeToolWindowIconUrl } from '@egen-civitas/esm-extensions';
 import { useStore } from '@egen-civitas/esm-react-utils';
-import { RailContextMenu } from './rail-context-menu.component';
+import { RailContextMenu, type RailMenuAnchor } from './rail-context-menu.component';
 import { resolveWorkbenchIcon } from './workbench-icons';
 import { toolWindowTitle, useRailLayout, type ToolWindow } from './use-tool-windows';
 import {
   finalizeRailDrop,
   findRailGroup,
   isRailGroupDropId,
+  opensSeparatelyIn,
   parseRailGroupKey,
+  partitionByOpening,
   previewRailDragOver,
   railGroupDropId,
   railGroupKey,
@@ -88,7 +91,9 @@ interface RailDndValue {
   groups: Record<RailGroupKey, ToolWindow[]>;
   draggingId: string | null;
   isClickSuppressed: () => boolean;
-  openMenu: (tool: ToolWindow, point: { x: number; y: number }) => void;
+  /** Vrai hors glisser-déposer (et juste après) : les boutons glissent vers leur nouvelle place, sinon non. */
+  animateLayout: boolean;
+  openMenu: (tool: ToolWindow, anchor: RailMenuAnchor) => void;
 }
 
 const RailDndContext = createContext<RailDndValue | null>(null);
@@ -100,6 +105,26 @@ function idsOf(groups: Record<RailGroupKey, ToolWindow[]>): Groups {
     'right:top': groups['right:top'].map((tool) => tool.id),
     'right:bottom': groups['right:bottom'].map((tool) => tool.id),
   };
+}
+
+/**
+ * Range chaque groupe comme les rails l'affichent : zone par défaut d'abord, compartiments séparés ensuite.
+ * Garde la même référence si tout est déjà rangé (pas de rendu superflu pendant le survol).
+ */
+function partitionGroups(groups: Groups, tools: ReadonlyMap<string, ToolWindow>): Groups {
+  let changed = false;
+  const next = { ...groups };
+  for (const key of RAIL_GROUP_KEYS) {
+    const sorted = partitionByOpening(groups[key], (id) => {
+      const tool = tools.get(id);
+      return Boolean(tool && opensSeparatelyIn(tool.openMode, key));
+    });
+    if (sorted !== groups[key]) {
+      next[key] = [...sorted];
+      changed = true;
+    }
+  }
+  return changed ? next : groups;
 }
 
 const findGroup = (groups: Groups, id: UniqueIdentifier) => findRailGroup(groups, String(id));
@@ -122,7 +147,9 @@ function RailDndProvider({ children }: { children: ReactNode }) {
   const { groups: resolved, tools } = useRailLayout();
   const [preview, setPreview] = useState<Groups | null>(null);
   const [draggingId, setDraggingId] = useState<string | null>(null);
-  const [menu, setMenu] = useState<{ tool: ToolWindow; x: number; y: number } | null>(null);
+  const [menu, setMenu] = useState<{ tool: ToolWindow; anchor: RailMenuAnchor } | null>(null);
+  const [settling, setSettling] = useState(false);
+  const reducedMotion = useReducedMotion();
   const lastDropRef = useRef(0);
   // Les gestionnaires lisent l'aperçu le plus récent, même entre deux rendus.
   const previewRef = useRef<Groups | null>(null);
@@ -150,23 +177,38 @@ function RailDndProvider({ children }: { children: ReactNode }) {
   const reset = useCallback(() => {
     setPreview(null);
     setDraggingId(null);
+    setSettling(true);
   }, []);
+
+  // Juste après un dépôt, les boutons ne glissent pas : la bibliothèque de glisser-déposer a déjà placé le bouton.
+  useEffect(() => {
+    if (!settling) return;
+    const timer = window.setTimeout(() => setSettling(false), 350);
+    return () => window.clearTimeout(timer);
+  }, [settling]);
 
   const onDragStart = useCallback(
     ({ active }: DragStartEvent) => {
       setMenu(null);
+      setSettling(false);
       setDraggingId(String(active.id));
       setPreview(idsOf(resolved));
     },
     [resolved],
   );
 
-  const onDragOver = useCallback(({ active, over }: DragOverEvent) => {
-    if (!over) return;
-    const translated = active.rect.current.translated;
-    const below = Boolean(translated && translated.top > over.rect.top + over.rect.height / 2);
-    setPreview((current) => current && previewRailDragOver(current, String(active.id), String(over.id), below));
-  }, []);
+  const onDragOver = useCallback(
+    ({ active, over }: DragOverEvent) => {
+      if (!over) return;
+      const translated = active.rect.current.translated;
+      const below = Boolean(translated && translated.top > over.rect.top + over.rect.height / 2);
+      setPreview(
+        (current) =>
+          current && partitionGroups(previewRailDragOver(current, String(active.id), String(over.id), below), tools),
+      );
+    },
+    [tools],
+  );
 
   const onDragEnd = useCallback(
     ({ active, over }: DragEndEvent) => {
@@ -209,9 +251,10 @@ function RailDndProvider({ children }: { children: ReactNode }) {
       groups,
       draggingId,
       isClickSuppressed: () => Date.now() - lastDropRef.current < CLICK_GUARD_MS,
-      openMenu: (tool, point) => setMenu({ tool, ...point }),
+      animateLayout: draggingId === null && !settling && !reducedMotion,
+      openMenu: (tool, anchor) => setMenu({ tool, anchor }),
     }),
-    [groups, draggingId],
+    [groups, draggingId, settling, reducedMotion],
   );
 
   const dragged = draggingId ? tools.get(draggingId) : undefined;
@@ -241,13 +284,7 @@ function RailDndProvider({ children }: { children: ReactNode }) {
         document.body,
       )}
       {menu && (
-        <RailContextMenu
-          tool={menu.tool}
-          x={menu.x}
-          y={menu.y}
-          groups={idsOf(resolved)}
-          onClose={() => setMenu(null)}
-        />
+        <RailContextMenu tool={menu.tool} anchor={menu.anchor} groups={idsOf(resolved)} onClose={() => setMenu(null)} />
       )}
     </DndContext>
   );
@@ -262,6 +299,8 @@ function RailScope({ children }: { children: ReactNode }) {
  * Rendu des rails.
  * ---------------------------------------------------------------------------------------------------------- */
 
+const SEPARATOR = Symbol('rail-separator');
+
 function RailGroupView({ position, label }: { position: RailPosition; label: string }) {
   const dnd = useContext(RailDndContext)!;
   const key = railGroupKey(position);
@@ -270,6 +309,10 @@ function RailGroupView({ position, label }: { position: RailPosition; label: str
   // NB : `useStore` retourne toujours un objet (état étalé) : on lit l'état entier, jamais une valeur primitive.
   const state = useStore(workbenchStore);
   const empty = tools.length === 0;
+  // Premier bouton à compartiment séparé ; la séparation n'existe que s'il y a aussi des boutons « par défaut ».
+  const firstSeparate = tools.findIndex((tool) => opensSeparatelyIn(tool.openMode, key));
+  const rows: Array<ToolWindow | typeof SEPARATOR> = [...tools];
+  if (firstSeparate > 0) rows.splice(firstSeparate, 0, SEPARATOR);
 
   return (
     <div
@@ -284,17 +327,29 @@ function RailGroupView({ position, label }: { position: RailPosition; label: str
       className={`${styles.railGroup} egen-anim-stagger egen-anim-stagger--fade`}
     >
       <SortableContext items={tools.map((tool) => tool.id)} strategy={verticalListSortingStrategy}>
-        {tools.map((tool) => (
-          <SortableRailButton
-            key={tool.id}
-            tool={tool}
-            active={
-              tool.compartment
-                ? getOpenCompartments(tool.zone, state).includes(tool.id)
-                : state.active[tool.zone] === tool.id
-            }
-          />
-        ))}
+        {rows.map((row) =>
+          row === SEPARATOR ? (
+            // Séparation de design : zone par défaut au-dessus, compartiments séparés en dessous.
+            <div key="separator" role="separator" aria-orientation="horizontal" className={styles.railSeparator} />
+          ) : (
+            <motion.div
+              key={row.id}
+              // Un bouton qui change de mode glisse vers sa nouvelle place ; jamais pendant un glisser-déposer.
+              layout={dnd.animateLayout ? 'position' : false}
+              transition={{ type: 'spring', stiffness: 520, damping: 42 }}
+              className={styles.railItem}
+            >
+              <SortableRailButton
+                tool={row}
+                active={
+                  row.compartment
+                    ? getOpenCompartments(row.zone, state).includes(row.id)
+                    : state.active[row.zone] === row.id
+                }
+              />
+            </motion.div>
+          ),
+        )}
       </SortableContext>
     </div>
   );
@@ -324,10 +379,9 @@ function SortableRailButton({ tool, active }: { tool: ToolWindow; active: boolea
       }}
       onContextMenu={(event) => {
         event.preventDefault();
-        const rect = event.currentTarget.getBoundingClientRect();
-        // Menu ouvert au clavier (Maj+F10, touche Menu) : pas de coordonnées de pointeur.
-        const keyboard = event.clientX === 0 && event.clientY === 0;
-        dnd.openMenu(tool, keyboard ? { x: rect.right, y: rect.top } : { x: event.clientX, y: event.clientY });
+        // Le menu se cale sur le bouton (pas sur le pointeur) : même placement à la souris et au clavier.
+        const { top, bottom, left, right } = event.currentTarget.getBoundingClientRect();
+        dnd.openMenu(tool, { top, bottom, left, right });
       }}
     />
   );

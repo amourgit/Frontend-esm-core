@@ -6,6 +6,8 @@ import {
   previewRailDragOver,
   railGroupDropId,
   mergeOrder,
+  opensSeparatelyIn,
+  partitionByOpening,
   parseRailLayout,
   proposedOpenMode,
   proposedRailPosition,
@@ -142,6 +144,32 @@ describe('disposition des rails (modèle)', () => {
       });
       expect(finalizeRailDrop(groups(), 'a', railGroupDropId('left:top'))?.groups).toEqual(groups());
       expect(finalizeRailDrop(groups(), 'a', 'inconnu')).toBeNull();
+    });
+  });
+
+  describe("rangement par mode d'ouverture", () => {
+    it('zone par défaut d’abord, compartiments séparés ensuite, ordre choisi gardé dans chaque moitié', () => {
+      const separate = new Set(['b', 'd']);
+      expect(partitionByOpening(['a', 'b', 'c', 'd', 'e'], (id) => separate.has(id))).toEqual([
+        'a',
+        'c',
+        'e',
+        'b',
+        'd',
+      ]);
+      expect(partitionByOpening(['d', 'b', 'e', 'a'], (id) => separate.has(id))).toEqual(['e', 'a', 'd', 'b']);
+    });
+
+    it('retourne la même référence quand le groupe est déjà rangé', () => {
+      const ids = ['a', 'c', 'b'];
+      expect(partitionByOpening(ids, (id) => id === 'b')).toBe(ids);
+    });
+
+    it('seuls les groupes du haut ouvrent des compartiments séparés', () => {
+      expect(opensSeparatelyIn('separate', 'left:top')).toBe(true);
+      expect(opensSeparatelyIn('separate', 'right:top')).toBe(true);
+      expect(opensSeparatelyIn('separate', 'left:bottom')).toBe(false);
+      expect(opensSeparatelyIn('default', 'left:top')).toBe(false);
     });
   });
 });

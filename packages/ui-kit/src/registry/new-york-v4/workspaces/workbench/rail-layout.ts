@@ -126,6 +126,26 @@ export function resolveRailGroups(
   return groups;
 }
 
+/**
+ * Vrai si une option de mode `openMode` s'ouvre dans un compartiment séparé quand elle est rangée dans le groupe
+ * `key` : seuls les groupes du haut ouvrent une zone latérale (le groupe du bas ouvre la zone basse, sans compartiments).
+ */
+export function opensSeparatelyIn(openMode: RailOpenMode, key: RailGroupKey): boolean {
+  return openMode === 'separate' && key.endsWith(':top');
+}
+
+/**
+ * Rangement visuel d'un groupe : d'abord les options qui s'ouvrent dans la zone par défaut, puis (sous une
+ * séparation) celles qui s'ouvrent dans un compartiment séparé. Partition stable : l'ordre choisi est gardé dans
+ * chaque moitié. Retourne `ids` lui-même si le groupe est déjà rangé.
+ */
+export function partitionByOpening(ids: readonly string[], isSeparate: (id: string) => boolean): readonly string[] {
+  const defaults = ids.filter((id) => !isSeparate(id));
+  const separate = ids.filter(isSeparate);
+  const sorted = [...defaults, ...separate];
+  return sorted.every((id, index) => id === ids[index]) ? ids : sorted;
+}
+
 export function emptyGroups(): Record<RailGroupKey, string[]> {
   return { 'left:top': [], 'left:bottom': [], 'right:top': [], 'right:bottom': [] };
 }
