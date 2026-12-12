@@ -18,6 +18,8 @@ import { moveToolWindow, restoreToolWindowPlacement, setToolWindowOpenMode } fro
 export interface RailMenuItem {
   id: string;
   label: string;
+  /** Précision courte, affichée en retrait à droite du libellé. */
+  hint?: string;
   disabled?: boolean;
   /** Section `radio` : vrai pour le choix courant. */
   checked?: boolean;
@@ -41,19 +43,21 @@ export interface RailMenuContext {
 
 export type RailMenuSectionProvider = (context: RailMenuContext) => RailMenuSection | null;
 
-const MOVE_TARGETS: ReadonlyArray<{ position: RailPosition; label: string }> = [
-  { position: { rail: 'left', group: 'top' }, label: 'Rail gauche — haut (zone gauche)' },
-  { position: { rail: 'left', group: 'bottom' }, label: 'Rail gauche — bas (zone basse)' },
-  { position: { rail: 'right', group: 'top' }, label: 'Rail droit — haut (zone droite)' },
-  { position: { rail: 'right', group: 'bottom' }, label: 'Rail droit — bas (zone basse)' },
+const MOVE_TARGETS: ReadonlyArray<{ position: RailPosition; label: string; hint: string }> = [
+  { position: { rail: 'left', group: 'top' }, label: 'Gauche · haut', hint: 'zone gauche' },
+  { position: { rail: 'left', group: 'bottom' }, label: 'Gauche · bas', hint: 'zone basse' },
+  { position: { rail: 'right', group: 'top' }, label: 'Droite · haut', hint: 'zone droite' },
+  { position: { rail: 'right', group: 'bottom' }, label: 'Droite · bas', hint: 'zone basse' },
 ];
 
 /** Emplacement : où l'option apparaît (donc quelle zone elle ouvre). */
 export const placementSection: RailMenuSectionProvider = ({ tool, groups }) => ({
   id: 'placement',
-  items: MOVE_TARGETS.map(({ position, label }) => ({
+  label: 'Déplacer vers',
+  items: MOVE_TARGETS.map(({ position, label, hint }) => ({
     id: `move:${railGroupKey(position)}`,
-    label: `Déplacer vers : ${label}`,
+    label,
+    hint,
     disabled: isSameRailPosition(position, tool.position),
     run: () => {
       const to = railGroupKey(position);
@@ -70,7 +74,8 @@ export const openModeSection: RailMenuSectionProvider = ({ tool }) => {
   if (tool.zone === 'bottom') return null;
   const choice = (mode: 'default' | 'separate', label: string) => ({
     id: `mode:${mode}`,
-    label: tool.proposedMode === mode ? `${label} (proposé par l'app)` : label,
+    label,
+    hint: tool.proposedMode === mode ? 'proposé' : undefined,
     checked: tool.openMode === mode,
     run: () => {
       if (tool.openMode !== mode) setToolWindowOpenMode(tool, mode);
@@ -78,9 +83,9 @@ export const openModeSection: RailMenuSectionProvider = ({ tool }) => {
   });
   return {
     id: 'open-mode',
-    label: 'Ouverture de la zone',
+    label: 'Ouverture',
     kind: 'radio',
-    items: [choice('default', 'Dans la zone par défaut'), choice('separate', 'Dans un compartiment séparé')],
+    items: [choice('default', 'Zone par défaut'), choice('separate', 'Compartiment séparé')],
   };
 };
 
@@ -88,8 +93,8 @@ export const openModeSection: RailMenuSectionProvider = ({ tool }) => {
 export const resetSection: RailMenuSectionProvider = ({ tool }) => ({
   id: 'reset',
   items: [
-    { id: 'restore', label: "Rétablir l'emplacement proposé par l'app", run: () => restoreToolWindowPlacement(tool) },
-    { id: 'reset-all', label: 'Réinitialiser la disposition des rails', run: () => resetRailLayout() },
+    { id: 'restore', label: "Position d'origine", hint: "celle de l'app", run: () => restoreToolWindowPlacement(tool) },
+    { id: 'reset-all', label: 'Tout réinitialiser', hint: 'tous les rails', run: () => resetRailLayout() },
   ],
 });
 

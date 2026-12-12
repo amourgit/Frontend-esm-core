@@ -50,26 +50,18 @@
   transform: scale(1.06);
 }
 
-/* Menu contextuel des options de rail. */
+/* Menu contextuel des options de rail : la surface (glass) vient de la Card ; ici, position et contenu. */
 .railMenu {
   position: fixed;
   z-index: 10000;
-  display: flex;
-  flex-direction: column;
-  min-width: 15rem;
-  padding: 0.25rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--popover);
-  color: var(--popover-foreground);
-  box-shadow: var(--shadow-lg, 0 8px 24px rgb(0 0 0 / 0.25));
-  font-size: 0.8125rem;
 }
 .railMenuTitle {
-  padding: 0.375rem 0.5rem;
-  color: var(--muted-foreground);
-  font-size: 0.75rem;
-  font-weight: var(--font-weight-semibold, 600);
+  padding: 0.375rem 0.625rem 0.25rem;
+  color: var(--primary);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 .railMenuSectionLabel {
   padding: 0.25rem 0.5rem 0.125rem;
@@ -78,46 +70,32 @@
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
-.railMenuItem[role='menuitemradio'] {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
+.railMenuItem {
+  min-height: 2rem;
+  padding: 0.375rem 0.625rem;
+  border-radius: var(--radius-md);
+  font-size: 0.8125rem;
 }
-.railMenuItem[role='menuitemradio']::before {
+.railMenuLabel {
+  flex: 1;
+  white-space: nowrap;
+}
+.railMenuHint {
+  color: var(--muted-foreground);
+  font-size: 0.6875rem;
+  white-space: nowrap;
+}
+.railMenuRadio::before {
   content: '';
   flex: none;
   width: 0.5rem;
   height: 0.5rem;
-  border-radius: 50%;
   border: 1px solid var(--muted-foreground);
+  border-radius: 50%;
 }
-.railMenuItem[aria-checked='true']::before {
+.railMenuRadio[aria-checked='true']::before {
   border-color: var(--primary);
   background: var(--primary);
-}
-.railMenuSeparator {
-  height: 1px;
-  margin: 0.25rem 0;
-  background: var(--border);
-}
-.railMenuItem {
-  padding: 0.375rem 0.5rem;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.railMenuItem:hover:not(:disabled),
-.railMenuItem:focus-visible {
-  background: var(--accent);
-  color: var(--accent-foreground);
-  outline: none;
-}
-.railMenuItem:disabled {
-  opacity: 0.5;
-  cursor: default;
 }
 
 .railSpacer {

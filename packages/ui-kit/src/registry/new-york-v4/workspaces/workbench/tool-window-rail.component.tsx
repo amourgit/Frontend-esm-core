@@ -33,7 +33,7 @@ import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-
 import { CSS } from '@dnd-kit/utilities';
 import { isSafeToolWindowIconUrl } from '@egen-civitas/esm-extensions';
 import { useStore } from '@egen-civitas/esm-react-utils';
-import { buildRailMenu } from './rail-menu';
+import { RailContextMenu } from './rail-context-menu.component';
 import { resolveWorkbenchIcon } from './workbench-icons';
 import { toolWindowTitle, useRailLayout, type ToolWindow } from './use-tool-windows';
 import {
@@ -424,119 +424,5 @@ export function WorkbenchRails({ left, right }: { left: HTMLElement | null; righ
       {left && createPortal(<RailNav side="left" />, left)}
       {right && createPortal(<RailNav side="right" />, right)}
     </RailDndProvider>
-  );
-}
-
-/* ------------------------------------------------------------------------------------------------------------
- * Menu contextuel : alternative au glisser-déposer (clavier, lecteurs d'écran, précision).
- * ---------------------------------------------------------------------------------------------------------- */
-
-function RailContextMenu({
-  tool,
-  x,
-  y,
-  groups,
-  onClose,
-}: {
-  tool: ToolWindow;
-  x: number;
-  y: number;
-  groups: Groups;
-  onClose: () => void;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [point, setPoint] = useState({ x, y });
-  const title = toolWindowTitle(tool);
-  const sections = useMemo(() => buildRailMenu({ tool, groups }), [tool, groups]);
-
-  // Garde le menu dans la fenêtre, puis donne le focus au premier élément actif.
-  useLayoutEffect(() => {
-    const node = ref.current;
-    if (!node) return;
-    const { width, height } = node.getBoundingClientRect();
-    setPoint({
-      x: Math.max(4, Math.min(x, window.innerWidth - width - 4)),
-      y: Math.max(4, Math.min(y, window.innerHeight - height - 4)),
-    });
-    node.querySelector<HTMLButtonElement>('button:not([disabled])')?.focus();
-  }, [x, y]);
-
-  useEffect(() => {
-    const onPointerDown = (event: PointerEvent) => {
-      if (!ref.current?.contains(event.target as Node)) onClose();
-    };
-    const onBlur = () => onClose();
-    document.addEventListener('pointerdown', onPointerDown, true);
-    window.addEventListener('blur', onBlur);
-    window.addEventListener('resize', onBlur);
-    return () => {
-      document.removeEventListener('pointerdown', onPointerDown, true);
-      window.removeEventListener('blur', onBlur);
-      window.removeEventListener('resize', onBlur);
-    };
-  }, [onClose]);
-
-  const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    const buttons = Array.from(ref.current?.querySelectorAll<HTMLButtonElement>('button:not([disabled])') ?? []);
-    const index = buttons.indexOf(document.activeElement as HTMLButtonElement);
-    if (event.key === 'Escape' || event.key === 'Tab') {
-      event.preventDefault();
-      onClose();
-    } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-      event.preventDefault();
-      const step = event.key === 'ArrowDown' ? 1 : -1;
-      buttons[(index + step + buttons.length) % buttons.length]?.focus();
-    } else if (event.key === 'Home' || event.key === 'End') {
-      event.preventDefault();
-      buttons[event.key === 'Home' ? 0 : buttons.length - 1]?.focus();
-    }
-  };
-
-  return createPortal(
-    <div
-      ref={ref}
-      role="menu"
-      aria-label={`Emplacement de ${title}`}
-      data-testid="workbench-rail-menu"
-      className={`${styles.railMenu} egen-anim-fade-in`}
-      style={{ left: point.x, top: point.y }}
-      onKeyDown={onKeyDown}
-      onContextMenu={(event) => event.preventDefault()}
-    >
-      <div className={styles.railMenuTitle}>{title}</div>
-      {sections.map((section, index) => {
-        const radio = section.kind === 'radio';
-        return (
-          <React.Fragment key={section.id}>
-            {index > 0 && <div role="separator" className={styles.railMenuSeparator} />}
-            <div role="group" aria-label={section.label}>
-              {section.label && (
-                <div aria-hidden="true" className={styles.railMenuSectionLabel}>
-                  {section.label}
-                </div>
-              )}
-              {section.items.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  role={radio ? 'menuitemradio' : 'menuitem'}
-                  aria-checked={radio ? Boolean(item.checked) : undefined}
-                  data-testid={`workbench-rail-menu-${item.id}`}
-                  className={styles.railMenuItem}
-                  disabled={item.disabled}
-                  onClick={() => {
-                    onClose();
-                    item.run();
-                  }}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-          </React.Fragment>
-        );
-      })}
-    </div>,
-    document.body,
   );
 }
