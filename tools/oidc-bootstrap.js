@@ -85,13 +85,84 @@
     }
   }
 
-  // Miroir de sessionFromIdToken() dans keycloak-auth.ts — ne pas diverger.
-  function sessionFromIdToken(idToken) {
-    var claims = (idToken && decodeJwtPayload(idToken)) || {};
+  // Miroir de sessionFromTokens() dans keycloak-auth.ts — ne pas diverger.
+  var SUPERUSER_ROLE = 'System Developer';
+  var SUPERUSER_ROLE_ALIASES = { 'System Developer': true, admin: true };
+  var PRIVILEGE_ROLE_PREFIX = 'priv:';
+
+  function normalizePrivilege(value) {
+    if (typeof value === 'string' && value) {
+      return { uuid: value, name: value, display: value };
+    }
+    if (value && typeof value === 'object') {
+      var display = typeof value.display === 'string' ? value.display
+        : typeof value.name === 'string' ? value.name : null;
+      if (display) {
+        return {
+          uuid: typeof value.uuid === 'string' ? value.uuid : display,
+          name: typeof value.name === 'string' ? value.name : display,
+          display: display,
+        };
+      }
+    }
+    return null;
+  }
+
+  function sessionFromTokens(tokens) {
+    var idClaims = tokens.idToken ? decodeJwtPayload(tokens.idToken) : null;
+    var accessClaims = tokens.accessToken ? decodeJwtPayload(tokens.accessToken) : null;
+    var allClaims = [];
+    if (idClaims) allClaims.push(idClaims);
+    if (accessClaims) allClaims.push(accessClaims);
+    var claims = idClaims || accessClaims || {};
+
     var username = claims.preferred_username || claims.email || 'user';
     var display = claims.name || username;
-    var roles = (claims.realm_access && claims.realm_access.roles) || [];
     var sub = claims.sub || username;
+
+    // Rôles : union des realm_access des deux jetons, dédupliqués.
+    var roleSet = {};
+    var roleNames = [];
+    allClaims.forEach(function (c) {
+      var roles = (c.realm_access && c.realm_access.roles) || [];
+      roles.forEach(function (role) {
+        if (!roleSet[role]) {
+          roleSet[role] = true;
+          roleNames.push(role);
+        }
+      });
+    });
+    var isSuperUser = roleNames.some(function (role) {
+      return SUPERUSER_ROLE_ALIASES[role] === true;
+    });
+    var roleDisplays = roleNames.slice();
+    if (isSuperUser && roleNames.indexOf(SUPERUSER_ROLE) === -1) {
+      roleDisplays.push(SUPERUSER_ROLE);
+    }
+
+    // Privilèges : claim `privileges` + rôles realm préfixés `priv:`.
+    var privileges = [];
+    var seen = {};
+    function addPrivilege(p) {
+      if (p && !seen[p.display]) {
+        seen[p.display] = true;
+        privileges.push(p);
+      }
+    }
+    allClaims.forEach(function (c) {
+      var raw = c.privileges;
+      if (Array.isArray(raw)) {
+        raw.forEach(function (item) {
+          addPrivilege(normalizePrivilege(item));
+        });
+      }
+    });
+    roleNames.forEach(function (role) {
+      if (role.indexOf(PRIVILEGE_ROLE_PREFIX) === 0) {
+        var displayName = role.slice(PRIVILEGE_ROLE_PREFIX.length);
+        if (displayName) addPrivilege({ uuid: displayName, name: displayName, display: displayName });
+      }
+    });
 
     var localeOverride = null;
     try {
@@ -115,13 +186,13 @@
         allowedLocales: ['fr', 'en'],
         userProperties: null,
         person: { uuid: sub, display: display, links: [] },
-        privileges: [],
-        roles: roles.map(function (role) {
+        privileges: privileges,
+        roles: roleDisplays.map(function (role) {
           return { uuid: role, display: role, name: role, links: [] };
         }),
         retired: false,
         allRoles: [],
-        allPrivileges: [],
+        allPrivileges: privileges,
       },
     };
   }
@@ -182,7 +253,7 @@
     if (tokens.expiresAt - EXPIRY_MARGIN_MS <= Date.now()) {
       return refreshTokens(tokens).then(
         function (fresh) {
-          return sessionFromIdToken(fresh.idToken);
+          return sessionFromTokens(fresh);
         },
         function () {
           clearTokens();
@@ -190,7 +261,7 @@
         },
       );
     }
-    return Promise.resolve(sessionFromIdToken(tokens.idToken));
+    return Promise.resolve(sessionFromTokens(tokens));
   }
 
   function readJsonBody(input, init) {

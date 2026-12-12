@@ -53,6 +53,8 @@ interface JwtClaims {
   locale?: string;
   realm_access?: { roles?: string[] };
   resource_access?: Record<string, { roles?: string[] }>;
+  /** Privilèges Egen exposés par un protocol mapper Keycloak (strings ou objets {uuid,name,display}). */
+  privileges?: unknown;
   [key: string]: unknown;
 }
 
@@ -96,12 +98,71 @@ async function requestTokens(provider: OidcProviderConfig, params: Record<string
   };
 }
 
-function sessionFromIdToken(idToken: string | null, usernameHint?: string): Session {
-  const claims = (idToken ? decodeJwtPayload(idToken) : null) ?? {};
+/**
+ * Rôles realm qui confèrent le statut super-utilisateur. La policy par défaut
+ * (`esm-api/access-policy`) ne reconnaît que le rôle « System Developer » ; on
+ * l'injecte donc dans `user.roles` quand le token porte `admin` ou
+ * « System Developer » — les deux sont des rôles realm standards Keycloak.
+ */
+const SUPERUSER_ROLE = 'System Developer';
+const SUPERUSER_ROLE_ALIASES = new Set([SUPERUSER_ROLE, 'admin']);
+
+/** Préfixe des rôles realm mappés en privilèges Egen (`priv:View Entities` → `View Entities`). */
+const PRIVILEGE_ROLE_PREFIX = 'priv:';
+
+function normalizePrivilege(value: unknown): { uuid: string; name: string; display: string } | null {
+  if (typeof value === 'string' && value) {
+    return { uuid: value, name: value, display: value };
+  }
+  if (value && typeof value === 'object') {
+    const v = value as Record<string, unknown>;
+    const display = typeof v.display === 'string' ? v.display : typeof v.name === 'string' ? v.name : null;
+    if (display) {
+      const name = typeof v.name === 'string' ? v.name : display;
+      const uuid = typeof v.uuid === 'string' ? v.uuid : display;
+      return { uuid, name, display };
+    }
+  }
+  return null;
+}
+
+/**
+ * Construit la session à partir des jetons OIDC. L'id_token ne porte que les
+ * claims d'identité ; `realm_access`/`resource_access`/`privileges` vivent dans
+ * l'access_token — on fusionne donc les claims des deux.
+ */
+function sessionFromTokens(tokens: Pick<OidcTokenSet, 'idToken' | 'accessToken'>, usernameHint?: string): Session {
+  const idClaims = tokens.idToken ? decodeJwtPayload(tokens.idToken) : null;
+  const accessClaims = tokens.accessToken ? decodeJwtPayload(tokens.accessToken) : null;
+  const claims = idClaims ?? accessClaims ?? {};
+  const allClaims = [idClaims, accessClaims].filter((c): c is JwtClaims => c !== null);
+
   const username = claims.preferred_username ?? claims.email ?? usernameHint ?? 'user';
   const display = claims.name ?? username;
-  const roles = claims.realm_access?.roles ?? [];
   const sub = claims.sub ?? username;
+
+  // Rôles : union des realm_access des deux jetons, dédupliqués.
+  const roleNames = [...new Set(allClaims.flatMap((c) => c.realm_access?.roles ?? []))];
+  const isSuperUser = roleNames.some((role) => SUPERUSER_ROLE_ALIASES.has(role));
+  const roleDisplays = isSuperUser && !roleNames.includes(SUPERUSER_ROLE) ? [...roleNames, SUPERUSER_ROLE] : roleNames;
+
+  // Privilèges : claim `privileges` (protocol mapper Keycloak) + rôles realm
+  // préfixés `priv:` (convention sans configuration côté fournisseur).
+  const privileges: Array<{ uuid: string; name: string; display: string }> = [];
+  for (const claim of allClaims) {
+    const raw = claim.privileges;
+    for (const item of Array.isArray(raw) ? raw : []) {
+      const privilege = normalizePrivilege(item);
+      if (privilege) privileges.push(privilege);
+    }
+  }
+  for (const role of roleNames) {
+    if (role.startsWith(PRIVILEGE_ROLE_PREFIX)) {
+      const displayName = role.slice(PRIVILEGE_ROLE_PREFIX.length);
+      if (displayName) privileges.push({ uuid: displayName, name: displayName, display: displayName });
+    }
+  }
+  const uniquePrivileges = [...new Map(privileges.map((p) => [p.display, p])).values()];
 
   const localeOverride = (() => {
     try {
@@ -126,11 +187,11 @@ function sessionFromIdToken(idToken: string | null, usernameHint?: string): Sess
       allowedLocales: ['fr', 'en'],
       userProperties: null,
       person: { uuid: sub, display, links: [] },
-      privileges: [],
-      roles: roles.map((role) => ({ uuid: role, display: role, name: role, links: [] })),
+      privileges: uniquePrivileges,
+      roles: roleDisplays.map((role) => ({ uuid: role, display: role, name: role, links: [] })),
       retired: false,
       allRoles: [],
-      allPrivileges: [],
+      allPrivileges: uniquePrivileges,
     },
   };
 }
@@ -171,7 +232,7 @@ export async function oidcPasswordLogin(
       postLogoutRedirectUri: provider.postLogoutRedirectUri,
     },
   });
-  return injectSession(sessionFromIdToken(tokens.idToken, username));
+  return injectSession(sessionFromTokens(tokens, username));
 }
 
 // Anti-recouvrement : le watchdog, le refresh à l'expiration de l'access token
@@ -311,7 +372,7 @@ async function currentOidcSession(provider: OidcProviderConfig): Promise<Session
       return LOGGED_OUT_SESSION as Session;
     }
   }
-  return sessionFromIdToken(tokens.idToken);
+  return sessionFromTokens(tokens);
 }
 
 async function readJsonBody(input: RequestInfo | URL, init?: RequestInit): Promise<Record<string, unknown> | null> {
@@ -409,7 +470,7 @@ async function installOidcAuth(provider: OidcProviderConfig): Promise<void> {
       return;
     }
   }
-  injectSession(sessionFromIdToken(current.idToken));
+  injectSession(sessionFromTokens(current));
 }
 
 /**

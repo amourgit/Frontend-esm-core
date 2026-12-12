@@ -41,6 +41,54 @@ ENV EGEN_API_URL=${EGEN_API_URL} \
     EGEN_CONFIG_FILE=egen-config.json \
     NODE_ENV=production
 
+# Variables de build lues À L'INTÉGRATION par rspack/dotenv (le .env racine est
+# exclu du contexte — .dockerignore — car il contient des secrets : clé IA,
+# mots de passe E2E…). Les valeurs sont injectées par docker compose depuis
+# deploy/prod/.env via build.args (voir docker-compose.yml). Sans args, les
+# défauts du framework s'appliquent (locale en, titre « Egen », marque neutre…).
+ARG EGEN_ESM_DEFAULT_LOCALE=""
+ARG EGEN_PAGE_TITLE=""
+ARG EGEN_BRAND_DIR=""
+ARG EGEN_PROXY_TARGET=""
+ARG EGEN_OFFLINE=""
+ARG EGEN_DEV_NO_AUTH=""
+ARG EGEN_CTX_MODE=""
+ARG EGEN_CTX_DEFAULT_SPACE_NAME=""
+ARG EGEN_CTX_DEFAULT_SITE_NAME=""
+ENV EGEN_ENV=production \
+    EGEN_ESM_DEFAULT_LOCALE=${EGEN_ESM_DEFAULT_LOCALE} \
+    EGEN_PAGE_TITLE=${EGEN_PAGE_TITLE} \
+    EGEN_BRAND_DIR=${EGEN_BRAND_DIR} \
+    EGEN_PROXY_TARGET=${EGEN_PROXY_TARGET} \
+    EGEN_OFFLINE=${EGEN_OFFLINE} \
+    EGEN_DEV_NO_AUTH=${EGEN_DEV_NO_AUTH} \
+    EGEN_CTX_MODE=${EGEN_CTX_MODE} \
+    EGEN_CTX_DEFAULT_SPACE_NAME=${EGEN_CTX_DEFAULT_SPACE_NAME} \
+    EGEN_CTX_DEFAULT_SITE_NAME=${EGEN_CTX_DEFAULT_SITE_NAME}
+
+# Le .env racine est exclu du contexte (.dockerignore — il contient des secrets).
+# On en régénère un minimal ici : rspack.config.js et apparentés le lisent via
+# dotenv à la racine du dépôt. Indispensable car turbo (mode strict) ne transmet
+# aux tasks que les variables déclarées dans turbo.json — les autres EGEN_* sont
+# filtrées avant d'atteindre rspack. Seules les variables non secrètes transmises
+# en build args y figurent ; le reste du .env (clés API, mots de passe) n'entre
+# jamais dans l'image.
+RUN printf '%s\n' \
+    "EGEN_ENV=production" \
+    "EGEN_API_URL=${EGEN_API_URL}" \
+    "EGEN_SPA_PATH=${EGEN_SPA_PATH}" \
+    "EGEN_PUBLIC_PATH=${EGEN_PUBLIC_PATH}" \
+    "EGEN_ESM_DEFAULT_LOCALE=\"${EGEN_ESM_DEFAULT_LOCALE}\"" \
+    "EGEN_PAGE_TITLE=\"${EGEN_PAGE_TITLE}\"" \
+    "EGEN_BRAND_DIR=\"${EGEN_BRAND_DIR}\"" \
+    "EGEN_PROXY_TARGET=\"${EGEN_PROXY_TARGET}\"" \
+    "EGEN_OFFLINE=\"${EGEN_OFFLINE}\"" \
+    "EGEN_DEV_NO_AUTH=\"${EGEN_DEV_NO_AUTH}\"" \
+    "EGEN_CTX_MODE=\"${EGEN_CTX_MODE}\"" \
+    "EGEN_CTX_DEFAULT_SPACE_NAME=\"${EGEN_CTX_DEFAULT_SPACE_NAME}\"" \
+    "EGEN_CTX_DEFAULT_SITE_NAME=\"${EGEN_CTX_DEFAULT_SITE_NAME}\"" \
+    > .env
+
 # external-apps.json référence des URL locales (http://localhost:…) injoignables
 # pendant le build : le verrou external-apps/ est déjà commité, on saute la
 # resynchronisation et le contrôle distant. Sans effet à l'exécution.

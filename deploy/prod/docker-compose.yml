@@ -4,10 +4,22 @@ services:
       context: ../..
       dockerfile: deploy/prod/Dockerfile
       args:
-        # Doivent correspondre aux valeurs de ../../.env (chemins bakés dans les bundles)
-        EGEN_API_URL: /egen
-        EGEN_SPA_PATH: /egen
-        EGEN_PUBLIC_PATH: /egen
+        # Variables de build bakées dans les bundles (locale, titre, marque,
+        # chemins). Interpolées depuis .env (deploy/prod/.env) — le .env racine
+        # est exclu du contexte Docker car il contient des secrets.
+        NPM_AUTH_TOKEN: ${NPM_AUTH_TOKEN:-}
+        EGEN_API_URL: ${EGEN_API_URL}
+        EGEN_SPA_PATH: ${EGEN_SPA_PATH}
+        EGEN_PUBLIC_PATH: ${EGEN_PUBLIC_PATH}
+        EGEN_ESM_DEFAULT_LOCALE: ${EGEN_ESM_DEFAULT_LOCALE}
+        EGEN_PAGE_TITLE: ${EGEN_PAGE_TITLE}
+        EGEN_BRAND_DIR: ${EGEN_BRAND_DIR}
+        EGEN_PROXY_TARGET: ${EGEN_PROXY_TARGET}
+        EGEN_OFFLINE: ${EGEN_OFFLINE}
+        EGEN_DEV_NO_AUTH: ${EGEN_DEV_NO_AUTH}
+        EGEN_CTX_MODE: ${EGEN_CTX_MODE}
+        EGEN_CTX_DEFAULT_SPACE_NAME: ${EGEN_CTX_DEFAULT_SPACE_NAME}
+        EGEN_CTX_DEFAULT_SITE_NAME: ${EGEN_CTX_DEFAULT_SITE_NAME}
     image: egen-core:prod
     container_name: egen-core
     restart: unless-stopped

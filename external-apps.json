@@ -151,7 +151,7 @@
       "config": {}
     },
     {
-      "url": "http://localhost:5678",
+      "url": "http://n8n.egen.com",
       "grants": {
         "notifications": false,
         "events": false,
