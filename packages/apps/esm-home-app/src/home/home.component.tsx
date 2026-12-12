@@ -12,7 +12,6 @@ import styles from './home.module.css';
 //
 //    10-40  esm-informations-app   À la une · Actualités · Annonces · Événements à venir
 //    50     esm-annuaire-app       Annuaire
-//    60     esm-sites-app          Nos sites
 //    90     esm-home-app           Nous suivre
 //
 //  Toutes reposent sur le squelette `Section` du framework. `SectionSlot` active les

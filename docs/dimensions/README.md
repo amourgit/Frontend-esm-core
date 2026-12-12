@@ -29,8 +29,7 @@ Configuration (module `@egen/esm-dimensions-app`) :
       { "id": "extranet", "templateId": "spaces", "version": "1.0.0", "name": "Extranet" },
       { "id": "dsi", "templateId": "sites", "version": "1.0.0", "name": "DSI", "parentId": "intranet" }
     ],
-    "defaults": { "spaces": "intranet" },
-    "system": { "routes": { "sites": "${egenSpaBase}/sites/{instanceId}/applications" } }
+    "defaults": { "spaces": "intranet" }
   }
 }
 ```
