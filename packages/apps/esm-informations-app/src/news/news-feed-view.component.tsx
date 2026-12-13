@@ -5,7 +5,13 @@ import { type NewsArticle } from '../components/article-card.component';
 import { ArticleCardList } from '../components/article-card-list.component';
 import { NewsArticleReaderModal } from './news-article-reader-modal.component';
 import { type AudienceFilter, matchesAudience } from '../audience/audience';
-import { FilterBar, useFilterSchema, matchesFilters, type Filter, type FilterSchema } from '@egen/ui-kit/internal';
+import {
+  FilterBar,
+  useFilterSchema,
+  createFilterPredicate,
+  type Filter,
+  type FilterSchema,
+} from '@egen/ui-kit/internal';
 
 export const ALL_NEWS_ARTICLES: NewsArticle[] = [
   {
@@ -254,6 +260,7 @@ export function NewsFeedView({ onShowNotification, audience = 'all' }: NewsFeedV
 
   // Filter articles based on text search & FilterBar criteria
   const filteredArticles = useMemo(() => {
+    const matchesActiveFilters = createFilterPredicate(filters, NEWS_FILTER_SCHEMA, getNewsArticleFieldValue);
     return ALL_NEWS_ARTICLES.filter((art) => {
       if (!matchesAudience(art, audience)) return false;
 
@@ -266,7 +273,7 @@ export function NewsFeedView({ onShowNotification, audience = 'all' }: NewsFeedV
 
       if (!matchesSearch) return false;
 
-      return matchesFilters(art, filters, NEWS_FILTER_SCHEMA, getNewsArticleFieldValue);
+      return matchesActiveFilters(art);
     });
   }, [searchQuery, filters, audience]);
 

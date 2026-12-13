@@ -1439,6 +1439,32 @@ function engineFor(conditions: FilterCondition[]): MatchingEngine {
 }
 
 /**
+ * Prépare le filtre UNE fois, puis retourne la fonction qui teste chaque élément. À utiliser pour filtrer une liste :
+ * `const matches = createFilterPredicate(filters, schema, getValue); liste.filter(matches)`.
+ */
+export function createFilterPredicate<T>(
+  filters: Filter[],
+  schema: FilterSchema,
+  getValue: (item: T, fieldId: string) => unknown,
+): (item: T) => boolean {
+  const conditions = filters
+    .filter((f) => isFilterReady(f.operator, f.values))
+    .map((f) => {
+      const type = schema.fields.find((field) => field.id === f.field)?.type;
+      const fieldType: FilterFieldType = type === 'boolean' || type === undefined ? 'select' : type;
+      return { field: f.field, fieldType, operator: f.operator, values: f.values };
+    });
+  if (!conditions.length) return () => true;
+  const engine = engineFor(conditions);
+  const keys = conditions.map((_, index) => `f${index}`);
+  return (item: T) => {
+    const input: Record<string, { raw: unknown }> = {};
+    for (let i = 0; i < conditions.length; i++) input[keys[i]] = { raw: getValue(item, conditions[i].field) };
+    return engine.test(input).outcome === 'matched';
+  };
+}
+
+/**
  * Applique une liste de `Filter[]` (issue de <FilterBar>) à un item
  * quelconque, via un simple accesseur `getValue(item, fieldId)` fourni par
  * l'appelant : ce moteur ne connaît donc jamais la forme réelle du contenu
@@ -1451,16 +1477,7 @@ export function matchesFilters<T>(
   schema: FilterSchema,
   getValue: (item: T, fieldId: string) => unknown,
 ): boolean {
-  const conditions = filters
-    .filter((f) => isFilterReady(f.operator, f.values))
-    .map((f) => {
-      const type = schema.fields.find((field) => field.id === f.field)?.type;
-      const fieldType: FilterFieldType = type === 'boolean' || type === undefined ? 'select' : type;
-      return { field: f.field, fieldType, operator: f.operator, values: f.values };
-    });
-  if (!conditions.length) return true;
-  const input = Object.fromEntries(conditions.map((c, i) => [`f${i}`, { raw: getValue(item, c.field) }]));
-  return engineFor(conditions).test(input).outcome === 'matched';
+  return createFilterPredicate(filters, schema, getValue)(item);
 }
 
 /* ============================================================================

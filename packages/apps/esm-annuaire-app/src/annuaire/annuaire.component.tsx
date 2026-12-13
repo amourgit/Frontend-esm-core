@@ -45,7 +45,7 @@ import {
   FilterBar,
   playXboxSound,
   useFilterSchema,
-  matchesFilters,
+  createFilterPredicate,
   type Filter,
   type FilterSchema,
 } from '@egen/ui-kit/internal';
@@ -780,6 +780,7 @@ export function AnnuairePage({ onShowNotification, employees: employeesProp, onR
 
   // Filtrage combiné : Recherche libre + Pilules Sites + Alphabétique + FilterBar
   const filteredEmployees = useMemo(() => {
+    const matchesActiveFilters = createFilterPredicate(filters, filterSchema, getDirectoryEmployeeFieldValue);
     const tokens = normalizeText(searchQuery).split(/\s+/).filter(Boolean);
     const activeSite =
       selectedSitePill === 'all' ? null : (DIRECTORY_SITES.find((s) => s.id === selectedSitePill) ?? null);
@@ -796,7 +797,7 @@ export function AnnuairePage({ onShowNotification, employees: employeesProp, onR
         if (tokens.length > 0 && !tokens.every((tok) => haystack.includes(tok))) return false;
 
         // 4. Évaluation du composant de filtre de référence (FilterBar)
-        return matchesFilters(emp, filters, filterSchema, getDirectoryEmployeeFieldValue);
+        return matchesActiveFilters(emp);
       })
       .map(({ emp }) => emp);
   }, [index, selectedSitePill, selectedLetter, searchQuery, filters, filterSchema]);

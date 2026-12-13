@@ -6,7 +6,13 @@ import { EventCard } from './event-card.component';
 import { EventDetailsModal } from './event-details-modal.component';
 import { type AudienceFilter, matchesAudience } from '../audience/audience';
 import { playXboxSound } from '@egen/ui-kit/internal';
-import { FilterBar, useFilterSchema, matchesFilters, type Filter, type FilterSchema } from '@egen/ui-kit/internal';
+import {
+  FilterBar,
+  useFilterSchema,
+  createFilterPredicate,
+  type Filter,
+  type FilterSchema,
+} from '@egen/ui-kit/internal';
 
 export const EVENTS_FILTER_SCHEMA: FilterSchema = {
   fields: [
@@ -144,6 +150,7 @@ export function EventsSection({
 
   // Filter events matching text search & dynamic FilterBar schema
   const filteredEvents = useMemo(() => {
+    const matchesActiveFilters = createFilterPredicate(filters, EVENTS_FILTER_SCHEMA, getEventFieldValue);
     let result = ALL_EVENTS.filter((ev) => {
       if (!matchesAudience(ev, audience)) return false;
 
@@ -167,7 +174,7 @@ export function EventsSection({
       }
 
       // 3. Dynamic FilterBar criteria evaluation
-      return matchesFilters(ev, filters, EVENTS_FILTER_SCHEMA, getEventFieldValue);
+      return matchesActiveFilters(ev);
     });
 
     if (limit && limit > 0) {

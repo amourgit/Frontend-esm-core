@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { evaluateFilter, isFilterReady, matchesFilters } from './filter-bar.component';
+import { createFilterPredicate, evaluateFilter, isFilterReady, matchesFilters } from './filter-bar.component';
 
 const types = ['text', 'number', 'date', 'select', 'boolean'] as const;
 const operators = [
@@ -74,5 +74,20 @@ describe('matchesFilters passe par le moteur sans changer les décisions', () =>
               diff.push(`${type} ${operator} ${String(item)} ${JSON.stringify(value)}: ${before} -> ${after}`);
           }
     expect(diff.length + ' écarts : ' + diff.slice(0, 12).join(' | ')).toBe('0 écarts : ');
+  });
+});
+
+describe('createFilterPredicate', () => {
+  const schema = { fields: [{ id: 'age', type: 'number' }] } as never;
+  const getValue = (row: { age: number | null }) => row.age;
+
+  it('prépare une fois et teste chaque élément', () => {
+    const filters = [{ id: '1', field: 'age', operator: 'gte', values: ['0'] }] as never;
+    const rows = [{ age: 5 }, { age: null }, { age: -1 }];
+    expect(rows.filter(createFilterPredicate(filters, schema, getValue))).toEqual([{ age: 5 }, { age: null }]);
+  });
+
+  it('laisse tout passer sans filtre prêt', () => {
+    expect(createFilterPredicate([], schema, getValue)({ age: null })).toBe(true);
   });
 });
