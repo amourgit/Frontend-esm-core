@@ -4,6 +4,7 @@ import type { Command, Kind } from './commands';
 import { type Composition, DEVICES, levelRef, VALIDATORS } from './model';
 import { TEMPLATES } from './templates';
 import { findNode, flatten, type TreeNode } from './tree';
+import { holdKey, saveDragShortcut, shortcutLabel } from '../shortcuts/drag-shortcut';
 import styles from './composition.module.css';
 
 export interface Selection {
@@ -21,6 +22,7 @@ export interface ToolboxProps {
   canUndo: boolean;
   canRedo: boolean;
   editing: boolean;
+  shortcut: string[];
   error: string | null;
   run: (command: Command, coalesce?: string) => void;
   /** Sélection multiple (`genre:id`). */
@@ -108,6 +110,53 @@ const Choice: React.FC<{
     </select>
   </label>
 );
+
+/** Enregistre un nouveau raccourci : on maintient les touches voulues, puis on en relâche une. Échap annule. */
+const ShortcutSetting: React.FC<{ shortcut: string[] }> = ({ shortcut }) => {
+  const [recording, setRecording] = useState(false);
+  useEffect(() => {
+    if (!recording) return;
+    let keys = new Set<string>();
+    const stop = (event: KeyboardEvent) => {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    };
+    const onDown = (event: KeyboardEvent) => {
+      stop(event);
+      if (event.key === 'Escape') return setRecording(false);
+      keys = holdKey(keys, event);
+    };
+    const onUp = (event: KeyboardEvent) => {
+      stop(event);
+      if (!keys.size) return;
+      saveDragShortcut([...keys]);
+      setRecording(false);
+    };
+    // En capture sur `window` : Échap ne doit pas fermer la boîte pendant l'enregistrement.
+    window.addEventListener('keydown', onDown, true);
+    window.addEventListener('keyup', onUp, true);
+    return () => {
+      window.removeEventListener('keydown', onDown, true);
+      window.removeEventListener('keyup', onUp, true);
+    };
+  }, [recording]);
+  return (
+    <details>
+      <summary>Raccourci de déplacement</summary>
+      <p>
+        Maintenez <strong>{shortcutLabel(shortcut)}</strong> puis glissez un niveau, une région ou une option.
+      </p>
+      <div className={styles.row}>
+        <button type="button" aria-pressed={recording} onClick={() => setRecording((r) => !r)}>
+          {recording ? 'Appuyez sur les touches…' : 'Modifier'}
+        </button>
+        <button type="button" onClick={() => saveDragShortcut(null)}>
+          Rétablir le raccourci d’origine
+        </button>
+      </div>
+    </details>
+  );
+};
 
 const sizeHint = 'auto, fit-content, 12rem, 40%…';
 
@@ -285,7 +334,7 @@ export const Toolbox: React.FC<ToolboxProps> = (props) => {
             type="button"
             onClick={() => {
               run({
-                type: 'group',
+                type: 'gather',
                 nodes: props.picked.map((key) => {
                   const i = key.indexOf(':');
                   return { kind: key.slice(0, i) as 'region' | 'item', id: key.slice(i + 1) };
@@ -294,7 +343,7 @@ export const Toolbox: React.FC<ToolboxProps> = (props) => {
               props.clearPicked();
             }}
           >
-            Regrouper la sélection ({props.picked.length})
+            Réunir dans une région ({props.picked.length})
           </button>
           <button type="button" onClick={props.clearPicked}>
             Désélectionner
@@ -601,6 +650,8 @@ export const Toolbox: React.FC<ToolboxProps> = (props) => {
           )}
         </div>
       </details>
+
+      <ShortcutSetting shortcut={props.shortcut} />
 
       <details>
         <summary>Importer ou exporter</summary>

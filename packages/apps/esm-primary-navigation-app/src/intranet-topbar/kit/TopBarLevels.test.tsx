@@ -240,4 +240,58 @@ describe('<TopBarLevels>', () => {
     click('Afficher tools');
     expect(levels()).toEqual(['top', 'tools']);
   });
+
+  describe('déplacement au raccourci', () => {
+    const armed = () => document.querySelector('[data-tb-armed]');
+    const altRight = { code: 'AltRight', key: 'AltGraph' };
+
+    it('s’arme avec l’Alt droit seulement, et se désarme au relâchement ou à la perte de focus', () => {
+      declare('a', 'top');
+      renderBar();
+      fireEvent.keyDown(document, { code: 'AltLeft', key: 'Alt' });
+      expect(armed()).not.toBeInTheDocument();
+      fireEvent.keyUp(document, { code: 'AltLeft', key: 'Alt' });
+      fireEvent.keyDown(document, altRight);
+      expect(armed()).toBeInTheDocument();
+      fireEvent.keyUp(document, altRight);
+      expect(armed()).not.toBeInTheDocument();
+      fireEvent.keyDown(document, altRight);
+      act(() => void window.dispatchEvent(new Event('blur')));
+      expect(armed()).not.toBeInTheDocument();
+    });
+
+    it('Échap ne désarme pas le raccourci encore maintenu', () => {
+      declare('a', 'top');
+      renderBar();
+      fireEvent.keyDown(document, altRight);
+      fireEvent.keyDown(document, { code: 'Escape', key: 'Escape' });
+      expect(armed()).toBeInTheDocument();
+    });
+
+    it('ne s’arme jamais pendant une saisie ni avec une autre touche', () => {
+      declare('a', 'top');
+      renderBar();
+      const input = document.body.appendChild(document.createElement('input'));
+      fireEvent.keyDown(input, altRight);
+      expect(armed()).not.toBeInTheDocument();
+      fireEvent.keyDown(document, altRight);
+      fireEvent.keyDown(document, { code: 'KeyE', key: '€' });
+      expect(armed()).not.toBeInTheDocument();
+      input.remove();
+    });
+
+    it('le raccourci se change depuis la boîte à outils', () => {
+      declare('a', 'top');
+      renderBar({ dragShortcut: ['ShiftRight'] });
+      fireEvent.keyDown(document, { code: 'ShiftRight', key: 'Shift' });
+      expect(armed()).toBeInTheDocument();
+      fireEvent.keyUp(document, { code: 'ShiftRight', key: 'Shift' });
+      rightClick('[data-tb-level="top"]');
+      click('Modifier');
+      fireEvent.keyDown(window, { code: 'ControlRight', key: 'Control' });
+      fireEvent.keyUp(window, { code: 'ControlRight', key: 'Control' });
+      fireEvent.keyDown(document, { code: 'ControlRight', key: 'Control' });
+      expect(armed()).toBeInTheDocument();
+    });
+  });
 });

@@ -26,7 +26,7 @@ export type Command =
   | { type: 'createRegion'; parent: string; settings?: NodeSettings }
   | { type: 'wrap'; kind: 'region' | 'item'; id: string }
   /** Réunit plusieurs éléments dans une nouvelle région, à la place du premier. */
-  | { type: 'group'; nodes: Array<{ kind: 'region' | 'item'; id: string }> }
+  | { type: 'gather'; nodes: Array<{ kind: 'region' | 'item'; id: string }> }
   /** Retire la région ; son contenu remonte à sa place dans le parent. */
   | { type: 'removeRegion'; id: string }
   | { type: 'duplicateRegion'; id: string }
@@ -158,7 +158,7 @@ export function applyCommand(command: Command, context: CommandContext): Command
       renumber(wrapper, [{ kind: command.kind, id: command.id }]);
       return done();
     }
-    case 'group': {
+    case 'gather': {
       const current = tree();
       const picked = command.nodes.map((n) => `${n.kind}:${n.id}`);
       // Ordre affiché ; un élément déjà contenu dans une région sélectionnée la suit.
@@ -236,7 +236,13 @@ export function applyCommand(command: Command, context: CommandContext): Command
       return done();
     }
     case 'reorderLevels': {
-      user.levelOrder = command.order.filter(isLevelId);
+      const order = command.order.filter(isLevelId);
+      // Un niveau masqué (absent de l'affichage) garde sa place, après son prédécesseur.
+      const previous = user.levelOrder ?? base.levelOrder ?? [];
+      previous.forEach((level, i) => {
+        if (!order.includes(level)) order.splice(order.indexOf(previous[i - 1]) + 1, 0, level);
+      });
+      user.levelOrder = order;
       return done();
     }
     case 'applyTemplate': {

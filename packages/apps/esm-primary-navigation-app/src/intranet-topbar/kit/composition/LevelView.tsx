@@ -9,6 +9,8 @@ export interface ViewProps {
   hosts: Hosts;
   device: Device;
   editing: boolean;
+  /** Le raccourci de déplacement est maintenu : on montre les poignées. */
+  armed: boolean;
   /** La recherche occupe la première rangée en mobile. */
   takeover: boolean;
   isPersistent: (id: string) => boolean;
@@ -32,6 +34,9 @@ const separator = (value?: string) =>
   ].join(' ');
 
 const ResizeHandle = () => <span data-tb-resize="" aria-hidden="true" className={styles.resize} />;
+
+/** Poignée : saisit la boîte même quand son contenu la recouvre entièrement. */
+const Grip = () => <span data-tb-grip="" aria-hidden="true" className={styles.grip} />;
 
 const Children: React.FC<ViewProps & { nodes: TreeNode[] }> = ({ nodes, ...view }) => (
   <>
@@ -75,7 +80,7 @@ const Region: React.FC<ViewProps & { node: TreeNode; ghost: boolean }> = ({ node
   }, [open]);
   const { settings } = node;
   // En affichage, une région vide et sans taille n'occupe rien.
-  if (!view.editing && !hasContent(node) && !sized(node)) return null;
+  if (!view.editing && !view.armed && !hasContent(node) && !sized(node)) return null;
   const collapsed =
     !view.editing && (settings.collapse === 'always' || (settings.collapse === 'mobile' && view.device === 'mobile'));
   const content = <Children nodes={node.children} {...view} />;
@@ -107,6 +112,7 @@ const Region: React.FC<ViewProps & { node: TreeNode; ghost: boolean }> = ({ node
         content
       )}
       {view.editing && <ResizeHandle />}
+      {view.armed && <Grip />}
     </div>
   );
 };
@@ -139,6 +145,7 @@ export const LevelView: React.FC<
       </div>
       <Children nodes={node.children} {...view} />
       {view.editing && <ResizeHandle />}
+      {view.armed && <Grip />}
     </div>
   );
 };
