@@ -1,5 +1,11 @@
 # @egen/ui-kit
 
+## 0.7.0
+
+### Minor Changes
+
+- ecd2e13: `createFilterPredicate` : le jeu de filtres est préparé une seule fois par liste, au lieu d'une fois par élément.
+
 ## 0.6.0
 
 ### Minor Changes
