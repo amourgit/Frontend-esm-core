@@ -13,7 +13,6 @@
         "topbar": {
           "level": "main",
           "rank": 10,
-          "region": "right",
           "order": 10
         }
       }

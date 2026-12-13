@@ -6,12 +6,12 @@ import { SupremeIntranetTopBar } from '../../intranet-topbar/components/shell/Su
 //
 //  La TopBar vit ENTIÈREMENT dans cette app (`src/intranet-topbar`) : elle ne
 //  dépend plus du composant `TopBar` / `TopBarIconButton` / `TopBarAvatar` du
-//  framework. Une pile de niveaux que les APPS déclarent (nom, rang), chacun fait de
-//  trois régions : gauche · centre · droite. N'importe quelle app y place des composants
-//  par le slot neutre `topbar-slot` + `meta.topbar` (voir kit/regions.ts, kit/placement.ts).
+//  framework. Une pile de niveaux que les APPS proposent (nom, rang), chacun fait de
+//  régions imbriquées définies par la composition. N'importe quelle app y place des composants
+//  par le slot neutre `topbar-slot` + `meta.topbar` (voir kit/placement.ts, kit/composition/).
 //
 //  Elle ne contient AUCUN élément : tout ce qui s'affiche est injecté par des apps (logo, Espace/Site, recherche, langue,
-//  lanceur, thème, horloge, panneau latéral, navigation…), chacune déclarant son niveau et sa place dans `meta.topbar`.
+//  lanceur, thème, horloge, panneau latéral, navigation…), chacune proposant son niveau dans `meta.topbar`.
 // =============================================================================
 
 /** Publie la hauteur réelle de la TopBar (tous niveaux confondus) dans `--egen-topnav-height`. */

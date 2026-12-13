@@ -1,4 +1,5 @@
 import { Type, validator, validators } from '@egen-civitas/esm-framework';
+import defaultComposition from './default-composition.json';
 import { offsetMinutes } from './intranet-topbar/kit/transient-time';
 
 export const configSchema = {
@@ -40,7 +41,7 @@ export const configSchema = {
         _elements: { _type: Type.String },
         _default: [],
         _description:
-          'Level names that are never rendered. Their content is shown on the previous rendered level of the stack, same region. The first level of the stack cannot be hidden.',
+          'Level names that are never rendered. Their content is shown on the previous rendered level of the stack, in its default region. The first level of the stack cannot be hidden.',
       },
       keep: {
         _type: Type.Array,
@@ -54,6 +55,17 @@ export const configSchema = {
         _description:
           'Maximum number of rendered TopBar levels. Content of the levels beyond this maximum is shown on the last rendered level.',
       },
+    },
+    layout: {
+      _type: Type.Object,
+      _default: defaultComposition,
+      _description:
+        'Base composition of the TopBar: { levels, regions, items, levelOrder? }. Each region has a `parent` (another region id or `@<level>`) and an `order`; each item (extension id) may set `parent` and `order`. Users customise on top of it (right click on the TopBar). The toolbox "Export" produces this document.',
+    },
+    customizable: {
+      _type: Type.Boolean,
+      _default: true,
+      _description: 'Whether users may rearrange the TopBar. When false, only `layout` applies.',
     },
     announcements: {
       requireOffset: {
@@ -84,6 +96,8 @@ export type ConfigSchema = {
   };
   topbar: {
     levels: { order: string[]; hidden: string[]; keep: string[]; max: number };
+    layout: Record<string, unknown>;
+    customizable: boolean;
     announcements: { requireOffset: boolean; defaultOffset: string };
   };
 };

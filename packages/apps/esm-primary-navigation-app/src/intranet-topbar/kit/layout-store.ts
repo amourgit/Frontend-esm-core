@@ -1,7 +1,6 @@
 import { getGlobalStore, useStore } from '@egen-civitas/esm-framework';
 import { useMemo } from 'react';
 import { useActiveAppModules } from '../hooks/useActiveAppModules';
-import type { TopBarRegionKey } from './regions';
 
 // =============================================================================
 //  LAYOUT DE LA TOPBAR — personnalisation par l'app montée
@@ -11,20 +10,20 @@ import type { TopBarRegionKey } from './regions';
 //    import { getGlobalStore } from '@egen-civitas/esm-framework';
 //    const store = getGlobalStore('egen-topbar-layout', { claims: {} });
 //    store.setState((s) => ({ claims: { ...s.claims, '@mon-org/esm-annuaire-app': {
-//      regions: { 'primary:left': { hideGlobal: true }, 'primary:right': { only: ['topbar-navigation'] } },   // page « détail »
+//      items: { primary: { hideGlobal: true } },   // page « détail »
 //      levels: { keep: ['promo'], hide: ['secondary'], background: { primary: 'linear-gradient(90deg,#0f172a,#134e4a)' } },
 //    } } }));
 //    // …et retirer la clé de l'app au démontage de la page.
 //
-//  Store global du framework (nom `egen-topbar-layout`) : utilisable depuis toute app, sans dépendance de code.
-//  Les règles d'une app ne valent QUE tant qu'elle est active. Une règle de région vise la région où le contenu est
-//  DÉCLARÉ (`promo:right`), même si ce contenu est affiché sur un autre niveau parce que `promo` n'est pas rendu.
+//  Store global du framework (nom `egen-topbar-layout`). Les règles d'une app ne valent QUE tant qu'elle est active,
+//  et visent le niveau où l'option est DÉCLARÉE. Ce sont des règles de DÉVELOPPEUR : l'utilisateur, lui, organise
+//  et masque via la composition (composition/).
 // =============================================================================
 
 export const TOPBAR_LAYOUT_STORE = 'egen-topbar-layout';
 
-export interface TopBarRegionRule {
-  /** Masque toute la région. */
+export interface TopBarItemRule {
+  /** Masque toutes les options du niveau. */
   hidden?: boolean;
   /** N'affiche QUE ces extensions (par `name`, tel que déclaré dans `routes.json`). */
   only?: string[];
@@ -44,8 +43,8 @@ export interface TopBarLevelsRule {
 }
 
 export interface TopBarLayout {
-  /** Clé `<niveau>:<région>` (ex. `primary:right`). */
-  regions?: Partial<Record<TopBarRegionKey, TopBarRegionRule>>;
+  /** Règles par niveau déclaré. */
+  items?: Record<string, TopBarItemRule>;
   levels?: TopBarLevelsRule;
 }
 
@@ -67,8 +66,8 @@ export function applyTopBarLayout(owner: string, layout: TopBarLayout): () => vo
     });
 }
 
-/** Vrai si une extension (`name`) peut s'afficher sous la règle d'une région. */
-export function isAllowedByRule(id: string, isGlobal: boolean, rule: TopBarRegionRule): boolean {
+/** Vrai si une extension (`name`) peut s'afficher sous la règle d'un niveau. */
+export function isAllowedByRule(id: string, isGlobal: boolean, rule: TopBarItemRule): boolean {
   if (rule.hidden) return false;
   if (rule.only && !rule.only.includes(id)) return false;
   if (rule.hide?.includes(id)) return false;
@@ -77,8 +76,8 @@ export function isAllowedByRule(id: string, isGlobal: boolean, rule: TopBarRegio
 }
 
 /** Fusion de règles : masquages cumulés, `only` croisés, drapeaux en OU. */
-export function mergeRules(rules: TopBarRegionRule[]): TopBarRegionRule {
-  return rules.reduce<TopBarRegionRule>((acc, r) => {
+export function mergeRules(rules: TopBarItemRule[]): TopBarItemRule {
+  return rules.reduce<TopBarItemRule>((acc, r) => {
     const only = r.only ? (acc.only ? acc.only.filter((n) => r.only!.includes(n)) : r.only) : acc.only;
     return {
       hidden: acc.hidden || r.hidden,
@@ -90,8 +89,8 @@ export function mergeRules(rules: TopBarRegionRule[]): TopBarRegionRule {
 }
 
 export interface ResolvedTopBarLayout {
-  /** Règle effective d'une région (fusion des apps actives). */
-  ruleFor: (key: TopBarRegionKey) => TopBarRegionRule;
+  /** Règle effective d'un niveau (fusion des apps actives). */
+  ruleFor: (level: string) => TopBarItemRule;
   levels: { keep: string[]; hide: string[]; background: Record<string, string> };
 }
 
@@ -105,12 +104,12 @@ export function useTopBarLayout(): ResolvedTopBarLayout {
       .map(([, layout]) => layout);
     // Règle mémorisée par région : même objet tant que les claims/apps actives ne changent pas (références stables
     // pour les `select` / `useCallback` des slots, sinon chaque rendu relancerait leurs effets).
-    const cache = new Map<TopBarRegionKey, TopBarRegionRule>();
+    const cache = new Map<string, TopBarItemRule>();
     return {
       ruleFor: (id) => {
         let rule = cache.get(id);
         if (!rule) {
-          rule = mergeRules(layouts.map((l) => l.regions?.[id]).filter((r): r is TopBarRegionRule => Boolean(r)));
+          rule = mergeRules(layouts.map((l) => l.items?.[id]).filter((r): r is TopBarItemRule => Boolean(r)));
           cache.set(id, rule);
         }
         return rule;

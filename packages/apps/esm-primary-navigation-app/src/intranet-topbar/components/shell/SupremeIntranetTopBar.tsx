@@ -1,37 +1,15 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useIsDesktop, useIsMobile } from '../../hooks/useMediaQuery';
-import {
-  COMPACT_SKIN,
-  TopBarLevels,
-  TopBarUiProvider,
-  type LevelSkin,
-  type SkinResolver,
-  type TopBarUi,
-} from '../../kit';
+import { TopBarLevels, TopBarUiProvider, type TopBarUi } from '../../kit';
 import { useConfig } from '@egen-civitas/esm-framework';
 import { type ConfigSchema } from '../../../config-schema';
-import styles from './topbar-skeleton.module.css';
-
-/** Peau de la première rangée (celle qui porte le logo et la recherche) : rangée pleine, robuste en mobile. */
-const FULL_SKIN: LevelSkin = {
-  row: styles.row,
-  left: styles.regionLeft,
-  center: styles.regionCenter,
-  right: styles.regionRight,
-  rightFull: styles.regionRightFull,
-  yieldLeftToSearch: true,
-};
-
-/** Habillage par POSITION dans la pile (première rangée / les autres), jamais par numéro de niveau. */
-const skinFor: SkinResolver = ({ isFirst }) => (isFirst ? FULL_SKIN : COMPACT_SKIN);
 
 // =============================================================================
 //  TOPBAR — hôte
 //
 //  Ne contient AUCUN élément : il porte l'état d'interface partagé (panneau ouvert, recherche, taille d'écran),
-//  la navigation, et délègue la pile de niveaux à <TopBarLevels> (chaque niveau = régions gauche / centre /
-//  droite, identiques pour tous). Tout ce qui s'affiche vient d'extensions d'apps attachées au slot `topbar-slot`.
-//  Contrat complet : kit/regions.ts (régions) et kit/layout-store.ts (personnalisation par une app).
+//  la navigation, et délègue la pile de niveaux à <TopBarLevels> (régions imbriquées issues de la composition). Tout ce qui s'affiche vient d'extensions d'apps attachées au slot `topbar-slot`.
+//  Contrat : kit/placement.ts (apps), kit/composition/ (organisation), kit/layout-store.ts (règles d'app).
 // =============================================================================
 export function SupremeIntranetTopBar() {
   const config = useConfig<ConfigSchema>();
@@ -79,7 +57,12 @@ export function SupremeIntranetTopBar() {
       <TopBarUiProvider value={ui}>
         <header className="w-full bg-transparent transition-colors overflow-visible flex flex-col">
           {/* Pile de niveaux (1…N) : nombre et contenu déduits des éléments, extensions et de `topbar.levels` */}
-          <TopBarLevels config={config.topbar?.levels} dateRules={config.topbar?.announcements} skinFor={skinFor} />
+          <TopBarLevels
+            config={config.topbar?.levels}
+            layout={config.topbar?.layout}
+            customizable={config.topbar?.customizable}
+            dateRules={config.topbar?.announcements}
+          />
         </header>
       </TopBarUiProvider>
     </div>

@@ -34,7 +34,6 @@
         "topbar": {
           "level": "navigation",
           "rank": 20,
-          "region": "left",
           "order": 0
         }
       }

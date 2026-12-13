@@ -6,12 +6,9 @@ export * from './levels';
 export { useTopBarExtensions, type TopBarExtension } from './extensions';
 export * from './transient-store';
 export * from './transient-time';
-export { TopBarRegion } from './TopBarRegion';
-export {
-  TopBarLevels,
-  pickBackground,
-  COMPACT_SKIN,
-  type LevelSkin,
-  type LevelPosition,
-  type SkinResolver,
-} from './TopBarLevels';
+export * from './composition/model';
+export * from './composition/tree';
+export * from './composition/templates';
+export * from './composition/commands';
+export * from './composition/system';
+export { TopBarLevels } from './TopBarLevels';

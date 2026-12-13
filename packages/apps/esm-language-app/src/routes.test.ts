@@ -7,7 +7,7 @@ describe('routes.json', () => {
       expect.objectContaining({
         slot: 'topbar-slot',
         component: 'languageSwitcher',
-        meta: { global: true, topbar: { level: 'main', rank: 10, region: 'right', order: 10 } },
+        meta: { global: true, topbar: { level: 'main', rank: 10, order: 10 } },
       }),
     );
   });

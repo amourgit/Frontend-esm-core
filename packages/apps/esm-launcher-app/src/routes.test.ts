@@ -12,7 +12,7 @@ describe('routes.json', () => {
         slot: 'topbar-slot',
         component: 'launcher',
         order: 30,
-        meta: { global: true, topbar: { level: 'main', rank: 10, region: 'right', order: 30 } },
+        meta: { global: true, topbar: { level: 'main', rank: 10, order: 30 } },
       }),
     );
   });
@@ -22,7 +22,7 @@ describe('routes.json', () => {
       expect.objectContaining({
         slot: 'topbar-slot',
         component: 'divider',
-        meta: { global: true, topbar: { level: 'main', rank: 10, region: 'right', order: 20 } },
+        meta: { global: true, topbar: { level: 'main', rank: 10, order: 20 } },
       }),
     );
   });

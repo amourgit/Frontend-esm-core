@@ -1,200 +1,188 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useStore } from '@egen-civitas/esm-framework';
 import { useActiveAppModules } from '../hooks/useActiveAppModules';
 import { useTopBarUi } from './context';
-import { computeLevels, type DeclaredLevel, type TopBarLevelsConfig } from './levels';
+import { computeLevels, type TopBarLevelsConfig } from './levels';
 import { useTopBarExtensions } from './extensions';
 import { isAllowedByRule, useTopBarLayout } from './layout-store';
-import { resolveLevelEntries, type ResolvedRegions } from './placement';
-import { regionKey } from './regions';
-import { TopBarRegion, TopBarSlotRegistrar, type RegionEntry, type RegionPayload } from './TopBarRegion';
+import { TopBarSlotRegistrar } from './TopBarSlotRegistrar';
 import { TransientLevels } from './TransientLevels';
 import type { TransientDateRules } from './transient-time';
+import type { Command, Kind } from './composition/commands';
+import { type Composition, type Device, sanitize } from './composition/model';
+import { buildTree, type DiscoveredItem, levelOfItem } from './composition/tree';
+import { createCompositionSystem, getCompositionStore } from './composition/system';
+import { ItemHosts, type Hosts } from './composition/ItemHosts';
+import { LevelView } from './composition/LevelView';
+import { Toolbox, type Selection } from './composition/Toolbox';
+import { useComposer } from './composition/useComposer';
+import { useFlip } from './composition/useFlip';
 
 // =============================================================================
 //  <TopBarLevels> — la pile de niveaux (neutre)
 //
-//  Calcule le nombre de niveaux (levels.ts) et rend chacun avec EXACTEMENT le même squelette :
-//
-//      calque d'arrière-plan  +  région gauche  |  région centre  |  région droite
-//
-//  Aucun niveau n'est un cas particulier : ni le premier, ni un numéro donné. Ce qui peut varier d'une rangée à
-//  l'autre n'est qu'une PEAU (`LevelSkin` : classes CSS + deux comportements), choisie par l'hôte via `skinFor`
-//  d'après la POSITION de la rangée dans la pile (première, dernière…) et non d'après son numéro.
+//  Les apps déposent des OPTIONS et proposent un niveau. Tout le reste (régions imbriquées, disposition, tailles,
+//  apparence, visibilité, ordre) vient de la COMPOSITION : couche configuration puis couche utilisateur.
 // =============================================================================
 
-/** Habillage d'une rangée : classes de la rangée et de ses trois régions, et comportements optionnels. */
-export interface LevelSkin {
-  row: string;
-  left: string;
-  center: string;
-  right: string;
-  /** Ajouté à la région droite quand la recherche occupe la rangée en mobile. */
-  rightFull?: string;
-  /** Séparateur visible entre la région gauche et le reste, seulement si la région gauche affiche du contenu. */
-  divider?: boolean;
-  /** Rôle ARIA `toolbar` (avec libellé « Barre d'outils, niveau <rang> ») pour une rangée d'outils. */
-  toolbar?: boolean;
-  /** Cache la région gauche quand la recherche occupe la rangée en mobile (la région droite prend la place). */
-  yieldLeftToSearch?: boolean;
-}
-
-/** Où se situe une rangée dans la pile rendue. */
-export interface LevelPosition {
-  /** Nom du niveau (déclaré par les apps). */
-  level: string;
-  /** Rang dans les rangées rendues (0 = la première). Diffère de `level - 1` si des niveaux sont désactivés. */
-  index: number;
-  count: number;
-  isFirst: boolean;
-  isLast: boolean;
-}
-
-export type SkinResolver = (position: LevelPosition) => LevelSkin;
-
-/** Peau d'une rangée compacte (barre d'outils). Peau par défaut de toutes les rangées. */
-export const COMPACT_SKIN: LevelSkin = {
-  row: 'relative z-30 flex h-10 w-full items-center gap-1 bg-transparent px-0.5 sm:h-11 sm:px-1 md:px-2 lg:px-3',
-  left: 'peer flex shrink-0 items-center gap-1',
-  center: 'flex min-w-0 flex-1 items-center justify-between gap-2',
-  right: 'flex shrink-0 items-center',
-  divider: true,
-  toolbar: true,
-};
-
-const defaultSkinFor: SkinResolver = () => COMPACT_SKIN;
-
-interface LevelProps {
-  position: LevelPosition;
-  skin: LevelSkin;
-  regions: ResolvedRegions<RegionPayload>;
-  /** Arrière-plan CSS (surcharge d'une app) ; transparent par défaut. */
-  background?: string;
-}
-
-/** UNE rangée : le même squelette pour tous les niveaux. */
-const TopBarLevel: React.FC<LevelProps> = ({ position, skin, regions, background }) => {
-  const ui = useTopBarUi();
-  const { level, index, isFirst } = position;
-  const yieldLeft = Boolean(skin.yieldLeftToSearch) && ui.searchOpen && ui.isMobile;
-
-  return (
-    <div
-      className={`${skin.row} relative isolate`}
-      data-level={level}
-      {...(isFirst ? { 'data-level-first': '' } : {})}
-      {...(skin.toolbar ? { role: 'toolbar', 'aria-label': `Barre d'outils, niveau ${index + 1}` } : {})}
-      // Z-index décroissant selon la position : chaque rangée est `isolate` (contexte d'empilement propre),
-      // donc un dropdown qui déborde vers le bas (sélecteurs, menus) restait piégé sous les rangées suivantes.
-      // La rangée du haut doit primer : count - index donne la première rangée le plus grand z.
-      style={{ ...(background ? { background } : {}), zIndex: position.count - position.index }}
-    >
-      {/* Calque d'arrière-plan : derrière le contenu (`isolate` + `-z-10`), sans capter la souris. */}
-      <TopBarRegion
-        level={level}
-        region="background"
-        entries={regions.background}
-        className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
-      />
-      <TopBarRegion level={level} region="left" entries={regions.left} className={yieldLeft ? 'hidden' : skin.left} />
-      {skin.divider && (
-        <span
-          aria-hidden="true"
-          data-testid={`topbar-divider-${level}`}
-          className="mx-1 hidden h-5 w-px shrink-0 bg-(--border) peer-has-[>div:not(:empty)]:block"
-        />
-      )}
-      <TopBarRegion level={level} region="center" entries={regions.center} className={skin.center} />
-      <TopBarRegion
-        level={level}
-        region="right"
-        entries={regions.right}
-        className={yieldLeft && skin.rightFull ? `${skin.right} ${skin.rightFull}` : skin.right}
-        searchTakeover={yieldLeft}
-      />
-    </div>
-  );
-};
-
-/** Fond d'un niveau rendu : le sien d'abord, sinon celui d'un niveau dont il accueille le contenu (le dernier de la pile d'abord). */
-export function pickBackground(level: string, sources: string[], map: Record<string, string>): string | undefined {
-  for (const n of [level, ...sources.filter((x) => x !== level).reverse()]) if (map[n]) return map[n];
-  return undefined;
-}
-
-const emptyRegions = (): ResolvedRegions<RegionPayload> => ({ left: [], center: [], right: [], background: [] });
+const pickBackground = (level: string, sources: string[], map: Record<string, string>) =>
+  [level, ...sources.filter((x) => x !== level).reverse()].map((n) => map[n]).find(Boolean);
 
 export const TopBarLevels: React.FC<{
   config?: Partial<TopBarLevelsConfig>;
-  /** Peau de chaque rangée, d'après sa position dans la pile. Défaut : `COMPACT_SKIN` partout. */
-  skinFor?: SkinResolver;
-  /** Règles de lecture des dates des niveaux éphémères (`topbar.announcements`). */
+  /** Composition de base (configuration du déploiement). */
+  layout?: unknown;
+  /** Autorise la personnalisation par l'utilisateur. */
+  customizable?: boolean;
   dateRules?: Partial<TransientDateRules>;
-}> = ({ config, skinFor = defaultSkinFor, dateRules }) => {
+}> = ({ config, layout, customizable = true, dateRules }) => {
   const ui = useTopBarUi();
   const extensions = useTopBarExtensions();
   const active = useActiveAppModules();
-  const layout = useTopBarLayout();
+  const appLayout = useTopBarLayout();
+  const [system] = useState(() => createCompositionSystem());
+  const state = useStore(getCompositionStore());
+  useEffect(() => system.start(), [system]);
 
-  // Contenu VISIBLE : extensions d'apps actives (ou `meta.global`).
-  const visible = useMemo(() => extensions.filter((e) => e.global || active.has(e.moduleName)), [extensions, active]);
+  const base = useMemo(() => sanitize(layout), [layout]);
+  const doc: Composition = useMemo(
+    () => (customizable ? system.effective(base) : base),
+    // `state.user` : la composition effective change avec lui.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [base, customizable, state.user, system],
+  );
+  const editing = customizable && state.editing;
+  const device: Device = ui.isMobile ? 'mobile' : ui.isDesktop ? 'desktop' : 'tablet';
 
-  // Niveaux déclarés par ce contenu (nom + rang éventuel).
-  const declared = useMemo<DeclaredLevel[]>(
-    () => visible.map((e) => ({ id: e.placement.level, rank: e.placement.rank })),
+  // Options visibles : apps actives (ou `meta.global`), moins les règles posées par les apps actives.
+  const visible = useMemo(
+    () =>
+      extensions.filter(
+        (e) =>
+          (e.global || active.has(e.moduleName)) &&
+          isAllowedByRule(e.name, e.global, appLayout.ruleFor(e.placement.level)),
+      ),
+    [extensions, active, appLayout],
+  );
+  const items = useMemo<DiscoveredItem[]>(
+    () =>
+      visible
+        .filter((e) => !e.placement.background)
+        .map((e) => ({ id: e.id, level: e.placement.level, order: e.placement.order })),
     [visible],
   );
-  const resolution = useMemo(() => computeLevels(config, declared, layout.levels), [config, declared, layout.levels]);
 
-  // Entrées par niveau RENDU : le contenu d'un niveau non rendu s'affiche sur le niveau qui l'accueille (levels.ts).
-  const byLevel = useMemo(() => {
-    const groups = new Map<string, RegionEntry[]>();
-    const add = (source: string, entry: RegionEntry) => {
-      const target = resolution.resolve(source);
-      if (target) groups.set(target, [...(groups.get(target) ?? []), entry]);
-    };
-    for (const extension of visible) {
-      const { level, region } = extension.placement;
-      const rule = layout.ruleFor(regionKey(level, region));
-      if (rule.hidden || !isAllowedByRule(extension.name, extension.global, rule)) continue;
-      add(level, {
-        key: extension.name,
-        placement: extension.placement,
-        group: resolution.stack.indexOf(level),
-        tie: 0,
-        payload: { kind: 'extension', extension, source: level },
-      });
-    }
-    return new Map([...groups].map(([level, entries]) => [level, resolveLevelEntries(entries)] as const));
-  }, [visible, resolution, layout]);
+  const resolution = useMemo(() => {
+    const declared = visible.map((e) => {
+      const id = levelOfItem(doc, { id: e.id, level: e.placement.level, order: 0 });
+      return { id, rank: id === e.placement.level ? e.placement.rank : undefined };
+    });
+    const entries = Object.entries(doc.levels);
+    return computeLevels({ ...config, order: doc.levelOrder ?? config?.order }, declared, {
+      keep: [...appLayout.levels.keep, ...entries.filter(([, l]) => l.custom).map(([id]) => id)],
+      hide: [...appLayout.levels.hide, ...(editing ? [] : entries.filter(([, l]) => l.hidden).map(([id]) => id))],
+    });
+  }, [visible, doc, config, appLayout.levels, editing]);
 
-  // Publie le nombre de rangées rendues (`--egen-topbar-levels`) : information pour les apps (décalages, styles).
-  // La HAUTEUR totale, elle, est mesurée par le shell sur le conteneur de la TopBar (`--egen-navbar-height`).
+  const tree = useMemo(() => buildTree(doc, resolution.levels, items, resolution.resolve), [doc, resolution, items]);
+  const view = useMemo(() => ({ base, items, levels: resolution.levels }), [base, items, resolution.levels]);
+
+  const root = useRef<HTMLDivElement>(null);
+  const hosts = useRef<Hosts>(new Map()).current;
+  const [selection, setSelection] = useState<Selection | null>(null);
+  // Référence stable : un geste (glisser, redimensionner) en cours ne doit pas perdre ses écouteurs à chaque écriture.
+  const latestView = useRef(view);
+  latestView.current = view;
+  const run = useCallback(
+    (command: Command, coalesce?: string) => void system.execute(command, latestView.current, coalesce),
+    [system],
+  );
+  const [picked, setPicked] = useState<string[]>([]);
+  const pick = useCallback(
+    (key: string) => setPicked((p) => (p.includes(key) ? p.filter((k) => k !== key) : [...p, key])),
+    [],
+  );
+  const open = useCallback((kind: Kind, id: string, x: number, y: number) => setSelection({ kind, id, x, y }), []);
+  // Fermer la boîte quitte le mode édition : les options redeviennent cliquables.
+  const close = useCallback(() => {
+    setSelection(null);
+    setPicked([]);
+    system.setEditing(false);
+  }, [system]);
+  useComposer(root, { enabled: customizable, editing, open, run, pick });
+  useEffect(() => {
+    root.current?.querySelectorAll<HTMLElement>('[data-tb-key]').forEach((node) => {
+      node.toggleAttribute('data-tb-picked', picked.includes(node.dataset.tbKey!));
+    });
+  });
+  useFlip(root, JSON.stringify([tree, device, editing]));
+
   const count = resolution.levels.length;
   useEffect(() => {
-    const root = document.documentElement;
-    root.style.setProperty('--egen-topbar-levels', String(count));
-    return () => {
-      root.style.removeProperty('--egen-topbar-levels');
-    };
+    const element = document.documentElement;
+    element.style.setProperty('--egen-topbar-levels', String(count));
+    return () => void element.style.removeProperty('--egen-topbar-levels');
   }, [count]);
 
-  const registrarState = useMemo(() => ({ ...ui }), [ui]);
+  const byId = useMemo(() => new Map(visible.map((e) => [e.id, e])), [visible]);
+  const entries = useMemo(
+    () =>
+      visible.map((extension) => ({
+        extension,
+        level:
+          resolution.resolve(levelOfItem(doc, { id: extension.id, level: extension.placement.level, order: 0 })) ??
+          extension.placement.level,
+      })),
+    [visible, resolution, doc],
+  );
+  const labelOf = useCallback((id: string) => byId.get(id)?.name ?? id, [byId]);
 
   return (
     <>
-      <TopBarSlotRegistrar state={registrarState} />
-      {resolution.levels.map((level, index) => {
-        const position: LevelPosition = { level, index, count, isFirst: index === 0, isLast: index === count - 1 };
-        return (
-          <TopBarLevel
-            key={level}
-            position={position}
-            skin={skinFor(position)}
-            regions={byLevel.get(level) ?? emptyRegions()}
-            background={pickBackground(level, resolution.sourcesOf(level), layout.levels.background)}
+      <TopBarSlotRegistrar state={ui as unknown as Record<string, unknown>} />
+      <div ref={root} className="flex w-full flex-col">
+        {tree.map((node, index) => (
+          <LevelView
+            key={node.id}
+            node={node}
+            index={index}
+            count={count}
+            background={visible
+              .filter((e) => e.placement.background && resolution.resolve(e.placement.level) === node.id)
+              .map((e) => ({ kind: 'item', id: e.id, level: node.id, order: 0, settings: {}, children: [] }))}
+            appBackground={pickBackground(node.id, resolution.sourcesOf(node.id), appLayout.levels.background)}
+            hosts={hosts}
+            device={device}
+            editing={editing}
+            takeover={index === 0 && ui.searchOpen && ui.isMobile}
+            isSearch={(id) => byId.get(id)?.name === 'search'}
+            isPersistent={(id) => Boolean(byId.get(id)?.placement.persistent)}
           />
-        );
-      })}
+        ))}
+      </div>
+      <ItemHosts hosts={hosts} entries={entries} />
+      {customizable && selection && (
+        <Toolbox
+          selection={selection}
+          tree={tree}
+          doc={doc}
+          labelOf={labelOf}
+          canUndo={state.canUndo}
+          canRedo={state.canRedo}
+          editing={editing}
+          error={state.error}
+          run={run}
+          picked={picked}
+          pick={pick}
+          clearPicked={() => setPicked([])}
+          undo={system.undo}
+          redo={system.redo}
+          setEditing={system.setEditing}
+          select={(kind, id) => setSelection((s) => s && { ...s, kind, id })}
+          exportJson={() => JSON.stringify(system.effective(base), null, 2)}
+          close={close}
+        />
+      )}
       {/* Niveaux éphémères : toujours APRÈS le dernier niveau de la pile */}
       <TransientLevels dateRules={dateRules} />
     </>

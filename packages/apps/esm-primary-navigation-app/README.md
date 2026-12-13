@@ -3,55 +3,61 @@
 Rend la topbar principale de l'application EGEN : la barre de navigation
 persistante affichée en haut de toutes les pages authentifiées.
 
-## Architecture — des niveaux déclarés par les apps, trois régions chacun
+## Architecture — les apps déposent, la composition organise
 
-La TopBar est une **pile de niveaux** que les **apps déclarent**. La TopBar elle-même ne numérote ni ne nomme aucun
-niveau : un niveau existe parce qu'une app y place un composant (avec le nom qu'elle choisit), et ses composants
-s'assemblent avec ceux des autres apps qui déclarent le même nom. **Tous les niveaux ont le même squelette** — aucun
-n'est un cas particulier :
+La TopBar est une **pile de niveaux**. Chaque niveau contient des **régions imbriquées à l'infini**, et les régions
+contiennent des **options** (extensions d'apps). Aucune région n'est figée dans le code.
 
-```
-┌ niveau (nom déclaré par les apps) ──────────────────────────────────────┐
-│ [calque d'arrière-plan : background]                                     │
-│  left               │  center                         │  right           │
-└─────────────────────────────────────────────────────────────────────────┘
-```
+| Qui | Ce qu'il décide |
+|-----|-----------------|
+| Développeur d'app | Que l'option existe, et le niveau qu'il **propose**. Seul lui peut la retirer. |
+| Déploiement | La composition de base (`topbar.layout`), et si elle est modifiable (`topbar.customizable`). |
+| Utilisateur | Tout le reste : régions, disposition, tailles, apparence, ordre, masquage. Jamais de suppression d'option. |
 
-**Un seul slot** : `topbar-slot`. Une app y attache son extension et DÉCLARE son placement dans `meta.topbar`
-(`routes.json`), sans toucher à ce package :
+**Un seul slot** : `topbar-slot`.
 
 ```json
-{
-  "name": "ma-banniere",
-  "slot": "topbar-slot",
-  "component": "banner",
-  "meta": {
-    "global": true,
-    "topbar": { "level": "promo", "rank": 40, "region": "center", "order": 10 }
-  }
-}
+{ "name": "ma-banniere", "slot": "topbar-slot", "component": "banner",
+  "meta": { "global": true, "topbar": { "level": "promo", "rank": 40, "order": 10 } } }
 ```
 
 | Champ `meta.topbar` | Rôle |
 |---------------------|------|
-| `level`  | Nom du niveau (obligatoire ; minuscules, chiffres, tirets). Créé s'il n'existe pas ; s'il existe déjà (autre app), le composant s'y ajoute. |
-| `rank`   | Position du niveau dans la pile (croissant). Facultatif : sans rang, le niveau se place sous les niveaux classés, par nom. Plusieurs rangs pour un même niveau : le plus petit gagne. |
-| `region` | `left` · `center` · `right` · `background` (défaut `left`). |
-| `order`  | Ordre dans la région (défaut : `order` de l'extension dans `routes.json`, sinon 0). |
-| `before` / `after` | Position **par référence** : nom d'une autre extension du même niveau. Le composant se place juste avant / après elle, dans SA région (même si c'est une autre région que celle déclarée). Référence absente : `region` + `order` s'appliquent ; cycle : ignoré. |
+| `level` | Niveau proposé (obligatoire ; minuscules, chiffres, tirets). Créé s'il n'existe pas. |
+| `rank` | Position proposée du niveau dans la pile (plus petit = plus haut). |
+| `order` | Ordre proposé dans la région par défaut. |
+| `persistent` | Reste visible quand la recherche occupe la rangée en mobile. |
+| `background` | Décor rendu dans le calque d'arrière-plan du niveau. |
 
-Visible quand l'app est active, ou toujours avec `meta.global: true`. Une déclaration invalide (niveau absent ou mal
-formé, région inconnue) n'affiche rien et avertit dans la console : jamais fatale. Un composant ainsi injecté peut
-lui-même exposer ses propres slots d'extension. Rien dans le kit ne dépend d'un niveau précis (un test de
-non-régression, `no-hardcoded-levels.test.ts`, le garantit).
+`region`, `before` et `after` sont désormais ignorés.
 
-Cette app ne déclare plus aucun élément (`routes.json` sans extension) : les niveaux `main` (rang 10) et `navigation` (rang 20) sont déclarés par les
-apps qui y placent leurs extensions (`meta.topbar`). Disposition d'usine, résultat des déclarations des apps :
+### Personnaliser (interface)
 
-| Niveau       | Gauche            | Centre                                | Droite                                                                 |
-|--------------|-------------------|---------------------------------------|------------------------------------------------------------------------|
-| `main`       | logo + sélecteurs de dimensions (apps) | —                                     | recherche · langue · séparateur · apps · plein écran · thème · utilisateur · horloge · panneau latéral |
-| `navigation` | identité de l'app active | navigation déroulante ou fil d'Ariane | contributions globales (ex. assistant IA)                         |
+**Clic droit** sur une option, une région ou un niveau (ou **Alt+Maj+T**) ouvre la boîte à outils, placée sous la barre.
+Chaque changement est appliqué immédiatement, enregistré dans le navigateur et répercuté dans les autres onglets.
+
+- Structure : ajouter, encapsuler, dupliquer, retirer une région (son contenu remonte), déplacer vers une autre région
+  ou un autre niveau, créer et ordonner des niveaux.
+- Disposition : modèles prêts à l'emploi, flex ou grille, sens, répartition, alignement, retour à la ligne, espacement,
+  région par défaut.
+- Taille : largeur, hauteur, minimum, maximum, base (toutes les unités CSS, `auto`, `fit-content`, `calc()`, `clamp()`),
+  grow, shrink, marges. Par défaut un niveau fait 100 % de large et `fit-content` de haut.
+- Apparence : fond, texte, bordure, arrondi, ombre, opacité, séparateurs, débordement.
+- Visibilité : masquer, masquer par appareil, replier une région en menu « ⋯ », afficher son nom.
+- Sélection multiple (cases dans « Calques », ou Maj/Ctrl + clic en mode édition) puis « Regrouper ».
+- Mode édition (contours, glisser-déposer souris et tactile, poignée de redimensionnement), annuler / rétablir, réinitialiser, importer / exporter en JSON.
+
+La première rangée ne peut pas être masquée : c'est l'accès garanti à la boîte à outils.
+
+### Composition (modèle)
+
+Trois collections à plat, sur le principe des Dimensions : `levels`, `regions`, `items`. `parent` vaut l'id d'une région
+ou `@<niveau>`. Les couches `topbar.layout` puis utilisateur fusionnent clé par clé. La disposition d'usine est dans
+`src/default-composition.json` ; une configuration qui définit `topbar.layout` la remplace. Pour appliquer votre
+organisation à tous : « Exporter », puis coller le document dans `topbar.layout`.
+
+Le stockage passe par un port (`CompositionPort`, `kit/composition/system.ts`). Seul le navigateur est branché : la
+composition est **par navigateur**, pas encore par compte.
 
 ### Niveau éphémère (annonce, bandeau)
 
@@ -79,13 +85,13 @@ animation. Il ne dépend d'aucun nom de niveau existant.
       "name": "mon-app-toolbar",
       "slot": "topbar-slot",
       "component": "appToolbar",
-      "meta": { "topbar": { "level": "navigation", "rank": 20, "region": "left", "order": 0 } }
+      "meta": { "topbar": { "level": "navigation", "rank": 20, "order": 0 } }
     }
   ]
 }
 ```
 
-L'extension reçoit l'état de slot (`isActivePanel`, `togglePanel`, `hidePanel`, `level`, `region`). Elle doit être un
+L'extension reçoit l'état de slot (`isActivePanel`, `togglePanel`, `hidePanel`, `level`). Elle doit être un
 widget compact (hauteur 32 px, `rounded-lg`, survol `hover:bg-white/10`) ; voir
 `esm-home-app/src/topbar/home-app-toolbar.extension.tsx` comme référence.
 
@@ -136,28 +142,20 @@ slot de son choix :
 
 La recherche n'est plus dans cette app : voir `@egen/esm-search-app` (config `search.path`).
 
-## TopBar modulaire (niveaux déclarés par les apps)
-
-La TopBar est une pile de **niveaux** que les apps déclarent (voir « Architecture »). Chaque niveau a la même structure :
-trois **régions** neutres `left | center | right`. Elle ne connaît aucune app : tout ce qui s'y affiche vient
-d'**extensions** d'apps attachées au slot `topbar-slot`.
+## Règles de la pile
 
 **Pile des niveaux** (règles uniques, `kit/levels.ts`) :
 1. Ordre : d'abord les niveaux listés dans `topbar.levels.order` (dans cet ordre), puis les niveaux classés par `rank`
-   croissant, puis ceux sans rang par nom.
-2. Un niveau est masqué par `topbar.levels.hidden`, ou par `levels.hide` d'une app active. Le premier niveau de la pile
+   croissant, puis ceux sans rang par nom. L'ordre choisi par l'utilisateur prime.
+2. Un niveau est masqué par la composition, par `topbar.levels.hidden`, ou par `levels.hide` d'une app active. Le premier niveau de la pile
    n'est jamais masqué. `topbar.levels.keep` (ou `levels.keep` d'une app active) force le rendu d'un niveau même vide.
 3. Au plus `topbar.levels.max` niveaux (défaut 8) sont rendus.
 4. Le contenu d'un niveau non rendu (masqué, ou au-delà du max) s'affiche sur le niveau rendu **précédent** de la pile,
-   dans la **même région**. Rien n'est perdu en silence.
-
-**Habillage d'une rangée** — le squelette est identique partout ; seule la « peau » CSS (`LevelSkin`) peut varier. L'hôte
-(`SupremeIntranetTopBar`) la choisit d'après la **position** de la rangée dans la pile (`skinFor` : première rangée /
-autres), jamais d'après son numéro.
+   dans sa **région par défaut**. Rien n'est perdu en silence.
 
 **Personnaliser depuis une app montée** — store global `egen-topbar-layout` (aucune dépendance de code), valable tant que
-l'app propriétaire est active. Règles de région : `hidden`, `only`, `hide`, `hideGlobal` (`name`
-d'extension), visant la région où le contenu est *déclaré*. Règles de niveaux : `keep`, `hide` (noms de niveaux), `background`.
+l'app propriétaire est active. Règles d'options par niveau *déclaré* : `items.<niveau>` avec `hidden`, `only`, `hide`, `hideGlobal`
+(`name` d'extension). Règles de niveaux : `keep`, `hide` (noms de niveaux), `background`.
 
 ```ts
 import { getGlobalStore } from '@egen-civitas/esm-framework';
@@ -168,7 +166,7 @@ store.setState((s) => ({
   claims: {
     ...s.claims,
     '@egen/esm-annuaire-app': {
-      regions: { 'main:left': { hideGlobal: true }, 'main:right': { only: ['topbar-navigation'] } },
+      items: { main: { only: ['brand-logo', 'search'] } },
       levels: { keep: ['promo'], hide: ['navigation'] },
     },
   },
@@ -196,9 +194,7 @@ README (store `egen-breadcrumb-context`).
 racine viennent de `@egen/esm-user-profile-app`.
 
 **Identité d'entreprise : jamais dans la TopBar.** Le logo (et le nom, le slogan) est injecté par l'app
-`@egen/esm-branding-app` comme extension du slot neutre `topbar-slot` (`meta.topbar` : niveau `main`, région gauche). Une région rend ses
-extensions dans UN SEUL ordre, trié par `order` (celui de `meta.topbar`, ou à défaut celui du `routes.json` de
-l'extension), les références `before` / `after` s'appliquant ensuite.
+`@egen/esm-branding-app` comme extension du slot neutre `topbar-slot` (niveau proposé : `main`).
 
 ### Hauteur de la TopBar et contenu des apps
 
@@ -217,7 +213,7 @@ height: calc(100dvh - var(--egen-navbar-height, 0px) - var(--egen-footer-height,
 
 Transparent par défaut. Deux façons de le surcharger, depuis n'importe quelle app :
 - **valeur CSS** : `levels.background: { <niveau>: '<valeur de background>' }` dans le layout (store `egen-topbar-layout`) ;
-- **composant** : extension du slot `topbar-slot` avec `meta.topbar.region: "background"` (calque derrière le contenu du niveau, sans capter la souris).
+- **composant** : extension du slot `topbar-slot` avec `meta.topbar.background: true` (calque derrière le contenu du niveau, sans capter la souris).
 
 ### Niveaux éphémères (bandeaux, défilants, notifications)
 
