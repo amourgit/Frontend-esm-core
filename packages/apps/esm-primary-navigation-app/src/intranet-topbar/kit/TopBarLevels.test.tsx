@@ -43,6 +43,7 @@ vi.mock('@egen-civitas/esm-framework', async () => {
     };
   };
   return {
+    ...(await vi.importActual<object>('@egen-civitas/esm-matching')),
     getGlobalStore: (name: string, initial: Record<string, unknown>) => {
       if (name === 'egen-topbar-transient') return { fixed: () => ({ levels: state.transient }) };
       if (name === 'egen-topbar-layout') return { fixed: () => ({ claims: state.claims }) };

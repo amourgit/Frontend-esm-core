@@ -8,7 +8,10 @@ import { ALL_ANNOUNCEMENTS } from './announcements-data';
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (_key: string, fallback: string) => fallback }),
 }));
-vi.mock('@egen-civitas/esm-framework', () => ({ playXboxSound: vi.fn() }));
+vi.mock('@egen-civitas/esm-framework', async () => ({
+  ...(await vi.importActual<object>('@egen-civitas/esm-matching')),
+  playXboxSound: vi.fn(),
+}));
 
 describe('AnnouncementsView', () => {
   it("affiche toutes les annonces quand l'audience est « all »", () => {

@@ -1,5 +1,6 @@
 /** @category Fields */
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
+import { createMatchingEngine, matchRule } from '@egen-civitas/esm-matching';
 import type { ValidationConfig, ValidationRule, ValidationRuleType } from './dynamic-field.types';
 
 const vibrationPatterns: Record<ValidationRuleType, number[]> = {
@@ -26,6 +27,24 @@ export function useFieldValidation(
   const [currentValidation, setCurrentValidation] = useState<ValidationRule | null>(null);
   const [isAnimating, setIsAnimating] = useState(false);
 
+  // Les motifs sont écrits par le développeur (objets RegExp) : l'heuristique anti-blocage ne s'applique pas.
+  const engine = useMemo(
+    () =>
+      createMatchingEngine({
+        limits: {
+          allowUnsafeRegex: true,
+          maxRegexPatternLength: Number.MAX_SAFE_INTEGER,
+          maxRegexInputLength: Number.MAX_SAFE_INTEGER,
+          maxMatchers: Number.MAX_SAFE_INTEGER,
+        },
+        matchers: validation.rules.map((rule, index) => ({
+          id: `rule-${index}`,
+          match: matchRule(undefined, 'regex', rule.regex),
+        })),
+      }),
+    [validation.rules],
+  );
+
   const triggerVibration = (type: ValidationRuleType) => {
     if (!validation.triggerVibration) {
       return;
@@ -47,7 +66,9 @@ export function useFieldValidation(
       return;
     }
 
-    const failedRule = validation.rules.find((rule) => !rule.regex.test(inputValue));
+    const { matchers } = engine.test(inputValue);
+    const passes = (index: number) => matchers[`rule-${index}`] === 'matched';
+    const failedRule = validation.rules.find((_, index) => !passes(index));
 
     if (failedRule) {
       if (currentValidation?.type !== failedRule.type) {
@@ -58,7 +79,7 @@ export function useFieldValidation(
       return;
     }
 
-    const successRule = validation.rules.find((rule) => rule.type === 'success' && rule.regex.test(inputValue));
+    const successRule = validation.rules.find((rule, index) => rule.type === 'success' && passes(index));
 
     if (successRule) {
       if (currentValidation?.type !== 'success') {

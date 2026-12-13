@@ -1,3 +1,4 @@
+import { createMatchingEngine, matchAny, matchRule } from '@egen-civitas/esm-framework';
 import React, { useMemo, useState } from 'react';
 import { ExternalLink, Mail, MapPin, Phone } from 'lucide-react';
 import { Section, SectionAction, SectionCard, SectionCardTitleButton, SectionGrid } from '@egen/ui-kit';
@@ -43,6 +44,19 @@ export interface DirectorySectionProps {
   onSeeAll?: () => void;
   /** Nombre maximum de cartes affichées après filtrage. @default 8 */ limit?: number;
 }
+/** « Tout » OU le département du membre est celui demandé. */
+const departmentFilter = createMatchingEngine({
+  matchers: [
+    {
+      id: 'department',
+      match: matchAny([
+        matchRule('filter', 'equals', 'all'),
+        matchRule('department', 'equals', { $ref: 'filter' }, { onMissing: 'mismatch' }),
+      ]),
+    },
+  ],
+});
+
 const STATUS_DOT: Record<DirectoryStatus, string> = {
   available: 'bg-success-500 ring-success-500/50',
   busy: 'bg-destructive ring-destructive/50',
@@ -190,7 +204,10 @@ export function DirectorySection({
 }: DirectorySectionProps) {
   const [filter, setFilter] = useState(filters[0]?.id ?? 'all');
   const filtered = useMemo(
-    () => members.filter((member) => filter === 'all' || member.departmentId === filter),
+    () =>
+      members.filter(
+        (member) => departmentFilter.test({ filter, department: member.departmentId }).outcome === 'matched',
+      ),
     [members, filter],
   );
   const shown = filtered.slice(0, limit);

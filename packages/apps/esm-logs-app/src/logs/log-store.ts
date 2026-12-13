@@ -1,4 +1,5 @@
 /* eslint-disable no-console -- la capture de la console est le but de ce module */
+import { createMatchingEngine, matchRule } from '@egen-civitas/esm-framework';
 import { useSyncExternalStore } from 'react';
 import { stripAnsi } from './ansi';
 
@@ -92,14 +93,25 @@ function ingest(line: Omit<LogLine, 'uid'>) {
   emit();
 }
 
+/** Un motif par niveau, du plus prioritaire au moins prioritaire (mêmes motifs que le hub du terminal). */
+const LEVEL_PATTERNS: Array<[LogLevel, RegExp]> = [
+  ['error', /\b(errors?|erreurs?|fatal|failed|failure|exception)\b|✖|✘/i],
+  ['warn', /\b(warn(ing)?s?|avertissements?|deprecated)\b|⚠/i],
+  ['success', /\b(success(ful(ly)?)?|succeeded|ready|done)\b|✔|✓/i],
+  ['debug', /\b(debug|trace|verbose)\b/i],
+];
+
+const levels = createMatchingEngine({
+  categories: { default: { strategy: 'first-match' } },
+  // Un journal peut être très long : aucune ligne ne doit être écartée pour sa taille.
+  limits: { maxRegexInputLength: Number.MAX_SAFE_INTEGER },
+  matchers: LEVEL_PATTERNS.map(([level, pattern]) => ({ id: level, match: matchRule(undefined, 'regex', pattern) })),
+});
+
 /** Niveau déduit du texte (même logique que le hub du terminal). */
 export function detectLevel(message: string): LogLevel {
-  const text = stripAnsi(message);
-  if (/\b(errors?|erreurs?|fatal|failed|failure|exception)\b|✖|✘/i.test(text)) return 'error';
-  if (/\b(warn(ing)?s?|avertissements?|deprecated)\b|⚠/i.test(text)) return 'warn';
-  if (/\b(success(ful(ly)?)?|succeeded|ready|done)\b|✔|✓/i.test(text)) return 'success';
-  if (/\b(debug|trace|verbose)\b/i.test(text)) return 'debug';
-  return 'info';
+  const { matchers } = levels.test(stripAnsi(message));
+  return LEVEL_PATTERNS.find(([level]) => matchers[level] === 'matched')?.[0] ?? 'info';
 }
 
 // -- API publique -----------------------------------------------------------------------

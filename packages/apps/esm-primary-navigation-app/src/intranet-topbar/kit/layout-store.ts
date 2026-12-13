@@ -1,4 +1,11 @@
-import { getGlobalStore, useStore } from '@egen-civitas/esm-framework';
+import {
+  createMatchingEngine,
+  getGlobalStore,
+  matchAll,
+  matchNone,
+  matchRule,
+  useStore,
+} from '@egen-civitas/esm-framework';
 import { useMemo } from 'react';
 import { useActiveAppModules } from '../hooks/useActiveAppModules';
 
@@ -66,13 +73,29 @@ export function applyTopBarLayout(owner: string, layout: TopBarLayout): () => vo
     });
 }
 
+const isTrue = (field: string) => matchRule(field, 'equals', true, { onMissing: 'mismatch' });
+const listed = (list: string) => matchRule('id', 'oneOf', { $ref: list }, { when: matchRule(list, 'exists') });
+
+/** Visible = aucune raison de masquer ET présent dans `only` quand `only` est défini. */
+const visibility = createMatchingEngine({
+  matchers: [
+    {
+      id: 'topbar-item',
+      match: matchAll([
+        matchNone([
+          isTrue('rule.hidden'),
+          listed('rule.hide'),
+          matchAll([isTrue('isGlobal'), isTrue('rule.hideGlobal')]),
+        ]),
+        listed('rule.only'),
+      ]),
+    },
+  ],
+});
+
 /** Vrai si une extension (`name`) peut s'afficher sous la règle d'un niveau. */
 export function isAllowedByRule(id: string, isGlobal: boolean, rule: TopBarItemRule): boolean {
-  if (rule.hidden) return false;
-  if (rule.only && !rule.only.includes(id)) return false;
-  if (rule.hide?.includes(id)) return false;
-  if (rule.hideGlobal && isGlobal) return false;
-  return true;
+  return visibility.test({ id, isGlobal, rule }).outcome === 'matched';
 }
 
 /** Fusion de règles : masquages cumulés, `only` croisés, drapeaux en OU. */

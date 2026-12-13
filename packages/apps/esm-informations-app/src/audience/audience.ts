@@ -1,3 +1,5 @@
+import { createMatchingEngine, matchAny, matchRule } from '@egen-civitas/esm-framework';
+
 // =============================================================================
 //  Audiences — à qui s'adresse une information
 //    interne  : collaborateurs (intranet, espace authentifié)
@@ -17,8 +19,18 @@ export function resolveAudience(audience?: Audience): Audience {
   return audience ?? DEFAULT_AUDIENCE;
 }
 
+/** « Tout » OU l'audience de l'élément est celle demandée. */
+const engine = createMatchingEngine({
+  matchers: [
+    {
+      id: 'audience',
+      match: matchAny([matchRule('filter', 'equals', 'all'), matchRule('audience', 'equals', { $ref: 'filter' })]),
+    },
+  ],
+});
+
 export function matchesAudience(item: { audience?: Audience }, filter: AudienceFilter): boolean {
-  return filter === 'all' || resolveAudience(item.audience) === filter;
+  return engine.test({ filter, audience: resolveAudience(item.audience) }).outcome === 'matched';
 }
 
 export function isAudienceFilter(value: unknown): value is AudienceFilter {

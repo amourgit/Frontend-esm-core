@@ -38,6 +38,13 @@
  * immédiatement du thème réel, sans toucher au reste du fichier.
  */
 
+import {
+  createMatchingEngine,
+  matchAll,
+  matchRule,
+  type MatchingEngine,
+  type Operator,
+} from '@egen-civitas/esm-matching';
 import * as React from 'react';
 import { AnimatePresence, motion, useReducedMotion, type Transition } from 'motion/react';
 import { createPortal } from 'react-dom';
@@ -1398,6 +1405,38 @@ export function isFilterReady(operator: string, values: string[]): boolean {
   return values.some((v) => v !== '' && v !== undefined);
 }
 
+interface FilterCondition {
+  field: string;
+  fieldType: FilterFieldType;
+  operator: string;
+  values: string[];
+}
+
+/** La sémantique des opérateurs de la barre de filtres, enregistrée comme opérateur du moteur de matching. */
+const filterOperator: Operator = {
+  name: 'filter-bar',
+  acceptsMissing: true,
+  evaluate: (value, { fieldType, operator, values }: FilterCondition) =>
+    evaluateFilter(fieldType, operator, value, values),
+};
+
+/** Un moteur par jeu de filtres : compilé une fois, réutilisé pour chaque élément de la liste. */
+const engines = new Map<string, MatchingEngine>();
+
+function engineFor(conditions: FilterCondition[]): MatchingEngine {
+  const key = JSON.stringify(conditions);
+  let engine = engines.get(key);
+  if (!engine) {
+    engine = createMatchingEngine({
+      operators: [filterOperator],
+      matchers: [{ id: 'filters', match: matchAll(conditions.map((c, i) => matchRule(`f${i}`, 'filter-bar', c))) }],
+    });
+    if (engines.size >= 50) engines.clear();
+    engines.set(key, engine);
+  }
+  return engine;
+}
+
 /**
  * Applique une liste de `Filter[]` (issue de <FilterBar>) à un item
  * quelconque, via un simple accesseur `getValue(item, fieldId)` fourni par
@@ -1411,13 +1450,16 @@ export function matchesFilters<T>(
   schema: FilterSchema,
   getValue: (item: T, fieldId: string) => unknown,
 ): boolean {
-  return filters.every((f) => {
-    if (!isFilterReady(f.operator, f.values)) return true;
-    const def = schema.fields.find((s) => s.id === f.field);
-    const type = def?.type;
-    const fieldType: FilterFieldType = type === 'boolean' || type === undefined ? 'select' : type;
-    return evaluateFilter(fieldType, f.operator, getValue(item, f.field), f.values);
-  });
+  const conditions = filters
+    .filter((f) => isFilterReady(f.operator, f.values))
+    .map((f) => {
+      const type = schema.fields.find((field) => field.id === f.field)?.type;
+      const fieldType: FilterFieldType = type === 'boolean' || type === undefined ? 'select' : type;
+      return { field: f.field, fieldType, operator: f.operator, values: f.values };
+    });
+  if (!conditions.length) return true;
+  const input = Object.fromEntries(conditions.map((c, i) => [`f${i}`, getValue(item, c.field)]));
+  return engineFor(conditions).test(input).outcome === 'matched';
 }
 
 /* ============================================================================

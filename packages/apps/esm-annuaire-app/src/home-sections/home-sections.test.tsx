@@ -4,9 +4,11 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 
 const navigate = vi.hoisted(() => vi.fn());
-vi.mock('@egen-civitas/esm-framework', async () =>
-  (await import('./test-framework-mock')).createFrameworkMock(navigate),
-);
+vi.mock('@egen-civitas/esm-framework', async () => ({
+  // Le moteur de matching est de la logique pure : la vraie implémentation sert aux tests.
+  ...(await vi.importActual<object>('@egen-civitas/esm-matching')),
+  ...(await import('./test-framework-mock')).createFrameworkMock(navigate),
+}));
 vi.mock('@egen/ui-kit', async () => (await import('./test-framework-mock')).createUiKitMock());
 
 const region = (name: string) => screen.getByRole('region', { name });

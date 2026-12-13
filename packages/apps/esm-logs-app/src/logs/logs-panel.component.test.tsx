@@ -6,7 +6,8 @@ import LogsPanel from './logs-panel.component';
 import { pushLog, resetLogStoreForTests } from './log-store';
 
 // Le vrai ToolWindowHeader (framework) déplace ses enfants dans l'en-tête de la zone ; ici, un repère suffit.
-vi.mock('@egen-civitas/esm-framework', () => ({
+vi.mock('@egen-civitas/esm-framework', async () => ({
+  ...(await vi.importActual<object>('@egen-civitas/esm-matching')),
   ToolWindowHeader: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="zone-header-slot">{children}</div>
   ),
@@ -43,9 +44,7 @@ describe('LogsPanel', () => {
     expect(rows()[0]).toHaveAttribute('data-level', 'error');
     expect(rows()[1]).toHaveAttribute('data-level', 'success');
     // eslint-disable-next-line jest-dom/prefer-to-have-style -- toHaveStyle ne sait pas matcher var()
-    expect(screen.getByText('Erreur critique')).toHaveStyle(
-      expect.stringContaining('color: var(--destructive)'),
-    );
+    expect(screen.getByText('Erreur critique')).toHaveStyle(expect.stringContaining('color: var(--destructive)'));
     expect(screen.getByText('2 / 2 lignes')).toBeInTheDocument();
   });
 
@@ -201,7 +200,10 @@ describe('LogsPanel', () => {
 
   it("ne plante pas si le shell fournit un framework sans ToolWindowHeader (barre d'outils en tête du panneau)", async () => {
     vi.resetModules();
-    vi.doMock('@egen-civitas/esm-framework', () => ({ ToolWindowHeader: undefined }));
+    vi.doMock('@egen-civitas/esm-framework', async () => ({
+      ...(await vi.importActual<object>('@egen-civitas/esm-matching')),
+      ToolWindowHeader: undefined,
+    }));
     const { default: Panel } = await import('./logs-panel.component');
     render(<Panel />);
     const region = screen.getByRole('region', { name: 'Logs système' });
