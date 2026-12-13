@@ -67,12 +67,11 @@ export const configSchema = {
       _default: true,
       _description: 'Whether users may rearrange the TopBar. When false, only `layout` applies.',
     },
-    dragShortcut: {
-      _type: Type.Array,
-      _elements: { _type: Type.String },
-      _default: ['AltRight'],
+    shortcuts: {
+      _type: Type.Object,
+      _default: {},
       _description:
-        'Keys to HOLD (KeyboardEvent.code values) to drag levels, regions and items in the TopBar. Default: the right Alt key (AltGr). Users may override it from the TopBar toolbox.',
+        'Keyboard shortcut overrides by action id, as lists of KeyboardEvent.code values, e.g. { "topbar.drag": ["ControlLeft", "AltLeft"] }. Actions: topbar.drag (hold; default left Ctrl + left Alt), topbar.toolbox (default Alt+Shift+T), topbar.edit-mode, topbar.undo, topbar.redo (no default). [] disables a shortcut. Users may override it from the TopBar toolbox.',
     },
     announcements: {
       requireOffset: {
@@ -105,7 +104,7 @@ export type ConfigSchema = {
     levels: { order: string[]; hidden: string[]; keep: string[]; max: number };
     layout: Record<string, unknown>;
     customizable: boolean;
-    dragShortcut: string[];
+    shortcuts: Record<string, string[]>;
     announcements: { requireOffset: boolean; defaultOffset: string };
   };
 };

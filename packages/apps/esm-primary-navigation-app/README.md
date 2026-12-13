@@ -45,12 +45,26 @@ Chaque changement est appliqué immédiatement, enregistré dans le navigateur e
 - Apparence : fond, texte, bordure, arrondi, ombre, opacité, séparateurs, débordement.
 - Visibilité : masquer, masquer par appareil, replier une région en menu « ⋯ », afficher son nom.
 - Sélection multiple (cases dans « Calques », ou Maj/Ctrl + clic en mode édition) puis « Regrouper ».
-- **Déplacer** : maintenir **Alt droit** (AltGr), la barre s'anime, puis glisser un niveau (pour réordonner la pile),
-  une région ou une option. Échap ou relâcher la touche annule. Le raccourci se change dans la boîte à outils, ou par
-  `topbar.dragShortcut`. Sans clavier (tactile), le mode édition active le glisser-déposer.
+- **Déplacer** : maintenir **Ctrl gauche + Alt gauche**, la barre s'anime, puis glisser un niveau (pour réordonner la
+  pile), une région ou une option. Échap ou relâcher annule. Sans clavier (tactile), le mode édition l'active.
 - Mode édition (contours, sélection, poignée de redimensionnement), annuler / rétablir, réinitialiser, importer / exporter en JSON.
 
 La première rangée ne peut pas être masquée : c'est l'accès garanti à la boîte à outils.
+
+### Raccourcis clavier
+
+La TopBar **déclare** ses actions (`kit/shortcuts/topbar-actions.ts`) et les publie dans le store global
+`egen-shortcuts`. Priorité d'un raccourci : utilisateur (boîte à outils → « Raccourcis clavier ») > configuration
+(`topbar.shortcuts`) > proposition de l'app. Une liste vide désactive.
+
+| Action | Déclenchement | Proposition |
+|--------|---------------|-------------|
+| `topbar.drag` | maintenir | Ctrl gauche + Alt gauche |
+| `topbar.toolbox` | frapper | Alt + Maj + T |
+| `topbar.edit-mode`, `topbar.undo`, `topbar.redo` | frapper | aucune |
+
+Les identifiants sont un contrat. `useShortcuts` exécute aujourd'hui les actions de la TopBar ; un moteur central
+pourra le remplacer en lisant le même registre, sans changer les déclarations.
 
 ### Composition (modèle)
 

@@ -12,3 +12,7 @@ export * from './composition/templates';
 export * from './composition/commands';
 export * from './composition/system';
 export { TopBarLevels } from './TopBarLevels';
+export * from './shortcuts/model';
+export * from './shortcuts/registry';
+export * from './shortcuts/topbar-actions';
+export { useShortcuts } from './shortcuts/useShortcuts';

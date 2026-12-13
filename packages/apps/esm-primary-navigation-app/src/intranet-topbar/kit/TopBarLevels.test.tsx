@@ -2,7 +2,7 @@
    Ce test vérifie le SQUELETTE du DOM (niveaux et régions) : ce sont des contrats de
    structure sans rôle ARIA ni texte accessible, donc inatteignables par les requêtes Testing Library. */
 import React, { type ComponentProps } from 'react';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import '@testing-library/jest-dom/vitest';
 
@@ -76,6 +76,7 @@ import { TopBarLevels } from './TopBarLevels';
 import { TopBarUiProvider, type TopBarUi } from './context';
 import { getCompositionStore, STORAGE_KEY } from './composition/system';
 import { emptyComposition } from './composition/model';
+import { getShortcutStore } from './shortcuts/registry';
 
 const ui: TopBarUi = {
   activeMenu: null,
@@ -225,7 +226,9 @@ describe('<TopBarLevels>', () => {
     declare('a', 'top');
     renderBar({ layout: { levels: { top: { hidden: true, hideOn: ['desktop'] } } } });
     expect(levels()).toEqual(['top']);
-    fireEvent.keyDown(document, { code: 'KeyT', altKey: true, shiftKey: true });
+    fireEvent.keyDown(document, { code: 'AltLeft', key: 'Alt', altKey: true });
+    fireEvent.keyDown(document, { code: 'ShiftLeft', key: 'Shift', altKey: true, shiftKey: true });
+    fireEvent.keyDown(document, { code: 'KeyT', key: 'T', altKey: true, shiftKey: true });
     expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 
@@ -241,56 +244,58 @@ describe('<TopBarLevels>', () => {
     expect(levels()).toEqual(['top', 'tools']);
   });
 
-  describe('déplacement au raccourci', () => {
+  describe('raccourcis', () => {
     const armed = () => document.querySelector('[data-tb-armed]');
-    const altRight = { code: 'AltRight', key: 'AltGraph' };
+    const ctrl = { code: 'ControlLeft', key: 'Control', ctrlKey: true };
+    const alt = { code: 'AltLeft', key: 'Alt', ctrlKey: true, altKey: true };
+    const holdDrag = () => {
+      fireEvent.keyDown(document, ctrl);
+      fireEvent.keyDown(document, alt);
+    };
 
-    it('s’arme avec l’Alt droit seulement, et se désarme au relâchement ou à la perte de focus', () => {
+    it('Ctrl gauche + Alt gauche arme la barre ; relâcher ou perdre le focus désarme', () => {
       declare('a', 'top');
       renderBar();
-      fireEvent.keyDown(document, { code: 'AltLeft', key: 'Alt' });
+      fireEvent.keyDown(document, ctrl);
       expect(armed()).not.toBeInTheDocument();
-      fireEvent.keyUp(document, { code: 'AltLeft', key: 'Alt' });
-      fireEvent.keyDown(document, altRight);
+      fireEvent.keyDown(document, alt);
       expect(armed()).toBeInTheDocument();
-      fireEvent.keyUp(document, altRight);
+      fireEvent.keyDown(document, { code: 'Escape', key: 'Escape' });
+      expect(armed()).toBeInTheDocument();
+      fireEvent.keyUp(document, alt);
       expect(armed()).not.toBeInTheDocument();
-      fireEvent.keyDown(document, altRight);
+      fireEvent.keyUp(document, ctrl);
+      holdDrag();
       act(() => void window.dispatchEvent(new Event('blur')));
       expect(armed()).not.toBeInTheDocument();
     });
 
-    it('Échap ne désarme pas le raccourci encore maintenu', () => {
-      declare('a', 'top');
-      renderBar();
-      fireEvent.keyDown(document, altRight);
-      fireEvent.keyDown(document, { code: 'Escape', key: 'Escape' });
-      expect(armed()).toBeInTheDocument();
-    });
-
-    it('ne s’arme jamais pendant une saisie ni avec une autre touche', () => {
+    it('ne s’arme jamais pendant une saisie, et le menu contextuel reste muet tant qu’on déplace', () => {
       declare('a', 'top');
       renderBar();
       const input = document.body.appendChild(document.createElement('input'));
-      fireEvent.keyDown(input, altRight);
-      expect(armed()).not.toBeInTheDocument();
-      fireEvent.keyDown(document, altRight);
-      fireEvent.keyDown(document, { code: 'KeyE', key: '€' });
+      fireEvent.keyDown(input, ctrl);
+      fireEvent.keyDown(input, alt);
       expect(armed()).not.toBeInTheDocument();
       input.remove();
+      holdDrag();
+      rightClick('[data-tb-level="top"]');
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
 
-    it('le raccourci se change depuis la boîte à outils', () => {
+    it('publie ses actions et se change depuis la boîte à outils', () => {
       declare('a', 'top');
-      renderBar({ dragShortcut: ['ShiftRight'] });
-      fireEvent.keyDown(document, { code: 'ShiftRight', key: 'Shift' });
+      renderBar({ shortcuts: { 'topbar.drag': ['ShiftRight'] } });
+      expect(Object.keys(getShortcutStore().getState().actions)).toContain('topbar.drag');
+      fireEvent.keyDown(document, { code: 'ShiftRight', key: 'Shift', shiftKey: true });
       expect(armed()).toBeInTheDocument();
       fireEvent.keyUp(document, { code: 'ShiftRight', key: 'Shift' });
       rightClick('[data-tb-level="top"]');
-      click('Modifier');
-      fireEvent.keyDown(window, { code: 'ControlRight', key: 'Control' });
+      const settings = screen.getByRole('group', { name: 'Déplacer les éléments de la barre' });
+      fireEvent.click(within(settings).getByRole('button', { name: 'Modifier' }));
+      fireEvent.keyDown(window, { code: 'ControlRight', key: 'Control', ctrlKey: true });
       fireEvent.keyUp(window, { code: 'ControlRight', key: 'Control' });
-      fireEvent.keyDown(document, { code: 'ControlRight', key: 'Control' });
+      fireEvent.keyDown(document, { code: 'ControlRight', key: 'Control', ctrlKey: true });
       expect(armed()).toBeInTheDocument();
     });
   });
