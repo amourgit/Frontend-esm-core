@@ -61,7 +61,7 @@ export function SupremeIntranetTopBar() {
             config={config.topbar?.levels}
             layout={config.topbar?.layout}
             customizable={config.topbar?.customizable}
-            dragShortcut={config.topbar?.dragShortcut}
+            shortcuts={config.topbar?.shortcuts}
             dateRules={config.topbar?.announcements}
           />
         </header>

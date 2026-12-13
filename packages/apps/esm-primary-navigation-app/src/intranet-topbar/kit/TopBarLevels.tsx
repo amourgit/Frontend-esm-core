@@ -18,7 +18,9 @@ import { Toolbox, type Selection } from './composition/Toolbox';
 import { useComposer } from './composition/useComposer';
 import { useFlip } from './composition/useFlip';
 import { useDragAndDrop } from './composition/useDragAndDrop';
-import { useDragShortcut, useShortcutHeld } from './shortcuts/drag-shortcut';
+import { registerShortcutActions, useBindings } from './shortcuts/registry';
+import { TOPBAR_ACTION_LIST, TOPBAR_ACTIONS } from './shortcuts/topbar-actions';
+import { useShortcuts } from './shortcuts/useShortcuts';
 import styles from './composition/composition.module.css';
 
 // =============================================================================
@@ -37,10 +39,10 @@ export const TopBarLevels: React.FC<{
   layout?: unknown;
   /** Autorise la personnalisation par l'utilisateur. */
   customizable?: boolean;
-  /** Touches à maintenir pour déplacer (codes `KeyboardEvent.code`) ; l'utilisateur peut les changer. */
-  dragShortcut?: string[];
+  /** Surcharges de raccourcis du déploiement : `{ "<action>": ["ControlLeft", "AltLeft"] }`. */
+  shortcuts?: unknown;
   dateRules?: Partial<TransientDateRules>;
-}> = ({ config, layout, customizable = true, dragShortcut, dateRules }) => {
+}> = ({ config, layout, customizable = true, shortcuts, dateRules }) => {
   const ui = useTopBarUi();
   const extensions = useTopBarExtensions();
   const active = useActiveAppModules();
@@ -121,8 +123,25 @@ export const TopBarLevels: React.FC<{
     });
   });
   const capture = useFlip(root, JSON.stringify([tree, device, editing]));
-  const shortcut = useDragShortcut(dragShortcut);
-  const armed = useShortcutHeld(shortcut, customizable);
+  // Les actions de la barre sont publiées dans le registre commun, avec leurs raccourcis proposés.
+  useEffect(() => registerShortcutActions(TOPBAR_ACTION_LIST), []);
+  const bindingOf = useBindings(shortcuts);
+  const held = useShortcuts(
+    TOPBAR_ACTION_LIST,
+    bindingOf,
+    {
+      [TOPBAR_ACTIONS.toolbox.id]: () => {
+        const element = root.current;
+        const first = element?.querySelector<HTMLElement>('[data-tb-level]');
+        if (element && first) open('level', first.dataset.tbLevel!, 8, element.getBoundingClientRect().bottom + 8);
+      },
+      [TOPBAR_ACTIONS.editMode.id]: () => system.setEditing(!editing),
+      [TOPBAR_ACTIONS.undo.id]: system.undo,
+      [TOPBAR_ACTIONS.redo.id]: system.redo,
+    },
+    customizable,
+  );
+  const armed = held.has(TOPBAR_ACTIONS.drag.id);
   useDragAndDrop(root, { armed, editing, levels: resolution.levels, run, capture });
 
   const count = resolution.levels.length;
@@ -183,7 +202,7 @@ export const TopBarLevels: React.FC<{
           canUndo={state.canUndo}
           canRedo={state.canRedo}
           editing={editing}
-          shortcut={shortcut}
+          bindingOf={bindingOf}
           error={state.error}
           run={run}
           picked={picked}

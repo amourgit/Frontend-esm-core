@@ -35,6 +35,8 @@ export function useComposer(
 
     const onContextMenu = (event: MouseEvent) => {
       const target = event.target as Element;
+      // Raccourci de déplacement maintenu : sur macOS, Ctrl + clic demanderait un menu contextuel.
+      if (element.hasAttribute('data-tb-armed')) return event.preventDefault();
       // Les champs de saisie et les menus propres à une extension gardent leur clic droit.
       if (event.defaultPrevented || target.closest('input,textarea,[contenteditable="true"],[role="menu"]')) return;
       const node = nodeOf(target);
@@ -77,27 +79,17 @@ export function useComposer(
       resize = null;
     };
 
-    // Filet de sécurité clavier : la boîte à outils reste atteignable quoi qu'on ait configuré.
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (!event.altKey || !event.shiftKey || event.code !== 'KeyT') return;
-      const first = element.querySelector<HTMLElement>('[data-tb-level]');
-      if (!first) return;
-      event.preventDefault();
-      open('level', first.dataset.tbLevel!, 8, element.getBoundingClientRect().bottom + 8);
-    };
     element.addEventListener('contextmenu', onContextMenu);
     element.addEventListener('pointerdown', onPointerDown);
     document.addEventListener('pointermove', onPointerMove);
     document.addEventListener('pointerup', onPointerUp);
     document.addEventListener('pointercancel', onPointerUp);
-    document.addEventListener('keydown', onKeyDown);
     return () => {
       element.removeEventListener('contextmenu', onContextMenu);
       element.removeEventListener('pointerdown', onPointerDown);
       document.removeEventListener('pointermove', onPointerMove);
       document.removeEventListener('pointerup', onPointerUp);
       document.removeEventListener('pointercancel', onPointerUp);
-      document.removeEventListener('keydown', onKeyDown);
     };
   }, [root, enabled, editing, open, run, pick]);
 }
