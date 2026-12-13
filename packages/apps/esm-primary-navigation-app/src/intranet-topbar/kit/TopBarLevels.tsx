@@ -17,6 +17,9 @@ import { LevelView } from './composition/LevelView';
 import { Toolbox, type Selection } from './composition/Toolbox';
 import { useComposer } from './composition/useComposer';
 import { useFlip } from './composition/useFlip';
+import { useDragAndDrop } from './composition/useDragAndDrop';
+import { useDragShortcut, useShortcutHeld } from './shortcuts/drag-shortcut';
+import styles from './composition/composition.module.css';
 
 // =============================================================================
 //  <TopBarLevels> — la pile de niveaux (neutre)
@@ -34,8 +37,10 @@ export const TopBarLevels: React.FC<{
   layout?: unknown;
   /** Autorise la personnalisation par l'utilisateur. */
   customizable?: boolean;
+  /** Touches à maintenir pour déplacer (codes `KeyboardEvent.code`) ; l'utilisateur peut les changer. */
+  dragShortcut?: string[];
   dateRules?: Partial<TransientDateRules>;
-}> = ({ config, layout, customizable = true, dateRules }) => {
+}> = ({ config, layout, customizable = true, dragShortcut, dateRules }) => {
   const ui = useTopBarUi();
   const extensions = useTopBarExtensions();
   const active = useActiveAppModules();
@@ -115,7 +120,10 @@ export const TopBarLevels: React.FC<{
       node.toggleAttribute('data-tb-picked', picked.includes(node.dataset.tbKey!));
     });
   });
-  useFlip(root, JSON.stringify([tree, device, editing]));
+  const capture = useFlip(root, JSON.stringify([tree, device, editing]));
+  const shortcut = useDragShortcut(dragShortcut);
+  const armed = useShortcutHeld(shortcut, customizable);
+  useDragAndDrop(root, { armed, editing, levels: resolution.levels, run, capture });
 
   const count = resolution.levels.length;
   useEffect(() => {
@@ -140,7 +148,11 @@ export const TopBarLevels: React.FC<{
   return (
     <>
       <TopBarSlotRegistrar state={ui as unknown as Record<string, unknown>} />
-      <div ref={root} className="flex w-full flex-col">
+      <div
+        ref={root}
+        className={`flex w-full flex-col ${armed ? styles.armed : ''}`}
+        data-tb-armed={armed || undefined}
+      >
         {tree.map((node, index) => (
           <LevelView
             key={node.id}
@@ -154,6 +166,7 @@ export const TopBarLevels: React.FC<{
             hosts={hosts}
             device={device}
             editing={editing}
+            armed={armed}
             takeover={index === 0 && ui.searchOpen && ui.isMobile}
             isSearch={(id) => byId.get(id)?.name === 'search'}
             isPersistent={(id) => Boolean(byId.get(id)?.placement.persistent)}
@@ -170,6 +183,7 @@ export const TopBarLevels: React.FC<{
           canUndo={state.canUndo}
           canRedo={state.canRedo}
           editing={editing}
+          shortcut={shortcut}
           error={state.error}
           run={run}
           picked={picked}

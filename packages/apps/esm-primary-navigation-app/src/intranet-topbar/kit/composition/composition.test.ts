@@ -139,10 +139,10 @@ describe('composition de la TopBar', () => {
     expect(context.user.levels.top).toEqual({ gap: '1px' });
   });
 
-  it('regroupe plusieurs éléments de parents différents en une seule région, sans perte', () => {
+  it('réunit plusieurs éléments de parents différents en une seule région, sans perte', () => {
     const { run, tree } = harness();
     run({
-      type: 'group',
+      type: 'gather',
       nodes: [
         { kind: 'item', id: 'tool' },
         { kind: 'item', id: 'logo' },
@@ -151,5 +151,12 @@ describe('composition de la TopBar', () => {
     const group = flatten(tree()).find(({ node }) => node.id === 'r1')!.node;
     expect(group.children.map((c) => c.id)).toEqual(['logo', 'tool']);
     expect(itemIds(tree())).toEqual(['logo', 'search', 'tool']);
+  });
+
+  it('réordonner les niveaux conserve la place d’un niveau masqué', () => {
+    const { run, context } = harness();
+    run({ type: 'reorderLevels', order: ['a', 'b', 'c'] });
+    run({ type: 'reorderLevels', order: ['c', 'a'] });
+    expect(context.user.levelOrder).toEqual(['c', 'a', 'b']);
   });
 });
