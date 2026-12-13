@@ -95,7 +95,7 @@
     "swr": "2.x"
   },
   "devDependencies": {
-    "@egen-civitas/esm-matching": "^0.2.0",
+    "@egen-civitas/esm-matching": "^0.2.1",
     "@vitest/coverage-v8": "^5.1.2",
     "happy-dom": "^21.0.4",
     "i18next": "^25.10.10",

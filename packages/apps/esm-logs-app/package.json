@@ -66,7 +66,7 @@
     "swr": "2.x"
   },
   "devDependencies": {
-    "@egen-civitas/esm-matching": "^0.2.0",
+    "@egen-civitas/esm-matching": "^0.2.1",
     "cross-env": "^10.1.0",
     "happy-dom": "^21.0.4",
     "i18next": "^25.10.10",

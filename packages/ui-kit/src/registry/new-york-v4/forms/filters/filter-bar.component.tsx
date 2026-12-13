@@ -1416,8 +1416,9 @@ interface FilterCondition {
 const filterOperator: Operator = {
   name: 'filter-bar',
   acceptsMissing: true,
+  // La valeur arrive emballée (`{ raw }`) : le moteur confondrait sinon `null` avec « champ absent ».
   evaluate: (value, { fieldType, operator, values }: FilterCondition) =>
-    evaluateFilter(fieldType, operator, value, values),
+    evaluateFilter(fieldType, operator, (value as { raw: unknown }).raw, values),
 };
 
 /** Un moteur par jeu de filtres : compilé une fois, réutilisé pour chaque élément de la liste. */
@@ -1458,7 +1459,7 @@ export function matchesFilters<T>(
       return { field: f.field, fieldType, operator: f.operator, values: f.values };
     });
   if (!conditions.length) return true;
-  const input = Object.fromEntries(conditions.map((c, i) => [`f${i}`, getValue(item, c.field)]));
+  const input = Object.fromEntries(conditions.map((c, i) => [`f${i}`, { raw: getValue(item, c.field) }]));
   return engineFor(conditions).test(input).outcome === 'matched';
 }
 

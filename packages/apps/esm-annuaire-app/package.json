@@ -98,7 +98,7 @@
     "swr": "2.x"
   },
   "devDependencies": {
-    "@egen-civitas/esm-matching": "^0.2.0",
+    "@egen-civitas/esm-matching": "^0.2.1",
     "@egen/core-contracts": "workspace:*",
     "@vitest/coverage-v8": "^5.1.2",
     "cross-env": "^10.1.0",
