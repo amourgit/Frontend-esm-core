@@ -1,5 +1,11 @@
 # @egen/ui-kit
 
+## 0.6.0
+
+### Minor Changes
+
+- 6011eb9: La barre de filtres et la validation des champs passent par `@egen-civitas/esm-matching` (nouvelle dépendance pair).
+
 ## 0.5.1
 
 ### Patch Changes
