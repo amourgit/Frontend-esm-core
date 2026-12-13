@@ -40,6 +40,11 @@ Configuration (module `@egen/esm-dimensions-app`) :
 3. Choisir « Extranet » la démonte ; une extension `meta.dimensions: ["extranet"]` apparaît.
 4. L'adresse devient `/egen/spaces/extranet/…` (page rechargée) ; la dimension par défaut reste à la racine `/egen/…`.
 
+## Plateforme et contenu
+
+Hors de la dimension par défaut, une dimension ne contient que ce que l'administration y place. La plateforme (barre,
+rails, session, réglages, outils) y est toujours présente : liste dans `esm-dimensions-app/src/platform.ts`.
+
 ## Adresse et sécurité
 
 - `slug` (template, instance) choisit le segment ; `access: ["privilège"]` restreint une instance et sa descendance.

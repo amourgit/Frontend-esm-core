@@ -14,6 +14,7 @@ import {
 import { getConfig, getConfigStore } from '@egen-civitas/esm-config';
 import { egenFetch, getSessionStore, userHasAccess } from '@egen-civitas/esm-api';
 import { type DimensionsConfig } from './config-schema';
+import { isVisible } from './platform';
 
 // Point de branchement UNIQUE du Core sur le moteur : tout ce que le Core surcharge (droits, persistance, routes) est ici.
 
@@ -176,6 +177,7 @@ export async function startDimensions(moduleName: string): Promise<void> {
     sources: { config: toData(config) },
     settings: toSettings(config),
     reservedSlugs: reservedSlugs(),
+    isVisible,
     ports: {
       access,
       persistence: tracked(config?.system.persistence === 'memory' ? memoryPersistence() : browserPersistence()),
