@@ -25,9 +25,7 @@
         "dimensions": ["*"],
         "topbar": {
           "level": "main",
-          "rank": 10,
-          "region": "left",
-          "after": "brand-logo"
+          "rank": 10
         }
       }
     },

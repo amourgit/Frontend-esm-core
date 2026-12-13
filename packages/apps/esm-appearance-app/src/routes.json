@@ -13,7 +13,6 @@
         "topbar": {
           "level": "main",
           "rank": 10,
-          "region": "right",
           "order": 60
         }
       }
@@ -30,7 +29,6 @@
         "topbar": {
           "level": "main",
           "rank": 10,
-          "region": "right",
           "order": 70,
           "persistent": true
         }

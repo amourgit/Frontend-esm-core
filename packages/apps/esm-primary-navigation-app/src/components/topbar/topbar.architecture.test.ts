@@ -13,7 +13,7 @@ describe('TopBar : aucune logique de session ni de profil', () => {
   it.each([
     ['components/topbar/topbar.component.tsx'],
     ['intranet-topbar/components/shell/SupremeIntranetTopBar.tsx'],
-    ['intranet-topbar/kit/TopBarRegion.tsx'],
+    ['intranet-topbar/kit/composition/LevelView.tsx'],
   ])('%s ne contient aucune logique de session', (file) => {
     expect(read(file)).not.toMatch(SESSION_LOGIC);
   });

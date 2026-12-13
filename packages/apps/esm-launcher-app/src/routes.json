@@ -10,7 +10,7 @@
       "order": 20,
       "meta": {
         "global": true,
-        "topbar": { "level": "main", "rank": 10, "region": "right", "order": 20 }
+        "topbar": { "level": "main", "rank": 10, "order": 20 }
       }
     },
     {
@@ -22,7 +22,7 @@
       "order": 30,
       "meta": {
         "global": true,
-        "topbar": { "level": "main", "rank": 10, "region": "right", "order": 30 }
+        "topbar": { "level": "main", "rank": 10, "order": 30 }
       }
     }
   ]

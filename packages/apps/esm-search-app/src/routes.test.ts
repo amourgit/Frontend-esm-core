@@ -9,7 +9,7 @@ describe('routes.json', () => {
         slot: 'topbar-slot',
         component: 'search',
         order: 0,
-        meta: { global: true, topbar: { level: 'main', rank: 10, region: 'right', order: 0 } },
+        meta: { global: true, topbar: { level: 'main', rank: 10, order: 0 } },
       }),
     ]);
   });

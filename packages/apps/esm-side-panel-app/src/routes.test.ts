@@ -11,7 +11,7 @@ describe('routes.json', () => {
         slot: 'topbar-slot',
         component: 'sidePanel',
         order: 110,
-        meta: { global: true, topbar: { level: 'main', rank: 10, region: 'right', order: 110 } },
+        meta: { global: true, topbar: { level: 'main', rank: 10, order: 110 } },
       }),
     ]);
   });

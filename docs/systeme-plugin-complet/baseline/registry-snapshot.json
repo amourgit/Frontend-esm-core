@@ -117,7 +117,6 @@
             "topbar": {
               "level": "main",
               "rank": 10,
-              "region": "right",
               "order": 60
             }
           }
@@ -134,7 +133,6 @@
             "topbar": {
               "level": "main",
               "rank": 10,
-              "region": "right",
               "order": 70,
               "persistent": true
             }
@@ -159,7 +157,6 @@
             "topbar": {
               "level": "main",
               "rank": 10,
-              "region": "left",
               "order": 0
             }
           }
@@ -209,7 +206,6 @@
             "topbar": {
               "level": "main",
               "rank": 10,
-              "region": "right",
               "order": 100
             }
           }
@@ -258,9 +254,7 @@
             ],
             "topbar": {
               "level": "main",
-              "rank": 10,
-              "region": "left",
-              "after": "brand-logo"
+              "rank": 10
             }
           }
         },
@@ -403,7 +397,6 @@
             "topbar": {
               "level": "navigation",
               "rank": 20,
-              "region": "left",
               "order": 0
             }
           }
@@ -754,7 +747,6 @@
             "topbar": {
               "level": "main",
               "rank": 10,
-              "region": "right",
               "order": 10
             }
           }
@@ -786,7 +778,6 @@
             "topbar": {
               "level": "main",
               "rank": 10,
-              "region": "right",
               "order": 20
             }
           }
@@ -803,7 +794,6 @@
             "topbar": {
               "level": "main",
               "rank": 10,
-              "region": "right",
               "order": 30
             }
           }
@@ -901,7 +891,6 @@
             "topbar": {
               "level": "navigation",
               "rank": 20,
-              "region": "center",
               "order": 0
             }
           }
@@ -1223,7 +1212,6 @@
             "topbar": {
               "level": "main",
               "rank": 10,
-              "region": "right",
               "order": 0
             }
           }
@@ -1284,7 +1272,6 @@
             "topbar": {
               "level": "main",
               "rank": 10,
-              "region": "right",
               "order": 110
             }
           }
@@ -1365,7 +1352,6 @@
             "topbar": {
               "level": "main",
               "rank": 10,
-              "region": "right",
               "order": 90
             }
           }
