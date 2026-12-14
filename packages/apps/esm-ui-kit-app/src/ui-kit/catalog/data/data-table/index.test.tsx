@@ -30,6 +30,6 @@ describe('catalog data-table (vitrine @egen/ui-kit)', () => {
     const { showToast } = await import('@egen/ui-kit/internal');
     render(<DataTable {...defaultProps} />);
     fireEvent.click(screen.getAllByRole('button', { name: 'Voir' })[0]);
-    expect(showToast).toHaveBeenCalledWith(expect.objectContaining({ title: 'Fiche de Collaborateur 01' }));
+    expect(showToast).toHaveBeenCalledWith(expect.objectContaining({ description: 'Fiche de Collaborateur 01' }));
   });
 });
