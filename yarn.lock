@@ -2096,7 +2096,7 @@ __metadata:
     "@egen-civitas/esm-utils": "npm:^2.0.3"
     "@egen-civitas/tailwind-preset": "npm:^3.2.0"
     "@egen/ui-kit": "workspace:*"
-    "@hookform/resolvers": "npm:^7.0.10"
+    "@hookform/resolvers": "npm:^7.0.13"
     "@types/canvas-confetti": "npm:^1.9.0"
     "@vitest/coverage-v8": "npm:^5.1.2"
     canvas-confetti: "npm:^1.9.3"
@@ -2825,7 +2825,7 @@ __metadata:
     "@egen-civitas/esm-utils": "npm:^2.0.3"
     "@egen/ui-kit": "workspace:*"
     "@formisch/react": "npm:^1.2.0"
-    "@hookform/resolvers": "npm:^7.0.10"
+    "@hookform/resolvers": "npm:^7.0.13"
     "@tabler/icons-react": "npm:^3.55.0"
     "@tanstack/react-form": "npm:^1.33.6"
     "@tanstack/react-table": "npm:^9.3.1"
@@ -3470,9 +3470,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@hookform/resolvers@npm:^7.0.10":
-  version: 7.0.12
-  resolution: "@hookform/resolvers@npm:7.0.12"
+"@hookform/resolvers@npm:^7.0.13":
+  version: 7.0.13
+  resolution: "@hookform/resolvers@npm:7.0.13"
   dependencies:
     "@standard-schema/utils": "npm:^0.3.0"
   peerDependencies:
@@ -3547,7 +3547,7 @@ __metadata:
       optional: true
     zod:
       optional: true
-  checksum: 10/0c3a1025a65b7ae442bb441c86827d62d40e89775ca03bf7c137f8b2c66682055172e923bfe8ba5259a3c79d90ba920f59c9b0823e9423d60a3d514280d96c87
+  checksum: 10/f4b1194b355b2ea81ee6579c30e201990604887a7c7ec6697f9e2900a609514fa9f4a1ba03f1adc822ad03cbb6ce8d11a4046bba1698f882ae7853a1c70eac51
   languageName: node
   linkType: hard
 
@@ -18535,8 +18535,8 @@ __metadata:
   linkType: hard
 
 "react-resizable-panels@npm:^4":
-  version: 4.27.1
-  resolution: "react-resizable-panels@npm:4.27.1"
+  version: 4.27.2
+  resolution: "react-resizable-panels@npm:4.27.2"
   peerDependencies:
     "@types/react": ^18.2.6 || ^19.0.0
     react: ^18.0.0 || ^19.0.0
@@ -18544,7 +18544,7 @@ __metadata:
   peerDependenciesMeta:
     "@types/react":
       optional: true
-  checksum: 10/23aac96665ff9d9692fd43a9844b65d6637ed92128e48c9cf7423979e471bf5c1969a0e1d2d73dfd70589f9d68924dadbb709d1d00bbc4f2a5bcb71787e645b8
+  checksum: 10/3e249a4f439f60142d255865fbd33a5279c5867f8a19a93e0896e4100c73798995ae3f77163cfe70950bd506e49ede1636d17a7b486b330325543fa684854f3f
   languageName: node
   linkType: hard
 
