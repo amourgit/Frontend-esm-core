@@ -1,5 +1,11 @@
 # @egen/ui-kit
 
+## 0.9.0
+
+### Minor Changes
+
+- e504854: Nouveau composant `RadialOrbitalTimeline` (data) : chronologie radiale configurable, variantes et couleurs issues du thème.
+
 ## 0.8.0
 
 ### Minor Changes
