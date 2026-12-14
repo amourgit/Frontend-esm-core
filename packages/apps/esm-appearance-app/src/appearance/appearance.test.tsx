@@ -13,9 +13,15 @@ vi.mock('@egen-civitas/esm-theme', () => ({
   toggleThemeMode: vi.fn(),
 }));
 
+vi.mock('@egen/ui-kit', () => ({
+  StaggeredDropdown: ({ children }: { children?: React.ReactNode }) => <div data-testid="theme-modal">{children}</div>,
+}));
+
+vi.mock('@egen/ui-kit/components/ui/card', () => ({
+  Card: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
+}));
+
 vi.mock('@egen/ui-kit/internal', () => ({
-  CardModal: ({ open, children }: { open?: boolean; children?: React.ReactNode }) =>
-    open ? <div data-testid="theme-modal">{children}</div> : null,
   applyThemeOverride: vi.fn(() => ({ ok: true, document: {} })),
   baseThemeDocument: { meta: { name: 'test-theme' }, light: {}, dark: {}, tokens: {} },
   exportActiveThemeOverride: vi.fn(),
@@ -41,11 +47,11 @@ describe('ThemeToggle', () => {
 
   const toggleButton = () => screen.getByRole('button', { name: /apparence/i });
 
-  /** Appui long de 3 s : mousedown → attente → mouseup → click (comme le navigateur). */
+  /** Appui long d'1 s : mousedown → attente → mouseup → click (comme le navigateur). */
   const longPress = () => {
     const button = toggleButton();
     fireEvent.mouseDown(button);
-    act(() => void vi.advanceTimersByTime(3000));
+    act(() => void vi.advanceTimersByTime(1000));
     fireEvent.mouseUp(button);
     fireEvent.click(button);
   };
@@ -62,7 +68,7 @@ describe('ThemeToggle', () => {
     expect(setThemeMode).toHaveBeenCalledWith('dark');
   });
 
-  it('ouvre le modal d’apparence après un appui long de 3 s, avec bascule de mode et tokens', () => {
+  it('ouvre le panneau d’apparence après un appui long d’1 s, avec bascule de mode et tokens', () => {
     render(<ThemeToggle />);
 
     longPress();
@@ -74,12 +80,12 @@ describe('ThemeToggle', () => {
     expect(screen.getByLabelText(/document de thème json/i)).toBeInTheDocument();
   });
 
-  it('un appui relâché avant 3 s ne fait que basculer le mode', () => {
+  it('un appui relâché avant 1 s ne fait que basculer le mode', () => {
     render(<ThemeToggle />);
 
     const button = toggleButton();
     fireEvent.mouseDown(button);
-    act(() => void vi.advanceTimersByTime(2999));
+    act(() => void vi.advanceTimersByTime(999));
     fireEvent.mouseUp(button);
     fireEvent.click(button);
 
