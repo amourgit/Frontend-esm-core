@@ -41,7 +41,7 @@ vi.mock('@egen-civitas/esm-framework', async () => {
 });
 
 import { TransientLevels } from './TransientLevels';
-import { TopBarUiProvider, type TopBarUi } from './context';
+import { TopBarUiProvider, type TopBarUi } from '../context';
 import { closeTopBarLevel, getTopBarTransientStore, openTopBarLevel, type TopBarTransientLevel } from './transient-store';
 
 const ui: TopBarUi = {

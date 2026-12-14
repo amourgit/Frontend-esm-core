@@ -17,7 +17,7 @@ export function startupApp() {
   defineExtensionConfigSchema('breadcrumb-item', breadcrumbItemConfigSchema);
 }
 
-// Navigation : extension du slot neutre `topbar-slot` (placement dans `meta.topbar`, routes.json).
+// Navigation : extension du slot neutre `topbar-slot` (masquée tant qu'on ne la place pas à l'écran).
 export const navigation = getSyncLifecycle(NavigationComponent, options);
 
 // Lien générique (slots de navigation) et maillon déclaratif du fil d'Ariane (slot `top-nav-breadcrumb-slot`).

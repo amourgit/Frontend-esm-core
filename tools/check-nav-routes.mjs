@@ -53,29 +53,14 @@ for (const { file, e } of entries) {
   }
 }
 
-// Composants de la TopBar : un seul slot neutre `topbar-slot`, le placement est DÉCLARÉ dans `meta.topbar`
-// (niveau nommé par l'app, jamais numéroté ni encodé dans un nom de slot).
-const LEVEL_ID = /^[a-z][a-z0-9-]{0,47}$/;
-const REGIONS = ['left', 'center', 'right', 'background'];
+// Composants de la TopBar : un seul slot neutre `topbar-slot`. Une app n'impose AUCUN emplacement : la disposition se
+// compose à l'écran avec le moteur de régions.
 for (const file of routesFiles) {
   for (const e of JSON.parse(readFileSync(file, 'utf8')).extensions ?? []) {
     if (/^topbar-(?:l\d+|level\d*)-|^top-nav-(?:level|actions|trailing|info|app)/.test(e.slot ?? '')) {
-      errors.push(`${file}: "${e.name}" — slot figé sur un niveau (${e.slot}) : utiliser "topbar-slot" + meta.topbar`);
+      errors.push(`${file}: "${e.name}" — slot figé (${e.slot}) : utiliser "topbar-slot"`);
     }
-    if (e.slot !== 'topbar-slot') continue;
-    const t = e.meta?.topbar;
-    if (!t || typeof t !== 'object') {
-      errors.push(`${file}: "${e.name}" — meta.topbar manquant (attendu : { level, region?, order?, rank?, before?, after? })`);
-      continue;
-    }
-    if (!LEVEL_ID.test(t.level ?? '')) errors.push(`${file}: "${e.name}" — meta.topbar.level invalide "${t.level}" (minuscules, chiffres, tirets)`);
-    if (t.region !== undefined && !REGIONS.includes(t.region)) errors.push(`${file}: "${e.name}" — meta.topbar.region invalide "${t.region}"`);
-    for (const k of ['rank', 'order']) {
-      if (t[k] !== undefined && !Number.isFinite(t[k])) errors.push(`${file}: "${e.name}" — meta.topbar.${k} doit être un nombre`);
-    }
-    for (const k of ['before', 'after']) {
-      if (t[k] !== undefined && (typeof t[k] !== 'string' || !t[k])) errors.push(`${file}: "${e.name}" — meta.topbar.${k} doit être un nom d'extension`);
-    }
+    if (e.meta?.topbar) errors.push(`${file}: "${e.name}" — meta.topbar est obsolète : aucun emplacement n'est imposé`);
   }
 }
 

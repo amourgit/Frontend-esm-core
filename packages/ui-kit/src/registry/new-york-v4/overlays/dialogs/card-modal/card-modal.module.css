@@ -9,6 +9,11 @@
   z-index: var(--z-modal);
 }
 
+/* Sans voile, le modal est flottant : la page reste utilisable autour de lui. */
+.passThrough {
+  pointer-events: none;
+}
+
 .overlay {
   position: absolute;
   inset: 0;

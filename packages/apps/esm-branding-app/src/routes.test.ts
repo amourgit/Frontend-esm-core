@@ -11,7 +11,7 @@ describe('routes.json', () => {
       expect.objectContaining({
         slot: 'topbar-slot',
         component: 'brandLogo',
-        meta: { global: true, topbar: { level: 'main', rank: 10, order: 0 } },
+        meta: { global: true },
       }),
     );
   });

@@ -9,12 +9,7 @@
       "offline": true,
       "order": 0,
       "meta": {
-        "global": true,
-        "topbar": {
-          "level": "main",
-          "rank": 10,
-          "order": 0
-        }
+        "global": true
       }
     }
   ]

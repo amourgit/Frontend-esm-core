@@ -1,0 +1,79 @@
+/* eslint-disable testing-library/no-manual-cleanup -- vitest sans `globals` : le nettoyage n’est pas automatique */
+import React from 'react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import '@testing-library/jest-dom/vitest';
+import { memoryRegionPersistence, createRegionSystem, RegionGroup, RegionsProvider } from '@egen-civitas/esm-regions';
+import { RegionPanel } from './region-panel.component';
+
+vi.mock('@egen-civitas/esm-framework', async () => await vi.importActual('@egen-civitas/esm-regions'));
+vi.mock('@egen/ui-kit/internal', () => ({
+  CardModal: ({ open, children }: { open: boolean; children: React.ReactNode }) => (open ? <div>{children}</div> : null),
+}));
+vi.mock('@egen-civitas/esm-react-utils', () => ({
+  useAssignedExtensions: () => EXTENSIONS,
+  ExtensionSlot: ({ select }: { select: (all: unknown[]) => Array<{ id: string }> }) => (
+    <>
+      {select(EXTENSIONS).map((e) => (
+        <b key={e.id}>contenu {e.id}</b>
+      ))}
+    </>
+  ),
+}));
+
+const EXTENSIONS = vi.hoisted(() => [{ id: 'clock', name: 'clock', moduleName: 'app', meta: {} }]);
+
+let count = 0;
+beforeEach(() => void count++);
+afterEach(cleanup);
+
+async function setup() {
+  const system = createRegionSystem({
+    name: `panel-test-${count}`,
+    persistence: memoryRegionPersistence(),
+  });
+  await system.setContext({ organization: 'default', user: 'u' });
+  render(
+    <RegionsProvider system={system} newRegionPrefix="topbar.">
+      <header>
+        <RegionGroup prefix="topbar." />
+      </header>
+      <RegionPanel />
+    </RegionsProvider>,
+  );
+  return system;
+}
+
+describe('panneau de disposition', () => {
+  it('les options arrivent masquées, puis se placent, s’enregistrent après confirmation', async () => {
+    const system = await setup();
+    expect(screen.queryByText('contenu clock')).not.toBeInTheDocument();
+    await act(() => system.edit('user'));
+    expect(screen.getByText('Options masquées (1)')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Placer clock' }));
+    expect(screen.getByText('contenu clock')).toBeInTheDocument();
+    expect(screen.getByText('Options masquées (0)')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+    expect(await system.history('user:u')).toHaveLength(0);
+    await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'Confirmer' })));
+    expect(await system.history('user:u')).toHaveLength(1);
+    expect(screen.getByText('contenu clock')).toBeInTheDocument();
+  });
+
+  it('définit un écran et ne masque l’option que sur celui-ci', async () => {
+    const system = await setup();
+    await act(() => system.edit('user'));
+    fireEvent.click(screen.getByRole('button', { name: 'Placer clock' }));
+
+    fireEvent.change(screen.getByRole('textbox', { name: 'Nom' }), { target: { value: 'phone' } });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Largeur max' }), { target: { value: '500' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Ajouter' }));
+    fireEvent.click(screen.getByRole('button', { name: '• clock' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Masquer' }));
+
+    expect(system.resolve({ viewport: { width: 400, height: 800 } }).orphans).toEqual(['clock']);
+    expect(system.resolve({ viewport: { width: 1200, height: 800 } }).orphans).toEqual([]);
+  });
+});

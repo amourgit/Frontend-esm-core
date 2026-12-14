@@ -10,7 +10,7 @@ describe('routes.json', () => {
         slot: 'topbar-slot',
         component: 'navigation',
         order: 0,
-        meta: { global: true, topbar: { level: 'navigation', rank: 20, order: 0 } },
+        meta: { global: true },
       }),
     );
   });

@@ -4,14 +4,14 @@ import { describe, expect, it } from 'vitest';
 import routes from './routes.json';
 
 describe('routes.json', () => {
-  it("le panneau latéral est une extension globale du slot neutre, à l'extrême droite (110), à sa place historique", () => {
+  it("le panneau latéral est une extension globale du slot neutre, à l'extrême droite (110), sans emplacement imposé", () => {
     expect(routes.extensions).toEqual([
       expect.objectContaining({
         name: 'side-panel',
         slot: 'topbar-slot',
         component: 'sidePanel',
         order: 110,
-        meta: { global: true, topbar: { level: 'main', rank: 10, order: 110 } },
+        meta: { global: true },
       }),
     ]);
   });

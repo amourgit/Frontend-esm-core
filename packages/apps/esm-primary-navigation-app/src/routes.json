@@ -11,5 +11,15 @@
       "offline": true,
       "containerDomId": "egen-top-nav-app-container"
     }
+  ],
+  "extensions": [
+    {
+      "name": "topbar-edit-section",
+      "slot": "global-settings-slot",
+      "component": "topbarEditSection",
+      "online": true,
+      "offline": true,
+      "order": 2
+    }
   ]
 }

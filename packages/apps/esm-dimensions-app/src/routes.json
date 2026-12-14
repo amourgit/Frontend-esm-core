@@ -22,11 +22,7 @@
       "order": 10,
       "meta": {
         "global": true,
-        "dimensions": ["*"],
-        "topbar": {
-          "level": "main",
-          "rank": 10
-        }
+        "dimensions": ["*"]
       }
     },
     {

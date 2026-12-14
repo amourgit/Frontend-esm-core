@@ -1,0 +1,17 @@
+/* Valeurs de repli seulement : les réglages d'une région (style en ligne) l'emportent. */
+.bar {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.bar [data-region-id] {
+  align-items: center;
+  column-gap: 0.5rem;
+  row-gap: 0.25rem;
+}
+
+.bar > [data-region-id] {
+  min-height: 2.5rem;
+  padding-inline: 0.5rem;
+}

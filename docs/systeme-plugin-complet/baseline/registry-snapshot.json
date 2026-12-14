@@ -3,7 +3,7 @@
   "totals": {
     "apps": 27,
     "pages": 17,
-    "extensions": 78,
+    "extensions": 79,
     "modals": 3,
     "slots": 19
   },
@@ -113,12 +113,7 @@
           "online": true,
           "offline": true,
           "meta": {
-            "global": true,
-            "topbar": {
-              "level": "main",
-              "rank": 10,
-              "order": 60
-            }
+            "global": true
           }
         },
         {
@@ -129,13 +124,7 @@
           "online": true,
           "offline": true,
           "meta": {
-            "global": true,
-            "topbar": {
-              "level": "main",
-              "rank": 10,
-              "order": 70,
-              "persistent": true
-            }
+            "global": true
           }
         }
       ],
@@ -153,12 +142,7 @@
           "online": true,
           "offline": true,
           "meta": {
-            "global": true,
-            "topbar": {
-              "level": "main",
-              "rank": 10,
-              "order": 0
-            }
+            "global": true
           }
         },
         {
@@ -202,12 +186,7 @@
           "online": true,
           "offline": true,
           "meta": {
-            "global": true,
-            "topbar": {
-              "level": "main",
-              "rank": 10,
-              "order": 100
-            }
+            "global": true
           }
         }
       ],
@@ -251,11 +230,7 @@
             "global": true,
             "dimensions": [
               "*"
-            ],
-            "topbar": {
-              "level": "main",
-              "rank": 10
-            }
+            ]
           }
         },
         {
@@ -392,14 +367,7 @@
           "component": "appToolbar",
           "order": 0,
           "online": true,
-          "offline": false,
-          "meta": {
-            "topbar": {
-              "level": "navigation",
-              "rank": 20,
-              "order": 0
-            }
-          }
+          "offline": false
         },
         {
           "name": "home-social-links-section",
@@ -743,12 +711,7 @@
           "online": true,
           "offline": true,
           "meta": {
-            "global": true,
-            "topbar": {
-              "level": "main",
-              "rank": 10,
-              "order": 10
-            }
+            "global": true
           }
         },
         {
@@ -774,12 +737,7 @@
           "online": true,
           "offline": true,
           "meta": {
-            "global": true,
-            "topbar": {
-              "level": "main",
-              "rank": 10,
-              "order": 20
-            }
+            "global": true
           }
         },
         {
@@ -790,12 +748,7 @@
           "online": true,
           "offline": true,
           "meta": {
-            "global": true,
-            "topbar": {
-              "level": "main",
-              "rank": 10,
-              "order": 30
-            }
+            "global": true
           }
         }
       ],
@@ -887,12 +840,7 @@
           "online": true,
           "offline": true,
           "meta": {
-            "global": true,
-            "topbar": {
-              "level": "navigation",
-              "rank": 20,
-              "order": 0
-            }
+            "global": true
           }
         },
         {
@@ -1132,7 +1080,16 @@
           "offline": true
         }
       ],
-      "extensions": [],
+      "extensions": [
+        {
+          "name": "topbar-edit-section",
+          "slot": "global-settings-slot",
+          "component": "topbarEditSection",
+          "order": 2,
+          "online": true,
+          "offline": true
+        }
+      ],
       "modals": []
     },
     "@egen/esm-quick-access-app": {
@@ -1208,12 +1165,7 @@
           "online": true,
           "offline": true,
           "meta": {
-            "global": true,
-            "topbar": {
-              "level": "main",
-              "rank": 10,
-              "order": 0
-            }
+            "global": true
           }
         }
       ],
@@ -1268,12 +1220,7 @@
           "online": true,
           "offline": true,
           "meta": {
-            "global": true,
-            "topbar": {
-              "level": "main",
-              "rank": 10,
-              "order": 110
-            }
+            "global": true
           }
         }
       ],
@@ -1348,12 +1295,7 @@
           "online": true,
           "offline": true,
           "meta": {
-            "global": true,
-            "topbar": {
-              "level": "main",
-              "rank": 10,
-              "order": 90
-            }
+            "global": true
           }
         },
         {

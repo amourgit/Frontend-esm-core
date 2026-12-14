@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { ExtensionSlot, type AssignedExtension } from '@egen-civitas/esm-framework';
-import { useTopBarUi } from './context';
+import { useTopBarUi } from '../context';
 import {
   TOPBAR_TRANSIENT_SLOT,
   closeTopBarLevel,

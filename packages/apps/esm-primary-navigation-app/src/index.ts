@@ -3,6 +3,7 @@ import { defineConfigSchema, getAsyncLifecycle, getSyncLifecycle } from '@egen-c
 import { configSchema } from './config-schema';
 import { moduleName } from './constants';
 import primaryNavRootComponent from './root.component';
+import TopBarEditSection from './topbar/edit-section.component';
 
 export const importTranslation = require.context('../translations', false, /.json$/, 'lazy');
 
@@ -19,10 +20,6 @@ export function startupApp() {
 // racine : @egen/esm-user-profile-app), ni le logo (@egen/esm-branding-app).
 export const root = getSyncLifecycle(primaryNavRootComponent, options);
 
-// ─── NOTE ARCHITECTURE ───────────────────────────────────────────────────────
-// La TopBar est un squelette neutre : un seul slot d'extension, `topbar-slot`.
-// Chaque app y attache ses composants et DÉCLARE leur niveau, leur région et
-// leur position dans `meta.topbar` de son routes.json (voir README, section
-// « Architecture »). Cette app ne contient plus aucun élément : navigation,
-// lanceur, recherche, thème… vivent dans leurs apps.
-// ──────────────────────────────────────────────────────────────────────────
+// La barre ne contient aucun élément : les apps les injectent dans `topbar-slot`, ils arrivent MASQUÉS, et la
+// disposition se compose à l'écran avec le moteur de régions du framework (voir README).
+export const topbarEditSection = getSyncLifecycle(TopBarEditSection, options);

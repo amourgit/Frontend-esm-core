@@ -5,5 +5,5 @@ export const importTranslation = require.context('../translations', false, /.jso
 
 export const moduleName = '@egen/esm-clock-app';
 
-// Horloge : extension du slot neutre `topbar-slot` (placement dans `meta.topbar`, routes.json).
+// Horloge : extension du slot neutre `topbar-slot` (masquée tant qu'on ne la place pas à l'écran).
 export const clock = getSyncLifecycle(ClockComponent, { featureName: 'clock', moduleName });

@@ -63,7 +63,7 @@ export async function setupOffline() {
 }
 
 // ─── Niveau éphémère TopBar ─────────────────────────────────────────────────
-// Contrat du store `egen-topbar-transient` (kit intranet-topbar) : le shell y
+// Contrat du store `egen-topbar-transient` (app de navigation) : le shell y
 // dépose une entrée que la TopBar rend via l'extension `offline-tools-alert`
 // (@egen/esm-offline-tools-app, slot `topbar-transient-slot`). `expiresAt: null`
 // = durée indéterminée ; le bouton fermer du composant clôt le niveau.

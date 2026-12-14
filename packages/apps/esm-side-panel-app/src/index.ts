@@ -12,6 +12,6 @@ const options = {
 
 export function startupApp() {}
 
-// Panneau latéral : extension du slot neutre `topbar-slot` (placement dans `meta.topbar`, routes.json).
+// Panneau latéral : extension du slot neutre `topbar-slot` (masquée tant qu'on ne la place pas à l'écran).
 // Son contenu vient du slot `staggered-menu-slot`, alimenté par les apps.
 export const sidePanel = getSyncLifecycle(SidePanelComponent, options);

@@ -29,14 +29,7 @@
       "component": "appToolbar",
       "online": true,
       "offline": false,
-      "order": 0,
-      "meta": {
-        "topbar": {
-          "level": "navigation",
-          "rank": 20,
-          "order": 0
-        }
-      }
+      "order": 0
     },
     {
       "name": "home-social-links-section",

@@ -1,6 +1,5 @@
 import { Type, validator, validators } from '@egen-civitas/esm-framework';
-import defaultComposition from './default-composition.json';
-import { offsetMinutes } from './intranet-topbar/kit/transient-time';
+import { offsetMinutes } from './topbar/transient/transient-time';
 
 export const configSchema = {
   logo: {
@@ -28,50 +27,16 @@ export const configSchema = {
     },
   },
   topbar: {
-    levels: {
-      order: {
-        _type: Type.Array,
-        _elements: { _type: Type.String },
-        _default: [],
-        _description:
-          'Level names pinned at the top of the TopBar stack, in this order. Takes precedence over the `rank` declared by apps. Levels not listed follow, ordered by rank then by name.',
-      },
-      hidden: {
-        _type: Type.Array,
-        _elements: { _type: Type.String },
-        _default: [],
-        _description:
-          'Level names that are never rendered. Their content is shown on the previous rendered level of the stack, in its default region. The first level of the stack cannot be hidden.',
-      },
-      keep: {
-        _type: Type.Array,
-        _elements: { _type: Type.String },
-        _default: [],
-        _description: 'Level names always rendered, even when no app has put anything in them (empty row).',
-      },
-      max: {
-        _type: Type.Number,
-        _default: 8,
-        _description:
-          'Maximum number of rendered TopBar levels. Content of the levels beyond this maximum is shown on the last rendered level.',
-      },
-    },
     layout: {
       _type: Type.Object,
-      _default: defaultComposition,
+      _default: { screens: {}, regions: {}, elements: {} },
       _description:
-        'Base composition of the TopBar: { levels, regions, items, levelOrder? }. Each region has a `parent` (another region id or `@<level>`) and an `order`; each item (extension id) may set `parent` and `order`. Users customise on top of it (right click on the TopBar). The toolbox "Export" produces this document.',
+        'Deployment starting point for the TopBar, as a regions document: { screens, regions, elements }. Region ids must start with "topbar.". Empty by default: every injected option waits hidden until someone places it (Settings > TopBar layout).',
     },
-    customizable: {
-      _type: Type.Boolean,
-      _default: true,
-      _description: 'Whether users may rearrange the TopBar. When false, only `layout` applies.',
-    },
-    shortcuts: {
-      _type: Type.Object,
-      _default: {},
-      _description:
-        'Keyboard shortcut overrides by action id, as lists of KeyboardEvent.code values, e.g. { "topbar.drag": ["ControlLeft", "AltLeft"] }. Actions: topbar.drag (hold; default left Ctrl + left Alt), topbar.toolbox (default Alt+Shift+T), topbar.edit-mode, topbar.undo, topbar.redo (no default). [] disables a shortcut. Users may override it from the TopBar toolbox.',
+    sortShortcut: {
+      _type: Type.String,
+      _default: 'Control+AltLeft',
+      _description: 'Keys held to sort regions with the mouse while editing.',
     },
     announcements: {
       requireOffset: {
@@ -101,10 +66,8 @@ export type ConfigSchema = {
     link: string;
   };
   topbar: {
-    levels: { order: string[]; hidden: string[]; keep: string[]; max: number };
     layout: Record<string, unknown>;
-    customizable: boolean;
-    shortcuts: Record<string, string[]>;
+    sortShortcut: string;
     announcements: { requireOffset: boolean; defaultOffset: string };
   };
 };

@@ -184,7 +184,7 @@ export const CardModal: React.FC<CardModalProps> = ({
   const modalMarkup = (
     <AnimatePresence>
       {isOpen && (
-        <div className={styles.root}>
+        <div className={classNames(styles.root, !showOverlay && styles.passThrough)}>
           {showOverlay && !dock && (
             <motion.div
               className={classNames(styles.overlay, overlayClassName)}

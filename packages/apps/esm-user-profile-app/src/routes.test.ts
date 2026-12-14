@@ -4,13 +4,13 @@ import routes from './routes.json';
 describe('routes.json', () => {
   const extension = (name: string) => routes.extensions.find((e) => e.name === name);
 
-  it('le menu utilisateur est une extension globale du slot neutre de la TopBar, placée à droite à sa place historique', () => {
+  it('le menu utilisateur est une extension globale du slot neutre de la TopBar, placée à droite sans emplacement imposé', () => {
     expect(extension('user-menu')).toEqual(
       expect.objectContaining({
         slot: 'topbar-slot',
         component: 'userMenu',
         order: 90,
-        meta: { global: true, topbar: { level: 'main', rank: 10, order: 90 } },
+        meta: { global: true },
       }),
     );
   });

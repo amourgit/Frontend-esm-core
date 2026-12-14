@@ -16,6 +16,6 @@ const options = {
   moduleName,
 };
 
-// Bascule clair/sombre et plein écran : extensions du slot neutre `topbar-slot` (placement dans `meta.topbar`, routes.json).
+// Bascule clair/sombre et plein écran : extensions du slot neutre `topbar-slot` (masquée tant qu'on ne la place pas à l'écran).
 export const themeToggle = getSyncLifecycle(ThemeToggleComponent, options);
 export const fullscreenToggle = getSyncLifecycle(FullscreenToggleComponent, options);

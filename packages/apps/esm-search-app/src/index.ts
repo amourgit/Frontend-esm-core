@@ -15,5 +15,5 @@ export function startupApp() {
   defineConfigSchema(moduleName, configSchema);
 }
 
-// Recherche : extension du slot neutre `topbar-slot` (placement dans `meta.topbar`, routes.json).
+// Recherche : extension du slot neutre `topbar-slot` (masquée tant qu'on ne la place pas à l'écran).
 export const search = getSyncLifecycle(SearchComponent, options);

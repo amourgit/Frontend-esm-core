@@ -9,8 +9,7 @@
       "offline": true,
       "order": 20,
       "meta": {
-        "global": true,
-        "topbar": { "level": "main", "rank": 10, "order": 20 }
+        "global": true
       }
     },
     {
@@ -21,8 +20,7 @@
       "offline": true,
       "order": 30,
       "meta": {
-        "global": true,
-        "topbar": { "level": "main", "rank": 10, "order": 30 }
+        "global": true
       }
     }
   ]

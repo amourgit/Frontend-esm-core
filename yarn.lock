@@ -2515,6 +2515,7 @@ __metadata:
     "@egen-civitas/esm-translations": "npm:^1.0.5"
     "@egen-civitas/esm-utils": "npm:^2.0.3"
     "@egen-civitas/tailwind-preset": "npm:^3.2.0"
+    "@egen/ui-kit": "workspace:*"
     "@radix-ui/react-slot": "npm:^1.5.1"
     "@vitest/coverage-v8": "npm:^5.1.2"
     dayjs: "npm:^1.11.23"

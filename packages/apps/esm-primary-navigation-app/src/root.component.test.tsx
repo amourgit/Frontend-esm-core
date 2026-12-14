@@ -45,7 +45,7 @@ vi.mock('react-router-dom', () => ({
   Routes: ({ children }: any) => <>{children}</>,
 }));
 
-vi.mock('./components/topbar/topbar.component', () => ({
+vi.mock('./topbar/topbar.component', () => ({
   default: () => <div data-testid="navbar">Mock App</div>,
 }));
 

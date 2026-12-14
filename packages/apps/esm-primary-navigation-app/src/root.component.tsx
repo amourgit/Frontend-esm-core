@@ -1,6 +1,6 @@
 import React from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
-import TopBar from './components/topbar/topbar.component';
+import TopBar from './topbar/topbar.component';
 import styles from './root.module.css';
 
 // =============================================================================

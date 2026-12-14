@@ -6,13 +6,13 @@ import routes from './routes.json';
 describe('routes.json', () => {
   const extension = (name: string) => routes.extensions.find((e) => e.name === name);
 
-  it('le lanceur est une extension globale du slot neutre, à droite, à sa place historique (30)', () => {
+  it('le lanceur est une extension globale du slot neutre, à droite, sans emplacement imposé (30)', () => {
     expect(extension('app-launcher')).toEqual(
       expect.objectContaining({
         slot: 'topbar-slot',
         component: 'launcher',
         order: 30,
-        meta: { global: true, topbar: { level: 'main', rank: 10, order: 30 } },
+        meta: { global: true },
       }),
     );
   });
@@ -22,7 +22,7 @@ describe('routes.json', () => {
       expect.objectContaining({
         slot: 'topbar-slot',
         component: 'divider',
-        meta: { global: true, topbar: { level: 'main', rank: 10, order: 20 } },
+        meta: { global: true },
       }),
     );
   });
