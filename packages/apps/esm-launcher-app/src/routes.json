@@ -1,5 +1,13 @@
 {
   "$schema": "https://egen.alpha.vercel.com/routes.schema.json",
+  "pages": [
+    {
+      "component": "applications",
+      "route": "apps",
+      "online": true,
+      "offline": true
+    }
+  ],
   "extensions": [
     {
       "name": "topbar-divider",

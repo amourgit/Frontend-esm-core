@@ -1,4 +1,13 @@
 {
+  "allApplications": "All",
   "applications": "Applications",
-  "AppMenuTooltip": "Applications"
+  "AppMenuTooltip": "Applications",
+  "externalApp": "External application",
+  "externalApps": "External",
+  "internalApp": "Internal application",
+  "internalApps": "Internal",
+  "loadingApplications": "Loading applications…",
+  "noApplicationFound": "No application matches your search.",
+  "searchApplications": "Search for an application",
+  "seeAll": "See all"
 }

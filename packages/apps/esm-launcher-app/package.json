@@ -94,6 +94,7 @@
     "@egen-civitas/esm-state": "^1.0.6",
     "@egen-civitas/esm-translations": "^1.0.5",
     "@egen-civitas/esm-utils": "^2.0.3",
+    "@egen/core-contracts": "workspace:*",
     "@egen/ui-kit": "workspace:*",
     "dayjs": "^1.11.23",
     "lucide-react": "^1.88.0",
