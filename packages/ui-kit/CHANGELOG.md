@@ -1,5 +1,11 @@
 # @egen/ui-kit
 
+## 0.8.0
+
+### Minor Changes
+
+- b354858: Nouveau composant `HeroCarousel` (media/carousel) : dispositions, transitions, animations de texte et effets configurables, préréglages et rendus sur mesure.
+
 ## 0.7.0
 
 ### Minor Changes
