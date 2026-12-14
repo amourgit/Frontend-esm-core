@@ -687,9 +687,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@egen-civitas/esm-framework@npm:^9.4.1":
-  version: 9.4.1
-  resolution: "@egen-civitas/esm-framework@npm:9.4.1"
+"@egen-civitas/esm-framework@npm:^9.7.0":
+  version: 9.7.0
+  resolution: "@egen-civitas/esm-framework@npm:9.7.0"
   dependencies:
     "@egen-civitas/esm-api": "npm:^4.1.1"
     "@egen-civitas/esm-config": "npm:^2.0.3"
@@ -707,6 +707,7 @@ __metadata:
     "@egen-civitas/esm-offline": "npm:^1.0.8"
     "@egen-civitas/esm-platform": "npm:^1.3.4"
     "@egen-civitas/esm-react-utils": "npm:^3.2.2"
+    "@egen-civitas/esm-regions": "npm:^0.3.0"
     "@egen-civitas/esm-routes": "npm:^1.6.0"
     "@egen-civitas/esm-runtime-config": "npm:^0.5.0"
     "@egen-civitas/esm-state": "npm:^1.0.6"
@@ -721,7 +722,7 @@ __metadata:
     rxjs: 7.x
     single-spa: 6.x
     swr: 2.x
-  checksum: 10/ff2c21ffb8e50df23d74a8b4ed1d68feee34f088b6ceff9fb2911d7d8561dbef4edbe13caeb2dd83336e6286b28b215b39a1046357a3168b2e35a63418feb5ef
+  checksum: 10/f83725ce281d987c38588b9c9f60945faa96b4c7c7e77fb001b6514a1a0712afb6f30d695c3fc8af93c7009901523dc46d75c67822e30d9e8fde675155571b0a
   languageName: node
   linkType: hard
 
@@ -735,14 +736,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@egen-civitas/esm-matching@npm:^0.2.0, @egen-civitas/esm-matching@npm:^0.2.1":
-  version: 0.2.1
-  resolution: "@egen-civitas/esm-matching@npm:0.2.1"
+"@egen-civitas/esm-matching@npm:^0.2.0, @egen-civitas/esm-matching@npm:^0.2.2":
+  version: 0.2.2
+  resolution: "@egen-civitas/esm-matching@npm:0.2.2"
   peerDependencies:
     "@egen-civitas/esm-navigation": ^1.1.3
     "@egen-civitas/esm-state": ^1.0.6
     react: 18.x
-  checksum: 10/a5b3a08274736f576ab284f5b9fd5756bc103b729cd5c7f47009667aacb0406de9f1ad238c8e11a0ef6820559b8ea592bf1ca8b0b9334d84b110a84a603fc61c
+  checksum: 10/c0ea9aee7eaf339fb51d95198258bef581942a858a2e7eb2c25281cfadfefa94715e90973a44e575a9ae88938f67229d137bc41bbaece0d173cdf85a2fd22f6a
   languageName: node
   linkType: hard
 
@@ -819,6 +820,19 @@ __metadata:
     single-spa: 6.x
     swr: 2.x
   checksum: 10/b4b9f0b6727331764e517e65385dfc8888c656d33b38110f79e024137d5671510f14e7956f50d87555605307a47890979b67349d73cb7f25ef16bbcf1b84e870
+  languageName: node
+  linkType: hard
+
+"@egen-civitas/esm-regions@npm:^0.3.0":
+  version: 0.3.0
+  resolution: "@egen-civitas/esm-regions@npm:0.3.0"
+  peerDependencies:
+    "@egen-civitas/esm-extensions": ^3.1.0
+    "@egen-civitas/esm-react-utils": ^3.2.2
+    "@egen-civitas/esm-state": ^1.0.6
+    react: 18.x
+    react-dom: 18.x
+  checksum: 10/f23240de65e1898cd4ffefa52e801c85912379b5859cd2f635eaee36c0245295853072d98eaf2b2cbb088e578c180582049167dc3059be533ab349381a9ed377
   languageName: node
   linkType: hard
 
@@ -977,12 +991,12 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@egen/core-contracts@workspace:packages/contracts"
   dependencies:
-    "@egen-civitas/esm-framework": "npm:^9.4.1"
+    "@egen-civitas/esm-framework": "npm:^9.7.0"
     eslint: "npm:^8.57.0"
     typescript: "npm:^5.8.3"
     vitest: "npm:^5.1.2"
   peerDependencies:
-    "@egen-civitas/esm-framework": ^9.4.1
+    "@egen-civitas/esm-framework": ^9.7.0
   languageName: unknown
   linkType: soft
 
@@ -1065,9 +1079,9 @@ __metadata:
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
     "@egen-civitas/esm-extensions": "npm:^3.1.0"
     "@egen-civitas/esm-feature-flags": "npm:^1.0.6"
-    "@egen-civitas/esm-framework": "npm:^9.4.1"
+    "@egen-civitas/esm-framework": "npm:^9.7.0"
     "@egen-civitas/esm-globals": "npm:^4.1.0"
-    "@egen-civitas/esm-matching": "npm:^0.2.1"
+    "@egen-civitas/esm-matching": "npm:^0.2.2"
     "@egen-civitas/esm-navigation": "npm:^1.1.3"
     "@egen-civitas/esm-offline": "npm:^1.0.8"
     "@egen-civitas/esm-react-utils": "npm:^3.2.2"
@@ -1106,7 +1120,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.4"
     "@egen-civitas/esm-extensions": ">=3.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.6"
-    "@egen-civitas/esm-framework": ^9.4.1
+    "@egen-civitas/esm-framework": ^9.7.0
     "@egen-civitas/esm-globals": ">=4.1.0"
     "@egen-civitas/esm-navigation": ">=1.1.3"
     "@egen-civitas/esm-react-utils": ">=3.2.2"
@@ -1133,7 +1147,7 @@ __metadata:
     "@egen-civitas/esm-config": "npm:^2.0.3"
     "@egen-civitas/esm-data-api": "npm:^3.0.1"
     "@egen-civitas/esm-extensions": "npm:^3.1.0"
-    "@egen-civitas/esm-framework": "npm:^9.4.1"
+    "@egen-civitas/esm-framework": "npm:^9.7.0"
     "@egen-civitas/esm-globals": "npm:^4.1.0"
     "@egen-civitas/esm-navigation": "npm:^1.1.3"
     "@egen-civitas/esm-offline": "npm:^1.0.8"
@@ -1194,7 +1208,7 @@ __metadata:
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
     "@egen-civitas/esm-extensions": "npm:^3.1.0"
     "@egen-civitas/esm-feature-flags": "npm:^1.0.6"
-    "@egen-civitas/esm-framework": "npm:^9.4.1"
+    "@egen-civitas/esm-framework": "npm:^9.7.0"
     "@egen-civitas/esm-globals": "npm:^4.1.0"
     "@egen-civitas/esm-navigation": "npm:^1.1.3"
     "@egen-civitas/esm-offline": "npm:^1.0.8"
@@ -1228,7 +1242,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.4"
     "@egen-civitas/esm-extensions": ">=3.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.6"
-    "@egen-civitas/esm-framework": ^9.4.1
+    "@egen-civitas/esm-framework": ^9.7.0
     "@egen-civitas/esm-globals": ">=4.1.0"
     "@egen-civitas/esm-navigation": ">=1.1.3"
     "@egen-civitas/esm-react-utils": ">=3.2.2"
@@ -1259,7 +1273,7 @@ __metadata:
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
     "@egen-civitas/esm-extensions": "npm:^3.1.0"
     "@egen-civitas/esm-feature-flags": "npm:^1.0.6"
-    "@egen-civitas/esm-framework": "npm:^9.4.1"
+    "@egen-civitas/esm-framework": "npm:^9.7.0"
     "@egen-civitas/esm-globals": "npm:^4.1.0"
     "@egen-civitas/esm-navigation": "npm:^1.1.3"
     "@egen-civitas/esm-offline": "npm:^1.0.8"
@@ -1292,7 +1306,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.4"
     "@egen-civitas/esm-extensions": ">=3.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.6"
-    "@egen-civitas/esm-framework": ^9.4.1
+    "@egen-civitas/esm-framework": ^9.7.0
     "@egen-civitas/esm-globals": ">=4.1.0"
     "@egen-civitas/esm-navigation": ">=1.1.3"
     "@egen-civitas/esm-react-utils": ">=3.2.2"
@@ -1322,7 +1336,7 @@ __metadata:
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
     "@egen-civitas/esm-extensions": "npm:^3.1.0"
     "@egen-civitas/esm-feature-flags": "npm:^1.0.6"
-    "@egen-civitas/esm-framework": "npm:^9.4.1"
+    "@egen-civitas/esm-framework": "npm:^9.7.0"
     "@egen-civitas/esm-globals": "npm:^4.1.0"
     "@egen-civitas/esm-navigation": "npm:^1.1.3"
     "@egen-civitas/esm-offline": "npm:^1.0.8"
@@ -1353,7 +1367,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.4"
     "@egen-civitas/esm-extensions": ">=3.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.6"
-    "@egen-civitas/esm-framework": ^9.4.1
+    "@egen-civitas/esm-framework": ^9.7.0
     "@egen-civitas/esm-globals": ">=4.1.0"
     "@egen-civitas/esm-navigation": ">=1.1.3"
     "@egen-civitas/esm-react-utils": ">=3.2.2"
@@ -1433,7 +1447,7 @@ __metadata:
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
     "@egen-civitas/esm-extensions": "npm:^3.1.0"
     "@egen-civitas/esm-feature-flags": "npm:^1.0.6"
-    "@egen-civitas/esm-framework": "npm:^9.4.1"
+    "@egen-civitas/esm-framework": "npm:^9.7.0"
     "@egen-civitas/esm-globals": "npm:^4.1.0"
     "@egen-civitas/esm-navigation": "npm:^1.1.3"
     "@egen-civitas/esm-offline": "npm:^1.0.8"
@@ -1466,7 +1480,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.4"
     "@egen-civitas/esm-extensions": ">=3.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.6"
-    "@egen-civitas/esm-framework": ^9.4.1
+    "@egen-civitas/esm-framework": ^9.7.0
     "@egen-civitas/esm-globals": ">=4.1.0"
     "@egen-civitas/esm-navigation": ">=1.1.3"
     "@egen-civitas/esm-react-utils": ">=3.2.2"
@@ -1496,7 +1510,7 @@ __metadata:
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
     "@egen-civitas/esm-extensions": "npm:^3.1.0"
     "@egen-civitas/esm-feature-flags": "npm:^1.0.6"
-    "@egen-civitas/esm-framework": "npm:^9.4.1"
+    "@egen-civitas/esm-framework": "npm:^9.7.0"
     "@egen-civitas/esm-globals": "npm:^4.1.0"
     "@egen-civitas/esm-navigation": "npm:^1.1.3"
     "@egen-civitas/esm-offline": "npm:^1.0.8"
@@ -1526,7 +1540,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.4"
     "@egen-civitas/esm-extensions": ">=3.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.6"
-    "@egen-civitas/esm-framework": ^9.4.1
+    "@egen-civitas/esm-framework": ^9.7.0
     "@egen-civitas/esm-globals": ">=4.1.0"
     "@egen-civitas/esm-navigation": ">=1.1.3"
     "@egen-civitas/esm-react-utils": ">=3.2.2"
@@ -1559,7 +1573,7 @@ __metadata:
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
     "@egen-civitas/esm-extensions": "npm:^3.1.0"
     "@egen-civitas/esm-feature-flags": "npm:^1.0.6"
-    "@egen-civitas/esm-framework": "npm:^9.4.1"
+    "@egen-civitas/esm-framework": "npm:^9.7.0"
     "@egen-civitas/esm-globals": "npm:^4.1.0"
     "@egen-civitas/esm-navigation": "npm:^1.1.3"
     "@egen-civitas/esm-offline": "npm:^1.0.8"
@@ -1591,7 +1605,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.4"
     "@egen-civitas/esm-extensions": ">=3.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.6"
-    "@egen-civitas/esm-framework": ^9.4.1
+    "@egen-civitas/esm-framework": ^9.7.0
     "@egen-civitas/esm-globals": ">=4.1.0"
     "@egen-civitas/esm-navigation": ">=1.1.3"
     "@egen-civitas/esm-react-utils": ">=3.2.2"
@@ -1620,7 +1634,7 @@ __metadata:
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
     "@egen-civitas/esm-extensions": "npm:^3.1.0"
     "@egen-civitas/esm-feature-flags": "npm:^1.0.6"
-    "@egen-civitas/esm-framework": "npm:^9.4.1"
+    "@egen-civitas/esm-framework": "npm:^9.7.0"
     "@egen-civitas/esm-globals": "npm:^4.1.0"
     "@egen-civitas/esm-navigation": "npm:^1.1.3"
     "@egen-civitas/esm-offline": "npm:^1.0.8"
@@ -1653,7 +1667,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.4"
     "@egen-civitas/esm-extensions": ">=3.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.6"
-    "@egen-civitas/esm-framework": ^9.4.1
+    "@egen-civitas/esm-framework": ^9.7.0
     "@egen-civitas/esm-globals": ">=4.1.0"
     "@egen-civitas/esm-navigation": ">=1.1.3"
     "@egen-civitas/esm-react-utils": ">=3.2.2"
@@ -1684,7 +1698,7 @@ __metadata:
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
     "@egen-civitas/esm-extensions": "npm:^3.1.0"
     "@egen-civitas/esm-feature-flags": "npm:^1.0.6"
-    "@egen-civitas/esm-framework": "npm:^9.4.1"
+    "@egen-civitas/esm-framework": "npm:^9.7.0"
     "@egen-civitas/esm-globals": "npm:^4.1.0"
     "@egen-civitas/esm-navigation": "npm:^1.1.3"
     "@egen-civitas/esm-offline": "npm:^1.0.8"
@@ -1717,7 +1731,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.4"
     "@egen-civitas/esm-extensions": ">=3.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.6"
-    "@egen-civitas/esm-framework": ^9.4.1
+    "@egen-civitas/esm-framework": ^9.7.0
     "@egen-civitas/esm-globals": ">=4.1.0"
     "@egen-civitas/esm-navigation": ">=1.1.3"
     "@egen-civitas/esm-react-utils": ">=3.2.2"
@@ -1747,7 +1761,7 @@ __metadata:
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
     "@egen-civitas/esm-extensions": "npm:^3.1.0"
     "@egen-civitas/esm-feature-flags": "npm:^1.0.6"
-    "@egen-civitas/esm-framework": "npm:^9.4.1"
+    "@egen-civitas/esm-framework": "npm:^9.7.0"
     "@egen-civitas/esm-globals": "npm:^4.1.0"
     "@egen-civitas/esm-navigation": "npm:^1.1.3"
     "@egen-civitas/esm-offline": "npm:^1.0.8"
@@ -1786,7 +1800,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.4"
     "@egen-civitas/esm-extensions": ">=3.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.6"
-    "@egen-civitas/esm-framework": ^9.4.1
+    "@egen-civitas/esm-framework": ^9.7.0
     "@egen-civitas/esm-globals": ">=4.1.0"
     "@egen-civitas/esm-navigation": ">=1.1.3"
     "@egen-civitas/esm-react-utils": ">=3.2.2"
@@ -1819,7 +1833,7 @@ __metadata:
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
     "@egen-civitas/esm-extensions": "npm:^3.1.0"
     "@egen-civitas/esm-feature-flags": "npm:^1.0.6"
-    "@egen-civitas/esm-framework": "npm:^9.4.1"
+    "@egen-civitas/esm-framework": "npm:^9.7.0"
     "@egen-civitas/esm-globals": "npm:^4.1.0"
     "@egen-civitas/esm-navigation": "npm:^1.1.3"
     "@egen-civitas/esm-offline": "npm:^1.0.8"
@@ -1855,7 +1869,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.4"
     "@egen-civitas/esm-extensions": ">=3.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.6"
-    "@egen-civitas/esm-framework": ^9.4.1
+    "@egen-civitas/esm-framework": ^9.7.0
     "@egen-civitas/esm-globals": ">=4.1.0"
     "@egen-civitas/esm-navigation": ">=1.1.3"
     "@egen-civitas/esm-react-utils": ">=3.2.2"
@@ -1885,9 +1899,9 @@ __metadata:
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
     "@egen-civitas/esm-extensions": "npm:^3.1.0"
     "@egen-civitas/esm-feature-flags": "npm:^1.0.6"
-    "@egen-civitas/esm-framework": "npm:^9.4.1"
+    "@egen-civitas/esm-framework": "npm:^9.7.0"
     "@egen-civitas/esm-globals": "npm:^4.1.0"
-    "@egen-civitas/esm-matching": "npm:^0.2.1"
+    "@egen-civitas/esm-matching": "npm:^0.2.2"
     "@egen-civitas/esm-navigation": "npm:^1.1.3"
     "@egen-civitas/esm-offline": "npm:^1.0.8"
     "@egen-civitas/esm-react-utils": "npm:^3.2.2"
@@ -1925,7 +1939,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.4"
     "@egen-civitas/esm-extensions": ">=3.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.6"
-    "@egen-civitas/esm-framework": ^9.4.1
+    "@egen-civitas/esm-framework": ^9.7.0
     "@egen-civitas/esm-globals": ">=4.1.0"
     "@egen-civitas/esm-navigation": ">=1.1.3"
     "@egen-civitas/esm-react-utils": ">=3.2.2"
@@ -1957,7 +1971,7 @@ __metadata:
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
     "@egen-civitas/esm-extensions": "npm:^3.1.0"
     "@egen-civitas/esm-feature-flags": "npm:^1.0.6"
-    "@egen-civitas/esm-framework": "npm:^9.4.1"
+    "@egen-civitas/esm-framework": "npm:^9.7.0"
     "@egen-civitas/esm-globals": "npm:^4.1.0"
     "@egen-civitas/esm-navigation": "npm:^1.1.3"
     "@egen-civitas/esm-offline": "npm:^1.0.8"
@@ -1990,7 +2004,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.4"
     "@egen-civitas/esm-extensions": ">=3.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.6"
-    "@egen-civitas/esm-framework": ^9.4.1
+    "@egen-civitas/esm-framework": ^9.7.0
     "@egen-civitas/esm-globals": ">=4.1.0"
     "@egen-civitas/esm-navigation": ">=1.1.3"
     "@egen-civitas/esm-react-utils": ">=3.2.2"
@@ -2020,7 +2034,7 @@ __metadata:
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
     "@egen-civitas/esm-extensions": "npm:^3.1.0"
     "@egen-civitas/esm-feature-flags": "npm:^1.0.6"
-    "@egen-civitas/esm-framework": "npm:^9.4.1"
+    "@egen-civitas/esm-framework": "npm:^9.7.0"
     "@egen-civitas/esm-globals": "npm:^4.1.0"
     "@egen-civitas/esm-navigation": "npm:^1.1.3"
     "@egen-civitas/esm-offline": "npm:^1.0.8"
@@ -2054,7 +2068,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.4"
     "@egen-civitas/esm-extensions": ">=3.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.6"
-    "@egen-civitas/esm-framework": ^9.4.1
+    "@egen-civitas/esm-framework": ^9.7.0
     "@egen-civitas/esm-globals": ">=4.1.0"
     "@egen-civitas/esm-navigation": ">=1.1.3"
     "@egen-civitas/esm-react-utils": ">=3.2.2"
@@ -2084,7 +2098,7 @@ __metadata:
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
     "@egen-civitas/esm-extensions": "npm:^3.1.0"
     "@egen-civitas/esm-feature-flags": "npm:^1.0.6"
-    "@egen-civitas/esm-framework": "npm:^9.4.1"
+    "@egen-civitas/esm-framework": "npm:^9.7.0"
     "@egen-civitas/esm-globals": "npm:^4.1.0"
     "@egen-civitas/esm-navigation": "npm:^1.1.3"
     "@egen-civitas/esm-offline": "npm:^1.0.8"
@@ -2128,7 +2142,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.4"
     "@egen-civitas/esm-extensions": ">=3.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.6"
-    "@egen-civitas/esm-framework": ^9.4.1
+    "@egen-civitas/esm-framework": ^9.7.0
     "@egen-civitas/esm-globals": ">=4.1.0"
     "@egen-civitas/esm-navigation": ">=1.1.3"
     "@egen-civitas/esm-react-utils": ">=3.2.2"
@@ -2160,9 +2174,9 @@ __metadata:
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
     "@egen-civitas/esm-extensions": "npm:^3.1.0"
     "@egen-civitas/esm-feature-flags": "npm:^1.0.6"
-    "@egen-civitas/esm-framework": "npm:^9.4.1"
+    "@egen-civitas/esm-framework": "npm:^9.7.0"
     "@egen-civitas/esm-globals": "npm:^4.1.0"
-    "@egen-civitas/esm-matching": "npm:^0.2.1"
+    "@egen-civitas/esm-matching": "npm:^0.2.2"
     "@egen-civitas/esm-navigation": "npm:^1.1.3"
     "@egen-civitas/esm-offline": "npm:^1.0.8"
     "@egen-civitas/esm-react-utils": "npm:^3.2.2"
@@ -2194,7 +2208,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.4"
     "@egen-civitas/esm-extensions": ">=3.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.6"
-    "@egen-civitas/esm-framework": ^9.4.1
+    "@egen-civitas/esm-framework": ^9.7.0
     "@egen-civitas/esm-globals": ">=4.1.0"
     "@egen-civitas/esm-navigation": ">=1.1.3"
     "@egen-civitas/esm-react-utils": ">=3.2.2"
@@ -2225,7 +2239,7 @@ __metadata:
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
     "@egen-civitas/esm-extensions": "npm:^3.1.0"
     "@egen-civitas/esm-feature-flags": "npm:^1.0.6"
-    "@egen-civitas/esm-framework": "npm:^9.4.1"
+    "@egen-civitas/esm-framework": "npm:^9.7.0"
     "@egen-civitas/esm-globals": "npm:^4.1.0"
     "@egen-civitas/esm-navigation": "npm:^1.1.3"
     "@egen-civitas/esm-offline": "npm:^1.0.8"
@@ -2260,7 +2274,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.4"
     "@egen-civitas/esm-extensions": ">=3.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.6"
-    "@egen-civitas/esm-framework": ^9.4.1
+    "@egen-civitas/esm-framework": ^9.7.0
     "@egen-civitas/esm-globals": ">=4.1.0"
     "@egen-civitas/esm-navigation": ">=1.1.3"
     "@egen-civitas/esm-react-utils": ">=3.2.2"
@@ -2290,7 +2304,7 @@ __metadata:
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
     "@egen-civitas/esm-extensions": "npm:^3.1.0"
     "@egen-civitas/esm-feature-flags": "npm:^1.0.6"
-    "@egen-civitas/esm-framework": "npm:^9.4.1"
+    "@egen-civitas/esm-framework": "npm:^9.7.0"
     "@egen-civitas/esm-globals": "npm:^4.1.0"
     "@egen-civitas/esm-navigation": "npm:^1.1.3"
     "@egen-civitas/esm-offline": "npm:^1.0.8"
@@ -2324,7 +2338,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.4"
     "@egen-civitas/esm-extensions": ">=3.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.6"
-    "@egen-civitas/esm-framework": ^9.4.1
+    "@egen-civitas/esm-framework": ^9.7.0
     "@egen-civitas/esm-globals": ">=4.1.0"
     "@egen-civitas/esm-navigation": ">=1.1.3"
     "@egen-civitas/esm-react-utils": ">=3.2.2"
@@ -2356,7 +2370,7 @@ __metadata:
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
     "@egen-civitas/esm-extensions": "npm:^3.1.0"
     "@egen-civitas/esm-feature-flags": "npm:^1.0.6"
-    "@egen-civitas/esm-framework": "npm:^9.4.1"
+    "@egen-civitas/esm-framework": "npm:^9.7.0"
     "@egen-civitas/esm-globals": "npm:^4.1.0"
     "@egen-civitas/esm-navigation": "npm:^1.1.3"
     "@egen-civitas/esm-offline": "npm:^1.0.8"
@@ -2389,7 +2403,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.4"
     "@egen-civitas/esm-extensions": ">=3.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.6"
-    "@egen-civitas/esm-framework": ^9.4.1
+    "@egen-civitas/esm-framework": ^9.7.0
     "@egen-civitas/esm-globals": ">=4.1.0"
     "@egen-civitas/esm-navigation": ">=1.1.3"
     "@egen-civitas/esm-react-utils": ">=3.2.2"
@@ -2420,7 +2434,7 @@ __metadata:
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
     "@egen-civitas/esm-extensions": "npm:^3.1.0"
     "@egen-civitas/esm-feature-flags": "npm:^1.0.6"
-    "@egen-civitas/esm-framework": "npm:^9.4.1"
+    "@egen-civitas/esm-framework": "npm:^9.7.0"
     "@egen-civitas/esm-globals": "npm:^4.1.0"
     "@egen-civitas/esm-navigation": "npm:^1.1.3"
     "@egen-civitas/esm-offline": "npm:^1.0.8"
@@ -2457,7 +2471,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.4"
     "@egen-civitas/esm-extensions": ">=3.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.6"
-    "@egen-civitas/esm-framework": ^9.4.1
+    "@egen-civitas/esm-framework": ^9.7.0
     "@egen-civitas/esm-globals": ">=4.1.0"
     "@egen-civitas/esm-navigation": ">=1.1.3"
     "@egen-civitas/esm-react-utils": ">=3.2.2"
@@ -2488,9 +2502,9 @@ __metadata:
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
     "@egen-civitas/esm-extensions": "npm:^3.1.0"
     "@egen-civitas/esm-feature-flags": "npm:^1.0.6"
-    "@egen-civitas/esm-framework": "npm:^9.4.1"
+    "@egen-civitas/esm-framework": "npm:^9.7.0"
     "@egen-civitas/esm-globals": "npm:^4.1.0"
-    "@egen-civitas/esm-matching": "npm:^0.2.1"
+    "@egen-civitas/esm-matching": "npm:^0.2.2"
     "@egen-civitas/esm-navigation": "npm:^1.1.3"
     "@egen-civitas/esm-offline": "npm:^1.0.8"
     "@egen-civitas/esm-react-utils": "npm:^3.2.2"
@@ -2525,7 +2539,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.4"
     "@egen-civitas/esm-extensions": ">=3.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.6"
-    "@egen-civitas/esm-framework": ^9.4.1
+    "@egen-civitas/esm-framework": ^9.7.0
     "@egen-civitas/esm-globals": ">=4.1.0"
     "@egen-civitas/esm-navigation": ">=1.1.3"
     "@egen-civitas/esm-react-utils": ">=3.2.2"
@@ -2557,7 +2571,7 @@ __metadata:
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
     "@egen-civitas/esm-extensions": "npm:^3.1.0"
     "@egen-civitas/esm-feature-flags": "npm:^1.0.6"
-    "@egen-civitas/esm-framework": "npm:^9.4.1"
+    "@egen-civitas/esm-framework": "npm:^9.7.0"
     "@egen-civitas/esm-globals": "npm:^4.1.0"
     "@egen-civitas/esm-navigation": "npm:^1.1.3"
     "@egen-civitas/esm-offline": "npm:^1.0.8"
@@ -2590,7 +2604,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.4"
     "@egen-civitas/esm-extensions": ">=3.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.6"
-    "@egen-civitas/esm-framework": ^9.4.1
+    "@egen-civitas/esm-framework": ^9.7.0
     "@egen-civitas/esm-globals": ">=4.1.0"
     "@egen-civitas/esm-navigation": ">=1.1.3"
     "@egen-civitas/esm-react-utils": ">=3.2.2"
@@ -2621,7 +2635,7 @@ __metadata:
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
     "@egen-civitas/esm-extensions": "npm:^3.1.0"
     "@egen-civitas/esm-feature-flags": "npm:^1.0.6"
-    "@egen-civitas/esm-framework": "npm:^9.4.1"
+    "@egen-civitas/esm-framework": "npm:^9.7.0"
     "@egen-civitas/esm-globals": "npm:^4.1.0"
     "@egen-civitas/esm-navigation": "npm:^1.1.3"
     "@egen-civitas/esm-offline": "npm:^1.0.8"
@@ -2655,7 +2669,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.4"
     "@egen-civitas/esm-extensions": ">=3.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.6"
-    "@egen-civitas/esm-framework": ^9.4.1
+    "@egen-civitas/esm-framework": ^9.7.0
     "@egen-civitas/esm-globals": ">=4.1.0"
     "@egen-civitas/esm-navigation": ">=1.1.3"
     "@egen-civitas/esm-react-utils": ">=3.2.2"
@@ -2685,7 +2699,7 @@ __metadata:
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
     "@egen-civitas/esm-extensions": "npm:^3.1.0"
     "@egen-civitas/esm-feature-flags": "npm:^1.0.6"
-    "@egen-civitas/esm-framework": "npm:^9.4.1"
+    "@egen-civitas/esm-framework": "npm:^9.7.0"
     "@egen-civitas/esm-globals": "npm:^4.1.0"
     "@egen-civitas/esm-navigation": "npm:^1.1.3"
     "@egen-civitas/esm-offline": "npm:^1.0.8"
@@ -2719,7 +2733,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.4"
     "@egen-civitas/esm-extensions": ">=3.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.6"
-    "@egen-civitas/esm-framework": ^9.4.1
+    "@egen-civitas/esm-framework": ^9.7.0
     "@egen-civitas/esm-globals": ">=4.1.0"
     "@egen-civitas/esm-navigation": ">=1.1.3"
     "@egen-civitas/esm-react-utils": ">=3.2.2"
@@ -2751,7 +2765,7 @@ __metadata:
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
     "@egen-civitas/esm-extensions": "npm:^3.1.0"
     "@egen-civitas/esm-feature-flags": "npm:^1.0.6"
-    "@egen-civitas/esm-framework": "npm:^9.4.1"
+    "@egen-civitas/esm-framework": "npm:^9.7.0"
     "@egen-civitas/esm-globals": "npm:^4.1.0"
     "@egen-civitas/esm-navigation": "npm:^1.1.3"
     "@egen-civitas/esm-offline": "npm:^1.0.8"
@@ -2783,7 +2797,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.4"
     "@egen-civitas/esm-extensions": ">=3.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.6"
-    "@egen-civitas/esm-framework": ^9.4.1
+    "@egen-civitas/esm-framework": ^9.7.0
     "@egen-civitas/esm-globals": ">=4.1.0"
     "@egen-civitas/esm-navigation": ">=1.1.3"
     "@egen-civitas/esm-react-utils": ">=3.2.2"
@@ -2813,7 +2827,7 @@ __metadata:
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
     "@egen-civitas/esm-extensions": "npm:^3.1.0"
     "@egen-civitas/esm-feature-flags": "npm:^1.0.6"
-    "@egen-civitas/esm-framework": "npm:^9.4.1"
+    "@egen-civitas/esm-framework": "npm:^9.7.0"
     "@egen-civitas/esm-globals": "npm:^4.1.0"
     "@egen-civitas/esm-navigation": "npm:^1.1.3"
     "@egen-civitas/esm-offline": "npm:^1.0.8"
@@ -2869,7 +2883,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.4"
     "@egen-civitas/esm-extensions": ">=3.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.6"
-    "@egen-civitas/esm-framework": ^9.4.1
+    "@egen-civitas/esm-framework": ^9.7.0
     "@egen-civitas/esm-globals": ">=4.1.0"
     "@egen-civitas/esm-navigation": ">=1.1.3"
     "@egen-civitas/esm-react-utils": ">=3.2.2"
@@ -2902,7 +2916,7 @@ __metadata:
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
     "@egen-civitas/esm-extensions": "npm:^3.1.0"
     "@egen-civitas/esm-feature-flags": "npm:^1.0.6"
-    "@egen-civitas/esm-framework": "npm:^9.4.1"
+    "@egen-civitas/esm-framework": "npm:^9.7.0"
     "@egen-civitas/esm-globals": "npm:^4.1.0"
     "@egen-civitas/esm-navigation": "npm:^1.1.3"
     "@egen-civitas/esm-offline": "npm:^1.0.8"
@@ -2936,7 +2950,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ">=1.0.4"
     "@egen-civitas/esm-extensions": ">=3.1.0"
     "@egen-civitas/esm-feature-flags": ">=1.0.6"
-    "@egen-civitas/esm-framework": ^9.4.1
+    "@egen-civitas/esm-framework": ^9.7.0
     "@egen-civitas/esm-globals": ">=4.1.0"
     "@egen-civitas/esm-navigation": ">=1.1.3"
     "@egen-civitas/esm-react-utils": ">=3.2.2"
@@ -2969,7 +2983,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": "npm:^1.0.4"
     "@egen-civitas/esm-extensions": "npm:^3.1.0"
     "@egen-civitas/esm-globals": "npm:^4.1.0"
-    "@egen-civitas/esm-matching": "npm:^0.2.1"
+    "@egen-civitas/esm-matching": "npm:^0.2.2"
     "@egen-civitas/esm-navigation": "npm:^1.1.3"
     "@egen-civitas/esm-react-utils": "npm:^3.2.2"
     "@egen-civitas/esm-routes": "npm:^1.6.0"
@@ -3035,7 +3049,7 @@ __metadata:
     "@egen-civitas/esm-error-handling": ^1.0.4
     "@egen-civitas/esm-extensions": ^3.1.0
     "@egen-civitas/esm-globals": ^4.1.0
-    "@egen-civitas/esm-matching": ^0.2.1
+    "@egen-civitas/esm-matching": ^0.2.2
     "@egen-civitas/esm-navigation": ^1.1.3
     "@egen-civitas/esm-react-utils": ^3.2.2
     "@egen-civitas/esm-routes": ^1.6.0
