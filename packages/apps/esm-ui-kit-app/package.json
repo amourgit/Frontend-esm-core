@@ -61,7 +61,7 @@
     "@egen-civitas/esm-utils": "^2.0.3",
     "@egen/ui-kit": "workspace:*",
     "@formisch/react": "^1.2.0",
-    "@hookform/resolvers": "^7.0.10",
+    "@hookform/resolvers": "^7.0.13",
     "@tabler/icons-react": "^3.55.0",
     "@tanstack/react-form": "^1.33.6",
     "@tanstack/react-table": "^9.3.1",
