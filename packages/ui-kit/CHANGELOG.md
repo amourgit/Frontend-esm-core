@@ -1,5 +1,11 @@
 # @egen/ui-kit
 
+## 0.9.1
+
+### Patch Changes
+
+- 7f57328: CardModal : sans voile (`showOverlay={false}`), le modal ne bloque plus les clics sur la page.
+
 ## 0.9.0
 
 ### Minor Changes
