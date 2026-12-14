@@ -7,3 +7,4 @@ export * from './image-swiper/index';
 export * from './circular-gallery/index';
 export * from './testimonial-card/index';
 export * from './slider/index';
+export * from './hero-carousel/index';
