@@ -1,3 +1,13 @@
 {
-  "AppMenuTooltip": "Applications"
+  "allApplications": "Toutes",
+  "applications": "Applications",
+  "AppMenuTooltip": "Applications",
+  "externalApp": "Application externe",
+  "externalApps": "Externes",
+  "internalApp": "Application interne",
+  "internalApps": "Internes",
+  "loadingApplications": "Chargement des applications…",
+  "noApplicationFound": "Aucune application ne correspond à votre recherche.",
+  "searchApplications": "Rechercher une application",
+  "seeAll": "Voir tout"
 }

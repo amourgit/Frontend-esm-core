@@ -1,9 +1,16 @@
 import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ExternalLink } from 'lucide-react';
-import { Extension, ExtensionSlot, useAssignedExtensions, useConfig } from '@egen-civitas/esm-framework';
+import {
+  ConfigurableLink,
+  Extension,
+  ExtensionSlot,
+  useAssignedExtensions,
+  useConfig,
+} from '@egen-civitas/esm-framework';
 import { StaggeredDropdown } from '@egen/ui-kit';
 import { Card } from '@egen/ui-kit/components/ui/card';
+import { useApplicationCatalog } from '../catalog/application-catalog';
 import { type ConfigSchema } from '../config-schema';
 import { AppMenuTile } from './app-menu-tile.component';
 import { OptionButton } from './option-button.component';
@@ -41,6 +48,7 @@ const Launcher: React.FC<TopBarState> = ({ isActivePanel, togglePanel, searchOpe
   const { t } = useTranslation();
   const config = useConfig<ConfigSchema>();
   const appMenuItems = useAssignedExtensions('app-menu-slot');
+  const { applications } = useApplicationCatalog();
   const [localOpen, setLocalOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
@@ -52,7 +60,7 @@ const Launcher: React.FC<TopBarState> = ({ isActivePanel, togglePanel, searchOpe
   // Mobile : pas de lanceur ; recherche ouverte sur tactile : la place revient à la recherche.
   if (isMobile) return null;
   if (searchOpen && isDesktop === false) return null;
-  if (total === 0) return null;
+  if (total === 0 && applications.length === 0) return null;
 
   return (
     <div className="relative overflow-visible items-center flex">
@@ -77,9 +85,18 @@ const Launcher: React.FC<TopBarState> = ({ isActivePanel, togglePanel, searchOpe
             </Card>
           )}
         >
-          <span className="font-semibold text-sm text-foreground tracking-tight">
-            {t('applications', 'Applications')}
-          </span>
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-semibold text-sm text-foreground tracking-tight">
+              {t('applications', 'Applications')}
+            </span>
+            <ConfigurableLink
+              to="${egenSpaBase}/apps"
+              onBeforeNavigate={toggle}
+              className="rounded-md px-2 py-1 text-xs font-medium text-(--primary) no-underline transition-colors hover:bg-(--muted) focus-visible:outline-2 focus-visible:outline-(--ring)"
+            >
+              {t('seeAll', 'Voir tout')}
+            </ConfigurableLink>
+          </div>
           <div className={styles.grid} role="menu" aria-label={t('applications', 'Applications')}>
             <ExtensionSlot className={styles.gridSlot} name="app-menu-slot">
               {(extension, state) => (

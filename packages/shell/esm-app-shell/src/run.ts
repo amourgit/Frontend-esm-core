@@ -19,6 +19,7 @@ import { setAuthorizationProvider } from '@egen-civitas/esm-api';
 import { setupI18n } from './locale.js';
 import { firstRoutingEvent, waitForInitialInterface } from './initial-settle.js';
 import { setupCoreConfig } from './core-config.js';
+import { publishExternalApps } from './external-apps.js';
 import { bindPlatformSession } from './native-session.js';
 import { applyDevNoAuthBypass } from './boot/dev-auth.js';
 import { registerCoreExtensions, setupApps, setupPlatform } from './boot/apps.js';
@@ -88,6 +89,8 @@ export function run(configUrls: Array<string>) {
     setupHistory();
     registerCoreExtensions();
     setupCoreConfig();
+    // Applications externes pour tout le Core : chargement en tâche de fond, le démarrage ne l'attend pas.
+    void publishExternalApps(window.spaBase);
 
     const polyfillReady =
       typeof Intl !== 'undefined' && 'DurationFormat' in Intl

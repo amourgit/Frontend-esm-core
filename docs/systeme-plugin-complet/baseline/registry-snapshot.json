@@ -2,7 +2,7 @@
   "schema": 1,
   "totals": {
     "apps": 27,
-    "pages": 17,
+    "pages": 18,
     "extensions": 79,
     "modals": 3,
     "slots": 19
@@ -727,7 +727,14 @@
     },
     "@egen/esm-launcher-app": {
       "dir": "esm-launcher-app",
-      "pages": [],
+      "pages": [
+        {
+          "component": "applications",
+          "route": "apps",
+          "online": true,
+          "offline": true
+        }
+      ],
       "extensions": [
         {
           "name": "topbar-divider",

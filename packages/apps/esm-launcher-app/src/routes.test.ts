@@ -27,8 +27,9 @@ describe('routes.json', () => {
     );
   });
 
-  it("chaque composant déclaré est exporté par `index.ts`", () => {
+  it('chaque composant déclaré est exporté par `index.ts`', () => {
     const index = readFileSync(join(process.cwd(), 'src', 'index.ts'), 'utf-8');
-    for (const { component } of routes.extensions) expect(index).toContain(`export const ${component} =`);
+    for (const { component } of [...routes.pages, ...routes.extensions])
+      expect(index).toContain(`export const ${component} =`);
   });
 });
