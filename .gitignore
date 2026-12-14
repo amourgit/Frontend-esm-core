@@ -60,6 +60,8 @@ typings/
 .env
 .env.local
 .env.*.local
+# Fichier d'environnement local du déploiement Render (contient des secrets — ne jamais committer)
+/deploy/render/render.env
 
 
 # next.js build output

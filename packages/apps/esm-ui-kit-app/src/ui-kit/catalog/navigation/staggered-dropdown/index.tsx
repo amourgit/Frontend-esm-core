@@ -1,4 +1,4 @@
-import type React from 'react';
+import React from 'react';
 import { Pencil, Share2, Copy, Trash2 } from 'lucide-react';
 import { showToast } from '@egen/ui-kit/internal';
 import { StaggeredDropdown, type StaggeredDropdownItem } from '@egen/ui-kit';
@@ -12,7 +12,7 @@ import type { UiKitComponentEntry } from '../../../kit/types';
 //  le consommer : jeu d'options de démo et documentation pour la vitrine.
 // =============================================================================
 
-const notify = (label: string) => () => showToast({ kind: 'info', title: label, description: '' });
+const notify = (label: string) => () => showToast({ kind: 'info', description: label });
 
 const DEMO_ITEMS: StaggeredDropdownItem[] = [
   { key: 'edit', label: 'Modifier', icon: Pencil, onSelect: notify('Action : Modifier') },

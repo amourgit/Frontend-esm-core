@@ -1,4 +1,4 @@
-import type React from 'react';
+import React from 'react';
 import { orbitalPresets, RadialOrbitalTimeline, type OrbitalTimelineItem } from '@egen/ui-kit';
 import { Calendar, Code, FileText, Rocket, ShieldCheck, Users } from 'lucide-react';
 import type { UiKitComponentEntry } from '../../../kit/types';

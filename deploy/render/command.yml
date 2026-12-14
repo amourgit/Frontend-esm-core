@@ -1,0 +1,5 @@
+Build-Command:
+  - corepack yarn install --immutable --inline-builds && corepack yarn build:prod
+
+Start-Command:
+  - corepack yarn start:prod

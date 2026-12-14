@@ -1,6 +1,17 @@
 const { existsSync, readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
 const { default: extendConfig, ...rest } = require('@egen-civitas/rspack-config');
+const { scriptRuleConfig } = require('@egen-civitas/rspack-config');
+
+// Runtime JSX automatique (`react/jsx-runtime`) pour toutes les apps du Core : les sources n'importent
+// pas React pour le JSX, et le runtime classique de SWC émet `React.createElement` — il exige `React`
+// en scope, absent de la plupart des fichiers. Sans ce réglage, seuls les modules chanceux (portés par
+// la concatenation avec un voisin qui importe React) survivaient : « ReferenceError: React is not defined »
+// ailleurs (ex. les démos du catalog ui-kit au rendu).
+scriptRuleConfig.options ??= {};
+scriptRuleConfig.options.jsc ??= {};
+scriptRuleConfig.options.jsc.transform ??= {};
+scriptRuleConfig.options.jsc.transform.react = { runtime: 'automatic' };
 
 /**
  * Modules du Core partagés en singleton entre le shell (fournisseur, cf. esm-app-shell/dependencies.json) et les apps.

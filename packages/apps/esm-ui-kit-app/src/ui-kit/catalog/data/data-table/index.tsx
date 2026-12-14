@@ -28,7 +28,7 @@ const demoActions = (row: Record<string, unknown>) => (
   <button
     type="button"
     className={styles.controlButton}
-    onClick={() => showToast({ kind: 'info', title: `Fiche de ${String(row.name)}`, description: '' })}
+    onClick={() => showToast({ kind: 'info', description: `Fiche de ${String(row.name)}` })}
   >
     Voir
   </button>

@@ -1145,6 +1145,7 @@ __metadata:
   dependencies:
     "@egen-civitas/esm-api": "npm:^4.1.1"
     "@egen-civitas/esm-config": "npm:^2.0.3"
+    "@egen-civitas/esm-context": "npm:^1.0.6"
     "@egen-civitas/esm-data-api": "npm:^3.0.1"
     "@egen-civitas/esm-extensions": "npm:^3.1.0"
     "@egen-civitas/esm-framework": "npm:^9.7.0"
