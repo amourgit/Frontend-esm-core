@@ -3,7 +3,7 @@ import React from 'react';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '@testing-library/jest-dom/vitest';
-import { memoryRegionPersistence, createRegionSystem, RegionGroup, RegionsProvider } from '@egen-civitas/esm-regions';
+import { memoryRegionPersistence, createRegionSystem, RegionGroup, RegionsProvider, setEditMode } from '@egen-civitas/esm-regions';
 import { RegionPanel } from './region-panel.component';
 
 vi.mock('@egen-civitas/esm-framework', async () => await vi.importActual('@egen-civitas/esm-regions'));
@@ -25,7 +25,17 @@ const EXTENSIONS = vi.hoisted(() => [{ id: 'clock', name: 'clock', moduleName: '
 
 let count = 0;
 beforeEach(() => void count++);
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  setEditMode(false);
+});
+
+/** Active l'édition puis clique sur la région : le panneau s'ouvre à côté. */
+async function openPanel() {
+  await act(async () => setEditMode(true));
+  // eslint-disable-next-line testing-library/no-node-access -- la région n'a pas de rôle : on vise son identifiant.
+  fireEvent.click(document.querySelector('[data-region-id="topbar.a"]')!);
+}
 
 async function setup() {
   const system = createRegionSystem({
@@ -33,12 +43,12 @@ async function setup() {
     persistence: memoryRegionPersistence(),
   });
   await system.setContext({ organization: 'default', user: 'u' });
+  system.propose('test', { regions: { 'topbar.a': { name: 'Barre' } } });
   render(
-    <RegionsProvider system={system} newRegionPrefix="topbar.">
+    <RegionsProvider system={system} newRegionPrefix="topbar." panel={RegionPanel}>
       <header>
         <RegionGroup prefix="topbar." />
       </header>
-      <RegionPanel />
     </RegionsProvider>,
   );
   return system;
@@ -48,7 +58,7 @@ describe('panneau de disposition', () => {
   it('les options arrivent masquées, puis se placent, s’enregistrent après confirmation', async () => {
     const system = await setup();
     expect(screen.queryByText('contenu clock')).not.toBeInTheDocument();
-    await act(() => system.edit('user'));
+    await openPanel();
     expect(screen.getByText('Options masquées (1)')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Placer clock' }));
@@ -64,7 +74,7 @@ describe('panneau de disposition', () => {
 
   it('définit un écran et ne masque l’option que sur celui-ci', async () => {
     const system = await setup();
-    await act(() => system.edit('user'));
+    await openPanel();
     fireEvent.click(screen.getByRole('button', { name: 'Placer clock' }));
 
     fireEvent.change(screen.getByRole('textbox', { name: 'Nom' }), { target: { value: 'phone' } });

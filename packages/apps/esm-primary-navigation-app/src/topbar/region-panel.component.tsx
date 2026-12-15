@@ -212,7 +212,7 @@ const Content: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 
 /** Panneau flottant : registre des options masquées, calques, réglages de la sélection et publication. */
 export const RegionPanel: React.FC = () => {
-  const { system, state, tree, ui, setUi, viewport } = useRegions();
+  const { system, state, tree, ui, setUi, viewport, closePanel } = useRegions();
   const [error, setError] = useState<RegionError | null>(null);
   const [confirming, setConfirming] = useState<'save' | 'close' | null>(null);
   const { draft, elements } = state;
@@ -296,16 +296,14 @@ export const RegionPanel: React.FC = () => {
 
   return (
     <>
-      <CardModal
-        open
-        draggable
-        showOverlay={false}
-        lockScroll={false}
-        closeOnEscape={false}
-        closeOnOverlayClick={false}
-        onOpenChange={(open) => !open && (changes.length ? setConfirming('close') : system.discard())}
-        cardProps={{ title: 'Disposition de la barre' }}
-      >
+      {confirming === null && (
+        <div role="dialog" aria-label="Configuration de la région" className={styles.panel}>
+          <div className={styles.header}>
+            <strong>Configuration</strong>
+            <button type="button" aria-label="Fermer le panneau" onClick={closePanel}>
+              ×
+            </button>
+          </div>
         <Content>
           <label className={styles.field}>
             <span>Appliquer à</span>
@@ -434,12 +432,16 @@ export const RegionPanel: React.FC = () => {
             <button type="button" onClick={() => run({ type: 'reset' })}>
               Réinitialiser
             </button>
+            <button type="button" disabled={!changes.length} onClick={() => setConfirming('close')}>
+              Abandonner
+            </button>
             <button type="button" disabled={!changes.length} onClick={() => setConfirming('save')}>
               Enregistrer
             </button>
           </div>
         </Content>
-      </CardModal>
+        </div>
+      )}
 
       <CardModal
         open={confirming !== null}

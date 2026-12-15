@@ -34,6 +34,7 @@ import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-
 import { CSS } from '@dnd-kit/utilities';
 import { isSafeToolWindowIconUrl } from '@egen-civitas/esm-extensions';
 import { useStore } from '@egen-civitas/esm-react-utils';
+import { getGlobalStore } from '@egen-civitas/esm-state';
 import { RailContextMenu, type RailMenuAnchor } from './rail-context-menu.component';
 import { resolveWorkbenchIcon } from './workbench-icons';
 import { toolWindowTitle, useRailLayout, type ToolWindow } from './use-tool-windows';
@@ -73,6 +74,9 @@ import styles from './workbench.module.css';
  * ---------------------------------------------------------------------------------------------------------- */
 
 type Groups = Record<RailGroupKey, string[]>;
+
+/** LE mode édition de l'application (activé dans les Paramètres, publié par le framework) : on le lit seulement. */
+export const editModeStore = getGlobalStore<{ active: boolean }>('egen-edit-mode', { active: false });
 
 const groupDroppableId = railGroupDropId;
 const isGroupDroppableId = (id: UniqueIdentifier) => isRailGroupDropId(String(id));
@@ -357,7 +361,11 @@ function RailGroupView({ position, label }: { position: RailPosition; label: str
 
 function SortableRailButton({ tool, active }: { tool: ToolWindow; active: boolean }) {
   const dnd = useContext(RailDndContext)!;
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: tool.id });
+  const editable = useStore(editModeStore).active;
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: tool.id,
+    disabled: !editable,
+  });
   const title = toolWindowTitle(tool);
 
   return (
@@ -370,6 +378,7 @@ function SortableRailButton({ tool, active }: { tool: ToolWindow; active: boolea
       aria-label={title}
       data-active={active}
       data-dragging={isDragging}
+      data-editable={editable}
       style={{ transform: CSS.Transform.toString(transform), transition }}
       onClick={() => {
         if (dnd.isClickSuppressed()) return;
@@ -378,6 +387,7 @@ function SortableRailButton({ tool, active }: { tool: ToolWindow; active: boolea
         else toggleToolWindow(tool.zone, tool.id);
       }}
       onContextMenu={(event) => {
+        if (!editable) return;
         event.preventDefault();
         // Le menu se cale sur le bouton (pas sur le pointeur) : même placement à la souris et au clavier.
         const { top, bottom, left, right } = event.currentTarget.getBoundingClientRect();

@@ -4,7 +4,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { type AssignedExtension } from '@egen-civitas/esm-extensions';
 import { ExtensionSlot, useAssignedExtensions } from '@egen-civitas/esm-react-utils';
-import { LeftRail, RightRail, WorkbenchRails } from './tool-window-rail.component';
+import { editModeStore, LeftRail, RightRail, WorkbenchRails } from './tool-window-rail.component';
 import { ToolWindowZone } from './tool-window-zone.component';
 import { RAIL_LAYOUT_STORAGE_KEY, railLayoutStore, resetRailLayout } from './rail-layout';
 import { DEFAULT_ZONE_SIZES, openToolWindow, workbenchStore } from './workbench.store';
@@ -21,6 +21,8 @@ function extension(name: string, moduleName: string, meta: Record<string, unknow
 }
 
 beforeEach(() => {
+  // Les rails ne se réorganisent qu'en mode édition.
+  editModeStore.setState({ active: true });
   mounted.apps = ['@egen/esm-annuaire-app-page-0'];
   mounted.slots = {
     'shell-rail-left-slot': [extension('annuaire', '@egen/esm-annuaire-app', { title: 'Annuaire', icon: 'Users' })],
@@ -285,5 +287,15 @@ describe('emplacement des options de rail (configurable à chaud)', () => {
       // Rail droit : le menu s'ouvre à gauche du bouton (largeur nulle en jsdom).
       expect(screen.getByTestId('workbench-rail-menu')).toHaveStyle({ left: '966px', top: '92px' });
     });
+  });
+});
+
+describe('mode édition', () => {
+  it('sans lui, ni menu ni réorganisation : le clic droit reste celui du navigateur', () => {
+    editModeStore.setState({ active: false });
+    render(<LeftRail />);
+    const button = screen.getByRole('button', { name: 'Annuaire' });
+    expect(fireEvent.contextMenu(button)).toBe(true);
+    expect(button).toHaveAttribute('data-editable', 'false');
   });
 });

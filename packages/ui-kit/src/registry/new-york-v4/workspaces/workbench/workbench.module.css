@@ -482,3 +482,9 @@
 :global(html[data-workbench-resizing='corner-right']) .cornerSplitter-right::after {
   opacity: 1;
 }
+
+/* En édition : cadre au survol seulement. */
+.railButton[data-editable='true']:hover {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}

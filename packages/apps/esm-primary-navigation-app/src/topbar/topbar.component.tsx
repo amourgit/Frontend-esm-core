@@ -3,13 +3,13 @@ import {
   RegionGroup,
   RegionsProvider,
   useConfig,
+  useRegions,
   type AssignedExtension,
   type RegionSettings,
 } from '@egen-civitas/esm-framework';
 import { type ConfigSchema } from '../config-schema';
 import { TopBarUiProvider, type TopBarUi } from './context';
 import { TOPBAR_PREFIX, TOPBAR_SLOT, useTopBarRegions } from './regions';
-import { RegionPanel } from './region-panel.component';
 import { TransientLevels } from './transient/TransientLevels';
 import { useActiveAppModules } from './useActiveAppModules';
 import { useIsDesktop, useIsMobile } from './useMediaQuery';
@@ -74,6 +74,24 @@ function useUiState(ref: React.RefObject<HTMLDivElement>): TopBarUi {
   );
 }
 
+/** En édition, une barre vide n'offre rien à cliquer : ce bouton crée la première région. */
+const FirstRegion: React.FC = () => {
+  const { system, state, tree, viewport } = useRegions();
+  if (!state.draft || tree.roots.some((node) => node.id.startsWith(TOPBAR_PREFIX))) return null;
+  return (
+    <button
+      type="button"
+      data-region-editor-ui=""
+      className="m-1 rounded-md border border-dashed border-(--border) px-3 py-1 text-sm"
+      onClick={() =>
+        system.execute({ type: 'create', id: `${TOPBAR_PREFIX}${Date.now().toString(36)}`, parent: null }, viewport)
+      }
+    >
+      + Nouvelle région
+    </button>
+  );
+};
+
 /**
  * Barre neutre : aucune zone, aucun niveau, aucun élément figé. Elle affiche les régions `topbar.*` sans parent ;
  * tout le reste se compose à l'écran.
@@ -108,7 +126,7 @@ const TopBar: React.FC = () => {
           <header className={styles.bar}>
             <RegionGroup prefix={TOPBAR_PREFIX} />
           </header>
-          <RegionPanel />
+          <FirstRegion />
         </RegionsProvider>
         <TransientLevels dateRules={config.announcements} />
       </TopBarUiProvider>
