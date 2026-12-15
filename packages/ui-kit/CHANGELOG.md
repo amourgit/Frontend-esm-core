@@ -1,5 +1,11 @@
 # @egen/ui-kit
 
+## 0.11.0
+
+### Minor Changes
+
+- 15ad899: Rails : réorganisation (glisser-déposer, menu) permise seulement en mode édition.
+
 ## 0.10.0
 
 ### Minor Changes
