@@ -51,7 +51,7 @@
 | **F0** | Base saine : retrait radical de l'ancienne implémentation | Framework, Core | `[x]` **validée** (CI verte ; hors dépôt : F0.16, F0.17) |
 | **F1** | Contrats et squelettes | Framework | `[x]` — **terminée** : F1.1 à F1.8 ; les sept paquets `esm-agent-*` sont publiés en `0.1.0` ; **prochaine tâche : F2.1** (voir §20) |
 | **F2** | Canal de communication | Framework | `[x]` — **terminée** : F2.1 à F2.8 ; publiée |
-| **F3** | Interaction Runtime : le moteur | Framework | `[ ]` — **prochaine tâche : F3.1** (voir §20) |
+| **F3** | Interaction Runtime : le moteur | Framework | `[ ]` — **F3.1 faite** ; prochaine tâche : **F3.2** (voir §20) |
 | **F4** | Overlay visible : curseur, halos, bulles | Framework | `[ ]` |
 | **F5** | État des runs et kit d'interface | Framework | `[ ]` |
 | **F6** | App `esm-agent-app` : panneau, indicateur, réglages | Core | `[ ]` |
@@ -358,10 +358,14 @@ git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$
 
 **Pré-requis.** F1 (types). F2 n'est pas nécessaire pour les étapes F3.1 à F3.7.
 
-- [ ] **F3.1 — Perception : `ui.describe`**
+- [x] **F3.1 — Perception : `ui.describe`**
   - **À faire.** Produire un instantané `{ snapshotId, route, title, dialogOpen, focus, truncated, elements[] }`. Chaque élément : `ref`, `role`, `name` (nom **accessible** calculé selon les règles ARIA), `value`, `state`, `visible`, `bounds`, `declaredId?`, `riskHint?`, `frameId`. Retenir les éléments **interactifs** visibles et les **repères**. Masquer la valeur des champs mot de passe ou `data-agent-sensitive`. Plafonner la taille (`truncated`). `ref` valide pour son `snapshotId` seulement.
   - **Résultat attendu.** Pour une page du Core, l'instantané contient tous les contrôles utiles, sans aucune valeur secrète.
   - **Vérification.** Tests sur des pages types du styleguide ; test de masquage ; test `STALE_REF`.
+  - **Fait (2026-12-14).** Framework, commit `dd724bf`. `esm-agent-interaction` : `createPerception` (`describe`, `resolveRef`), sous `src/perception/` (`roles`, `snapshot-store`, `perception`). Les **types de l'instantané** vivent dans le protocole (`UiSnapshot`, `UiElement`, `UiElementState`, `UiRect`, `UiRiskHint`, avec un test de types qui reprend l'exemple du §13.3). Dépendance : `dom-accessibility-api` 0.7.1 pour le nom accessible. Décisions : I22.
+  - **Preuve.** 40 tests sur des pages types (formulaire, repères, rôles explicites, éléments cachés, arbre d'ombre, plafonds) ; masquage : le secret n'apparaît nulle part dans l'instantané sérialisé ; `STALE_REF` pour instantané inconnu ou ancien, référence inconnue, élément retiré, remplacé, renommé, rôle changé ; 16 mutations toutes détectées.
+  - **Limite connue.** Le faux navigateur n'a pas de mise en page : `bounds` et le recouvrement ne se prouvent que dans un vrai navigateur (F3.9). Le test des bornes passe par des mesures simulées.
+  - **Pages « du styleguide »** : `esm-styleguide` n'existe plus dans le framework (I20) ; les pages types sont écrites dans les tests, au plus près de celles du Core. À rejouer sur de vraies pages du Core en F3.9.
 
 - [ ] **F3.2 — Cibles**
   - **À faire.** Résoudre un descripteur `Target` (`declaredId`, `ref`, `role`+`name`, `label`, `text`, `within`, `nth`, `appId`, `frameId`, `route`) selon l'algorithme du §13.4 du document d'architecture : comparaison insensible à la casse et aux accents, résultat **unique** ou `AMBIGUOUS_TARGET`, jamais « le premier ». Vérifier l'actionnabilité (visible, activé, non recouvert) sinon `NOT_INTERACTABLE`.
@@ -729,6 +733,7 @@ git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$
 | I19 | **Points non précisés de F2.5 à F2.7.** | **Décidé** : `tool.cancel` ne produit pas de réponse (aucun code d'annulation à l'annexe E), sauf si l'outil a tout de même abouti ; exception d'un outil = `VERIFICATION_FAILED` sans détail ; le délai du descripteur est un maximum ; un outil exigeant des droits est refusé sans vérificateur ; un résultat n'est pas envoyé sur une autre session ; `seq` d'un run commence à 1 et se suit sans saut (**à confirmer côté backend**). |
 | I20 | **`esm-styleguide` a été retiré du framework** (« l'UI appartient au Core ») : F4.7 et F5.4 le citent encore. | **Décidé** : les jetons `--egen-agent-*` vont dans le thème du framework (`esm-theme`) ; le kit d'interface de F5.4 va dans `packages/ui-kit` du Core, sous `agent/`. |
 | I21 | **Le tenant a été retiré** (ADR-21) : le document d'architecture le cite encore (menace T11, journal, visibilité `tenant`). Le protocole n'en contient plus. | **Non réécrit** (hors frontend pour l'essentiel) : à lire comme le périmètre que la Gateway déduit de la session. |
+| I22 | **Points non précisés de F3.1.** | **Décidé** (2026-12-14) : une zone `data-agent-forbidden` n'est **pas décrite** (l'agent n'y agit pas) mais `dialogOpen` s'en souvient ; les options d'une liste **native** ne sont pas listées (on choisit par la liste, `ui.select_option`), celles d'une liste construite le sont ; les messages d'état (`status`, `alert`, `log`) et les éléments focalisables sans rôle (`generic`) prennent leur texte pour nom ; dans une zone sensible, le texte devient `name: null` et seule l'étiquette d'un champ reste ; `route` = chemin, requête et ancre ; `riskHint` ne reprend que `data-agent-risk` (le classement par heuristique est en F6) ; le plafond de nœuds parcourus est fixe, pas une durée, pour des résultats reproductibles. |
 
 ---
 
@@ -757,6 +762,7 @@ git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$
 | 2026-12-02 | **F2.2 faite** : poignée de main et négociation (framework `2d5ebb4`) ; canal 160 tests, protocole 529, simulateur 105 ; 12 contrôles négatifs vérifiés ; suite complète verte, **lint 42/42 (I12 résolue en amont)**. Règles ajoutées à l'architecture (§12.5). Décisions : I16. `esm-agent-channel` publié en `0.2.0` (F2.1) ; le changeset de F2.2 est en attente. |
 | 2026-12-14 | **F2.3 à F2.7 faites** (framework `ea7f0a7`, `9d34077`, `989b2eb`) ; canal 212 tests ; build 42/42, tests 42/42, typage 39/39, lint 42/42, contrôles racine, `publint`, `attw`, `pack-install` verts. Décisions I17 à I21. |
 | 2026-12-14 | **F2.8 faite, phase F2 terminée** : release #242, canal 0.4.0 ; test sensible à la durée corrigé (framework `d60e1e0`). |
+| 2026-12-14 | **F3.1 faite** (framework `dd724bf`) : perception `ui.describe`, 40 tests, 16 mutations détectées, build 42/42, tests 42/42, typage, lint, `publint`, `attw`, `pack-install` verts. Décisions I22. |
 | 2026-12-14 | **Étapes interactives** : capacité fondamentale de l'Interaction Runtime (architecture §13.13, étape F3.11). Spécification seulement, aucun code. |
 
 ---
@@ -770,9 +776,9 @@ git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$
 | Élément | État |
 |---|---|
 | Phases **F0**, **F1**, **F2** | **Terminées.** Canal complet (connexion, session, authentification, ordres signés, modules, répartiteur, liste des outils, reprise des runs). |
-| Phase **F3** (moteur d'interaction) | **À commencer.** `esm-agent-interaction` est encore un squelette vide, comme `-overlay`, `-runs` et `-guide`. |
-| `Frontend-esm-framework` `main` | `d60e1e0`, poussé. |
-| Versions npm | `esm-agent-protocol` **1.1.0** ; `-channel` et `-testing` **0.4.0** ; `-interaction`, `-overlay`, `-runs`, `-guide` **0.1.0**. |
+| Phase **F3** (moteur d'interaction) | **En cours.** F3.1 (perception) faite ; F3.2 à F3.11 à faire. `esm-agent-overlay`, `-runs` et `-guide` sont encore des squelettes vides. |
+| `Frontend-esm-framework` `main` | `dd724bf`, poussé. |
+| Versions npm | `esm-agent-protocol` **1.1.0** ; `-channel` et `-testing` **0.4.0** ; `-interaction`, `-overlay`, `-runs`, `-guide` **0.1.0** (`-interaction` et `-protocol` auront une nouvelle version à la prochaine release : changeset F3.1 en attente). |
 | Étapes interactives (F3.11) | Spécifiées (architecture §13.13), **aucun code**. |
 
 ### 20.2 Points ouverts (aucun ne bloque F1)
@@ -785,16 +791,15 @@ git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$
 | O3 | **Token GitHub** partagé dans la conversation (de nouveau le 2026-12-14) | Propriétaire | À **révoquer** et à remplacer. Il n'est écrit nulle part dans les dépôts. |
 | O4 | Branches distantes **non fusionnées**, héritées des sessions précédentes ou d'autres chantiers | Propriétaire | Core : `feat/annuaire-welcome-banner`, `feat/theme-studio`, `backup/primary-nav-pre-rebuild-2026-07-09`. Framework : `feature/ajustement-reforme`, `feature/bascule-tokiforge`, `base/tailwind-sans-carbon`. **Non touchées, ni fusionnées ni supprimées** (aucune n'a été créée pendant ce chantier : tout est fait directement sur `main`). |
 
-### 20.3 Prochaine tâche exacte : F3.1
+### 20.3 Prochaine tâche exacte : F3.2
 
-**Perception : `ui.describe`**, dans `esm-agent-interaction`.
+**Cibles : résoudre un descripteur `Target`**, dans `esm-agent-interaction`.
 
-1. `git pull --rebase` dans les deux dépôts, `yarn install`, `npm view` des paquets `esm-agent-*`.
-2. Relire F3.1, l'architecture §13.3, §13.8 et §16.5 (masquage), et les types `Target` / `Observation` du protocole.
-3. Utiliser le faux navigateur d'`esm-agent-testing` (`createFakeBrowser`, happy-dom) ; noter que happy-dom ne calcule pas la mise en page : `bounds` et le recouvrement se prouveront dans un vrai navigateur (F3.9).
-4. L'outil s'enregistrera dans `createToolRegistry()` d'`esm-agent-channel` (F3.8).
-5. Le contrat (a) de F3.11 (types et validateur) peut se faire dès maintenant, sans attendre F3.7.
-6. Toute la validation (§20.6, plus `check-no-business-code`), suivi mis à jour **après chaque étape**.
+1. `git pull --rebase` dans les deux dépôts, `yarn install`.
+2. Relire F3.2, l'architecture §13.4 (algorithme en 5 points) et `Target` dans le protocole. Réutiliser `createPerception` : `ref` passe par `resolveRef` (qui répond `STALE_REF`) ; `role` + `name` réutilise `roleOf` et le nom accessible de la perception, sans les recalculer autrement.
+3. Résultat **unique**, sinon `AMBIGUOUS_TARGET` avec la liste des candidats ; absent : `TARGET_NOT_FOUND` ; jamais « le premier ». Comparaison insensible à la casse et aux accents. `within` se résout lui-même par une `Target` (c'est ce qui permettra à `ui.describe` d'accepter `within`, F3.8).
+4. Actionnabilité : visible, activé, non recouvert, sinon `NOT_INTERACTABLE` avec la raison. Le recouvrement exige une mise en page : le tester avec `elementFromPoint` simulé, et le prouver en vrai navigateur en F3.9.
+5. Toute la validation (§20.6, plus `check-no-business-code`), suivi mis à jour **après chaque étape**.
 
 ### 20.4 Décisions (toutes tranchées)
 
