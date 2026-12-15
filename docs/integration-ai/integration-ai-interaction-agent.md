@@ -1087,6 +1087,37 @@ Chaque action renvoie, en plus de son résultat, une **observation** de ce qui a
 
 Le package est livré avec un **simulateur de canal** (un faux backend qui envoie des ordres) afin de tester l'Interaction Runtime **sans** agent ni IA, dans les tests Playwright du Core [EXISTANT : `e2e/`]. Chaque outil `ui.*` a des tests unitaires et au moins un test de bout en bout sur une vraie page du Core. [PROPOSITION : package `esm-agent-testing`, sur le modèle de `esm-embed-testing`]
 
+## 13.13 Étapes interactives : la capacité fondamentale [DÉCIDÉ, 2026-12-14]
+
+Guider, assister, faire apprendre et exécuter sous supervision sont **un seul mécanisme** du moteur, et non une fonction des tutoriels. Un processus est une suite d'étapes déclaratives ; seul change **qui fait le geste**. Cette section précise le §19.6, qui en devient un cas d'usage.
+
+**Une étape déclare** :
+
+| Champ | Rôle |
+|---|---|
+| `stepId`, `instruction`, `hint?` | Ce que l'utilisateur doit faire, et l'aide plus détaillée (textes traduisibles). |
+| `target?` | L'élément concerné (`Target`, §13.4) ; absent pour une étape qui ne vise rien. |
+| `expectedAction` | `click`, `type`, `select`, `toggle`, `press_key`, `upload`, `drag`, `navigate` ou `none`, avec ses paramètres. |
+| `completionCondition` | **Quand** tenter de valider : le geste attendu, une `Observation` (§ annexe A), un champ rempli d'une valeur du bon type, ou leur combinaison (`all`, `any`, `not`). |
+| `verification?` | **Comment le prouver** (P7) : `observation` à l'écran, `connector` (relecture d'un enregistrement), `user` (confirmation), ou un vérificateur **nommé** enregistré par une app. Par défaut, la condition suffit. |
+| `onSuccess?` | `next` (défaut), `goto` une étape, ou `end` ; message facultatif. |
+| `onFailure?` | `retry` (nombre borné), `hint`, `show`, `skip`, `goto`, `ask` ou `abort`. Par défaut `ask`. |
+| `timeout?` | `afterMs`, puis une des conduites d'`onFailure`. Absent : on attend l'utilisateur sans limite ; les gestes de l'agent gardent leur délai d'outil. |
+
+**Qui fait le geste** est un réglage de la **session**, jamais de l'étape : `user` (guidage, apprentissage), `agent` (exécution supervisée), `shared` (assistance : l'utilisateur agit ou demande **Montrer**). Les cibles `real` et `training` (§19.6) restent un second réglage, indépendant.
+
+**Cycle d'une étape** : `pending` → `presenting` → `awaiting` → `verifying` → `succeeded`, `failed`, `skipped` ou `timed_out`. Commandes : pause, reprise, suivant, précédent, indice, montrer, passer, quitter. L'exécuteur publie sa progression ; il ne dessine rien lui-même (l'overlay est un port facultatif) et ne dépend ni du canal ni du modèle.
+
+**Règles de sécurité et de fiabilité** :
+
+1. Une définition d'étape est une **donnée**, jamais une autorité (P5) : elle n'accorde aucun droit, ne contient aucun code, et ne contourne ni la garde locale (§13.8), ni les ordres signés, ni les approbations (§18).
+2. Pour l'exécutant `user`, seul un geste **de confiance** compte ; un geste marqué par le moteur ne valide jamais.
+3. Un champ secret n'est jamais rempli par l'agent ; on ne vérifie que sa présence ou sa validité, sa valeur n'est ni lue ni journalisée.
+4. Une **écriture** n'est jamais relancée à l'aveugle : après un échec ou une échéance, l'écran est observé d'abord (§12.6).
+5. Cible absente ou ambiguë : l'étape le **dit** ; elle n'est jamais validée ni jouée « au plus proche ».
+
+**Scripts** : `ScriptStep` reçoit un champ facultatif `interaction`. Sans lui, l'étape est déduite sans invention : consigne = `title`, cible et action = première action, condition = `successCriteria`, sinon le geste attendu.
+
 ---
 
 # 14. Les applications en iframe
@@ -1656,6 +1687,8 @@ Les interfaces évoluent. Un script peut donc se heurter à une cible qui a chan
 
 ## 19.6 Le rejeu « guider »
 
+Le guidage est **un usage** du mécanisme d'étapes interactives du moteur (§13.13).
+
 L'**Interaction Runtime** affiche, pour chaque étape : un **halo** sur la cible, une **bulle** avec la consigne, et **attend que l'utilisateur fasse le geste**.
 
 **Comment une étape est validée :**
@@ -2014,7 +2047,7 @@ Le Core cible web, tablette et mobile natif [EXISTANT]. Le comportement par plat
 
 ## 23.2 L'authentification du flux sur mobile
 
-L'ancien canal s'authentifiait par **cookies** [ARCHIVE]. En natif, il n'y en a pas (M6). Il faut, pour l'ouverture du canal, un **ticket court à usage unique**, obtenu par une requête authentifiée par jeton Bearer, puis présenté à l'ouverture du WebSocket. Le README du canal prévoit déjà cette voie. [À VÉRIFIER : état d'implémentation côté serveur]
+L'ancien canal s'authentifiait par **cookies** [ARCHIVE]. En natif, il n'y en a pas (M6). Il faut, pour l'ouverture du canal, un **ticket court à usage unique**, obtenu par une requête authentifiée par jeton Bearer, puis présenté à l'ouverture du WebSocket **en sous-protocole** (`egen-agent.v1`, puis `egen-agent.ticket.<ticket>`), jamais dans l'adresse ; le serveur retient `egen-agent.v1` et ferme en 1008 un ticket absent, expiré ou rejoué. [DÉCIDÉ, 2026-12-14] Le README du canal prévoit déjà cette voie. [À VÉRIFIER : état d'implémentation côté serveur]
 
 ## 23.3 Politique de sécurité du contenu (CSP)
 

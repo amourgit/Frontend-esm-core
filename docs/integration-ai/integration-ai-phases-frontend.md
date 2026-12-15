@@ -50,8 +50,8 @@
 |---|---|---|---|
 | **F0** | Base saine : retrait radical de l'ancienne implémentation | Framework, Core | `[x]` **validée** (CI verte ; hors dépôt : F0.16, F0.17) |
 | **F1** | Contrats et squelettes | Framework | `[x]` — **terminée** : F1.1 à F1.8 ; les sept paquets `esm-agent-*` sont publiés en `0.1.0` ; **prochaine tâche : F2.1** (voir §20) |
-| **F2** | Canal de communication | Framework | `[~]` — F2.1 et F2.2 faites ; **prochaine tâche : F2.3** (voir §20) |
-| **F3** | Interaction Runtime : le moteur | Framework | `[ ]` |
+| **F2** | Canal de communication | Framework | `[x]` — **terminée** : F2.1 à F2.8 ; publiée |
+| **F3** | Interaction Runtime : le moteur | Framework | `[ ]` — **prochaine tâche : F3.1** (voir §20) |
 | **F4** | Overlay visible : curseur, halos, bulles | Framework | `[ ]` |
 | **F5** | État des runs et kit d'interface | Framework | `[ ]` |
 | **F6** | App `esm-agent-app` : panneau, indicateur, réglages | Core | `[ ]` |
@@ -305,37 +305,50 @@ git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$
   - **Fait (2026-12-02).** Framework, commit `2d5ebb4` sur `main`. **Protocole** : `validateSessionHello`, `validateSessionWelcome`, `PROTOCOL_VERSION`, `MIN_HEARTBEAT_MS`, `MAX_HEARTBEAT_MS` (client et serveur valident la même forme). **Canal** : option `session` de `AgentChannel` ; `session.hello` à **chaque** ouverture avec la dernière session à reprendre ; **prêt** (`ready`, `open()` tenu) seulement après `session.welcome` ; `send` refuse avant (`NOT_READY`) et tout message applicatif reçu avant est écarté ; intersection des capacités ; délai de réponse ; protocole incompatible sans reconnexion ; session effacée à chaque coupure ; battement annoncé par le serveur adopté, plancher d'une seconde ; API `ready`, `currentSession`, `hasCapability`, `onSession`. **Simulateur** : option `protocol`. Règles consignées dans l'architecture (§12.5, « Poignée de main et session ») et décisions de conception : I16. Un changeset `minor` couvre les trois paquets (en attente de la prochaine PR de release).
   - **Preuve.** Suite **complète** du framework sur l'état poussé : `install --immutable` ; build 43/43, tests 41/41 (canal **160**, protocole **529**, simulateur **105**), typage 36/36, **lint 42/42 (code 0)** ; nommage 0 ; `publint`, `attw`, `pack-install` à zéro erreur. Couverture : canal **100 %** des lignes et des branches, validateurs de session **100 %**. Stabilité : 3 exécutions identiques, **code de sortie 0 vérifié**. Les trois cas exigés sont testés en horloge simulée **et** avec de vrais sockets : serveur qui accepte tout, partiellement, refuse tout. **12 contrôles négatifs**, chaque mutation étant **vérifiée comme appliquée** : intersection supprimée, `send` non gardé, message avant le welcome remis, protocole incompatible accepté, reprise supprimée, session non effacée à la coupure, battement annoncé ignoré, plancher d'une seconde retiré, second welcome accepté, welcome invalide accepté, absence de réponse sans effet, battement avant le welcome : chacune fait échouer au moins un test. Raccord F2.2 → F2.4 testé : un ordre signé reçu après la négociation a pour `sub` le `sessionId` annoncé, et toute la chaîne de vérification du protocole passe.
 
-- [ ] **F2.3 — Authentification de l'ouverture**
+- [x] **F2.3 — Authentification de l'ouverture**
   - **À faire.** Deux modes configurables : **cookie de session** (web) et **ticket court à usage unique** (natif, sans cookie) obtenu par une requête authentifiée avant d'ouvrir le WebSocket. Aucune valeur secrète n'est écrite dans les journaux ni dans l'adresse affichée.
   - **Résultat attendu.** Le canal s'ouvre sur web **et** sur mobile natif.
   - **Vérification.** Tests des deux modes ; test qu'un ticket déjà utilisé est refusé par le simulateur.
   - **Note (F1.7).** Le simulateur ne gère pas encore les tickets : **F2.3 doit l'étendre** (émission d'un ticket à usage unique, refus du rejeu, refus d'un ticket absent) dans `esm-agent-testing`, avant d'écrire ce test.
+  - **Fait (2026-12-14).** Framework, commit `ea7f0a7` sur `main`. Option `auth` d'`AgentChannel` : `cookie` (par défaut) ou `ticket` (`getTicket`, appelée avant **chaque** connexion, délai borné, interrompue par `close()`). Ticket présenté en **sous-protocole** ; contrat dans le protocole (`CHANNEL_SUBPROTOCOL`, `TICKET_SUBPROTOCOL_PREFIX`, `isValidChannelTicket`) ; erreur `AUTH_FAILED` sans reprendre la cause. Simulateur : `auth`, `issueTicket()`, refus `missing`/`unknown`/`expired`/`replayed` (1008). Décision : I17.
+  - **Preuve.** Deux modes testés, ticket rejoué refusé, aucune fuite (adresse, états, erreurs, messages) ; 5 contrôles négatifs détectés.
 
-- [ ] **F2.4 — Vérification des ordres signés**
+- [x] **F2.4 — Vérification des ordres signés**
   - **À faire.** Vérifier la signature JWS de chaque `tool.call` avec la bibliothèque `jose`, puis appliquer le **contrat de `esm-agent-protocol`** (module `signed-call`, décision I14) dans cet ordre : (1) message valide (`validateToolCall`) ; (2) en-tête : algorithme de la liste blanche **`ES256`** (jamais `none`, jamais `HS*`) et `typ` dédié `egen-agent-call+jwt` (`validateToolCallJwsHeader`) ; (3) signature vérifiée avec la clé issue du JWKS public ; (4) claims conformes (`validateToolCallClaims`) : **`aud`** = `egen-agent:frontend`, **`sub`** = le `sessionId` de `session.welcome`, **`iat`/`exp`** (`checkClaimsTimeWindow` : 120 s au plus, dérive d'horloge de 30 s tolérée), **`jti`** (unique : mémoire bornée des identifiants vus), **`tool`**, **`arguments`**, `timeoutMs`, **`runId`**, **`actionId`** ; (5) le message en clair est **identique** aux claims (`matchSignedPayload`), sinon refus ; (6) **le frontend exécute `toolCallFromClaims`, jamais les champs en clair**. Trois modes : `off`, `warn`, `enforce`. Un ordre invalide n'atteint **jamais** un outil.
   - **Résultat attendu.** Un ordre forgé, **altéré**, expiré, rejoué ou destiné à un autre frontend est refusé avec `UNSIGNED_CALL`.
   - **Vérification.** Tests (le simulateur sait déjà produire chaque cas) : signature valide, mauvaise clé, `aud` faux, `sub` faux, expiré, trop ancien, daté du futur, `jti` rejoué, **`arguments` ou `tool` modifiés après signature**, **contenu signé différent du contenu en clair**, en-tête `typ` ou `alg` incorrects, claim `actionId` absent en `enforce`.
+  - **Fait (2026-12-14).** Framework, commit `9d34077`. `tool-call-verifier.ts` (`createToolCallVerifier`, `jose` épinglé en 6.2.19 dans le verrou) ; modes `off`, `warn`, `enforce` ; anti-rejeu borné. Décision : I18.
+  - **Preuve.** Tous les cas listés sont testés (dont l'en-tête, la copie simultanée et le champ ajouté en clair) ; 7 mutations détectées (l'une après ajout d'un test).
 
-- [ ] **F2.5 — Modules et répartiteur d'outils**
+- [x] **F2.5 — Modules et répartiteur d'outils**
   - **À faire.** API `defineChannelModule({ name, attach(channel) })` pour étendre le canal. Un **répartiteur** reçoit `tool.call`, trouve l'outil dans le registre, applique le **délai maximal**, renvoie `tool.result` (ou `ERROR`), et gère `tool.cancel`. Le registre est une interface : F3 y enregistre ses outils.
   - **Résultat attendu.** Ajouter un module ne modifie pas le cœur du canal.
   - **Vérification.** Test d'un module de démonstration ; test de délai dépassé et d'annulation.
+  - **Fait (2026-12-14).** Framework, commit `9d34077`. `modules.ts` (`defineChannelModule`, `attachChannelModules`, `ChannelPort`), `tool-registry.ts`, `tool-dispatcher.ts`. Le cœur d'`AgentChannel` n'a pas changé pour les modules. Décision : I19.
+  - **Preuve.** Module de démonstration, délai dépassé, annulation avant et pendant l'exécution, outil inconnu, droits, exception sans détail ; mutations détectées.
 
-- [ ] **F2.6 — Publication du catalogue**
+- [x] **F2.6 — Publication du catalogue**
   - **À faire.** `tools.sync` (catalogue complet) puis `tools.delta` (ajouts/retraits). Le catalogue est **filtré par droits** de l'utilisateur courant (`requiredPrivileges`).
   - **Résultat attendu.** L'agent ne voit que ce que l'utilisateur peut faire.
   - **Vérification.** Test : changement de droits → `tools.delta` correct.
+  - **Fait (2026-12-14).** Framework, commit `9d34077`. `tool-catalog.ts` (`createToolCatalog`) : `tools.sync` à chaque session, `tools.delta` ensuite ; droits et abonnement aux droits **injectés** par l'application.
+  - **Preuve.** Changement de droits et de registre → `tools.delta` exacts, aucun envoi sans changement, nouvelle `tools.sync` après coupure.
 
-- [ ] **F2.7 — Reprise par `run.sync`**
+- [x] **F2.7 — Reprise par `run.sync`**
   - **À faire.** Le canal mémorise le dernier `seq` reçu par run. À la reconnexion, il envoie `run.sync { runId, afterSeq }`. Il détecte **un trou** de numéros et redemande.
   - **Résultat attendu.** Aucun événement perdu, aucun doublon appliqué.
   - **Vérification.** Test avec trous, doublons et désordre simulés.
+  - **Fait (2026-12-14).** Framework, commit `9d34077`. `run-sync.ts` (`createRunSync`) : remise ordonnée et unique, `run.sync` sur trou et à la reconnexion, `run.snapshot` pris en compte, mémoire et nouvelles demandes bornées.
+  - **Preuve.** Trous, doublons, désordre aléatoire, instantané, reconnexion ; 3 mutations détectées (l'une après ajout d'un test).
 
-- [ ] **F2.8 — Publication**
+- [x] **F2.8 — Publication**
   - **À faire.** README complet, changeset, publication.
   - **Vérification.** `npm view @egen-civitas/esm-agent-channel version`.
+  - **Fait (2026-12-14).** README et changesets ; PR de release #242 fusionnée (framework `600e07a`). `npm view` : `esm-agent-channel` **0.4.0**, `-protocol` **1.1.0**, `-testing` **0.4.0**. La CI de `600e07a` a échoué sur un test sensible à la durée ; les tests ont été rendus déterministes (`d60e1e0`).
 
 **Sortie de phase F2.** Canal publié ; tests de sécurité F2.4 verts ; fonctionne sur web et en simulation mobile.
+
+**Sortie de phase F2 : ATTEINTE (2026-12-14)** contre le simulateur. L'ouverture par ticket reste à éprouver avec le vrai backend et sur cible Capacitor (F10.3).
 
 ---
 
@@ -389,6 +402,11 @@ git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$
   - **À faire.** Pour chaque composant interactif du styleguide (Popover, Command, Select, Combobox, MorphSelect, Autocomplete, Dialog/Modal, Tabs, Accordion, Checkbox, Switch, Slider, Calendar, menus déroulants, table), un test qui exécute les gestes du moteur et vérifie l'effet. Exécuter aussi dans un **vrai navigateur** (Playwright) pour les composants sensibles aux séquences d'événements.
   - **Résultat attendu.** Le moteur sait agir sur **tous** les composants que le Core utilise ; les cas qui exigent une séquence particulière sont corrigés dans l'actionneur.
   - **Vérification.** La matrice est entièrement verte ; la liste des composants testés figure dans le README.
+
+- [ ] **F3.11 — Étapes interactives : capacité fondamentale du moteur** [DÉCIDÉ, 2026-12-14]
+  - **À faire.** Spécification : document d'architecture §13.13. **(a) Contrat** (`esm-agent-protocol`) : types `InteractionStep`, `ExpectedAction`, `CompletionCondition`, `Verification`, `StepOutcome`, `InteractionProgress` ; validateur `validateInteractionStep` ; champ facultatif `ScriptStep.interaction` ; changeset `minor`. **(b) Exécuteur** (`esm-agent-interaction`) : `createStepRunner`, qui n'utilise que des **ports** (cibles F3.2, actionneurs F3.3, observateur F3.4, garde F3.5, vérification F3.6 ; overlay et attente d'accord facultatifs). Le contrat (a) peut être écrit tout de suite ; l'exécuteur (b) vient **après F3.1 à F3.7**, et avant F3.10.
+  - **Résultat attendu.** La même définition d'étape est jouée par l'utilisateur, par l'agent ou par les deux, sans aucun code propre aux tutoriels.
+  - **Vérification.** Tests avec faux DOM et horloge simulée : chaque action attendue, condition composée, succès, échec, échéance, reprise ; un geste marqué du moteur ne valide jamais une étape de l'utilisateur ; une écriture n'est jamais relancée à l'aveugle.
 
 - [ ] **F3.10 — Publication**
   - **Vérification.** `npm view @egen-civitas/esm-agent-interaction version`.
@@ -577,6 +595,8 @@ git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$
 
 ## 14. Phase F8 — Guidage et relecture dans le navigateur
 
+**Règle** [DÉCIDÉ, 2026-12-14] : cette phase **consomme** l'exécuteur d'étapes de F3.11 (architecture §13.13). Elle n'écrit **pas** de second moteur : F8.1 à F8.4 ajoutent le lecteur, les contrôles et les formulaires autour de lui.
+
 **Objectif.** Rejouer une procédure **sous les yeux** de l'utilisateur, soit en le **guidant** (il fait les gestes), soit en **relisant** ce qui s'est passé. Le guidage n'a **pas besoin du backend d'agents**.
 
 **Pré-requis.** F4 et F6.
@@ -704,6 +724,11 @@ git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$
 | I14 | **La liste des claims signés ne lie pas le contenu de l'ordre.** F2.4 liste `aud`, `sub`, `iat`, `exp`, `jti`, `runId`, `actionId` ; l'architecture ajoute « Ajout proposé : `runId` et `actionId` ». Ni `tool` ni `arguments` n'y figurent. Or le suivi et le type `ToolCallPayload` disent que « le contenu signé fait foi » : avec cette liste, **la signature ne couvre pas ce que l'ordre fait**, seulement son identité et son destinataire. Quiconque peut modifier la trame en transit pourrait changer `tool` ou `arguments` en gardant un `jws` valide. | **Non tranché : à décider avant F2.4**, car cela change ce que le canal vérifie. Le simulateur (F1.7) signe **exactement les claims documentés** et n'invente rien ; `claims` permet déjà d'en ajouter pour tester. **Recommandé** : ajouter à F2.4 une liaison au contenu (soit `tool` et `arguments` parmi les claims, soit une empreinte `argsHash` de `arguments`) et la vérifier. **RÉSOLU (2026-12-02), sur décision du propriétaire** : les claims signés incluent **`tool`, `arguments` et `timeoutMs`**, en plus de `runId` et `actionId` ; en-tête `typ` dédié `egen-agent-call+jwt` ; liste blanche `ES256` ; âge de 120 s, dérive d'horloge de 30 s ; le frontend **exécute les claims signés** et **refuse toute divergence** du message en clair. Contrat dans `esm-agent-protocol` (`signed-call`), émis par le simulateur, décrit au §21.1 et en annexe A. L'ancien canal faisait déjà exécuter le contenu signé (`tool`, `args`, `timeoutMs`) : la liste de F2.4 l'avait perdu. |
 | I15 | **Décisions de conception de `AgentChannel` (F2.1)** : la documentation ne donne que le texte de F2.1. | **Décidé** (2026-12-02, sécurité et fiabilité d'abord). (1) Après une coupure inattendue l'état repasse à **`connecting`** (avec la tentative et le délai) ; `closed` seulement par `close()` ou à l'abandon. (2) **Anti-boucle** : le compteur de tentatives ne revient à zéro qu'après une connexion **stable** (10 s) ; sinon un serveur qui accepte puis coupe aussitôt relancerait le recul de zéro, sans fin. (3) **Aucune reconnexion après le code 1008** (violation de politique : un refus d'accès ne se règle pas en insistant), liste réglable. (4) **Aucune file d'attente cachée** : `send` échoue (`NOT_OPEN`) si le canal n'est pas ouvert, car rejouer des messages après une coupure pose des problèmes d'ordre et de doublons, traités plus haut (`run.sync`, F2.7). (5) Taille **en octets**, refusée en entrée (connexion coupée, code 1009, puis rétablie) **et** en sortie, avec la même borne que les validateurs. (6) Tout message reçu prouve que la connexion vit (satisfait le ping en attente). (7) Valeurs par défaut : délai initial 500 ms, plafond 30 s, facteur 2, jitter 0,5, **10 tentatives** (puis `closed`, `max-attempts` : l'application peut rappeler `open()` ; `Infinity` possible), battement 25 s avec réponse sous 10 s, taille 1 Mio. (8) Seules des **enveloppes valides** sont transmises ; le `pong` est traité en interne ; un abonné défaillant est signalé sans casser le canal. |
 | I16 | **Décisions de conception de la poignée de main (F2.2)** : la documentation ne donne que le texte de F2.2. | **Décidé** (2026-12-02, sécurité et fiabilité d'abord), consigné dans l'architecture §12.5. (1) Le canal n'est **prêt** qu'après `session.welcome` ; avant, `send` lève `NOT_READY` et tout message applicatif reçu est écarté : aucun module ne parle sur une connexion non négociée. (2) **Intersection** des capacités demandées et retenues : un serveur ne peut pas en imposer. (3) Poignée de main **à chaque ouverture**, avec la dernière session à reprendre ; la session est **effacée à chaque coupure**. (4) **Délai de 5 s** : pas d'attente infinie. (5) **Protocole incompatible : fermeture sans reconnexion** (réessayer ne changera rien). (6) Un welcome invalide coupe et rétablit ; un second welcome est écarté sans toucher à la session. (7) Battement annoncé : jamais au-delà de l'annonce, **plancher d'une seconde** (un serveur ne peut pas faire marteler le client), aucun `ping` avant le welcome. (8) Sans option `session`, le canal se comporte comme en F2.1 : `session.welcome` est remis aux abonnés. (9) Le réglage `session` est validé à la construction par les mêmes validateurs que le serveur. |
+| I17 | **Où passe le ticket (F2.3)** : la documentation interdit tout secret dans l'adresse ou les journaux, sans fixer le transport. | **Décidé** (2026-12-14) : **sous-protocole WebSocket** (`egen-agent.v1` puis `egen-agent.ticket.<ticket>`). Aucun message nouveau, et l'accès est refusé avant toute session. Le serveur retient `egen-agent.v1`, ne renvoie jamais le ticket, ferme en 1008. **Le backend doit le respecter** et ne pas journaliser l'en-tête `Sec-WebSocket-Protocol`. |
+| I18 | **Sens de `warn` (F2.4)** face à « un ordre invalide n'atteint jamais un outil ». | **Décidé** : `warn` accepte seulement l'**absence** de signature (signalée) ; une signature invalide est refusée. `enforce` exige aussi `runId` et `actionId`. |
+| I19 | **Points non précisés de F2.5 à F2.7.** | **Décidé** : `tool.cancel` ne produit pas de réponse (aucun code d'annulation à l'annexe E), sauf si l'outil a tout de même abouti ; exception d'un outil = `VERIFICATION_FAILED` sans détail ; le délai du descripteur est un maximum ; un outil exigeant des droits est refusé sans vérificateur ; un résultat n'est pas envoyé sur une autre session ; `seq` d'un run commence à 1 et se suit sans saut (**à confirmer côté backend**). |
+| I20 | **`esm-styleguide` a été retiré du framework** (« l'UI appartient au Core ») : F4.7 et F5.4 le citent encore. | **Décidé** : les jetons `--egen-agent-*` vont dans le thème du framework (`esm-theme`) ; le kit d'interface de F5.4 va dans `packages/ui-kit` du Core, sous `agent/`. |
+| I21 | **Le tenant a été retiré** (ADR-21) : le document d'architecture le cite encore (menace T11, journal, visibilité `tenant`). Le protocole n'en contient plus. | **Non réécrit** (hors frontend pour l'essentiel) : à lire comme le périmètre que la Gateway déduit de la session. |
 
 ---
 
@@ -730,6 +755,9 @@ git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$
 | 2026-12-02 | **Décisions** : I14 (ordres signés liés au contenu, sur décision du propriétaire), I6 (23 messages), I10 (format des scripts), confirmation de I5, I9, I11, I13. Protocole : module `signed-call`, `validateScript`/`validateTarget`/`validateObservation` ; simulateur : ordres signés selon le contrat, `session.welcome` ; 491 et 104 tests ; suite complète verte hors I12 (framework `f279ea5`). Changeset `minor` en attente de la prochaine PR de release. |
 | 2026-12-02 | **F2.1 faite** : `AgentChannel` (framework `d44916f`), 99 tests dont 15 avec de vrais sockets, 10 contrôles négatifs, suite complète verte hors I12. `esm-agent-protocol` et `esm-agent-testing` publiés en `0.2.0` (changeset de la décision I14). Décisions de conception : I15. Piège des plages `^0.x` consigné (§20.5). |
 | 2026-12-02 | **F2.2 faite** : poignée de main et négociation (framework `2d5ebb4`) ; canal 160 tests, protocole 529, simulateur 105 ; 12 contrôles négatifs vérifiés ; suite complète verte, **lint 42/42 (I12 résolue en amont)**. Règles ajoutées à l'architecture (§12.5). Décisions : I16. `esm-agent-channel` publié en `0.2.0` (F2.1) ; le changeset de F2.2 est en attente. |
+| 2026-12-14 | **F2.3 à F2.7 faites** (framework `ea7f0a7`, `9d34077`, `989b2eb`) ; canal 212 tests ; build 42/42, tests 42/42, typage 39/39, lint 42/42, contrôles racine, `publint`, `attw`, `pack-install` verts. Décisions I17 à I21. |
+| 2026-12-14 | **F2.8 faite, phase F2 terminée** : release #242, canal 0.4.0 ; test sensible à la durée corrigé (framework `d60e1e0`). |
+| 2026-12-14 | **Étapes interactives** : capacité fondamentale de l'Interaction Runtime (architecture §13.13, étape F3.11). Spécification seulement, aucun code. |
 
 ---
 
@@ -737,20 +765,15 @@ git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$
 
 > **À lire en premier quand on reprend.** Cette section dit **exactement** où l'on s'est arrêté et **comment redémarrer** sans rien redécouvrir.
 
-### 20.1 État au 2 décembre 2026
+### 20.1 État au 14 décembre 2026
 
 | Élément | État |
 |---|---|
-| Phase **F0** (base saine) | **Terminée et validée.** |
-| Phase **F2** (canal) | **En cours.** F2.1 (`AgentChannel`) et F2.2 (poignée de main) faites. **Prochaine : F2.3.** |
-| Phase **F1** (contrats et squelettes) | **Terminée.** F1.1 à F1.8 faites ; les sept paquets `esm-agent-*` sont **publiés en `0.1.0`** sur npm. Les décisions I6, I10 et I14 sont appliquées dans le code (changeset `minor` en attente de la prochaine PR de release). **Prochaine : F2.1.** |
-| `Frontend-esm-core` `main` | Dernier commit de suivi **poussé** (voir le journal). CI verte sur `98f0ac72`. |
-| `Frontend-esm-framework` `main` | `2d5ebb4` (F2.2), **poussé**. Aucun travail local non poussé. |
-| Tags de sauvegarde | `pre-retrait-assistance-2026-11-25` **poussé** dans les deux dépôts. |
-| Branches locales | Uniquement `main`, dans les deux dépôts. **Aucune branche locale en attente.** |
-| Documents | `integration-ai-interaction-agent.md` (architecture), `integration-ai-phases-frontend.md` (ce fichier : phases et suivi). Tous deux à jour. |
-
-**Versions publiées sur npm au moment de l'arrêt** (d'autres chantiers publient depuis, vérifier avec `npm view`) : **`esm-agent-protocol`, `-testing` et `-channel` : 0.2.0 ; `-interaction`, `-overlay`, `-runs`, `-guide` : 0.1.0** (le changeset de F2.2 fera passer protocole, simulateur et canal en `0.3.0` à la fusion de la prochaine PR de release) ; `esm-framework` 6.x, `esm-styleguide` 7.x, `esm-app-shell` 4.x, `rspack-config` 3.x, `esm-embed-protocol` / `esm-embed-host` / `esm-embed-testing` 0.6, `esm-embed-client` 0.4.
+| Phases **F0**, **F1**, **F2** | **Terminées.** Canal complet (connexion, session, authentification, ordres signés, modules, répartiteur, liste des outils, reprise des runs). |
+| Phase **F3** (moteur d'interaction) | **À commencer.** `esm-agent-interaction` est encore un squelette vide, comme `-overlay`, `-runs` et `-guide`. |
+| `Frontend-esm-framework` `main` | `d60e1e0`, poussé. |
+| Versions npm | `esm-agent-protocol` **1.1.0** ; `-channel` et `-testing` **0.4.0** ; `-interaction`, `-overlay`, `-runs`, `-guide` **0.1.0**. |
+| Étapes interactives (F3.11) | Spécifiées (architecture §13.13), **aucun code**. |
 
 ### 20.2 Points ouverts (aucun ne bloque F1)
 
@@ -758,19 +781,20 @@ git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$
 |---|---|---|---|
 | O1 | **F0.16** — dépréciation npm des anciens paquets | Propriétaire npm | `npm deprecate '@egen-civitas/esm-ai-*' "Remplacé par la nouvelle architecture esm-agent-*"`. Impossible depuis l'environnement de travail (pas d'accès npm en écriture). |
 | O2 | **F0.17** — phrase d'accroche du pied de page | Propriétaire | `esm-footer-app/translations/en.json` ligne 6, mot « AI ». Seule occurrence restante du Core. À reformuler ou à garder. |
-| O3 | **Token GitHub** partagé dans la conversation | Propriétaire | À **révoquer** et à remplacer. Il n'est écrit nulle part dans les dépôts. |
+| O5 | **Côté backend** (I17, I19) | Backend d'agents | Ticket en sous-protocole, en-tête non journalisé ; `seq` de run à partir de 1, sans saut. |
+| O3 | **Token GitHub** partagé dans la conversation (de nouveau le 2026-12-14) | Propriétaire | À **révoquer** et à remplacer. Il n'est écrit nulle part dans les dépôts. |
 | O4 | Branches distantes **non fusionnées**, héritées des sessions précédentes ou d'autres chantiers | Propriétaire | Core : `feat/annuaire-welcome-banner`, `feat/theme-studio`, `backup/primary-nav-pre-rebuild-2026-07-09`. Framework : `feature/ajustement-reforme`, `feature/bascule-tokiforge`, `base/tailwind-sans-carbon`. **Non touchées, ni fusionnées ni supprimées** (aucune n'a été créée pendant ce chantier : tout est fait directement sur `main`). |
 
-### 20.3 Prochaine tâche exacte : F2.3
+### 20.3 Prochaine tâche exacte : F3.1
 
-**Authentification de l'ouverture**, dans `esm-agent-channel` **et** `esm-agent-testing` (le simulateur doit d'abord être étendu : note de F2.3). Séquence de reprise :
+**Perception : `ui.describe`**, dans `esm-agent-interaction`.
 
-1. **Se mettre à jour** dans les deux dépôts (`git pull --rebase origin main`) ; **le distant fait foi**. Puis `yarn install`. `npm view` pour chaque paquet `esm-agent-*` ; **mettre à jour les plages** des dépendants si un minor est sorti (§20.5) ; contrôler que `node_modules/@egen-civitas/esm-agent-*` pointe vers le dépôt.
-2. **Relire** F2.3 (texte ci-dessus), l'architecture (menaces liées à l'ouverture du canal, §21) et la décision I15 : le canal accepte déjà une **adresse sous forme de fonction**, rappelée à chaque connexion, prévue pour les tickets à usage unique ; et il **ne reconnecte pas après le code 1008** (refus d'accès).
-3. **Étendre d'abord le simulateur** (test avant code) : émission d'un **ticket à usage unique** à durée de vie courte, **refus du rejeu** d'un ticket déjà utilisé, refus d'un ticket absent ou expiré (fermeture `1008`), et mode « cookie » (connexion acceptée sans ticket).
-4. **Concevoir** (décisions à consigner au §18, sécurité d'abord) : où passe le ticket (la doc interdit toute valeur secrète « dans les journaux ni dans l'adresse affichée » : un paramètre d'adresse finit dans les journaux des proxys ; **préférer** un sous-protocole WebSocket ou un premier message, à arbitrer) ; le canal **n'écrit jamais** l'adresse ni le ticket dans une erreur ou un état (masquage systématique) ; un ticket est **obtenu à chaque (re)connexion**, jamais réutilisé ; que faire si l'obtention du ticket échoue ; le mode cookie sur web (envoi automatique) et le mode ticket sur natif.
-5. **Tester** : les deux modes ; **ticket rejoué refusé par le simulateur** (exigé) ; ticket absent ; reconnexion avec un **nouveau** ticket à chaque fois ; **aucune fuite** : le ticket n'apparaît dans aucun message d'erreur, aucun changement d'état, aucun journal. Contrôles négatifs (mutations **vérifiées comme appliquées**).
-6. **Valider TOUT le dépôt** (§20.6, code de sortie compris) avant de pousser ; changeset pour les paquets touchés. Pousser, cocher **F2.3**, enchaîner **F2.4** (vérification des ordres signés : le contrat de `esm-agent-protocol` est prêt).
+1. `git pull --rebase` dans les deux dépôts, `yarn install`, `npm view` des paquets `esm-agent-*`.
+2. Relire F3.1, l'architecture §13.3, §13.8 et §16.5 (masquage), et les types `Target` / `Observation` du protocole.
+3. Utiliser le faux navigateur d'`esm-agent-testing` (`createFakeBrowser`, happy-dom) ; noter que happy-dom ne calcule pas la mise en page : `bounds` et le recouvrement se prouveront dans un vrai navigateur (F3.9).
+4. L'outil s'enregistrera dans `createToolRegistry()` d'`esm-agent-channel` (F3.8).
+5. Le contrat (a) de F3.11 (types et validateur) peut se faire dès maintenant, sans attendre F3.7.
+6. Toute la validation (§20.6, plus `check-no-business-code`), suivi mis à jour **après chaque étape**.
 
 ### 20.4 Décisions (toutes tranchées)
 
@@ -789,7 +813,7 @@ git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$
 | Les tâches de fond sont tuées à la fin d'une commande | Les lancer avec `setsid nohup sh -c '…' &` et suivre un fichier de log. |
 | Mémoire limitée (4 Go, 1 cœur) : un build ou typage de tout le Core peut être tué | Limiter : `NODE_OPTIONS=--max-old-space-size=1536` et `--concurrency=2`. |
 | Tests d'un paquet qui lit le `dist` d'un paquet voisin : échecs étranges après un `git pull` | **Reconstruire** d'abord : `yarn turbo run build --filter='<paquet>...'`. |
-| Hooks `pre-commit` lourds (extraction des traductions) | Normal ; ne pas les contourner pour un commit. Pour pousser : `git push --no-verify`. |
+| Hooks `pre-commit` lourds (extraction des traductions) | Normal ; ne pas les contourner pour un commit. **Ne jamais utiliser `--no-verify`** : lancer toute la validation puis pousser normalement. |
 | Plusieurs sessions modifient les mêmes fichiers (`package.json`, `yarn.lock`, docs) : conflits au `rebase` | Prendre la version **amont** (`git checkout --ours`, qui désigne l'amont pendant un rebase), puis **réappliquer** ses retraits ; pour les `package.json` des apps, relancer `yarn deps:egen` puis `yarn install`. |
 | Publication d'une release | Un push sur `main` avec un changeset fait créer une PR « chore: release packages » ; **la fusionner publie** sur npm. Attendre la CI verte avant de la fusionner. |
 | Un paquet interne publié en `0.x` d'un nouveau **minor** (ex. `0.1.0` → `0.2.0`) : les dépendants qui déclarent `^0.1.0` ne sont **plus couverts** (en `0.x`, le `^` ne franchit pas le minor) | Yarn résout alors vers **npm** (l'ancienne version) au lieu du dépôt : tests et contrats faux, sans erreur claire. Après chaque publication, **mettre à jour les plages des dépendants** (`^0.2.0`), relancer `yarn install`, et vérifier que `node_modules/@egen-civitas/<paquet>` est un lien vers `packages/framework/…`. |
@@ -801,6 +825,7 @@ git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$
 | Le shell des commandes est `/bin/sh` : pas de `<( … )`, pas de `{a,b}`, pas de `${PIPESTATUS[0]}` ; un `pkill -f` dont le motif figure dans sa propre commande tue le shell ; une commande dépasse la limite de 300 s si elle boucle sur des `sleep` | Écrire des commandes portables ; vérifier l'état en **une** requête et relancer plutôt que d'attendre en boucle. |
 | Lancer `build`, `lint`, `typescript` et `test` dans **une seule** commande turbo | Faux échecs « Failed to resolve import » : `test` ne dépend pas de `build`. Enchaîner les phases dans l'ordre de la CI (§20.6). |
 | Un test d'intégration de `esm-framework` expire à 5 s sur un runner lent (vu en CI le 2026-11-30) | Corrigé par le propriétaire (`460de15`, délai Vitest relevé). Si cela revient : ne pas relancer en boucle, **lire le test** et le délai. |
+| Le contrôle `no-business-code` du framework refuse des mots métier en français (ex. « catalogue »), même en commentaire | Reformuler. Le lancer avant chaque push (`node scripts/check-no-business-code.mjs`). |
 | Le dossier `esm-embed-app` a un test sensible aux versions installées | Si `embed-frame.test.tsx` échoue en local alors que la CI est verte, réaligner `node_modules` (`yarn install`) sur le lockfile amont. |
 
 ### 20.6 Contrôles à rejouer à chaque reprise, et **avant chaque push**
