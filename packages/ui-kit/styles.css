@@ -608,8 +608,12 @@ html[data-workbench-resizing] {
   grid-area: topNav;
   position: relative;
   z-index: var(--egen-shell-bar-z-index, 8100);
+  /* La hauteur suit le contenu : sans niveau (région) dans la TopBar, elle ne prend aucune place. */
   height: auto;
-  min-height: 3rem;
+  min-height: 0;
+  width: 100%;
+  min-width: 0;
+  justify-self: stretch;
   overflow: visible;
 }
 
@@ -717,7 +721,8 @@ nav.breadcrumbs-container ol li {
 
 :root {
   --egen-offline-banner-height: 0;
-  --egen-navbar-height: 3rem;
+  /* Mesurée par le shell (layout-sync) ; 0 tant que la TopBar est vide. */
+  --egen-navbar-height: 0px;
   --egen-footer-height: 0px;
   --egen-shell-bar-z-index: 8100;
   --egen-topnav-height: var(--egen-navbar-height);
@@ -730,7 +735,6 @@ nav.breadcrumbs-container ol li {
 
 .egen-offline {
   --egen-offline-banner-height: 1.5rem;
-  --egen-topnav-height: 4.5rem;
 }
 
 #egen-workspaces-container {

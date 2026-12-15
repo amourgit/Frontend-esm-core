@@ -1,4 +1,8 @@
-/* Valeurs de repli seulement : les réglages d'une région (style en ligne) l'emportent. */
+/*
+ * Valeurs de repli seulement : les réglages d'une région (style en ligne) l'emportent.
+ * La barre n'impose aucune taille : sa hauteur est celle de son contenu (rien s'il n'y en a pas),
+ * sa largeur est toujours toute la largeur disponible.
+ */
 .bar {
   display: flex;
   flex-direction: column;
@@ -12,6 +16,6 @@
 }
 
 .bar > [data-region-id] {
-  min-height: 2.5rem;
+  width: 100%;
   padding-inline: 0.5rem;
 }

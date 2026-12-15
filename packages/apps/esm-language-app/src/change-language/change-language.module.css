@@ -1,7 +1,3 @@
-.primaryNavContainer {
-  height: var(--egen-topnav-height);
-}
-
 .languageOptionsContainer {
   display: flex;
   flex-direction: column;

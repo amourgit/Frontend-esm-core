@@ -95,7 +95,7 @@ const Row: React.FC<{ level: TopBarTransientLevel; expiresAt: number | null }> =
     >
       <div className="min-h-0 overflow-hidden">
         <div
-          className="relative flex min-h-8 w-full items-center px-2 sm:px-4 md:px-6 lg:px-7"
+          className="relative flex w-full items-center px-2 sm:px-4 md:px-6 lg:px-7"
           style={level.background ? { background: level.background } : undefined}
         >
           <ExtensionSlot name={TOPBAR_TRANSIENT_SLOT} state={state} select={select} className="flex w-full items-center" />
