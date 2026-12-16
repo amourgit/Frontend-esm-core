@@ -18,9 +18,8 @@ import { type ConfigSchema } from '../config-schema';
 
 type Filter = 'all' | 'internal' | 'external';
 
-const CELL_WIDTH = 170;
-const ROW_HEIGHT = 185;
-const MAX_COLUMNS = 6;
+/** Padding du contenu (p-3 = 0,75rem = 12 px) : garde les pièces à distance des bords. */
+const CONTENT_PADDING = 12;
 
 /** Couleur stable par application, prise dans la palette graphique du thème. */
 const colorOf = (id: string) => {
@@ -36,21 +35,30 @@ const normalize = (value: string) =>
 
 const hrefOf = (app: Application) => (app.route ? `${window.getEgenSpaBase()}${app.route}` : app.url);
 
-function useColumns() {
+/** Nombre de colonnes qui donne les plus grandes pièces dans la zone disponible (cases carrées). */
+export function bestColumns(count: number, width: number, height: number) {
+  if (count < 2 || width <= 0 || height <= 0) return 1;
+  let best = 1;
+  let bestSize = 0;
+  for (let columns = 1; columns <= count; columns++) {
+    const size = Math.min(width / columns, height / Math.ceil(count / columns));
+    if (size > bestSize) [best, bestSize] = [columns, size];
+  }
+  return best;
+}
+
+/** Taille réelle de la zone du contenu : la grille s'y adapte, rien n'est fixé. */
+function useArea() {
   const ref = useRef<HTMLDivElement>(null);
-  const [columns, setColumns] = useState(4);
+  const [area, setArea] = useState({ width: 0, height: 0 });
   useEffect(() => {
     const element = ref.current;
     if (!element || typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(() => {
-      if (element.clientWidth) {
-        setColumns(Math.min(MAX_COLUMNS, Math.max(2, Math.floor(element.clientWidth / CELL_WIDTH))));
-      }
-    });
+    const observer = new ResizeObserver(() => setArea({ width: element.clientWidth, height: element.clientHeight }));
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
-  return [ref, columns] as const;
+  return [ref, area] as const;
 }
 
 const ApplicationsPage: React.FC = () => {
@@ -59,7 +67,7 @@ const ApplicationsPage: React.FC = () => {
   const { applications, loading } = useApplicationCatalog();
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
-  const [ref, maxColumns] = useColumns();
+  const [ref, area] = useArea();
 
   const visible = useMemo(() => {
     const needle = normalize(query.trim());
@@ -86,8 +94,8 @@ const ApplicationsPage: React.FC = () => {
     };
   });
 
-  const columns = Math.min(maxColumns, Math.max(items.length, 1));
-  const rows = Math.ceil(items.length / columns);
+  // Le rack occupe la zone moins son padding ; la grille choisit ses colonnes d'après cette surface.
+  const columns = bestColumns(items.length, area.width - 2 * CONTENT_PADDING, area.height - 2 * CONTENT_PADDING);
   const filters: Array<[Filter, string]> = [
     ['all', t('allApplications', 'Toutes')],
     ['internal', t('internalApps', 'Internes')],
@@ -95,8 +103,9 @@ const ApplicationsPage: React.FC = () => {
   ];
 
   return (
-    <main className="flex min-h-full w-full flex-col bg-background text-foreground">
-      <header className="mx-auto flex w-full max-w-6xl flex-wrap items-end justify-between gap-4 px-4 pt-6 sm:px-6">
+    // Page sans marge ni padding : elle occupe toute la zone (data-egen-fill) ; le padding est sur son contenu.
+    <main data-egen-fill className="flex h-full min-h-0 w-full min-w-0 flex-col bg-background text-foreground">
+      <header className="flex shrink-0 flex-wrap items-end justify-between gap-3 p-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">{t('applications', 'Applications')}</h1>
           <p className="text-sm text-muted-foreground" role="status">
@@ -134,12 +143,13 @@ const ApplicationsPage: React.FC = () => {
         </div>
       </header>
 
-      <div ref={ref} className="mx-auto w-full max-w-6xl flex-1 px-4 pb-6 sm:px-6">
+      <div ref={ref} className="min-h-0 min-w-0 flex-1 p-3">
         <CoinRackSelector<Application>
           items={items}
           variant={config?.applicationsVariant ?? 'gallery'}
           layoutOptions={{ columns, spacing: 1.15 }}
-          height={Math.max(420, rows * ROW_HEIGHT + 120)}
+          height={0}
+          className="h-full"
           defaultIndex={0}
           autoPlay={false}
           itemLabels

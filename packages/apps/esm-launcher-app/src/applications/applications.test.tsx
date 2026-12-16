@@ -22,7 +22,7 @@ vi.mock('../catalog/application-catalog', () => ({
   }),
 }));
 
-import ApplicationsPage from './applications.component';
+import ApplicationsPage, { bestColumns } from './applications.component';
 
 const names = () => screen.queryAllByRole('link').map((link) => link.textContent);
 
@@ -42,5 +42,25 @@ describe('page des applications', () => {
     await userEvent.type(screen.getByRole('searchbox'), 'zzz');
     expect(screen.getByRole('status')).toHaveTextContent('0 / 2');
     expect(screen.getByText(/aucune|no application/i)).toBeInTheDocument();
+  });
+});
+
+describe('mise en page de la page des applications', () => {
+  it('occupe toute la zone : aucune taille minimum ni maximum, aucune marge ni padding sur la page', () => {
+    render(<ApplicationsPage />);
+    const page = screen.getByRole('main');
+    expect(page).toHaveAttribute('data-egen-fill');
+    expect(page.className).toMatch(/\bh-full\b/);
+    expect(page.className).toMatch(/\bw-full\b/);
+    expect(page.className).not.toMatch(/(^|\s)(min-h-(?!0\b)|min-w-(?!0\b)|max-[hw]-|m[trblxy]?-|p[trblxy]?-)/);
+  });
+
+  it('choisit les colonnes qui donnent les plus grandes pièces', () => {
+    expect(bestColumns(0, 800, 600)).toBe(1);
+    expect(bestColumns(1, 800, 600)).toBe(1);
+    expect(bestColumns(16, 800, 800)).toBe(4);
+    expect(bestColumns(8, 1600, 300)).toBe(8);
+    expect(bestColumns(8, 300, 1600)).toBe(1);
+    expect(bestColumns(7, 0, 0)).toBe(1);
   });
 });

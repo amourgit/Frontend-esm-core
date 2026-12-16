@@ -581,7 +581,7 @@ html[data-workbench-resizing] {
   width: 100%;
   flex: 1 0 auto;
   height: 100%;
-  min-height: 400px;
+  min-height: 0;
   min-width: 0;
   overflow: visible;
 }

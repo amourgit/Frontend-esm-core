@@ -19,6 +19,12 @@ describe('mise en page du shell : la TopBar suit son contenu', () => {
     expect(container).toContain('justify-self: stretch;');
   });
 
+  it('la zone des applications ne fixe aucune taille minimum', () => {
+    const apps = block('#egen-apps-container');
+    expect(apps).toContain('min-height: 0;');
+    expect(apps).not.toMatch(/min-(height|width):\s*[1-9]/);
+  });
+
   it('la hauteur de barre vaut 0 avant sa mesure par le shell', () => {
     // La feuille compte plusieurs blocs `:root` : on vérifie toutes les valeurs initiales déclarées.
     const initial = [...css.matchAll(/--egen-navbar-height:\s*([^;]+);/g)].map((match) => match[1]);
