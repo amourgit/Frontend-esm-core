@@ -1,0 +1,138 @@
+# Suivi — Shell sans mise en page : tout dans les régions
+
+> **Point de reprise** : framework `main` = `ca5be41`. Étapes **A** (blocs), **B** (compositions) et **1** (pages, vie, état)
+> faites **côté framework** ; **rien n'est encore migré dans le Core** (il consomme le framework publié sur npm : attendre
+> la publication de la PR « chore: release packages » avant l'étape 2).
+> Mettre à jour ce fichier à CHAQUE étape terminée (état, commit, décisions, pièges) avant de pousser.
+
+## 1. Demande (Samuel, 16/12/2026)
+
+1. Le système de **régions** (framework) devient le moteur d'organisation de **tout** le Core : structure de base et apps.
+2. Le système d'**extensions** passe de « un composant dans un slot précis » à une **composition déclarative, hiérarchique
+   et universelle** : une app contribue une **sous-arborescence** (élément, conteneur, région, régions imbriquées, interface
+   complète) à l'arbre global, **sans profondeur maximale**. Plus de slots fixes (ils restent déclarables, servis par le
+   modèle des régions). Configuration déclarative que les systèmes savent interpréter, synchroniser et mettre à jour de la racine
+   à la plus grande profondeur.
+3. **Région en bloc** : une app peut figer une région ; son contenu se réorganise à l'intérieur mais ne sort pas. Une sous-région
+   peut être un bloc à son tour. **Chaque région applique ses réglages dans son seul champ d'action** (poupées russes).
+   Cas d'usage : les composants du registre `ui-kit` (une card dont les conteneurs deviennent des régions, et dont le bouton
+   « Enregistrer » ne doit pas en sortir).
+4. Déplacer une région déplace tout son contenu ; la masquer garde état et enfants.
+5. Le **shell** ne doit plus imposer un workspace ni une page figés (topbar, milieu, footer) : des **applications
+   indépendantes** positionnent tout, avec **conservation de l'état et du cycle de vie** des composants (navigation, rechargement).
+6. Exigences : synchronisation, flexibilité, performance totale, cohérence absolue. Idées plus avancées bienvenues.
+
+## 2. Constat (code lu, avant migration)
+
+1. **Page figée dans le HTML** : `esm-app-shell/src/index.ejs` contient des conteneurs aux identifiants fixes :
+   `egen-top-nav-app-container`, `egen-rail-left-container`, `egen-zone-left-container`, `egen-scroll-region`
+   (qui contient `egen-apps-container`), `egen-zone-right-container`, `egen-rail-right-container`,
+   `egen-zone-bottom-container`, `egen-footer-app-container`, `egen-workspaces-container`.
+2. **Grille CSS fixe** (`ui-kit/styles.css`) : `body` en grille à zones nommées (`topNav`, `railL`, `zoneL`, `appRoots`, `zoneR`,
+   `railR`, `workspace`, `footerGap`) ; footer en `position: fixed`.
+3. **Hauteurs mesurées en JavaScript** : `layout-sync.ts` écrit `--egen-navbar-height` et `--egen-footer-height`. Les routes publiques
+   (login) masquent des conteneurs par l'attribut `data-public-route`.
+4. **Une page choisit son conteneur par identifiant** (`containerDomId`, défaut `egen-apps-container`) ; `finishRegisteringAllApps`
+   crée un `div` dedans et lève une erreur si le conteneur manque.
+5. **Aucune conservation d'état** : la TopBar et le footer survivent parce qu'enregistrés sur `.*` ; une page ordinaire est démontée par
+   single-spa dès qu'on quitte sa route.
+6. Les régions ne vivaient que **dans l'app TopBar**.
+
+## 3. Principe et schéma (qui fait quoi, dans quel ordre)
+
+> Le shell ne connaît aucune disposition. Il fournit un socle. La disposition est une contribution comme les autres.
+
+Vocabulaire : **région** = conteneur de l'arbre ; **élément** = composant posé dans une région ; **hôte** = nœud DOM permanent
+qui contient un élément (déplaçable sans démontage).
+
+```
+COUCHE 0 — SOCLE (shell) : ne connaît AUCUNE disposition
+  démarrage, thème, langue, session, single-spa, UN SEUL fournisseur de régions à la racine,
+  services superposés HORS arbre : modales, toasts, notifications, écran de chargement, page d'erreur
+COUCHE 1 — DISPOSITION PAR DÉFAUT (une app comme les autres, rang le plus bas)
+  ossature : page → haut / corps / bas / pied ;
+  corps → rail-gauche, zone-gauche, principal, zone-droite, rail-droite, espace-de-travail
+COUCHE 2 — APPS : chacune déclare ses pages, éléments et régions
+  TopBar → page.haut ; footer → page.pied ; fenêtres d'outils → rails/zones ; workspaces → espace-de-travail ;
+  pages métier → page.principal
+COUCHE 3 — SURCHARGES : organisation, dimension, utilisateur (dernier mot, sauf règles fermes)
+```
+
+Ordre de démarrage : (1) le shell monte le fournisseur UNE fois, jamais démonté ; (2) la disposition par défaut et les apps
+proposent leurs arbres ; (3) le moteur fusionne (propositions, puis organisation, dimension, utilisateur) ; (4) un seul arbre
+est rendu dans le DOM.
+
+## 4. Où vivent les pages
+
+Chaque page reçoit, à l'enregistrement, **un hôte permanent créé hors de l'arbre React** ; sa région l'adopte (`appendChild`).
+Déplacer une région déplace l'hôte sans démontage ; masquer garde tout monté. `containerDomId` devient une table de
+correspondance vers des régions (compatibilité pendant la migration).
+
+## 5. Trois niveaux de conservation d'état
+
+| Situation | Mécanisme | Garantie |
+|---|---|---|
+| Déplacer ou masquer dans la disposition | Hôtes permanents + `visibility.hidden` | **Totale** : état et instance conservés |
+| Naviguer d'une page à l'autre | `lifecycle` par page : `route` (défaut), `kept`, `permanent` | Instance conservée, masquée, **dans une limite** (`maxKept`, défaut 5, moins récente démontée) |
+| Recharger le navigateur | Instantané d'état restauré au démarrage | État restauré, **pas l'instance** (la mémoire JS est vidée par un rechargement) |
+
+Page `kept` masquée : rendue inerte, reçoit `egen:page-suspend` puis `egen:page-resume` sur son nœud racine (stopper minuteurs et
+connexions). Instantanés : `useSnapshotState(clé, initial)` ou `saveSnapshot` / `loadSnapshot` ; liés à l'utilisateur connecté,
+versionnés, plafonnés à 256 Ko, par onglet (`sessionStorage`) ou durables (`localStorage`), **effacés à la déconnexion et au
+changement d'utilisateur**.
+
+## 6. Performance, synchronisation, cohérence
+
+- **Performance** : conserver l'identité des nœuds inchangés et mémoïser chaque nœud (à faire, §9) ; plus de mesure de hauteur
+  en JavaScript (flex/grid/sticky) ; dernière disposition en cache `localStorage` appliquée avant tout JavaScript (comme `egen-theme-cache`) ;
+  pages masquées en `display: none` (aucun rendu) et plafonnées.
+- **Synchronisation** : une source de vérité (le document par couches) ; onglets synchronisés par l'abonnement de persistance
+  existant ; édition par brouillon, versions et conflit (existant).
+- **Cohérence** : un test d'architecture (style `shell-layout.architecture.test.ts`) vérifie que le shell ne contient plus aucune
+  disposition ; identifiants par espace de noms (`page.*` pour l'ossature, `<app>.*` pour chaque app) ; routes publiques = règle de
+  visibilité par route, plus d'attribut CSS.
+
+## 7. Exemple de bout en bout
+
+Un utilisateur ouvre `/notes`, passe à `/agenda`, revient, puis recharge.
+1. Démarrage : racine et fournisseur montés ; la disposition par défaut propose l'ossature ; l'app Notes déclare sa page avec
+   `"region": "page.principal"` et `"lifecycle": "kept"`.
+2. `/notes` : la page est montée dans son hôte, placé dans `page.principal` ; l'utilisateur écrit un brouillon.
+3. `/agenda` : Notes n'est pas démontée, elle est masquée et reçoit `egen:page-suspend` ; Agenda se monte.
+4. Retour sur `/notes` : brouillon intact, sans rechargement ni scintillement ; `egen:page-resume`.
+5. Rechargement : la disposition revient (couches + cache) sans saut ; Notes se remonte et relit son instantané (`notes:brouillon`).
+6. Déconnexion : tous les instantanés de l'utilisateur sont effacés.
+
+## 8. Décisions prises (sécurité et fiabilité d'abord)
+
+- `lifecycle` par défaut = `route` : aucune croissance mémoire silencieuse ; `kept` est opt-in et plafonné.
+- Instantanés liés à l'utilisateur, effacés à la déconnexion ; jamais écrits sans utilisateur connecté.
+- Modales, toasts, écran de chargement, page d'erreur : services du shell, **hors arbre**, pour ne jamais dépendre d'un arbre cassé.
+- Ossature par défaut **ferme** (`block` / `lock` déclarés par l'app, non désactivables par une couche). Une autre ossature complète
+  peut la remplacer ; une couche utilisateur ne le peut pas.
+- Règles de route par **motifs `*`**, jamais par expression régulière (document venu de l'extérieur : pas de ReDoS) ; règle invalide = masqué.
+- Chaque étape garde la compatibilité (`containerDomId` traduit en région, `?regions=safe` en secours) : le Core reste utilisable à chaque push.
+
+## 9. Plan et état
+
+| # | Étape | État |
+|---|---|---|
+| A | Framework : régions en bloc (`rules.block`, `rules.lock`, règles fermes `PROTECTED`), masquage qui garde l'état (`keepHidden`) | **Fait** (`9eaace4`) |
+| B | Framework : compositions (clé `regions` de `routes.json`, `registerComposition`), extension sans slot posée dans l'arbre | **Fait** (`32b6d56`) |
+| 1 | Framework : page placée par `region`, hôtes permanents, `lifecycle` (`route`/`kept`/`permanent`, `maxKept`, suspend/resume), règles de route, instantanés d'état (`useSnapshotState`, portée = utilisateur de la session) | **Fait** (`ca5be41`) |
+| 1b | Framework : mémoïsation des nœuds (identité conservée + contexte scindé), table `containerDomId` → régions, rendu des pages hors conteneur absent | **À faire** |
+| 2 | Shell : racine unique et fournisseur ; table de correspondance `containerDomId` → régions | À faire (après publication npm) |
+| 3 | Disposition par défaut : une app qui propose l'ossature | À faire |
+| 4 | Migration : TopBar, footer, workbench (rails/zones), workspaces → contributions ; slots `topbar-slot`, `topbar-nav-slot`, `shell-rail-*`, `home-sections`… servis par les régions | À faire |
+| 5 | Nettoyage : conteneurs d'`index.ejs`, grille CSS, `layout-sync.ts`, `data-public-route` ; test d'architecture | À faire |
+| 6 | `ui-kit` : composants (la card en premier) en régions en bloc | À faire |
+
+## 10. Pièges et règles de travail
+
+- Coder selon la documentation et ce fichier, rien d'autre. Avant tout push : toute la suite de validation sur l'ensemble du dépôt
+  (`yarn verify`, build, tests, typecheck, lint) ; un test laissé en erreur a déjà fait échouer la CI.
+- À chaque étape terminée : pousser sur `main`, puis enchaîner l'étape suivante.
+- Le Core consomme le framework **publié** : tester une nouveauté avant publication = lien local (`docs/dev-lien-local-framework.md`).
+- Hors mode édition, un brouillon de régions n'est **pas** appliqué à l'affichage (comportement voulu) : les tests de rendu
+  doivent activer `setEditMode(true)`.
+- Un jeton GitHub partagé en clair est à révoquer ; ne jamais l'écrire dans un fichier ni un commit.
