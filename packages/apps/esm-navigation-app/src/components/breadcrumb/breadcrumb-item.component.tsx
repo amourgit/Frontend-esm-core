@@ -40,7 +40,7 @@ export const breadcrumbItemConfigSchema = {
     _type: Type.String,
     _default: '',
     _description:
-      "URL vers laquelle naviguer au clic. Laisser vide pour un item non cliquable (typiquement la page active, en fin de fil).",
+      'URL vers laquelle naviguer au clic. Laisser vide pour un item non cliquable (typiquement la page active, en fin de fil).',
     _validators: [validators.isUrl],
   },
 };

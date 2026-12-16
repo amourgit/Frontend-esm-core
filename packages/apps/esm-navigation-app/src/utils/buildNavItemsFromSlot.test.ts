@@ -5,11 +5,12 @@ import { type SlotNavEntry } from '../hooks/useSlotNavEntries';
 
 vi.mock('../data/navIcons', () => ({ resolveNavIcon: (name?: string) => name ?? 'fallback' }));
 
-const t = (_key: string, fallback: string) => fallback;
+const t = (_moduleName: string, _key: string, fallback: string) => fallback;
 
 let n = 0;
 const entry = (over: Partial<NavEntryMeta> = {}, name = `ext-${++n}`): SlotNavEntry => ({
   name,
+  moduleName: '@egen/esm-test-app',
   meta: {
     section: 'annuaire',
     sectionLabel: 'Annuaire',
@@ -119,7 +120,7 @@ describe('buildNavItemsFromSlot', () => {
   });
 
   it('traduit libellés et descriptions via les clés, avec repli sur le texte', () => {
-    const tr = (key: string, fallback: string) => (key === 'k.label' ? 'Traduit' : fallback);
+    const tr = (_moduleName: string, key: string, fallback: string) => (key === 'k.label' ? 'Traduit' : fallback);
     const [item] = buildNavItemsFromSlot(
       [
         entry(
@@ -148,5 +149,35 @@ describe('buildNavItemsFromSlot', () => {
       t,
     );
     expect(out.map((i) => i.id)).toEqual([1, 2]);
+  });
+});
+
+describe('buildNavItemsFromSlot : espace de noms du module déclarant', () => {
+  it("traduit chaque libellé dans l'app qui déclare l'entrée", () => {
+    const seen: string[] = [];
+    const translate = (moduleName: string, key: string, fallback: string) => {
+      seen.push(`${moduleName}:${key}`);
+      return `${fallback}*`;
+    };
+    const [section] = buildNavItemsFromSlot(
+      [
+        {
+          name: 'x',
+          moduleName: '@egen/esm-directory',
+          meta: {
+            section: 'annuaire',
+            sectionLabel: 'Annuaire',
+            sectionLabelKey: 'navDirectory',
+            label: 'Contacts',
+            labelKey: 'navContacts',
+            route: 'annuaire',
+          },
+        },
+      ],
+      translate,
+    );
+    expect(seen).toContain('@egen/esm-directory:navDirectory');
+    expect(seen).toContain('@egen/esm-directory:navContacts');
+    expect(section.label).toBe('Annuaire*');
   });
 });

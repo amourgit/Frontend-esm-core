@@ -19,7 +19,9 @@
       "meta": {
         "section": "ui-kit",
         "sectionLabel": "UI Kit",
+        "sectionLabelKey": "navUiKit",
         "label": "UI Kit",
+        "labelKey": "navUiKit",
         "route": "ui-kit"
       }
     },
@@ -32,6 +34,7 @@
       "order": 40,
       "meta": {
         "title": "UI Kit",
+        "titleKey": "navUiKit",
         "icon": "Grid",
         "order": 40,
         "compartment": {

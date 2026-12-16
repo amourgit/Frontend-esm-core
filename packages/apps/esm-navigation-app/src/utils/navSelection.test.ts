@@ -17,11 +17,16 @@ const items: NavItem[] = [
     label: 'Annuaire',
     sectionKey: 'annuaire',
     route: 'annuaire',
-    subMenus: [{ title: 'Collab', items: [{ label: 'Contacts', icon: Icon, route: 'annuaire/contacts', entryName: 'a-contacts' }] }],
+    subMenus: [
+      {
+        title: 'Collab',
+        items: [{ label: 'Contacts', icon: Icon, route: 'annuaire/contacts', entryName: 'a-contacts' }],
+      },
+    ],
   },
 ];
 
-describe('sélection d\'un bouton de navigation', () => {
+describe("sélection d'un bouton de navigation", () => {
   beforeEach(() => behaviors.clear());
 
   it('sans comportement déclaré : applique la logique globale avec la route', () => {
@@ -30,7 +35,7 @@ describe('sélection d\'un bouton de navigation', () => {
     expect(runDefault).toHaveBeenCalledWith('annuaire/contacts');
   });
 
-  it('un comportement REMPLACE la logique globale s\'il n\'appelle pas runDefault', () => {
+  it("un comportement REMPLACE la logique globale s'il n'appelle pas runDefault", () => {
     const onSelect = vi.fn();
     behaviors.set('entry:a-contacts', { onSelect });
     const runDefault = vi.fn();
@@ -49,11 +54,14 @@ describe('sélection d\'un bouton de navigation', () => {
         runDefault();
       },
     });
-    selectNavTarget({ entry: 'a-contacts' }, 'annuaire/contacts', { workspaceId: 'intranet', runDefault: () => order.push('défaut') });
+    selectNavTarget({ entry: 'a-contacts' }, 'annuaire/contacts', {
+      workspaceId: 'intranet',
+      runDefault: () => order.push('défaut'),
+    });
     expect(order).toEqual(['avant', 'défaut']);
   });
 
-  it('bindNavSelection cible l\'entrée (bouton direct / sous-option) ou la section (bouton à menu)', () => {
+  it("bindNavSelection cible l'entrée (bouton direct / sous-option) ou la section (bouton à menu)", () => {
     const runDefault = vi.fn();
     const seen: unknown[] = [];
     behaviors.set('section:annuaire', { onSelect: (c: any) => seen.push(c.target) });

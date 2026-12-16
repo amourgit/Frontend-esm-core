@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { isNavEntryMeta, TOPBAR_NAV_SLOT, type NavEntryMeta } from '@egen-civitas/esm-extensions';
 import { navigate } from '@egen-civitas/esm-navigation';
 import { useAssignedExtensions } from '@egen-civitas/esm-react-utils';
-import { translateFrom } from '@egen-civitas/esm-translations';
+import { translateModule, useModuleTranslations } from '../../lib/module-translations';
 import { resolveWorkbenchIcon } from './workbench-icons';
 import styles from './section-nav-panel.module.css';
 
@@ -24,8 +24,7 @@ export interface SectionNavPanelProps {
   section: string;
 }
 
-const text = (moduleName: string, key: string | undefined, fallback: string) =>
-  key ? translateFrom(moduleName, key, fallback) : fallback;
+const text = translateModule;
 
 /** Route courante, relative à la base SPA, sans slash de tête ni de queue (ex. `annuaire/contacts`). */
 function currentRoute(): string {
@@ -62,6 +61,7 @@ function useCurrentRoute(): string {
  */
 export function SectionNavPanel({ section }: SectionNavPanelProps) {
   const assigned = useAssignedExtensions(TOPBAR_NAV_SLOT);
+  const translations = useModuleTranslations(assigned.map((extension) => extension.moduleName));
   const route = useCurrentRoute();
   const [selected, setSelected] = useState<string | null>(null);
 
@@ -84,7 +84,7 @@ export function SectionNavPanel({ section }: SectionNavPanelProps) {
       group.entries.push({ name: extension.name, moduleName: extension.moduleName, meta });
     }
     return [...byKey.values()];
-  }, [assigned, section]);
+  }, [assigned, section, translations]);
 
   // Sous-option active : la route la plus spécifique qui correspond ; à route égale (plusieurs
   // sous-options sur la même page), celle qui vient d'être cliquée, sinon la première.

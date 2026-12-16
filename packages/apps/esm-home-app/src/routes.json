@@ -19,7 +19,9 @@
       "meta": {
         "section": "home",
         "sectionLabel": "Accueil",
+        "sectionLabelKey": "navHome",
         "label": "Accueil",
+        "labelKey": "navHome",
         "route": "home"
       }
     },
@@ -39,7 +41,8 @@
       "offline": false,
       "order": 90,
       "meta": {
-        "title": "Nous suivre"
+        "title": "Nous suivre",
+        "titleKey": "navFollowUs"
       }
     }
   ]

@@ -9,7 +9,7 @@ import {
   type ToolWindowMeta,
 } from '@egen-civitas/esm-extensions';
 import { useAssignedExtensions, useStore } from '@egen-civitas/esm-react-utils';
-import { translateFrom } from '@egen-civitas/esm-translations';
+import { translateModule, useModuleTranslations } from '../../lib/module-translations';
 import { useActiveAppModules } from '../../lib/active-app-modules';
 import {
   proposedOpenMode,
@@ -52,7 +52,7 @@ export interface ToolWindow {
 
 /** Titre affiché (traduit si `titleKey` a une traduction dans le module de l'app). */
 export function toolWindowTitle({ moduleName, meta }: Pick<ToolWindow, 'moduleName' | 'meta'>): string {
-  return meta.titleKey ? translateFrom(moduleName, meta.titleKey, meta.title) : meta.title;
+  return translateModule(moduleName, meta.titleKey, meta.title);
 }
 
 const SLOT_ANCHORS: readonly ToolWindowAnchor[] = ['left', 'right', 'bottom'];
@@ -145,9 +145,11 @@ export function useRailLayout() {
   const activeModules = useActiveAppModules();
   const layout = useStore(railLayoutStore);
   const { placements, modes, order } = layout;
+  // Nouvelle liste à chaque (re)chargement de traductions : les boutons mémorisés relisent alors leur titre.
+  const translations = useModuleTranslations([...left, ...right, ...bottom].map((extension) => extension.moduleName));
   return useMemo(
     () => buildToolWindows({ left, right, bottom }, { placements, modes, order }, visibleFor(activeModules)),
-    [left, right, bottom, activeModules, placements, modes, order],
+    [left, right, bottom, activeModules, placements, modes, order, translations],
   );
 }
 

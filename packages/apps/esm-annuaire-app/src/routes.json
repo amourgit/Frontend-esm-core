@@ -18,6 +18,7 @@
       "order": 10,
       "meta": {
         "title": "Annuaire",
+        "titleKey": "navDirectory",
         "icon": "Users",
         "order": 10,
         "global": true
@@ -33,10 +34,14 @@
       "meta": {
         "section": "annuaire",
         "sectionLabel": "Annuaire",
+        "sectionLabelKey": "navDirectory",
         "group": "collaborateurs",
         "groupLabel": "Collaborateurs",
+        "groupLabelKey": "navGroupPeople",
         "label": "Tous les Contacts",
+        "labelKey": "navAllContacts",
         "description": "Recherche par nom, poste, email et téléphone",
+        "descriptionKey": "navAllContactsDesc",
         "icon": "Contact",
         "route": "annuaire/contacts"
       }
@@ -51,10 +56,14 @@
       "meta": {
         "section": "annuaire",
         "sectionLabel": "Annuaire",
+        "sectionLabelKey": "navDirectory",
         "group": "collaborateurs",
         "groupLabel": "Collaborateurs",
+        "groupLabelKey": "navGroupPeople",
         "label": "Organigramme",
+        "labelKey": "navOrgChart",
         "description": "Structure hiérarchique et directions",
+        "descriptionKey": "navOrgChartDesc",
         "icon": "Layers",
         "route": "annuaire/organigramme"
       }
@@ -69,10 +78,14 @@
       "meta": {
         "section": "annuaire",
         "sectionLabel": "Annuaire",
+        "sectionLabelKey": "navDirectory",
         "group": "structures",
         "groupLabel": "Structures & Sites",
+        "groupLabelKey": "navGroupStructures",
         "label": "Pôles & Directions",
+        "labelKey": "navDepartments",
         "description": "Départements administratifs et opérationnels",
+        "descriptionKey": "navDepartmentsDesc",
         "icon": "Building2",
         "route": "annuaire/structures"
       }
@@ -85,7 +98,8 @@
       "offline": false,
       "order": 50,
       "meta": {
-        "title": "Annuaire"
+        "title": "Annuaire",
+        "titleKey": "navDirectory"
       }
     }
   ]

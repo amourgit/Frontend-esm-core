@@ -1,4 +1,5 @@
 {
+  "navUiKit": "UI Kit",
   "showcaseAutocompleteDescription": "Capsule Material 3 — sélection simple ou multiple (chips), création à la volée, chargement, rendu et textes personnalisables.",
   "showcaseCardModalDescription": "Modal générique dont le conteneur est n'importe quelle variante de carte ci-dessus — combinez librement variante, animation et déplaçable.",
   "showcaseCascadingNavDescription": "Dropdown de navigation en cascade, ouverture vers le bas ou vers le haut selon la prop direction.",
@@ -39,8 +40,8 @@
   "uiKitPropDefault": "Défaut",
   "uiKitPropDescription": "Description",
   "uiKitPropName": "Prop",
-  "uiKitPropType": "Type",
   "uiKitProps": "Props",
+  "uiKitPropType": "Type",
   "uiKitRailTitle": "UI Kit",
   "uiKitReset": "Réinitialiser",
   "uiKitSectionDescription": "Composants de @egen/ui-kit testés ici avec des données mocks — chaque fiche documente les props, montre les variantes et permet de tester des configurations via l’éditeur JSON. Le catalog vit dans src/ui-kit/catalog/<catégorie>/<nom>/.",

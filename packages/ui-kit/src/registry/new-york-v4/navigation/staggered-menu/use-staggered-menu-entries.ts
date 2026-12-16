@@ -6,14 +6,14 @@ import {
   type ResolvedStaggeredMenuEntry,
 } from '@egen-civitas/esm-extensions';
 import { useAssignedExtensions } from '@egen-civitas/esm-react-utils';
-import { translateFrom } from '@egen-civitas/esm-translations';
+import { translateModule, useModuleTranslations } from '../../lib/module-translations';
 import { useActiveAppModules } from '../../lib/active-app-modules';
 
 export type StaggeredMenuEntry = ResolvedStaggeredMenuEntry<AssignedExtension>;
 
 /** Titre affiché (traduit si `titleKey` a une traduction dans le module de l'app). */
 export function staggeredMenuEntryTitle({ moduleName, meta }: Pick<StaggeredMenuEntry, 'moduleName' | 'meta'>): string {
-  return meta.titleKey ? translateFrom(moduleName, meta.titleKey, meta.title) : meta.title;
+  return translateModule(moduleName, meta.titleKey, meta.title);
 }
 
 /**
@@ -30,9 +30,10 @@ export function useStaggeredMenuEntries(
 ): StaggeredMenuEntry[] {
   const assigned = useAssignedExtensions(slotName);
   const activeModules = useActiveAppModules();
+  const translations = useModuleTranslations(assigned.map((extension) => extension.moduleName));
 
   return useMemo(
     () => resolveStaggeredMenuEntries(assigned, activeModules, { maxEntries }),
-    [assigned, activeModules, maxEntries],
+    [assigned, activeModules, maxEntries, translations],
   );
 }

@@ -6,7 +6,7 @@ describe('computeBreadcrumbCollapse', () => {
   it('ne replie rien quand tout tient', () => {
     expect(computeBreadcrumbCollapse(widths, 20, 20, 1000)).toBe(0);
   });
-  it('replie à partir du maillon qui suit l\'Accueil', () => {
+  it("replie à partir du maillon qui suit l'Accueil", () => {
     // plein = 60+3*(20+100)=420 ; avec k=1 : 60+(20+20)+2*(120)=340
     expect(computeBreadcrumbCollapse(widths, 20, 20, 400)).toBe(1);
     expect(computeBreadcrumbCollapse(widths, 20, 20, 340)).toBe(1);

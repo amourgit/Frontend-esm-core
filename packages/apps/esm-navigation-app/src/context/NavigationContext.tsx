@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useMemo } from 'react';
-import { useTranslation } from 'react-i18next';
 import { getDimensionContextStore } from '@egen-civitas/esm-dimensions';
 import { useStore } from '@egen-civitas/esm-react-utils';
+import { translateModule, useModuleTranslations } from '@egen/ui-kit/internal';
 import { type NavItem } from '../components/shell/DropdownNavigation';
 import { useSlotNavEntries } from '../hooks/useSlotNavEntries';
 import { buildNavItemsFromSlot } from '../utils/buildNavItemsFromSlot';
@@ -24,8 +24,9 @@ interface NavigationContextType {
 const NavigationContext = createContext<NavigationContextType | null>(null);
 
 export function NavigationProvider({ children }: { children: React.ReactNode }) {
-  const { t } = useTranslation();
   const slotEntries = useSlotNavEntries();
+  // Charge les traductions des apps déclarantes et recalcule les libellés quand elles arrivent ou que la langue change.
+  const translations = useModuleTranslations(slotEntries.map((entry) => entry.moduleName));
   const { templates, instances, selection } = useStore(getDimensionContextStore());
   const contextId = selection[templates[0]?.id] ?? '';
 
@@ -35,8 +36,12 @@ export function NavigationProvider({ children }: { children: React.ReactNode }) 
     .join(' · ');
 
   const value = useMemo(
-    () => ({ navItems: buildNavItemsFromSlot(slotEntries, t), contextId, contextLabel }),
-    [slotEntries, contextId, contextLabel, t],
+    () => ({
+      navItems: buildNavItemsFromSlot(slotEntries, translateModule),
+      contextId,
+      contextLabel,
+    }),
+    [slotEntries, contextId, contextLabel, translations],
   );
 
   return <NavigationContext.Provider value={value}>{children}</NavigationContext.Provider>;
