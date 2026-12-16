@@ -6,6 +6,7 @@ import {
   renderInlineNotifications,
   renderLoadingSpinner,
   renderPageBackground,
+  renderRegionsRoot,
   renderSnackbars,
   setupPageTransitions,
   renderToasts,
@@ -50,6 +51,11 @@ function showPageBackground() {
   renderPageBackground(document.querySelector('#egen-page-background-container'));
 }
 
+/** Racine unique et permanente de l'arbre de régions : aucune disposition n'y est écrite, les apps la proposent. */
+function showRegionsRoot() {
+  renderRegionsRoot();
+}
+
 function showWorkbench() {
   renderWorkbench({
     railLeft: document.querySelector('#egen-rail-left-container'),
@@ -74,6 +80,7 @@ export function mountUiSurfaces() {
   setupLayoutHeightSync();
   showToasts();
   showPageBackground();
+  showRegionsRoot();
   showWorkbench();
   setupPageTransitions();
   showModals();

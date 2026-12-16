@@ -4,6 +4,7 @@
  */
 export * from './registry/new-york-v4/lib/ui-sound';
 export * from './registry/new-york-v4/layout/page-background';
+export * from './registry/new-york-v4/layout/regions-root';
 export * from './registry/new-york-v4/feedback/notifications';
 export * from './registry/new-york-v4/feedback/notifications/actionable-notification.component';
 export * from './registry/new-york-v4/feedback/notifications/notification.component';

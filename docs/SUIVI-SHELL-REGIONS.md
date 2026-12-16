@@ -1,6 +1,6 @@
 # Suivi — Shell sans mise en page : tout dans les régions
 
-> **Point de reprise** : framework `main` = `ca5be41`. Étapes **A** (blocs), **B** (compositions) et **1** (pages, vie, état)
+> **Point de reprise** : framework `main` = `de9e58d`, Core : étape 2 faite. Étapes **A** (blocs), **B** (compositions) et **1** (pages, vie, état)
 > faites **côté framework** ; **rien n'est encore migré dans le Core** (il consomme le framework publié sur npm : attendre
 > la publication de la PR « chore: release packages » avant l'étape 2).
 > Mettre à jour ce fichier à CHAQUE étape terminée (état, commit, décisions, pièges) avant de pousser.
@@ -121,7 +121,7 @@ Un utilisateur ouvre `/notes`, passe à `/agenda`, revient, puis recharge.
 | B | Framework : compositions (clé `regions` de `routes.json`, `registerComposition`), extension sans slot posée dans l'arbre | **Fait** (`32b6d56`) |
 | 1 | Framework : page placée par `region`, hôtes permanents, `lifecycle` (`route`/`kept`/`permanent`, `maxKept`, suspend/resume), règles de route, instantanés d'état (`useSnapshotState`, portée = utilisateur de la session) | **Fait** (`ca5be41`) |
 | 1b | Framework : mémoïsation des nœuds (identité conservée + contexte scindé), table `containerDomId` → régions, rendu des pages hors conteneur absent | **À faire** |
-| 2 | Shell : racine unique et fournisseur ; table de correspondance `containerDomId` → régions | À faire (après publication npm) |
+| 2 | Shell : racine unique et permanente du fournisseur de régions (`renderRegionsRoot`, `ui-kit/…/layout/regions-root`, appelée par `mountUiSurfaces`) ; système partagé `egen-regions` (stockage `egen:regions:`, contexte organisation `default` + utilisateur de la session) ; rend la région `page` (l'ossature viendra de l'étape 3) | **Fait** (le shell n'a plus rien à écrire pour qu'une app place des régions ; `data-region-id="page"`). La table `containerDomId` → régions est reportée à l'étape 5 (inutile tant que les conteneurs historiques existent) |
 | 3 | Disposition par défaut : une app qui propose l'ossature | À faire |
 | 4 | Migration : TopBar, footer, workbench (rails/zones), workspaces → contributions ; slots `topbar-slot`, `topbar-nav-slot`, `shell-rail-*`, `home-sections`… servis par les régions | À faire |
 | 5 | Nettoyage : conteneurs d'`index.ejs`, grille CSS, `layout-sync.ts`, `data-public-route` ; test d'architecture | À faire |
