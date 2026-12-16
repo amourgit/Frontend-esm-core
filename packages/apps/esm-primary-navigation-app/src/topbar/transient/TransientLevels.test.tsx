@@ -30,6 +30,7 @@ vi.mock('@egen-civitas/esm-framework', async () => {
     return stores.get(name)!;
   };
   return {
+    ...(await vi.importActual<object>('@egen-civitas/esm-regions')),
     getGlobalStore,
     useStore: (store: Store) => useSyncExternalStore(store.subscribe, store.getState),
     ExtensionSlot: (props: { name: string; select?: (e: unknown[]) => Array<{ id: string }> }) => {
@@ -40,6 +41,7 @@ vi.mock('@egen-civitas/esm-framework', async () => {
   };
 });
 
+import { createRegionSystem, memoryRegionPersistence, RegionGroup, RegionsProvider } from '@egen-civitas/esm-regions';
 import { TransientLevels } from './TransientLevels';
 import { TopBarUiProvider, type TopBarUi } from '../context';
 import { closeTopBarLevel, getTopBarTransientStore, openTopBarLevel, type TopBarTransientLevel } from './transient-store';
@@ -66,13 +68,20 @@ const write = (entry: Partial<TopBarTransientLevel> & { id: string }) =>
     })),
   );
 
-const mount = (dateRules?: { requireOffset?: boolean; defaultOffset?: string }) =>
-  render(
+let count = 0;
+const mount = (dateRules?: { requireOffset?: boolean; defaultOffset?: string }) => {
+  const system = createRegionSystem({ name: `transient-test-${++count}`, persistence: memoryRegionPersistence() });
+  void system.setContext({ user: 'u' });
+  return render(
     <TopBarUiProvider value={ui}>
-      <TransientLevels dateRules={dateRules} />
+      <RegionsProvider system={system} elementSlot={null}>
+        <RegionGroup prefix="topbar." />
+        <TransientLevels dateRules={dateRules} />
+      </RegionsProvider>
     </TopBarUiProvider>,
   );
-const row = (c: HTMLElement, id: string) => c.querySelector(`[data-transient="${id}"]`);
+};
+const row = (c: HTMLElement, id: string) => c.querySelector(`[data-region-id="topbar.transient.${id}"]`);
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
@@ -95,15 +104,15 @@ describe('<TransientLevels /> — niveaux programmés', () => {
     expect(row(container, 'p')).toHaveTextContent('flash');
   });
 
-  it('le ttl court à partir du début : affiché 10 s, puis sortie animée, puis retiré', () => {
+  it('le ttl court à partir du début : affiché 10 s, puis fermé, puis retiré', () => {
     const { container } = mount();
     act(() => void openTopBarLevel({ id: 'p', extension: 'flash', startsAt: NOW + 60_000, ttl: 10_000 }));
     advance(60_000);
-    expect(row(container, 'p')).toHaveAttribute('data-state', expect.stringMatching(/entering|open/));
+    expect(row(container, 'p')).not.toBeNull();
     advance(9_999);
-    expect(row(container, 'p')).not.toHaveAttribute('data-state', 'leaving');
+    expect(storeLevels()[0].closing).toBe(false);
     advance(1);
-    expect(row(container, 'p')).toHaveAttribute('data-state', 'leaving');
+    expect(storeLevels()[0].closing).toBe(true);
     advance(600);
     expect(row(container, 'p')).toBeNull();
     expect(storeLevels()).toHaveLength(0);
@@ -185,5 +194,15 @@ describe('<TransientLevels /> — validation des écritures directes', () => {
     const { container } = mount();
     write({ id: 'now', expiresAt: NOW + 5_000 });
     expect(row(container, 'now')).not.toBeNull();
+  });
+});
+
+describe('<TransientLevels /> — une région comme les autres', () => {
+  it('crée sa région à l’ouverture avec les réglages du code, et la retire à la fermeture', () => {
+    const { container } = mount();
+    act(() => void openTopBarLevel({ id: 'r', extension: 'flash', settings: { size: { height: '40px' } } }));
+    expect(row(container, 'r')).toHaveStyle({ height: '40px', width: '100%' });
+    act(() => closeTopBarLevel('r'));
+    expect(row(container, 'r')).toBeNull();
   });
 });

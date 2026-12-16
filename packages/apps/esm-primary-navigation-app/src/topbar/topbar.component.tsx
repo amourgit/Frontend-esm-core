@@ -127,8 +127,8 @@ const TopBar: React.FC = () => {
             <RegionGroup prefix={TOPBAR_PREFIX} />
           </header>
           <FirstRegion />
+          <TransientLevels dateRules={config.announcements} />
         </RegionsProvider>
-        <TransientLevels dateRules={config.announcements} />
       </TopBarUiProvider>
     </div>
   );

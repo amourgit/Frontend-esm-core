@@ -1,6 +1,7 @@
-import React, { useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { ExtensionSlot, type AssignedExtension } from '@egen-civitas/esm-framework';
+import React, { useEffect, useLayoutEffect, useMemo, useReducer, useRef } from 'react';
+import { ExtensionSlot, RegionItem, useRegions, type AssignedExtension } from '@egen-civitas/esm-framework';
 import { useTopBarUi } from '../context';
+import { TOPBAR_PREFIX } from '../regions';
 import {
   TOPBAR_TRANSIENT_SLOT,
   closeTopBarLevel,
@@ -37,18 +38,28 @@ const LEAVE_MS = 520;
 /** Plus long délai d'un setTimeout (≈ 24,8 jours) : au-delà, on réarme. */
 const MAX_TIMEOUT = 2 ** 31 - 1;
 
-const Row: React.FC<{ level: TopBarTransientLevel; expiresAt: number | null }> = ({ level, expiresAt }) => {
+/** Valeurs de départ de la région d'un niveau éphémère : une région comme les autres, tout se surcharge. */
+const DEFAULTS = {
+  name: 'Annonce',
+  layout: { mode: 'flex', direction: 'row', align: 'center' },
+  size: { width: '100%' },
+  appearance: { padding: '0 1.75rem' },
+} as const;
+
+/**
+ * Un niveau éphémère EST une région : créée à l'ouverture, retirée à l'expiration, avec son contenu rangé dedans.
+ * `parent` le range dans une région existante au lieu d'en créer une.
+ */
+const TransientRegion: React.FC<{ level: TopBarTransientLevel; expiresAt: number | null; index: number }> = ({
+  level,
+  expiresAt,
+  index,
+}) => {
   const ui = useTopBarUi();
-  const [entered, setEntered] = useState(false);
-
-  // Entrée : monté fermé, puis ouvert à la frame suivante pour déclencher la transition.
-  useEffect(() => {
-    const raf = requestAnimationFrame(() => requestAnimationFrame(() => setEntered(true)));
-    return () => cancelAnimationFrame(raf);
-  }, []);
-
-  // Échéance : à l'heure dite (réévaluée au retour d'onglet), la sortie démarre.
+  const { system } = useRegions();
   const { id, closing } = level;
+  const regionId = `${TOPBAR_PREFIX}transient.${id}`;
+
   useEffect(() => {
     if (expiresAt === null || closing) return;
     let timer: ReturnType<typeof setTimeout>;
@@ -66,12 +77,29 @@ const Row: React.FC<{ level: TopBarTransientLevel; expiresAt: number | null }> =
     };
   }, [id, expiresAt, closing]);
 
-  // Sortie : retrait définitif une fois l'animation terminée.
+  // La région sort avec l'animation du moteur, puis le niveau est oublié.
   useEffect(() => {
     if (!closing) return;
     const timer = setTimeout(() => removeTopBarLevel(id), LEAVE_MS);
     return () => clearTimeout(timer);
   }, [id, closing]);
+
+  const settings = useMemo(() => {
+    const base: Record<string, any> = JSON.parse(JSON.stringify(DEFAULTS));
+    if (level.background) base.appearance.background = level.background;
+    // Fusion par famille : un réglage du code complète les valeurs de départ sans les effacer.
+    for (const [key, value] of Object.entries(level.settings ?? {})) {
+      const plain = !!value && typeof value === 'object' && !Array.isArray(value) && key !== 'props';
+      base[key] = plain ? { ...base[key], ...(value as object) } : value;
+    }
+    base.order = level.settings?.order ?? 1000 + index;
+    return JSON.stringify(base);
+  }, [level.background, level.settings, index]);
+  useLayoutEffect(() => {
+    if (closing || level.parent) return;
+    // Rang -5 : au-dessus des déclarations du code, sous les apps, le déploiement et l'interface.
+    return system.propose(`transient:${id}`, { regions: { [regionId]: JSON.parse(settings) } }, -5);
+  }, [system, id, regionId, settings, closing, level.parent]);
 
   const select = useMemo(
     () => (extensions: AssignedExtension[]) => extensions.filter((e) => e.name === level.extension),
@@ -81,27 +109,14 @@ const Row: React.FC<{ level: TopBarTransientLevel; expiresAt: number | null }> =
     () => ({ ...ui, ...level.props, levelId: id, close: () => closeTopBarLevel(id) }),
     [ui, level.props, id],
   );
-  const open = entered && !closing;
+  if (closing) return null;
 
   return (
-    <div
-      data-transient={id}
-      data-state={closing ? 'leaving' : entered ? 'open' : 'entering'}
-      role="status"
-      aria-live="polite"
-      className={`grid w-full transition-[grid-template-rows,opacity] duration-500 ease-out motion-reduce:transition-none ${
-        open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
-      }`}
-    >
-      <div className="min-h-0 overflow-hidden">
-        <div
-          className="relative flex w-full items-center px-2 sm:px-4 md:px-6 lg:px-7"
-          style={level.background ? { background: level.background } : undefined}
-        >
-          <ExtensionSlot name={TOPBAR_TRANSIENT_SLOT} state={state} select={select} className="flex w-full items-center" />
-        </div>
+    <RegionItem id={`${TOPBAR_PREFIX}transient-content.${id}`} region={level.parent ?? regionId} label={level.extension}>
+      <div role="status" aria-live="polite" className="flex w-full items-center">
+        <ExtensionSlot name={TOPBAR_TRANSIENT_SLOT} state={state} select={select} className="flex w-full items-center" />
       </div>
-    </div>
+    </RegionItem>
   );
 };
 
@@ -174,12 +189,11 @@ export const TransientLevels: React.FC<{ dateRules?: Partial<TransientDateRules>
   }, [nextStart]);
 
   const visible = plan.filter((p) => p.status === 'visible');
-  if (visible.length === 0) return null;
   return (
-    <div data-slot="topbar-transient" className="flex w-full flex-col">
-      {visible.map(({ level, end }) => (
-        <Row key={level.id} level={level} expiresAt={end} />
+    <>
+      {visible.map(({ level, end }, index) => (
+        <TransientRegion key={level.id} level={level} expiresAt={end} index={index} />
       ))}
-    </div>
+    </>
   );
 };

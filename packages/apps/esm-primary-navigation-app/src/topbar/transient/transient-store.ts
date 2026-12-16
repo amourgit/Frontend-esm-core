@@ -1,4 +1,4 @@
-import { getGlobalStore, useStore } from '@egen-civitas/esm-framework';
+import { getGlobalStore, useStore, type RegionsNode } from '@egen-civitas/esm-framework';
 import {
   DEFAULT_TRANSIENT_DATE_RULES,
   isWindowFailure,
@@ -53,7 +53,11 @@ export interface TopBarTransientLevel {
   ttl?: number;
   /** Arrière-plan CSS du niveau ; transparent par défaut. */
   background?: string;
-  /** `true` : sortie animée en cours, puis retrait. */
+  /** Région existante qui accueille le contenu ; absent : une région est créée pour ce niveau. */
+  parent?: string;
+  /** Réglages de départ de la région créée (disposition, taille, apparence, écrans…). */
+  settings?: RegionsNode;
+  /** `true` : sortie en cours, puis retrait. */
   closing: boolean;
 }
 
@@ -73,6 +77,8 @@ export interface TopBarTransientOptions {
   /** Fin précise (date/heure). */
   expiresAt?: number | string | Date;
   background?: string;
+  parent?: string;
+  settings?: RegionsNode;
 }
 
 export const getTopBarTransientStore = () =>
@@ -137,6 +143,8 @@ export function openTopBarLevel(options: TopBarTransientOptions): string | null 
     startsAt: w.start > now ? w.start : null,
     expiresAt: w.end,
     background: options.background,
+    parent: options.parent,
+    settings: options.settings,
     closing: false,
   };
   getTopBarTransientStore().setState((s) =>

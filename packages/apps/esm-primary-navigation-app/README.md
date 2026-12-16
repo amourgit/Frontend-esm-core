@@ -30,4 +30,7 @@ droits relèvent d'un service métier à brancher avec le serveur (`PersistenceP
 
 ## Niveaux éphémères
 
-Les annonces temporaires gardent leur contrat (store `egen-topbar-transient`, slot `topbar-transient-slot`).
+Un niveau éphémère est une région : `openTopBarLevel({ extension, ttl, expiresAt, startsAt, background, settings, parent })`
+crée sa région `topbar.transient.<id>` (réglages de départ dans `settings`, écrans compris), y range le contenu
+(slot `topbar-transient-slot`) et la retire à l'expiration. `parent` range le contenu dans une région existante. Elle se
+configure dans l'interface comme les autres.
