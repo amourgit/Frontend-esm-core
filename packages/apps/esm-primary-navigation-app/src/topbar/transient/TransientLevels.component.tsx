@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useEffect, useLayoutEffect, useMemo, useReducer, useRef } from 'react';
 import { ExtensionSlot, RegionItem, useRegions, type AssignedExtension } from '@egen-civitas/esm-framework';
 import { useTopBarUi } from '../context';
@@ -39,12 +40,12 @@ const LEAVE_MS = 520;
 const MAX_TIMEOUT = 2 ** 31 - 1;
 
 /** Valeurs de départ de la région d'un niveau éphémère : une région comme les autres, tout se surcharge. */
-const DEFAULTS = {
-  name: 'Annonce',
+const defaults = (name: string) => ({
+  name,
   layout: { mode: 'flex', direction: 'row', align: 'center' },
   size: { width: '100%' },
   appearance: { padding: '0 1.75rem' },
-} as const;
+});
 
 /**
  * Un niveau éphémère EST une région : créée à l'ouverture, retirée à l'expiration, avec son contenu rangé dedans.
@@ -57,6 +58,7 @@ const TransientRegion: React.FC<{ level: TopBarTransientLevel; expiresAt: number
 }) => {
   const ui = useTopBarUi();
   const { system } = useRegions();
+  const { t } = useTranslation();
   const { id, closing } = level;
   const regionId = `${TOPBAR_PREFIX}transient.${id}`;
 
@@ -85,7 +87,7 @@ const TransientRegion: React.FC<{ level: TopBarTransientLevel; expiresAt: number
   }, [id, closing]);
 
   const settings = useMemo(() => {
-    const base: Record<string, any> = JSON.parse(JSON.stringify(DEFAULTS));
+    const base: Record<string, any> = defaults(t('transientAnnouncement', 'Announcement'));
     if (level.background) base.appearance.background = level.background;
     // Fusion par famille : un réglage du code complète les valeurs de départ sans les effacer.
     for (const [key, value] of Object.entries(level.settings ?? {})) {
@@ -94,7 +96,7 @@ const TransientRegion: React.FC<{ level: TopBarTransientLevel; expiresAt: number
     }
     base.order = level.settings?.order ?? 1000 + index;
     return JSON.stringify(base);
-  }, [level.background, level.settings, index]);
+  }, [level.background, level.settings, index, t]);
   useLayoutEffect(() => {
     if (closing || level.parent) return;
     // Rang -5 : au-dessus des déclarations du code, sous les apps, le déploiement et l'interface.
@@ -112,9 +114,18 @@ const TransientRegion: React.FC<{ level: TopBarTransientLevel; expiresAt: number
   if (closing) return null;
 
   return (
-    <RegionItem id={`${TOPBAR_PREFIX}transient-content.${id}`} region={level.parent ?? regionId} label={level.extension}>
+    <RegionItem
+      id={`${TOPBAR_PREFIX}transient-content.${id}`}
+      region={level.parent ?? regionId}
+      label={level.extension}
+    >
       <div role="status" aria-live="polite" className="flex w-full items-center">
-        <ExtensionSlot name={TOPBAR_TRANSIENT_SLOT} state={state} select={select} className="flex w-full items-center" />
+        <ExtensionSlot
+          name={TOPBAR_TRANSIENT_SLOT}
+          state={state}
+          select={select}
+          className="flex w-full items-center"
+        />
       </div>
     </RegionItem>
   );
@@ -145,7 +156,8 @@ export const TransientLevels: React.FC<{ dateRules?: Partial<TransientDateRules>
     const w = resolveWindow(level, rules);
     if (isWindowFailure(w)) return { level, status: 'drop', start: 0, end: null, invalid: w };
     const wasShown = shown.current.has(level.id);
-    if (!wasShown && ((w.end !== null && w.end <= now) || level.closing)) return { level, status: 'drop', start: w.start, end: w.end };
+    if (!wasShown && ((w.end !== null && w.end <= now) || level.closing))
+      return { level, status: 'drop', start: w.start, end: w.end };
     return { level, status: w.start > now ? 'pending' : 'visible', start: w.start, end: w.end };
   });
 

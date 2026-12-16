@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   RegionGroup,
@@ -10,7 +11,7 @@ import {
 import { type ConfigSchema } from '../config-schema';
 import { TopBarUiProvider, type TopBarUi } from './context';
 import { TOPBAR_PREFIX, TOPBAR_SLOT, useTopBarRegions } from './regions';
-import { TransientLevels } from './transient/TransientLevels';
+import { TransientLevels } from './transient/TransientLevels.component';
 import { useActiveAppModules } from './useActiveAppModules';
 import { useIsDesktop, useIsMobile } from './useMediaQuery';
 import styles from './topbar.module.css';
@@ -77,6 +78,7 @@ function useUiState(ref: React.RefObject<HTMLDivElement>): TopBarUi {
 /** En édition, une barre vide n'offre rien à cliquer : ce bouton crée la première région. */
 const FirstRegion: React.FC = () => {
   const { system, state, tree, viewport } = useRegions();
+  const { t } = useTranslation();
   if (!state.draft || tree.roots.some((node) => node.id.startsWith(TOPBAR_PREFIX))) return null;
   return (
     <button
@@ -87,7 +89,7 @@ const FirstRegion: React.FC = () => {
         system.execute({ type: 'create', id: `${TOPBAR_PREFIX}${Date.now().toString(36)}`, parent: null }, viewport)
       }
     >
-      + Nouvelle région
+      {t('regionAddFirst', '+ New region')}
     </button>
   );
 };

@@ -32,7 +32,10 @@ describe('parseIsoInstant (règles par défaut : décalage exigé)', () => {
   });
 
   it('secondes et millisecondes optionnelles', () => {
-    expect(parseIsoInstant('2026-11-06T09:00:30.250+01:00')).toEqual({ ok: true, value: T('2026-11-06T08:00:30.250Z') });
+    expect(parseIsoInstant('2026-11-06T09:00:30.250+01:00')).toEqual({
+      ok: true,
+      value: T('2026-11-06T08:00:30.250Z'),
+    });
     expect(parseIsoInstant('2026-11-06T09:00:30.5+01:00')).toEqual({ ok: true, value: T('2026-11-06T08:00:30.500Z') });
   });
 
@@ -104,7 +107,11 @@ describe('resolveWindow', () => {
   });
 
   it('ttl : compté depuis l’ouverture quand il n’y a pas de début programmé', () => {
-    expect(resolveWindow({ openedAt: opened, ttl: 10_000 }, rules)).toEqual({ ok: true, start: opened, end: opened + 10_000 });
+    expect(resolveWindow({ openedAt: opened, ttl: 10_000 }, rules)).toEqual({
+      ok: true,
+      start: opened,
+      end: opened + 10_000,
+    });
   });
 
   it('ttl : compté depuis le DÉBUT programmé, pas depuis l’ouverture', () => {
@@ -133,12 +140,19 @@ describe('resolveWindow', () => {
   });
 
   it('fin ≤ début programmé : fenêtre invalide', () => {
-    const w = resolveWindow({ openedAt: opened, startsAt: '2026-11-06T09:00:00+01:00', expiresAt: '2026-11-06T08:00:00Z' }, rules);
+    const w = resolveWindow(
+      { openedAt: opened, startsAt: '2026-11-06T09:00:00+01:00', expiresAt: '2026-11-06T08:00:00Z' },
+      rules,
+    );
     expect(w).toEqual({ ok: false, field: 'window', reason: 'ends-before-start' });
   });
 
   it('une fin déjà dépassée à l’ouverture reste valide (le niveau est juste déjà expiré)', () => {
-    expect(resolveWindow({ openedAt: opened, expiresAt: opened - 1 }, rules)).toEqual({ ok: true, start: opened, end: opened - 1 });
+    expect(resolveWindow({ openedAt: opened, expiresAt: opened - 1 }, rules)).toEqual({
+      ok: true,
+      start: opened,
+      end: opened - 1,
+    });
   });
 
   it('signale le champ fautif', () => {
@@ -147,6 +161,10 @@ describe('resolveWindow', () => {
       field: 'startsAt',
       reason: 'offset-required',
     });
-    expect(resolveWindow({ openedAt: opened, expiresAt: 'bientôt' }, rules)).toEqual({ ok: false, field: 'expiresAt', reason: 'format' });
+    expect(resolveWindow({ openedAt: opened, expiresAt: 'bientôt' }, rules)).toEqual({
+      ok: false,
+      field: 'expiresAt',
+      reason: 'format',
+    });
   });
 });

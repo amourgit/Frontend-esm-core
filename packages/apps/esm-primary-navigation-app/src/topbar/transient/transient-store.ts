@@ -91,7 +91,12 @@ export function resolveExpiry(now: number, ttl?: number, expiresAt?: number | st
   const candidates: number[] = [];
   if (typeof ttl === 'number' && Number.isFinite(ttl) && ttl > 0) candidates.push(now + ttl);
   if (expiresAt !== undefined) {
-    const t = expiresAt instanceof Date ? expiresAt.getTime() : typeof expiresAt === 'number' ? expiresAt : Date.parse(expiresAt);
+    const t =
+      expiresAt instanceof Date
+        ? expiresAt.getTime()
+        : typeof expiresAt === 'number'
+          ? expiresAt
+          : Date.parse(expiresAt);
     if (Number.isFinite(t)) candidates.push(t);
   }
   return candidates.length ? Math.min(...candidates) : null;

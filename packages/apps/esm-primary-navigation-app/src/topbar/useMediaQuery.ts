@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 
 /** Suit une media query CSS (ex. `(min-width: 1024px)`). Renvoie `false` hors navigateur. */
 export function useMediaQuery(query: string): boolean {
-  const getMatch = () => (typeof window !== 'undefined' && window.matchMedia ? window.matchMedia(query).matches : false);
+  const getMatch = () =>
+    typeof window !== 'undefined' && window.matchMedia ? window.matchMedia(query).matches : false;
   const [matches, setMatches] = useState<boolean>(getMatch);
 
   useEffect(() => {

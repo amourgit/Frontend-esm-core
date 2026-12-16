@@ -3,12 +3,27 @@ import React from 'react';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '@testing-library/jest-dom/vitest';
-import { memoryRegionPersistence, createRegionSystem, RegionGroup, RegionsProvider, setEditMode } from '@egen-civitas/esm-regions';
+import {
+  memoryRegionPersistence,
+  createRegionSystem,
+  RegionGroup,
+  RegionsProvider,
+  setEditMode,
+} from '@egen-civitas/esm-regions';
 import { RegionPanel } from './region-panel.component';
+
+// Traduction de test : le texte par défaut (anglais) avec ses variables interpolées, comme en production sans traduction.
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({
+    t: (_key: string, fallback: string, values: Record<string, unknown> = {}) =>
+      fallback.replace(/{{(\w+)}}/g, (_, name: string) => String(values[name])),
+  }),
+}));
 
 vi.mock('@egen-civitas/esm-framework', async () => await vi.importActual('@egen-civitas/esm-regions'));
 vi.mock('@egen/ui-kit/internal', () => ({
-  CardModal: ({ open, children }: { open: boolean; children: React.ReactNode }) => (open ? <div>{children}</div> : null),
+  CardModal: ({ open, children }: { open: boolean; children: React.ReactNode }) =>
+    open ? <div>{children}</div> : null,
 }));
 vi.mock('@egen-civitas/esm-react-utils', () => ({
   useAssignedExtensions: () => EXTENSIONS,
@@ -59,15 +74,15 @@ describe('panneau de disposition', () => {
     const system = await setup();
     expect(screen.queryByText('contenu clock')).not.toBeInTheDocument();
     await openPanel();
-    expect(screen.getByText('Options masquées (1)')).toBeInTheDocument();
+    expect(screen.getByText('Hidden options (1)')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Placer clock' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Place clock' }));
     expect(screen.getByText('contenu clock')).toBeInTheDocument();
-    expect(screen.getByText('Options masquées (0)')).toBeInTheDocument();
+    expect(screen.getByText('Hidden options (0)')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(await system.history('user:u')).toHaveLength(0);
-    await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'Confirmer' })));
+    await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'Confirm' })));
     expect(await system.history('user:u')).toHaveLength(1);
     expect(screen.getByText('contenu clock')).toBeInTheDocument();
   });
@@ -75,13 +90,13 @@ describe('panneau de disposition', () => {
   it('définit un écran et ne masque l’option que sur celui-ci', async () => {
     const system = await setup();
     await openPanel();
-    fireEvent.click(screen.getByRole('button', { name: 'Placer clock' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Place clock' }));
 
-    fireEvent.change(screen.getByRole('textbox', { name: 'Nom' }), { target: { value: 'phone' } });
-    fireEvent.change(screen.getByRole('textbox', { name: 'Largeur max' }), { target: { value: '500' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Ajouter' }));
+    fireEvent.change(screen.getByRole('textbox', { name: 'Name' }), { target: { value: 'phone' } });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Max width' }), { target: { value: '500' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }));
     fireEvent.click(screen.getByRole('button', { name: '• clock' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Masquer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Hide' }));
 
     expect(system.resolve({ viewport: { width: 400, height: 800 } }).orphans).toEqual(['clock']);
     expect(system.resolve({ viewport: { width: 1200, height: 800 } }).orphans).toEqual([]);

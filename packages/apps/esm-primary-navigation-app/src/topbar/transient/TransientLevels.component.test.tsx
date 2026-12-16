@@ -8,7 +8,13 @@ import '@testing-library/jest-dom/vitest';
 // Vrai petit store réactif (abonnement via useSyncExternalStore) : ce test vérifie le comportement dans le temps.
 vi.mock('@egen-civitas/esm-framework', async () => {
   const { useSyncExternalStore } = await import('react');
-  type Store = { state: any; listeners: Set<() => void>; getState: () => any; setState: (u: any) => void; subscribe: (l: () => void) => () => void };
+  type Store = {
+    state: any;
+    listeners: Set<() => void>;
+    getState: () => any;
+    setState: (u: any) => void;
+    subscribe: (l: () => void) => () => void;
+  };
   const stores = new Map<string, Store>();
   const getGlobalStore = (name: string, initial: unknown) => {
     if (!stores.has(name)) {
@@ -42,9 +48,14 @@ vi.mock('@egen-civitas/esm-framework', async () => {
 });
 
 import { createRegionSystem, memoryRegionPersistence, RegionGroup, RegionsProvider } from '@egen-civitas/esm-regions';
-import { TransientLevels } from './TransientLevels';
+import { TransientLevels } from './TransientLevels.component';
 import { TopBarUiProvider, type TopBarUi } from '../context';
-import { closeTopBarLevel, getTopBarTransientStore, openTopBarLevel, type TopBarTransientLevel } from './transient-store';
+import {
+  closeTopBarLevel,
+  getTopBarTransientStore,
+  openTopBarLevel,
+  type TopBarTransientLevel,
+} from './transient-store';
 
 const ui: TopBarUi = {
   activeMenu: null,

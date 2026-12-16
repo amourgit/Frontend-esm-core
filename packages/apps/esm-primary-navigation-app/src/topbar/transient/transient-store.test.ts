@@ -53,7 +53,10 @@ describe('niveaux éphémères (store)', () => {
     openTopBarLevel({ id: 'a', extension: 'x' });
     openTopBarLevel({ id: 'b', extension: 'y' });
     openTopBarLevel({ id: 'a', extension: 'x2' });
-    expect(levels().map((l) => [l.id, l.extension])).toEqual([['a', 'x2'], ['b', 'y']]);
+    expect(levels().map((l) => [l.id, l.extension])).toEqual([
+      ['a', 'x2'],
+      ['b', 'y'],
+    ]);
   });
 
   it('refuse d’ouvrir une échéance déjà passée', () => {
@@ -111,7 +114,9 @@ describe('niveaux éphémères programmés (startsAt)', () => {
 
   it('refuse une fin antérieure au début programmé, ou une date illisible', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
-    expect(openTopBarLevel({ extension: 'x', startsAt: '2026-11-06T09:00:00+01:00', expiresAt: '2026-11-06T07:00:00Z' })).toBeNull();
+    expect(
+      openTopBarLevel({ extension: 'x', startsAt: '2026-11-06T09:00:00+01:00', expiresAt: '2026-11-06T07:00:00Z' }),
+    ).toBeNull();
     expect(openTopBarLevel({ extension: 'x', expiresAt: 'bientôt' })).toBeNull();
     expect(levels()).toHaveLength(0);
   });

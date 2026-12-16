@@ -1,5 +1,10 @@
 import './tailwind.tw.css';
-import { defineConfigSchema, getAsyncLifecycle, getSyncLifecycle, registerRegionPanel } from '@egen-civitas/esm-framework';
+import {
+  defineConfigSchema,
+  getAsyncLifecycle,
+  getSyncLifecycle,
+  registerRegionPanel,
+} from '@egen-civitas/esm-framework';
 import { configSchema } from './config-schema';
 import { moduleName } from './constants';
 import primaryNavRootComponent from './root.component';

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   REGION_FIELDS,
   regionDropCommands,
@@ -16,19 +17,23 @@ import { CardModal } from '@egen/ui-kit/internal';
 import { TOPBAR_PREFIX } from './regions';
 import styles from './region-panel.module.css';
 
-const ERRORS: Record<RegionError, string> = {
-  INVALID: 'Valeur refusée.',
-  NOT_FOUND: 'Introuvable.',
-  CYCLE: 'Une région ne peut pas se contenir elle-même.',
-  REFUSED: 'Cette région refuse cet élément.',
-  KEPT: 'Cet élément ne peut pas quitter sa région.',
-  EXISTS: 'Cette région existe déjà.',
-  BLOCKED: 'Cette région interdit l’arrivée de cet élément.',
-  LOCKED: 'Cette région est verrouillée par la disposition.',
-  PROTECTED: 'Ce réglage protège la disposition : il ne peut pas être affaibli.',
-  NO_DRAFT: 'Aucune modification en cours.',
-  CONFLICT: 'La disposition a été modifiée par ailleurs.',
-  STORAGE: 'Enregistrement impossible.',
+/** Messages d'erreur du moteur, dans la langue de l'utilisateur. */
+const useErrorMessages = (): Record<RegionError, string> => {
+  const { t } = useTranslation();
+  return {
+    INVALID: t('regionErrorInvalid', 'Value rejected.'),
+    NOT_FOUND: t('regionErrorNotFound', 'Not found.'),
+    CYCLE: t('regionErrorCycle', 'A region cannot contain itself.'),
+    REFUSED: t('regionErrorRefused', 'This region refuses this element.'),
+    KEPT: t('regionErrorKept', 'This element cannot leave its region.'),
+    EXISTS: t('regionErrorExists', 'This region already exists.'),
+    BLOCKED: t('regionErrorBlocked', 'This region does not allow this element to arrive.'),
+    LOCKED: t('regionErrorLocked', 'This region is locked by the layout.'),
+    PROTECTED: t('regionErrorProtected', 'This setting protects the layout: it cannot be weakened.'),
+    NO_DRAFT: t('regionErrorNoDraft', 'No change in progress.'),
+    CONFLICT: t('regionErrorConflict', 'The layout was changed elsewhere.'),
+    STORAGE: t('regionErrorStorage', 'Saving failed.'),
+  };
 };
 
 const NEW_LEVEL = {
@@ -36,15 +41,19 @@ const NEW_LEVEL = {
   size: { width: '100%' },
 } as const;
 
-const FAMILIES: Record<string, string> = {
-  layout: 'Disposition',
-  size: 'Taille',
-  position: 'Position',
-  appearance: 'Apparence',
-  behavior: 'Comportement',
-  visibility: 'Visibilité',
-  rules: 'Adoption',
-  lifetime: 'Durée',
+/** Titres des familles de réglages. */
+const useFamilies = (): Record<string, string> => {
+  const { t } = useTranslation();
+  return {
+    layout: t('regionFamilyLayout', 'Layout'),
+    size: t('regionFamilySize', 'Size'),
+    position: t('regionFamilyPosition', 'Position'),
+    appearance: t('regionFamilyAppearance', 'Appearance'),
+    behavior: t('regionFamilyBehavior', 'Behavior'),
+    visibility: t('regionFamilyVisibility', 'Visibility'),
+    rules: t('regionFamilyRules', 'Adoption rules'),
+    lifetime: t('regionFamilyLifetime', 'Lifetime'),
+  };
 };
 
 /** Un champ de réglage, généré d'après la description du moteur. Vide = valeur par défaut. */
@@ -54,6 +63,7 @@ const Field: React.FC<{
   value: unknown;
   onChange: (value: unknown) => void;
 }> = ({ name, spec, value, onChange }) => {
+  const { t } = useTranslation();
   // Les objets (variables, CSS libre, règle, propriétés) se saisissent en JSON.
   if (spec.type === 'vars' || spec.type === 'json' || spec.type === 'css-map') {
     const json = value === undefined ? '' : JSON.stringify(value);
@@ -70,7 +80,7 @@ const Field: React.FC<{
             try {
               onChange(raw ? JSON.parse(raw) : null);
             } catch {
-              e.target.setCustomValidity('JSON invalide');
+              e.target.setCustomValidity(t('regionInvalidJson', 'Invalid JSON'));
               e.target.reportValidity();
             }
           }}
@@ -92,7 +102,7 @@ const Field: React.FC<{
           <option value="">—</option>
           {(spec.type === 'enum' ? spec.values : ['true', 'false']).map((option) => (
             <option key={option} value={option}>
-              {option === 'true' ? 'oui' : option === 'false' ? 'non' : option}
+              {option === 'true' ? t('regionYes', 'yes') : option === 'false' ? t('regionNo', 'no') : option}
             </option>
           ))}
         </select>
@@ -130,6 +140,7 @@ const Screens: React.FC<{
   onSelect: (name?: string) => void;
   onDefine: (name: string, range: RegionScreenRange | null) => void;
 }> = ({ screens, selected, onSelect, onDefine }) => {
+  const { t } = useTranslation();
   const [form, setForm] = useState<Record<string, string>>({});
   const input = (key: string, label: string) => (
     <input
@@ -154,31 +165,30 @@ const Screens: React.FC<{
   };
 
   return (
-    <section aria-label="Écrans">
+    <section aria-label={t('regionScreens', 'Screens')}>
       <label className={styles.field}>
-        <span>Écran modifié</span>
+        <span>{t('regionScreenEdited', 'Edited screen')}</span>
         <select value={selected ?? ''} onChange={(e) => onSelect(e.target.value || undefined)}>
-          <option value="">Tous les écrans</option>
+          <option value="">{t('regionAllScreens', 'All screens')}</option>
           {Object.entries(screens).map(([name, range]) => (
             <option key={name} value={name}>
-              {name}{' '}
-              {range.width ? `(${range.width} px)` : `(${range.minWidth ?? 0} – ${range.maxWidth ?? '∞'} px)`}
+              {name} {range.width ? `(${range.width} px)` : `(${range.minWidth ?? 0} – ${range.maxWidth ?? '∞'} px)`}
             </option>
           ))}
         </select>
       </label>
       <details>
-        <summary>Définir un écran</summary>
+        <summary>{t('regionDefineScreen', 'Define a screen')}</summary>
         <div className={styles.chips}>
-          {input('name', 'Nom')}
-          {input('width', 'Largeur exacte')}
-          {input('minWidth', 'Largeur min')}
-          {input('maxWidth', 'Largeur max')}
-          {input('height', 'Hauteur exacte')}
-          {input('minHeight', 'Hauteur min')}
-          {input('maxHeight', 'Hauteur max')}
+          {input('name', t('regionScreenName', 'Name'))}
+          {input('width', t('regionScreenWidth', 'Exact width'))}
+          {input('minWidth', t('regionScreenMinWidth', 'Min width'))}
+          {input('maxWidth', t('regionScreenMaxWidth', 'Max width'))}
+          {input('height', t('regionScreenHeight', 'Exact height'))}
+          {input('minHeight', t('regionScreenMinHeight', 'Min height'))}
+          {input('maxHeight', t('regionScreenMaxHeight', 'Max height'))}
           <button type="button" onClick={define}>
-            Ajouter
+            {t('regionAdd', 'Add')}
           </button>
           {selected && (
             <button
@@ -188,7 +198,7 @@ const Screens: React.FC<{
                 onSelect(undefined);
               }}
             >
-              Retirer « {selected} »
+              {t('regionRemoveScreen', 'Remove “{{name}}”', { name: selected })}
             </button>
           )}
         </div>
@@ -219,6 +229,9 @@ export const RegionPanel: React.FC = () => {
   const [error, setError] = useState<RegionError | null>(null);
   const [confirming, setConfirming] = useState<'save' | 'close' | null>(null);
   const { draft, elements } = state;
+  const { t } = useTranslation();
+  const errors = useErrorMessages();
+  const families = useFamilies();
   if (!draft) return null;
 
   const report = (result: { ok: true } | { ok: false; error: RegionError }) => {
@@ -279,7 +292,11 @@ export const RegionPanel: React.FC = () => {
     } else run({ type: 'set', kind, id, patch: family ? { [family]: { [name]: value } } : { [name]: value }, screen });
   };
 
-  const scopeName = { user: 'vous seulement', organization: 'toute l’organisation', dimension: 'cette dimension' };
+  const scopeName = {
+    user: t('regionScopeUserFor', 'you only'),
+    organization: t('regionScopeOrganizationFor', 'the whole organization'),
+    dimension: t('regionScopeDimensionFor', 'this dimension'),
+  };
 
   const layers = (nodes: RegionTreeNode[], depth = 0): React.ReactNode =>
     nodes.map((item) => (
@@ -300,149 +317,164 @@ export const RegionPanel: React.FC = () => {
   return (
     <>
       {confirming === null && (
-        <div role="dialog" aria-label="Configuration de la région" className={styles.panel}>
+        <div role="dialog" aria-label={t('regionPanelLabel', 'Region configuration')} className={styles.panel}>
           <div className={styles.header}>
-            <strong>Configuration</strong>
-            <button type="button" aria-label="Fermer le panneau" onClick={closePanel}>
+            <strong>{t('regionPanelTitle', 'Configuration')}</strong>
+            <button type="button" aria-label={t('regionClosePanel', 'Close panel')} onClick={closePanel}>
               ×
             </button>
           </div>
-        <Content>
-          <label className={styles.field}>
-            <span>Appliquer à</span>
-            <select
-              value={draft.scope}
-              disabled={changes.length > 0}
-              onChange={(e) => void switchScope(e.target.value as RegionLayerScope)}
-            >
-              <option value="user">Moi seulement</option>
-              <option value="organization">Toute l’organisation</option>
-              {state.context.dimension && <option value="dimension">Cette dimension</option>}
-            </select>
-          </label>
+          <Content>
+            <label className={styles.field}>
+              <span>{t('regionApplyTo', 'Apply to')}</span>
+              <select
+                value={draft.scope}
+                disabled={changes.length > 0}
+                onChange={(e) => void switchScope(e.target.value as RegionLayerScope)}
+              >
+                <option value="user">{t('regionScopeUser', 'Only me')}</option>
+                <option value="organization">{t('regionScopeOrganization', 'The whole organization')}</option>
+                {state.context.dimension && (
+                  <option value="dimension">{t('regionScopeDimension', 'This dimension')}</option>
+                )}
+              </select>
+            </label>
 
-          <Screens
-            screens={system.screens(state)}
-            selected={screen}
-            onSelect={(name) => setUi((previous) => ({ ...previous, screen: name }))}
-            onDefine={(name, range) => run({ type: 'screen', name, range })}
-          />
+            <Screens
+              screens={system.screens(state)}
+              selected={screen}
+              onSelect={(name) => setUi((previous) => ({ ...previous, screen: name }))}
+              onDefine={(name, range) => run({ type: 'screen', name, range })}
+            />
 
-          <section aria-label="Options masquées">
-            <h4>Options masquées ({tree.orphans.length})</h4>
-            <div className={styles.chips}>
-              {tree.orphans.map((id) => (
-                <span key={id} className={styles.chip} data-region-drag={`element:${id}`}>
-                  {nameOf('element', id)}
-                  <button type="button" aria-label={`Placer ${nameOf('element', id)}`} onClick={() => place(id)}>
-                    +
-                  </button>
-                </span>
-              ))}
-            </div>
-            <div className={styles.chips}>
-              <button type="button" data-region-drop="new" onClick={() => createRegion(null)}>
-                Nouvelle région
-              </button>
-              {region && (
-                <button type="button" data-region-drop="new" data-region-parent={region} onClick={() => createRegion(region)}>
-                  Sous-région
-                </button>
-              )}
-              <span className={styles.zone} data-region-drop="registry">
-                Déposer ici pour masquer
-              </span>
-            </div>
-          </section>
-
-          <section aria-label="Calques">
-            <h4>Calques</h4>
-            {layers(tree.roots)}
-          </section>
-
-          {node && (
-            <section aria-label="Réglages">
-              <h4>{regionPathTo(tree, node.kind, node.id).map((item) => nameOf(item.kind, item.id)).join(' / ')}</h4>
+            <section aria-label={t('regionHiddenOptions', 'Hidden options')}>
+              <h4>{t('regionHiddenOptionsCount', 'Hidden options ({{total}})', { total: tree.orphans.length })}</h4>
               <div className={styles.chips}>
-                <button type="button" onClick={() => shift(node, -1)}>
-                  Avant
+                {tree.orphans.map((id) => (
+                  <span key={id} className={styles.chip} data-region-drag={`element:${id}`}>
+                    {nameOf('element', id)}
+                    <button
+                      type="button"
+                      aria-label={t('regionPlace', 'Place {{name}}', { name: nameOf('element', id) })}
+                      onClick={() => place(id)}
+                    >
+                      +
+                    </button>
+                  </span>
+                ))}
+              </div>
+              <div className={styles.chips}>
+                <button type="button" data-region-drop="new" onClick={() => createRegion(null)}>
+                  {t('regionNew', 'New region')}
                 </button>
-                <button type="button" onClick={() => shift(node, 1)}>
-                  Après
-                </button>
-                {node.kind === 'element' ? (
+                {region && (
                   <button
                     type="button"
-                    onClick={() => run({ type: 'move', kind: 'element', id: node.id, parent: null, screen })}
+                    data-region-drop="new"
+                    data-region-parent={region}
+                    onClick={() => createRegion(region)}
                   >
-                    Masquer
+                    {t('regionSubregion', 'Sub-region')}
                   </button>
-                ) : (
-                  <>
-                    <button type="button" onClick={() => change(node, 'visibility', 'hidden', true)}>
-                      Masquer
-                    </button>
-                    <button type="button" onClick={() => run({ type: 'remove', id: node.id })}>
-                      Supprimer
-                    </button>
-                  </>
                 )}
+                <span className={styles.zone} data-region-drop="registry">
+                  {t('regionDropToHide', 'Drop here to hide')}
+                </span>
               </div>
-              <Field
-                name="name"
-                spec={{ type: 'text' }}
-                value={node.settings.name}
-                onChange={(value) => change(node, null, 'name', value)}
-              />
-              {node.kind === 'element' && (
-                <Field
-                  name="props"
-                  spec={{ type: 'json' }}
-                  value={node.settings.props}
-                  onChange={(value) => change(node, null, 'props', value)}
-                />
-              )}
-              {Object.entries(REGION_FIELDS).map(([family, fields]) => (
-                <details key={family}>
-                  <summary>{FAMILIES[family] ?? family}</summary>
-                  {Object.entries(fields).map(([name, spec]) => (
-                    <Field
-                      key={`${node.id}.${name}`}
-                      name={name}
-                      spec={spec}
-                      value={(node.settings as Record<string, Record<string, unknown>>)[family]?.[name]}
-                      onChange={(value) => change(node, family, name, value)}
-                    />
-                  ))}
-                </details>
-              ))}
             </section>
-          )}
 
-          {error && (
-            <p role="alert" className={styles.error}>
-              {ERRORS[error]}
-            </p>
-          )}
+            <section aria-label={t('regionLayers', 'Layers')}>
+              <h4>{t('regionLayers', 'Layers')}</h4>
+              {layers(tree.roots)}
+            </section>
 
-          <div className={styles.footer}>
-            <button type="button" disabled={!draft.past.length} onClick={() => system.undo()}>
-              Annuler
-            </button>
-            <button type="button" disabled={!draft.future.length} onClick={() => system.redo()}>
-              Rétablir
-            </button>
-            <button type="button" onClick={() => run({ type: 'reset' })}>
-              Réinitialiser
-            </button>
-            <button type="button" disabled={!changes.length} onClick={() => setConfirming('close')}>
-              Abandonner
-            </button>
-            <button type="button" disabled={!changes.length} onClick={() => setConfirming('save')}>
-              Enregistrer
-            </button>
-          </div>
-        </Content>
+            {node && (
+              <section aria-label={t('regionSettings', 'Settings')}>
+                <h4>
+                  {regionPathTo(tree, node.kind, node.id)
+                    .map((item) => nameOf(item.kind, item.id))
+                    .join(' / ')}
+                </h4>
+                <div className={styles.chips}>
+                  <button type="button" onClick={() => shift(node, -1)}>
+                    {t('regionBefore', 'Before')}
+                  </button>
+                  <button type="button" onClick={() => shift(node, 1)}>
+                    {t('regionAfter', 'After')}
+                  </button>
+                  {node.kind === 'element' ? (
+                    <button
+                      type="button"
+                      onClick={() => run({ type: 'move', kind: 'element', id: node.id, parent: null, screen })}
+                    >
+                      {t('regionHide', 'Hide')}
+                    </button>
+                  ) : (
+                    <>
+                      <button type="button" onClick={() => change(node, 'visibility', 'hidden', true)}>
+                        {t('regionHide', 'Hide')}
+                      </button>
+                      <button type="button" onClick={() => run({ type: 'remove', id: node.id })}>
+                        {t('regionDelete', 'Delete')}
+                      </button>
+                    </>
+                  )}
+                </div>
+                <Field
+                  name="name"
+                  spec={{ type: 'text' }}
+                  value={node.settings.name}
+                  onChange={(value) => change(node, null, 'name', value)}
+                />
+                {node.kind === 'element' && (
+                  <Field
+                    name="props"
+                    spec={{ type: 'json' }}
+                    value={node.settings.props}
+                    onChange={(value) => change(node, null, 'props', value)}
+                  />
+                )}
+                {Object.entries(REGION_FIELDS).map(([family, fields]) => (
+                  <details key={family}>
+                    <summary>{families[family] ?? family}</summary>
+                    {Object.entries(fields).map(([name, spec]) => (
+                      <Field
+                        key={`${node.id}.${name}`}
+                        name={name}
+                        spec={spec}
+                        value={(node.settings as Record<string, Record<string, unknown>>)[family]?.[name]}
+                        onChange={(value) => change(node, family, name, value)}
+                      />
+                    ))}
+                  </details>
+                ))}
+              </section>
+            )}
+
+            {error && (
+              <p role="alert" className={styles.error}>
+                {errors[error]}
+              </p>
+            )}
+
+            <div className={styles.footer}>
+              <button type="button" disabled={!draft.past.length} onClick={() => system.undo()}>
+                {t('regionUndo', 'Undo')}
+              </button>
+              <button type="button" disabled={!draft.future.length} onClick={() => system.redo()}>
+                {t('regionRedo', 'Redo')}
+              </button>
+              <button type="button" onClick={() => run({ type: 'reset' })}>
+                {t('regionReset', 'Reset')}
+              </button>
+              <button type="button" disabled={!changes.length} onClick={() => setConfirming('close')}>
+                {t('regionDiscard', 'Discard')}
+              </button>
+              <button type="button" disabled={!changes.length} onClick={() => setConfirming('save')}>
+                {t('regionSave', 'Save')}
+              </button>
+            </div>
+          </Content>
         </div>
       )}
 
@@ -450,27 +482,37 @@ export const RegionPanel: React.FC = () => {
         open={confirming !== null}
         lockScroll={false}
         onOpenChange={(open) => !open && setConfirming(null)}
-        cardProps={{ title: confirming === 'close' ? 'Abandonner les changements ?' : 'Enregistrer la disposition ?' }}
+        cardProps={{
+          title:
+            confirming === 'close'
+              ? t('regionConfirmDiscardTitle', 'Discard the changes?')
+              : t('regionConfirmSaveTitle', 'Save the layout?'),
+        }}
       >
         <Content>
           <p>
-            {changes.length} changement(s), pour {scopeName[draft.scope]}.
+            {t('regionChangeSummary', '{{total}} change(s), for {{scope}}.', {
+              total: changes.length,
+              scope: scopeName[draft.scope],
+            })}
           </p>
           <ul>
             {changes.map((change) => (
               <li key={`${change.kind}:${change.id}`}>
-                {change.kind === 'screen' ? `Écran ${change.id}` : nameOf(change.kind, change.id)}
+                {change.kind === 'screen'
+                  ? t('regionScreenChange', 'Screen {{id}}', { id: change.id })
+                  : nameOf(change.kind, change.id)}
               </li>
             ))}
           </ul>
           {error && (
             <p role="alert" className={styles.error}>
-              {ERRORS[error]}
+              {errors[error]}
             </p>
           )}
           <div className={styles.footer}>
             <button type="button" onClick={() => setConfirming(null)}>
-              Continuer à modifier
+              {t('regionKeepEditing', 'Keep editing')}
             </button>
             {confirming === 'close' ? (
               <button
@@ -480,20 +522,20 @@ export const RegionPanel: React.FC = () => {
                   system.discard();
                 }}
               >
-                Abandonner
+                {t('regionDiscard', 'Discard')}
               </button>
             ) : error === 'CONFLICT' ? (
               <>
                 <button type="button" onClick={() => void resolveConflict('theirs')}>
-                  Prendre l’autre version
+                  {t('regionTakeTheirs', 'Take the other version')}
                 </button>
                 <button type="button" onClick={() => void resolveConflict('mine')}>
-                  Garder la mienne
+                  {t('regionKeepMine', 'Keep mine')}
                 </button>
               </>
             ) : (
               <button type="button" onClick={() => void publish()}>
-                Confirmer
+                {t('regionConfirm', 'Confirm')}
               </button>
             )}
           </div>

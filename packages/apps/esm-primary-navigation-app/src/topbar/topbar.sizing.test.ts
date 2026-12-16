@@ -10,6 +10,6 @@ describe('TopBar : aucune taille imposée', () => {
   });
 
   it('un niveau temporaire suit la taille de son contenu', () => {
-    expect(read('transient/TransientLevels.tsx')).not.toMatch(/\b(h|min-h)-(?!0\b)[\d.[]/);
+    expect(read('transient/TransientLevels.component.tsx')).not.toMatch(/\b(h|min-h)-(?!0\b)[\d.[]/);
   });
 });
