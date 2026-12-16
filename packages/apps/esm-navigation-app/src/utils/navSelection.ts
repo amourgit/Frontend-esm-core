@@ -27,18 +27,18 @@ export function selectNavTarget(target: NavBehaviorTarget, route: string | undef
 /** Branche les `onClick` (comportement d'app ou logique globale) sur toute l'arborescence construite. */
 export function bindNavSelection(items: NavItem[], deps: NavSelectionDeps): NavItem[] {
   return items.map((item) => {
-    const itemTarget: NavBehaviorTarget = item.entryName ? { entry: item.entryName } : { section: item.sectionKey ?? '' };
+    const itemTarget: NavBehaviorTarget = item.entryName
+      ? { entry: item.entryName }
+      : { section: item.sectionKey ?? '' };
     return {
       ...item,
       onClick: () => selectNavTarget(itemTarget, item.route, deps),
       subMenus: item.subMenus?.map((sub) => ({
         ...sub,
-        items: sub.items.map(
-          (entry): NavSubMenuItem => ({
-            ...entry,
-            onClick: () => selectNavTarget({ entry: entry.entryName ?? '' }, entry.route, deps),
-          }),
-        ),
+        items: sub.items.map((entry): NavSubMenuItem => ({
+          ...entry,
+          onClick: () => selectNavTarget({ entry: entry.entryName ?? '' }, entry.route, deps),
+        })),
       })),
     };
   });

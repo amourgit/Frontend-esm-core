@@ -1,0 +1,19 @@
+{
+  "addModule": "Ajouter un module",
+  "addNewModule": "Ajouter un nouveau module",
+  "apply": "Appliquer",
+  "cancel": "Annuler",
+  "default": "Par défaut",
+  "defaultUrl": "URL par défaut",
+  "domain": "Domaine",
+  "editModule": "Modifier le module {{- moduleName}}",
+  "externalOverride": "Surcharge externe",
+  "filename": "Nom du fichier",
+  "inlineOverride": "Surcharge en ligne",
+  "moduleName": "Nom du module",
+  "moduleStatus": "État du module",
+  "overrideDisabled": "Surcharge désactivée",
+  "overrideUrl": "URL de surcharge",
+  "resetOverrides": "Réinitialiser toutes les surcharges",
+  "searchModules": "Rechercher des modules"
+}

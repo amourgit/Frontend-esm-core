@@ -13,12 +13,12 @@ describe('selectBreadcrumbContext', () => {
     expect(selectBreadcrumbContext(published, '/annuaire/42/details/')).toBe(published);
   });
 
-  it("ignore un contexte publié par une autre page : pas de maillon périmé pendant une navigation", () => {
+  it('ignore un contexte publié par une autre page : pas de maillon périmé pendant une navigation', () => {
     expect(selectBreadcrumbContext(published, '/home')).toBe(EMPTY_BREADCRUMB_CONTEXT);
     expect(selectBreadcrumbContext(published, '/annuaire/43/details')).toBe(EMPTY_BREADCRUMB_CONTEXT);
   });
 
-  it("rien de publié : contexte vide", () => {
+  it('rien de publié : contexte vide', () => {
     expect(selectBreadcrumbContext(EMPTY_BREADCRUMB_CONTEXT, '/home')).toBe(EMPTY_BREADCRUMB_CONTEXT);
   });
 });

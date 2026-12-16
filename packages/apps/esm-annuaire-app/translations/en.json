@@ -1,1 +1,11 @@
-{}
+{
+  "navAllContacts": "All contacts",
+  "navAllContactsDesc": "Search by name, position, email and phone",
+  "navDepartments": "Divisions & departments",
+  "navDepartmentsDesc": "Administrative and operational departments",
+  "navDirectory": "Directory",
+  "navGroupPeople": "People",
+  "navGroupStructures": "Structures",
+  "navOrgChart": "Organisation chart",
+  "navOrgChartDesc": "Reporting structure and departments"
+}

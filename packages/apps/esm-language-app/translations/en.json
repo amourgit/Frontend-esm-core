@@ -1,3 +1,11 @@
 {
-  "changeLanguage": "Change language"
+  "cancel": "Cancel",
+  "change": "Change",
+  "changeDefaultLocale": "Save as my default language",
+  "changeDefaultLocaleExplanation": "Leave this unchecked to change language for this session only",
+  "changeLanguage": "Change language",
+  "changeLanguageError": "Could not change the language",
+  "changingLanguage": "Changing language",
+  "languageOptions": "Language options",
+  "tryAgain": "Please try again"
 }

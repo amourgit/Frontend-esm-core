@@ -1,5 +1,10 @@
 {
   "appFooter": "Pied de page de l’application",
+  "builtBy": "Conçu par",
+  "civitasLinkLabel": "Visiter le site de CIVITAS (s’ouvre dans un nouvel onglet)",
+  "civitasLogo": "Logo CIVITAS",
+  "footerCopyright": "© {{year}} {{company}}",
   "footerLinks": "Liens du pied de page",
-  "footerCopyright": "© {{year}} {{company}}"
+  "footerlogo": "Logo du pied de page",
+  "poweredBySubtext": "Solutions numériques et IA pour entreprises et particuliers"
 }

@@ -3,7 +3,8 @@ import { type NavItem, type NavSubMenu, type NavSubMenuItem } from '../component
 import { resolveNavIcon } from '../data/navIcons';
 import { type SlotNavEntry } from '../hooks/useSlotNavEntries';
 
-type Translate = (key: string, defaultValue: string) => string;
+/** Traduit `key` dans l'espace de noms du module qui déclare l'entrée. */
+export type Translate = (moduleName: string, key: string, defaultValue: string) => string;
 
 const stripSlashes = (route: string) => route.replace(/^\/+|\/+$/g, '');
 const toLink = (route: string) => `/${stripSlashes(route)}`;
@@ -40,7 +41,9 @@ export function buildNavItemsFromSlot(entries: SlotNavEntry[], t: Translate): Na
     if (!section) {
       section = {
         key: e.section,
-        label: e.sectionLabelKey ? t(e.sectionLabelKey, e.sectionLabel ?? e.section) : (e.sectionLabel ?? e.section),
+        label: e.sectionLabelKey
+          ? t(entry.moduleName, e.sectionLabelKey, e.sectionLabel ?? e.section)
+          : (e.sectionLabel ?? e.section),
         groups: new Map(),
         entries: [],
       };
@@ -49,7 +52,7 @@ export function buildNavItemsFromSlot(entries: SlotNavEntry[], t: Translate): Na
     // Le libellé de la section vient de la première entrée qui en fournit un.
     if (section.label === e.section && (e.sectionLabel || e.sectionLabelKey)) {
       section.label = e.sectionLabelKey
-        ? t(e.sectionLabelKey, e.sectionLabel ?? e.section)
+        ? t(entry.moduleName, e.sectionLabelKey, e.sectionLabel ?? e.section)
         : (e.sectionLabel ?? e.section);
     }
     if (!section.sectionRoute && e.sectionRoute) section.sectionRoute = stripSlashes(e.sectionRoute);
@@ -62,7 +65,7 @@ export function buildNavItemsFromSlot(entries: SlotNavEntry[], t: Translate): Na
         title: !e.group
           ? ''
           : e.groupLabelKey
-            ? t(e.groupLabelKey, e.groupLabel ?? e.group)
+            ? t(entry.moduleName, e.groupLabelKey, e.groupLabel ?? e.group)
             : (e.groupLabel ?? e.group),
         items: [],
       };
@@ -70,8 +73,8 @@ export function buildNavItemsFromSlot(entries: SlotNavEntry[], t: Translate): Na
     }
     const route = stripSlashes(e.route);
     group.items.push({
-      label: e.labelKey ? t(e.labelKey, e.label) : e.label,
-      description: e.descriptionKey ? t(e.descriptionKey, e.description ?? '') : e.description,
+      label: e.labelKey ? t(entry.moduleName, e.labelKey, e.label) : e.label,
+      description: e.descriptionKey ? t(entry.moduleName, e.descriptionKey, e.description ?? '') : e.description,
       icon: resolveNavIcon(e.icon),
       link: toLink(route),
       route,

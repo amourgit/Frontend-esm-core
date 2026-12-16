@@ -45,6 +45,7 @@
         "label": "Accueil",
         "labelKey": "home",
         "description": "Vue d'ensemble des données et actions hors ligne",
+        "descriptionKey": "navOfflineHomeDesc",
         "icon": "House",
         "route": "offline-tools"
       }
@@ -63,6 +64,7 @@
         "label": "Entités hors ligne",
         "labelKey": "offlineEntities",
         "description": "Données disponibles hors ligne par type d'entité",
+        "descriptionKey": "navOfflineEntitiesDesc",
         "icon": "Folder",
         "route": "offline-tools/entities"
       }
@@ -81,6 +83,7 @@
         "label": "Actions hors ligne",
         "labelKey": "offlineActions",
         "description": "Actions en attente de synchronisation",
+        "descriptionKey": "navOfflineActionsDesc",
         "icon": "ListTree",
         "route": "offline-tools/actions"
       }
@@ -93,6 +96,7 @@
       "offline": true,
       "meta": {
         "title": "Outils hors ligne",
+        "titleKey": "offlineToolsAppMenuLink",
         "icon": "Radio"
       }
     },

@@ -8,14 +8,24 @@ const entry = (label: string, route: string) => ({ label, icon: Icon, route, onC
 const items: NavItem[] = [
   { id: 0, label: 'Accueil', route: 'home' },
   {
-    id: 1, label: 'Informations', sectionKey: 'informations', subMenus: [
+    id: 1,
+    label: 'Informations',
+    sectionKey: 'informations',
+    subMenus: [
       { title: 'News', items: [entry('À la Une', 'informations/news')] },
       { title: 'Agenda', items: [entry('Agenda', 'informations/agenda')] },
     ],
   },
-  { id: 2, label: 'Annuaire', sectionKey: 'annuaire', route: 'annuaire', onClick: () => click('annuaire'), subMenus: [
-    { title: '', items: [entry('Contacts', 'annuaire/contacts'), entry('Organigramme', 'annuaire/organigramme')] },
-  ] },
+  {
+    id: 2,
+    label: 'Annuaire',
+    sectionKey: 'annuaire',
+    route: 'annuaire',
+    onClick: () => click('annuaire'),
+    subMenus: [
+      { title: '', items: [entry('Contacts', 'annuaire/contacts'), entry('Organigramme', 'annuaire/organigramme')] },
+    ],
+  },
   { id: 3, label: 'Recherche', sectionKey: 'recherche', route: 'recherche', onClick: () => click('recherche') },
 ];
 const goHome = vi.fn();
@@ -39,7 +49,7 @@ describe('buildBreadcrumbModel', () => {
     m.section?.options[0].onSelect?.();
     expect(click).toHaveBeenCalledWith('informations/news');
   });
-  it('à la racine d\'une section : pas d\'entrée, mais un maillon « Sélectionner… » qui liste ses entrées', () => {
+  it("à la racine d'une section : pas d'entrée, mais un maillon « Sélectionner… » qui liste ses entrées", () => {
     const m = buildBreadcrumbModel(items, '/annuaire', { goHome });
     expect(m.entry).toBeUndefined();
     expect(m.atSectionRoot).toBe(true);
@@ -50,7 +60,7 @@ describe('buildBreadcrumbModel', () => {
     expect(m.entry).toBeUndefined();
     expect(m.next).toBeUndefined();
   });
-  it('page inconnue : seulement l\'accueil', () => {
+  it("page inconnue : seulement l'accueil", () => {
     const m = buildBreadcrumbModel(items, '/inconnu', { goHome });
     expect(m.section).toBeUndefined();
     expect(m.home.label).toBe('Accueil');

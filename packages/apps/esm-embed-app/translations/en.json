@@ -1,5 +1,5 @@
 {
-  "embedLoadError": "Impossible de charger la configuration des applications embarquées.",
-  "embedLoading": "Chargement…",
-  "embedNotFound": "Cette application embarquée n'est pas déclarée."
+  "embedLoadError": "Could not load the embedded applications configuration.",
+  "embedLoading": "Loading…",
+  "embedNotFound": "This embedded application is not declared."
 }

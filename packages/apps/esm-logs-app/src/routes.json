@@ -16,7 +16,14 @@
       "online": true,
       "offline": true,
       "order": 10,
-      "meta": { "title": "Logs système", "titleKey": "logs", "icon": "Terminal", "order": 10, "global": true, "rail": "left" }
+      "meta": {
+        "title": "Logs système",
+        "titleKey": "logs",
+        "icon": "Terminal",
+        "order": 10,
+        "global": true,
+        "rail": "left"
+      }
     }
   ]
 }

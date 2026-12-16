@@ -18,6 +18,7 @@
       "order": 20,
       "meta": {
         "title": "News",
+        "titleKey": "navNews",
         "icon": "Newspaper",
         "order": 20,
         "global": true
@@ -33,10 +34,14 @@
       "meta": {
         "section": "informations",
         "sectionLabel": "Informations",
+        "sectionLabelKey": "navInformation",
         "group": "news",
         "groupLabel": "News et Publications",
+        "groupLabelKey": "navGroupNews",
         "label": "À la Une",
+        "labelKey": "navFeatured",
         "description": "Les grands titres, reportages et actualités phares",
+        "descriptionKey": "navFeaturedDesc",
         "icon": "Star",
         "route": "informations/news"
       }
@@ -51,10 +56,14 @@
       "meta": {
         "section": "informations",
         "sectionLabel": "Informations",
+        "sectionLabelKey": "navInformation",
         "group": "news",
         "groupLabel": "News et Publications",
+        "groupLabelKey": "navGroupNews",
         "label": "Articles & Dossiers",
+        "labelKey": "navArticles",
         "description": "Analyses de fond, retours d'expérience et tribunes",
+        "descriptionKey": "navArticlesDesc",
         "icon": "BookOpen",
         "route": "informations/news"
       }
@@ -69,10 +78,14 @@
       "meta": {
         "section": "informations",
         "sectionLabel": "Informations",
+        "sectionLabelKey": "navInformation",
         "group": "news",
         "groupLabel": "News et Publications",
+        "groupLabelKey": "navGroupNews",
         "label": "Toutes les Publications",
+        "labelKey": "navAllPublications",
         "description": "Flux complet des publications internes",
+        "descriptionKey": "navAllPublicationsDesc",
         "icon": "Newspaper",
         "route": "informations/news"
       }
@@ -87,10 +100,14 @@
       "meta": {
         "section": "informations",
         "sectionLabel": "Informations",
+        "sectionLabelKey": "navInformation",
         "group": "news",
         "groupLabel": "News et Publications",
+        "groupLabelKey": "navGroupNews",
         "label": "Revue de Presse",
+        "labelKey": "navPressReview",
         "description": "Veille médiatique, secteur public et écosystème",
+        "descriptionKey": "navPressReviewDesc",
         "icon": "Globe",
         "route": "informations/news"
       }
@@ -105,10 +122,14 @@
       "meta": {
         "section": "informations",
         "sectionLabel": "Informations",
+        "sectionLabelKey": "navInformation",
         "group": "annonces",
         "groupLabel": "Annonces",
+        "groupLabelKey": "navGroupAnnouncements",
         "label": "Salle des Annonces",
+        "labelKey": "navAnnouncementRoom",
         "description": "Tableau officiel d'affichage et communiqués",
+        "descriptionKey": "navAnnouncementRoomDesc",
         "icon": "Megaphone",
         "route": "informations/annonces"
       }
@@ -123,10 +144,14 @@
       "meta": {
         "section": "informations",
         "sectionLabel": "Informations",
+        "sectionLabelKey": "navInformation",
         "group": "annonces",
         "groupLabel": "Annonces",
+        "groupLabelKey": "navGroupAnnouncements",
         "label": "Communiqués Officiels",
+        "labelKey": "navOfficialReleases",
         "description": "Notes de la Direction et décrets institutionnels",
+        "descriptionKey": "navOfficialReleasesDesc",
         "icon": "FileCheck",
         "route": "informations/annonces"
       }
@@ -141,10 +166,14 @@
       "meta": {
         "section": "informations",
         "sectionLabel": "Informations",
+        "sectionLabelKey": "navInformation",
         "group": "annonces",
         "groupLabel": "Annonces",
+        "groupLabelKey": "navGroupAnnouncements",
         "label": "Flash Info Entreprise",
+        "labelKey": "navNewsFlash",
         "description": "Alertes prioritaires et alertes météo / sécurité",
+        "descriptionKey": "navNewsFlashDesc",
         "icon": "Radio",
         "route": "informations/annonces"
       }
@@ -159,10 +188,14 @@
       "meta": {
         "section": "informations",
         "sectionLabel": "Informations",
+        "sectionLabelKey": "navInformation",
         "group": "annonces",
         "groupLabel": "Annonces",
+        "groupLabelKey": "navGroupAnnouncements",
         "label": "Directives & Circulaires",
+        "labelKey": "navDirectives",
         "description": "Instructions de service et règlements internes",
+        "descriptionKey": "navDirectivesDesc",
         "icon": "FileText",
         "route": "informations/annonces"
       }
@@ -177,10 +210,14 @@
       "meta": {
         "section": "informations",
         "sectionLabel": "Informations",
+        "sectionLabelKey": "navInformation",
         "group": "agenda",
         "groupLabel": "Agenda",
+        "groupLabelKey": "navGroupAgenda",
         "label": "Calendrier d'Équipe",
+        "labelKey": "navTeamCalendar",
         "description": "Planning partagé et réunions de travail",
+        "descriptionKey": "navTeamCalendarDesc",
         "icon": "CalendarCheck",
         "route": "informations/agenda"
       }
@@ -195,10 +232,14 @@
       "meta": {
         "section": "informations",
         "sectionLabel": "Informations",
+        "sectionLabelKey": "navInformation",
         "group": "agenda",
         "groupLabel": "Agenda",
+        "groupLabelKey": "navGroupAgenda",
         "label": "Événements & Séminaires",
+        "labelKey": "navEvents",
         "description": "Conférences, salons, webinaires et ateliers",
+        "descriptionKey": "navEventsDesc",
         "icon": "Calendar",
         "route": "informations/agenda"
       }
@@ -213,10 +254,14 @@
       "meta": {
         "section": "informations",
         "sectionLabel": "Informations",
+        "sectionLabelKey": "navInformation",
         "group": "agenda",
         "groupLabel": "Agenda",
+        "groupLabelKey": "navGroupAgenda",
         "label": "Réservation de Salles",
+        "labelKey": "navRoomBooking",
         "description": "Salles de conférence, visioconférences et véhicules",
+        "descriptionKey": "navRoomBookingDesc",
         "icon": "Compass",
         "route": "informations/agenda"
       }
@@ -231,10 +276,14 @@
       "meta": {
         "section": "informations",
         "sectionLabel": "Informations",
+        "sectionLabelKey": "navInformation",
         "group": "agenda",
         "groupLabel": "Agenda",
+        "groupLabelKey": "navGroupAgenda",
         "label": "Jalons & Comités",
+        "labelKey": "navMilestones",
         "description": "Comités de pilotage et échéances réglementaires",
+        "descriptionKey": "navMilestonesDesc",
         "icon": "Zap",
         "route": "informations/agenda"
       }
@@ -247,7 +296,8 @@
       "offline": false,
       "order": 10,
       "meta": {
-        "title": "À la une"
+        "title": "À la une",
+        "titleKey": "navHeadlines"
       }
     },
     {
@@ -258,7 +308,8 @@
       "offline": false,
       "order": 20,
       "meta": {
-        "title": "Actualités"
+        "title": "Actualités",
+        "titleKey": "navLatestNews"
       }
     },
     {
@@ -269,7 +320,8 @@
       "offline": false,
       "order": 30,
       "meta": {
-        "title": "Annonces"
+        "title": "Annonces",
+        "titleKey": "navAnnouncements"
       }
     },
     {
@@ -280,7 +332,8 @@
       "offline": false,
       "order": 40,
       "meta": {
-        "title": "Événements à venir"
+        "title": "Événements à venir",
+        "titleKey": "navUpcomingEvents"
       }
     }
   ]

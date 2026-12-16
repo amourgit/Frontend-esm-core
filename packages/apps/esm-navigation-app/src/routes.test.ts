@@ -20,7 +20,7 @@ describe('routes.json', () => {
     for (const { component } of routes.extensions) expect(index).toContain(`export const ${component} =`);
   });
 
-  it("le contrat `link` / `breadcrumb-item` reste déclaré (aucune app ne doit perdre ces extensions)", () => {
+  it('le contrat `link` / `breadcrumb-item` reste déclaré (aucune app ne doit perdre ces extensions)', () => {
     expect(routes.extensions.map((e) => e.name)).toEqual(expect.arrayContaining(['link', 'breadcrumb-item']));
   });
 });

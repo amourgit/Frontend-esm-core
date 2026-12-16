@@ -28,6 +28,7 @@
           "offline": false,
           "meta": {
             "title": "Annuaire",
+            "titleKey": "navDirectory",
             "icon": "Users",
             "order": 10,
             "global": true
@@ -43,10 +44,14 @@
           "meta": {
             "section": "annuaire",
             "sectionLabel": "Annuaire",
+            "sectionLabelKey": "navDirectory",
             "group": "collaborateurs",
             "groupLabel": "Collaborateurs",
+            "groupLabelKey": "navGroupPeople",
             "label": "Tous les Contacts",
+            "labelKey": "navAllContacts",
             "description": "Recherche par nom, poste, email et téléphone",
+            "descriptionKey": "navAllContactsDesc",
             "icon": "Contact",
             "route": "annuaire/contacts"
           }
@@ -61,10 +66,14 @@
           "meta": {
             "section": "annuaire",
             "sectionLabel": "Annuaire",
+            "sectionLabelKey": "navDirectory",
             "group": "collaborateurs",
             "groupLabel": "Collaborateurs",
+            "groupLabelKey": "navGroupPeople",
             "label": "Organigramme",
+            "labelKey": "navOrgChart",
             "description": "Structure hiérarchique et directions",
+            "descriptionKey": "navOrgChartDesc",
             "icon": "Layers",
             "route": "annuaire/organigramme"
           }
@@ -79,10 +88,14 @@
           "meta": {
             "section": "annuaire",
             "sectionLabel": "Annuaire",
+            "sectionLabelKey": "navDirectory",
             "group": "structures",
             "groupLabel": "Structures & Sites",
+            "groupLabelKey": "navGroupStructures",
             "label": "Pôles & Directions",
+            "labelKey": "navDepartments",
             "description": "Départements administratifs et opérationnels",
+            "descriptionKey": "navDepartmentsDesc",
             "icon": "Building2",
             "route": "annuaire/structures"
           }
@@ -95,7 +108,8 @@
           "online": true,
           "offline": false,
           "meta": {
-            "title": "Annuaire"
+            "title": "Annuaire",
+            "titleKey": "navDirectory"
           }
         }
       ],
@@ -241,6 +255,7 @@
           "offline": true,
           "meta": {
             "title": "Contexte",
+            "titleKey": "navContext",
             "area": "top",
             "order": 0,
             "priority": 100,
@@ -262,8 +277,11 @@
           "meta": {
             "section": "administration",
             "sectionLabel": "Administration",
+            "sectionLabelKey": "navAdministration",
             "label": "Dimensions",
+            "labelKey": "navDimensions",
             "description": "Templates, instances et affectations",
+            "descriptionKey": "navDimensionsDesc",
             "icon": "Layers",
             "route": "dimensions",
             "dimensions": [
@@ -357,7 +375,9 @@
           "meta": {
             "section": "home",
             "sectionLabel": "Accueil",
+            "sectionLabelKey": "navHome",
             "label": "Accueil",
+            "labelKey": "navHome",
             "route": "home"
           }
         },
@@ -377,7 +397,8 @@
           "online": true,
           "offline": false,
           "meta": {
-            "title": "Nous suivre"
+            "title": "Nous suivre",
+            "titleKey": "navFollowUs"
           }
         }
       ],
@@ -431,6 +452,7 @@
           "offline": false,
           "meta": {
             "title": "News",
+            "titleKey": "navNews",
             "icon": "Newspaper",
             "order": 20,
             "global": true
@@ -446,10 +468,14 @@
           "meta": {
             "section": "informations",
             "sectionLabel": "Informations",
+            "sectionLabelKey": "navInformation",
             "group": "news",
             "groupLabel": "News et Publications",
+            "groupLabelKey": "navGroupNews",
             "label": "À la Une",
+            "labelKey": "navFeatured",
             "description": "Les grands titres, reportages et actualités phares",
+            "descriptionKey": "navFeaturedDesc",
             "icon": "Star",
             "route": "informations/news"
           }
@@ -464,10 +490,14 @@
           "meta": {
             "section": "informations",
             "sectionLabel": "Informations",
+            "sectionLabelKey": "navInformation",
             "group": "news",
             "groupLabel": "News et Publications",
+            "groupLabelKey": "navGroupNews",
             "label": "Articles & Dossiers",
+            "labelKey": "navArticles",
             "description": "Analyses de fond, retours d'expérience et tribunes",
+            "descriptionKey": "navArticlesDesc",
             "icon": "BookOpen",
             "route": "informations/news"
           }
@@ -482,10 +512,14 @@
           "meta": {
             "section": "informations",
             "sectionLabel": "Informations",
+            "sectionLabelKey": "navInformation",
             "group": "news",
             "groupLabel": "News et Publications",
+            "groupLabelKey": "navGroupNews",
             "label": "Toutes les Publications",
+            "labelKey": "navAllPublications",
             "description": "Flux complet des publications internes",
+            "descriptionKey": "navAllPublicationsDesc",
             "icon": "Newspaper",
             "route": "informations/news"
           }
@@ -500,10 +534,14 @@
           "meta": {
             "section": "informations",
             "sectionLabel": "Informations",
+            "sectionLabelKey": "navInformation",
             "group": "news",
             "groupLabel": "News et Publications",
+            "groupLabelKey": "navGroupNews",
             "label": "Revue de Presse",
+            "labelKey": "navPressReview",
             "description": "Veille médiatique, secteur public et écosystème",
+            "descriptionKey": "navPressReviewDesc",
             "icon": "Globe",
             "route": "informations/news"
           }
@@ -518,10 +556,14 @@
           "meta": {
             "section": "informations",
             "sectionLabel": "Informations",
+            "sectionLabelKey": "navInformation",
             "group": "annonces",
             "groupLabel": "Annonces",
+            "groupLabelKey": "navGroupAnnouncements",
             "label": "Salle des Annonces",
+            "labelKey": "navAnnouncementRoom",
             "description": "Tableau officiel d'affichage et communiqués",
+            "descriptionKey": "navAnnouncementRoomDesc",
             "icon": "Megaphone",
             "route": "informations/annonces"
           }
@@ -536,10 +578,14 @@
           "meta": {
             "section": "informations",
             "sectionLabel": "Informations",
+            "sectionLabelKey": "navInformation",
             "group": "annonces",
             "groupLabel": "Annonces",
+            "groupLabelKey": "navGroupAnnouncements",
             "label": "Communiqués Officiels",
+            "labelKey": "navOfficialReleases",
             "description": "Notes de la Direction et décrets institutionnels",
+            "descriptionKey": "navOfficialReleasesDesc",
             "icon": "FileCheck",
             "route": "informations/annonces"
           }
@@ -554,10 +600,14 @@
           "meta": {
             "section": "informations",
             "sectionLabel": "Informations",
+            "sectionLabelKey": "navInformation",
             "group": "annonces",
             "groupLabel": "Annonces",
+            "groupLabelKey": "navGroupAnnouncements",
             "label": "Flash Info Entreprise",
+            "labelKey": "navNewsFlash",
             "description": "Alertes prioritaires et alertes météo / sécurité",
+            "descriptionKey": "navNewsFlashDesc",
             "icon": "Radio",
             "route": "informations/annonces"
           }
@@ -572,10 +622,14 @@
           "meta": {
             "section": "informations",
             "sectionLabel": "Informations",
+            "sectionLabelKey": "navInformation",
             "group": "annonces",
             "groupLabel": "Annonces",
+            "groupLabelKey": "navGroupAnnouncements",
             "label": "Directives & Circulaires",
+            "labelKey": "navDirectives",
             "description": "Instructions de service et règlements internes",
+            "descriptionKey": "navDirectivesDesc",
             "icon": "FileText",
             "route": "informations/annonces"
           }
@@ -590,10 +644,14 @@
           "meta": {
             "section": "informations",
             "sectionLabel": "Informations",
+            "sectionLabelKey": "navInformation",
             "group": "agenda",
             "groupLabel": "Agenda",
+            "groupLabelKey": "navGroupAgenda",
             "label": "Calendrier d'Équipe",
+            "labelKey": "navTeamCalendar",
             "description": "Planning partagé et réunions de travail",
+            "descriptionKey": "navTeamCalendarDesc",
             "icon": "CalendarCheck",
             "route": "informations/agenda"
           }
@@ -608,10 +666,14 @@
           "meta": {
             "section": "informations",
             "sectionLabel": "Informations",
+            "sectionLabelKey": "navInformation",
             "group": "agenda",
             "groupLabel": "Agenda",
+            "groupLabelKey": "navGroupAgenda",
             "label": "Événements & Séminaires",
+            "labelKey": "navEvents",
             "description": "Conférences, salons, webinaires et ateliers",
+            "descriptionKey": "navEventsDesc",
             "icon": "Calendar",
             "route": "informations/agenda"
           }
@@ -626,10 +688,14 @@
           "meta": {
             "section": "informations",
             "sectionLabel": "Informations",
+            "sectionLabelKey": "navInformation",
             "group": "agenda",
             "groupLabel": "Agenda",
+            "groupLabelKey": "navGroupAgenda",
             "label": "Réservation de Salles",
+            "labelKey": "navRoomBooking",
             "description": "Salles de conférence, visioconférences et véhicules",
+            "descriptionKey": "navRoomBookingDesc",
             "icon": "Compass",
             "route": "informations/agenda"
           }
@@ -644,10 +710,14 @@
           "meta": {
             "section": "informations",
             "sectionLabel": "Informations",
+            "sectionLabelKey": "navInformation",
             "group": "agenda",
             "groupLabel": "Agenda",
+            "groupLabelKey": "navGroupAgenda",
             "label": "Jalons & Comités",
+            "labelKey": "navMilestones",
             "description": "Comités de pilotage et échéances réglementaires",
+            "descriptionKey": "navMilestonesDesc",
             "icon": "Zap",
             "route": "informations/agenda"
           }
@@ -660,7 +730,8 @@
           "online": true,
           "offline": false,
           "meta": {
-            "title": "À la une"
+            "title": "À la une",
+            "titleKey": "navHeadlines"
           }
         },
         {
@@ -671,7 +742,8 @@
           "online": true,
           "offline": false,
           "meta": {
-            "title": "Actualités"
+            "title": "Actualités",
+            "titleKey": "navLatestNews"
           }
         },
         {
@@ -682,7 +754,8 @@
           "online": true,
           "offline": false,
           "meta": {
-            "title": "Annonces"
+            "title": "Annonces",
+            "titleKey": "navAnnouncements"
           }
         },
         {
@@ -693,7 +766,8 @@
           "online": true,
           "offline": false,
           "meta": {
-            "title": "Événements à venir"
+            "title": "Événements à venir",
+            "titleKey": "navUpcomingEvents"
           }
         }
       ],
@@ -948,6 +1022,7 @@
             "label": "Accueil",
             "labelKey": "home",
             "description": "Vue d'ensemble des données et actions hors ligne",
+            "descriptionKey": "navOfflineHomeDesc",
             "icon": "House",
             "route": "offline-tools"
           }
@@ -966,6 +1041,7 @@
             "label": "Entités hors ligne",
             "labelKey": "offlineEntities",
             "description": "Données disponibles hors ligne par type d'entité",
+            "descriptionKey": "navOfflineEntitiesDesc",
             "icon": "Folder",
             "route": "offline-tools/entities"
           }
@@ -984,6 +1060,7 @@
             "label": "Actions hors ligne",
             "labelKey": "offlineActions",
             "description": "Actions en attente de synchronisation",
+            "descriptionKey": "navOfflineActionsDesc",
             "icon": "ListTree",
             "route": "offline-tools/actions"
           }
@@ -996,6 +1073,7 @@
           "offline": true,
           "meta": {
             "title": "Outils hors ligne",
+            "titleKey": "offlineToolsAppMenuLink",
             "icon": "Radio"
           }
         },
@@ -1254,7 +1332,9 @@
           "meta": {
             "section": "ui-kit",
             "sectionLabel": "UI Kit",
+            "sectionLabelKey": "navUiKit",
             "label": "UI Kit",
+            "labelKey": "navUiKit",
             "route": "ui-kit"
           }
         },
@@ -1267,6 +1347,7 @@
           "offline": false,
           "meta": {
             "title": "UI Kit",
+            "titleKey": "navUiKit",
             "icon": "Grid",
             "order": 40,
             "compartment": {

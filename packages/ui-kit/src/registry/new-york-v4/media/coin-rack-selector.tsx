@@ -930,7 +930,12 @@ function makeFaceTexture(
       ctx.drawImage(image, (size - w) / 2, (size - h) / 2, w, h);
     } else if (broken || (!item.image && !item.icon)) {
       // Sans visuel (ou visuel inaccessible) : monogramme fourni, sinon initiale du libellé.
-      const monogram = item.text ?? item.label.trim().charAt(0).toUpperCase();
+      const monogram =
+        item.text ??
+        String(item.label ?? '')
+          .trim()
+          .charAt(0)
+          .toUpperCase();
       ctx.fillStyle = options.iconColor;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -1355,7 +1360,7 @@ function mountCoinRackScene(THREE: ThreeModule, host: SceneHost): () => void {
     ? items.map((item) =>
         track(
           new THREE.SpriteMaterial({
-            map: track(makeLabelTexture(THREE, item.label, foreground, initial.font)),
+            map: track(makeLabelTexture(THREE, String(item.label ?? ''), foreground, initial.font)),
             transparent: true,
             depthWrite: false,
             toneMapped: false,
