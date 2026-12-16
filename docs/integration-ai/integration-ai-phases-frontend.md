@@ -51,7 +51,7 @@
 | **F0** | Base saine : retrait radical de l'ancienne implémentation | Framework, Core | `[x]` **validée** (CI verte ; hors dépôt : F0.16, F0.17) |
 | **F1** | Contrats et squelettes | Framework | `[x]` — **terminée** : F1.1 à F1.8 ; les sept paquets `esm-agent-*` sont publiés en `0.1.0` ; **prochaine tâche : F2.1** (voir §20) |
 | **F2** | Canal de communication | Framework | `[x]` — **terminée** : F2.1 à F2.8 ; publiée |
-| **F3** | Interaction Runtime : le moteur | Framework | `[ ]` — **F3.1 faite** ; prochaine tâche : **F3.2** (voir §20) |
+| **F3** | Interaction Runtime : le moteur | Framework | `[ ]` — **F3.1 et F3.2 faites** ; prochaine tâche : **F3.3** (voir §20) |
 | **F4** | Overlay visible : curseur, halos, bulles | Framework | `[ ]` |
 | **F5** | État des runs et kit d'interface | Framework | `[ ]` |
 | **F6** | App `esm-agent-app` : panneau, indicateur, réglages | Core | `[ ]` |
@@ -363,14 +363,17 @@ git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$
   - **Résultat attendu.** Pour une page du Core, l'instantané contient tous les contrôles utiles, sans aucune valeur secrète.
   - **Vérification.** Tests sur des pages types du styleguide ; test de masquage ; test `STALE_REF`.
   - **Fait (2026-12-14).** Framework, commit `dd724bf`. `esm-agent-interaction` : `createPerception` (`describe`, `resolveRef`), sous `src/perception/` (`roles`, `snapshot-store`, `perception`). Les **types de l'instantané** vivent dans le protocole (`UiSnapshot`, `UiElement`, `UiElementState`, `UiRect`, `UiRiskHint`, avec un test de types qui reprend l'exemple du §13.3). Dépendance : `dom-accessibility-api` 0.7.1 pour le nom accessible. Décisions : I22.
-  - **Preuve.** 40 tests sur des pages types (formulaire, repères, rôles explicites, éléments cachés, arbre d'ombre, plafonds) ; masquage : le secret n'apparaît nulle part dans l'instantané sérialisé ; `STALE_REF` pour instantané inconnu ou ancien, référence inconnue, élément retiré, remplacé, renommé, rôle changé ; 16 mutations toutes détectées.
+  - **Preuve.** 39 tests sur des pages types (formulaire, repères, rôles explicites, éléments cachés, arbre d'ombre, plafonds) ; masquage : le secret n'apparaît nulle part dans l'instantané sérialisé ; `STALE_REF` pour instantané inconnu ou ancien, référence inconnue, élément retiré, remplacé, renommé, rôle changé ; 16 mutations toutes détectées.
   - **Limite connue.** Le faux navigateur n'a pas de mise en page : `bounds` et le recouvrement ne se prouvent que dans un vrai navigateur (F3.9). Le test des bornes passe par des mesures simulées.
   - **Pages « du styleguide »** : `esm-styleguide` n'existe plus dans le framework (I20) ; les pages types sont écrites dans les tests, au plus près de celles du Core. À rejouer sur de vraies pages du Core en F3.9.
 
-- [ ] **F3.2 — Cibles**
+- [x] **F3.2 — Cibles**
   - **À faire.** Résoudre un descripteur `Target` (`declaredId`, `ref`, `role`+`name`, `label`, `text`, `within`, `nth`, `appId`, `frameId`, `route`) selon l'algorithme du §13.4 du document d'architecture : comparaison insensible à la casse et aux accents, résultat **unique** ou `AMBIGUOUS_TARGET`, jamais « le premier ». Vérifier l'actionnabilité (visible, activé, non recouvert) sinon `NOT_INTERACTABLE`.
   - **Résultat attendu.** Deux éléments de même nom provoquent `AMBIGUOUS_TARGET` avec la liste des candidats.
   - **Vérification.** Tests : unique, ambigu, absent, recouvert, désactivé.
+  - **Fait (2026-12-14).** Framework, commit `4ca0b68`. `esm-agent-interaction`, sous `src/targets/` : `createTargetResolver` (`locate`, `resolve`, `check`), `normalize` (casse, accents, blancs, langue), `pool` (périmètre de recherche borné), `actionability` (visible, activé, non recouvert). La perception expose en plus `inspect`, `lastSnapshotId` et `refFor`. Décisions : I23.
+  - **Preuve.** 49 tests (unique, ambigu avec candidats et références utilisables, absent avec suggestions, recouvert par une fenêtre, désactivé, masqué, hors fenêtre, retiré, langue turque, zones interdite et sensible, arbre d'ombre, cible invalide) ; 28 mutations toutes détectées (dont deux révélées par un test renforcé après coup).
+  - **Limite connue.** Le recouvrement et le hors-fenêtre se prouvent ici avec une mise en page **simulée** (`elementFromPoint`, boîtes) ; la preuve en vrai navigateur reste F3.9.
 
 - [ ] **F3.3 — Actionneurs**
   - **À faire.** Implémenter `ui.click` (simple, double, clic droit), `ui.hover`, `ui.type`, `ui.select_option`, `ui.toggle`, `ui.press_key`, `ui.scroll`, `ui.drag`, `ui.upload`, `ui.focus`, `ui.wait_for`. Chaque geste déclenche la **séquence d'événements réels** d'un humain (survol, pression, relâchement, clic ; focus avant saisie). Pour les champs gérés par React : poser la valeur par le **mécanisme natif** puis déclencher l'événement de saisie. `ui.upload` n'accepte qu'un **`fileId`** du stockage de la plateforme.
@@ -734,6 +737,7 @@ git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$
 | I20 | **`esm-styleguide` a été retiré du framework** (« l'UI appartient au Core ») : F4.7 et F5.4 le citent encore. | **Décidé** : les jetons `--egen-agent-*` vont dans le thème du framework (`esm-theme`) ; le kit d'interface de F5.4 va dans `packages/ui-kit` du Core, sous `agent/`. |
 | I21 | **Le tenant a été retiré** (ADR-21) : le document d'architecture le cite encore (menace T11, journal, visibilité `tenant`). Le protocole n'en contient plus. | **Non réécrit** (hors frontend pour l'essentiel) : à lire comme le périmètre que la Gateway déduit de la session. |
 | I22 | **Points non précisés de F3.1.** | **Décidé** (2026-12-14) : une zone `data-agent-forbidden` n'est **pas décrite** (l'agent n'y agit pas) mais `dialogOpen` s'en souvient ; les options d'une liste **native** ne sont pas listées (on choisit par la liste, `ui.select_option`), celles d'une liste construite le sont ; les messages d'état (`status`, `alert`, `log`) et les éléments focalisables sans rôle (`generic`) prennent leur texte pour nom ; dans une zone sensible, le texte devient `name: null` et seule l'étiquette d'un champ reste ; `route` = chemin, requête et ancre ; `riskHint` ne reprend que `data-agent-risk` (le classement par heuristique est en F6) ; le plafond de nœuds parcourus est fixe, pas une durée, pour des résultats reproductibles. |
+| I23 | **Points non précisés de F3.2.** | **Décidé** (2026-12-14) : `nth` part de **0** ; un critère qui ne trouve rien laisse la place au suivant, mais une `ref` périmée sans autre résultat donne `STALE_REF` (relire l'écran) ; les éléments cachés ne comptent que s'il n'y a **aucun** homonyme visible (`NOT_INTERACTABLE`, `hidden`) ; une recherche coupée par le plafond de nœuds ne donne **jamais** un résultat unique ; `name` et `label` s'égalent, `text` s'inclut, et un nom voisin n'est que **suggéré** ; une zone `data-agent-forbidden` n'est pas explorée (la garde F3.5 reste indépendante) et le texte d'une zone sensible ne se devine pas ; `appId` = `#single-spa-application:<nom>` ou `data-agent-app` ; `frameId` autre que celui du moteur : `TARGET_NOT_FOUND` (le routage entre cadres est à l'hôte, F9) ; les références des candidats viennent d'un instantané enregistré à l'occasion de l'ambiguïté. |
 
 ---
 
@@ -763,6 +767,7 @@ git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$
 | 2026-12-14 | **F2.3 à F2.7 faites** (framework `ea7f0a7`, `9d34077`, `989b2eb`) ; canal 212 tests ; build 42/42, tests 42/42, typage 39/39, lint 42/42, contrôles racine, `publint`, `attw`, `pack-install` verts. Décisions I17 à I21. |
 | 2026-12-14 | **F2.8 faite, phase F2 terminée** : release #242, canal 0.4.0 ; test sensible à la durée corrigé (framework `d60e1e0`). |
 | 2026-12-14 | **F3.1 faite** (framework `dd724bf`) : perception `ui.describe`, 40 tests, 16 mutations détectées, build 42/42, tests 42/42, typage, lint, `publint`, `attw`, `pack-install` verts. Décisions I22. |
+| 2026-12-14 | **F3.2 faite** (framework `4ca0b68`) : cibles, 49 tests, 28 mutations détectées ; validation complète rejouée sur l'état fusionné (build, tests sans cache, typage, lint, `publint`, `attw`, `pack-install`), CI verte. Décisions I23. |
 | 2026-12-14 | **Étapes interactives** : capacité fondamentale de l'Interaction Runtime (architecture §13.13, étape F3.11). Spécification seulement, aucun code. |
 
 ---
@@ -776,9 +781,9 @@ git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$
 | Élément | État |
 |---|---|
 | Phases **F0**, **F1**, **F2** | **Terminées.** Canal complet (connexion, session, authentification, ordres signés, modules, répartiteur, liste des outils, reprise des runs). |
-| Phase **F3** (moteur d'interaction) | **En cours.** F3.1 (perception) faite ; F3.2 à F3.11 à faire. `esm-agent-overlay`, `-runs` et `-guide` sont encore des squelettes vides. |
-| `Frontend-esm-framework` `main` | `dd724bf`, poussé. |
-| Versions npm | `esm-agent-protocol` **1.1.0** ; `-channel` et `-testing` **0.4.0** ; `-interaction`, `-overlay`, `-runs`, `-guide` **0.1.0** (`-interaction` et `-protocol` auront une nouvelle version à la prochaine release : changeset F3.1 en attente). |
+| Phase **F3** (moteur d'interaction) | **En cours.** F3.1 (perception) et F3.2 (cibles) faites ; F3.3 à F3.11 à faire. `esm-agent-overlay`, `-runs` et `-guide` sont encore des squelettes vides. |
+| `Frontend-esm-framework` `main` | `4ca0b68`, poussé. |
+| Versions npm | `esm-agent-protocol` **1.1.0** ; `-channel` et `-testing` **0.4.0** ; `-interaction`, `-overlay`, `-runs`, `-guide` **0.1.0** (`-interaction` et `-protocol` auront une nouvelle version à la prochaine release : changesets F3.1 et F3.2 en attente). |
 | Étapes interactives (F3.11) | Spécifiées (architecture §13.13), **aucun code**. |
 
 ### 20.2 Points ouverts (aucun ne bloque F1)
@@ -791,15 +796,16 @@ git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$
 | O3 | **Token GitHub** partagé dans la conversation (de nouveau le 2026-12-14) | Propriétaire | À **révoquer** et à remplacer. Il n'est écrit nulle part dans les dépôts. |
 | O4 | Branches distantes **non fusionnées**, héritées des sessions précédentes ou d'autres chantiers | Propriétaire | Core : `feat/annuaire-welcome-banner`, `feat/theme-studio`, `backup/primary-nav-pre-rebuild-2026-07-09`. Framework : `feature/ajustement-reforme`, `feature/bascule-tokiforge`, `base/tailwind-sans-carbon`. **Non touchées, ni fusionnées ni supprimées** (aucune n'a été créée pendant ce chantier : tout est fait directement sur `main`). |
 
-### 20.3 Prochaine tâche exacte : F3.2
+### 20.3 Prochaine tâche exacte : F3.3
 
-**Cibles : résoudre un descripteur `Target`**, dans `esm-agent-interaction`.
+**Actionneurs**, dans `esm-agent-interaction` (`src/actuators/`).
 
-1. `git pull --rebase` dans les deux dépôts, `yarn install`.
-2. Relire F3.2, l'architecture §13.4 (algorithme en 5 points) et `Target` dans le protocole. Réutiliser `createPerception` : `ref` passe par `resolveRef` (qui répond `STALE_REF`) ; `role` + `name` réutilise `roleOf` et le nom accessible de la perception, sans les recalculer autrement.
-3. Résultat **unique**, sinon `AMBIGUOUS_TARGET` avec la liste des candidats ; absent : `TARGET_NOT_FOUND` ; jamais « le premier ». Comparaison insensible à la casse et aux accents. `within` se résout lui-même par une `Target` (c'est ce qui permettra à `ui.describe` d'accepter `within`, F3.8).
-4. Actionnabilité : visible, activé, non recouvert, sinon `NOT_INTERACTABLE` avec la raison. Le recouvrement exige une mise en page : le tester avec `elementFromPoint` simulé, et le prouver en vrai navigateur en F3.9.
-5. Toute la validation (§20.6, plus `check-no-business-code`), suivi mis à jour **après chaque étape**.
+1. `git pull --rebase` dans les deux dépôts, `yarn install`, relire les derniers commits amont (le framework bouge vite : régions, extensions).
+2. Relire F3.3, l'architecture §13.5 et §13.6, le protocole (`ActionResult`, codes d'erreur). Chaque geste prend une `Target` et passe **par `createTargetResolver().resolve`** (jamais de sélecteur à la main) ; `needsScroll` demande `scrollIntoView` puis une seconde vérification.
+3. Séquence d'événements **réels** d'un humain (survol, pression, relâchement, clic ; focus avant saisie). Champs React : poser la valeur par le **setter natif** puis l'événement `input`. `ui.upload` n'accepte qu'un `fileId`. Un champ secret (`type=password`, zone sensible) n'est jamais rempli par l'agent.
+4. Découper : cœur commun (résolution, défilement, séquence d'événements, résultat `ActionResult`), puis un fichier par geste ; ne pas écrire la garde (F3.5) ni l'observation (F3.4) ici, mais prévoir leurs **ports**.
+5. Le faux navigateur n'a pas de mise en page : la preuve complète des gestes est la matrice F3.9 ; ici, vérifier la séquence d'événements et les valeurs.
+6. Toute la validation (§20.6, plus `check-no-business-code`) **sur l'état fusionné** après chaque `git pull`, suivi mis à jour **après chaque étape**.
 
 ### 20.4 Décisions (toutes tranchées)
 
