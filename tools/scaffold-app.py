@@ -10,7 +10,7 @@ Reprend la config de build / TypeScript / déclarations de `esm-user-profile-app
 la version qu'utilise `esm-primary-navigation-app`.
 
 Reste à faire à la main : src/index.ts, src/routes.json, src/config-schema.ts (si besoin), composants, tests, README,
-traductions (translations/en.json), entrée dans le README racine, changeset, puis `yarn install`. Voir docs/SUIVI-REFORME-TOPBAR.md.
+traductions (translations/en.json), entrée dans le README racine, puis `yarn install` (PAS de changeset : les apps sont privées et Changesets ne les versionne pas, un changeset d'app ne serait jamais consommé et relancerait sans fin la PR de release ; `tools/check-changesets.mjs` l'interdit). Voir docs/SUIVI-REFORME-TOPBAR.md.
 """
 import json
 import shutil

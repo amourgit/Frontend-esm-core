@@ -35,7 +35,7 @@
     "document": "turbo run document",
     "setup": "yarn install && turbo run build",
     "start": "egen develop --sources \"packages/apps/*\" --config-file egen-config.json",
-    "verify": "node tools/check-ignored-sources.mjs && node tools/check-shared-stores.mjs && node tools/check-naming.mjs && node tools/check-nav-routes.mjs && node tools/check-translations.mjs && node tools/check-no-carbon.mjs && node tools/check-framework-peer.mjs && node --test tools/*.test.mjs && turbo run lint test typescript",
+    "verify": "node tools/check-ignored-sources.mjs && node tools/check-shared-stores.mjs && node tools/check-naming.mjs && node tools/check-changesets.mjs && node tools/check-nav-routes.mjs && node tools/check-translations.mjs && node tools/check-no-carbon.mjs && node tools/check-framework-peer.mjs && node --test tools/*.test.mjs && turbo run lint test typescript",
     "verify:nav": "node tools/check-nav-routes.mjs",
     "verify:i18n": "node tools/check-translations.mjs",
     "snapshot:registry": "node tools/registry-snapshot.mjs --write",
