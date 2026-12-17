@@ -158,4 +158,11 @@ describe(`Change Language Panel`, () => {
     expect(screen.queryByText(/changing language.../i)).not.toBeInTheDocument();
     expect(mockShowSnackbar).toHaveBeenCalledWith(expect.objectContaining({ kind: 'error', subtitle: 'Network down' }));
   });
+
+  it('affiche le drapeau du pays devant le nom de chaque langue', () => {
+    render(<ChangeLanguagePanel close={vi.fn()} />);
+
+    expect(screen.getByRole('radio', { name: /english/i }).closest('div')).toHaveTextContent('🇬🇧');
+    expect(screen.getByRole('radio', { name: /français|french/i }).closest('div')).toHaveTextContent('🇫🇷');
+  });
 });

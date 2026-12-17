@@ -5,6 +5,7 @@ import { capitalize } from 'lodash-es';
 import { Button, Checkbox, InlineLoading, RadioGroup, RadioGroupItem, showSnackbar } from '@egen/ui-kit/internal';
 import { useAbortController, useSession } from '@egen-civitas/esm-framework';
 import { updateSessionLocale, updateUserProperties } from './change-language.resource';
+import { getLocaleFlag } from '../language-switcher/locale-flags';
 import styles from './change-language.module.css';
 
 interface ChangeLanguagePanelProps {
@@ -108,7 +109,13 @@ export default function ChangeLanguagePanel({ close }: ChangeLanguagePanelProps)
                 className={`${styles.languageRadioButton} flex items-center gap-2`}
               >
                 <RadioGroupItem id={`locale-option-${locale}-${i}`} value={locale} />
-                <label htmlFor={`locale-option-${locale}-${i}`} className="cursor-pointer text-sm">
+                <label
+                  htmlFor={`locale-option-${locale}-${i}`}
+                  className="flex cursor-pointer items-center gap-2 text-sm"
+                >
+                  <span aria-hidden="true" className="w-5 text-center text-base leading-none">
+                    {getLocaleFlag(locale)}
+                  </span>
                   {languageNames[locale]}
                 </label>
               </div>

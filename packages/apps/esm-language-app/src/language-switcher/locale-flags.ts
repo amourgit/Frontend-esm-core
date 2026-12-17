@@ -18,6 +18,7 @@ export const FLAG_BY_LOCALE: Record<string, string> = {
   it: '🇮🇹',
   ka: '🇬🇪',
   km: '🇰🇭',
+  ky: '🇰🇬',
   ku: '🇮🇶',
   lg: '🇺🇬',
   ne: '🇳🇵',
@@ -41,3 +42,6 @@ export const FLAG_BY_LOCALE: Record<string, string> = {
   zh_CN: '🇨🇳',
   zh_TW: '🇹🇼',
 };
+
+/** Drapeau d'une locale, ou rien si elle n'en a pas. */
+export const getLocaleFlag = (locale: string): string => FLAG_BY_LOCALE[locale] ?? '';
