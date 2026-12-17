@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "totals": {
-    "apps": 27,
+    "apps": 28,
     "pages": 18,
     "extensions": 79,
     "modals": 3,
@@ -833,6 +833,12 @@
           }
         }
       ],
+      "modals": []
+    },
+    "@egen/esm-layout-app": {
+      "dir": "esm-layout-app",
+      "pages": [],
+      "extensions": [],
       "modals": []
     },
     "@egen/esm-login-app": {
