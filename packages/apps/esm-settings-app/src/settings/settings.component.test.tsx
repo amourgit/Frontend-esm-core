@@ -2,7 +2,6 @@ import React from 'react';
 import '@testing-library/jest-dom/vitest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { showModal } from '@egen/ui-kit/internal';
 import { toggleThemeMode } from '@egen-civitas/esm-theme';
 import SettingsPanel from './settings-panel.component';
 import AppearanceSection from './appearance-section.component';
@@ -12,7 +11,6 @@ vi.mock('@egen-civitas/esm-framework', () => ({
   ExtensionSlot: ({ name }: { name: string }) => <div data-testid={`slot-${name}`} />,
   useSession: () => ({ locale: 'fr' }),
 }));
-vi.mock('@egen/ui-kit/internal', () => ({ showModal: vi.fn(() => vi.fn()) }));
 vi.mock('@egen-civitas/esm-theme', () => ({
   getThemeMode: () => 'dark',
   getTheme: () => ({ subscribe: () => () => undefined }),
@@ -40,10 +38,15 @@ describe('Panneau Paramètres', () => {
     expect(toggleThemeMode).toHaveBeenCalledTimes(1);
   });
 
-  it('Langue : ouvre la modale de changement de langue', () => {
+  it('Langue : ouvre le panneau de langue sous le bouton, et le referme au clic ailleurs', () => {
     render(<LanguageSection />);
     expect(screen.getByText('FR')).toBeInTheDocument();
+    expect(screen.queryByTestId('slot-language-panel-slot')).not.toBeInTheDocument();
+
     fireEvent.click(screen.getByRole('button', { name: /Changer de langue/ }));
-    expect(showModal).toHaveBeenCalledWith('change-language-modal', expect.objectContaining({ size: 'sm' }));
+    expect(screen.getByTestId('slot-language-panel-slot')).toBeInTheDocument();
+
+    fireEvent.mouseDown(document.body);
+    expect(screen.queryByTestId('slot-language-panel-slot')).not.toBeInTheDocument();
   });
 });

@@ -3,9 +3,9 @@
   "totals": {
     "apps": 28,
     "pages": 18,
-    "extensions": 79,
+    "extensions": 80,
     "modals": 3,
-    "slots": 19
+    "slots": 20
   },
   "apps": {
     "@egen/esm-annuaire-app": {
@@ -792,6 +792,14 @@
           "name": "change-language",
           "slot": "user-panel-slot",
           "component": "changeLanguageLink",
+          "order": 1,
+          "online": true,
+          "offline": true
+        },
+        {
+          "name": "language-panel",
+          "slot": "language-panel-slot",
+          "component": "languagePanel",
           "order": 1,
           "online": true,
           "offline": true

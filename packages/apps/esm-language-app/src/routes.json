@@ -19,6 +19,14 @@
       "online": true,
       "offline": true,
       "order": 1
+    },
+    {
+      "name": "language-panel",
+      "slot": "language-panel-slot",
+      "component": "languagePanel",
+      "online": true,
+      "offline": true,
+      "order": 1
     }
   ]
 }
