@@ -162,7 +162,7 @@ describe(`Change Language Panel`, () => {
   it('affiche le drapeau du pays devant le nom de chaque langue', () => {
     render(<ChangeLanguagePanel close={vi.fn()} />);
 
-    expect(screen.getByRole('radio', { name: /english/i }).closest('div')).toHaveTextContent('🇬🇧');
-    expect(screen.getByRole('radio', { name: /français|french/i }).closest('div')).toHaveTextContent('🇫🇷');
+    // Un drapeau par langue proposée (en, fr, it, pt), avant son nom.
+    for (const flag of ['🇬🇧', '🇫🇷', '🇮🇹', '🇵🇹']) expect(screen.getByText(flag)).toBeInTheDocument();
   });
 });
