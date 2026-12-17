@@ -27,6 +27,10 @@
   if (window.__egenOidcBootstrap) return;
   window.__egenOidcBootstrap = true;
 
+  // Langues proposées dans le modal : injectées par serve-prod (tools/allowed-locales.json), repli fr/en.
+  var ALLOWED_LOCALES =
+    window.egenAllowedLocales && window.egenAllowedLocales.length ? window.egenAllowedLocales : ['fr', 'en'];
+
   var STORAGE_KEY = 'egen.oidc.tokens';
   var LOCALE_KEY = 'egen.oidc.locale';
   var EXPIRY_MARGIN_MS = 30000;
@@ -95,8 +99,8 @@
       return { uuid: value, name: value, display: value };
     }
     if (value && typeof value === 'object') {
-      var display = typeof value.display === 'string' ? value.display
-        : typeof value.name === 'string' ? value.name : null;
+      var display =
+        typeof value.display === 'string' ? value.display : typeof value.name === 'string' ? value.name : null;
       if (display) {
         return {
           uuid: typeof value.uuid === 'string' ? value.uuid : display,
@@ -176,14 +180,14 @@
       authenticated: true,
       sessionId: 'oidc-' + sub,
       locale: locale,
-      allowedLocales: ['fr', 'en'],
+      allowedLocales: ALLOWED_LOCALES,
       user: {
         uuid: sub,
         display: display,
         username: username,
         systemId: username,
         locale: locale,
-        allowedLocales: ['fr', 'en'],
+        allowedLocales: ALLOWED_LOCALES,
         userProperties: null,
         person: { uuid: sub, display: display, links: [] },
         privileges: privileges,
@@ -212,17 +216,22 @@
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: body,
     }).then(function (res) {
-      return res.json().catch(function () { return {}; }).then(function (data) {
-        if (!res.ok || !data.access_token) {
-          throw new Error(data.error_description || data.error || 'OIDC token request failed (' + res.status + ')');
-        }
-        return {
-          accessToken: data.access_token,
-          refreshToken: data.refresh_token || null,
-          idToken: data.id_token || null,
-          expiresAt: Date.now() + (data.expires_in || 300) * 1000,
-        };
-      });
+      return res
+        .json()
+        .catch(function () {
+          return {};
+        })
+        .then(function (data) {
+          if (!res.ok || !data.access_token) {
+            throw new Error(data.error_description || data.error || 'OIDC token request failed (' + res.status + ')');
+          }
+          return {
+            accessToken: data.access_token,
+            refreshToken: data.refresh_token || null,
+            idToken: data.id_token || null,
+            expiresAt: Date.now() + (data.expires_in || 300) * 1000,
+          };
+        });
     });
   }
 
@@ -340,6 +349,23 @@
         }
       }
       return currentSession().then(jsonResponse);
+    }
+
+    // POST /user/<uuid> { userProperties: { defaultLocale } } : c'est ce qu'envoie le modal de langue (case « langue
+    // par défaut », cochée d'office). Sans backend, personne ne le retient : on le mémorise comme POST /session, sinon
+    // la langue retombe sur celle du jeton au rechargement.
+    var userUpdate = method === 'POST' ? /\/user\/([^/?#]+)\/?(?:[?#].*)?$/.exec(url) : null;
+    if (userUpdate) {
+      var update = readJsonBody(input, init);
+      var properties = update && update.userProperties;
+      if (properties && typeof properties.defaultLocale === 'string' && properties.defaultLocale) {
+        try {
+          window.localStorage.setItem(LOCALE_KEY, properties.defaultLocale);
+        } catch (e) {
+          /* ignoré */
+        }
+        return Promise.resolve(jsonResponse({ uuid: decodeURIComponent(userUpdate[1]), userProperties: properties }));
+      }
     }
 
     // Bearer sur les appels API same-origin, tant que l'AuthorizationProvider

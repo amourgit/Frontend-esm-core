@@ -101,7 +101,10 @@ for (const dir of readdirSync(appsDir)) {
 }
 if (withoutRange.length) log(`frameworkRange absent (garde-fou de version inactif) : ${withoutRange.join(', ')}`);
 log(`${mounts.size} applications : ${[...mounts.keys()].join(', ')}`);
-if (!mounts.size) { console.error('Aucune app compilée.'); process.exit(1); }
+if (!mounts.size) {
+  console.error('Aucune app compilée.');
+  process.exit(1);
+}
 
 // ── Apps externes (verrou external-apps.lock.json) ──────────────────────────
 // Les apps internes priment : un nom déjà pris est rejeté côté externe.
@@ -115,8 +118,15 @@ let embedConfigJson = JSON.stringify({ version: 1, apps: [] });
 function publishRegistries() {
   // Routes déjà prises par les pages des apps internes : une app embarquée ne peut pas les réutiliser.
   const reservedRoutes = new Set();
-  for (const r of Object.values(routes)) for (const p of r.pages ?? []) if (typeof p.route === 'string') reservedRoutes.add(p.route);
-  const ext = loadExternalApps({ dir: EXTERNAL_DIR, spaPath: SPA, internalNames, allowHttp: EXTERNAL_ALLOW_HTTP, reservedRoutes });
+  for (const r of Object.values(routes))
+    for (const p of r.pages ?? []) if (typeof p.route === 'string') reservedRoutes.add(p.route);
+  const ext = loadExternalApps({
+    dir: EXTERNAL_DIR,
+    spaPath: SPA,
+    internalNames,
+    allowHttp: EXTERNAL_ALLOW_HTTP,
+    reservedRoutes,
+  });
   externalMounts = ext.mounts;
   const imports = { ...importMap, ...ext.importMap };
   // moduleName = nom du paquet (écart E2 résolu à la source) : aucune table d'alias à émettre.
@@ -126,8 +136,14 @@ function publishRegistries() {
   if (ext.embed.length) {
     if (!(EMBED_APP_NAME in importMap)) {
       // L'app générique n'est pas compilée : on le dit clairement plutôt que d'exposer des routes qui n'affichent rien.
-      log(`externes : ${ext.embed.length} app(s) embarquée(s) ignorée(s) : ${EMBED_APP_NAME} non compilée (lancer "yarn build:apps")`);
-      for (const a of ext.apps) if (a.kind === 'embed' && a.status !== 'rejected') { a.status = 'rejected'; a.errors.push(`${EMBED_APP_NAME} non compilée`); }
+      log(
+        `externes : ${ext.embed.length} app(s) embarquée(s) ignorée(s) : ${EMBED_APP_NAME} non compilée (lancer "yarn build:apps")`,
+      );
+      for (const a of ext.apps)
+        if (a.kind === 'embed' && a.status !== 'rejected') {
+          a.status = 'rejected';
+          a.errors.push(`${EMBED_APP_NAME} non compilée`);
+        }
     } else {
       const base = merged[EMBED_APP_NAME] ?? {};
       merged[EMBED_APP_NAME] = {
@@ -140,7 +156,15 @@ function publishRegistries() {
   }
   routesJson = JSON.stringify(merged);
   externalStatusJson = JSON.stringify({
-    apps: ext.apps.map(({ name, kind, version, status, errors, warnings, iframe }) => ({ name, kind, version, status, errors, warnings, ...(iframe ? { iframe } : {}) })),
+    apps: ext.apps.map(({ name, kind, version, status, errors, warnings, iframe }) => ({
+      name,
+      kind,
+      version,
+      status,
+      errors,
+      warnings,
+      ...(iframe ? { iframe } : {}),
+    })),
   });
   formatReport(ext.apps).forEach((l) => log(`externes : ${l}`));
   return ext.apps.some((a) => a.status === 'rejected');
@@ -162,7 +186,11 @@ function deploymentVersion() {
   const roots = [SHELL, ...mounts.values(), ...externalMounts.values()];
   const walk = (dir, prefix) => {
     let entries;
-    try { entries = readdirSync(dir, { withFileTypes: true }); } catch { return; }
+    try {
+      entries = readdirSync(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
     for (const e of entries.sort((a, b) => a.name.localeCompare(b.name))) {
       const p = join(dir, e.name);
       const rel = prefix ? `${prefix}/${e.name}` : e.name;
@@ -171,7 +199,9 @@ function deploymentVersion() {
         try {
           const s = statSync(p);
           hash.update(`${rel}:${s.size}:${Math.floor(s.mtimeMs)}\n`);
-        } catch { /* fichier parti pendant le scan : ignoré */ }
+        } catch {
+          /* fichier parti pendant le scan : ignoré */
+        }
       }
     }
   };
@@ -193,7 +223,10 @@ if (env.EGEN_CONFIG_FILE) {
   try {
     runtimeConfigJson = loadRuntimeConfig(resolve(ROOT, env.EGEN_CONFIG_FILE)).json;
   } catch (e) {
-    if (e instanceof RuntimeConfigError) { console.error(`[egen-prod] ${e.message}`); process.exit(1); }
+    if (e instanceof RuntimeConfigError) {
+      console.error(`[egen-prod] ${e.message}`);
+      process.exit(1);
+    }
     throw e;
   }
 }
@@ -211,22 +244,37 @@ const BRAND = env.EGEN_BRAND_DIR ? resolve(ROOT, env.EGEN_BRAND_DIR) : null;
 // depuis les jetons sessionStorage au lieu de taper le backend. No-op sans
 // session OIDC persistée. Ne doit pas contenir la séquence "</script>".
 const oidcBootstrapJs = readFileSync(join(ROOT, 'tools', 'oidc-bootstrap.js'), 'utf8');
+// Toutes les langues déclarées (source unique, partagée avec l'app de connexion).
+const allowedLocales = JSON.parse(readFileSync(join(ROOT, 'tools', 'allowed-locales.json'), 'utf8'));
 if (oidcBootstrapJs.includes('</script')) {
   console.error('[egen-prod] tools/oidc-bootstrap.js contient "</script>" — injection HTML impossible');
   process.exit(1);
 }
-const indexHtml = readFileSync(join(SHELL, 'index.html'), 'utf8')
-  .replace(
-    /<script>initializeSpa\([\s\S\n]*<\/script>/m,
-    `<script>${oidcBootstrapJs}</script><script>Object.assign(window, ${JSON.stringify(overrides)});initializeSpa({apiUrl:${JSON.stringify(API)},spaPath:${JSON.stringify(SPA)},env:"production",offline:${OFFLINE},serviceWorker:${SERVICE_WORKER && existsSync(join(SHELL, 'service-worker.js'))},configUrls:${JSON.stringify(CONFIG_URLS)}});</script>`,
-  );
+const indexHtml = readFileSync(join(SHELL, 'index.html'), 'utf8').replace(
+  /<script>initializeSpa\([\s\S\n]*<\/script>/m,
+  `<script>window.egenAllowedLocales=${JSON.stringify(allowedLocales)};</script><script>${oidcBootstrapJs}</script><script>Object.assign(window, ${JSON.stringify(overrides)});initializeSpa({apiUrl:${JSON.stringify(API)},spaPath:${JSON.stringify(SPA)},env:"production",offline:${OFFLINE},serviceWorker:${SERVICE_WORKER && existsSync(join(SHELL, 'service-worker.js'))},configUrls:${JSON.stringify(CONFIG_URLS)}});</script>`,
+);
 // ── Statique ────────────────────────────────────────────────────────────────
 const TYPES = {
-  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
-  '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.map': 'application/json',
-  '.wasm': 'application/wasm', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
-  '.gif': 'image/gif', '.webp': 'image/webp', '.ico': 'image/x-icon', '.woff': 'font/woff', '.woff2': 'font/woff2',
-  '.ttf': 'font/ttf', '.txt': 'text/plain; charset=utf-8', '.webmanifest': 'application/manifest+json',
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.map': 'application/json',
+  '.wasm': 'application/wasm',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.gif': 'image/gif',
+  '.webp': 'image/webp',
+  '.ico': 'image/x-icon',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+  '.ttf': 'font/ttf',
+  '.txt': 'text/plain; charset=utf-8',
+  '.webmanifest': 'application/manifest+json',
 };
 const HASHED = /[.\-_/][0-9a-f]{8,}\.[a-z0-9]+$/i;
 
@@ -234,7 +282,14 @@ function safeJoin(base, rel) {
   const p = normalize(join(base, decodeURIComponent(rel)));
   return p === base || p.startsWith(base + sep) ? p : null;
 }
-function fileStat(p) { try { const s = statSync(p); return s.isFile() ? s : null; } catch { return null; } }
+function fileStat(p) {
+  try {
+    const s = statSync(p);
+    return s.isFile() ? s : null;
+  } catch {
+    return null;
+  }
+}
 
 function sendFile(req, res, file, st) {
   const ext = extname(file);
@@ -246,13 +301,25 @@ function sendFile(req, res, file, st) {
     'Cache-Control': HASHED.test(file) ? 'public, max-age=31536000, immutable' : 'no-cache',
     Vary: 'Accept-Encoding',
   };
-  if (req.headers['if-none-match'] === etag) { res.writeHead(304, h); return res.end(); }
-  let out = file, size = st.size;
+  if (req.headers['if-none-match'] === etag) {
+    res.writeHead(304, h);
+    return res.end();
+  }
+  let out = file,
+    size = st.size;
   const ae = String(req.headers['accept-encoding'] || '');
-  for (const [enc, suf] of [['br', '.br'], ['gzip', '.gz']]) {
+  for (const [enc, suf] of [
+    ['br', '.br'],
+    ['gzip', '.gz'],
+  ]) {
     if (ae.includes(enc)) {
       const s = fileStat(file + suf);
-      if (s) { out = file + suf; size = s.size; h['Content-Encoding'] = enc; break; }
+      if (s) {
+        out = file + suf;
+        size = s.size;
+        h['Content-Encoding'] = enc;
+        break;
+      }
     }
   }
   h['Content-Length'] = size;
@@ -268,14 +335,28 @@ function sendBuffer(req, res, type, body, cache = 'no-cache') {
 
 // ── Proxy API (optionnel) ───────────────────────────────────────────────────
 function proxy(req, res) {
-  if (!BACKEND) { res.writeHead(502, { 'Content-Type': 'text/plain' }); return res.end('EGEN_BACKEND non configuré'); }
+  if (!BACKEND) {
+    res.writeHead(502, { 'Content-Type': 'text/plain' });
+    return res.end('EGEN_BACKEND non configuré');
+  }
   const lib = BACKEND.protocol === 'https:' ? https : http;
   const up = lib.request(
-    { host: BACKEND.hostname, port: BACKEND.port || undefined, method: req.method, path: req.url,
-      headers: { ...req.headers, host: BACKEND.host } },
-    (r) => { res.writeHead(r.statusCode, r.headers); r.pipe(res); },
+    {
+      host: BACKEND.hostname,
+      port: BACKEND.port || undefined,
+      method: req.method,
+      path: req.url,
+      headers: { ...req.headers, host: BACKEND.host },
+    },
+    (r) => {
+      res.writeHead(r.statusCode, r.headers);
+      r.pipe(res);
+    },
   );
-  up.on('error', (e) => { if (!res.headersSent) res.writeHead(502); res.end(`Bad gateway: ${e.message}`); });
+  up.on('error', (e) => {
+    if (!res.headersSent) res.writeHead(502);
+    res.end(`Bad gateway: ${e.message}`);
+  });
   req.pipe(up);
 }
 
@@ -284,7 +365,10 @@ const server = http.createServer((req, res) => {
   try {
     const { pathname } = new URL(req.url, 'http://x');
     if (pathname === '/healthz') return sendBuffer(req, res, 'text/plain', 'ok');
-    if (pathname === '/' ) { res.writeHead(302, { Location: `${SPA}/` }); return res.end(); }
+    if (pathname === '/') {
+      res.writeHead(302, { Location: `${SPA}/` });
+      return res.end();
+    }
 
     if (pathname === SPA || pathname.startsWith(SPA + '/')) {
       const rel = pathname.slice(SPA.length).replace(/^\/+/, '');
@@ -292,7 +376,8 @@ const server = http.createServer((req, res) => {
       if (rel === 'routes.registry.json') return sendBuffer(req, res, TYPES['.json'], routesJson);
       if (rel === 'embed-apps.json') return sendBuffer(req, res, TYPES['.json'], embedConfigJson, 'no-store');
       if (rel === 'external-apps.status.json') return sendBuffer(req, res, TYPES['.json'], externalStatusJson);
-      if (rel === 'config.json' && runtimeConfigJson !== null) return sendBuffer(req, res, TYPES['.json'], runtimeConfigJson, 'no-store');
+      if (rel === 'config.json' && runtimeConfigJson !== null)
+        return sendBuffer(req, res, TYPES['.json'], runtimeConfigJson, 'no-store');
       if (rel === 'version.json') return sendBuffer(req, res, TYPES['.json'], deploymentVersion(), 'no-store');
 
       let m;
@@ -300,13 +385,15 @@ const server = http.createServer((req, res) => {
         const f = safeJoin(mounts.get(m[1]), m[2]);
         const st = f && fileStat(f);
         if (st) return sendFile(req, res, f, st);
-        res.writeHead(404); return res.end('Not found');
+        res.writeHead(404);
+        return res.end('Not found');
       }
       if ((m = rel.match(/^external\/([^/]+)\/(.+)$/)) && externalMounts.has(m[1])) {
         const f = safeJoin(externalMounts.get(m[1]), m[2]);
         const st = f && fileStat(f);
         if (st) return sendFile(req, res, f, st);
-        res.writeHead(404); return res.end('Not found');
+        res.writeHead(404);
+        return res.end('Not found');
       }
       if (rel && rel !== 'index.html') {
         for (const base of [BRAND, SHELL]) {
@@ -315,14 +402,19 @@ const server = http.createServer((req, res) => {
           const st = f && fileStat(f);
           if (st) return sendFile(req, res, f, st);
         }
-        if (extname(rel)) { res.writeHead(404); return res.end('Not found'); }
+        if (extname(rel)) {
+          res.writeHead(404);
+          return res.end('Not found');
+        }
       }
       return sendBuffer(req, res, TYPES['.html'], indexHtml);
     }
     if (pathname.startsWith(API + '/')) return proxy(req, res);
-    res.writeHead(302, { Location: `${SPA}/` }); res.end();
+    res.writeHead(302, { Location: `${SPA}/` });
+    res.end();
   } catch (e) {
-    res.writeHead(400); res.end('Bad request');
+    res.writeHead(400);
+    res.end('Bad request');
   }
 });
 server.keepAliveTimeout = 65_000;

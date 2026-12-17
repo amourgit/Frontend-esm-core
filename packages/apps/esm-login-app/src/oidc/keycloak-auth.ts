@@ -5,6 +5,7 @@
 // (Authorization: Bearer …) et la session est injectée dans sessionStore,
 // comme le fait le bypass dev (voir esm-api/dev-auth-bypass.ts).
 
+import allowedLocales from '../../../../../tools/allowed-locales.json';
 import {
   clearCurrentUser,
   getConfigStore,
@@ -177,14 +178,14 @@ function sessionFromTokens(tokens: Pick<OidcTokenSet, 'idToken' | 'accessToken'>
     authenticated: true,
     sessionId: `oidc-${sub}`,
     locale,
-    allowedLocales: ['fr', 'en'],
+    allowedLocales: ALLOWED_LOCALES,
     user: {
       uuid: sub,
       display,
       username,
       systemId: username,
       locale,
-      allowedLocales: ['fr', 'en'],
+      allowedLocales: ALLOWED_LOCALES,
       userProperties: null,
       person: { uuid: sub, display, links: [] },
       privileges: uniquePrivileges,
@@ -349,6 +350,13 @@ function startOidcSessionWatchdog(provider: OidcProviderConfig, intervalMs: numb
 // nous-mêmes : la session est celle des jetons OIDC, ou {authenticated:false}.
 
 let _sessionFetchIntercepted = false;
+
+/**
+ * Langues proposées dans le modal : toutes celles qui ont des fichiers de traduction (source unique :
+ * `tools/allowed-locales.json`, vérifiée par un test contre `@egen-civitas/esm-translations`). Sans backend, la
+ * session OIDC ne peut pas les recevoir d'ailleurs.
+ */
+const ALLOWED_LOCALES: string[] = allowedLocales;
 
 /** Mémorise la langue choisie (valable pour la session OIDC locale). `false` si ce n'est pas une locale. */
 function rememberLocale(locale: unknown): boolean {

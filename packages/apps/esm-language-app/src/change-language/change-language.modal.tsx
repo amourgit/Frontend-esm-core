@@ -95,6 +95,11 @@ export default function ChangeLanguageModal({ close }: ChangeLanguageModalProps)
     () => Object.fromEntries(allowedLocales.map((locale) => [locale, capitalize(getDisplayName(locale))])),
     [allowedLocales],
   );
+  // Une quarantaine de langues : classées par nom, dans la langue de l'interface.
+  const sortedLocales = useMemo(() => {
+    const collator = new Intl.Collator(toBCP47(session?.locale ?? 'en'));
+    return [...allowedLocales].sort((a, b) => collator.compare(languageNames[a] ?? a, languageNames[b] ?? b));
+  }, [allowedLocales, languageNames, session?.locale]);
 
   return (
     <>
@@ -107,7 +112,7 @@ export default function ChangeLanguageModal({ close }: ChangeLanguageModalProps)
             onValueChange={(locale) => setSelectedLocale(locale)}
             className="gap-3"
           >
-            {allowedLocales.map((locale, i) => (
+            {sortedLocales.map((locale, i) => (
               <div
                 key={`locale-option-${locale}-${i}`}
                 className={`${styles.languageRadioButton} flex items-center gap-2`}
