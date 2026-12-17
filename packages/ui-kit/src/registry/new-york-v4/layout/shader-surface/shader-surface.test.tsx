@@ -28,8 +28,8 @@ describe('surfaces animées sans WebGL', () => {
   });
 
   it('ne transmet pas les réglages de variante au DOM', () => {
-    const { container } = render(<MeshGradient pattern="liquid" swirl={1} grain={0.1} id="fond" />);
-    const root = container.firstElementChild!;
+    render(<MeshGradient pattern="liquid" swirl={1} grain={0.1} id="fond" data-testid="fond" data-testid="fond" />);
+    const root = screen.getByTestId('fond');
     expect(root).toHaveAttribute('id', 'fond');
     expect(root).not.toHaveAttribute('pattern');
     expect(root).not.toHaveAttribute('swirl');
