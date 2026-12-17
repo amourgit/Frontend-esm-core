@@ -2,22 +2,12 @@ import classNames from 'classnames';
 import React, { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { capitalize } from 'lodash-es';
-import {
-  Button,
-  Checkbox,
-  InlineLoading,
-  ModalBody,
-  ModalFooter,
-  ModalHeader,
-  RadioGroup,
-  RadioGroupItem,
-  showSnackbar,
-} from '@egen/ui-kit/internal';
+import { Button, Checkbox, InlineLoading, RadioGroup, RadioGroupItem, showSnackbar } from '@egen/ui-kit/internal';
 import { useAbortController, useSession } from '@egen-civitas/esm-framework';
 import { updateSessionLocale, updateUserProperties } from './change-language.resource';
 import styles from './change-language.module.css';
 
-interface ChangeLanguageModalProps {
+interface ChangeLanguagePanelProps {
   close(): void;
 }
 
@@ -44,7 +34,7 @@ function getDisplayName(locale: string): string {
   }
 }
 
-export default function ChangeLanguageModal({ close }: ChangeLanguageModalProps) {
+export default function ChangeLanguagePanel({ close }: ChangeLanguagePanelProps) {
   const { t } = useTranslation();
   const session = useSession();
   const user = session?.user;
@@ -102,9 +92,9 @@ export default function ChangeLanguageModal({ close }: ChangeLanguageModalProps)
   }, [allowedLocales, languageNames, session?.locale]);
 
   return (
-    <>
-      <ModalHeader onClose={close} title={t('changeLanguage', 'Change language')} className="text-foreground" />
-      <ModalBody className="text-foreground">
+    <div className="flex w-full flex-col text-foreground">
+      <h2 className="px-3 pt-3 pb-1 text-sm font-semibold">{t('changeLanguage', 'Change language')}</h2>
+      <div>
         <div className={styles.languageOptionsContainer}>
           <RadioGroup
             value={selectedLocale}
@@ -125,7 +115,7 @@ export default function ChangeLanguageModal({ close }: ChangeLanguageModalProps)
             ))}
           </RadioGroup>
         </div>
-      </ModalBody>
+      </div>
       <div
         className={classNames(styles.updateDefaultLocaleContainer, 'flex flex-col gap-2 text-foreground')}
         role="region"
@@ -142,7 +132,7 @@ export default function ChangeLanguageModal({ close }: ChangeLanguageModalProps)
           {t('changeDefaultLocaleExplanation', 'Leave this unchecked to change language for this session only')}
         </p>
       </div>
-      <ModalFooter>
+      <div className="flex justify-end gap-2 px-3 pb-3">
         <Button variant="secondary" onClick={close}>
           {t('cancel', 'Cancel')}
         </Button>
@@ -158,7 +148,7 @@ export default function ChangeLanguageModal({ close }: ChangeLanguageModalProps)
             <span>{t('change', 'Change')}</span>
           )}
         </Button>
-      </ModalFooter>
-    </>
+      </div>
+    </div>
   );
 }

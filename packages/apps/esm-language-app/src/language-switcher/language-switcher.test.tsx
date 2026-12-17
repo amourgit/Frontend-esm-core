@@ -5,11 +5,6 @@ import userEvent from '@testing-library/user-event';
 import { useSession } from '@egen-civitas/esm-framework';
 
 vi.mock('@egen-civitas/esm-framework', () => import('@egen-civitas/esm-framework/mock'));
-vi.mock('../change-language/change-language-card-modal.component', () => ({
-  ChangeLanguageCardModal: ({ open }: { open: boolean }) => (
-    <div data-testid="change-language-card-modal" data-open={open ? 'true' : 'false'} />
-  ),
-}));
 import { FLAG_BY_LOCALE } from './locale-flags';
 import LanguageSwitcher from './language-switcher.component';
 
@@ -34,16 +29,17 @@ describe('LanguageSwitcher', () => {
     expect(screen.getByRole('button')).toHaveTextContent('');
   });
 
-  it('ouvre la fenêtre de changement de langue au clic', async () => {
-    mockUseSession.mockReturnValue({ locale: 'fr' } as never);
+  it('ouvre le panneau de langue juste à côté du bouton au clic, et le referme au second clic', async () => {
+    mockUseSession.mockReturnValue({ locale: 'fr', allowedLocales: ['fr', 'en'] } as never);
     render(<LanguageSwitcher />);
-
-    const modal = screen.getByTestId('change-language-card-modal');
-    expect(modal).toHaveAttribute('data-open', 'false');
+    expect(screen.queryByTestId('change-language-panel')).not.toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button'));
+    // Le contenu du panneau est chargé à la demande : on lui laisse le temps, même sous charge.
+    expect(await screen.findByRole('radio', { name: /english/i }, { timeout: 5000 })).toBeInTheDocument();
 
-    expect(modal).toHaveAttribute('data-open', 'true');
+    await userEvent.click(screen.getByTitle('Changer de langue'));
+    expect(screen.queryByTestId('change-language-panel')).not.toBeInTheDocument();
   });
 
   it("s'efface quand la recherche s'ouvre sur un écran tactile, pas sur un grand écran", () => {

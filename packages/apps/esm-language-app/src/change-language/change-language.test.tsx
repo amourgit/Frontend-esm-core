@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { render, screen } from '@testing-library/react';
 import { showSnackbar } from '@egen/ui-kit/internal';
 import { type LoggedInUser, type Session, useSession } from '@egen-civitas/esm-framework';
-import ChangeLanguageModal from './change-language.modal';
+import ChangeLanguagePanel from './change-language-panel.component';
 
 const mockUser = {
   uuid: 'uuid',
@@ -42,7 +42,7 @@ vi.mock('./change-language.resource', () => ({
 const mockUseSession = vi.mocked(useSession);
 const mockShowSnackbar = vi.mocked(showSnackbar);
 
-describe(`Change Language Modal`, () => {
+describe(`Change Language Panel`, () => {
   beforeEach(() => {
     mockUseSession.mockReturnValue({
       authenticated: true,
@@ -53,7 +53,7 @@ describe(`Change Language Modal`, () => {
   });
 
   it('should correctly displays all allowed locales', () => {
-    render(<ChangeLanguageModal close={vi.fn()} />);
+    render(<ChangeLanguagePanel close={vi.fn()} />);
 
     expect(screen.getByRole('radio', { name: /english/i })).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: /français/i })).toBeInTheDocument();
@@ -61,11 +61,11 @@ describe(`Change Language Modal`, () => {
     expect(screen.getByRole('radio', { name: /português/i })).toBeInTheDocument();
   });
 
-  it('should close the modal when the cancel button is clicked', async () => {
+  it('should close the panel when the cancel button is clicked', async () => {
     const user = userEvent.setup();
     const mockClose = vi.fn();
 
-    render(<ChangeLanguageModal close={mockClose} />);
+    render(<ChangeLanguagePanel close={mockClose} />);
 
     await user.click(screen.getByRole('button', { name: /cancel/i }));
     expect(mockClose).toHaveBeenCalled();
@@ -74,7 +74,7 @@ describe(`Change Language Modal`, () => {
   it('should change user locale when the submit button is clicked', async () => {
     const user = userEvent.setup();
 
-    render(<ChangeLanguageModal close={vi.fn()} />);
+    render(<ChangeLanguagePanel close={vi.fn()} />);
 
     expect(screen.getByRole('radio', { name: /français/i })).toBeChecked();
 
@@ -88,7 +88,7 @@ describe(`Change Language Modal`, () => {
     const user = userEvent.setup();
     mockUpdateUserProperties.mockImplementation(() => new Promise(() => {}));
 
-    render(<ChangeLanguageModal close={vi.fn()} />);
+    render(<ChangeLanguagePanel close={vi.fn()} />);
 
     await user.click(screen.getByRole('radio', { name: /english/i }));
     await user.click(screen.getByRole('button', { name: /change/i }));
@@ -97,7 +97,7 @@ describe(`Change Language Modal`, () => {
   });
 
   it('should display the "Save as my default language" checkbox checked by default', () => {
-    render(<ChangeLanguageModal close={vi.fn()} />);
+    render(<ChangeLanguagePanel close={vi.fn()} />);
 
     const checkbox = screen.getByRole('checkbox', { name: /Save as my default language/i });
     expect(checkbox).toBeChecked();
@@ -106,7 +106,7 @@ describe(`Change Language Modal`, () => {
   it('should call updateSessionLocale when checkbox is unchecked and user changes locale', async () => {
     const user = userEvent.setup();
 
-    render(<ChangeLanguageModal close={vi.fn()} />);
+    render(<ChangeLanguagePanel close={vi.fn()} />);
 
     // Uncheck the checkbox to only update session locale
     const checkbox = screen.getByRole('checkbox', { name: /Save as my default language/i });
@@ -121,7 +121,7 @@ describe(`Change Language Modal`, () => {
   });
 
   it('should disable submit button when selected locale is same as current locale', () => {
-    render(<ChangeLanguageModal close={vi.fn()} />);
+    render(<ChangeLanguagePanel close={vi.fn()} />);
 
     const submitButton = screen.getByRole('button', { name: /change/i });
     expect(submitButton).toBeDisabled();
@@ -132,7 +132,7 @@ describe(`Change Language Modal`, () => {
     mockUpdateUserProperties.mockClear();
     mockUpdateSessionLocale.mockClear();
 
-    render(<ChangeLanguageModal close={vi.fn()} />);
+    render(<ChangeLanguagePanel close={vi.fn()} />);
 
     await user.click(screen.getByRole('checkbox'));
     await user.click(screen.getByRole('radio', { name: /english/i }));
@@ -148,7 +148,7 @@ describe(`Change Language Modal`, () => {
     mockUpdateUserProperties.mockReset();
     mockUpdateUserProperties.mockRejectedValueOnce(new Error('Network down'));
 
-    render(<ChangeLanguageModal close={vi.fn()} />);
+    render(<ChangeLanguagePanel close={vi.fn()} />);
 
     await user.click(screen.getByRole('radio', { name: /english/i }));
     await user.click(screen.getByRole('button', { name: /change/i }));
