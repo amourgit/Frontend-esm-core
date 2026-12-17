@@ -496,13 +496,6 @@ html[data-public-route='true'] #egen-scroll-region {
   margin: 1.5rem 0;
 }
 
-#egen-page-background-container {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-}
-
 #egen-scroll-region {
   grid-area: appRoots;
   display: flex;
@@ -619,6 +612,15 @@ html[data-workbench-resizing] {
   overflow: visible;
 }
 
+/* Ancien conteneur de fond : plus rien n'y est monté (voir `page.fond`), mais le HTML du shell reste inchangé
+   jusqu'à l'étape 5 ; vide, il doit rester hors de la grille. */
+#egen-page-background-container {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
 /*
  * Transition (étape 4 de docs/SUIVI-SHELL-REGIONS.md) : l'ossature par défaut (région `page`) est SUPERPOSÉE à la
  * grille historique, sans la modifier. Elle ne capte aucun clic (seuls les éléments posés dans ses régions le font) ;
@@ -632,6 +634,25 @@ html[data-workbench-resizing] {
 }
 #egen-regions-root [data-element-id] {
   pointer-events: auto;
+}
+/*
+ * Fonds de page : région `page.fond`, racine sans parent tant que la grille historique existe (un enfant de
+ * `page` passerait AU-DESSUS des apps). `!important` : le moteur de régions pose `position: relative` en ligne.
+ */
+#egen-regions-root > [data-region-id='page.fond'] {
+  position: fixed !important;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+#egen-regions-root [data-region-id='page.fond'] > [data-element-id] {
+  pointer-events: none;
+}
+/* Le niveau le plus haut qui affiche quelque chose recouvre les autres, qui cessent alors de dessiner.
+   Un niveau masqué (`aria-hidden`, posé par le moteur de régions) ne recouvre rien. */
+[data-region-id='page.fond']
+  > [data-element-id]:has(~ [data-element-id]:not([aria-hidden='true']) [data-page-background]) {
+  display: none !important;
 }
 [data-region-id='page.pied'] {
   width: 100%;

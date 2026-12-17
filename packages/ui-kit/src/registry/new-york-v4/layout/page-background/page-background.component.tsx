@@ -1,7 +1,7 @@
 /** @category Page Background */
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { usePageBackground } from './page-background.context';
-import { claimPageBackground, releasePageBackground } from './page-background.store';
+import { claimPageBackground, releasePageBackground, type PageBackgroundLevel } from './page-background.store';
 import { cn } from 'cn';
 import { hexWithAlpha, useThemePalette } from './theme-palette';
 
@@ -15,7 +15,12 @@ const FALLBACK_GLOW_ACCENT = '#14b8a6';
  * est désormais la couleur de base du thème, comme dans tout projet.
  */
 export function AnimatedHomeBackground({ className }: { className?: string }) {
-  return <div className={cn('fixed inset-0 w-full h-full pointer-events-none z-0 bg-background', className)} />;
+  return (
+    <div
+      data-page-background
+      className={cn('fixed inset-0 w-full h-full pointer-events-none z-0 bg-background', className)}
+    />
+  );
 }
 
 export interface DefaultBackgroundProps {
@@ -100,6 +105,7 @@ export function DefaultPageBackground({
 
   return (
     <div
+      data-page-background
       className={cn(
         'fixed inset-0 pointer-events-none overflow-hidden z-0 select-none',
         !className?.includes('bg-') && 'bg-background',
@@ -195,6 +201,8 @@ export interface PageBackgroundProps extends DefaultBackgroundProps {
    * (`useMemo`) si le parent se re-rend fréquemment.
    */
   customComponent?: React.ReactNode;
+  /** `app` : défaut d'une app entière (posé à sa racine). `page` (défaut) : recouvre celui de l'app. */
+  level?: PageBackgroundLevel;
 }
 
 export interface GlobalPageBackgroundProps {
@@ -203,6 +211,8 @@ export interface GlobalPageBackgroundProps {
    * historique) affiche l'aplat `--background` du thème, `'none'` ne rend rien.
    */
   fallback?: 'animated' | 'none';
+  /** Ne rend que les déclarations de ce niveau. Absent : la plus forte. */
+  level?: PageBackgroundLevel;
 }
 
 /**
@@ -210,11 +220,13 @@ export interface GlobalPageBackgroundProps {
  * fois — c'est le shell qui le fait (voir `renderPageBackground`). Il lit le
  * store global renseigné par `<PageBackground>`, depuis n'importe quelle app. */ export function GlobalPageBackground({
   fallback = 'animated',
+  level,
 }: GlobalPageBackgroundProps = {}) {
-  const { config } = usePageBackground();
+  const { config } = usePageBackground(level);
   if (config?.customComponent) {
     return (
       <div
+        data-page-background
         className={cn(
           'fixed inset-0 pointer-events-none overflow-hidden z-0 select-none bg-background',
           config.className,
@@ -259,6 +271,13 @@ export interface GlobalPageBackgroundProps {
  *   );
  * }
  */
+const PROBE_STYLE: React.CSSProperties = {
+  position: 'absolute',
+  width: 1,
+  height: 1,
+  visibility: 'hidden',
+};
+
 export function PageBackground({
   customComponent,
   imageSrc,
@@ -273,29 +292,50 @@ export function PageBackground({
   showDarkWash,
   accent,
   children,
+  level = 'page',
 }: PageBackgroundProps) {
   // Identité de cette page : permet de ne libérer que SON fond au démontage.
   const owner = useRef<object>({});
 
-  // Déclare / met à jour le fond. Pas de libération ici : un simple changement
-  // de props ne doit pas faire repasser par le fond par défaut (clignotement).
+  // Une page gardée en mémoire mais masquée ne doit pas imposer son fond : un repère de 1 px
+  // perd sa taille dès qu'un ancêtre passe en `display: none`.
+  const probe = useRef<HTMLSpanElement>(null);
+  const [shown, setShown] = useState(true);
   useEffect(() => {
-    claimPageBackground(owner.current, {
-      customComponent,
-      imageSrc,
-      imageAlt,
-      imageFit,
-      className,
-      imageClassName,
-      overlayClassName,
-      glowClassName,
-      showAtmosphere,
-      showGlow,
-      showDarkWash,
-      accent,
-      children,
-    });
+    if (!probe.current || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver((entries) => setShown(entries[entries.length - 1].contentRect.width > 0));
+    observer.observe(probe.current);
+    return () => observer.disconnect();
+  }, []);
+
+  // Déclare / met à jour le fond. Pas de libération à chaque mise à jour : la déclaration garde sa place.
+  useEffect(() => {
+    if (!shown) {
+      releasePageBackground(owner.current);
+      return;
+    }
+    claimPageBackground(
+      owner.current,
+      {
+        customComponent,
+        imageSrc,
+        imageAlt,
+        imageFit,
+        className,
+        imageClassName,
+        overlayClassName,
+        glowClassName,
+        showAtmosphere,
+        showGlow,
+        showDarkWash,
+        accent,
+        children,
+      },
+      level,
+    );
   }, [
+    shown,
+    level,
     customComponent,
     imageSrc,
     imageAlt,
@@ -317,7 +357,7 @@ export function PageBackground({
     return () => releasePageBackground(id);
   }, []);
 
-  return null;
+  return <span ref={probe} aria-hidden="true" style={PROBE_STYLE} />;
 }
 
 /* ============================================================================
@@ -329,8 +369,8 @@ export function PageBackground({
  *
  *  1. INSTALLATION
  *  ----------------------------------------------------------------------
- *  Rien à monter côté app : le shell héberge l'unique rendu global de
- *  l'arrière-plan (`renderPageBackground`, conteneur `#egen-page-background-container`)
+ *  Rien à monter côté app : la racine des régions du shell place le rendu
+ *  dans la région `page.fond` (voir docs/SUIVI-SHELL-REGIONS.md)
  *  et l'état est un store global (@egen-civitas/esm-state) partagé entre toutes
  *  les racines React des apps. S'assurer seulement que le preset Tailwind du
  *  framework est importé (voir @egen-civitas/tailwind-preset) :
@@ -375,10 +415,10 @@ export function PageBackground({
  *      );
  *    }
  *
- *  <PageBackground> ne rend rien lui-même : il s'enregistre auprès du store
- *  global au montage et restaure le fond par défaut au démontage — donc
- *  UNE SEULE instance active à la fois, celle de la page actuellement
- *  affichée.
+ *  <PageBackground> ne rend rien de visible : il s'enregistre auprès du store
+ *  global au montage et restaure le fond par défaut au démontage — celui
+ *  qu'il recouvrait. Deux niveaux : level="app" (racine d'une app) et
+ *  level="page" (défaut), qui le recouvre.
  *
  *  3. SURCHARGE TOTALE PAR UN COMPOSANT CUSTOM
  *  ----------------------------------------------------------------------

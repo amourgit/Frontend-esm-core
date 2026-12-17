@@ -4,6 +4,9 @@ import { createRoot } from 'react-dom/client';
 import { GlobalPageBackground } from './page-background.component';
 
 /**
+ * @deprecated Le shell rend désormais les fonds dans la région `page.fond` (voir `RegionsRoot`). Conservé
+ * pour les hôtes sans arbre de régions (tests, bancs d'essai).
+ *
  * Démarre l'hôte de rendu de l'arrière-plan global de page. À utiliser
  * uniquement par le shell (une seule fois) ; les apps déclarent leur fond avec
  * `<PageBackground>`.

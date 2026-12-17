@@ -30,7 +30,7 @@ async function unmount(entry: { root: Root; host: HTMLElement }) {
 
 afterEach(async () => {
   for (const m of mounted.splice(0)) await unmount(m);
-  pageBackgroundStore.setState({ config: null, owner: null });
+  pageBackgroundStore.setState({ config: null, entries: [] });
 });
 
 describe('page-background : store global partagé entre racines React', () => {

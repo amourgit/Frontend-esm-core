@@ -139,3 +139,42 @@ Un utilisateur ouvre `/notes`, passe à `/agenda`, revient, puis recharge.
 - Hors mode édition, un brouillon de régions n'est **pas** appliqué à l'affichage (comportement voulu) : les tests de rendu
   doivent activer `setEditMode(true)`.
 - Un jeton GitHub partagé en clair est à révoquer ; ne jamais l'écrire dans un fichier ni un commit.
+
+## Fonds de page : la région `page.fond`
+
+Le fond n'est pas un service hors arbre : c'est une région, proposée par `esm-layout-app` comme le reste de l'ossature.
+Elle est **sans parent** tant que la grille historique existe (un enfant de `page`, superposée à la grille, passerait
+au-dessus des apps). À l'étape 5, elle reçoit `"parent": "page"`.
+
+Chaque niveau est un élément ; le plus haut `order` qui affiche quelque chose recouvre les autres, et le quitter fait
+réapparaître celui du dessous.
+
+| order | Niveau | Comment le déclarer |
+|---|---|---|
+| — | système | rien : `--background` du thème |
+| 0 | système animé | placer `egen-fond-mesh-gradient` ou `egen-fond-glass-tiles` dans `page.fond` |
+| 10 | app (code) | `<PageBackground level="app">` à la racine de l'app |
+| 20 | page (déclaratif) | extension d'une app avec `meta.region` et une règle de route |
+| 30 | page (code) | `<PageBackground>` |
+
+Fond animé pour toutes les apps, dans le `routes.json` d'une app de déploiement (l'organisation et l'utilisateur
+peuvent faire de même par leurs couches de régions) :
+
+```json
+"regions": {
+  "elements": {
+    "egen-fond-mesh-gradient": { "parent": "page.fond", "order": 0, "props": { "preset": "silk" } }
+  }
+}
+```
+
+Fond d'une extension pour certaines routes seulement :
+
+```json
+"meta": { "region": { "parent": "page.fond", "order": 20, "visibility": { "rule": { "route": "/annuaire*" } } } }
+```
+
+L'élément doit porter l'attribut `data-page-background` sur sa racine (c'est lui qui masque les niveaux inférieurs)
+et se positionner en `fixed; inset: 0`. Un fond interactif utilise `pointerScope="window"` : la région ne capte aucun clic.
+La page de connexion garde son propre réglage de fond (configuration de `esm-login-app`).
+À l’étape 5, retirer aussi le conteneur vide `#egen-page-background-container` d’`index.ejs`.

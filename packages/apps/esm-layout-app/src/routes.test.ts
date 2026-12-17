@@ -14,7 +14,7 @@ describe('ossature par défaut de la page', () => {
     expect(Object.keys(clean.regions).sort()).toEqual(Object.keys(regions).sort());
   });
 
-  it('forme un arbre unique enraciné en `page` : parents existants, aucun cycle', () => {
+  it('forme un arbre enraciné en `page` (et `page.fond`, derrière les apps) : parents existants, aucun cycle', () => {
     for (const [id, node] of Object.entries(regions)) {
       if (id === 'page') {
         expect(node.parent).toBeUndefined();
@@ -22,13 +22,14 @@ describe('ossature par défaut de la page', () => {
       }
       const seen = new Set<string>();
       let current: string | undefined = id;
-      while (current && current !== 'page') {
+      // `page.fond` reste sans parent tant que la grille historique existe (voir docs/SUIVI-SHELL-REGIONS.md).
+      while (current && current !== 'page' && current !== 'page.fond') {
         expect(seen.has(current), `cycle en ${current}`).toBe(false);
         seen.add(current);
         current = regions[current]?.parent;
         expect(current, `parent manquant pour ${id}`).toBeDefined();
       }
-      expect(current).toBe('page');
+      expect(['page', 'page.fond']).toContain(current);
     }
   });
 

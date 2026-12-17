@@ -3,7 +3,7 @@
   "totals": {
     "apps": 28,
     "pages": 18,
-    "extensions": 80,
+    "extensions": 82,
     "modals": 3,
     "slots": 20
   },
@@ -846,7 +846,22 @@
     "@egen/esm-layout-app": {
       "dir": "esm-layout-app",
       "pages": [],
-      "extensions": [],
+      "extensions": [
+        {
+          "name": "egen-fond-mesh-gradient",
+          "component": "meshGradientBackground",
+          "meta": {
+            "region": {}
+          }
+        },
+        {
+          "name": "egen-fond-glass-tiles",
+          "component": "glassTilesBackground",
+          "meta": {
+            "region": {}
+          }
+        }
+      ],
       "modals": []
     },
     "@egen/esm-login-app": {

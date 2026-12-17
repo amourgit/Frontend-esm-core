@@ -9,7 +9,6 @@ import { TabsContent } from '../components/ui/animated-tabs.component';
 import { TabbedViewLayout } from '../components/layout/tabbed-view-layout.component';
 import { AudienceSwitch } from '../audience/audience-switch.component';
 import { type AudienceFilter, isAudienceFilter, matchesAudience } from '../audience/audience';
-import { InformationsBackground } from './informations-background.component';
 import { AnnouncementsView } from '../announcements/announcements-view.component';
 import { ALL_ANNOUNCEMENTS } from '../announcements/announcements-data';
 import { EventsSection } from '../events/events-section.component';
@@ -91,7 +90,6 @@ export function InformationsPage({ initialTab = 'news', onShowNotification }: In
 
   return (
     <>
-      <InformationsBackground />
       <TabbedViewLayout
         activeTab={activeTab}
         onTabChange={(value, option) => handleTabChange(value, option?.path ?? `${BASE_PATH}/${value}`)}

@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "license": "MPL-2.0",
-  "description": "Ossature par défaut de la page : l'arbre de régions (haut, corps, bas, pied) que les apps remplissent. Aucun composant, uniquement une composition déclarative de rang le plus bas, surchargeable",
+  "description": "Ossature par défaut de la page : l'arbre de régions (haut, corps, bas, pied) que les apps remplissent. Une composition déclarative de rang le plus bas, surchargeable, et des fonds prêts à poser dans page.fond",
   "browser": "dist/egen-esm-layout-app.js",
   "main": "src/index.ts",
   "source": true,
