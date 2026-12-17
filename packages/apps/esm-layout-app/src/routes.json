@@ -1,0 +1,164 @@
+{
+  "$schema": "https://egen.alpha.vercel.com/routes.schema.json",
+  "regionsRank": -10,
+  "regions": {
+    "regions": {
+      "page": {
+        "layout": {
+          "mode": "flex",
+          "direction": "column"
+        },
+        "size": {
+          "minHeight": "0"
+        }
+      },
+      "page.haut": {
+        "parent": "page",
+        "order": 10,
+        "rules": {
+          "keep": true
+        },
+        "layout": {
+          "mode": "flex",
+          "direction": "column"
+        },
+        "size": {
+          "shrink": 0
+        }
+      },
+      "page.corps": {
+        "parent": "page",
+        "order": 20,
+        "rules": {
+          "keep": true
+        },
+        "layout": {
+          "mode": "flex",
+          "direction": "row"
+        },
+        "size": {
+          "grow": 1,
+          "minHeight": "0"
+        }
+      },
+      "page.bas": {
+        "parent": "page",
+        "order": 30,
+        "rules": {
+          "keep": true
+        },
+        "layout": {
+          "mode": "flex",
+          "direction": "column"
+        },
+        "size": {
+          "shrink": 0
+        }
+      },
+      "page.pied": {
+        "parent": "page",
+        "order": 40,
+        "rules": {
+          "keep": true
+        },
+        "layout": {
+          "mode": "flex",
+          "direction": "column"
+        },
+        "size": {
+          "shrink": 0
+        }
+      },
+      "page.rail-gauche": {
+        "parent": "page.corps",
+        "order": 10,
+        "rules": {
+          "keep": true
+        },
+        "layout": {
+          "mode": "flex",
+          "direction": "column"
+        },
+        "size": {
+          "shrink": 0
+        }
+      },
+      "page.zone-gauche": {
+        "parent": "page.corps",
+        "order": 20,
+        "rules": {
+          "keep": true
+        },
+        "layout": {
+          "mode": "flex",
+          "direction": "column"
+        },
+        "size": {
+          "shrink": 0
+        }
+      },
+      "page.principal": {
+        "parent": "page.corps",
+        "order": 30,
+        "rules": {
+          "keep": true
+        },
+        "layout": {
+          "mode": "flex",
+          "direction": "column"
+        },
+        "size": {
+          "grow": 1,
+          "minWidth": "0",
+          "minHeight": "0"
+        },
+        "behavior": {
+          "overflow": "auto"
+        }
+      },
+      "page.espace-travail": {
+        "parent": "page.corps",
+        "order": 40,
+        "rules": {
+          "keep": true
+        },
+        "layout": {
+          "mode": "flex",
+          "direction": "column"
+        },
+        "size": {
+          "shrink": 0
+        }
+      },
+      "page.zone-droite": {
+        "parent": "page.corps",
+        "order": 50,
+        "rules": {
+          "keep": true
+        },
+        "layout": {
+          "mode": "flex",
+          "direction": "column"
+        },
+        "size": {
+          "shrink": 0
+        }
+      },
+      "page.rail-droite": {
+        "parent": "page.corps",
+        "order": 60,
+        "rules": {
+          "keep": true
+        },
+        "layout": {
+          "mode": "flex",
+          "direction": "column"
+        },
+        "size": {
+          "shrink": 0
+        }
+      }
+    }
+  },
+  "pages": []
+}

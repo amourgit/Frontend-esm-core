@@ -54,6 +54,7 @@ du §1).
     "esm-clock-app":              { "category": "A", "platforms": ["web", "android", "ios"], "requiredCapabilities": [] },
     "esm-devtools-app":           { "category": "D", "platforms": ["web"],                   "requiredCapabilities": [] },
     "esm-footer-app":             { "category": "B", "platforms": ["web", "android", "ios"], "requiredCapabilities": [] },
+    "esm-layout-app":             { "category": "B", "platforms": ["web", "android", "ios"], "requiredCapabilities": [] },
     "esm-help-menu-app":          { "category": "B", "platforms": ["web", "android", "ios"], "requiredCapabilities": [] },
     "esm-home-app":               { "category": "B", "platforms": ["web", "android", "ios"], "requiredCapabilities": [] },
     "esm-implementer-tools-app":  { "category": "D", "platforms": ["web"],                   "requiredCapabilities": [] },
