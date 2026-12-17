@@ -350,6 +350,17 @@ function startOidcSessionWatchdog(provider: OidcProviderConfig, intervalMs: numb
 
 let _sessionFetchIntercepted = false;
 
+/** Mémorise la langue choisie (valable pour la session OIDC locale). `false` si ce n'est pas une locale. */
+function rememberLocale(locale: unknown): boolean {
+  if (typeof locale !== 'string' || !locale) return false;
+  try {
+    window.localStorage.setItem(LOCALE_STORAGE_KEY, locale);
+  } catch {
+    // stockage indisponible : la langue reste valable jusqu'au rechargement
+  }
+  return true;
+}
+
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
@@ -406,18 +417,20 @@ export function interceptOidcSessionFetch(provider: OidcProviderConfig): void {
       }
 
       // POST /session { locale } (changement de langue) : on mémorise le choix.
-      if (method === 'POST') {
-        const locale = (await readJsonBody(input, init))?.locale;
-        if (typeof locale === 'string' && locale) {
-          try {
-            window.localStorage.setItem(LOCALE_STORAGE_KEY, locale);
-          } catch {
-            // stockage indisponible : la langue reste valable jusqu'au rechargement
-          }
-        }
-      }
+      if (method === 'POST') rememberLocale((await readJsonBody(input, init))?.locale);
 
       return jsonResponse(await currentOidcSession(provider));
+    }
+
+    // POST /user/<uuid> { userProperties: { defaultLocale } } : c'est ce qu'envoie le modal de langue (case « langue par
+    // défaut », cochée d'office). Sans backend, rien ne le retient : on le mémorise ici, comme POST /session, sinon la
+    // langue retombe sur celle du jeton (« fr ») au rechargement.
+    const userUpdate = method === 'POST' ? /\/user\/([^/?#]+)\/?(?:[?#].*)?$/.exec(url) : null;
+    if (userUpdate) {
+      const userProperties = (await readJsonBody(input, init))?.userProperties as Record<string, unknown> | undefined;
+      if (userProperties && rememberLocale(userProperties.defaultLocale)) {
+        return jsonResponse({ uuid: decodeURIComponent(userUpdate[1]), userProperties });
+      }
     }
 
     return originalFetch(input, init);
