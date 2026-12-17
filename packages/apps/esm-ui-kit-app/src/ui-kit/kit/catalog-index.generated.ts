@@ -339,71 +339,73 @@ import catalogEntry331 from '../catalog/internal/sidebar-menu-action/index';
 import catalogEntry332 from '../catalog/internal/sidebar-menu-badge/index';
 import catalogEntry333 from '../catalog/internal/sidebar-menu-collapsible/index';
 import catalogEntry334 from '../catalog/internal/sidebar-menu-sub/index';
-import catalogEntry335 from '../catalog/loading/loading-glass-logo/index';
-import catalogEntry336 from '../catalog/media/coin-rack-selector/index';
-import catalogEntry337 from '../catalog/media/hero-carousel/index';
-import catalogEntry338 from '../catalog/navigation/staggered-dropdown/index';
-import catalogEntry339 from '../catalog/ui/accordion/index';
-import catalogEntry340 from '../catalog/ui/alert/index';
-import catalogEntry341 from '../catalog/ui/alert-dialog/index';
-import catalogEntry342 from '../catalog/ui/aspect-ratio/index';
-import catalogEntry343 from '../catalog/ui/attachment/index';
-import catalogEntry344 from '../catalog/ui/avatar/index';
-import catalogEntry345 from '../catalog/ui/badge/index';
-import catalogEntry346 from '../catalog/ui/breadcrumb/index';
-import catalogEntry347 from '../catalog/ui/bubble/index';
-import catalogEntry348 from '../catalog/ui/button/index';
-import catalogEntry349 from '../catalog/ui/button-group/index';
-import catalogEntry350 from '../catalog/ui/calendar/index';
-import catalogEntry351 from '../catalog/ui/card/index';
-import catalogEntry352 from '../catalog/ui/chart/index';
-import catalogEntry353 from '../catalog/ui/checkbox/index';
-import catalogEntry354 from '../catalog/ui/collapsible/index';
-import catalogEntry355 from '../catalog/ui/combobox/index';
-import catalogEntry356 from '../catalog/ui/command/index';
-import catalogEntry357 from '../catalog/ui/context-menu/index';
-import catalogEntry358 from '../catalog/ui/dialog/index';
-import catalogEntry359 from '../catalog/ui/direction/index';
-import catalogEntry360 from '../catalog/ui/drawer/index';
-import catalogEntry361 from '../catalog/ui/dropdown-menu/index';
-import catalogEntry362 from '../catalog/ui/empty/index';
-import catalogEntry363 from '../catalog/ui/field/index';
-import catalogEntry364 from '../catalog/ui/hover-card/index';
-import catalogEntry365 from '../catalog/ui/input/index';
-import catalogEntry366 from '../catalog/ui/input-group/index';
-import catalogEntry367 from '../catalog/ui/input-otp/index';
-import catalogEntry368 from '../catalog/ui/item/index';
-import catalogEntry369 from '../catalog/ui/kbd/index';
-import catalogEntry370 from '../catalog/ui/label/index';
-import catalogEntry371 from '../catalog/ui/marker/index';
-import catalogEntry372 from '../catalog/ui/menubar/index';
-import catalogEntry373 from '../catalog/ui/message/index';
-import catalogEntry374 from '../catalog/ui/message-scroller/index';
-import catalogEntry375 from '../catalog/ui/native-select/index';
-import catalogEntry376 from '../catalog/ui/navigation-menu/index';
-import catalogEntry377 from '../catalog/ui/pagination/index';
-import catalogEntry378 from '../catalog/ui/popover/index';
-import catalogEntry379 from '../catalog/ui/progress/index';
-import catalogEntry380 from '../catalog/ui/radio-group/index';
-import catalogEntry381 from '../catalog/ui/resizable/index';
-import catalogEntry382 from '../catalog/ui/scroll-area/index';
-import catalogEntry383 from '../catalog/ui/select/index';
-import catalogEntry384 from '../catalog/ui/separator/index';
-import catalogEntry385 from '../catalog/ui/sheet/index';
-import catalogEntry386 from '../catalog/ui/sidebar/index';
-import catalogEntry387 from '../catalog/ui/skeleton/index';
-import catalogEntry388 from '../catalog/ui/slider/index';
-import catalogEntry389 from '../catalog/ui/sonner/index';
-import catalogEntry390 from '../catalog/ui/spinner/index';
-import catalogEntry391 from '../catalog/ui/switch/index';
-import catalogEntry392 from '../catalog/ui/table/index';
-import catalogEntry393 from '../catalog/ui/tabs/index';
-import catalogEntry394 from '../catalog/ui/tabs-contour-dome/index';
-import catalogEntry395 from '../catalog/ui/tabs-icon-expand/index';
-import catalogEntry396 from '../catalog/ui/textarea/index';
-import catalogEntry397 from '../catalog/ui/toggle/index';
-import catalogEntry398 from '../catalog/ui/toggle-group/index';
-import catalogEntry399 from '../catalog/ui/tooltip/index';
+import catalogEntry335 from '../catalog/layout/glass-tiles/index';
+import catalogEntry336 from '../catalog/layout/mesh-gradient/index';
+import catalogEntry337 from '../catalog/loading/loading-glass-logo/index';
+import catalogEntry338 from '../catalog/media/coin-rack-selector/index';
+import catalogEntry339 from '../catalog/media/hero-carousel/index';
+import catalogEntry340 from '../catalog/navigation/staggered-dropdown/index';
+import catalogEntry341 from '../catalog/ui/accordion/index';
+import catalogEntry342 from '../catalog/ui/alert/index';
+import catalogEntry343 from '../catalog/ui/alert-dialog/index';
+import catalogEntry344 from '../catalog/ui/aspect-ratio/index';
+import catalogEntry345 from '../catalog/ui/attachment/index';
+import catalogEntry346 from '../catalog/ui/avatar/index';
+import catalogEntry347 from '../catalog/ui/badge/index';
+import catalogEntry348 from '../catalog/ui/breadcrumb/index';
+import catalogEntry349 from '../catalog/ui/bubble/index';
+import catalogEntry350 from '../catalog/ui/button/index';
+import catalogEntry351 from '../catalog/ui/button-group/index';
+import catalogEntry352 from '../catalog/ui/calendar/index';
+import catalogEntry353 from '../catalog/ui/card/index';
+import catalogEntry354 from '../catalog/ui/chart/index';
+import catalogEntry355 from '../catalog/ui/checkbox/index';
+import catalogEntry356 from '../catalog/ui/collapsible/index';
+import catalogEntry357 from '../catalog/ui/combobox/index';
+import catalogEntry358 from '../catalog/ui/command/index';
+import catalogEntry359 from '../catalog/ui/context-menu/index';
+import catalogEntry360 from '../catalog/ui/dialog/index';
+import catalogEntry361 from '../catalog/ui/direction/index';
+import catalogEntry362 from '../catalog/ui/drawer/index';
+import catalogEntry363 from '../catalog/ui/dropdown-menu/index';
+import catalogEntry364 from '../catalog/ui/empty/index';
+import catalogEntry365 from '../catalog/ui/field/index';
+import catalogEntry366 from '../catalog/ui/hover-card/index';
+import catalogEntry367 from '../catalog/ui/input/index';
+import catalogEntry368 from '../catalog/ui/input-group/index';
+import catalogEntry369 from '../catalog/ui/input-otp/index';
+import catalogEntry370 from '../catalog/ui/item/index';
+import catalogEntry371 from '../catalog/ui/kbd/index';
+import catalogEntry372 from '../catalog/ui/label/index';
+import catalogEntry373 from '../catalog/ui/marker/index';
+import catalogEntry374 from '../catalog/ui/menubar/index';
+import catalogEntry375 from '../catalog/ui/message/index';
+import catalogEntry376 from '../catalog/ui/message-scroller/index';
+import catalogEntry377 from '../catalog/ui/native-select/index';
+import catalogEntry378 from '../catalog/ui/navigation-menu/index';
+import catalogEntry379 from '../catalog/ui/pagination/index';
+import catalogEntry380 from '../catalog/ui/popover/index';
+import catalogEntry381 from '../catalog/ui/progress/index';
+import catalogEntry382 from '../catalog/ui/radio-group/index';
+import catalogEntry383 from '../catalog/ui/resizable/index';
+import catalogEntry384 from '../catalog/ui/scroll-area/index';
+import catalogEntry385 from '../catalog/ui/select/index';
+import catalogEntry386 from '../catalog/ui/separator/index';
+import catalogEntry387 from '../catalog/ui/sheet/index';
+import catalogEntry388 from '../catalog/ui/sidebar/index';
+import catalogEntry389 from '../catalog/ui/skeleton/index';
+import catalogEntry390 from '../catalog/ui/slider/index';
+import catalogEntry391 from '../catalog/ui/sonner/index';
+import catalogEntry392 from '../catalog/ui/spinner/index';
+import catalogEntry393 from '../catalog/ui/switch/index';
+import catalogEntry394 from '../catalog/ui/table/index';
+import catalogEntry395 from '../catalog/ui/tabs/index';
+import catalogEntry396 from '../catalog/ui/tabs-contour-dome/index';
+import catalogEntry397 from '../catalog/ui/tabs-icon-expand/index';
+import catalogEntry398 from '../catalog/ui/textarea/index';
+import catalogEntry399 from '../catalog/ui/toggle/index';
+import catalogEntry400 from '../catalog/ui/toggle-group/index';
+import catalogEntry401 from '../catalog/ui/tooltip/index';
 
 export interface UiKitCatalogModule {
   category: string;
@@ -746,69 +748,71 @@ export const uiKitCatalogModules: UiKitCatalogModule[] = [
   { category: 'internal', entry: catalogEntry332 }, // sidebar-menu-badge
   { category: 'internal', entry: catalogEntry333 }, // sidebar-menu-collapsible
   { category: 'internal', entry: catalogEntry334 }, // sidebar-menu-sub
-  { category: 'loading', entry: catalogEntry335 }, // loading-glass-logo
-  { category: 'media', entry: catalogEntry336 }, // coin-rack-selector
-  { category: 'media', entry: catalogEntry337 }, // hero-carousel
-  { category: 'navigation', entry: catalogEntry338 }, // staggered-dropdown
-  { category: 'ui', entry: catalogEntry339 }, // accordion
-  { category: 'ui', entry: catalogEntry340 }, // alert
-  { category: 'ui', entry: catalogEntry341 }, // alert-dialog
-  { category: 'ui', entry: catalogEntry342 }, // aspect-ratio
-  { category: 'ui', entry: catalogEntry343 }, // attachment
-  { category: 'ui', entry: catalogEntry344 }, // avatar
-  { category: 'ui', entry: catalogEntry345 }, // badge
-  { category: 'ui', entry: catalogEntry346 }, // breadcrumb
-  { category: 'ui', entry: catalogEntry347 }, // bubble
-  { category: 'ui', entry: catalogEntry348 }, // button
-  { category: 'ui', entry: catalogEntry349 }, // button-group
-  { category: 'ui', entry: catalogEntry350 }, // calendar
-  { category: 'ui', entry: catalogEntry351 }, // card
-  { category: 'ui', entry: catalogEntry352 }, // chart
-  { category: 'ui', entry: catalogEntry353 }, // checkbox
-  { category: 'ui', entry: catalogEntry354 }, // collapsible
-  { category: 'ui', entry: catalogEntry355 }, // combobox
-  { category: 'ui', entry: catalogEntry356 }, // command
-  { category: 'ui', entry: catalogEntry357 }, // context-menu
-  { category: 'ui', entry: catalogEntry358 }, // dialog
-  { category: 'ui', entry: catalogEntry359 }, // direction
-  { category: 'ui', entry: catalogEntry360 }, // drawer
-  { category: 'ui', entry: catalogEntry361 }, // dropdown-menu
-  { category: 'ui', entry: catalogEntry362 }, // empty
-  { category: 'ui', entry: catalogEntry363 }, // field
-  { category: 'ui', entry: catalogEntry364 }, // hover-card
-  { category: 'ui', entry: catalogEntry365 }, // input
-  { category: 'ui', entry: catalogEntry366 }, // input-group
-  { category: 'ui', entry: catalogEntry367 }, // input-otp
-  { category: 'ui', entry: catalogEntry368 }, // item
-  { category: 'ui', entry: catalogEntry369 }, // kbd
-  { category: 'ui', entry: catalogEntry370 }, // label
-  { category: 'ui', entry: catalogEntry371 }, // marker
-  { category: 'ui', entry: catalogEntry372 }, // menubar
-  { category: 'ui', entry: catalogEntry373 }, // message
-  { category: 'ui', entry: catalogEntry374 }, // message-scroller
-  { category: 'ui', entry: catalogEntry375 }, // native-select
-  { category: 'ui', entry: catalogEntry376 }, // navigation-menu
-  { category: 'ui', entry: catalogEntry377 }, // pagination
-  { category: 'ui', entry: catalogEntry378 }, // popover
-  { category: 'ui', entry: catalogEntry379 }, // progress
-  { category: 'ui', entry: catalogEntry380 }, // radio-group
-  { category: 'ui', entry: catalogEntry381 }, // resizable
-  { category: 'ui', entry: catalogEntry382 }, // scroll-area
-  { category: 'ui', entry: catalogEntry383 }, // select
-  { category: 'ui', entry: catalogEntry384 }, // separator
-  { category: 'ui', entry: catalogEntry385 }, // sheet
-  { category: 'ui', entry: catalogEntry386 }, // sidebar
-  { category: 'ui', entry: catalogEntry387 }, // skeleton
-  { category: 'ui', entry: catalogEntry388 }, // slider
-  { category: 'ui', entry: catalogEntry389 }, // sonner
-  { category: 'ui', entry: catalogEntry390 }, // spinner
-  { category: 'ui', entry: catalogEntry391 }, // switch
-  { category: 'ui', entry: catalogEntry392 }, // table
-  { category: 'ui', entry: catalogEntry393 }, // tabs
-  { category: 'ui', entry: catalogEntry394 }, // tabs-contour-dome
-  { category: 'ui', entry: catalogEntry395 }, // tabs-icon-expand
-  { category: 'ui', entry: catalogEntry396 }, // textarea
-  { category: 'ui', entry: catalogEntry397 }, // toggle
-  { category: 'ui', entry: catalogEntry398 }, // toggle-group
-  { category: 'ui', entry: catalogEntry399 }, // tooltip
+  { category: 'layout', entry: catalogEntry335 }, // glass-tiles
+  { category: 'layout', entry: catalogEntry336 }, // mesh-gradient
+  { category: 'loading', entry: catalogEntry337 }, // loading-glass-logo
+  { category: 'media', entry: catalogEntry338 }, // coin-rack-selector
+  { category: 'media', entry: catalogEntry339 }, // hero-carousel
+  { category: 'navigation', entry: catalogEntry340 }, // staggered-dropdown
+  { category: 'ui', entry: catalogEntry341 }, // accordion
+  { category: 'ui', entry: catalogEntry342 }, // alert
+  { category: 'ui', entry: catalogEntry343 }, // alert-dialog
+  { category: 'ui', entry: catalogEntry344 }, // aspect-ratio
+  { category: 'ui', entry: catalogEntry345 }, // attachment
+  { category: 'ui', entry: catalogEntry346 }, // avatar
+  { category: 'ui', entry: catalogEntry347 }, // badge
+  { category: 'ui', entry: catalogEntry348 }, // breadcrumb
+  { category: 'ui', entry: catalogEntry349 }, // bubble
+  { category: 'ui', entry: catalogEntry350 }, // button
+  { category: 'ui', entry: catalogEntry351 }, // button-group
+  { category: 'ui', entry: catalogEntry352 }, // calendar
+  { category: 'ui', entry: catalogEntry353 }, // card
+  { category: 'ui', entry: catalogEntry354 }, // chart
+  { category: 'ui', entry: catalogEntry355 }, // checkbox
+  { category: 'ui', entry: catalogEntry356 }, // collapsible
+  { category: 'ui', entry: catalogEntry357 }, // combobox
+  { category: 'ui', entry: catalogEntry358 }, // command
+  { category: 'ui', entry: catalogEntry359 }, // context-menu
+  { category: 'ui', entry: catalogEntry360 }, // dialog
+  { category: 'ui', entry: catalogEntry361 }, // direction
+  { category: 'ui', entry: catalogEntry362 }, // drawer
+  { category: 'ui', entry: catalogEntry363 }, // dropdown-menu
+  { category: 'ui', entry: catalogEntry364 }, // empty
+  { category: 'ui', entry: catalogEntry365 }, // field
+  { category: 'ui', entry: catalogEntry366 }, // hover-card
+  { category: 'ui', entry: catalogEntry367 }, // input
+  { category: 'ui', entry: catalogEntry368 }, // input-group
+  { category: 'ui', entry: catalogEntry369 }, // input-otp
+  { category: 'ui', entry: catalogEntry370 }, // item
+  { category: 'ui', entry: catalogEntry371 }, // kbd
+  { category: 'ui', entry: catalogEntry372 }, // label
+  { category: 'ui', entry: catalogEntry373 }, // marker
+  { category: 'ui', entry: catalogEntry374 }, // menubar
+  { category: 'ui', entry: catalogEntry375 }, // message
+  { category: 'ui', entry: catalogEntry376 }, // message-scroller
+  { category: 'ui', entry: catalogEntry377 }, // native-select
+  { category: 'ui', entry: catalogEntry378 }, // navigation-menu
+  { category: 'ui', entry: catalogEntry379 }, // pagination
+  { category: 'ui', entry: catalogEntry380 }, // popover
+  { category: 'ui', entry: catalogEntry381 }, // progress
+  { category: 'ui', entry: catalogEntry382 }, // radio-group
+  { category: 'ui', entry: catalogEntry383 }, // resizable
+  { category: 'ui', entry: catalogEntry384 }, // scroll-area
+  { category: 'ui', entry: catalogEntry385 }, // select
+  { category: 'ui', entry: catalogEntry386 }, // separator
+  { category: 'ui', entry: catalogEntry387 }, // sheet
+  { category: 'ui', entry: catalogEntry388 }, // sidebar
+  { category: 'ui', entry: catalogEntry389 }, // skeleton
+  { category: 'ui', entry: catalogEntry390 }, // slider
+  { category: 'ui', entry: catalogEntry391 }, // sonner
+  { category: 'ui', entry: catalogEntry392 }, // spinner
+  { category: 'ui', entry: catalogEntry393 }, // switch
+  { category: 'ui', entry: catalogEntry394 }, // table
+  { category: 'ui', entry: catalogEntry395 }, // tabs
+  { category: 'ui', entry: catalogEntry396 }, // tabs-contour-dome
+  { category: 'ui', entry: catalogEntry397 }, // tabs-icon-expand
+  { category: 'ui', entry: catalogEntry398 }, // textarea
+  { category: 'ui', entry: catalogEntry399 }, // toggle
+  { category: 'ui', entry: catalogEntry400 }, // toggle-group
+  { category: 'ui', entry: catalogEntry401 }, // tooltip
 ];
