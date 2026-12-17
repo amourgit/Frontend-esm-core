@@ -2,7 +2,7 @@
  * Synchronise la hauteur réelle des barres du shell avec des variables CSS :
  *
  *  - TopBar  (`#egen-top-nav-app-container`) -> `--egen-navbar-height`
- *  - Footer  (`#egen-footer-app-container`)  -> `--egen-footer-height`
+ *  - Footer  (région `page.pied`, ou à défaut `#egen-footer-app-container`) -> `--egen-footer-height`
  *
  * Pourquoi : la TopBar est une pile de N niveaux déclarés par les apps et
  * le footer une hauteur libre. Les deux conteneurs ont une hauteur automatique
@@ -13,8 +13,13 @@
  * niveau 2 ou un footer « déborde » sur le contenu.
  */
 const BARS = [
-  { id: 'egen-top-nav-app-container', cssVar: '--egen-navbar-height' },
-  { id: 'egen-footer-app-container', cssVar: '--egen-footer-height' },
+  { find: () => document.getElementById('egen-top-nav-app-container'), cssVar: '--egen-navbar-height' },
+  {
+    // Le footer vit dans la région `page.pied` (rendue après le démarrage) ; le conteneur historique sert de repli.
+    find: () => document.querySelector<HTMLElement>("[data-region-id='page.pied']"),
+    fallback: () => document.getElementById('egen-footer-app-container'),
+    cssVar: '--egen-footer-height',
+  },
 ] as const;
 
 function syncHeight(container: HTMLElement, cssVar: string): () => void {
@@ -57,12 +62,37 @@ export function setupLayoutHeightSync(): () => void {
     return () => {};
   }
 
-  const cleanups = BARS.flatMap(({ id, cssVar }) => {
-    const container = document.getElementById(id);
-    return container ? [syncHeight(container, cssVar)] : [];
-  });
+  const cleanups: Array<() => void> = [];
+  const watchers: MutationObserver[] = [];
 
-  return () => cleanups.forEach((cleanup) => cleanup());
+  for (const bar of BARS) {
+    const fallback = 'fallback' in bar ? bar.fallback : undefined;
+    const start = (container: HTMLElement) => cleanups.push(syncHeight(container, bar.cssVar));
+    const found = bar.find();
+    if (found) {
+      start(found);
+    } else if (fallback) {
+      // Pas encore de région : on attend qu'elle apparaisse, et on mesure en attendant le conteneur historique.
+      const legacy = fallback();
+      let stopLegacy = legacy ? syncHeight(legacy, bar.cssVar) : () => {};
+      const watcher = new MutationObserver(() => {
+        const region = bar.find();
+        if (!region) return;
+        watcher.disconnect();
+        stopLegacy();
+        stopLegacy = () => {};
+        start(region);
+      });
+      watcher.observe(document.body, { childList: true, subtree: true });
+      watchers.push(watcher);
+      cleanups.push(() => stopLegacy());
+    }
+  }
+
+  return () => {
+    watchers.forEach((watcher) => watcher.disconnect());
+    cleanups.forEach((cleanup) => cleanup());
+  };
 }
 
 /** @deprecated Conservé pour compatibilité : utiliser `setupLayoutHeightSync`. */

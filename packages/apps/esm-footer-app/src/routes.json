@@ -6,7 +6,7 @@
       "routeRegex": ".*",
       "online": true,
       "offline": true,
-      "containerDomId": "egen-footer-app-container"
+      "region": "page.pied"
     }
   ]
 }

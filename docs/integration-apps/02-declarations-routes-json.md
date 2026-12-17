@@ -49,7 +49,7 @@ Règles et pièges vérifiés :
 - Le schéma exige **exactement un** de `route` / `routeRegex`.
 - ⚠️ `registerApp` accepte une page qui porte `routes` (pluriel) à la place, mais `tryRegisterPage` ne lit que `route`/`routeRegex` : une page avec `routes` seul est **ignorée avec un `console.warn`** (« missing a route »). `routes` n'existe ni dans le type ni dans le schéma. À ne pas utiliser.
 - Plusieurs pages d'une même app sont autorisées ; l'index `<app>-page-<i>` dépend de l'ordre dans le tableau.
-- Exemple réel (Core) : `esm-footer-app` — `{ "component": "root", "routeRegex": "^(?!(?:login|logout|change-password)/?)", "online": true, "offline": true, "containerDomId": "egen-footer-app-container" }`. Il monte donc dans le conteneur du pied de page, et non dans la zone principale.
+- Exemple réel (Core) : `esm-footer-app` — `{ "component": "root", "routeRegex": ".*", "online": true, "offline": true, "region": "page.pied" }`. Il se pose dans la région `page.pied` de l'ossature par défaut (`esm-layout-app`), et non dans la zone principale. `region` remplace `containerDomId` : une chaîne désigne la région parente (un objet porte tous les réglages de placement) ; `lifecycle` (`route`, `kept`, `permanent`) règle sa vie à la navigation.
 
 ## 4. Extensions (`extensions[]`)
 

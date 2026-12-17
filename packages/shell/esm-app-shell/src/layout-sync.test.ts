@@ -1,0 +1,67 @@
+// @vitest-environment happy-dom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { setupLayoutHeightSync } from './layout-sync';
+
+class FakeResizeObserver {
+  constructor(private cb: () => void) {}
+  observe() {
+    this.cb();
+  }
+  disconnect() {}
+}
+
+const heights = new Map<Element, number>();
+let stop = () => {};
+
+const flushFrame = async () => {
+  await new Promise((resolve) => setTimeout(resolve, 30));
+};
+const footerVar = () => document.documentElement.style.getPropertyValue('--egen-footer-height');
+
+beforeEach(() => {
+  vi.stubGlobal('ResizeObserver', FakeResizeObserver);
+  vi.stubGlobal('requestAnimationFrame', (cb: () => void) => setTimeout(cb, 0) as unknown as number);
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+    return { height: heights.get(this) ?? 0 } as DOMRect;
+  });
+});
+
+afterEach(() => {
+  stop();
+  document.body.innerHTML = '';
+  document.documentElement.removeAttribute('style');
+  heights.clear();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+describe('hauteur du footer', () => {
+  it('mesure la région `page.pied` dès qu’elle existe', async () => {
+    stop = setupLayoutHeightSync();
+    const region = document.createElement('div');
+    region.setAttribute('data-region-id', 'page.pied');
+    heights.set(region, 48);
+    document.body.appendChild(region);
+    await flushFrame();
+    await flushFrame();
+    expect(footerVar()).toBe('48px');
+  });
+
+  it('mesure le conteneur historique tant que la région n’est pas là, puis bascule sur elle', async () => {
+    const legacy = document.createElement('div');
+    legacy.id = 'egen-footer-app-container';
+    heights.set(legacy, 20);
+    document.body.appendChild(legacy);
+    stop = setupLayoutHeightSync();
+    await flushFrame();
+    expect(footerVar()).toBe('20px');
+
+    const region = document.createElement('div');
+    region.setAttribute('data-region-id', 'page.pied');
+    heights.set(region, 56);
+    document.body.appendChild(region);
+    await flushFrame();
+    await flushFrame();
+    expect(footerVar()).toBe('56px');
+  });
+});

@@ -466,6 +466,7 @@ html[data-public-route='true'] #egen-apps-container {
 }
 html[data-public-route='true'] #egen-workspaces-container,
 html[data-public-route='true'] #egen-footer-app-container,
+html[data-public-route='true'] [data-region-id='page.pied'],
 html[data-public-route='true'] #egen-rail-left-container,
 html[data-public-route='true'] #egen-rail-right-container,
 html[data-public-route='true'] #egen-zone-left-container,
@@ -617,6 +618,26 @@ html[data-workbench-resizing] {
   overflow: visible;
 }
 
+/*
+ * Transition (étape 4 de docs/SUIVI-SHELL-REGIONS.md) : l'ossature par défaut (région `page`) est SUPERPOSÉE à la
+ * grille historique, sans la modifier. Elle ne capte aucun clic (seuls les éléments posés dans ses régions le font) ;
+ * ce qui y est déplacé (le footer d'abord, dans `page.pied`) garde sa place d'origine. Supprimé à l'étape 5.
+ */
+#egen-regions-root > [data-region-id='page'] {
+  position: fixed;
+  inset: 0;
+  z-index: var(--egen-shell-bar-z-index, 8100);
+  pointer-events: none;
+}
+#egen-regions-root [data-element-id] {
+  pointer-events: auto;
+}
+[data-region-id='page.pied'] {
+  width: 100%;
+  min-width: 0;
+  overflow: visible;
+}
+
 #egen-footer-app-container {
   position: fixed;
   left: 0;
@@ -678,6 +699,7 @@ body {
   #egen-workspaces-container,
   #egen-top-nav-app-container,
   #egen-footer-app-container,
+  [data-region-id='page.pied'],
   #egen-rail-left-container,
   #egen-rail-right-container,
   #egen-zone-left-container,

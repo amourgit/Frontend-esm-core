@@ -61,6 +61,7 @@ html[data-egen-hide-zone-right] #egen-zone-right-container,
 html[data-egen-hide-zone-bottom] #egen-zone-bottom-container,
 html[data-egen-hide-workspaces] #egen-workspaces-container,
 html[data-egen-hide-footer] #egen-footer-app-container,
+html[data-egen-hide-footer] [data-region-id='page.pied'],
 html[data-egen-hide-top-nav] #egen-top-nav-app-container {
   display: none;
 }
