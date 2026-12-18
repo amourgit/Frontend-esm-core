@@ -6,7 +6,10 @@
       "routeRegex": ".*",
       "online": true,
       "offline": true,
-      "region": "page.pied"
+      "region": {
+        "parent": "page.pied",
+        "name": "footer"
+      }
     }
   ]
 }

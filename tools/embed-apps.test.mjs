@@ -138,7 +138,7 @@ test('chargeur : acceptée, sans entrée d’import map ni routes propres ; cont
 test('registry synthétique : page + une extension par contribution APPROUVÉE, bon composant, meta.embed', () => {
   const r = load(fixture([{}]));
   assert.deepEqual(r.embedRegistry.pages, [
-    { component: 'root', route: 'studio', online: true, offline: false, region: 'page.principal' },
+    { component: 'root', route: 'studio', online: true, offline: false, region: { parent: 'page.principal', name: 'civitas-esm-studio-app' } },
   ]);
   const byName = Object.fromEntries(r.embedRegistry.extensions.map((e) => [e.name, e]));
   assert.deepEqual(Object.keys(byName).sort(), ['embed-civitas-esm-studio-app-chip', 'embed-civitas-esm-studio-app-nav', 'embed-civitas-esm-studio-app-rail']);
@@ -518,7 +518,7 @@ test('serve-prod : fusionne les pages embarquées dans le registry de l’app g�
   await withServer({ embedAppBuilt: true }, async (base) => {
     const reg = await (await fetch(`${base}/routes.registry.json`)).json();
     assert.deepEqual(reg[EMBED_APP_NAME].pages, [
-      { component: 'root', route: 'studio', online: true, offline: false, region: 'page.principal' },
+      { component: 'root', route: 'studio', online: true, offline: false, region: { parent: 'page.principal', name: 'civitas-esm-studio-app' } },
     ]);
     assert.deepEqual(reg[EMBED_APP_NAME].extensions.map((e) => e.component).sort(), ['extensionView', 'navEntry', 'railPanel']);
     assert.deepEqual(reg['@egen/esm-int-app'].pages.map((p) => p.route), ['int']);

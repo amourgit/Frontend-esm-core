@@ -5,7 +5,10 @@
       "component": "root",
       "route": "informations",
       "online": true,
-      "region": "page.principal",
+      "region": {
+        "parent": "page.principal",
+        "name": "informations"
+      },
       "offline": false
     }
   ],

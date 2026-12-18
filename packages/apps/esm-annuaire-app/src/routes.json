@@ -5,7 +5,10 @@
       "component": "root",
       "route": "annuaire",
       "online": true,
-      "region": "page.principal",
+      "region": {
+        "parent": "page.principal",
+        "name": "annuaire"
+      },
       "offline": false
     }
   ],
