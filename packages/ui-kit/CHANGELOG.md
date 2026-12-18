@@ -1,5 +1,17 @@
 # @egen/ui-kit
 
+## 0.14.0
+
+### Minor Changes
+
+- 1826e4c: Les fonds de page suivent l'arbre de régions : nouvelle région `page.fond`, niveaux système < app < page
+  (`<PageBackground level="app">`), restauration du niveau inférieur en quittant une page. Le rendu passe par la
+  racine des régions : `renderPageBackground` n’est plus appelé par le shell.
+
+### Patch Changes
+
+- 3881c28: `OverlayPortal` : prop `anchorRef`, les clics sur le déclencheur ne sont plus des clics extérieurs (le second clic referme au lieu de rouvrir).
+
 ## 0.13.0
 
 ### Minor Changes
