@@ -8,6 +8,7 @@
       "component": "offlineTools",
       "route": "offline-tools",
       "online": true,
+      "region": "page.principal",
       "offline": true
     }
   ],

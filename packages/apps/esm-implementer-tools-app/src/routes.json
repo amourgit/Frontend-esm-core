@@ -3,7 +3,8 @@
   "pages": [
     {
       "component": "implementerTools",
-      "route": true
+      "route": true,
+      "region": "page.principal"
     }
   ],
   "extensions": [

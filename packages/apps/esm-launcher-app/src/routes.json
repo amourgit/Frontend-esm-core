@@ -5,6 +5,7 @@
       "component": "applications",
       "route": "apps",
       "online": true,
+      "region": "page.principal",
       "offline": true
     }
   ],

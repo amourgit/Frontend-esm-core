@@ -14,21 +14,21 @@ import { useEffect } from 'react';
  * @see docs/shell-core/chrome-mask.md
  */
 export interface ChromeMask {
-  /** Masque le rail gauche (`#egen-rail-left-container`). */
+  /** Masque le rail gauche (région `page.rail-gauche`). */
   railLeft?: boolean;
-  /** Masque le rail droit (`#egen-rail-right-container`). */
+  /** Masque le rail droit (région `page.rail-droite`). */
   railRight?: boolean;
-  /** Masque la zone gauche (`#egen-zone-left-container`). */
+  /** Masque la zone gauche (région `page.zone-gauche`). */
   zoneLeft?: boolean;
-  /** Masque la zone droite (`#egen-zone-right-container`). */
+  /** Masque la zone droite (région `page.zone-droite`). */
   zoneRight?: boolean;
-  /** Masque la zone basse (`#egen-zone-bottom-container`). */
+  /** Masque la zone basse (région `page.zone-bas`). */
   zoneBottom?: boolean;
-  /** Masque la colonne workspaces (`#egen-workspaces-container`). */
+  /** Masque la colonne workspaces (région `page.espace-travail`). */
   workspaces?: boolean;
-  /** Masque le footer (`#egen-footer-app-container`). */
+  /** Masque le footer (région `page.pied`). */
   footer?: boolean;
-  /** Masque la topbar (`#egen-top-nav-app-container`). */
+  /** Masque la topbar (région `page.haut`). */
   topNav?: boolean;
 }
 

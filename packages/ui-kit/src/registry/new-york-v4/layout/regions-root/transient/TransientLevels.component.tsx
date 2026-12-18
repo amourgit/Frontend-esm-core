@@ -121,6 +121,10 @@ const TransientRegion: React.FC<{ level: TopBarTransientLevel; expiresAt: number
       id={`${TOPBAR_PREFIX}transient-content.${id}`}
       region={level.parent ?? regionId}
       label={level.extension}
+      // La région du niveau est en `flex row` : sans largeur explicite, l'ancre
+      // de l'élément se dimensionne sur son contenu (shrink-wrap) au lieu de
+      // prendre toute la largeur du niveau.
+      settings={{ size: { width: '100%' } }}
     >
       {/* Bloc pleine largeur : en `flex`, le div interne d'ExtensionSlot (largeur
           auto) shrink-wrap le contenu et le message ne prend pas la largeur du niveau. */}

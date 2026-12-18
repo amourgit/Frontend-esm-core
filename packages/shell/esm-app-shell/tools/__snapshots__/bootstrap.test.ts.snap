@@ -118,26 +118,10 @@ exports[`index.ejs rendu > Web : inchangé > rendu de référence : le HTML Web 
     <div class="egen-actionable-notifications-container"></div>
     <div class="egen-snackbars-container"></div>
     <div class="egen-modals-container"></div>
-    <!-- Arrière-plan global de page : rendu une seule fois ici, derrière le contenu des apps
-         (voir renderPageBackground). Les apps le renseignent avec <PageBackground>. -->
-    <div id="egen-page-background-container"></div>
-    <div id="egen-workspaces-container"></div>
-    <div id="egen-top-nav-app-container"></div>
-    <!-- Plan de travail (façon IntelliJ), rendu par le shell (voir renderWorkbench) :
-         rails fixes gauche/droit, puis zones gauche, droite et bas redimensionnables.
-         Les apps y déclarent leurs fenêtres d'outils par extensions (slots shell-rail-*). -->
-    <div id="egen-rail-left-container"></div>
-    <div id="egen-zone-left-container"></div>
-    <!-- Zone centrale (scroll) : le contenu des apps défile ici, sous la TopBar,
-         et est coupé net à sa frontière (voir la feuille de style globale). -->
-    <div id="egen-scroll-region">
-      <div id="egen-apps-container"></div>
-    </div>
-    <div id="egen-zone-right-container"></div>
-    <div id="egen-rail-right-container"></div>
-    <div id="egen-zone-bottom-container"></div>
-    <!-- Footer fixe en bas de page, au-dessus du contenu -->
-    <div id="egen-footer-app-container"></div>
+    <!-- Plus de conteneurs de mise en page : l'arbre de régions (région \`page\`, rendue par
+         renderRegionsRoot dans #egen-regions-root) porte toute la disposition — ossature
+         (page.haut/corps/bas/pied), pages des apps (page.principal), fonds (page.fond),
+         plan de travail (page.rail-*/zone-*/espace-travail). Voir docs/SUIVI-SHELL-REGIONS.md. -->
     <template id="app-error">
       <div class="egen-app-error">
         <h1>Application Error</h1>

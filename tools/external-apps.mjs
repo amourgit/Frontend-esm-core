@@ -30,19 +30,11 @@ export const LOCK_FILE = 'external-apps.lock.json';
 export const LOCK_VERSION = 1;
 export { EMBED_APP_NAME };
 
-/** Conteneurs réellement présents dans le HTML du Shell (packages/shell/esm-app-shell/src/index.ejs). */
-export const KNOWN_CONTAINERS = new Set([
-  'egen-apps-container',
-  'egen-top-nav-app-container',
-  'egen-footer-app-container',
-  'egen-page-background-container',
-  'egen-workspaces-container',
-  'egen-rail-left-container',
-  'egen-rail-right-container',
-  'egen-zone-left-container',
-  'egen-zone-right-container',
-  'egen-zone-bottom-container',
-]);
+/**
+ * Le Shell n'expose plus de conteneurs `containerDomId` (l'arbre de régions est la page,
+ * voir docs/SUIVI-SHELL-REGIONS.md) : les pages se placent avec `region` (ex. `page.principal`).
+ */
+export const KNOWN_CONTAINERS = new Set();
 
 /** Même calcul que `importDynamic` (esm-dynamic-loading) : nom du global du conteneur Module Federation. */
 export const slugify = (name) => name.replace(/[/\-@]/g, '_');
@@ -96,8 +88,12 @@ export function checkRoutes(routes) {
         ),
       );
     }
-    if (p.containerDomId !== undefined && !KNOWN_CONTAINERS.has(p.containerDomId)) {
-      issues.push(err(`${at} : containerDomId « ${p.containerDomId} » inexistant dans le Shell (empêcherait son démarrage)`));
+    if (p.containerDomId !== undefined) {
+      issues.push(
+        err(
+          `${at} : containerDomId « ${p.containerDomId} » — le Shell n'expose plus de conteneurs ; utiliser « region » (ex. "page.principal")`,
+        ),
+      );
     }
   });
   asArray(routes.extensions).forEach((e, i) => {

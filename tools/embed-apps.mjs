@@ -399,7 +399,7 @@ export function buildEmbedRegistry(embeds) {
   const pages = [];
   const extensions = [];
   embeds.forEach((e, i) => {
-    pages.push({ component: 'root', route: e.manifest.route, online: true, offline: false });
+    pages.push({ component: 'root', route: e.manifest.route, online: true, offline: false, region: 'page.principal' });
     e.contributions.forEach((d, j) => {
       const component = d.view ? 'extensionView' : RAIL_SLOTS.has(d.slot) ? 'railPanel' : 'navEntry';
       extensions.push({

@@ -35,7 +35,10 @@ for (const { dir, expectedFiles: expected, npmName } of PUBLISH_TARGETS) {
     failed = true;
     continue;
   }
-  const files = new Set(JSON.parse(pack.stdout)[0].files.map((file) => file.path));
+  // npm < 11 : tableau ; npm >= 11 : objet indexé par nom de paquet.
+  const packed = JSON.parse(pack.stdout);
+  const entry = Array.isArray(packed) ? packed[0] : Object.values(packed)[0];
+  const files = new Set(entry.files.map((file) => file.path));
   const missing = expected.filter((file) => !files.has(file));
   if (missing.length) {
     console.error(`✗ ${name} : absent du tarball : ${missing.join(', ')}`);

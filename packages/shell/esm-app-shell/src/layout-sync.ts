@@ -1,30 +1,20 @@
 /**
  * Synchronise la hauteur réelle des barres du shell avec des variables CSS :
  *
- *  - TopBar  (région `page.haut`, ou à défaut `#egen-top-nav-app-container`) -> `--egen-navbar-height`
- *  - Footer  (région `page.pied`, ou à défaut `#egen-footer-app-container`) -> `--egen-footer-height`
+ *  - TopBar  (région `page.haut`) -> `--egen-navbar-height`
+ *  - Footer  (région `page.pied`) -> `--egen-footer-height`
  *
  * Pourquoi : la TopBar est une pile de N niveaux déclarés par les apps et
- * le footer une hauteur libre. Les deux conteneurs ont une hauteur automatique
- * (ils suivent leur contenu) ; la zone de scroll `#egen-scroll-region` occupe
- * exactement l'espace entre les deux et coupe le contenu net à chaque frontière.
+ * le footer une hauteur libre. Les deux régions ont une hauteur automatique
+ * (elles suivent leur contenu) ; `page.principal` occupe exactement l'espace
+ * entre les deux et coupe le contenu net à chaque frontière.
  * Tout ce qui est positionné par rapport à la fenêtre (workspaces, action-menu,
  * panneaux latéraux...) lit ces variables : les mesurer en direct évite qu'un
  * niveau 2 ou un footer « déborde » sur le contenu.
  */
 const BARS = [
-  {
-    // La barre vit dans la région `page.haut` (rendue après le démarrage) ; le conteneur historique sert de repli.
-    find: () => document.querySelector<HTMLElement>("[data-region-id='page.haut']"),
-    fallback: () => document.getElementById('egen-top-nav-app-container'),
-    cssVar: '--egen-navbar-height',
-  },
-  {
-    // Le footer vit dans la région `page.pied` (rendue après le démarrage) ; le conteneur historique sert de repli.
-    find: () => document.querySelector<HTMLElement>("[data-region-id='page.pied']"),
-    fallback: () => document.getElementById('egen-footer-app-container'),
-    cssVar: '--egen-footer-height',
-  },
+  { region: 'page.haut', cssVar: '--egen-navbar-height' },
+  { region: 'page.pied', cssVar: '--egen-footer-height' },
 ] as const;
 
 function syncHeight(container: HTMLElement, cssVar: string): () => void {
@@ -71,27 +61,21 @@ export function setupLayoutHeightSync(): () => void {
   const watchers: MutationObserver[] = [];
 
   for (const bar of BARS) {
-    const fallback = 'fallback' in bar ? bar.fallback : undefined;
     const start = (container: HTMLElement) => cleanups.push(syncHeight(container, bar.cssVar));
-    const found = bar.find();
+    const found = document.querySelector<HTMLElement>(`[data-region-id='${bar.region}']`);
     if (found) {
       start(found);
-    } else if (fallback) {
-      // Pas encore de région : on attend qu'elle apparaisse, et on mesure en attendant le conteneur historique.
-      const legacy = fallback();
-      let stopLegacy = legacy ? syncHeight(legacy, bar.cssVar) : () => {};
-      const watcher = new MutationObserver(() => {
-        const region = bar.find();
-        if (!region) return;
-        watcher.disconnect();
-        stopLegacy();
-        stopLegacy = () => {};
-        start(region);
-      });
-      watcher.observe(document.body, { childList: true, subtree: true });
-      watchers.push(watcher);
-      cleanups.push(() => stopLegacy());
+      continue;
     }
+    // La région est rendue de façon asynchrone (fournisseur + compositions des apps) : on attend qu'elle apparaisse.
+    const watcher = new MutationObserver(() => {
+      const region = document.querySelector<HTMLElement>(`[data-region-id='${bar.region}']`);
+      if (!region) return;
+      watcher.disconnect();
+      start(region);
+    });
+    watcher.observe(document.body, { childList: true, subtree: true });
+    watchers.push(watcher);
   }
 
   return () => {

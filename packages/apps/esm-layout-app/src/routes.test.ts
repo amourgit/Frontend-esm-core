@@ -14,7 +14,7 @@ describe('ossature par défaut de la page', () => {
     expect(Object.keys(clean.regions).sort()).toEqual(Object.keys(regions).sort());
   });
 
-  it('forme un arbre enraciné en `page` (et `page.fond`, derrière les apps) : parents existants, aucun cycle', () => {
+  it('forme un arbre enraciné en `page` : parents existants, aucun cycle', () => {
     for (const [id, node] of Object.entries(regions)) {
       if (id === 'page') {
         expect(node.parent).toBeUndefined();
@@ -22,31 +22,34 @@ describe('ossature par défaut de la page', () => {
       }
       const seen = new Set<string>();
       let current: string | undefined = id;
-      // `page.fond` reste sans parent tant que la grille historique existe (voir docs/SUIVI-SHELL-REGIONS.md).
-      while (current && current !== 'page' && current !== 'page.fond') {
+      while (current && current !== 'page') {
         expect(seen.has(current), `cycle en ${current}`).toBe(false);
         seen.add(current);
         current = regions[current]?.parent;
         expect(current, `parent manquant pour ${id}`).toBeDefined();
       }
-      expect(['page', 'page.fond']).toContain(current);
+      expect(current).toBe('page');
     }
   });
 
-  it('range les zones de la page dans l’ordre haut, corps, bas, pied et les rails autour du principal', () => {
+  it('range les zones de la page dans l’ordre fond, haut, corps, bas, pied', () => {
     const order = (parent: string) =>
       Object.entries(regions)
         .filter(([, n]) => n.parent === parent)
-        .sort(([, a], [, b]) => ((a as { order: number }).order - (b as { order: number }).order))
+        .sort(([, a], [, b]) => (a as { order: number }).order - (b as { order: number }).order)
         .map(([id]) => id);
-    expect(order('page')).toEqual(['page.haut', 'page.corps', 'page.bas', 'page.pied']);
-    expect(order('page.corps')).toEqual([
-      'page.rail-gauche',
-      'page.zone-gauche',
-      'page.principal',
-      'page.espace-travail',
-      'page.zone-droite',
-      'page.rail-droite',
-    ]);
+    expect(order('page')).toEqual(['page.fond', 'page.haut', 'page.corps', 'page.bas']);
+    expect(order('page.bas')).toEqual(['page.pied']);
+  });
+
+  it('met la bande des zones dans le corps : rails et workspaces de part et d’autre, zone basse sous les zones', () => {
+    const order = (parent: string) =>
+      Object.entries(regions)
+        .filter(([, n]) => n.parent === parent)
+        .sort(([, a], [, b]) => (a as { order: number }).order - (b as { order: number }).order)
+        .map(([id]) => id);
+    expect(order('page.corps')).toEqual(['page.rail-gauche', 'page.zone', 'page.rail-droite', 'page.espace-travail']);
+    expect(order('page.zone')).toEqual(['page.zone.ligne', 'page.zone-bas']);
+    expect(order('page.zone.ligne')).toEqual(['page.zone-gauche', 'page.principal', 'page.zone-droite']);
   });
 });

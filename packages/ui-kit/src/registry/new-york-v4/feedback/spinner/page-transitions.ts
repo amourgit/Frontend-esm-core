@@ -7,9 +7,9 @@ function prefersReducedMotion() {
   return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 }
 
-/** Rejoue l'animation d'entrée du contenu des pages (#egen-apps-container). */
+/** Rejoue l'animation d'entrée du contenu des pages (région `page.principal`). */
 export function playPageEnter() {
-  const container = document.getElementById('egen-apps-container');
+  const container = document.querySelector<HTMLElement>("[data-region-id='page.principal']");
   if (!container || prefersReducedMotion()) return;
   container.classList.remove(ENTER_CLASS);
   void container.offsetWidth; // force le reflow pour relancer l'animation

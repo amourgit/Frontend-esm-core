@@ -5,6 +5,7 @@
       "component": "root",
       "route": "informations",
       "online": true,
+      "region": "page.principal",
       "offline": false
     }
   ],

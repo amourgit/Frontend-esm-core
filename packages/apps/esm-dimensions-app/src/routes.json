@@ -6,9 +6,12 @@
       "component": "root",
       "route": "dimensions",
       "online": true,
+      "region": "page.principal",
       "offline": false,
       "meta": {
-        "dimensions": ["*"]
+        "dimensions": [
+          "*"
+        ]
       }
     }
   ],
@@ -22,7 +25,9 @@
       "order": 10,
       "meta": {
         "global": true,
-        "dimensions": ["*"]
+        "dimensions": [
+          "*"
+        ]
       }
     },
     {
@@ -39,7 +44,9 @@
         "priority": 100,
         "global": true,
         "showTitle": false,
-        "dimensions": ["*"]
+        "dimensions": [
+          "*"
+        ]
       }
     },
     {
@@ -60,7 +67,9 @@
         "descriptionKey": "navDimensionsDesc",
         "icon": "Layers",
         "route": "dimensions",
-        "dimensions": ["*"]
+        "dimensions": [
+          "*"
+        ]
       }
     }
   ]

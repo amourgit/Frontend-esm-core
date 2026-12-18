@@ -17,7 +17,7 @@ import type { CSSProperties, RefObject } from 'react';
 //  Le `position: sticky` d'un en-tête est borné par son parent direct (la
 //  racine de la `Section`) : il reste visible tant que le corps l'est, puis
 //  repart avec la section — la suivante prend le relais, sans code de plus.
-//  Condition : aucun ancêtre jusqu'à la zone de défilement (#egen-scroll-region)
+//  Condition : aucun ancêtre jusqu'à la zone de défilement (région `page.principal`)
 //  ne doit poser `overflow` autre que `visible`.
 // =============================================================================
 

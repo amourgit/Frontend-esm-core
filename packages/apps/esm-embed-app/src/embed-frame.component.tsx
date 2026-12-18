@@ -34,13 +34,17 @@ const EmbedFrame: React.FC<Props> = ({ entry, core, view, intents }) => {
         : { route: m.route, mode: m.navigation.mode, sensitiveParams: m.navigation.sensitiveParams },
       // Contrat « page introuvable » : l'app signale, le Core affiche SA 404 (jamais celle de l'app). Une vue d'extension
       // (widget dans un slot) ne détourne pas la page hôte : l'appel y est sans effet.
-      ...(view ? { minHeight: view.height ?? 48 } : { onNotFound: ({ path }: { path: string | null }) => redirectToCoreNotFound(m.route, path) }),
+      ...(view
+        ? { minHeight: view.height ?? 48 }
+        : { onNotFound: ({ path }: { path: string | null }) => redirectToCoreNotFound(m.route, path) }),
       // Langues gérées par l'app (`locales` du manifeste v2) : restreignent `locale.fallbackChain`.
       locales: m.locales,
       // Table des routes du Core : `navigation.exists` et `NOT_FOUND` sur `navigate` (absente : non servie).
       ...(core.routeExists ? { routeExists: core.routeExists.bind(core) } : {}),
       // Table d'intents de l'opérateur : `navigation.intent(slug, params)` → page de l'app fournisseuse (jamais choisie par l'appelante).
-      ...(intents && !view ? { intents: (slug: string, params: Record<string, unknown>) => resolveIntent(intents, slug, params) } : {}),
+      ...(intents && !view
+        ? { intents: (slug: string, params: Record<string, unknown>) => resolveIntent(intents, slug, params) }
+        : {}),
       limits: entry.limits,
       title: view ? `${m.title}` : m.title,
     });
@@ -52,8 +56,9 @@ const EmbedFrame: React.FC<Props> = ({ entry, core, view, intents }) => {
     }
     return () => host.destroy();
   }, [entry, core, view, intents]);
-  // `data-egen-fill` sur la racine : le shell donne alors height:100% au conteneur single-spa
-  // (#egen-apps-container > div:has(> [data-egen-fill])), ce qui rend la hauteur résolvable jusqu'à l'iframe.
+  // `data-egen-fill` sur la racine : le shell donne alors height:100% au conteneur de page
+  // ([data-region-id='page.principal'] > [data-element-id] > div:has(> [data-egen-fill])),
+  // ce qui rend la hauteur résolvable jusqu'à l'iframe.
   // Absente pour les vues d'extension : le slot gère la hauteur via navigation.resize.
   return (
     <div

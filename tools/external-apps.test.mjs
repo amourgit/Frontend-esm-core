@@ -50,7 +50,7 @@ test('nom déjà pris par une app interne : rejetée', () => {
   assert.deepEqual(r.importMap, {});
 });
 
-test('containerDomId inconnu : rejetée (ferait échouer le Shell)', () => {
+test('containerDomId : rejetée (le Shell n’expose plus de conteneurs, utiliser region)', () => {
   const r = load(fixture({ routes: { pages: [{ component: 'root', route: 'x', containerDomId: 'inexistant' }] } }));
   assert.equal(r.apps[0].status, 'rejected');
 });

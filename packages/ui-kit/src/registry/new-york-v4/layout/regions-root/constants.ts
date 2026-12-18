@@ -2,8 +2,7 @@
 export const FRAME_REGION = 'page';
 export const ORGANIZATION = 'default';
 /**
- * Région des fonds de page, sous tout le reste. Sans parent tant que la grille historique existe : un enfant de
- * `page` passerait au-dessus des apps (voir docs/SUIVI-SHELL-REGIONS.md).
+ * Région des fonds de page, enfant de `page` mais rendue en `fixed` sous tout le reste (voir styles.css).
  */
 export const BACKGROUND_REGION = 'page.fond';
 /** Région de la barre du haut dans l'ossature par défaut (`@egen/esm-layout-app`). */

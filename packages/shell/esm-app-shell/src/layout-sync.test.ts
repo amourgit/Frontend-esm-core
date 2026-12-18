@@ -36,22 +36,28 @@ afterEach(() => {
 });
 
 describe('hauteur de la barre du haut', () => {
-  it('mesure la région `page.haut`, avec repli sur le conteneur historique', async () => {
-    const legacy = document.createElement('div');
-    legacy.id = 'egen-top-nav-app-container';
-    heights.set(legacy, 30);
-    document.body.appendChild(legacy);
-    stop = setupLayoutHeightSync();
-    await flushFrame();
-    expect(document.documentElement.style.getPropertyValue('--egen-navbar-height')).toBe('30px');
-
+  it('mesure la région `page.haut` dès qu’elle existe', async () => {
     const region = document.createElement('div');
     region.setAttribute('data-region-id', 'page.haut');
     heights.set(region, 72);
     document.body.appendChild(region);
-    await flushFrame();
+    stop = setupLayoutHeightSync();
     await flushFrame();
     expect(document.documentElement.style.getPropertyValue('--egen-navbar-height')).toBe('72px');
+  });
+
+  it('attend que la région apparaisse puis la mesure', async () => {
+    stop = setupLayoutHeightSync();
+    await flushFrame();
+    expect(document.documentElement.style.getPropertyValue('--egen-navbar-height')).toBe('');
+
+    const region = document.createElement('div');
+    region.setAttribute('data-region-id', 'page.haut');
+    heights.set(region, 48);
+    document.body.appendChild(region);
+    await flushFrame();
+    await flushFrame();
+    expect(document.documentElement.style.getPropertyValue('--egen-navbar-height')).toBe('48px');
   });
 });
 
@@ -67,14 +73,10 @@ describe('hauteur du footer', () => {
     expect(footerVar()).toBe('48px');
   });
 
-  it('mesure le conteneur historique tant que la région n’est pas là, puis bascule sur elle', async () => {
-    const legacy = document.createElement('div');
-    legacy.id = 'egen-footer-app-container';
-    heights.set(legacy, 20);
-    document.body.appendChild(legacy);
+  it('attend que la région apparaisse puis la mesure', async () => {
     stop = setupLayoutHeightSync();
     await flushFrame();
-    expect(footerVar()).toBe('20px');
+    expect(footerVar()).toBe('');
 
     const region = document.createElement('div');
     region.setAttribute('data-region-id', 'page.pied');

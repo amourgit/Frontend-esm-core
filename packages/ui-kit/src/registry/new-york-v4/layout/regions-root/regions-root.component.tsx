@@ -21,9 +21,9 @@ const BACKGROUND_SETTINGS = { rules: { keep: true } };
  * route, l'état d'interface des éléments (menus, recherche) et les annonces éphémères sont tous servis ici, quelle que
  * soit l'app active. Il ne connaît aucune disposition : celle-ci est proposée par une app (région `page`).
  *
- * Seule exception, volontaire : la région des fonds `page.fond`, sous tout le reste. Chaque niveau est un élément,
- * et le plus haut `order` qui affiche quelque chose recouvre les autres : système (0) < app (10) < page déclarée
- * dans routes.json (20) < `<PageBackground>` (30).
+ * Seule exception, volontaire : la région des fonds `page.fond`, enfant de `page` mais rendue en `fixed` sous
+ * tout le reste. Chaque niveau est un élément, et le plus haut `order` qui affiche quelque chose recouvre les
+ * autres : système (0) < app (10) < page déclarée dans routes.json (20) < `<PageBackground>` (30).
  */
 export const RegionsRoot: React.FC = () => {
   const system = getRegionSystem();
@@ -60,8 +60,9 @@ export const RegionsRoot: React.FC = () => {
           <GlobalPageBackground level="page" fallback="none" />
         </RegionItem>
         {/* Déclarée ici aussi : sans app d'ossature, les fonds écrits en code restent affichés. */}
-        <Region id={BACKGROUND_REGION} settings={BACKGROUND_SETTINGS} />
-        <Region id={FRAME_REGION} />
+        <Region id={FRAME_REGION}>
+          <Region id={BACKGROUND_REGION} settings={BACKGROUND_SETTINGS} />
+        </Region>
         <FirstRegion />
         <TransientLevels dateRules={announcements} />
       </RegionsProvider>

@@ -1,8 +1,8 @@
 # Suivi — Shell sans mise en page : tout dans les régions
 
-> **Point de reprise** : framework `main` = `de9e58d`, Core : étape 2 faite. Étapes **A** (blocs), **B** (compositions) et **1** (pages, vie, état)
-> faites **côté framework** ; **rien n'est encore migré dans le Core** (il consomme le framework publié sur npm : attendre
-> la publication de la PR « chore: release packages » avant l'étape 2).
+> **Point de reprise** : étape **5 faite** (côté Core) — la grille historique et les conteneurs d'`index.ejs` ont
+> disparu, l'arbre de régions est la seule mise en page ; `page.fond` est enfant de `page`. Reste : slots d'apps
+> (étape 4c, partiel), `data-public-route` → règles de route (étape 6), composants ui-kit en régions en bloc (étape 6).
 > Mettre à jour ce fichier à CHAQUE étape terminée (état, commit, décisions, pièges) avant de pousser.
 
 ## 1. Demande (Samuel, 16/12/2026)
@@ -50,8 +50,8 @@ COUCHE 0 — SOCLE (shell) : ne connaît AUCUNE disposition
   démarrage, thème, langue, session, single-spa, UN SEUL fournisseur de régions à la racine,
   services superposés HORS arbre : modales, toasts, notifications, écran de chargement, page d'erreur
 COUCHE 1 — DISPOSITION PAR DÉFAUT (une app comme les autres, rang le plus bas)
-  ossature : page → haut / corps / bas / pied ;
-  corps → rail-gauche, zone-gauche, principal, zone-droite, rail-droite, espace-de-travail
+  ossature : page → haut / corps / bas (→ pied) ;
+  corps → rail-gauche, zone (→ ligne → zone-gauche, principal, zone-droite ; zone-bas dessous), rail-droite, espace-de-travail
 COUCHE 2 — APPS : chacune déclare ses pages, éléments et régions
   TopBar → page.haut ; footer → page.pied ; fenêtres d'outils → rails/zones ; workspaces → espace-de-travail ;
   pages métier → page.principal
@@ -123,11 +123,11 @@ Un utilisateur ouvre `/notes`, passe à `/agenda`, revient, puis recharge.
 | 1b | Framework : mémoïsation des nœuds (identité conservée + contexte scindé), table `containerDomId` → régions, rendu des pages hors conteneur absent | **À faire** |
 | 2 | Shell : racine unique et permanente du fournisseur de régions (`renderRegionsRoot`, `ui-kit/…/layout/regions-root`, appelée par `mountUiSurfaces`) ; système partagé `egen-regions` (stockage `egen:regions:`, contexte organisation `default` + utilisateur de la session) ; rend la région `page` (l'ossature viendra de l'étape 3) | **Fait** (le shell n'a plus rien à écrire pour qu'une app place des régions ; `data-region-id="page"`). La table `containerDomId` → régions est reportée à l'étape 5 (inutile tant que les conteneurs historiques existent) |
 | 3a | Framework : rang des compositions (`registerComposition(source, document, rank)`, clé `regionsRank` de `routes.json`) pour que l'ossature par défaut soit toujours la plus basse | **Fait et publié** (`esm-extensions` 3.4.0, `esm-routes` 1.9.0, `esm-framework` 9.12.3) |
-| 3 | Disposition par défaut : app `@egen/esm-layout-app` (aucun composant) qui propose l'ossature à `regionsRank: -10` : `page` → `page.haut`, `page.corps` (→ `page.rail-gauche`, `page.zone-gauche`, `page.principal`, `page.espace-travail`, `page.zone-droite`, `page.rail-droite`), `page.bas`, `page.pied` ; chaque région du squelette est `keep` | **Fait** (dormante : les conteneurs historiques restent la mise en page effective jusqu'aux étapes 4 et 5). **Écart à la proposition** : pas de `block`/`lock` sur l'ossature, car `lock` gèlerait aussi tout ce que les apps et l'utilisateur y arrangent (le gel s'applique à tout le sous-arbre) ; la protection du squelette est `keep`. À faire côté framework : un `keep` doit aussi interdire la suppression de la région |
+| 3 | Disposition par défaut : app `@egen/esm-layout-app` (aucun composant) qui propose l'ossature à `regionsRank: -10` : `page` → `page.haut`, `page.corps` (→ `page.rail-gauche`, `page.zone` [→ `page.zone.ligne` → `page.zone-gauche`, `page.principal`, `page.zone-droite` ; `page.zone-bas` dessous], `page.rail-droite`, `page.espace-travail`), `page.bas` (→ `page.pied`) ; chaque région du squelette est `keep` | **Fait** (dormante : les conteneurs historiques restent la mise en page effective jusqu'aux étapes 4 et 5). **Écart à la proposition** : pas de `block`/`lock` sur l'ossature, car `lock` gèlerait aussi tout ce que les apps et l'utilisateur y arrangent (le gel s'applique à tout le sous-arbre) ; la protection du squelette est `keep`. À faire côté framework : un `keep` doit aussi interdire la suppression de la région |
 | 4a | Footer → `page.pied` (`"region": "page.pied"` dans `esm-footer-app/src/routes.json`). Transition : la région `page` est superposée à la grille historique (`position: fixed`, `pointer-events: none`, seuls les éléments captent les clics, CSS dans `ui-kit/styles.css`) ; `layout-sync.ts` mesure `page.pied` (repli : conteneur historique) ; routes publiques et masque de chrome visent aussi `page.pied`. **Risque connu** : si aucune région n'adopte la page, le footer reste caché dans la réserve `#egen-page-hosts` (l'app `esm-layout-app` est assemblée avec le Core) | **Fait** |
 | 4b | **TopBar sur l'arbre global** : la barre est la région `page.haut` ; plus de moteur propre (`egen-topbar-regions` supprimé : `topbar.component`, `regions.ts`, `context.tsx`, `useMediaQuery`, `useActiveAppModules`) ni de conteneur. La racine du shell (`ui-kit/…/regions-root`) est l'UNIQUE rendu de l'arbre et porte désormais : l'état d'interface des éléments (`useShellUiState`, transmis en `state`), la disponibilité (`meta.global` / `requiresActiveApp`), les annonces éphémères (`TransientLevels` + store, déplacés depuis l'app), le bouton « première région », les réglages de déploiement (`setRegionsRootOptions`). L'app de la barre garde : une page de service vide (charge le bundle), `applyTopBarConfig` (`topbar.layout` proposé au rang 10, régions `topbar.*` sans parent rangées sous `page.haut`), le panneau d'édition global, l'interrupteur des Paramètres. **Migration des données** : les couches `egen:topbar-regions:*` sont reprises sous `egen:regions:*` (historique compris, jamais d'écrasement) au premier démarrage. Les 13 extensions de `topbar-slot` passent sur `region-slot` (le slot `topbar-slot` n'existe plus ; garde `check-nav-routes`). CSS : la barre est mesurée (`--egen-navbar-height`) et réservée par la 1re ligne de la grille historique ; les régions créées depuis le panneau sont enracinées en `page` (préfixe `region.`). Textes (français) : toujours dans les traductions de l'app de la barre (espace `@egen/esm-primary-navigation-app`) | **Fait** |
-| 4c | Workbench (rails/zones) et workspaces ; slots `topbar-nav-slot`, `shell-rail-*`, `home-sections`… servis par les régions | À faire |
-| 5 | Nettoyage : conteneurs d'`index.ejs`, grille CSS, `layout-sync.ts`, `data-public-route` ; test d'architecture | À faire |
+| 4c | Workbench (rails/zones) et workspaces ; slots `topbar-nav-slot`, `shell-rail-*`, `home-sections`… servis par les régions | **Partiel** : `renderWorkbench` et `renderWorkspaceWindowsAndMenu` montent dans les divs de régions (`page.rail-*`, `page.zone-*`, `page.zone-bas`, `page.espace-travail`), en attendant leur apparition (`whenRegion`). Les slots d'apps (`shell-rail-*`, `topbar-*`…) restent l'ancien mécanisme — à migrer vers des éléments de régions quand les apps en auront besoin |
+| 5 | Nettoyage : conteneurs d'`index.ejs`, grille CSS, `layout-sync.ts`, `data-public-route` ; test d'architecture | **Fait** : tous les conteneurs de `index.ejs` retirés (restent les surfaces éphémères fixes), grille `body` supprimée, `page.fond` → `parent: "page"`, toutes les pages → `region: "page.principal"` (footer → `page.pied`), workbench/workspaces dans les régions, `chrome-mask` reciblé sur les `data-region-id`, `layout-sync` ne mesure plus que les régions, `embed-apps` émet `region`. **Reste** : `data-public-route` est conservé (login/404 le posent encore — son remplacement par des règles de route est l'étape 6) ; `KNOWN_CONTAINERS` vidé (tout `containerDomId` externe est rejeté) |
 | 6 | `ui-kit` : composants (la card en premier) en régions en bloc | À faire |
 
 ## 10. Pièges et règles de travail
@@ -143,8 +143,8 @@ Un utilisateur ouvre `/notes`, passe à `/agenda`, revient, puis recharge.
 ## Fonds de page : la région `page.fond`
 
 Le fond n'est pas un service hors arbre : c'est une région, proposée par `esm-layout-app` comme le reste de l'ossature.
-Elle est **sans parent** tant que la grille historique existe (un enfant de `page`, superposée à la grille, passerait
-au-dessus des apps). À l'étape 5, elle reçoit `"parent": "page"`.
+Depuis l'étape 5, elle est enfant de `page` (`"parent": "page"`, ordre 5) et rendue en `fixed; inset: 0; z-index: -1`
+par `styles.css` — sous tout le contenu, au-dessus du fond du thème.
 
 Chaque niveau est un élément ; le plus haut `order` qui affiche quelque chose recouvre les autres, et le quitter fait
 réapparaître celui du dessous.
@@ -177,4 +177,4 @@ Fond d'une extension pour certaines routes seulement :
 L'élément doit porter l'attribut `data-page-background` sur sa racine (c'est lui qui masque les niveaux inférieurs)
 et se positionner en `fixed; inset: 0`. Un fond interactif utilise `pointerScope="window"` : la région ne capte aucun clic.
 La page de connexion garde son propre réglage de fond (configuration de `esm-login-app`).
-À l’étape 5, retirer aussi le conteneur vide `#egen-page-background-container` d’`index.ejs`.
+Le conteneur vide `#egen-page-background-container` a été retiré d'`index.ejs` (étape 5).

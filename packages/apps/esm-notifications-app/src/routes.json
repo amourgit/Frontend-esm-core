@@ -5,6 +5,7 @@
       "component": "root",
       "routeRegex": "^(?!(?:login|logout|change-password)/?)",
       "online": true,
+      "region": "page.principal",
       "offline": true
     }
   ],
@@ -16,7 +17,12 @@
       "online": true,
       "offline": true,
       "order": 10,
-      "meta": { "title": "Notifications", "titleKey": "notifications", "icon": "Bell", "order": 10 }
+      "meta": {
+        "title": "Notifications",
+        "titleKey": "notifications",
+        "icon": "Bell",
+        "order": 10
+      }
     }
   ]
 }
