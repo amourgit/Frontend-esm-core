@@ -1,10 +1,6 @@
 {
-  "appFooter": "Application footer",
   "builtBy": "Built by",
   "civitasLinkLabel": "Visit the CIVITAS website (opens in a new tab)",
   "civitasLogo": "CIVITAS logo",
-  "footerCopyright": "© {{year}} {{company}}",
-  "footerLinks": "Footer links",
-  "footerlogo": "Footer Logo",
-  "poweredBySubtext": "Digital and AI solutions for businesses and individuals"
+  "footerlogo": "Footer Logo"
 }
