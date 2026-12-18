@@ -1,6 +1,5 @@
 ---
 '@egen/ui-kit': minor
-'@egen/esm-app-shell': minor
 ---
 
 Les fonds de page suivent l'arbre de régions : nouvelle région `page.fond`, niveaux système < app < page

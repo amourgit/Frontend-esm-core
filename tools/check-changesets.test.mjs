@@ -40,9 +40,11 @@ test('un paquet inconnu est refusé', () => {
   assert.match(check(repo({ changesets: { 'a.md': md(['@egen/inexistant', 'patch']) } }))[0], /inconnu/);
 });
 
-test('un changeset mêlant privé et versionné reste consommable', () => {
+test('un changeset mêlant privé et versionné est refusé (Changesets bloque la release)', () => {
   const root = repo({ changesets: { 'a.md': md(['@egen/esm-priv-app', 'minor'], ['@egen/ui-kit', 'patch']) } });
-  assert.deepEqual(check(root), []);
+  const problems = check(root);
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /mêle des paquets versionnés \(@egen\/ui-kit\) et des paquets ignorés \(@egen\/esm-priv-app\)/);
 });
 
 test('si les paquets privés sont versionnés, le changeset privé est accepté', () => {

@@ -60,6 +60,16 @@ export function check(root = ROOT) {
         `.changeset/${file} : ne désigne aucun paquet versionné par Changesets — ${why}. Il ne serait jamais consommé et ` +
           `relancerait sans fin la PR de release. Supprimer ce fichier (les apps privées n'ont pas de changeset).`,
       );
+      continue;
+    }
+    // Changesets refuse un fichier qui mêle des paquets versionnés et des paquets qu'il ignore (privés non versionnés,
+    // inconnus) : `yarn release` échoue et la release entière est bloquée (cas réel : app-shell + ui-kit).
+    const skipped = names.filter((n) => !versioned.includes(n));
+    if (skipped.length > 0) {
+      problems.push(
+        `.changeset/${file} : mêle des paquets versionnés (${versioned.join(', ')}) et des paquets ignorés ` +
+          `(${skipped.join(', ')}). Changesets refuse ce mélange et bloque la release : retirer les paquets ignorés.`,
+      );
     }
   }
   return problems;
