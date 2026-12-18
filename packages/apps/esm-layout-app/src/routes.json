@@ -3,6 +3,11 @@
   "regionsRank": -10,
   "regions": {
     "regions": {
+      "page.fond": {
+        "rules": {
+          "keep": true
+        }
+      },
       "page": {
         "layout": {
           "mode": "flex",
@@ -160,5 +165,21 @@
       }
     }
   },
-  "pages": []
+  "pages": [],
+  "extensions": [
+    {
+      "name": "egen-fond-mesh-gradient",
+      "component": "meshGradientBackground",
+      "meta": {
+        "region": {}
+      }
+    },
+    {
+      "name": "egen-fond-glass-tiles",
+      "component": "glassTilesBackground",
+      "meta": {
+        "region": {}
+      }
+    }
+  ]
 }

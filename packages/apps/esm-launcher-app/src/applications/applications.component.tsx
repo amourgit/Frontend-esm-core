@@ -104,7 +104,7 @@ const ApplicationsPage: React.FC = () => {
 
   return (
     // Page sans marge ni padding : elle occupe toute la zone (data-egen-fill) ; le padding est sur son contenu.
-    <main data-egen-fill className="flex h-full min-h-0 w-full min-w-0 flex-col bg-background text-foreground">
+    <main data-egen-fill className="flex h-full min-h-0 w-full min-w-0 flex-col text-foreground">
       <header className="flex shrink-0 flex-wrap items-end justify-between gap-3 p-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">{t('applications', 'Applications')}</h1>

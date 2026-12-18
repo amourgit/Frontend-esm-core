@@ -1,13 +1,12 @@
 import React from 'react';
 import { SectionSlot } from '@egen/ui-kit';
-import { HomeBackground } from './background/home-background.component';
 import styles from './home.module.css';
 
 // =============================================================================
 //  HOME PAGE — Page d'accueil de l'espace authentifié (colonne unique)
 //
-//  La page ne connaît AUCUNE section : elle déclare le fond animé (HomeBackground) et
-//  expose le slot d'extensions `home-sections`. Chaque app contributrice y branche sa
+//  La page ne connaît AUCUNE section ni aucun fond (celui du système s’applique) : elle
+//  expose seulement le slot d’extensions `home-sections`. Chaque app contributrice y branche sa
 //  propre section via son routes.json (`"slot": "home-sections"`, `"order": n`) :
 //
 //    10-40  esm-informations-app   À la une · Actualités · Annonces · Événements à venir
@@ -27,8 +26,6 @@ export const HOME_SECTIONS_SLOT = 'home-sections';
 export function HomePage() {
   return (
     <div className={styles.root}>
-      <HomeBackground />
-
       <div className={styles.layout}>
         <SectionSlot name={HOME_SECTIONS_SLOT} gap="lg" />
       </div>
