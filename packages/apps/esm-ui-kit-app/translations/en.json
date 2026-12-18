@@ -1,4 +1,5 @@
 {
+  "navUiKit": "UI Kit",
   "showcaseAsyncSelectDescription": "Sélecteur à options chargées de façon asynchrone (recherche « serveur » simulée, annulable) — simple et multiple.",
   "showcaseAutocompleteDescription": "Material 3 capsule — single or multiple selection (chips), on-the-fly creation, loading state, customizable rendering and texts.",
   "showcaseBackgroundsDescription": "Les pages déclarent leur fond avec <PageBackground> (rendu par l'hôte unique du shell). Ci-dessous, les briques utilisées, présentées dans des cadres bornés : GradientWave, AnimatedHomeBackground, DefaultPageBackground et GradientBlur.",

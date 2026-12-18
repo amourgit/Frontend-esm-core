@@ -2,7 +2,9 @@
   "editModeLabel": "Interface edit mode",
   "editModeOff": "Off",
   "editModeOn": "On",
+  "notifications": "Notifications",
   "regionAdd": "Add",
+  "regionAddFirst": "+ New region",
   "regionAfter": "After",
   "regionAllScreens": "All screens",
   "regionApplyTo": "Apply to",
@@ -66,11 +68,12 @@
   "regionScreenMinHeight": "Min height",
   "regionScreenMinWidth": "Min width",
   "regionScreenName": "Name",
-  "regionScreens": "Screens",
   "regionScreenWidth": "Exact width",
+  "regionScreens": "Screens",
   "regionSettings": "Settings",
   "regionSubregion": "Sub-region",
   "regionTakeTheirs": "Take the other version",
   "regionUndo": "Undo",
-  "regionYes": "yes"
+  "regionYes": "yes",
+  "transientAnnouncement": "Announcement"
 }
