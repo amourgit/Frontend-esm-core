@@ -33,7 +33,7 @@ describe('TopBar neutre', () => {
         return [];
       }
       return (routes.extensions ?? [])
-        .filter((e) => e.slot === 'region-slot' || e.slots?.includes('region-slot') || e.meta?.topbar)
+        .filter((e) => e.slot === 'topbar-slot' || e.slots?.includes('topbar-slot') || e.meta?.topbar)
         .map((e) => `${app} : ${e.name}`);
     });
     expect(offenders).toEqual([]);
