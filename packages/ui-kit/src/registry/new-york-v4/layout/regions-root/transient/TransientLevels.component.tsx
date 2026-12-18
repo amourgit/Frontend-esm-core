@@ -122,13 +122,10 @@ const TransientRegion: React.FC<{ level: TopBarTransientLevel; expiresAt: number
       region={level.parent ?? regionId}
       label={level.extension}
     >
-      <div role="status" aria-live="polite" className="flex w-full items-center">
-        <ExtensionSlot
-          name={TOPBAR_TRANSIENT_SLOT}
-          state={state}
-          select={select}
-          className="flex w-full items-center"
-        />
+      {/* Bloc pleine largeur : en `flex`, le div interne d'ExtensionSlot (largeur
+          auto) shrink-wrap le contenu et le message ne prend pas la largeur du niveau. */}
+      <div role="status" aria-live="polite" className="w-full">
+        <ExtensionSlot name={TOPBAR_TRANSIENT_SLOT} state={state} select={select} className="w-full" />
       </div>
     </RegionItem>
   );

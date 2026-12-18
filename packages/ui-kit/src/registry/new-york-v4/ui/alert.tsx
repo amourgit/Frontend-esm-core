@@ -8,13 +8,17 @@ const alertVariants = cva(
     variants: {
       variant: {
         default: 'bg-card text-card-foreground',
+        // Quatre états : famille de tokens `-subtle`/`-border` du thème — fond teinté,
+        // texte assorti, icône dans la couleur forte du kind. Dynamique clair/sombre.
         destructive:
-          'bg-card text-destructive *:data-[slot=alert-description]:text-destructive/90 [&>svg]:text-current',
-        // Ajouts EGEN : les quatre états d'une notification (liseré coloré à gauche).
-        info: 'border-l-4 border-l-primary bg-card text-card-foreground [&>svg]:text-primary',
-        success: 'border-l-4 border-l-(--success) bg-card text-card-foreground [&>svg]:text-(--success)',
-        warning: 'border-l-4 border-l-(--warning) bg-card text-card-foreground [&>svg]:text-(--warning)',
-        error: 'border-l-4 border-l-destructive bg-card text-card-foreground [&>svg]:text-destructive',
+          'border-(--destructive-border) bg-(--destructive-subtle) text-(--destructive-subtle-foreground) *:data-[slot=alert-description]:text-(--destructive-subtle-foreground) [&>svg]:text-(--destructive)',
+        info: 'border-(--info-border) bg-(--info-subtle) text-(--info-subtle-foreground) *:data-[slot=alert-description]:text-(--info-subtle-foreground) [&>svg]:text-(--info)',
+        success:
+          'border-(--success-border) bg-(--success-subtle) text-(--success-subtle-foreground) *:data-[slot=alert-description]:text-(--success-subtle-foreground) [&>svg]:text-(--success)',
+        warning:
+          'border-(--warning-border) bg-(--warning-subtle) text-(--warning-subtle-foreground) *:data-[slot=alert-description]:text-(--warning-subtle-foreground) [&>svg]:text-(--warning)',
+        error:
+          'border-(--destructive-border) bg-(--destructive-subtle) text-(--destructive-subtle-foreground) *:data-[slot=alert-description]:text-(--destructive-subtle-foreground) [&>svg]:text-(--destructive)',
       },
     },
     defaultVariants: {

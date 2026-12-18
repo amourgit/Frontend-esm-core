@@ -7,23 +7,36 @@
   padding: 0.375rem 0;
   font-size: 0.875rem;
   line-height: 1.25rem;
+  /* Teinte du kind pour l'icône et les états de survol du bouton fermer. */
+  --alert-icon: var(--muted-foreground);
+  --alert-hover: rgb(0 0 0 / 0.08);
+  --alert-active: rgb(0 0 0 / 0.14);
 }
 
 .icon {
   flex-shrink: 0;
+  color: var(--alert-icon);
 }
 
-.alert[data-kind='info'] .icon {
-  color: var(--color-blue-600, #2563eb);
+.alert[data-kind='info'] {
+  --alert-icon: var(--info);
+  --alert-hover: var(--info-hover);
+  --alert-active: var(--info-active);
 }
-.alert[data-kind='warning'] .icon {
-  color: var(--color-amber-600, #d97706);
+.alert[data-kind='warning'] {
+  --alert-icon: var(--warning);
+  --alert-hover: var(--warning-hover);
+  --alert-active: var(--warning-active);
 }
-.alert[data-kind='error'] .icon {
-  color: var(--color-red-600, #dc2626);
+.alert[data-kind='error'] {
+  --alert-icon: var(--destructive);
+  --alert-hover: var(--destructive-hover);
+  --alert-active: var(--destructive-active);
 }
-.alert[data-kind='success'] .icon {
-  color: var(--color-green-600, #16a34a);
+.alert[data-kind='success'] {
+  --alert-icon: var(--success);
+  --alert-hover: var(--success-hover);
+  --alert-active: var(--success-active);
 }
 
 .text {
@@ -61,5 +74,9 @@
 
 .close:hover {
   opacity: 1;
-  background: rgb(0 0 0 / 0.08);
+  background: var(--alert-hover);
+}
+
+.close:active {
+  background: var(--alert-active);
 }

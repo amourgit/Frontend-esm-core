@@ -6,27 +6,42 @@
 .card {
   border: 1px solid transparent;
   background: var(--card);
+  color: var(--foreground);
   overflow: hidden;
 }
 
+/* Famille `-subtle`/`-border` du thème par kind : fond teinté, texte assorti,
+   survols `-hover`/`-active` pour les actions. Dynamique clair/sombre. */
 .card--success {
-  border-color: color-mix(in srgb, var(--success) 25%, transparent);
+  background: var(--success-subtle);
+  border-color: var(--success-border);
+  color: var(--success-subtle-foreground);
+  --toast-hover: var(--success-hover);
+  --toast-active: var(--success-active);
 }
 
 .card--error {
-  border-color: color-mix(in srgb, var(--destructive) 25%, transparent);
+  background: var(--destructive-subtle);
+  border-color: var(--destructive-border);
+  color: var(--destructive-subtle-foreground);
+  --toast-hover: var(--destructive-hover);
+  --toast-active: var(--destructive-active);
 }
 
 .card--warning {
-  border-color: color-mix(in srgb, var(--warning) 25%, transparent);
+  background: var(--warning-subtle);
+  border-color: var(--warning-border);
+  color: var(--warning-subtle-foreground);
+  --toast-hover: var(--warning-hover);
+  --toast-active: var(--warning-active);
 }
 
 .card--info {
-  border-color: color-mix(in srgb, var(--info) 25%, transparent);
-}
-
-.card--error {
-  border-color: color-mix(in srgb, var(--destructive) 25%, transparent);
+  background: var(--info-subtle);
+  border-color: var(--info-border);
+  color: var(--info-subtle-foreground);
+  --toast-hover: var(--info-hover);
+  --toast-active: var(--info-active);
 }
 
 .body {
@@ -70,7 +85,6 @@
   text-transform: uppercase;
   letter-spacing: 0.04em;
   opacity: 0.65;
-  color: var(--foreground);
   margin-bottom: 0.125rem;
 }
 
@@ -78,14 +92,12 @@
   margin: 0 0 0.125rem;
   font-size: var(--text-sm);
   font-weight: var(--font-weight-bold);
-  color: var(--foreground);
 }
 
 .description {
   font-size: var(--text-xs);
   font-weight: var(--font-weight-medium);
   line-height: 1.5;
-  color: var(--foreground);
 }
 
 .closeButton {
@@ -98,14 +110,16 @@
   border-radius: var(--radius-full);
   background: transparent;
   border: none;
-  color: var(--foreground);
   opacity: 0.5;
   cursor: pointer;
   transition: var(--transition-colors), var(--transition-opacity);
 }
 .closeButton:hover {
   opacity: 1;
-  background: var(--muted);
+  background: var(--toast-hover, var(--muted));
+}
+.closeButton:active {
+  background: var(--toast-active, var(--muted));
 }
 
 .actionsRow {
@@ -135,16 +149,21 @@
   color: var(--primary-foreground);
 }
 .actionButton--primary:hover {
-  background: var(--primary);
+  background: var(--primary-hover, var(--primary));
+}
+.actionButton--primary:active {
+  background: var(--primary-active, var(--primary));
 }
 
 .actionButton--secondary {
   background: transparent;
   border-color: var(--border);
-  color: var(--foreground);
 }
 .actionButton--secondary:hover {
-  background: var(--muted);
+  background: var(--toast-hover, var(--muted));
+}
+.actionButton--secondary:active {
+  background: var(--toast-active, var(--muted));
 }
 
 .actionButton--danger {
@@ -152,13 +171,16 @@
   color: var(--destructive-foreground);
 }
 .actionButton--danger:hover {
-  background: var(--destructive);
+  background: var(--destructive-hover, var(--destructive));
+}
+.actionButton--danger:active {
+  background: var(--destructive-active, var(--destructive));
 }
 
 .progressTrack {
   height: 3px;
   width: 100%;
-  background: var(--muted);
+  background: color-mix(in srgb, currentColor 14%, transparent);
   overflow: hidden;
 }
 

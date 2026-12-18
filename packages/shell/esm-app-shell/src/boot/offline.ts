@@ -77,6 +77,8 @@ interface TopBarTransientLevel {
   expiresAt?: number | string | null;
   ttl?: number;
   background?: string;
+  /** Réglages de la région créée (apparence, disposition…) — fusionnés sur les défauts du niveau. */
+  settings?: Record<string, unknown>;
   closing: boolean;
 }
 
@@ -102,6 +104,15 @@ function showOfflineAlert(props: { kind: string; title: string; description: str
         startsAt: null,
         expiresAt: null,
         closing: false,
+        // Thème destructive : fond subtil, texte et filet dans les tons du thème
+        // (les variables basculent clair/sombre avec le mode actif).
+        background: 'var(--destructive-subtle)',
+        settings: {
+          appearance: {
+            color: 'var(--destructive-subtle-foreground)',
+            css: { borderBottom: '1px solid var(--destructive-border)' },
+          },
+        },
       },
     ],
   }));
