@@ -14,6 +14,7 @@ vi.mock('@egen-civitas/esm-theme', () => ({
 }));
 
 vi.mock('@egen/ui-kit', () => ({
+  OverlayPortal: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
   StaggeredDropdown: ({ children }: { children?: React.ReactNode }) => <div data-testid="theme-modal">{children}</div>,
 }));
 
