@@ -910,6 +910,7 @@ const ComponentShowcasePage: React.FC = () => {
           </div>
 
           <CardModal
+            container=".egen-modals-container"
             open={isDemoModalOpen}
             onOpenChange={setIsDemoModalOpen}
             cardVariant={selectedModalCardVariant}

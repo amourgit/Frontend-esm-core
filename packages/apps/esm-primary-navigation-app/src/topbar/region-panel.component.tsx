@@ -481,6 +481,7 @@ export const RegionPanel: React.FC = () => {
       )}
 
       <CardModal
+        container=".egen-modals-container"
         open={confirming !== null}
         lockScroll={false}
         onOpenChange={(open) => !open && setConfirming(null)}

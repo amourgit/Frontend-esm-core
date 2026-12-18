@@ -1,11 +1,10 @@
 'use client';
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { ChevronDown } from 'lucide-react';
 import { RandomLetterSwap } from '../ui/random-letter-swap';
-import { StaggeredDropdown } from '@egen/ui-kit';
+import { OverlayPortal, StaggeredDropdown } from '@egen/ui-kit';
 import { Card } from '@egen/ui-kit/components/ui/card';
 
 export type NavSubMenuItem = {
@@ -313,22 +312,20 @@ export function DropdownNavigation({ navItems }: Props) {
         </motion.ul>{' '}
       </div>{' '}
       {/* Floating SubMenu rendered via Portal in pure Glassmorphism, ultra-compact */}{' '}
-      {typeof document !== 'undefined' &&
-        activeNavItem &&
-        activeNavItem.subMenus &&
-        openMenu &&
-        menuCoords &&
-        createPortal(
+      {typeof document !== 'undefined' && activeNavItem && activeNavItem.subMenus && openMenu && menuCoords && (
+        <OverlayPortal
+          container=".egen-modals-container"
+          onClose={() => {
+            setOpenMenu(null);
+            setActiveNavItem(null);
+          }}
+        >
           <div
             ref={dropdownRef}
             style={{
               position: 'fixed',
               top: `${menuCoords.top}px`,
               left: `${menuCoords.left}px`,
-              // Portal vers document.body : sans borne, ce dropdown passait au-dessus de toute la TopBar
-              // (barres du shell à --egen-shell-bar-z-index). On reste sous elles pour laisser les
-              // popups de la TopBar (sélecteurs espace/site, menus…) primer, mais au-dessus du contenu.
-              zIndex: 'calc(var(--egen-shell-bar-z-index, 8100) - 1)',
             }}
             onMouseEnter={handleMenuMouseEnter}
             onMouseLeave={handleMenuMouseLeave}
@@ -368,9 +365,9 @@ export function DropdownNavigation({ navItems }: Props) {
                 />
               ))}
             </div>
-          </div>,
-          document.body,
-        )}
+          </div>
+        </OverlayPortal>
+      )}
     </div>
   );
 }

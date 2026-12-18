@@ -30,6 +30,7 @@ export function BlogArticleModal({
 
   return (
     <CardModal
+      container=".egen-modals-container"
       open={articleProp !== null}
       onOpenChange={(open) => {
         if (!open) onClose();

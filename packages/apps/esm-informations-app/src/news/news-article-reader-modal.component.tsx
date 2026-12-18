@@ -39,6 +39,7 @@ export function NewsArticleReaderModal({
 
   return (
     <CardModal
+      container=".egen-modals-container"
       open={articleProp !== null}
       onOpenChange={handleOpenChange}
       cardVariant="glass"

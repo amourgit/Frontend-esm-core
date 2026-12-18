@@ -8,7 +8,7 @@ import {
   useAssignedExtensions,
   useConfig,
 } from '@egen-civitas/esm-framework';
-import { StaggeredDropdown } from '@egen/ui-kit';
+import { OverlayPortal, StaggeredDropdown } from '@egen/ui-kit';
 import { Card } from '@egen/ui-kit/components/ui/card';
 import { useApplicationCatalog } from '../catalog/application-catalog';
 import { type ConfigSchema } from '../config-schema';
@@ -74,53 +74,54 @@ const Launcher: React.FC<TopBarState> = ({ isActivePanel, togglePanel, searchOpe
         className="text-(--primary) hover:text-(--primary)"
       />{' '}
       {open && (
-        <StaggeredDropdown
-          panelOnly
-          defaultOpen
-          anchorRef={buttonRef}
-          panelClassName="z-[9999]"
-          renderPanel={(content: React.ReactNode) => (
-            <Card variant="glass" padding={12} gap="none" className="w-[calc(100vw-16px)] sm:w-80">
-              {content}
-            </Card>
-          )}
-        >
-          <div className="flex items-center justify-between gap-2">
-            <span className="font-semibold text-sm text-foreground tracking-tight">
-              {t('applications', 'Applications')}
-            </span>
-            <ConfigurableLink
-              to="${egenSpaBase}/apps"
-              onBeforeNavigate={toggle}
-              className="rounded-md px-2 py-1 text-xs font-medium text-(--primary) no-underline transition-colors hover:bg-(--muted) focus-visible:outline-2 focus-visible:outline-(--ring)"
-            >
-              {t('seeAll', 'Voir tout')}
-            </ConfigurableLink>
-          </div>
-          <div className={styles.grid} role="menu" aria-label={t('applications', 'Applications')}>
-            <ExtensionSlot className={styles.gridSlot} name="app-menu-slot">
-              {(extension, state) => (
-                <AppMenuTile key={extension.id} meta={extension.meta} name={extension.name}>
-                  <Extension state={state} />
-                </AppMenuTile>
-              )}
-            </ExtensionSlot>
-            {externalLinks.map((link) => (
-              <a
-                key={link.redirect}
-                target="_blank"
-                rel="noopener noreferrer"
-                href={link.redirect}
-                className={styles.gridItem}
+        <OverlayPortal container=".egen-modals-container" onClose={toggle}>
+          <StaggeredDropdown
+            panelOnly
+            defaultOpen
+            anchorRef={buttonRef}
+            renderPanel={(content: React.ReactNode) => (
+              <Card variant="glass" padding={12} gap="none" className="w-[calc(100vw-16px)] sm:w-80">
+                {content}
+              </Card>
+            )}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-semibold text-sm text-foreground tracking-tight">
+                {t('applications', 'Applications')}
+              </span>
+              <ConfigurableLink
+                to="${egenSpaBase}/apps"
+                onBeforeNavigate={toggle}
+                className="rounded-md px-2 py-1 text-xs font-medium text-(--primary) no-underline transition-colors hover:bg-(--muted) focus-visible:outline-2 focus-visible:outline-(--ring)"
               >
-                <span className={styles.gridItemIcon}>
-                  <ExternalLink size={16} />
-                </span>
-                <span className={styles.gridItemLabel}>{t(link.title)}</span>
-              </a>
-            ))}
-          </div>
-        </StaggeredDropdown>
+                {t('seeAll', 'Voir tout')}
+              </ConfigurableLink>
+            </div>
+            <div className={styles.grid} role="menu" aria-label={t('applications', 'Applications')}>
+              <ExtensionSlot className={styles.gridSlot} name="app-menu-slot">
+                {(extension, state) => (
+                  <AppMenuTile key={extension.id} meta={extension.meta} name={extension.name}>
+                    <Extension state={state} />
+                  </AppMenuTile>
+                )}
+              </ExtensionSlot>
+              {externalLinks.map((link) => (
+                <a
+                  key={link.redirect}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href={link.redirect}
+                  className={styles.gridItem}
+                >
+                  <span className={styles.gridItemIcon}>
+                    <ExternalLink size={16} />
+                  </span>
+                  <span className={styles.gridItemLabel}>{t(link.title)}</span>
+                </a>
+              ))}
+            </div>
+          </StaggeredDropdown>
+        </OverlayPortal>
       )}
     </div>
   );

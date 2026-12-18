@@ -90,6 +90,11 @@
     --z-sticky: var(--z-index-sticky, 200);
     --z-overlay: var(--z-index-overlay, 300);
     --z-modal: var(--z-index-modal, 400);
+    /* Niveaux d'overlay du shell (conteneurs fixes de index.ejs) : échelle unique.
+       L'éphémère (toasts, notifications, snackbars) reste SOUS tous les autres
+       niveaux — monté en dernier, il ne doit jamais masquer une modale. */
+    --egen-shell-ephemeral-z-index: 8500;
+    --egen-shell-modal-z-index: 9000;
     /* Typographie : tailles, interlignes, graisses (tokens --typography-* du thème, replis constants) */
     --text-xs: var(--typography-font-size-xs-size, 0.75rem);
     --text-xs--line-height: var(--typography-font-size-xs-line-height, 1rem);
@@ -895,7 +900,7 @@ nav.breadcrumbs-container ol li {
 }
 
 .egen-inline-notifications-container {
-  z-index: 100000;
+  z-index: var(--egen-shell-ephemeral-z-index, 8500);
   position: fixed;
   width: 100%;
   bottom: 2rem;
@@ -916,7 +921,7 @@ nav.breadcrumbs-container ol li {
 }
 
 .egen-actionable-notifications-container {
-  z-index: 1000;
+  z-index: var(--egen-shell-ephemeral-z-index, 8500);
   position: fixed;
   width: 100%;
   display: flex;
@@ -940,10 +945,10 @@ nav.breadcrumbs-container ol li {
 .egen-toasts-container {
   display: flex;
   flex-direction: column;
-  z-index: 100000;
+  z-index: var(--egen-shell-ephemeral-z-index, 8500);
   position: fixed;
   width: 20rem;
-  top: 4rem;
+  bottom: 1rem;
   right: 1rem;
   gap: 0.5rem;
 }
@@ -959,7 +964,7 @@ nav.breadcrumbs-container ol li {
 }
 
 .egen-snackbars-container {
-  z-index: 9001;
+  z-index: var(--egen-shell-ephemeral-z-index, 8500);
   position: fixed;
   width: 20rem;
   bottom: 1rem;

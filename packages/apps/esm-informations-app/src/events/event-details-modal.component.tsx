@@ -91,6 +91,7 @@ export function EventDetailsModal({ event: eventProp, onClose, onShowNotificatio
 
   return (
     <CardModal
+      container=".egen-modals-container"
       open={eventProp !== null}
       onOpenChange={handleOpenChange}
       cardVariant="glass"

@@ -71,3 +71,4 @@ export * from './registry/new-york-v4/data/sites';
 export * from './registry/new-york-v4/forms/filters';
 export { Loader, type LoaderProps, showPageLoader, usePageLoading } from './registry/new-york-v4/feedback/spinner';
 export * from './ui';
+export * from './components/overlay/overlay-portal';

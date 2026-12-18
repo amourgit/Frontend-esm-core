@@ -2,7 +2,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MenuDivider, MenuList } from '@egen/ui-kit/internal';
 import { ExtensionSlot, useAssignedExtensions, useSession } from '@egen-civitas/esm-framework';
-import { StaggeredDropdown } from '@egen/ui-kit';
+import { OverlayPortal, StaggeredDropdown } from '@egen/ui-kit';
 import { Card } from '@egen/ui-kit/components/ui/card';
 import styles from './user-menu.module.css';
 
@@ -63,32 +63,33 @@ const UserMenu: React.FC<TopBarState> = ({ isActivePanel, togglePanel, searchOpe
       </button>
 
       {open && (
-        <StaggeredDropdown
-          panelOnly
-          defaultOpen
-          anchorRef={buttonRef}
-          panelClassName="z-[9999]"
-          renderPanel={(content: React.ReactNode) => (
-            <Card variant="glass" padding="xs" gap="none" className="w-fit min-w-64 max-w-[calc(100vw-16px)]">
-              {content}
-            </Card>
-          )}
-        >
-          {/* Tout le contenu du panneau vient des slots : l'identité de session est la
+        <OverlayPortal container=".egen-modals-container" onClose={toggle}>
+          <StaggeredDropdown
+            panelOnly
+            defaultOpen
+            anchorRef={buttonRef}
+            renderPanel={(content: React.ReactNode) => (
+              <Card variant="glass" padding="xs" gap="none" className="w-fit min-w-64 max-w-[calc(100vw-16px)]">
+                {content}
+              </Card>
+            )}
+          >
+            {/* Tout le contenu du panneau vient des slots : l'identité de session est la
               contribution `default-user-panel` (user-panel-slot), les options des autres apps
               suivent, la déconnexion ferme via user-panel-bottom-slot. Rien n'est codé en dur ici. */}
-          <div role="menu" aria-label={t('userMenu', 'Menu utilisateur')}>
-            <MenuList
-              role="list"
-              className={styles.switcher}
-              aria-label={t('userMenuOptions', 'Options du menu utilisateur')}
-            >
-              <ExtensionSlot className={styles.fullWidth} name="user-panel-slot" />
-              {bottomItems.length > 0 && <MenuDivider className={styles.divider} aria-hidden="true" />}
-              <ExtensionSlot className={styles.fullWidth} name="user-panel-bottom-slot" />
-            </MenuList>
-          </div>
-        </StaggeredDropdown>
+            <div role="menu" aria-label={t('userMenu', 'Menu utilisateur')}>
+              <MenuList
+                role="list"
+                className={styles.switcher}
+                aria-label={t('userMenuOptions', 'Options du menu utilisateur')}
+              >
+                <ExtensionSlot className={styles.fullWidth} name="user-panel-slot" />
+                {bottomItems.length > 0 && <MenuDivider className={styles.divider} aria-hidden="true" />}
+                <ExtensionSlot className={styles.fullWidth} name="user-panel-bottom-slot" />
+              </MenuList>
+            </div>
+          </StaggeredDropdown>
+        </OverlayPortal>
       )}
     </div>
   );

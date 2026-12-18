@@ -78,6 +78,14 @@ export interface CardModalProps {
   showOverlay?: boolean;
   /** Verrouille le défilement de la page tant que le modal est ouvert. Défaut : true. */
   lockScroll?: boolean;
+  /**
+   * Cible DOM du portal rendant le modal : élément `HTMLElement` ou sélecteur
+   * CSS résolu au montage. Défaut : `document.body`.
+   * Permet à l'appelant de monter le modal dans une enveloppe dédiée
+   * (par ex. le conteneur officiel des modales du shell) pour maîtriser
+   * l'empilement, sans que le composant connaisse ce conteneur.
+   */
+  container?: HTMLElement | string | null;
 
   // ── Animation déclarative ────────────────────────────────────────────────────
   /** Préréglage simple (string) ou configuration complète. Défaut : 'scale'. */

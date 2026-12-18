@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Palette } from 'lucide-react';
 import { getThemeMode, setThemeMode, type ThemeMode } from '@egen-civitas/esm-theme';
-import { StaggeredDropdown } from '@egen/ui-kit';
+import { OverlayPortal, StaggeredDropdown } from '@egen/ui-kit';
 import { Card } from '@egen/ui-kit/components/ui/card';
 import { OptionButton } from './option-button.component';
 import ThemePanel from './theme-panel.component';
@@ -50,6 +50,14 @@ const ThemeToggle: React.FC<TopBarState> = ({ isActivePanel, togglePanel }) => {
     }
   };
 
+  const closePanel = () => {
+    if (togglePanel) {
+      if (open) togglePanel(PANEL_ID);
+    } else {
+      setLocalOpen(false);
+    }
+  };
+
   const startPress = () => {
     longPressedRef.current = false;
     timerRef.current = setTimeout(() => {
@@ -89,24 +97,25 @@ const ThemeToggle: React.FC<TopBarState> = ({ isActivePanel, togglePanel }) => {
         icon={<Palette className="w-4 h-4 sm:w-4.5 sm:h-4.5" />}
       />{' '}
       {open && (
-        <StaggeredDropdown
-          panelOnly
-          defaultOpen
-          anchorRef={buttonRef}
-          panelClassName="z-[9999]"
-          renderPanel={(content: React.ReactNode) => (
-            <Card
-              variant="glass"
-              padding="none"
-              gap="none"
-              className="w-[calc(100vw-16px)] sm:w-96 max-h-[80vh] overflow-y-auto"
-            >
-              {content}
-            </Card>
-          )}
-        >
-          <ThemePanel />
-        </StaggeredDropdown>
+        <OverlayPortal container=".egen-modals-container" onClose={closePanel}>
+          <StaggeredDropdown
+            panelOnly
+            defaultOpen
+            anchorRef={buttonRef}
+            renderPanel={(content: React.ReactNode) => (
+              <Card
+                variant="glass"
+                padding="none"
+                gap="none"
+                className="w-[calc(100vw-16px)] sm:w-96 max-h-[80vh] overflow-y-auto"
+              >
+                {content}
+              </Card>
+            )}
+          >
+            <ThemePanel />
+          </StaggeredDropdown>
+        </OverlayPortal>
       )}
     </div>
   );

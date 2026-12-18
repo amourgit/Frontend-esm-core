@@ -5,3 +5,4 @@ export * from './components/layout/sections';
 export * from './components/navigation/panel-item';
 export * from './components/navigation/staggered-dropdown';
 export * from './registry/new-york-v4/lib/tag-colors';
+export * from './components/overlay/overlay-portal';

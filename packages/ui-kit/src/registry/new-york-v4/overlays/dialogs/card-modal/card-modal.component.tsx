@@ -76,6 +76,7 @@ export const CardModal: React.FC<CardModalProps> = ({
   closeOnEscape = true,
   showOverlay = true,
   lockScroll = true,
+  container,
   animation = 'scale',
   overlayAnimation,
   overlayEffect,
@@ -85,7 +86,7 @@ export const CardModal: React.FC<CardModalProps> = ({
   overlayClassName,
 }) => {
   const [internalOpen, setInternalOpen] = useState(defaultOpen);
-  const [mounted, setMounted] = useState(false);
+  const [portalRoot, setPortalRoot] = useState<HTMLElement | null>(null);
   const [dock, setDock] = useState<DockState | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -105,7 +106,12 @@ export const CardModal: React.FC<CardModalProps> = ({
 
   const close = useCallback(() => setOpen(false), [setOpen]);
 
-  useEffect(() => setMounted(true), []);
+  // Cible du portal : `container` (élément ou sélecteur CSS) résolu côté
+  // client, repli sur `document.body` — le composant ne connaît aucune enveloppe.
+  useEffect(() => {
+    const el = typeof container === 'string' ? document.querySelector<HTMLElement>(container) : container;
+    setPortalRoot(el ?? document.body);
+  }, [container]);
 
   // Chaque (ré)ouverture démarre non-ancrée — l'ancrage est un état
   // d'interaction éphémère, pas une préférence à retenir entre deux ouvertures.
@@ -281,7 +287,11 @@ export const CardModal: React.FC<CardModalProps> = ({
           {trigger}
         </span>
       )}
-      {mounted && createPortal(modalMarkup, document.body)}
+      {portalRoot &&
+        // Enveloppe transparente : `visibility` se surcharge par les descendants,
+        // ce qui rend le modal visible même si la cible porte `visibility: hidden`
+        // (enveloppe gérée ailleurs). Sans effet de mise en page.
+        createPortal(<div className={styles.portalHost}>{modalMarkup}</div>, portalRoot)}
     </>
   );
 };

@@ -99,6 +99,7 @@ END:VCARD`;
 
   return (
     <CardModal
+      container=".egen-modals-container"
       open={employeeProp !== null}
       onOpenChange={handleOpenChange}
       cardVariant="glass"

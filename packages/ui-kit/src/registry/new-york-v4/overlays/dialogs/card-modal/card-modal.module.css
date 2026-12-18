@@ -3,6 +3,14 @@
   cursor: pointer;
 }
 
+/* Enveloppe transparente : le modal peut être portalé dans un conteneur tiers
+   qui porte `visibility: hidden` — `visibility` se surcharge par les
+   descendants. Sans effet de mise en page (les enfants en position:fixed ne
+   dépendent pas de la boîte de l'enveloppe). */
+.portalHost {
+  visibility: visible;
+}
+
 .root {
   position: fixed;
   inset: 0;

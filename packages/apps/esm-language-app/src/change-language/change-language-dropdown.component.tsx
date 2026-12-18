@@ -1,5 +1,5 @@
 import React, { Suspense, lazy } from 'react';
-import { StaggeredDropdown } from '@egen/ui-kit';
+import { OverlayPortal, StaggeredDropdown } from '@egen/ui-kit';
 import { Card } from '@egen/ui-kit/components/ui/card';
 
 const ChangeLanguagePanel = lazy(() => import('./change-language-panel.component'));
@@ -13,27 +13,28 @@ interface ChangeLanguageDropdownProps {
 /** Panneau de langue ancré à son option (`StaggeredDropdown`), à la place de l'ancien modal plein écran. */
 export function ChangeLanguageDropdown({ anchorRef, onClose }: ChangeLanguageDropdownProps) {
   return (
-    <StaggeredDropdown
-      panelOnly
-      defaultOpen
-      anchorRef={anchorRef}
-      panelClassName="z-[9999]"
-      renderPanel={(content: React.ReactNode) => (
-        <Card
-          variant="glass"
-          padding="none"
-          gap="none"
-          data-testid="change-language-panel"
-          className="w-[calc(100vw-16px)] sm:w-72"
-        >
-          {content}
-        </Card>
-      )}
-    >
-      <Suspense fallback={null}>
-        <ChangeLanguagePanel close={onClose} />
-      </Suspense>
-    </StaggeredDropdown>
+    <OverlayPortal container=".egen-modals-container" onClose={onClose}>
+      <StaggeredDropdown
+        panelOnly
+        defaultOpen
+        anchorRef={anchorRef}
+        renderPanel={(content: React.ReactNode) => (
+          <Card
+            variant="glass"
+            padding="none"
+            gap="none"
+            data-testid="change-language-panel"
+            className="w-[calc(100vw-16px)] sm:w-72"
+          >
+            {content}
+          </Card>
+        )}
+      >
+        <Suspense fallback={null}>
+          <ChangeLanguagePanel close={onClose} />
+        </Suspense>
+      </StaggeredDropdown>
+    </OverlayPortal>
   );
 }
 

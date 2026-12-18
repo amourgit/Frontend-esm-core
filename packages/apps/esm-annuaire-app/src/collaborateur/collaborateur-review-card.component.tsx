@@ -189,6 +189,7 @@ export function CollaborateurReviewCard({ review, onArchive, onShare, onShowToas
 
       {/* Aperçu image agrandi */}
       <CardModal
+        container=".egen-modals-container"
         open={selectedImage !== null}
         onOpenChange={(open) => {
           if (!open) setSelectedImage(null);

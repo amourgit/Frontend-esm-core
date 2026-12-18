@@ -31,6 +31,7 @@ export function ProfileEditModal({ open, profile, onClose, onSave }: ProfileEdit
 
   return (
     <CardModal
+      container=".egen-modals-container"
       open={open}
       onOpenChange={(next) => {
         if (!next) onClose();
