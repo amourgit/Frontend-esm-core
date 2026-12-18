@@ -3,7 +3,6 @@
   "editModeOff": "Off",
   "editModeOn": "On",
   "regionAdd": "Add",
-  "regionAddFirst": "+ New region",
   "regionAfter": "After",
   "regionAllScreens": "All screens",
   "regionApplyTo": "Apply to",
@@ -73,6 +72,5 @@
   "regionSubregion": "Sub-region",
   "regionTakeTheirs": "Take the other version",
   "regionUndo": "Undo",
-  "regionYes": "yes",
-  "transientAnnouncement": "Announcement"
+  "regionYes": "yes"
 }
