@@ -69,6 +69,29 @@ async function setup() {
   return system;
 }
 
+async function setupNested() {
+  const system = createRegionSystem({
+    name: `panel-test-${count}`,
+    persistence: memoryRegionPersistence(),
+  });
+  await system.setContext({ organization: 'default', user: 'u' });
+  system.propose('test', {
+    regions: {
+      'topbar.root': {},
+      'topbar.a': { parent: 'topbar.root', name: 'A' },
+      'topbar.b': { parent: 'topbar.root', name: 'B' },
+    },
+  });
+  render(
+    <RegionsProvider system={system} newRegionPrefix="topbar." panel={RegionPanel}>
+      <header>
+        <RegionGroup prefix="topbar." />
+      </header>
+    </RegionsProvider>,
+  );
+  return system;
+}
+
 describe('panneau de disposition', () => {
   it('les options arrivent masquées, puis se placent, s’enregistrent après confirmation', async () => {
     const system = await setup();
@@ -100,5 +123,30 @@ describe('panneau de disposition', () => {
 
     expect(system.resolve({ viewport: { width: 400, height: 800 } }).orphans).toEqual(['clock']);
     expect(system.resolve({ viewport: { width: 1200, height: 800 } }).orphans).toEqual([]);
+  });
+
+  it('« Nouvelle région » se crée au même niveau que la sélection, « Sous région » dedans', async () => {
+    const system = await setupNested();
+    await act(async () => setEditMode(true));
+    const created = () =>
+      [...system.resolve({ viewport: { width: 1200, height: 800 } } as never).index.values()].filter(
+        (n) => n.kind === 'region' && n.id.startsWith('region.'),
+      );
+
+    // topbar.b est enfant de topbar.root : sa « nouvelle région » est sa sœur.
+    // eslint-disable-next-line testing-library/no-node-access -- la région n'a pas de rôle : on vise son identifiant.
+    fireEvent.click(document.querySelector('[data-region-id="topbar.b"]')!);
+    fireEvent.click(screen.getByRole('button', { name: 'New region' }));
+    expect(created().map((n) => n.parent)).toEqual(['topbar.root']);
+
+    // « Sous région » descend d'un étage, dans la région choisie.
+    // eslint-disable-next-line testing-library/no-node-access -- idem.
+    fireEvent.click(document.querySelector('[data-region-id="topbar.a"]')!);
+    fireEvent.click(screen.getByRole('button', { name: 'Sub-region' }));
+    expect(
+      created()
+        .map((n) => n.parent)
+        .sort(),
+    ).toEqual(['topbar.a', 'topbar.root']);
   });
 });

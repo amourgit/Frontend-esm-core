@@ -247,6 +247,9 @@ export const RegionPanel: React.FC = () => {
   const target = ui.selection[ui.selection.length - 1];
   const node = target ? tree.index.get(`${target.kind}:${target.id}`) : undefined;
   const region = node?.kind === 'region' ? node.id : (node?.parent ?? null);
+  // Niveau de la sélection : « nouvelle région » se crée au même étage (parent de la région
+  // choisie, ou région parente d'un élément choisi) ; « sous région » descend d'un étage.
+  const level = node?.kind === 'region' ? (node.parent ?? ROOT_PARENT) : region;
   const changes = system.changes()?.items ?? [];
   const nameOf = (kind: RegionTarget['kind'], id: string) =>
     (kind === 'element'
@@ -366,7 +369,12 @@ export const RegionPanel: React.FC = () => {
                 ))}
               </div>
               <div className={styles.chips}>
-                <button type="button" data-region-drop="new" onClick={() => createRegion(null)}>
+                <button
+                  type="button"
+                  data-region-drop="new"
+                  data-region-parent={level ?? ROOT_PARENT}
+                  onClick={() => createRegion(level)}
+                >
                   {t('regionNew', 'New region')}
                 </button>
                 {region && (
