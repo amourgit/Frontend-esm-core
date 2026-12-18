@@ -1,15 +1,21 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-// La barre est neutre : ni session métier, ni zone figée, ni système de disposition propre.
+// La barre est neutre : ni session métier, ni zone figée, ni système de disposition propre. Elle est la région
+// `page.haut` de l'arbre global ; cette app n'en rend plus rien.
 
 const source = resolve(__dirname, '..');
 const read = (file: string) => readFileSync(resolve(source, file), 'utf8');
 
 describe('TopBar neutre', () => {
-  it('ne porte aucune logique de redirection ni d’authentification', () => {
-    expect(read('topbar/topbar.component.tsx')).not.toMatch(/getSessionStore|<Navigate\b|refetchCurrentUser/);
+  it('ne rend rien et n’a plus de moteur de régions ni de conteneur à elle', () => {
+    expect(read('root.component.tsx')).not.toMatch(/RegionsProvider|createRegionSystem|getSessionStore|<Navigate\b/);
+    for (const gone of ['topbar/topbar.component.tsx', 'topbar/regions.ts', 'topbar/context.tsx']) {
+      expect(existsSync(resolve(source, gone)), gone).toBe(false);
+    }
+    const routes = JSON.parse(read('routes.json')) as { pages: Array<Record<string, unknown>> };
+    expect(routes.pages.map((p) => p.containerDomId)).toEqual([undefined]);
   });
 
   it('ne déclare qu’une extension : l’interrupteur d’édition des Paramètres', () => {
@@ -17,16 +23,18 @@ describe('TopBar neutre', () => {
     expect(routes.extensions.map((e) => e.slot)).toEqual(['global-settings-slot']);
   });
 
-  it('aucune app n’impose d’emplacement dans la barre', () => {
+  it('aucune app ne contribue encore à l’ancien slot `topbar-slot` : tout passe par les régions', () => {
     const apps = resolve(source, '../..');
     const offenders = readdirSync(apps).flatMap((app) => {
-      let routes: { extensions?: Array<{ name: string; meta?: Record<string, unknown> }> };
+      let routes: { extensions?: Array<{ name: string; slot?: string; slots?: string[]; meta?: Record<string, unknown> }> };
       try {
         routes = JSON.parse(readFileSync(resolve(apps, app, 'src/routes.json'), 'utf8'));
       } catch {
         return [];
       }
-      return (routes.extensions ?? []).filter((e) => e.meta?.topbar).map((e) => `${app} : ${e.name}`);
+      return (routes.extensions ?? [])
+        .filter((e) => e.slot === 'region-slot' || e.slots?.includes('region-slot') || e.meta?.topbar)
+        .map((e) => `${app} : ${e.name}`);
     });
     expect(offenders).toEqual([]);
   });

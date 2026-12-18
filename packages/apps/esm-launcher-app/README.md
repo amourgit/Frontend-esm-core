@@ -1,7 +1,7 @@
 # esm-launcher-app
 
 Lanceur d'applications de la TopBar : bouton en grille, panneau « verre d'eau » et séparateur vertical. L'app injecte ses
-éléments dans le slot neutre `topbar-slot` (voir `src/routes.json`) ; la TopBar ne connaît ni le lanceur ni son contenu.
+éléments dans le `region-slot` (l'arbre de régions : l'emplacement se choisit à l'écran) (voir `src/routes.json`) ; la TopBar ne connaît ni le lanceur ni son contenu.
 
 | Extension | Placement (`meta.topbar`) |
 | --- | --- |

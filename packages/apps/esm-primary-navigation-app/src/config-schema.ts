@@ -1,5 +1,5 @@
 import { Type, validator, validators } from '@egen-civitas/esm-framework';
-import { offsetMinutes } from './topbar/transient/transient-time';
+import { offsetMinutes } from '@egen/ui-kit/internal';
 
 export const configSchema = {
   logo: {

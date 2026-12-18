@@ -1,13 +1,12 @@
 /* eslint-disable testing-library/no-node-access, testing-library/no-container --
    Les niveaux éphémères n'ont pas de rôle ARIA propre exploitable : on vérifie leur présence par `data-transient`. */
-import React from 'react';
+import React, { useSyncExternalStore } from 'react';
 import { act, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '@testing-library/jest-dom/vitest';
 
 // Vrai petit store réactif (abonnement via useSyncExternalStore) : ce test vérifie le comportement dans le temps.
-vi.mock('@egen-civitas/esm-framework', async () => {
-  const { useSyncExternalStore } = await import('react');
+vi.mock('@egen-civitas/esm-state', async () => {
   type Store = {
     state: any;
     listeners: Set<() => void>;
@@ -36,20 +35,25 @@ vi.mock('@egen-civitas/esm-framework', async () => {
     return stores.get(name)!;
   };
   return {
-    ...(await vi.importActual<object>('@egen-civitas/esm-regions')),
+    ...(await vi.importActual<object>('@egen-civitas/esm-state')),
     getGlobalStore,
-    useStore: (store: Store) => useSyncExternalStore(store.subscribe, store.getState),
-    ExtensionSlot: (props: { name: string; select?: (e: unknown[]) => Array<{ id: string }> }) => {
-      const all = [{ id: 'flash', name: 'flash' }];
-      const kept = props.select ? props.select(all) : all;
-      return <div data-testid={props.name}>{kept.map((e) => e.id).join(',')}</div>;
-    },
   };
 });
 
+vi.mock('@egen-civitas/esm-react-utils', async () => ({
+  ...(await import('@egen-civitas/esm-react-utils/mock')),
+  useStore: (store: { subscribe: (l: () => void) => () => void; getState: () => unknown }) =>
+    useSyncExternalStore(store.subscribe, store.getState),
+  ExtensionSlot: (props: { name: string; select?: (e: unknown[]) => Array<{ id: string }> }) => {
+    const all = [{ id: 'flash', name: 'flash' }];
+    const kept = props.select ? props.select(all) : all;
+    return <div data-testid={props.name}>{kept.map((e) => e.id).join(',')}</div>;
+  },
+}));
+
 import { createRegionSystem, memoryRegionPersistence, RegionGroup, RegionsProvider } from '@egen-civitas/esm-regions';
 import { TransientLevels } from './TransientLevels.component';
-import { TopBarUiProvider, type TopBarUi } from '../context';
+import { ShellUiProvider, type ShellUi } from '../shell-ui';
 import {
   closeTopBarLevel,
   getTopBarTransientStore,
@@ -57,7 +61,7 @@ import {
   type TopBarTransientLevel,
 } from './transient-store';
 
-const ui: TopBarUi = {
+const ui: ShellUi = {
   activeMenu: null,
   isActivePanel: () => false,
   togglePanel: vi.fn(),
@@ -83,15 +87,18 @@ let count = 0;
 const mount = (dateRules?: { requireOffset?: boolean; defaultOffset?: string }) => {
   const system = createRegionSystem({ name: `transient-test-${++count}`, persistence: memoryRegionPersistence() });
   void system.setContext({ user: 'u' });
+  // Les niveaux éphémères se rangent sous la barre du haut de l'ossature par défaut.
+  system.propose('frame', { regions: { 'page.haut': {} } }, -10);
   return render(
-    <TopBarUiProvider value={ui}>
+    <ShellUiProvider value={ui}>
       <RegionsProvider system={system} elementSlot={null}>
-        <RegionGroup prefix="topbar." />
+        <RegionGroup prefix="page.haut" />
         <TransientLevels dateRules={dateRules} />
       </RegionsProvider>
-    </TopBarUiProvider>,
+    </ShellUiProvider>,
   );
 };
+const rows = (c: HTMLElement) => c.querySelectorAll('[data-region-id^="topbar.transient."]');
 const row = (c: HTMLElement, id: string) => c.querySelector(`[data-region-id="topbar.transient.${id}"]`);
 
 beforeEach(() => {
@@ -108,9 +115,9 @@ describe('<TransientLevels /> — niveaux programmés', () => {
   it('invisible et sans hauteur avant l’heure ; apparaît pile à l’heure dite', () => {
     const { container } = mount();
     write({ id: 'p', startsAt: NOW + 60_000 });
-    expect(container).toBeEmptyDOMElement();
+    expect(rows(container)).toHaveLength(0);
     advance(59_000);
-    expect(container).toBeEmptyDOMElement();
+    expect(rows(container)).toHaveLength(0);
     advance(1_000);
     expect(row(container, 'p')).toHaveTextContent('flash');
   });
@@ -163,14 +170,14 @@ describe('<TransientLevels /> — niveaux programmés', () => {
     const { container } = mount();
     act(() => void openTopBarLevel({ id: 'p', extension: 'flash', startsAt: NOW + 60_000 }));
     act(() => closeTopBarLevel('p'));
-    expect(container).toBeEmptyDOMElement();
+    expect(rows(container)).toHaveLength(0);
     expect(storeLevels()).toHaveLength(0);
   });
 
   it('fin déjà passée avant son affichage : retiré sans animation parasite', () => {
     const { container } = mount();
     write({ id: 'perime', expiresAt: NOW - 1_000 });
-    expect(container).toBeEmptyDOMElement();
+    expect(rows(container)).toHaveLength(0);
     expect(storeLevels()).toHaveLength(0);
   });
 });
@@ -180,7 +187,7 @@ describe('<TransientLevels /> — validation des écritures directes', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const { container } = mount();
     write({ id: 'naif', startsAt: '2026-11-05T11:30:00' });
-    expect(container).toBeEmptyDOMElement();
+    expect(rows(container)).toHaveLength(0);
     expect(storeLevels()).toHaveLength(0);
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('naif'));
   });

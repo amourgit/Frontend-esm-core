@@ -121,7 +121,7 @@
       "extensions": [
         {
           "name": "fullscreen-toggle",
-          "slot": "topbar-slot",
+          "slot": "region-slot",
           "component": "fullscreenToggle",
           "order": 60,
           "online": true,
@@ -132,7 +132,7 @@
         },
         {
           "name": "theme-toggle",
-          "slot": "topbar-slot",
+          "slot": "region-slot",
           "component": "themeToggle",
           "order": 70,
           "online": true,
@@ -150,7 +150,7 @@
       "extensions": [
         {
           "name": "brand-logo",
-          "slot": "topbar-slot",
+          "slot": "region-slot",
           "component": "brandLogo",
           "order": 0,
           "online": true,
@@ -194,7 +194,7 @@
       "extensions": [
         {
           "name": "clock",
-          "slot": "topbar-slot",
+          "slot": "region-slot",
           "component": "clock",
           "order": 100,
           "online": true,
@@ -235,7 +235,7 @@
       "extensions": [
         {
           "name": "dimension-selectors",
-          "slot": "topbar-slot",
+          "slot": "region-slot",
           "component": "topbarSelectors",
           "order": 10,
           "online": true,
@@ -383,7 +383,7 @@
         },
         {
           "name": "home-app-toolbar",
-          "slot": "topbar-slot",
+          "slot": "region-slot",
           "component": "appToolbar",
           "order": 0,
           "online": true,
@@ -779,7 +779,7 @@
       "extensions": [
         {
           "name": "language-switcher",
-          "slot": "topbar-slot",
+          "slot": "region-slot",
           "component": "languageSwitcher",
           "order": 10,
           "online": true,
@@ -820,7 +820,7 @@
       "extensions": [
         {
           "name": "topbar-divider",
-          "slot": "topbar-slot",
+          "slot": "region-slot",
           "component": "divider",
           "order": 20,
           "online": true,
@@ -831,7 +831,7 @@
         },
         {
           "name": "app-launcher",
-          "slot": "topbar-slot",
+          "slot": "region-slot",
           "component": "launcher",
           "order": 30,
           "online": true,
@@ -929,7 +929,7 @@
       "extensions": [
         {
           "name": "topbar-navigation",
-          "slot": "topbar-slot",
+          "slot": "region-slot",
           "component": "navigation",
           "order": 0,
           "online": true,
@@ -1258,7 +1258,7 @@
       "extensions": [
         {
           "name": "search",
-          "slot": "topbar-slot",
+          "slot": "region-slot",
           "component": "search",
           "order": 0,
           "online": true,
@@ -1313,7 +1313,7 @@
       "extensions": [
         {
           "name": "side-panel",
-          "slot": "topbar-slot",
+          "slot": "region-slot",
           "component": "sidePanel",
           "order": 110,
           "online": true,
@@ -1391,7 +1391,7 @@
       "extensions": [
         {
           "name": "user-menu",
-          "slot": "topbar-slot",
+          "slot": "region-slot",
           "component": "userMenu",
           "order": 90,
           "online": true,

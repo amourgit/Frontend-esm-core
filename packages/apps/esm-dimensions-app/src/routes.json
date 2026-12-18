@@ -15,7 +15,7 @@
   "extensions": [
     {
       "name": "dimension-selectors",
-      "slot": "topbar-slot",
+      "slot": "region-slot",
       "component": "topbarSelectors",
       "online": true,
       "offline": true,

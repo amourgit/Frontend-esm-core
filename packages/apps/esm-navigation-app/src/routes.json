@@ -3,7 +3,7 @@
   "extensions": [
     {
       "name": "topbar-navigation",
-      "slot": "topbar-slot",
+      "slot": "region-slot",
       "component": "navigation",
       "online": true,
       "offline": true,

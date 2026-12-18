@@ -11,7 +11,7 @@
   "extensions": [
     {
       "name": "topbar-divider",
-      "slot": "topbar-slot",
+      "slot": "region-slot",
       "component": "divider",
       "online": true,
       "offline": true,
@@ -22,7 +22,7 @@
     },
     {
       "name": "app-launcher",
-      "slot": "topbar-slot",
+      "slot": "region-slot",
       "component": "launcher",
       "online": true,
       "offline": true,

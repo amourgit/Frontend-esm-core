@@ -74,7 +74,7 @@ Une extension sans `slot` ni `slots` est enregistrée **sans être rattachée** 
 
 Un slot n'est pas « déclaré » dans `routes.json` : il existe quand un composant React rend `<ExtensionSlot name="…" />` (`esm-react-utils/src/ExtensionSlot.tsx`). Les extensions peuvent donc cibler **n'importe quel nom**, sans erreur ; elles ne s'affichent que si un slot de ce nom est rendu.
 
-Slots utilisés par les extensions du Core (comptage sur les 28 apps) : `topbar-nav-slot` (24), `topbar-slot` (14), `home-sections` (7), `quick-access-section-slot` (5), `shell-rail-bottom-slot` (4), `user-panel-slot` (4), `sites-registry-slot` (4), `shell-rail-left-slot` (3), `shell-rail-right-slot` (3), `help-menu-slot` (3), plus des slots propres à une app (`offline-tools-*`, `global-settings-slot`, `staggered-menu-slot`, `app-menu-slot`, `user-panel-bottom-slot`).
+Slots utilisés par les extensions du Core (comptage sur les 28 apps) : `topbar-nav-slot` (24), `region-slot` (14 ; l'ancien `topbar-slot` n'existe plus), `home-sections` (7), `quick-access-section-slot` (5), `shell-rail-bottom-slot` (4), `user-panel-slot` (4), `sites-registry-slot` (4), `shell-rail-left-slot` (3), `shell-rail-right-slot` (3), `help-menu-slot` (3), plus des slots propres à une app (`offline-tools-*`, `global-settings-slot`, `staggered-menu-slot`, `app-menu-slot`, `user-panel-bottom-slot`).
 
 ### Slots à contrat strict : les rails du Shell
 `shell-rail-left-slot`, `shell-rail-bottom-slot`, `shell-rail-right-slot` (`esm-extensions/src/tool-window.ts`). Leur `meta` doit être une `ToolWindowMeta` :

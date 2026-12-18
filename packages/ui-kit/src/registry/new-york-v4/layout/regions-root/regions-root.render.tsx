@@ -3,6 +3,7 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { browserRegionPersistence, configureRegionSystem } from '@egen-civitas/esm-regions';
 import { egenComponentDecorator } from '@egen-civitas/esm-react-utils';
+import { migrateLegacyTopBarLayers } from './legacy-topbar-layers';
 import { RegionsRoot } from './regions-root.component';
 
 // Comme le plan de travail : une racine du shell, hors de toute app, a besoin du décorateur (contexte de composant,
@@ -21,6 +22,8 @@ let mounted: HTMLElement | null = null;
  */
 export function renderRegionsRoot(): HTMLElement {
   if (mounted?.isConnected) return mounted;
+  // Avant le premier chargement des couches : reprend celles de l'ancien moteur de la barre.
+  migrateLegacyTopBarLayers();
   configureRegionSystem({ persistence: browserRegionPersistence('egen:regions:') });
   const host = document.createElement('div');
   host.id = 'egen-regions-root';

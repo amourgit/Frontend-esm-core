@@ -9,7 +9,7 @@ describe('routes.json', () => {
   it('le lanceur est une extension globale du slot neutre, à droite, sans emplacement imposé (30)', () => {
     expect(extension('app-launcher')).toEqual(
       expect.objectContaining({
-        slot: 'topbar-slot',
+        slot: 'region-slot',
         component: 'launcher',
         order: 30,
         meta: { global: true },
@@ -20,7 +20,7 @@ describe('routes.json', () => {
   it('le séparateur précède le lanceur (20)', () => {
     expect(extension('topbar-divider')).toEqual(
       expect.objectContaining({
-        slot: 'topbar-slot',
+        slot: 'region-slot',
         component: 'divider',
         meta: { global: true },
       }),

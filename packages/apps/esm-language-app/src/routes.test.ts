@@ -5,7 +5,7 @@ describe('routes.json', () => {
   it("injecte le bouton dans le slot neutre de la TopBar, au niveau, à la région et à l'ordre historiques", () => {
     expect(routes.extensions.find((e) => e.name === 'language-switcher')).toEqual(
       expect.objectContaining({
-        slot: 'topbar-slot',
+        slot: 'region-slot',
         component: 'languageSwitcher',
         meta: { global: true },
       }),

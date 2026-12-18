@@ -12,7 +12,7 @@ const options = {
   moduleName,
 };
 
-// Bouton de langue : extension du slot neutre `topbar-slot` (masqué tant qu'on ne le place pas à l'écran).
+// Bouton de langue : extension posée dans l'arbre de régions (`region-slot`) (masqué tant qu'on ne le place pas à l'écran).
 export const languageSwitcher = getSyncLifecycle(LanguageSwitcherComponent, options);
 
 // Lien « Changer de langue » du menu utilisateur (slot `user-panel-slot`, alimenté par @egen/esm-user-profile-app).

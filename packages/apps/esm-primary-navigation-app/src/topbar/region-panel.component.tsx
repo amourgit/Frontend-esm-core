@@ -14,7 +14,9 @@ import {
   type RegionTreeNode,
 } from '@egen-civitas/esm-framework';
 import { CardModal } from '@egen/ui-kit/internal';
-import { TOPBAR_PREFIX } from './regions';
+/** Les régions créées depuis le panneau : un seul arbre, enraciné en `page` (ossature par défaut). */
+const NEW_REGION_PREFIX = 'region.';
+const ROOT_PARENT = 'page';
 import styles from './region-panel.module.css';
 
 /** Messages d'erreur du moteur, dans la langue de l'utilisateur. */
@@ -252,16 +254,16 @@ export const RegionPanel: React.FC = () => {
       : tree.index.get(`region:${id}`)?.settings.name) ?? id;
 
   const createRegion = (parent: string | null) => {
-    const id = `${TOPBAR_PREFIX}${Date.now().toString(36)}`;
-    if (run({ type: 'create', id, parent, settings: NEW_LEVEL })) select({ kind: 'region', id });
+    const id = `${NEW_REGION_PREFIX}${Date.now().toString(36)}`;
+    if (run({ type: 'create', id, parent: parent ?? ROOT_PARENT, settings: NEW_LEVEL })) select({ kind: 'region', id });
   };
   const place = (id: string) => {
     const into = region ?? tree.roots[0]?.id;
     run(
       regionDropCommands(
         { kind: 'element', id },
-        into ? { to: 'into', region: into } : { to: 'new', parent: null },
-        TOPBAR_PREFIX,
+        into ? { to: 'into', region: into } : { to: 'new', parent: ROOT_PARENT },
+        NEW_REGION_PREFIX,
         screen,
       ),
     );

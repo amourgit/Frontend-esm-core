@@ -1,3 +1,7 @@
+> **Document historique.** La réforme décrite ici (slot unique `topbar-slot`, moteur de régions propre à la barre) a été
+> remplacée par l'arbre global de régions : la barre est la région `page.haut`, il n'y a plus de `topbar-slot`. Voir
+> `docs/SUIVI-SHELL-REGIONS.md` (étape 4b).
+
 # Suivi — Réforme de la TopBar neutre (un squelette, des apps qui l'alimentent)
 
 > **Point de reprise** : état au commit `main` = `cf09c18` (core) et `768c770` (framework). Dernière étape terminée :

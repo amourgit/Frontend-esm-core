@@ -6,7 +6,7 @@ import { GooeyInput } from './gooey-input.component';
 import { Button } from '@egen/ui-kit/components/ui/button';
 
 /**
- * État de la TopBar reçu en props (extension du slot `topbar-slot`). Chaque prop est facultative :
+ * État de la TopBar reçu en props (extension du slot `region-slot`). Chaque prop est facultative :
  * sans TopBar, le champ garde son propre état d'ouverture et la recherche fonctionne quand même.
  */
 export interface SearchProps {

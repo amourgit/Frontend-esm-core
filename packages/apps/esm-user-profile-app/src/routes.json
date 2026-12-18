@@ -17,7 +17,7 @@
   "extensions": [
     {
       "name": "user-menu",
-      "slot": "topbar-slot",
+      "slot": "region-slot",
       "component": "userMenu",
       "online": true,
       "offline": true,

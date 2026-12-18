@@ -3,7 +3,7 @@
   "extensions": [
     {
       "name": "side-panel",
-      "slot": "topbar-slot",
+      "slot": "region-slot",
       "component": "sidePanel",
       "online": true,
       "offline": true,

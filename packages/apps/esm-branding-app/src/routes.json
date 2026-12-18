@@ -3,7 +3,7 @@
   "extensions": [
     {
       "name": "brand-logo",
-      "slot": "topbar-slot",
+      "slot": "region-slot",
       "component": "brandLogo",
       "online": true,
       "offline": true,

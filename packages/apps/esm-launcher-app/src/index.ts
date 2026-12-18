@@ -16,7 +16,7 @@ export function startupApp() {
   defineConfigSchema(moduleName, configSchema);
 }
 
-// Lanceur et séparateur : extensions du slot neutre `topbar-slot` (masquée tant qu'on ne la place pas à l'écran).
+// Lanceur et séparateur : extensions posées dans l'arbre de régions (`region-slot`) (masquée tant qu'on ne la place pas à l'écran).
 // Le contenu du panneau vient du slot `app-menu-slot`, alimenté par les apps.
 export const launcher = getSyncLifecycle(LauncherComponent, options);
 export const divider = getSyncLifecycle(DividerComponent, options);

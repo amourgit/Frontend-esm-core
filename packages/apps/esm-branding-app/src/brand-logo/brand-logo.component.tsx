@@ -9,7 +9,7 @@ const isExternal = (url: string) => /^[a-z][a-z0-9+.-]*:\/\//i.test(url);
 /**
  * Logo de l'entreprise, injecté dans la TopBar comme extension. Tout vient de la configuration de l'app
  * (`useConfig` est réactif : un changement de config se voit à chaud). Ne sait rien de l'endroit où il est monté :
- * `topbar-slot` (niveau `main`, région gauche) par défaut, déplaçable par la config d'extensions du déploiement.
+ * `region-slot` (niveau `main`, région gauche) par défaut, déplaçable par la config d'extensions du déploiement.
  */
 const BrandLogo: React.FC = () => {
   const { organization, logo } = useConfig<ConfigSchema>();

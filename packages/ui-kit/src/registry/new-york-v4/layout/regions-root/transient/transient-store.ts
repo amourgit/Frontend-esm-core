@@ -1,4 +1,6 @@
-import { getGlobalStore, useStore, type RegionsNode } from '@egen-civitas/esm-framework';
+import type { RegionsNode } from '@egen-civitas/esm-regions';
+import { useStore } from '@egen-civitas/esm-react-utils';
+import { getGlobalStore } from '@egen-civitas/esm-state';
 import {
   DEFAULT_TRANSIENT_DATE_RULES,
   isWindowFailure,

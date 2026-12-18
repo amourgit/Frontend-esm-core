@@ -3,7 +3,7 @@
   "extensions": [
     {
       "name": "search",
-      "slot": "topbar-slot",
+      "slot": "region-slot",
       "component": "search",
       "online": true,
       "offline": true,

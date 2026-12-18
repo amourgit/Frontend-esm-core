@@ -7,7 +7,7 @@ vers la connexion un utilisateur sans session. La TopBar, elle, ne sait rien de 
 
 | Élément | Où | Rôle |
 | --- | --- | --- |
-| Extension `user-menu` | slot `topbar-slot`, `meta.topbar` : niveau `main`, région `right`, ordre 90, globale | Avatar (initiale du nom) qui ouvre un panneau |
+| Extension `user-menu` | slot `region-slot`, placé à l'écran ; départ : niveau `main`, région `right`, ordre 90, globale | Avatar (initiale du nom) qui ouvre un panneau |
 | Extension `default-user-panel` | slot `user-panel-slot`, ordre 0 | Identité de la session, première ligne du panneau |
 | Page `sessionGuard` | toutes les routes sauf `login`, `logout`, `change-password` | Renvoie vers la connexion l'utilisateur sans session |
 | Page `rootRedirect` | racine du SPA (`/`) | Envoie l'utilisateur authentifié vers l'accueil |

@@ -456,7 +456,8 @@ html {
   height: 0 !important;
 }
 
-html[data-public-route='true'] #egen-top-nav-app-container {
+html[data-public-route='true'] #egen-top-nav-app-container,
+html[data-public-route='true'] [data-region-id='page.haut'] {
   height: 0 !important;
   min-height: 0 !important;
   overflow: hidden;
@@ -476,7 +477,7 @@ html[data-public-route='true'] #egen-zone-bottom-container {
 }
 html[data-public-route='true'] body {
   grid-template-columns: 0 0 minmax(0, 1fr) 0 0 min-content;
-  grid-template-rows: auto minmax(0, 1fr) 0 var(--egen-footer-height, 0px);
+  grid-template-rows: var(--egen-navbar-height, 0px) minmax(0, 1fr) 0 var(--egen-footer-height, 0px);
 }
 html[data-public-route='true'] #egen-scroll-region {
   margin: 0;
@@ -637,6 +638,29 @@ html[data-workbench-resizing] {
   min-width: 0;
   overflow: visible;
 }
+/* La hauteur de la barre est mesurée (`layout-sync.ts`) : la première ligne de la grille la réserve. */
+
+/*
+ * La barre du haut : ce que les régions qu'elle contient reçoivent à défaut de réglage (les réglages d'une région,
+ * en style en ligne, l'emportent toujours). Elle n'impose aucune taille : sa hauteur est celle de son contenu.
+ */
+[data-region-id='page.haut'] {
+  position: relative;
+  z-index: var(--egen-shell-bar-z-index, 8100);
+  width: 100%;
+  min-width: 0;
+  font-family: var(--font-sans, inherit);
+  color: var(--foreground);
+}
+[data-region-id='page.haut'] [data-region-id] {
+  align-items: center;
+  column-gap: 0.5rem;
+  row-gap: 0.25rem;
+}
+[data-region-id='page.haut'] > [data-region-id] {
+  width: 100%;
+  padding-inline: 0.5rem;
+}
 
 #egen-footer-app-container {
   position: fixed;
@@ -662,7 +686,7 @@ body {
   grid-template-columns:
     var(--egen-rail-width, 2.5rem) var(--egen-zone-left-width, 0px) minmax(0, 1fr) var(--egen-zone-right-width, 0px)
     var(--egen-rail-width, 2.5rem) min-content;
-  grid-template-rows: auto minmax(0, 1fr) var(--egen-zone-bottom-height, 0px) var(--egen-footer-height, 0px);
+  grid-template-rows: var(--egen-navbar-height, 0px) minmax(0, 1fr) var(--egen-zone-bottom-height, 0px) var(--egen-footer-height, 0px);
   box-sizing: border-box;
   height: 100vh;
   height: 100dvh;
@@ -680,7 +704,7 @@ body {
   }
   body {
     grid-template-columns: 0 0 minmax(0, 1fr) 0 0 min-content;
-    grid-template-rows: auto minmax(0, 1fr) 0 var(--egen-footer-height, 0px);
+    grid-template-rows: var(--egen-navbar-height, 0px) minmax(0, 1fr) 0 var(--egen-footer-height, 0px);
   }
   #egen-scroll-region {
     margin: 0;
@@ -698,6 +722,7 @@ body {
   }
   #egen-workspaces-container,
   #egen-top-nav-app-container,
+  [data-region-id='page.haut'],
   #egen-footer-app-container,
   [data-region-id='page.pied'],
   #egen-rail-left-container,

@@ -3,7 +3,7 @@
   "extensions": [
     {
       "name": "language-switcher",
-      "slot": "topbar-slot",
+      "slot": "region-slot",
       "component": "languageSwitcher",
       "online": true,
       "offline": true,

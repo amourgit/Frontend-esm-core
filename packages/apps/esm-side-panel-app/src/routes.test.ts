@@ -8,7 +8,7 @@ describe('routes.json', () => {
     expect(routes.extensions).toEqual([
       expect.objectContaining({
         name: 'side-panel',
-        slot: 'topbar-slot',
+        slot: 'region-slot',
         component: 'sidePanel',
         order: 110,
         meta: { global: true },

@@ -9,7 +9,7 @@ describe('routes.json', () => {
   it('le logo est une extension globale du slot neutre de la TopBar, à gauche, niveau principal', () => {
     expect(extension('brand-logo')).toEqual(
       expect.objectContaining({
-        slot: 'topbar-slot',
+        slot: 'region-slot',
         component: 'brandLogo',
         meta: { global: true },
       }),

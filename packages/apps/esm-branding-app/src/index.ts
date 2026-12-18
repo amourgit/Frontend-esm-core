@@ -17,7 +17,7 @@ export function startupApp() {
   defineConfigSchema(moduleName, configSchema);
 }
 
-// Logo de l'entreprise : extension du slot neutre `topbar-slot` . Son emplacement se choisit à l'écran ; le logo reste
+// Logo de l'entreprise : extension posée dans l'arbre de régions (`region-slot`) . Son emplacement se choisit à l'écran ; le logo reste
 // l'affaire de cette app et de la configuration du déploiement, jamais de la TopBar.
 export const brandLogo = getSyncLifecycle(BrandLogoComponent, options);
 

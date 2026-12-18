@@ -11,7 +11,7 @@ import styles from './components/navigation/navigation.module.css';
 //  NAVIGATION — extension de la TopBar
 //
 //  Menu déroulant (accueil, ou « mode complet » à la demande) ou fil d'Ariane contextuel, plus leurs slots. La TopBar ne
-//  connaît ni l'un ni l'autre : cette app l'injecte dans `topbar-slot` (placement dans `meta.topbar`, routes.json).
+//  connaît ni l'un ni l'autre : cette app la pose dans l'arbre de régions (`region-slot`) (son emplacement se choisit à l'écran, dans l'arbre de régions).
 //  Les données viennent des apps : entrées `topbar-nav-slot` (arbre), `topbar-nav-start-slot` / `top-nav-breadcrumb-slot`
 //  (compléments) et le contexte que les pages publient (`breadcrumb-context.ts`).
 //

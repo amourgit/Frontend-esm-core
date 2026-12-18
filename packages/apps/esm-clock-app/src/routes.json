@@ -3,7 +3,7 @@
   "extensions": [
     {
       "name": "clock",
-      "slot": "topbar-slot",
+      "slot": "region-slot",
       "component": "clock",
       "online": true,
       "offline": true,

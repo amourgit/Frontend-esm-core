@@ -136,5 +136,5 @@ Cette fonctionnalité s'appuie sur `NavEntryMeta.workspaces` / `group` facultati
 ## À gauche de la navigation : le contenu de l'app active
 
 La TopBar peut recevoir, à gauche de la navigation, le contenu de barre d'outils de
-l'**app active** (slot `topbar-slot`, `meta.topbar` : niveau `navigation`, région `left`) : identité (logo + nom), actions propres. Voir le
+l'**app active** (`region-slot`, placé à l'écran dans l'arbre de régions) : identité (logo + nom), actions propres. Voir le
 README pour le contrat du slot. Les options de navigation décrites ci-dessus restent inchangées.

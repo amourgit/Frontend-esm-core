@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@egen-civitas/esm-framework', () => {
+vi.mock('@egen-civitas/esm-react-utils', () => ({ useStore: () => ({}) }));
+vi.mock('@egen-civitas/esm-state', () => {
   const stores = new Map<string, { state: unknown; getState: () => unknown; setState: (u: unknown) => void }>();
   return {
-    useStore: () => ({}),
     getGlobalStore: (name: string, initial: unknown) => {
       if (!stores.has(name)) {
         const store = {

@@ -7,7 +7,7 @@ describe('routes.json', () => {
   it('le menu utilisateur est une extension globale du slot neutre de la TopBar, placée à droite sans emplacement imposé', () => {
     expect(extension('user-menu')).toEqual(
       expect.objectContaining({
-        slot: 'topbar-slot',
+        slot: 'region-slot',
         component: 'userMenu',
         order: 90,
         meta: { global: true },

@@ -53,8 +53,9 @@ for (const { file, e } of entries) {
   }
 }
 
-// Composants de la TopBar : un seul slot neutre `topbar-slot`. Une app n'impose AUCUN emplacement : la disposition se
-// compose à l'écran avec le moteur de régions.
+// Éléments de la barre : une extension se pose dans l'arbre de régions (`region-slot`, ou sans slot avec `meta.region`).
+// Une app n'impose AUCUN emplacement : la disposition se compose à l'écran avec le moteur de régions. L'ancien slot
+// `topbar-slot` n'existe plus.
 for (const file of routesFiles) {
   for (const e of JSON.parse(readFileSync(file, 'utf8')).extensions ?? []) {
     if (/^topbar-(?:l\d+|level\d*)-|^top-nav-(?:level|actions|trailing|info|app)/.test(e.slot ?? '')) {

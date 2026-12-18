@@ -35,6 +35,26 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+describe('hauteur de la barre du haut', () => {
+  it('mesure la région `page.haut`, avec repli sur le conteneur historique', async () => {
+    const legacy = document.createElement('div');
+    legacy.id = 'egen-top-nav-app-container';
+    heights.set(legacy, 30);
+    document.body.appendChild(legacy);
+    stop = setupLayoutHeightSync();
+    await flushFrame();
+    expect(document.documentElement.style.getPropertyValue('--egen-navbar-height')).toBe('30px');
+
+    const region = document.createElement('div');
+    region.setAttribute('data-region-id', 'page.haut');
+    heights.set(region, 72);
+    document.body.appendChild(region);
+    await flushFrame();
+    await flushFrame();
+    expect(document.documentElement.style.getPropertyValue('--egen-navbar-height')).toBe('72px');
+  });
+});
+
 describe('hauteur du footer', () => {
   it('mesure la région `page.pied` dès qu’elle existe', async () => {
     stop = setupLayoutHeightSync();

@@ -17,7 +17,3 @@ export function useMediaQuery(query: string): boolean {
 
   return matches;
 }
-
-/** Points de rupture de la TopBar (identiques à Tailwind : sm = 640px, lg = 1024px). */
-export const useIsMobile = () => !useMediaQuery('(min-width: 640px)');
-export const useIsDesktop = () => useMediaQuery('(min-width: 1024px)');

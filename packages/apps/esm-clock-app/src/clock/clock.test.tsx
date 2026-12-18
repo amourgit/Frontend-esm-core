@@ -42,7 +42,7 @@ describe('<Clock />', () => {
 describe('routes.json', () => {
   it("l'horloge est une extension du slot neutre de la TopBar, sans emplacement imposé", () => {
     expect(routes.extensions).toEqual([
-      expect.objectContaining({ name: 'clock', slot: 'topbar-slot', meta: { global: true } }),
+      expect.objectContaining({ name: 'clock', slot: 'region-slot', meta: { global: true } }),
     ]);
   });
 });

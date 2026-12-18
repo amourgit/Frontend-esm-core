@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const mounted = vi.hoisted(() => ({ apps: [] as string[] }));
 vi.mock('single-spa', () => ({ getMountedApps: () => mounted.apps }));
 
-import { getActiveModuleNames, useActiveAppModules } from './useActiveAppModules';
+import { getActiveModuleNames, useActiveAppModules } from './active-modules';
 
 describe('useActiveAppModules', () => {
   beforeEach(() => {

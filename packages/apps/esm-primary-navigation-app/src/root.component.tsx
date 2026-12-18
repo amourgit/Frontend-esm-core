@@ -1,51 +1,14 @@
-import React from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
-import TopBar from './topbar/topbar.component';
-import styles from './root.module.css';
+import type React from 'react';
 
 // =============================================================================
-//  ROOT — Composant racine de l'app de navigation primaire
+//  ROOT — Page de service de l'app de la barre
 //
-//  Ce composant est monté via un routeRegex qui EXCLUT déjà toutes les routes
-//  publiques (login, logout, change-password).
-//
-//  Ce composant sert de double-garde (défense en profondeur) :
-//  si le routeRegex venait à matcher par erreur une route publique,
-//  les Routes internes retournent null — aucun rendu visible.
-//
-//  Routes publiques (null) :
-//    /login/*              Page de connexion
-//    /logout/*             Déconnexion
-//    /change-password/*    Changement de mot de passe
-//
-//  Routes authentifiées (Navbar rendue) :
-//    /*                    Toutes les autres routes (espace authentifié), y
-//                           compris /home — désormais l'écran d'accueil
-//                           authentifié (@egen/esm-home-app), plus une
-//                           landing page publique.
+//  La barre n'est plus rendue par cette app : elle est une région (`page.haut`) de l'arbre global, rendu par la racine
+//  du shell (voir `docs/SUIVI-SHELL-REGIONS.md`). Cette page n'affiche donc rien ; elle existe pour que le bundle soit
+//  chargé dès le départ (routes authentifiées), et que `startupApp` applique la configuration de déploiement et
+//  enregistre le panneau d'édition des régions.
 // =============================================================================
 
-const Root: React.FC = () => {
-  return (
-    <BrowserRouter basename={window.getEgenSpaBase()}>
-      <Routes>
-        {/* ── Routes publiques — rendu null (défense en profondeur) ── */}
-        <Route path="login/*" element={null} />
-        <Route path="logout/*" element={null} />
-        <Route path="change-password/*" element={null} />
-
-        {/* ── Toutes les autres routes — espace authentifié ── */}
-        <Route
-          path="*"
-          element={
-            <div className={styles.primaryNavContainer}>
-              <TopBar />
-            </div>
-          }
-        />
-      </Routes>
-    </BrowserRouter>
-  );
-};
+const Root: React.FC = () => null;
 
 export default Root;

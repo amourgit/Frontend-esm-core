@@ -27,7 +27,7 @@
     },
     {
       "name": "home-app-toolbar",
-      "slot": "topbar-slot",
+      "slot": "region-slot",
       "component": "appToolbar",
       "online": true,
       "offline": false,

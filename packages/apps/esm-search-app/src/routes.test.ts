@@ -6,7 +6,7 @@ describe('routes.json', () => {
     expect(routes.extensions).toEqual([
       expect.objectContaining({
         name: 'search',
-        slot: 'topbar-slot',
+        slot: 'region-slot',
         component: 'search',
         order: 0,
         meta: { global: true },

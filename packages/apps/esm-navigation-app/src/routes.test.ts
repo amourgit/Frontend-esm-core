@@ -7,7 +7,7 @@ describe('routes.json', () => {
   it('la navigation est une extension globale du slot neutre, au centre du niveau `navigation` (rang 20), comme avant', () => {
     expect(routes.extensions.find((e) => e.name === 'topbar-navigation')).toEqual(
       expect.objectContaining({
-        slot: 'topbar-slot',
+        slot: 'region-slot',
         component: 'navigation',
         order: 0,
         meta: { global: true },

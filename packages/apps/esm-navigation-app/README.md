@@ -1,7 +1,7 @@
 # esm-navigation-app
 
 Navigation de la TopBar : **menu déroulant** (accueil, ou « mode complet » à la demande) et **fil d'Ariane** contextuel.
-L'app les injecte dans le slot neutre `topbar-slot` (extension `topbar-navigation`, voir `src/routes.json`) :
+L'app les injecte dans le `region-slot` (l'arbre de régions : l'emplacement se choisit à l'écran) (extension `topbar-navigation`, voir `src/routes.json`) :
 niveau `navigation` (rang 20) · centre · ordre 0. La TopBar ne connaît ni l'un ni l'autre, et cette app ne connaît **aucune
 app métier**.
 

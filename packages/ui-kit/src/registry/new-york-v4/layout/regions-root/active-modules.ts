@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import { getMountedApps } from 'single-spa';
 
 /**
- * Les pages d'une app sont enregistrées dans single-spa sous `<module>-page-<index>`
- * (voir `esm-routes`). On retrouve donc le nom du module en retirant ce suffixe.
+ * Les pages d'une app sont enregistrées dans single-spa sous `<module>-page-<index>` (voir `esm-routes`). On retrouve
+ * donc le nom du module en retirant ce suffixe.
  */
 const PAGE_SUFFIX = /-page-\d+$/;
 
@@ -12,14 +12,11 @@ export function getActiveModuleNames(): ReadonlySet<string> {
   return new Set(getMountedApps().map((name) => name.replace(PAGE_SUFFIX, '')));
 }
 
-function sameSet(a: ReadonlySet<string>, b: ReadonlySet<string>) {
-  return a.size === b.size && [...a].every((name) => b.has(name));
-}
+const sameSet = (a: ReadonlySet<string>, b: ReadonlySet<string>) => a.size === b.size && [...a].every((n) => b.has(n));
 
 /**
- * Modules (apps) actifs, réévalués à chaque changement de route (`single-spa:routing-event`,
- * émis une fois les apps montées/démontées). La référence retournée reste stable tant que
- * l'ensemble ne change pas : sûre comme dépendance d'effet ou de `useMemo`.
+ * Modules (apps) actifs, réévalués à chaque changement de route (`single-spa:routing-event`). La référence retournée
+ * reste stable tant que l'ensemble ne change pas : sûre comme dépendance d'effet ou de `useMemo`.
  */
 export function useActiveAppModules(): ReadonlySet<string> {
   const [modules, setModules] = useState<ReadonlySet<string>>(getActiveModuleNames);

@@ -3,7 +3,7 @@
   "extensions": [
     {
       "name": "fullscreen-toggle",
-      "slot": "topbar-slot",
+      "slot": "region-slot",
       "component": "fullscreenToggle",
       "online": true,
       "offline": true,
@@ -14,7 +14,7 @@
     },
     {
       "name": "theme-toggle",
-      "slot": "topbar-slot",
+      "slot": "region-slot",
       "component": "themeToggle",
       "online": true,
       "offline": true,

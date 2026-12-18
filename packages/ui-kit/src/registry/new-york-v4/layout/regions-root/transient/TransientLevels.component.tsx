@@ -1,8 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import React, { useEffect, useLayoutEffect, useMemo, useReducer, useRef } from 'react';
-import { ExtensionSlot, RegionItem, useRegions, type AssignedExtension } from '@egen-civitas/esm-framework';
-import { useTopBarUi } from '../context';
-import { TOPBAR_PREFIX } from '../regions';
+import type { AssignedExtension } from '@egen-civitas/esm-extensions';
+import { RegionItem, useRegions } from '@egen-civitas/esm-regions';
+import { ExtensionSlot } from '@egen-civitas/esm-react-utils';
+import { TOPBAR_NAMESPACE, TOPBAR_PREFIX, TOP_REGION } from '../constants';
+import { useShellUi } from '../shell-ui';
 import {
   TOPBAR_TRANSIENT_SLOT,
   closeTopBarLevel,
@@ -42,6 +44,7 @@ const MAX_TIMEOUT = 2 ** 31 - 1;
 /** Valeurs de départ de la région d'un niveau éphémère : une région comme les autres, tout se surcharge. */
 const defaults = (name: string) => ({
   name,
+  parent: TOP_REGION,
   layout: { mode: 'flex', direction: 'row', align: 'center' },
   size: { width: '100%' },
   appearance: { padding: '0 1.75rem' },
@@ -56,9 +59,9 @@ const TransientRegion: React.FC<{ level: TopBarTransientLevel; expiresAt: number
   expiresAt,
   index,
 }) => {
-  const ui = useTopBarUi();
+  const ui = useShellUi();
   const { system } = useRegions();
-  const { t } = useTranslation();
+  const { t } = useTranslation(TOPBAR_NAMESPACE);
   const { id, closing } = level;
   const regionId = `${TOPBAR_PREFIX}transient.${id}`;
 

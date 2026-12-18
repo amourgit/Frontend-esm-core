@@ -8,12 +8,12 @@ la TopBar** ; la TopBar elle-même ne contient ni logo ni nom d'entreprise.
 ## Principe
 
 La TopBar est un squelette neutre : des niveaux que les apps déclarent, des régions (`left`, `center`, `right`, `background`) et un seul slot
-d'extension (`topbar-slot`). Elle ne sait pas ce qu'on y monte. Cette app attache simplement une extension
+d'extension (`region-slot`). Elle ne sait pas ce qu'on y monte. Cette app attache simplement une extension
 au slot et déclare son niveau et son emplacement dans `meta.topbar` ; changer d'endroit, de logo ou de nom n'a jamais besoin de modifier la TopBar.
 
 | Extension | Slot par défaut | Contenu |
 | --- | --- | --- |
-| `brand-logo` | `topbar-slot` — `meta.topbar` : niveau `main`, région `left`, ordre 0 (globale) | Logo de l'entreprise, cliquable |
+| `brand-logo` | `region-slot` — départ : niveau `main`, région `left`, ordre 0 (globale) | Logo de l'entreprise, cliquable |
 | `loading-screen` | `loading-screen-slot` (globale, en ligne comme hors ligne) | Écran de chargement glass du shell : boot de démarrage puis chaque transition de page, tant qu'une app n'a pas pris le relais |
 
 `meta.global: true` : le logo est présent quelle que soit l'app active. L'écran de chargement, lui, est rendu par le

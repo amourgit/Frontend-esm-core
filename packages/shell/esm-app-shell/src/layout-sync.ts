@@ -1,7 +1,7 @@
 /**
  * Synchronise la hauteur réelle des barres du shell avec des variables CSS :
  *
- *  - TopBar  (`#egen-top-nav-app-container`) -> `--egen-navbar-height`
+ *  - TopBar  (région `page.haut`, ou à défaut `#egen-top-nav-app-container`) -> `--egen-navbar-height`
  *  - Footer  (région `page.pied`, ou à défaut `#egen-footer-app-container`) -> `--egen-footer-height`
  *
  * Pourquoi : la TopBar est une pile de N niveaux déclarés par les apps et
@@ -13,7 +13,12 @@
  * niveau 2 ou un footer « déborde » sur le contenu.
  */
 const BARS = [
-  { find: () => document.getElementById('egen-top-nav-app-container'), cssVar: '--egen-navbar-height' },
+  {
+    // La barre vit dans la région `page.haut` (rendue après le démarrage) ; le conteneur historique sert de repli.
+    find: () => document.querySelector<HTMLElement>("[data-region-id='page.haut']"),
+    fallback: () => document.getElementById('egen-top-nav-app-container'),
+    cssVar: '--egen-navbar-height',
+  },
   {
     // Le footer vit dans la région `page.pied` (rendue après le démarrage) ; le conteneur historique sert de repli.
     find: () => document.querySelector<HTMLElement>("[data-region-id='page.pied']"),
