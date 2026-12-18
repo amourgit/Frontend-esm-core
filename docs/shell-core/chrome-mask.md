@@ -24,7 +24,7 @@ Le mécanisme ne doit jamais s'imposer : une app qui ne l'utilise pas voit exact
 2. **Attributs auto-descriptifs.** Chaque partie masquée pose `data-egen-hide-<partie>` sur `document.documentElement`. La présence du marqueur `data-egen-chrome-mask` indique qu'au moins une partie est masquée.
 3. **`display: none` sur la région.** Chaque attribut masque la `<div data-region-id="page.*">` correspondante. `page` et `page.corps` étant des conteneurs flex, l'espace est redistribué automatiquement — aucune variable de grille à redéfinir.
 4. **Fusion par union, à référence comptée.** Si plusieurs composants posent un masque (page + sous-composant), les masques se cumulent : une partie est masquée dès qu'un masque actif la demande. Chaque acquéreur libère ses attributs au démontage ; le chrome ne réapparaît que lorsque plus aucun masque ne la demande.
-5. **Compatibilité avec l'existant.** `data-public-route`, les media queries mobile/print et `data-egen-fill` continuent de fonctionner ; le masque ne fait que s'ajouter.
+5. **Compatibilité avec l'existant.** `data-public-route` (désormais réservé à la 404 ; le login passe par une règle de route de l'ossature), les media queries mobile/print et `data-egen-fill` continuent de fonctionner ; le masque ne fait que s'ajouter.
 
 ## Parties masquables
 

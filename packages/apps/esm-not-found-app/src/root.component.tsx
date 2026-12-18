@@ -27,8 +27,8 @@ const Root: React.FC = () => {
     return () => window.removeEventListener('single-spa:routing-event', update);
   }, []);
 
-  // Route publique : pas de TopBar, de rails ni de footer sur la 404. Mécanisme du shell
-  // (html[data-public-route='true'], déjà utilisé par esm-login-app), posé UNIQUEMENT quand la 404 est affichée
+  // Pas de TopBar, de rails ni de footer sur la 404. Une règle de route ne peut pas décrire « aucune page » : c'est
+  // donc la seule page qui garde l'attribut du shell (html[data-public-route='true']), posé UNIQUEMENT quand la 404 est affichée
   // et retiré dès qu'une page normale reprend la main : la navigation retrouve immédiatement sa TopBar.
   useEffect(() => {
     if (!unknown) return undefined;

@@ -2,7 +2,7 @@
 
 > **Point de reprise** : étape **5 faite** (côté Core) — la grille historique et les conteneurs d'`index.ejs` ont
 > disparu, l'arbre de régions est la seule mise en page ; `page.fond` est enfant de `page`. Reste : slots d'apps
-> (étape 4c, partiel), `data-public-route` → règles de route (étape 6), composants ui-kit en régions en bloc (étape 6).
+> (étape 4c, partiel), `data-public-route` → règles de route (étape 6 : **login fait**, reste la 404), composants ui-kit en régions en bloc (étape 6).
 > Mettre à jour ce fichier à CHAQUE étape terminée (état, commit, décisions, pièges) avant de pousser.
 
 ## 1. Demande (Samuel, 16/12/2026)
@@ -178,3 +178,31 @@ L'élément doit porter l'attribut `data-page-background` sur sa racine (c'est l
 et se positionner en `fixed; inset: 0`. Un fond interactif utilise `pointerScope="window"` : la région ne capte aucun clic.
 La page de connexion garde son propre réglage de fond (configuration de `esm-login-app`).
 Le conteneur vide `#egen-page-background-container` a été retiré d'`index.ejs` (étape 5).
+
+## Revue complète du 18/12/2026 (framework + Core)
+
+Ossature actuelle (`esm-layout-app`, tout est `keep`) : `page` (colonne, fixée plein viewport par `styles.css`) → `page.fond`
+(5 ; éléments `page.fond.app`, `page.fond.page`), `page.haut` (10), `page.corps` (20, ligne : `page.rail-gauche`, `page.zone` [colonne :
+`page.zone.ligne` (`page.zone-gauche`, `page.principal`, `page.zone-droite`), `page.zone-bas`], `page.rail-droite`,
+`page.espace-travail`), `page.bas` (30, colonne, `shrink: 0`) → `page.pied` (10).
+
+Constats corrigés :
+
+- **Plan de travail monté dans le nœud d'une région** (`createRoot(zoneGauche)`, portails des rails) : `createRoot` vide le nœud
+  (les éléments que l'arbre y avait posés disparaissaient) et une région remontée (déplacée, réorganisée) laissait la racine dans
+  un nœud détaché. Désormais : hôtes permanents `display: contents` (`data-egen-region-host`) rattachés par UN observateur au nœud
+  courant de leur région (`ui-surfaces.ts`).
+- **`layout-sync`** : un nœud remonté restait observé détaché (hauteur figée) ; `--egen-footer-height` mesure maintenant `page.bas`
+  (qui contient `page.pied`) et le nœud est suivi tant que la région existe.
+- **Framework** (`esm-regions`) : `keep` n'interdisait pas la suppression (`remove`) ; la base des règles de route échouait avec
+  `getEgenSpaBase()` = `/egen/` (barre finale) et sur `/spa` vs `/spaghetti` ; `setContext` vidait les couches lues (retour
+  fugitif à la disposition par défaut à chaque changement de dimension).
+
+Restent à surveiller (non corrigés, décision à prendre) :
+
+- Une région supprimée par une couche (`deleted`) ou expirée fait remonter ses enfants **à la racine** (`roots`), pas dans leur
+  grand-parent : un élément/une app qui la visait se retrouve hors de `page`. Les commandes d'édition remontent bien le contenu ;
+  seul le cas « supprimée par une autre couche » est concerné.
+- Étape 6, `data-public-route` : le **login** passe par une règle de route de l'ossature (`notRoute: /login*` sur `page.haut`, `page.bas`, rails, zones, `page.espace-travail` ; la région est retirée de l'arbre, `layout-sync` remet alors les hauteurs à 0). La **404** garde l'attribut : une règle de route ne peut pas décrire « aucune page ». Une règle retire la région (elle se remonte au retour) alors que l'attribut ne faisait que la cacher : acceptable pour le login (la session change), à ne pas généraliser aux routes courantes.
+- `containerDomId` externe rejeté : inchangé.
+- Le README du moteur est aligné sur `page.*` (framework).

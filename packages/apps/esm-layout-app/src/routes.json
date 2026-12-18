@@ -31,6 +31,13 @@
         },
         "size": {
           "shrink": 0
+        },
+        "visibility": {
+          "rule": {
+            "notRoute": [
+              "/login*"
+            ]
+          }
         }
       },
       "page.corps": {
@@ -60,6 +67,13 @@
         },
         "size": {
           "shrink": 0
+        },
+        "visibility": {
+          "rule": {
+            "notRoute": [
+              "/login*"
+            ]
+          }
         }
       },
       "page.pied": {
@@ -89,6 +103,13 @@
         "size": {
           "width": "var(--egen-rail-width, 2.5rem)",
           "shrink": 0
+        },
+        "visibility": {
+          "rule": {
+            "notRoute": [
+              "/login*"
+            ]
+          }
         }
       },
       "page.zone": {
@@ -136,6 +157,13 @@
         "size": {
           "height": "var(--egen-zone-bottom-height, 0px)",
           "shrink": 0
+        },
+        "visibility": {
+          "rule": {
+            "notRoute": [
+              "/login*"
+            ]
+          }
         }
       },
       "page.zone-gauche": {
@@ -151,6 +179,13 @@
         "size": {
           "width": "var(--egen-zone-left-width, 0px)",
           "shrink": 0
+        },
+        "visibility": {
+          "rule": {
+            "notRoute": [
+              "/login*"
+            ]
+          }
         }
       },
       "page.principal": {
@@ -185,6 +220,13 @@
         "size": {
           "width": "var(--egen-zone-right-width, 0px)",
           "shrink": 0
+        },
+        "visibility": {
+          "rule": {
+            "notRoute": [
+              "/login*"
+            ]
+          }
         }
       },
       "page.rail-droite": {
@@ -200,6 +242,13 @@
         "size": {
           "width": "var(--egen-rail-width, 2.5rem)",
           "shrink": 0
+        },
+        "visibility": {
+          "rule": {
+            "notRoute": [
+              "/login*"
+            ]
+          }
         }
       },
       "page.espace-travail": {
@@ -214,6 +263,13 @@
         },
         "size": {
           "shrink": 0
+        },
+        "visibility": {
+          "rule": {
+            "notRoute": [
+              "/login*"
+            ]
+          }
         }
       }
     }

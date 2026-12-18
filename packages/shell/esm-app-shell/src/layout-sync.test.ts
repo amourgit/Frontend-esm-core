@@ -61,11 +61,11 @@ describe('hauteur de la barre du haut', () => {
   });
 });
 
-describe('hauteur du footer', () => {
-  it('mesure la région `page.pied` dès qu’elle existe', async () => {
+describe('hauteur du bas (footer)', () => {
+  it('mesure la région `page.bas` dès qu’elle existe', async () => {
     stop = setupLayoutHeightSync();
     const region = document.createElement('div');
-    region.setAttribute('data-region-id', 'page.pied');
+    region.setAttribute('data-region-id', 'page.bas');
     heights.set(region, 48);
     document.body.appendChild(region);
     await flushFrame();
@@ -79,11 +79,32 @@ describe('hauteur du footer', () => {
     expect(footerVar()).toBe('');
 
     const region = document.createElement('div');
-    region.setAttribute('data-region-id', 'page.pied');
+    region.setAttribute('data-region-id', 'page.bas');
     heights.set(region, 56);
     document.body.appendChild(region);
     await flushFrame();
     await flushFrame();
     expect(footerVar()).toBe('56px');
+  });
+});
+
+describe('remontage de la région', () => {
+  it('suit le nouveau nœud quand la région est remontée ailleurs', async () => {
+    const first = document.createElement('div');
+    first.setAttribute('data-region-id', 'page.bas');
+    heights.set(first, 40);
+    document.body.appendChild(first);
+    stop = setupLayoutHeightSync();
+    await flushFrame();
+    expect(footerVar()).toBe('40px');
+
+    first.remove();
+    const second = document.createElement('div');
+    second.setAttribute('data-region-id', 'page.bas');
+    heights.set(second, 90);
+    document.body.appendChild(second);
+    await flushFrame();
+    await flushFrame();
+    expect(footerVar()).toBe('90px');
   });
 });

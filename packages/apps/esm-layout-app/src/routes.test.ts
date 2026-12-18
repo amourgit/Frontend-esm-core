@@ -52,4 +52,23 @@ describe('ossature par défaut de la page', () => {
     expect(order('page.zone')).toEqual(['page.zone.ligne', 'page.zone-bas']);
     expect(order('page.zone.ligne')).toEqual(['page.zone-gauche', 'page.principal', 'page.zone-droite']);
   });
+
+  it('la page de login est nue : le chrome porte la règle de route `notRoute: /login*`, la zone principale non', () => {
+    const clean = sanitizeRegionsDocument(routes.regions).regions;
+    for (const id of [
+      'page.haut',
+      'page.bas',
+      'page.rail-gauche',
+      'page.rail-droite',
+      'page.zone-gauche',
+      'page.zone-droite',
+      'page.zone-bas',
+      'page.espace-travail',
+    ]) {
+      expect(clean[id]?.visibility?.rule, id).toEqual({ notRoute: ['/login*'] });
+    }
+    for (const id of ['page', 'page.corps', 'page.zone', 'page.zone.ligne', 'page.principal', 'page.fond']) {
+      expect(clean[id]?.visibility, id).toBeUndefined();
+    }
+  });
 });

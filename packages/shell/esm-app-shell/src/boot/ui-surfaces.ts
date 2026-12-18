@@ -42,24 +42,38 @@ function showSnackbars() {
   renderSnackbars(document.querySelector('.egen-snackbars-container'));
 }
 
-/** Racine unique et permanente de l'arbre de régions : aucune disposition n'y est écrite, les apps la proposent. */
 /**
- * Attend qu'une région de l'arbre soit rendue (le fournisseur et les compositions des apps se montent
- * de façon asynchrone). Résout `null` si le document ne la connaît pas — l'appelant décide alors.
+ * Hôte permanent d'une surface du shell dans une région de l'arbre. Une racine React montée DIRECTEMENT dans le nœud
+ * d'une région est fragile : `createRoot` vide ce nœud (les éléments que l'arbre y a placés disparaissent), et si
+ * l'arbre remonte la région (déplacée sous un autre parent, réorganisée), la racine reste dans un nœud détaché.
+ * L'hôte est donc un enfant `display: contents` créé une fois ; un seul observateur le replace dans le nœud courant
+ * de sa région dès qu'elle apparaît ou change. L'état React de la surface n'est jamais perdu.
  */
-function whenRegion(id: string): Promise<HTMLElement | null> {
-  const found = document.querySelector<HTMLElement>(`[data-region-id='${id}']`);
-  if (found) return Promise.resolve(found);
-  return new Promise((resolve) => {
-    const observer = new MutationObserver(() => {
-      const element = document.querySelector<HTMLElement>(`[data-region-id='${id}']`);
-      if (element) {
-        observer.disconnect();
-        resolve(element);
-      }
+const regionHosts: Array<{ regionId: string; host: HTMLElement }> = [];
+let regionHostWatcher: MutationObserver | null = null;
+let regionHostFrame = 0;
+
+function adoptRegionHosts() {
+  regionHostFrame = 0;
+  for (const { regionId, host } of regionHosts) {
+    const region = document.querySelector<HTMLElement>(`[data-region-id='${regionId}']`);
+    if (region && host.parentElement !== region) region.appendChild(host);
+  }
+}
+
+function regionHost(regionId: string): HTMLElement {
+  const host = document.createElement('div');
+  host.setAttribute('data-egen-region-host', regionId);
+  host.style.display = 'contents';
+  regionHosts.push({ regionId, host });
+  if (!regionHostWatcher) {
+    regionHostWatcher = new MutationObserver(() => {
+      if (!regionHostFrame) regionHostFrame = requestAnimationFrame(adoptRegionHosts);
     });
-    observer.observe(document.body, { childList: true, subtree: true });
-  });
+    regionHostWatcher.observe(document.body, { childList: true, subtree: true });
+  }
+  adoptRegionHosts();
+  return host;
 }
 
 function showRegionsRoot() {
@@ -67,21 +81,16 @@ function showRegionsRoot() {
 }
 
 function showWorkbench() {
-  // Plan de travail dans l'arbre de régions : rails et zones montés dans les régions de l'ossature
-  // (`page.rail-*`, `page.zone-*`). Les rails partagent une seule racine React (glisser-déposer
-  // commun) : on attend les deux conteneurs avant de monter.
-  void Promise.all([
-    whenRegion('page.rail-gauche'),
-    whenRegion('page.rail-droite'),
-    whenRegion('page.zone-gauche'),
-    whenRegion('page.zone-droite'),
-    whenRegion('page.zone-bas'),
-  ]).then(([railLeft, railRight, zoneLeft, zoneRight, zoneBottom]) => {
-    renderWorkbench({ railLeft, railRight, zoneLeft, zoneRight, zoneBottom });
+  // Plan de travail dans l'arbre de régions : rails et zones montés dans des hôtes permanents rattachés aux régions
+  // de l'ossature (`page.rail-*`, `page.zone-*`, `page.espace-travail`), qui peuvent apparaître plus tard ou être remontées.
+  renderWorkbench({
+    railLeft: regionHost('page.rail-gauche'),
+    railRight: regionHost('page.rail-droite'),
+    zoneLeft: regionHost('page.zone-gauche'),
+    zoneRight: regionHost('page.zone-droite'),
+    zoneBottom: regionHost('page.zone-bas'),
   });
-  void whenRegion('page.espace-travail').then((target) => {
-    renderWorkspaceWindowsAndMenu(target);
-  });
+  renderWorkspaceWindowsAndMenu(regionHost('page.espace-travail'));
 }
 
 function showModals() {

@@ -70,7 +70,8 @@ const Login: React.FC = () => {
   const hasUsername = username.trim().length > 0;
   const hasPassword = password.length > 0;
 
-  // Marquer la route comme publique dès le montage (supprime le gap topNav).
+  // La page nue (sans TopBar, rails ni footer) vient de l'ossature : les régions de la coque portent la règle de
+  // route `notRoute: /login*` (esm-layout-app). Plus d'attribut à poser ici.
   // La page de login force le mode sombre pour son propre branding, quel
   // que soit le mode choisi par l'utilisateur ailleurs dans l'app.
   //
@@ -80,10 +81,8 @@ const Login: React.FC = () => {
   // le mode RÉEL du runtime de thème (source de vérité unique).
   useEffect(() => {
     const root = document.documentElement;
-    root.setAttribute('data-public-route', 'true');
     root.classList.add('dark');
     return () => {
-      root.removeAttribute('data-public-route');
       root.classList.toggle('dark', (getThemeMode() ?? 'dark') === 'dark');
     };
   }, []);
