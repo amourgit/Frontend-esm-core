@@ -97,7 +97,7 @@ const ThemeToggle: React.FC<TopBarState> = ({ isActivePanel, togglePanel }) => {
         icon={<Palette className="w-4 h-4 sm:w-4.5 sm:h-4.5" />}
       />{' '}
       {open && (
-        <OverlayPortal container=".egen-modals-container" onClose={closePanel}>
+        <OverlayPortal container=".egen-modals-container" onClose={closePanel} anchorRef={buttonRef}>
           <StaggeredDropdown
             panelOnly
             defaultOpen

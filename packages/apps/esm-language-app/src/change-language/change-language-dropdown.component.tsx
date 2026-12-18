@@ -13,7 +13,7 @@ interface ChangeLanguageDropdownProps {
 /** Panneau de langue ancré à son option (`StaggeredDropdown`), à la place de l'ancien modal plein écran. */
 export function ChangeLanguageDropdown({ anchorRef, onClose }: ChangeLanguageDropdownProps) {
   return (
-    <OverlayPortal container=".egen-modals-container" onClose={onClose}>
+    <OverlayPortal container=".egen-modals-container" onClose={onClose} anchorRef={anchorRef}>
       <StaggeredDropdown
         panelOnly
         defaultOpen

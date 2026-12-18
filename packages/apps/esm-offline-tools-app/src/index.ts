@@ -60,26 +60,27 @@ export function startupApp() {
   setupOffline();
   setupSynchronizingOfflineActionsNotifications();
 
+  // Base de la dimension courante : les fils d'Ariane correspondent aux adresses réellement visitées.
   registerBreadcrumbs([
     {
-      path: `${window.spaBase}/${routes.offlineTools}`,
+      path: `${window.getEgenSpaBase()}${routes.offlineTools}`,
       title: 'Offline Tools',
-      parent: `${window.spaBase}/${routes.home}`,
+      parent: `${window.getEgenSpaBase()}${routes.home}`,
     },
     {
-      path: `${window.spaBase}/${routes.offlineToolsEntities}`,
+      path: `${window.getEgenSpaBase()}${routes.offlineToolsEntities}`,
       title: 'Entities',
-      parent: `${window.spaBase}/${routes.offlineTools}`,
+      parent: `${window.getEgenSpaBase()}${routes.offlineTools}`,
     },
     {
-      path: `${window.spaBase}/${routes.offlineToolsEntityOfflineData}`,
+      path: `${window.getEgenSpaBase()}${routes.offlineToolsEntityOfflineData}`,
       title: 'Data',
-      parent: `${window.spaBase}/${routes.offlineToolsEntities}`,
+      parent: `${window.getEgenSpaBase()}${routes.offlineToolsEntities}`,
     },
     {
-      path: `${window.spaBase}/${routes.offlineToolsActions}`,
+      path: `${window.getEgenSpaBase()}${routes.offlineToolsActions}`,
       title: 'Actions',
-      parent: `${window.spaBase}/${routes.offlineTools}`,
+      parent: `${window.getEgenSpaBase()}${routes.offlineTools}`,
     },
   ]);
 }

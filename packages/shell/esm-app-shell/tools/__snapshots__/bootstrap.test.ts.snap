@@ -73,7 +73,7 @@ exports[`index.ejs rendu > Web : inchangé > rendu de référence : le HTML Web 
         left: 0;
         width: 100vw;
         height: 100vh;
-        z-index: 9001;
+        z-index: var(--egen-shell-modal-z-index, 9000);
         display: flex;
         align-items: center;
         justify-content: center;

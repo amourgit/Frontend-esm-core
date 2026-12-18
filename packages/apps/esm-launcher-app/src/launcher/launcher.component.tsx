@@ -74,7 +74,7 @@ const Launcher: React.FC<TopBarState> = ({ isActivePanel, togglePanel, searchOpe
         className="text-(--primary) hover:text-(--primary)"
       />{' '}
       {open && (
-        <OverlayPortal container=".egen-modals-container" onClose={toggle}>
+        <OverlayPortal container=".egen-modals-container" onClose={toggle} anchorRef={buttonRef}>
           <StaggeredDropdown
             panelOnly
             defaultOpen

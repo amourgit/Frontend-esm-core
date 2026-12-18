@@ -19,6 +19,7 @@ export const PLATFORM_MODULES: ReadonlySet<string> = new Set(
     'implementer-tools',
     'language',
     'launcher',
+    'layout',
     'login',
     'logs',
     'navigation',
@@ -32,6 +33,15 @@ export const PLATFORM_MODULES: ReadonlySet<string> = new Set(
     'side-panel',
     'user-profile',
   ].map((name) => `@egen/esm-${name}-app`),
+);
+
+/**
+ * Apps dont le contenu dépend de la dimension. Toute app du Core est soit ici, soit plateforme : le test
+ * `platform.test.ts` refuse une app non classée, pour qu'une nouvelle app ne disparaisse pas silencieusement des
+ * dimensions autres que celle par défaut.
+ */
+export const BUSINESS_MODULES: ReadonlySet<string> = new Set(
+  ['annuaire', 'informations', 'ui-kit'].map((name) => `@egen/esm-${name}-app`),
 );
 
 /** Un placement décidé par l'administration (app ou contribution) prime toujours. */

@@ -63,7 +63,7 @@ const UserMenu: React.FC<TopBarState> = ({ isActivePanel, togglePanel, searchOpe
       </button>
 
       {open && (
-        <OverlayPortal container=".egen-modals-container" onClose={toggle}>
+        <OverlayPortal container=".egen-modals-container" onClose={toggle} anchorRef={buttonRef}>
           <StaggeredDropdown
             panelOnly
             defaultOpen

@@ -13,6 +13,11 @@ export interface OverlayPortalProps {
   container?: HTMLElement | string | null;
   className?: string;
   /**
+   * Déclencheur de l'overlay. Ses clics sont ignorés : il gère lui-même son ouverture/fermeture, et un clic extérieur
+   * ne doit pas la défaire (fermer puis rouvrir), quel que soit l'ordre dans lequel React applique ses mises à jour.
+   */
+  anchorRef?: React.RefObject<HTMLElement | null>;
+  /**
    * Appelé quand l'utilisateur clique en dehors du contenu portalé :
    * n'importe quel clic du document hors de l'overlay déclenche la fermeture.
    * Les clics à l'intérieur (panneau, ses contrôles) sont ignorés.
@@ -29,7 +34,7 @@ export interface OverlayPortalProps {
  * surcharge par les descendants, donc le contenu reste visible même si la
  * cible porte `visibility: hidden` (enveloppe révélée par un autre système).
  */
-export const OverlayPortal: React.FC<OverlayPortalProps> = ({ children, container, className, onClose }) => {
+export const OverlayPortal: React.FC<OverlayPortalProps> = ({ children, container, className, onClose, anchorRef }) => {
   const [root, setRoot] = useState<HTMLElement | null>(null);
   const contentRef = useRef<HTMLDivElement>(null);
 
@@ -44,12 +49,13 @@ export const OverlayPortal: React.FC<OverlayPortalProps> = ({ children, containe
       const content = contentRef.current;
       // content null : l'overlay vient d'être démonté par ce même événement
       // (clic sur le déclencheur) — ne pas rappeler onClose, ce qui rouvre.
-      if (!content || content.contains(event.target as Node)) return;
+      const target = event.target as Node;
+      if (!content || content.contains(target) || anchorRef?.current?.contains(target)) return;
       onClose();
     };
     document.addEventListener('click', handleClick);
     return () => document.removeEventListener('click', handleClick);
-  }, [onClose]);
+  }, [onClose, anchorRef]);
 
   if (!root) return null;
 
