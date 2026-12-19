@@ -7,7 +7,7 @@
 //  1. COMPOSANTS — les sections du registry partagé
 //     `packages/ui-kit/src/registry/new-york-v4/<section>`, dans l'ordre des
 //     couches de `packages/ui-kit/layers.json` (du plus bas niveau au plus haut :
-//     primitives → composés → retours/superpositions → espaces de travail).
+//     primitives → composés → retours/superpositions → agent → espaces de travail).
 //     `lib` et `hooks` sont du support (aucun rendu) : masqués.
 //
 //  2. DÉMOS — ce qui vit hors du paquet, dans `esm-ui-kit-app/src/demos` :
@@ -110,6 +110,13 @@ export const KIT_SECTIONS: readonly KitSection[] = [
   },
   { id: 'overlays', label: 'Superpositions', description: 'Dialogues et modales.', family: 'components' },
   // — Composants : couche 4
+  {
+    id: 'agent',
+    label: 'Agent',
+    description: 'Composants de l’agent : figure animée, états, humeurs et morphologies.',
+    family: 'components',
+  },
+  // — Composants : couche 5
   {
     id: 'workspaces',
     label: 'Espaces de travail',

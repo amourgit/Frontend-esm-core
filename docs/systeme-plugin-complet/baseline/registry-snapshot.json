@@ -3,7 +3,7 @@
   "totals": {
     "apps": 28,
     "pages": 18,
-    "extensions": 82,
+    "extensions": 83,
     "modals": 3,
     "slots": 20
   },
@@ -857,6 +857,13 @@
         {
           "name": "egen-fond-glass-tiles",
           "component": "glassTilesBackground",
+          "meta": {
+            "region": {}
+          }
+        },
+        {
+          "name": "egen-fond-particle-agent",
+          "component": "particleAgentBackground",
           "meta": {
             "region": {}
           }

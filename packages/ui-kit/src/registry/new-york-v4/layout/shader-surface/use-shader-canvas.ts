@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
+import { observeTheme } from './observe-theme';
 import { resolveShaderColor } from './shader-color';
 import { createShaderProgram, setShaderUniform } from './shader-program';
 import type { ShaderSize, ShaderSurfaceProps, ShaderUniformValue } from './shader-surface.types';
@@ -187,18 +188,7 @@ export function useShaderCanvas(
       colorCache.clear();
       start();
     };
-    const themeObserver = new MutationObserver(onTheme);
-    // La racine et chaque ancêtre : un sous-arbre peut porter son propre thème (`.dark` local).
-    for (let node: Element | null = host; node; node = node.parentElement) {
-      themeObserver.observe(node, {
-        attributes: true,
-        attributeFilter: ['class', 'style', 'data-theme', 'data-mode'],
-      });
-    }
-    themeObserver.observe(document.head, { childList: true, characterData: true, subtree: true });
-    const schemeQuery = media('(prefers-color-scheme: dark)');
-    schemeQuery?.addEventListener?.('change', onTheme);
-
+    const stopTheme = observeTheme(host, onTheme);
     const resizeObserver = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => draw());
     resizeObserver?.observe(host);
 
@@ -220,8 +210,7 @@ export function useShaderCanvas(
       redraw.current = undefined;
       cancelAnimationFrame(raf);
       listen(false);
-      themeObserver.disconnect();
-      schemeQuery?.removeEventListener?.('change', onTheme);
+      stopTheme();
       resizeObserver?.disconnect();
       document.removeEventListener('visibilitychange', start);
       reducedQuery?.removeEventListener?.('change', start);
