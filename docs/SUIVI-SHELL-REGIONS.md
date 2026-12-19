@@ -229,6 +229,6 @@ Composants couverts : Button, Card, Alert, Badge, Input, Textarea, Progress, Ske
 Separator, Label, Accordion (racines qui rendent du DOM). Non couverts volontairement : racines Radix sans DOM (Dialog, Popover,
 Select…), sous-composants (CardHeader…) — leur structure interne ne bouge pas.
 
-**Dépend du framework** : `RegionAnchor` (région déclarée sur place affichée chez son parent une fois rangée, jamais deux fois) et la
-remontée « grand-parent » d'une région supprimée sont dans `esm-regions` ≥ la release suivant `73775b9` ; avant, une instance
-rangée sous un parent peut s'afficher aussi à sa place d'origine. Lancer `yarn deps:egen` après la release.
+**Framework requis (livré : `esm-regions` 0.13.0, Core aligné par `deps:egen`)** : `RegionAnchor` (région déclarée sur place affichée chez son parent une fois rangée, jamais deux fois) et la
+remontée « grand-parent » d'une région supprimée sont dans `esm-regions` ≥ 0.13.0 ; avant, une instance rangée sous un parent pouvait s'afficher
+aussi à sa place d'origine. Verrouillé par un test (`distribution/contained.test.tsx`).

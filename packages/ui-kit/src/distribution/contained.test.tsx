@@ -4,7 +4,7 @@ import React from 'react';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import '@testing-library/jest-dom/vitest';
-import { configureRegionSystem, memoryRegionPersistence } from '@egen-civitas/esm-regions';
+import { Region, configureRegionSystem, memoryRegionPersistence } from '@egen-civitas/esm-regions';
 import { RegionCardsProvider } from '../registry/new-york-v4/layout/region-card';
 import { Badge, Button } from '../ui';
 import { Card } from '../components/ui/card';
@@ -67,5 +67,27 @@ describe('composants distribués dans un conteneur de région', () => {
       system.propose('org', { regions: { 'demo.bouton': { visibility: { hidden: true } } } }, 5);
     });
     expect(container.querySelector<HTMLElement>('[data-region-id="demo.bouton"]')).toHaveStyle({ display: 'none' });
+  });
+
+  it('rangé sous un parent, le composant s’affiche chez le parent et jamais deux fois', async () => {
+    system.propose('shell', { regions: { 'demo.zone': {} } });
+    const { container } = render(
+      <RegionCardsProvider>
+        <section data-testid="origine">
+          <Badge regionId="demo.badge">étiquette</Badge>
+        </section>
+        <Region id="demo.zone" />
+      </RegionCardsProvider>,
+    );
+    const places = () =>
+      Array.from(container.querySelectorAll<HTMLElement>('[data-region-id="demo.badge"]')).map(
+        (n) => n.parentElement?.dataset.regionId ?? n.parentElement?.dataset.testid,
+      );
+    await waitFor(() => expect(places()).toEqual(['origine']));
+    await act(async () => {
+      system.propose('org', { regions: { 'demo.badge': { parent: 'demo.zone' } } }, 5);
+    });
+    expect(places()).toEqual(['demo.zone']);
+    expect(screen.getAllByText('étiquette')).toHaveLength(1);
   });
 });
