@@ -1,5 +1,14 @@
 # @egen/ui-kit
 
+## 0.20.0
+
+### Minor Changes
+
+- 5265880: Ouverture de zones libre et configurable, séparée du placement des options dans les rails : une option (ou un groupe) peut
+  ouvrir n'importe quelle zone (gauche, droite, basse), quel que soit son rail. Configuration déclarée par l'app
+  (`meta.opening`) ou choisie par l'utilisateur (clic droit sur l'option ou sur le groupe, « S'ouvre dans »). Sans
+  configuration, la zone suit la position comme avant.
+
 ## 0.19.1
 
 ### Patch Changes
