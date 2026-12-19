@@ -1,5 +1,11 @@
 # @egen/ui-kit
 
+## 0.19.0
+
+### Minor Changes
+
+- 7a14cdd: Nouveau `RegionPageHeader` : l'en-tête de page en régions en bloc (identité = pictogramme + titre, actions) ; les actions ne passent jamais du côté de l'identité, et inversement.
+
 ## 0.18.0
 
 ### Minor Changes
