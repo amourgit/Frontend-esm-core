@@ -461,20 +461,6 @@ html {
   height: 0 !important;
 }
 
-/* Page 404 uniquement (aucune page ne correspond : pas de règle de route possible). Le login passe par une règle de
-   route de l'ossature (`esm-layout-app`). */
-html[data-public-route='true'] [data-region-id='page.haut'],
-html[data-public-route='true'] [data-region-id='page.bas'],
-html[data-public-route='true'] [data-region-id='page.pied'],
-html[data-public-route='true'] [data-region-id='page.zone-bas'],
-html[data-public-route='true'] [data-region-id='page.rail-gauche'],
-html[data-public-route='true'] [data-region-id='page.rail-droite'],
-html[data-public-route='true'] [data-region-id='page.zone-gauche'],
-html[data-public-route='true'] [data-region-id='page.zone-droite'],
-html[data-public-route='true'] [data-region-id='page.espace-travail'] {
-  display: none;
-}
-
 .egen-app-error {
   padding: 5rem;
   width: 100%;

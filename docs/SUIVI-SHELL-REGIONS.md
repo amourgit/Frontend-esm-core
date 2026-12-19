@@ -1,7 +1,7 @@
 # Suivi — Shell sans mise en page : tout dans les régions
 
 > **Point de reprise** : étapes **1b, 4c faites**, **6 faite pour 4 composants** (login par règle de route, `RegionCard`) ; étape **5 faite** (côté Core) — la grille historique et les conteneurs d'`index.ejs` ont
-> disparu, l'arbre de régions est la seule mise en page ; `page.fond` est enfant de `page`. `data-public-route` → règles de route (étape 6 : **login fait**, reste la 404), autres composants ui-kit en régions en bloc (étape 6, après `RegionCard`).
+> disparu, l'arbre de régions est la seule mise en page ; `page.fond` est enfant de `page`. `data-public-route` supprimé (étape 6 : **login** par règle de route, **404** par couche de régions), autres composants ui-kit en régions en bloc (étape 6, après `RegionCard`).
 > Mettre à jour ce fichier à CHAQUE étape terminée (état, commit, décisions, pièges) avant de pousser.
 
 ## 1. Demande (Samuel, 16/12/2026)
@@ -209,7 +209,7 @@ Restent à surveiller (non corrigés, décision à prendre) :
 - Une région supprimée par une couche (`deleted`) ou expirée fait remonter ses enfants **à la racine** (`roots`), pas dans leur
   grand-parent : un élément/une app qui la visait se retrouve hors de `page`. Les commandes d'édition remontent bien le contenu ;
   seul le cas « supprimée par une autre couche » est concerné.
-- Étape 6, `data-public-route` : le **login** passe par une règle de route de l'ossature (`notRoute: /login*` sur `page.haut`, `page.bas`, rails, zones, `page.espace-travail` ; la région est retirée de l'arbre, `layout-sync` remet alors les hauteurs à 0). La **404** garde l'attribut : une règle de route ne peut pas décrire « aucune page ». Une règle retire la région (elle se remonte au retour) alors que l'attribut ne faisait que la cacher : acceptable pour le login (la session change), à ne pas généraliser aux routes courantes.
+- Étape 6, `data-public-route` : le **login** passe par une règle de route de l'ossature (`notRoute: /login*` sur `page.haut`, `page.bas`, rails, zones, `page.espace-travail` ; la région est retirée de l'arbre, `layout-sync` remet alors les hauteurs à 0). La **404** ne peut pas passer par une règle de route (« aucune page ») : tant qu'elle est affichée, `esm-not-found-app` propose une couche de réglages (rang 90, `visibility.hidden` sur les 8 régions du chrome, via `getRegionSystem().propose`), retirée avec la page ; l'attribut `data-public-route` et sa règle CSS (`ui-kit/styles.css`) n'existent plus. Une règle retire la région (elle se remonte au retour) alors que l'attribut ne faisait que la cacher : acceptable pour le login (la session change), à ne pas généraliser aux routes courantes.
 - `containerDomId` externe rejeté : inchangé.
 - Le README du moteur est aligné sur `page.*` (framework).
 

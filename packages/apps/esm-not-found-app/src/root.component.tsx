@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
+import { getRegionSystem } from '@egen-civitas/esm-framework';
 import NotFoundPage from './not-found/not-found-page.component';
 import { isUnknownRoute } from './is-unknown-route';
+import { FULLSCREEN_RANK, hideChromeDocument } from './chrome-regions';
 
 // =============================================================================
 //  ROOT — Composant racine de l'app not-found
@@ -10,7 +12,7 @@ import { isUnknownRoute } from './is-unknown-route';
 //  liste de routes à tenir à jour.
 //
 //  La page 404 (copiée à l'identique depuis Civitas---GED, en Tailwind) utilise `h-screen`. Elle s'affiche
-//  en plein écran, SANS TopBar (route publique, voir l'effet ci-dessous). Le wrapper cale la page sur la
+//  en plein écran, SANS TopBar (chrome masqué par une couche de régions, voir l'effet ci-dessous). Le wrapper cale la page sur la
 //  hauteur réellement disponible (fenêtre − TopBar, mesurée par le shell dans --egen-navbar-height, soit 0
 //  ici) pour éviter tout défilement parasite.
 // =============================================================================
@@ -27,14 +29,12 @@ const Root: React.FC = () => {
     return () => window.removeEventListener('single-spa:routing-event', update);
   }, []);
 
-  // Pas de TopBar, de rails ni de footer sur la 404. Une règle de route ne peut pas décrire « aucune page » : c'est
-  // donc la seule page qui garde l'attribut du shell (html[data-public-route='true']), posé UNIQUEMENT quand la 404 est affichée
-  // et retiré dès qu'une page normale reprend la main : la navigation retrouve immédiatement sa TopBar.
+  // Pas de TopBar, de rails ni de footer sur la 404. Une règle de route ne peut pas décrire « aucune page » : tant que la
+  // 404 est affichée, elle propose donc une couche de réglages qui masque le chrome de l'ossature (régions masquées, état
+  // conservé), retirée dès qu'une page normale reprend la main : la navigation retrouve immédiatement sa TopBar.
   useEffect(() => {
     if (!unknown) return undefined;
-    const root = document.documentElement;
-    root.setAttribute('data-public-route', 'true');
-    return () => root.removeAttribute('data-public-route');
+    return getRegionSystem().propose('not-found', hideChromeDocument(), FULLSCREEN_RANK);
   }, [unknown]);
 
   if (!unknown) return null;

@@ -24,7 +24,7 @@ Le mécanisme ne doit jamais s'imposer : une app qui ne l'utilise pas voit exact
 2. **Attributs auto-descriptifs.** Chaque partie masquée pose `data-egen-hide-<partie>` sur `document.documentElement`. La présence du marqueur `data-egen-chrome-mask` indique qu'au moins une partie est masquée.
 3. **`display: none` sur la région.** Chaque attribut masque la `<div data-region-id="page.*">` correspondante. `page` et `page.corps` étant des conteneurs flex, l'espace est redistribué automatiquement — aucune variable de grille à redéfinir.
 4. **Fusion par union, à référence comptée.** Si plusieurs composants posent un masque (page + sous-composant), les masques se cumulent : une partie est masquée dès qu'un masque actif la demande. Chaque acquéreur libère ses attributs au démontage ; le chrome ne réapparaît que lorsque plus aucun masque ne la demande.
-5. **Compatibilité avec l'existant.** `data-public-route` (désormais réservé à la 404 ; le login passe par une règle de route de l'ossature), les media queries mobile/print et `data-egen-fill` continuent de fonctionner ; le masque ne fait que s'ajouter.
+5. **Compatibilité avec l'existant.** l'ancien `data-public-route` (supprimé : le login passe par une règle de route de l'ossature, la 404 par une couche de régions), les media queries mobile/print et `data-egen-fill` continuent de fonctionner ; le masque ne fait que s'ajouter.
 
 ## Parties masquables
 
@@ -85,7 +85,7 @@ Si une app ne veut masquer que le rail droit : `useChromeMask({ railRight: true 
 
 - **Zone déjà repliée** : masquer une zone est sans effet visuel si elle est déjà à 0 px — cohérent.
 - **Workbench store** : le store continue de publier `--egen-zone-*` ; une région masquée ne s'affiche pas, peu importe la largeur publiée. Un clic sur un bouton de rail masqué n'a aucun effet visible — assumé : la page a choisi de masquer ce chrome.
-- **`data-public-route` simultané** : les deux masquent ; les sélecteurs `public-route` et les nôtres visent les mêmes régions, `display:none` des deux côtés. Comportement cohérent (page nue).
+- **Page nue par une couche de régions (404) ou une règle de route (login) simultanée** : les deux masquent les mêmes régions du chrome, `display:none` des deux côtés. Comportement cohérent (page nue).
 - **Mobile/print** : les media queries masquent déjà tout le chrome ; nos attributs ne changent rien.
 - **Mesure footer/topnav** (`layout-sync`) : `display:none` → `ResizeObserver` mesure 0 → `--egen-footer-height`/`--egen-navbar-height` tombent à 0.
 - **Plusieurs apps montées** : la fusion par union fait que le chrome reste masqué tant qu'une page qui le demande est montée — comportement conservateur et prévisible.
