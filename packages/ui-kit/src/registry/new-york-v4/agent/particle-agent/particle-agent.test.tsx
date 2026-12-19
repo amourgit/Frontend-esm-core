@@ -113,16 +113,24 @@ describe('visage et humeurs', () => {
       const seeds = buildFaceSeeds(style, counts);
       const pos = new Float32Array(total * 3);
       const nor = new Float32Array(total * 3);
+      // Une seule assertion par morphologie : des centaines de milliers d'expect() faisaient échouer le test
+      // par timeout en CI. Tous les points sont vérifiés, le premier fautif est décrit.
+      let firstBad: string | null = null;
       for (const mood of Object.keys(MOODS) as Array<keyof typeof MOODS>) {
         placeFace(seeds, morph, style, moodExpression(mood), pos, nor, 0);
         for (let i = 0; i < total; i++) {
-          expect(Number.isFinite(pos[i * 3] + pos[i * 3 + 1] + pos[i * 3 + 2])).toBe(true);
+          const x = pos[i * 3];
+          const y = pos[i * 3 + 1];
+          const z = pos[i * 3 + 2];
           // Le visage est sur le devant : z positif, et dans la hauteur de la tête.
-          expect(pos[i * 3 + 2]).toBeGreaterThan(0);
-          expect(pos[i * 3 + 1]).toBeGreaterThan(0.1);
-          expect(pos[i * 3 + 1]).toBeLessThan(1.05);
+          if (!Number.isFinite(x + y + z) || z <= 0 || y <= 0.1 || y >= 1.05) {
+            firstBad ??= `${mood} point ${i} → (${x}, ${y}, ${z})`;
+            break;
+          }
         }
+        if (firstBad) break;
       }
+      expect(firstBad).toBeNull();
     },
   );
 
