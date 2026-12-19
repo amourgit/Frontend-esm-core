@@ -141,8 +141,13 @@ describe('visage et humeurs', () => {
       for (let i = 0; i < counts.mouth; i++) {
         const u = seeds.a[mouthStart + i];
         const y = pos[(mouthStart + i) * 3 + 1];
-        if (Math.abs(u) > 0.8) ((corner += y), nc++);
-        else if (Math.abs(u) < 0.2) ((centre += y), nm++);
+        if (Math.abs(u) > 0.8) {
+          corner += y;
+          nc++;
+        } else if (Math.abs(u) < 0.2) {
+          centre += y;
+          nm++;
+        }
       }
       return corner / nc - centre / nm;
     };

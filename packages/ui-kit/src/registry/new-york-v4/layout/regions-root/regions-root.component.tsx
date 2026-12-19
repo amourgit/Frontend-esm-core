@@ -1,19 +1,16 @@
 /** @module @category Layout */
 import React, { useCallback, useEffect } from 'react';
 import type { AssignedExtension } from '@egen-civitas/esm-extensions';
-import { Region, RegionItem, RegionsProvider, getRegionSystem, type RegionSettings } from '@egen-civitas/esm-regions';
+import { Region, RegionsProvider, getRegionSystem, type RegionSettings } from '@egen-civitas/esm-regions';
 import { useSession } from '@egen-civitas/esm-react-utils';
-import { GlobalPageBackground } from '../page-background';
 import { useActiveAppModules } from './active-modules';
-import { BACKGROUND_REGION, FRAME_REGION, ORGANIZATION } from './constants';
+import { FRAME_REGION, ORGANIZATION } from './constants';
 import { FirstRegion } from './first-region';
 import { useRegionsRootOptions } from './root-options';
 import { ShellUiProvider, useShellUiState } from './shell-ui';
 import { TransientLevels } from './transient/TransientLevels.component';
 
-export { BACKGROUND_REGION, FRAME_REGION, ORGANIZATION };
-
-const BACKGROUND_SETTINGS = { rules: { keep: true } };
+export { FRAME_REGION, ORGANIZATION };
 
 /**
  * Le fournisseur permanent de régions du shell. Il vit à la racine de la page, jamais démonté : il est le SEUL à
@@ -21,9 +18,8 @@ const BACKGROUND_SETTINGS = { rules: { keep: true } };
  * route, l'état d'interface des éléments (menus, recherche) et les annonces éphémères sont tous servis ici, quelle que
  * soit l'app active. Il ne connaît aucune disposition : celle-ci est proposée par une app (région `page`).
  *
- * Seule exception, volontaire : la région des fonds `page.fond`, enfant de `page` mais rendue en `fixed` sous
- * tout le reste. Chaque niveau est un élément, et le plus haut `order` qui affiche quelque chose recouvre les
- * autres : système (0) < app (10) < page déclarée dans routes.json (20) < `<PageBackground>` (30).
+ * Les fonds n'y ont rien de particulier : `page.fond` est une région comme les autres, déclarée par l'app d'ossature
+ * (`esm-layout-app`) avec ses niveaux (système, app, page) : voir docs/SUIVI-SHELL-REGIONS.md.
  */
 export const RegionsRoot: React.FC = () => {
   const system = getRegionSystem();
@@ -53,16 +49,7 @@ export const RegionsRoot: React.FC = () => {
         isElementAvailable={isAvailable}
         sortChord={sortChord}
       >
-        <RegionItem id="page.fond.app" region={BACKGROUND_REGION} order={10}>
-          <GlobalPageBackground level="app" fallback="none" />
-        </RegionItem>
-        <RegionItem id="page.fond.page" region={BACKGROUND_REGION} order={30}>
-          <GlobalPageBackground level="page" fallback="none" />
-        </RegionItem>
-        {/* Déclarée ici aussi : sans app d'ossature, les fonds écrits en code restent affichés. */}
-        <Region id={FRAME_REGION}>
-          <Region id={BACKGROUND_REGION} settings={BACKGROUND_SETTINGS} />
-        </Region>
+        <Region id={FRAME_REGION} />
         <FirstRegion />
         <TransientLevels dateRules={announcements} />
       </RegionsProvider>

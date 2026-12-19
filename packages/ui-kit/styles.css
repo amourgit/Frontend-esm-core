@@ -566,13 +566,20 @@ body > [data-region-editor-ui][data-region-scope] {
   z-index: var(--egen-shell-ephemeral-z-index, 8500) !important;
 }
 /*
- * Fonds de page : région `page.fond`, enfant de `page` mais rendu en `fixed` derrière tout le
- * contenu. `!important` : le moteur de régions pose `position: relative` en ligne.
+ * Fonds de page : région `page.fond`, enfant de `page` mais rendue en `fixed` derrière TOUT le reste de l'arbre.
+ *
+ * `page` est un contexte d'empilement (`fixed` + `z-index`) : le fond ne peut donc passer sous aucun ancêtre, et
+ * aucun nœud de `page.haut`, `page.corps`, `page.bas`… ne peut passer sous lui, à aucune profondeur, car son
+ * `z-index` est le plus bas possible : seul un descendant qui n'ouvre aucun contexte d'empilement ET porte un
+ * `z-index` de -2147483648 (le minimum d’un entier 32 bits, que personne n’écrit) passerait dessous.
+ * Un `z-index: -1` aurait laissé un simple `z-index: -2` plus profond passer sous le fond.
+ *
+ * `!important` : le moteur de régions pose `position: relative` en ligne.
  */
 [data-region-id='page.fond'] {
   position: fixed !important;
   inset: 0;
-  z-index: -1;
+  z-index: -2147483647;
   pointer-events: none;
 }
 #egen-regions-root [data-region-id='page.fond'] > [data-element-id] {

@@ -141,42 +141,44 @@ Un utilisateur ouvre `/notes`, passe à `/agenda`, revient, puis recharge.
 
 ## Fonds de page : la région `page.fond`
 
-Le fond n'est pas un service hors arbre : c'est une région, proposée par `esm-layout-app` comme le reste de l'ossature.
-Depuis l'étape 5, elle est enfant de `page` (`"parent": "page"`, ordre 5) et rendue en `fixed; inset: 0; z-index: -1`
-par `styles.css` — sous tout le contenu, au-dessus du fond du thème.
+Le fond n'est pas un service hors arbre : c'est une région, et **tout ce qu'elle contient est déclaré par la
+configuration**, dans le `routes.json` d'`esm-layout-app` (l'app d'ossature), comme le reste de la page. Le shell
+(`RegionsRoot`) n'en sait rien. Elle est enfant de `page` (`"parent": "page"`, ordre 5, donc la première), rendue en
+`fixed; inset: 0` par `styles.css`.
+
+**Elle est sous tout l'arbre, à toute profondeur.** `page` est un contexte d'empilement (`fixed` + `z-index`) : le
+fond ne peut passer sous aucun ancêtre. Son `z-index` est le plus bas possible (`-2147483647`) : aucun nœud de
+`page.haut`, `page.corps`, `page.bas` (ni leurs enfants, ni les descendants plus profonds) ne peut passer dessous, même
+avec un `z-index` négatif. Elle ne capte aucun clic (`pointer-events: none`) ; un fond interactif écoute la fenêtre
+(`pointerScope="window"`).
 
 Chaque niveau est un élément ; le plus haut `order` qui affiche quelque chose recouvre les autres, et le quitter fait
 réapparaître celui du dessous.
 
-| order | Niveau | Comment le déclarer |
-|---|---|---|
-| — | système | rien : `--background` du thème |
-| 0 | système animé | placer `egen-fond-mesh-gradient` ou `egen-fond-glass-tiles` dans `page.fond` |
-| 10 | app (code) | `<PageBackground level="app">` à la racine de l'app |
-| 20 | page (déclaratif) | extension d'une app avec `meta.region` et une règle de route |
-| 30 | page (code) | `<PageBackground>` |
+| order | Niveau | Élément (extension d'`esm-layout-app`) | Comment le déclarer |
+|---|---|---|---|
+| 0 | système | `egen-fond-mesh-gradient` (`props.preset: "silk"`) | posé par défaut ; une couche de régions le remplace ou le masque |
+| 10 | app (code) | `egen-fond-niveau-app` | `<PageBackground level="app">` à la racine de l'app |
+| 20 | page (déclaratif) | extension d'une app | `meta.region` avec une règle de route (voir ci-dessous) |
+| 30 | page (code) | `egen-fond-niveau-page` | `<PageBackground>` |
 
-Fond animé pour toutes les apps, dans le `routes.json` d'une app de déploiement (l'organisation et l'utilisateur
-peuvent faire de même par leurs couches de régions) :
+**`meta.global: true` est obligatoire** sur l'extension d'un fond : hors édition le moteur masque l'élément d'une app
+tant qu'elle n'est pas la page active (`visibility.requiresActiveApp`), et l'app d'ossature ne l'est jamais.
 
-```json
-"regions": {
-  "elements": {
-    "egen-fond-mesh-gradient": { "parent": "page.fond", "order": 0, "props": { "preset": "silk" } }
-  }
-}
-```
+Le fond du système est donc de la configuration : ses réglages sont les `props` de l'élément (`preset`, `quality`,
+`maxFps`… tous ceux du composant). Pour un autre fond partout, une organisation ou un utilisateur remplace l'élément ;
+pour aucun fond animé, il le masque (`visibility.hidden`) et il reste l'aplat `--background` du thème. Deux autres
+fonds sont prêts à être posés dans `page.fond` : `egen-fond-glass-tiles` et `egen-fond-particle-agent`.
 
 Fond d'une extension pour certaines routes seulement :
 
 ```json
-"meta": { "region": { "parent": "page.fond", "order": 20, "visibility": { "rule": { "route": "/annuaire*" } } } }
+"meta": { "global": true, "region": { "parent": "page.fond", "order": 20, "visibility": { "rule": { "route": "/annuaire*" } } } }
 ```
 
 L'élément doit porter l'attribut `data-page-background` sur sa racine (c'est lui qui masque les niveaux inférieurs)
-et se positionner en `fixed; inset: 0`. Un fond interactif utilise `pointerScope="window"` : la région ne capte aucun clic.
+et se positionner en `fixed; inset: 0`.
 La page de connexion garde son propre réglage de fond (configuration de `esm-login-app`).
-Le conteneur vide `#egen-page-background-container` a été retiré d'`index.ejs` (étape 5).
 
 ## Revue complète du 18/12/2026 (framework + Core)
 

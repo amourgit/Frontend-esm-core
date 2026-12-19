@@ -4,12 +4,22 @@ const moduleName = '@egen/esm-layout-app';
 const options = (featureName: string) => ({ featureName, moduleName });
 
 // Cette app déclare l'ossature par défaut de la page dans `routes.json` (clé `regions`, rang le plus bas) et
-// propose des fonds prêts à poser dans `page.fond`. Aucun n'est placé d'office : le défaut reste `--background`.
+// déclare les niveaux de fond (app, page) et le fond du système dans `page.fond` ; d'autres fonds sont prêts à y être posés.
 export const importTranslation = require.context('../translations', false, /.json$/, 'lazy');
 
 export function startupApp() {
   // Rien à initialiser.
 }
+
+export const pageBackgroundAppLevel = getAsyncLifecycle(
+  () => import('./backgrounds/page-background-level.component').then((m) => ({ default: m.AppLevelBackground })),
+  options('fond-niveau-app'),
+);
+
+export const pageBackgroundPageLevel = getAsyncLifecycle(
+  () => import('./backgrounds/page-background-level.component').then((m) => ({ default: m.PageLevelBackground })),
+  options('fond-niveau-page'),
+);
 
 export const meshGradientBackground = getAsyncLifecycle(
   () => import('./backgrounds/mesh-gradient-background.component'),
