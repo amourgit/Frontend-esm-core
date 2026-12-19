@@ -207,3 +207,23 @@ Restent à surveiller (non corrigés, décision à prendre) :
 - Étape 6, `data-public-route` : le **login** passe par une règle de route de l'ossature (`notRoute: /login*` sur `page.haut`, `page.bas`, rails, zones, `page.espace-travail` ; la région est retirée de l'arbre, `layout-sync` remet alors les hauteurs à 0). La **404** garde l'attribut : une règle de route ne peut pas décrire « aucune page ». Une règle retire la région (elle se remonte au retour) alors que l'attribut ne faisait que la cacher : acceptable pour le login (la session change), à ne pas généraliser aux routes courantes.
 - `containerDomId` externe rejeté : inchangé.
 - Le README du moteur est aligné sur `page.*` (framework).
+
+## Composants distribués dans des conteneurs de région (19/12/2026)
+
+**Principe** : le registre (`registry/new-york-v4/ui/*`) garde le code d'implémentation, INCHANGÉ. La **distribution** (`src/ui.ts`,
+`src/components/ui/*.ts`, via `src/distribution/contained-ui.ts`) enveloppe : `contained(name, Composant)` ajoute `regionId` et
+`regionSettings`. Avec un `regionId` ET un `RegionsProvider` (ex. `RegionCardsProvider`), le composant devient
+`<Region id=regionId>` → `<RegionItem id="regionId.contenu">` : il est dans l'arbre, donc déplaçable, configurable, **masquable**
+(`visibility.hidden`) sans toucher à sa structure. Sans `regionId` ou hors fournisseur : rendu tel quel (aucun changement pour
+l'existant ; les `Region` sont des blocs flex, d'où l'opt-in par `regionId`).
+
+**Configuration, pas du code** : `src/distribution/component-regions.json` — `default.region` / `default.item` = `size: auto × auto` ;
+`components.<nom>` remplace par composant. Ce sont des *propositions* (rang -10) : app, déploiement et interface passent par-dessus.
+
+Composants couverts : Button, Card, Alert, Badge, Input, Textarea, Progress, Skeleton, Avatar, Table, Checkbox, Switch, Slider,
+Separator, Label, Accordion (racines qui rendent du DOM). Non couverts volontairement : racines Radix sans DOM (Dialog, Popover,
+Select…), sous-composants (CardHeader…) — leur structure interne ne bouge pas.
+
+**Dépend du framework** : `RegionAnchor` (région déclarée sur place affichée chez son parent une fois rangée, jamais deux fois) et la
+remontée « grand-parent » d'une région supprimée sont dans `esm-regions` ≥ la release suivant `73775b9` ; avant, une instance
+rangée sous un parent peut s'afficher aussi à sa place d'origine. Lancer `yarn deps:egen` après la release.

@@ -1,1 +1,2 @@
 export * from '../../registry/new-york-v4/ui/slider';
+export { Slider } from '../../distribution/contained-ui';

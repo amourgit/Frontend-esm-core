@@ -1,0 +1,8 @@
+{
+  "$comment": "Réglages de région des composants distribués. Ce sont des PROPOSITIONS : une app, le déploiement ou l'interface passent par-dessus. `default` s'applique à tout composant sans entrée propre dans `components` ; une entrée remplace les familles qu'elle nomme.",
+  "default": {
+    "region": { "size": { "width": "auto", "height": "auto" } },
+    "item": { "size": { "width": "auto", "height": "auto" } }
+  },
+  "components": {}
+}

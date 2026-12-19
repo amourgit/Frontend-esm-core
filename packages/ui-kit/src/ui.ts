@@ -1,15 +1,17 @@
 // Barrel des primitives UI (ex-`ui/index.ts` d'ui-kit), recâblé sur le registre.
-export { Button, buttonVariants, type ButtonProps } from './registry/new-york-v4/ui/button';
+export { buttonVariants, type ButtonProps } from './registry/new-york-v4/ui/button';
+export { Button } from './distribution/contained-ui';
 export { IconButton, type IconButtonProps } from './registry/new-york-v4/buttons/icon-button';
 export { TextLink, type TextLinkProps } from './registry/new-york-v4/navigation/text-link';
-export { Badge, badgeVariants } from './registry/new-york-v4/ui/badge';
-export { Separator } from './registry/new-york-v4/ui/separator';
-export { Label } from './registry/new-york-v4/ui/label';
-export { Input } from './registry/new-york-v4/ui/input';
+export { badgeVariants } from './registry/new-york-v4/ui/badge';
+export { Badge } from './distribution/contained-ui';
+export { Separator } from './distribution/contained-ui';
+export { Label } from './distribution/contained-ui';
+export { Input } from './distribution/contained-ui';
 export { TextInput, type TextInputProps } from './registry/new-york-v4/forms/text-input';
 export { PasswordInput, type PasswordInputProps } from './registry/new-york-v4/forms/password-input';
 export { SearchInput, type SearchInputProps } from './registry/new-york-v4/forms/search-input';
-export { Switch } from './registry/new-york-v4/ui/switch';
+export { Switch } from './distribution/contained-ui';
 export { Spinner } from './registry/new-york-v4/ui/spinner';
 export { InlineLoading, type InlineLoadingProps } from './registry/new-york-v4/feedback/inline-loading';
 export {
@@ -28,7 +30,8 @@ export {
   TileFooter,
 } from './registry/new-york-v4/layout/tile';
 export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from './registry/new-york-v4/ui/tooltip';
-export { Alert, AlertTitle, AlertDescription } from './registry/new-york-v4/ui/alert';
+export { AlertTitle, AlertDescription } from './registry/new-york-v4/ui/alert';
+export { Alert } from './distribution/contained-ui';
 export {
   Dialog,
   DialogTrigger,
@@ -60,7 +63,6 @@ export {
 } from './registry/new-york-v4/ui/dropdown-menu';
 export { Tabs, TabsList, TabsTrigger, TabsContent } from './registry/new-york-v4/ui/tabs';
 export {
-  Table,
   TableHeader,
   TableBody,
   TableFooter,
@@ -69,11 +71,13 @@ export {
   TableCell,
   TableCaption,
 } from './registry/new-york-v4/ui/table';
+export { Table } from './distribution/contained-ui';
 export { ModalHeader, ModalBody, ModalFooter, type ModalHeaderProps } from './registry/new-york-v4/overlays/modal';
 export { AppHeader, AppHeaderName, AppHeaderBar, AppHeaderAction } from './registry/new-york-v4/navigation/app-header';
-export { Checkbox } from './registry/new-york-v4/ui/checkbox';
-export { Skeleton } from './registry/new-york-v4/ui/skeleton';
-export { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from './registry/new-york-v4/ui/accordion';
+export { Checkbox } from './distribution/contained-ui';
+export { Skeleton } from './distribution/contained-ui';
+export { AccordionItem, AccordionTrigger, AccordionContent } from './registry/new-york-v4/ui/accordion';
+export { Accordion } from './distribution/contained-ui';
 export { MenuList, MenuItem, MenuDivider, type MenuItemProps } from './registry/new-york-v4/navigation/menu-list';
 export {
   StructuredList,
