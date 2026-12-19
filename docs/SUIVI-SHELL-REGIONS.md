@@ -212,10 +212,15 @@ Restent à surveiller (non corrigés, décision à prendre) :
 
 **Principe** : le registre (`registry/new-york-v4/ui/*`) garde le code d'implémentation, INCHANGÉ. La **distribution** (`src/ui.ts`,
 `src/components/ui/*.ts`, via `src/distribution/contained-ui.ts`) enveloppe : `contained(name, Composant)` ajoute `regionId` et
-`regionSettings`. Avec un `regionId` ET un `RegionsProvider` (ex. `RegionCardsProvider`), le composant devient
+`regionSettings`. Avec un `regionId`, le composant devient
 `<Region id=regionId>` → `<RegionItem id="regionId.contenu">` : il est dans l'arbre, donc déplaçable, configurable, **masquable**
-(`visibility.hidden`) sans toucher à sa structure. Sans `regionId` ou hors fournisseur : rendu tel quel (aucun changement pour
-l'existant ; les `Region` sont des blocs flex, d'où l'opt-in par `regionId`).
+(`visibility.hidden`) sans toucher à sa structure. Sans `regionId` : rendu tel quel (aucun changement pour l'existant ; les `Region` sont des blocs flex, d'où l'opt-in
+par `regionId`). **Fournisseur** : sous un `RegionsProvider` (page, `RegionCardsProvider`) l'instance s'y range ; sans fournisseur elle
+monte le sien, léger (`elementSlot: null`), sur le système partagé du shell — l'app n'a rien à poser. Décision : pas de
+fournisseur dans le décorateur de racine (`egenComponentDecorator`) : chaque extension et chaque page est décorée (des dizaines de
+fournisseurs inutiles, EditorController et abonnements ×N) et `esm-regions` dépend déjà de `esm-react-utils` (cycle). Le coût
+est payé uniquement par les instances qui demandent un conteneur ; pour beaucoup d'instances dans une même page, poser UN
+`RegionCardsProvider` au-dessus.
 
 **Configuration, pas du code** : `src/distribution/component-regions.json` — `default.region` / `default.item` = `size: auto × auto` ;
 `components.<nom>` remplace par composant. Ce sont des *propositions* (rang -10) : app, déploiement et interface passent par-dessus.

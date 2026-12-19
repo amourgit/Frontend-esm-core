@@ -15,10 +15,10 @@ const system = configureRegionSystem({ persistence: memoryRegionPersistence() })
 afterEach(() => document.body.replaceChildren());
 
 describe('composants distribués dans un conteneur de région', () => {
-  it('sans regionId, ou hors fournisseur, le composant s’affiche tel quel', () => {
+  it('sans regionId, le composant s’affiche tel quel, avec ou sans fournisseur', () => {
     const { container } = render(
       <>
-        <Button regionId="solo">hors fournisseur</Button>
+        <Button>hors fournisseur</Button>
         <RegionCardsProvider>
           <Badge>sans id</Badge>
         </RegionCardsProvider>
@@ -27,6 +27,18 @@ describe('composants distribués dans un conteneur de région', () => {
     expect(screen.getByRole('button', { name: 'hors fournisseur' })).toBeInTheDocument();
     expect(screen.getByText('sans id')).toBeInTheDocument();
     expect(container.querySelector('[data-region-id]')).toBeNull();
+  });
+
+  it('avec regionId et sans fournisseur, l’instance monte le sien : rien à poser dans l’app', async () => {
+    const { container } = render(<Button regionId="solo">autonome</Button>);
+    await waitFor(() => expect(container.querySelector('[data-region-id="solo"]')).toBeInTheDocument());
+    expect(container.querySelector('[data-region-id="solo"] [data-element-id="solo.contenu"]')).toHaveTextContent(
+      'autonome',
+    );
+    await act(async () => {
+      system.propose('org', { regions: { solo: { visibility: { hidden: true } } } }, 5);
+    });
+    expect(container.querySelector<HTMLElement>('[data-region-id="solo"]')).toHaveStyle({ display: 'none' });
   });
 
   it('avec regionId : région conteneur + élément, tailles `auto` issues de la configuration', async () => {
