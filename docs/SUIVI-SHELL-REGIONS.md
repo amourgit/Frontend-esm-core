@@ -183,7 +183,7 @@ La page de connexion garde son propre réglage de fond (configuration de `esm-lo
 ## Revue complète du 18/12/2026 (framework + Core)
 
 Ossature actuelle (`esm-layout-app`, tout est `keep`) : `page` (colonne, fixée plein viewport par `styles.css`) → `page.fond`
-(5 ; éléments `page.fond.app`, `page.fond.page`), `page.haut` (10), `page.corps` (20, ligne : `page.rail-gauche`, `page.zone` [colonne :
+(5 ; éléments `egen-fond-mesh-gradient` (0), `egen-fond-niveau-app` (10), `egen-fond-niveau-page` (30)), `page.haut` (10), `page.corps` (20, ligne : `page.rail-gauche`, `page.zone` [colonne :
 `page.zone.ligne` (`page.zone-gauche`, `page.principal`, `page.zone-droite`), `page.zone-bas`], `page.rail-droite`,
 `page.espace-travail`), `page.bas` (30, colonne, `shrink: 0`) → `page.pied` (10).
 
