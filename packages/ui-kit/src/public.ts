@@ -1,6 +1,7 @@
 export { type StyleguideConfigObject } from './registry/new-york-v4/lib/config-schema';
 export * from './ui';
 export * from './registry/new-york-v4/layout/cards';
+export * from './registry/new-york-v4/layout/region-card';
 export * from './registry/new-york-v4/navigation/custom-overflow-menu';
 export * from './registry/new-york-v4/data/data-table-batch-actions';
 export * from './registry/new-york-v4/forms/datepicker';
