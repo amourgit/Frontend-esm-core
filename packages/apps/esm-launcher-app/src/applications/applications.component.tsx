@@ -147,6 +147,8 @@ const ApplicationsPage: React.FC = () => {
         <CoinRackSelector<Application>
           items={items}
           variant={config?.applicationsVariant ?? 'gallery'}
+          // Fond transparent : le fond système de la page (page.fond) reste visible à travers.
+          palette={{ background: 'transparent' }}
           layoutOptions={{ columns, spacing: 1.15 }}
           height={0}
           className="h-full"
