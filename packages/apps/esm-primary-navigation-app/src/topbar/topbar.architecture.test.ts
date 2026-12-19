@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { configSchema } from '../config-schema';
 
 // La barre est neutre : ni session métier, ni zone figée, ni système de disposition propre. Elle est la région
 // `page.haut` de l'arbre global ; cette app n'en rend plus rien.
@@ -26,7 +27,9 @@ describe('TopBar neutre', () => {
   it('aucune app ne contribue encore à l’ancien slot `topbar-slot` : tout passe par les régions', () => {
     const apps = resolve(source, '../..');
     const offenders = readdirSync(apps).flatMap((app) => {
-      let routes: { extensions?: Array<{ name: string; slot?: string; slots?: string[]; meta?: Record<string, unknown> }> };
+      let routes: {
+        extensions?: Array<{ name: string; slot?: string; slots?: string[]; meta?: Record<string, unknown> }>;
+      };
       try {
         routes = JSON.parse(readFileSync(resolve(apps, app, 'src/routes.json'), 'utf8'));
       } catch {
@@ -37,5 +40,15 @@ describe('TopBar neutre', () => {
         .map((e) => `${app} : ${e.name}`);
     });
     expect(offenders).toEqual([]);
+  });
+
+  it('la configuration propose `topbar.principal` (conteneur des niveaux) sans pré-placer d’élément', () => {
+    const layout = configSchema.topbar.layout._default as {
+      regions: Record<string, { layout?: { direction?: string } }>;
+      elements: Record<string, unknown>;
+    };
+    expect(layout.regions['topbar.principal']?.layout?.direction).toBe('column');
+    // Le parent propose son conteneur, jamais ses enfants : les options injectées restent dans le tiroir.
+    expect(Object.keys(layout.elements)).toEqual([]);
   });
 });

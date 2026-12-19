@@ -8,8 +8,9 @@ export const DEPLOYMENT_SOURCE = 'deployment:topbar';
 export const DEPLOYMENT_RANK = 10;
 
 /**
- * Pose la configuration de la barre dans l'arbre global : disposition de départ du déploiement (ses régions `topbar.*`
- * sans parent se rangent sous `page.haut`), raccourci de tri et règles de dates des annonces. Retourne l'annulation.
+ * Pose la configuration de la barre dans l'arbre global : disposition de départ du déploiement (`topbar.principal`
+ * se range sous `page.haut`, les niveaux `topbar.*` sous `topbar.principal`), raccourci de tri et règles de dates des
+ * annonces. Retourne l'annulation.
  */
 export function applyTopBarConfig(config: ConfigSchema['topbar']): () => void {
   setRegionsRootOptions({ sortChord: config.sortShortcut, announcements: config.announcements });

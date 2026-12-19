@@ -1,8 +1,8 @@
-import { TOPBAR_PREFIX, TOP_REGION } from './constants';
+import { TOPBAR_PREFIX, TOPBAR_PRINCIPAL, TOP_REGION } from './constants';
 
 // Migration (étape 4b de docs/SUIVI-SHELL-REGIONS.md). La TopBar avait un moteur de régions à elle : ses couches
 // vivaient sous `egen:topbar-regions:`, et ses régions de premier niveau (`topbar.*`) n'avaient PAS de parent. Il n'y a
-// plus qu'un seul arbre : ces régions se rangent maintenant sous `page.haut`.
+// plus qu'un seul arbre : `topbar.principal` se range sous `page.haut` et les niveaux `topbar.*` sous `topbar.principal`.
 
 const OLD_PREFIX = 'egen:topbar-regions:';
 const NEW_PREFIX = 'egen:regions:';
@@ -11,15 +11,17 @@ type Plain = Record<string, unknown>;
 const isObject = (value: unknown): value is Plain => !!value && typeof value === 'object' && !Array.isArray(value);
 
 /**
- * Range sous `page.haut` les régions `topbar.*` sans parent d'un document. Un parent déjà posé n'est jamais touché ;
- * `null` (« revenir au défaut » dans une couche) non plus.
+ * Range les régions `topbar.*` sans parent d'un document : `topbar.principal` sous `page.haut`, les niveaux sous
+ * `topbar.principal`. Un parent déjà posé n'est jamais touché ; `null` (« revenir au défaut » dans une couche) non plus.
  */
 export function adoptTopBarRoots<T>(document: T): T {
   if (!isObject(document) || !isObject(document.regions)) return document;
   const regions: Plain = {};
   for (const [id, node] of Object.entries(document.regions)) {
     regions[id] =
-      id.startsWith(TOPBAR_PREFIX) && isObject(node) && node.parent === undefined ? { ...node, parent: TOP_REGION } : node;
+      id.startsWith(TOPBAR_PREFIX) && isObject(node) && node.parent === undefined
+        ? { ...node, parent: id === TOPBAR_PRINCIPAL ? TOP_REGION : TOPBAR_PRINCIPAL }
+        : node;
   }
   return { ...document, regions };
 }

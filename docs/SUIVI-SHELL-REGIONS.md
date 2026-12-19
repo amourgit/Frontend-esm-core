@@ -198,6 +198,11 @@ Constats corrigés :
 - **Framework** (`esm-regions`) : `keep` n'interdisait pas la suppression (`remove`) ; la base des règles de route échouait avec
   `getEgenSpaBase()` = `/egen/` (barre finale) et sur `/spa` vs `/spaghetti` ; `setContext` vidait les couches lues (retour
   fugitif à la disposition par défaut à chaque changement de dimension).
+- **TopBar** : `page.haut` contient désormais `topbar.principal` (proposée par `topbar.layout._default`, colonne, `keep`),
+  qui contient les niveaux — comme `page.bas` → `page.pied`. `adoptTopBarRoots` range `topbar.principal` sous `page.haut`
+  et les autres `topbar.*` sous `topbar.principal` ; les niveaux éphémères (`TransientLevels`) et le bouton « première
+  région » créent leurs niveaux dans `topbar.principal`. Les options injectées (`region-slot`) ne sont PAS pré-placées :
+  elles restent dans « Hidden options » jusqu'à ce qu'on les pose dans un niveau.
 
 Restent à surveiller (non corrigés, décision à prendre) :
 

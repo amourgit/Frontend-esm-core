@@ -2,9 +2,10 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { adoptTopBarRoots, migrateLegacyTopBarLayers } from './legacy-topbar-layers';
 
 describe('adoptTopBarRoots', () => {
-  it('range sous `page.haut` les régions topbar.* sans parent, et rien d’autre', () => {
+  it('range `topbar.principal` sous `page.haut` et les niveaux `topbar.*` sous `topbar.principal`', () => {
     const doc = {
       regions: {
+        'topbar.principal': { name: 'TopBar' },
         'topbar.a': { name: 'A' },
         'topbar.b': { parent: 'topbar.a' },
         'topbar.c': { parent: null },
@@ -13,7 +14,8 @@ describe('adoptTopBarRoots', () => {
       elements: { clock: { parent: 'topbar.a' } },
     };
     const out = adoptTopBarRoots(doc);
-    expect(out.regions['topbar.a']).toEqual({ name: 'A', parent: 'page.haut' });
+    expect(out.regions['topbar.principal']).toEqual({ name: 'TopBar', parent: 'page.haut' });
+    expect(out.regions['topbar.a']).toEqual({ name: 'A', parent: 'topbar.principal' });
     expect(out.regions['topbar.b']).toEqual({ parent: 'topbar.a' });
     expect(out.regions['topbar.c']).toEqual({ parent: null });
     expect(out.regions['autre.x']).toEqual({});
@@ -40,7 +42,7 @@ describe('migrateLegacyTopBarLayers', () => {
     const moved = JSON.parse(window.localStorage.getItem('egen:regions:user:u1')!);
     expect(moved).toHaveLength(2);
     expect(moved[0].version).toBe(2);
-    expect(moved[0].document.regions['topbar.mine'].parent).toBe('page.haut');
+    expect(moved[0].document.regions['topbar.mine'].parent).toBe('topbar.principal');
   });
 
   it('ne remplace jamais une couche déjà présente dans le nouveau stockage', () => {

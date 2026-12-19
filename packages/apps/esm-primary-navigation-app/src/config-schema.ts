@@ -29,9 +29,21 @@ export const configSchema = {
   topbar: {
     layout: {
       _type: Type.Object,
-      _default: { screens: {}, regions: {}, elements: {} },
+      _default: {
+        screens: {},
+        regions: {
+          'topbar.principal': {
+            name: 'TopBar',
+            order: 10,
+            rules: { keep: true },
+            layout: { mode: 'flex', direction: 'column' },
+            size: { shrink: 0 },
+          },
+        },
+        elements: {},
+      },
       _description:
-        'Deployment starting point for the TopBar, as a regions document: { screens, regions, elements }. Region ids must start with "topbar.". Empty by default: every injected option waits hidden until someone places it (Settings > TopBar layout).',
+        'Deployment starting point for the TopBar, as a regions document: { screens, regions, elements }. Region ids must start with "topbar." (topbar.principal is adopted under page.haut, the other levels under topbar.principal). Default: the empty "topbar.principal" container; every injected option waits hidden until someone places it (Settings > TopBar layout).',
     },
     sortShortcut: {
       _type: Type.String,

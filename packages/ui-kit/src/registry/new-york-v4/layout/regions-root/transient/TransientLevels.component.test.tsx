@@ -87,8 +87,8 @@ let count = 0;
 const mount = (dateRules?: { requireOffset?: boolean; defaultOffset?: string }) => {
   const system = createRegionSystem({ name: `transient-test-${++count}`, persistence: memoryRegionPersistence() });
   void system.setContext({ user: 'u' });
-  // Les niveaux éphémères se rangent sous la barre du haut de l'ossature par défaut.
-  system.propose('frame', { regions: { 'page.haut': {} } }, -10);
+  // Les niveaux éphémères se rangent sous topbar.principal, dans la barre du haut de l'ossature par défaut.
+  system.propose('frame', { regions: { 'page.haut': {}, 'topbar.principal': { parent: 'page.haut' } } }, -10);
   return render(
     <ShellUiProvider value={ui}>
       <RegionsProvider system={system} elementSlot={null}>

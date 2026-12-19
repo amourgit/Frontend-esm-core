@@ -3,7 +3,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useReducer, useRef } from '
 import type { AssignedExtension } from '@egen-civitas/esm-extensions';
 import { RegionItem, useRegions } from '@egen-civitas/esm-regions';
 import { ExtensionSlot } from '@egen-civitas/esm-react-utils';
-import { TOPBAR_NAMESPACE, TOPBAR_PREFIX, TOP_REGION } from '../constants';
+import { TOPBAR_NAMESPACE, TOPBAR_PREFIX, TOPBAR_PRINCIPAL } from '../constants';
 import { useShellUi } from '../shell-ui';
 import {
   TOPBAR_TRANSIENT_SLOT,
@@ -44,7 +44,7 @@ const MAX_TIMEOUT = 2 ** 31 - 1;
 /** Valeurs de départ de la région d'un niveau éphémère : une région comme les autres, tout se surcharge. */
 const defaults = (name: string) => ({
   name,
-  parent: TOP_REGION,
+  parent: TOPBAR_PRINCIPAL,
   layout: { mode: 'flex', direction: 'row', align: 'center' },
   size: { width: '100%' },
   appearance: { padding: '0 1.75rem' },
