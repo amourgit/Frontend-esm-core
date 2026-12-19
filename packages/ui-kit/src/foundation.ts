@@ -6,6 +6,8 @@ export * from './registry/new-york-v4/lib/config-schema';
 export * from './registry/new-york-v4/lib/module-translations';
 export * from './registry/new-york-v4/layout/cards';
 export * from './registry/new-york-v4/layout/region-card';
+export * from './registry/new-york-v4/layout/region-form';
+export * from './registry/new-york-v4/layout/region-panel';
 export * from './registry/new-york-v4/layout/containers';
 export * from './registry/new-york-v4/layout/content-section';
 export * from './registry/new-york-v4/layout/glass-card';
