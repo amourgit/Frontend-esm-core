@@ -1053,6 +1053,9 @@ Même si le backend a validé, le navigateur **revérifie** ce qu'il exécute (d
 | `data-agent-sensitive` | Le contenu ne doit jamais être lu ni journalisé en clair. |
 | `data-agent-forbidden` | L'agent ne doit pas agir dans cette zone. |
 | `data-agent-busy` | L'écran est en train de charger. |
+| `data-agent-overlay` | Ce que le moteur dessine lui-même (curseur, halos, commentaires, voile) : ni lu, ni cherché, ni compté comme recouvrement, et ses changements ne comptent pas pour la stabilité. [DÉCIDÉ, 2026-12-14] |
+| `data-agent-controls` | Les commandes de l'utilisateur sur l'agent (Arrêter, Approuver) : un geste dessus n'est pas une reprise en main. À poser aussi avec `data-agent-forbidden`, pour que l'agent ne les voie pas. [DÉCIDÉ, 2026-12-14] |
+| `data-agent-volatile` | Une zone qui change toujours (horloge, flux) : ses changements et ses animations n'empêchent pas la stabilité. [DÉCIDÉ, 2026-12-14] |
 
 ## 13.9 Le rapporteur
 
