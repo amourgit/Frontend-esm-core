@@ -60,7 +60,10 @@ export const OverlayPortal: React.FC<OverlayPortalProps> = ({ children, containe
   if (!root) return null;
 
   return createPortal(
-    <div ref={contentRef} className={className} style={{ visibility: 'visible' }}>
+    // `data-overlay-portal` : marque le contenu portalé pour les détecteurs de
+    // « clic extérieur » (ex. useShellUiState) — un panneau de topbar vit hors
+    // du DOM de son élément, ses clics restent pourtant « inside ».
+    <div ref={contentRef} className={className} style={{ visibility: 'visible' }} data-overlay-portal="">
       {children}
     </div>,
     root,

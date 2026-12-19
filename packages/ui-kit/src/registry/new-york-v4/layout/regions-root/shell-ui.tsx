@@ -30,8 +30,10 @@ export function useShellUi(): ShellUi {
   return ctx;
 }
 
-/** Un clic hors de tout élément posé dans l'arbre (hors pages) referme menus et recherche. */
-const INSIDE_ELEMENT = "[data-element-id]:not([data-element-id^='page:'])";
+/** Un clic hors de tout élément posé dans l'arbre (hors pages) referme menus et recherche.
+ *  `[data-overlay-portal]` : les panneaux portalés (menus de topbar…) vivent hors du DOM de
+ *  leur élément mais restent « inside » — sinon leur propre contenu fermerait le menu au mousedown. */
+const INSIDE_ELEMENT = "[data-element-id]:not([data-element-id^='page:']), [data-overlay-portal]";
 
 export function useShellUiState(): ShellUi {
   const [activeMenu, setActiveMenu] = useState<string | null>(null);

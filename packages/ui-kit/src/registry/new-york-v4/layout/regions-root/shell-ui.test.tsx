@@ -36,4 +36,22 @@ describe('état d’interface des éléments', () => {
     expect(result.current.activeMenu).toBeNull();
     document.body.innerHTML = '';
   });
+
+  it('un clic dans un panneau portalé (data-overlay-portal) ne referme pas le menu', () => {
+    document.body.innerHTML =
+      '<div data-element-id="menu#1"><button id="in">x</button></div>' +
+      '<div data-overlay-portal=""><button id="panel">option</button></div><p id="out">z</p>';
+    const { result } = renderHook(() => useShellUiState());
+    act(() => {
+      result.current.togglePanel('a');
+      result.current.setSearchOpen(true);
+    });
+    click(document.getElementById('panel')!);
+    expect(result.current.activeMenu).toBe('a');
+    expect(result.current.searchOpen).toBe(true);
+    act(() => result.current.togglePanel('a'));
+    click(document.getElementById('out')!);
+    expect(result.current.activeMenu).toBeNull();
+    document.body.innerHTML = '';
+  });
 });

@@ -1,3 +1,4 @@
+/* eslint-disable testing-library/no-node-access */
 import React, { useRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
@@ -32,6 +33,12 @@ describe('OverlayPortal', () => {
     expect(screen.getByRole('menu')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'déclencheur' }));
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  });
+
+  it('marque son contenu de data-overlay-portal (détecteurs de clic extérieur)', async () => {
+    render(<Toggler withAnchor />);
+    await userEvent.click(screen.getByRole('button', { name: 'déclencheur' }));
+    expect(screen.getByRole('menu').closest('[data-overlay-portal]')).not.toBeNull();
   });
 
   it('un clic extérieur ferme, un clic dans le panneau non', async () => {
