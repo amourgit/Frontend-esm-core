@@ -830,9 +830,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@egen-civitas/esm-regions@npm:^0.13.0":
-  version: 0.13.0
-  resolution: "@egen-civitas/esm-regions@npm:0.13.0"
+"@egen-civitas/esm-regions@npm:^0.13.0, @egen-civitas/esm-regions@npm:^0.13.1":
+  version: 0.13.1
+  resolution: "@egen-civitas/esm-regions@npm:0.13.1"
   dependencies:
     "@floating-ui/react-dom": "npm:^2"
   peerDependencies:
@@ -842,7 +842,7 @@ __metadata:
     "@egen-civitas/esm-state": ^1.1.0
     react: 18.x
     react-dom: 18.x
-  checksum: 10/a869bcef9fd44145efbe63f4a355f462cab0ffe0769c3c83fa070c91685c47d314b72b3014d2b9620052c2110991fef82966ba3ddbe9e061045ca0309e30d3da
+  checksum: 10/31f5c773b1737fd6f4f3d771e2570415e46708bd593eadcf0d0bf5f5f077aa472fc6da1162aa337e9276d487a11e658f0a8542266b2ba8cc528e48b2642d25b5
   languageName: node
   linkType: hard
 
@@ -3063,7 +3063,7 @@ __metadata:
     "@egen-civitas/esm-matching": "npm:^0.2.2"
     "@egen-civitas/esm-navigation": "npm:^1.1.3"
     "@egen-civitas/esm-react-utils": "npm:^3.3.0"
-    "@egen-civitas/esm-regions": "npm:^0.13.0"
+    "@egen-civitas/esm-regions": "npm:^0.13.1"
     "@egen-civitas/esm-routes": "npm:^1.9.1"
     "@egen-civitas/esm-state": "npm:^1.1.0"
     "@egen-civitas/esm-theme": "npm:^3.0.0"
@@ -3132,7 +3132,7 @@ __metadata:
     "@egen-civitas/esm-matching": ^0.2.2
     "@egen-civitas/esm-navigation": ^1.1.3
     "@egen-civitas/esm-react-utils": ^3.3.0
-    "@egen-civitas/esm-regions": ^0.13.0
+    "@egen-civitas/esm-regions": ^0.13.1
     "@egen-civitas/esm-routes": ^1.9.1
     "@egen-civitas/esm-state": ^1.1.0
     "@egen-civitas/esm-theme": ^3.0.0

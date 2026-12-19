@@ -42,13 +42,6 @@ export interface RegionFormProps {
  *
  * À rendre sous un `<RegionCardsProvider>` ou, sinon, le formulaire n'a pas de fournisseur de régions.
  */
-/**
- * Les enfants d'une région sont passés en UN seul tableau : un tableau issu d'un `.map()` mêlé à des enfants fixes n'était
- * pas aplati par les versions du moteur antérieures à 0.13.1 (il devenait un seul élément).
- */
-const kids = (...nodes: Array<React.ReactNode | readonly React.ReactNode[]>): React.ReactNode[] =>
-  nodes.flat().filter((node) => node !== null && node !== undefined && node !== false);
-
 export const RegionForm: React.FC<RegionFormProps> = ({ id, title, sections, actions, onSubmit, settings }) => {
   const formId = `${id}.form`;
   return (
@@ -61,51 +54,46 @@ export const RegionForm: React.FC<RegionFormProps> = ({ id, title, sections, act
           rules: { ...settings?.rules, block: true },
         }}
       >
-        {kids(
-          title && (
-            <RegionItem key="titre" id={`${id}.titre`} label="Titre">
-              <h2 className="text-xl leading-none font-semibold">{title}</h2>
-            </RegionItem>
-          ),
-          sections.map((section) => (
-            <Region
-              key={section.id}
-              id={`${id}.${section.id}`}
-              settings={{ layout: { ...COLUMN, gap: '0.75rem' }, rules: { block: true } }}
-            >
-              {kids(
-                (section.title || section.description) && (
-                  <RegionItem key="entete" id={`${id}.${section.id}.entete`} label={`Titre : ${section.id}`}>
-                    <div className="flex flex-col gap-1">
-                      {section.title && <h3 className="leading-none font-medium">{section.title}</h3>}
-                      {section.description && <p className="text-muted-foreground text-sm">{section.description}</p>}
-                    </div>
-                  </RegionItem>
-                ),
-                section.fields.map((field) => (
-                  <RegionItem key={field.id} id={field.id} label={field.id}>
-                    {field.content}
-                  </RegionItem>
-                )),
-              )}
-            </Region>
-          )),
-          !!actions?.length && (
-            <Region
-              key="actions"
-              id={`${id}.actions`}
-              settings={{
-                layout: { mode: 'flex', direction: 'row', justify: 'flex-end', align: 'center', gap: '0.5rem' },
-                rules: { block: true },
-              }}
-            >
-              {actions.map((action) => (
-                <RegionItem key={action.id} id={action.id} label={action.id}>
-                  {typeof action.content === 'function' ? action.content(formId) : action.content}
-                </RegionItem>
-              ))}
-            </Region>
-          ),
+        {title && (
+          <RegionItem id={`${id}.titre`} label="Titre">
+            <h2 className="text-xl leading-none font-semibold">{title}</h2>
+          </RegionItem>
+        )}
+        {sections.map((section) => (
+          <Region
+            key={section.id}
+            id={`${id}.${section.id}`}
+            settings={{ layout: { ...COLUMN, gap: '0.75rem' }, rules: { block: true } }}
+          >
+            {(section.title || section.description) && (
+              <RegionItem id={`${id}.${section.id}.entete`} label={`Titre : ${section.id}`}>
+                <div className="flex flex-col gap-1">
+                  {section.title && <h3 className="leading-none font-medium">{section.title}</h3>}
+                  {section.description && <p className="text-muted-foreground text-sm">{section.description}</p>}
+                </div>
+              </RegionItem>
+            )}
+            {section.fields.map((field) => (
+              <RegionItem key={field.id} id={field.id} label={field.id}>
+                {field.content}
+              </RegionItem>
+            ))}
+          </Region>
+        ))}
+        {!!actions?.length && (
+          <Region
+            id={`${id}.actions`}
+            settings={{
+              layout: { mode: 'flex', direction: 'row', justify: 'flex-end', align: 'center', gap: '0.5rem' },
+              rules: { block: true },
+            }}
+          >
+            {actions.map((action) => (
+              <RegionItem key={action.id} id={action.id} label={action.id}>
+                {typeof action.content === 'function' ? action.content(formId) : action.content}
+              </RegionItem>
+            ))}
+          </Region>
         )}
       </Region>
     </form>
