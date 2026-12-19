@@ -289,6 +289,13 @@
       "meta": {
         "region": {}
       }
+    },
+    {
+      "name": "egen-fond-particle-agent",
+      "component": "particleAgentBackground",
+      "meta": {
+        "region": {}
+      }
     }
   ]
 }

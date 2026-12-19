@@ -20,3 +20,8 @@ export const glassTilesBackground = getAsyncLifecycle(
   () => import('./backgrounds/glass-tiles-background.component'),
   options('fond-glass-tiles'),
 );
+
+export const particleAgentBackground = getAsyncLifecycle(
+  () => import('./backgrounds/particle-agent-background.component'),
+  options('fond-particle-agent'),
+);
