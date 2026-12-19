@@ -237,3 +237,10 @@ Select…), sous-composants (CardHeader…) — leur structure interne ne bouge 
 **Framework requis (livré : `esm-regions` 0.13.0, Core aligné par `deps:egen`)** : `RegionAnchor` (région déclarée sur place affichée chez son parent une fois rangée, jamais deux fois) et la
 remontée « grand-parent » d'une région supprimée sont dans `esm-regions` ≥ 0.13.0 ; avant, une instance rangée sous un parent pouvait s'afficher
 aussi à sa place d'origine. Verrouillé par un test (`distribution/contained.test.tsx`).
+
+### Mesure de coût des composants à `regionId` (19/12/2026)
+
+Rendu de N `Badge` (jsdom, attente de 50 ms comprise) : 10 → 63 ms sans `regionId`, 78 ms avec un fournisseur, 81 ms avec un fournisseur
+par instance ; 50 → 62 / 119 / 227 ms ; 150 → 81 / 248 / 531 ms. Lecture : un fournisseur par instance coûte environ **2×** un
+fournisseur partagé, et reste négligeable sous ~30 instances. **Règle** : au-delà d'une trentaine d'instances `regionId` dans une même
+page, poser UN `RegionCardsProvider` au-dessus (les instances s'y rangent sans créer le leur).
