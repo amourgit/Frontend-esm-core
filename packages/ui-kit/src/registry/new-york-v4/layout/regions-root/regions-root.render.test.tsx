@@ -26,9 +26,17 @@ describe('racine des régions du shell', () => {
 
     await act(async () => {
       registerComposition('test-frame', {
-        regions: { page: {}, 'page.principal': { parent: 'page' }, 'page.principal.carte': { parent: 'page.principal' } },
+        regions: {
+          page: {},
+          'page.principal': { parent: 'page' },
+          'page.principal.carte': { parent: 'page.principal' },
+        },
       });
     });
-    expect(host.querySelector('[data-region-id="page"] [data-region-id="page.principal"] [data-region-id="page.principal.carte"]')).not.toBeNull();
+    expect(
+      host.querySelector(
+        '[data-region-id="page"] [data-region-id="page.principal"] [data-region-id="page.principal.carte"]',
+      ),
+    ).not.toBeNull();
   });
 });

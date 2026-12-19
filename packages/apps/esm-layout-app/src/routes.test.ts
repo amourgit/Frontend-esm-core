@@ -72,3 +72,42 @@ describe('ossature par défaut de la page', () => {
     }
   });
 });
+
+type Placement = { parent?: string; order?: number; props?: Record<string, unknown> };
+const extensions = routes.extensions as Array<{ name: string; component: string; meta?: { global?: boolean; region?: Placement } }>;
+const inBackground = extensions.filter((extension) => extension.meta?.region?.parent === 'page.fond');
+
+describe('fonds de la page : la région page.fond', () => {
+  it('est la première région de la page, donc sous les autres, et ne se démonte jamais', () => {
+    const background = routes.regions.regions['page.fond'] as { parent: string; order: number; rules?: { keep?: boolean } };
+    expect(background.parent).toBe('page');
+    expect(background.rules?.keep).toBe(true);
+    const siblings = Object.entries(regions)
+      .filter(([id, node]) => node.parent === 'page' && id !== 'page.fond')
+      .map(([, node]) => (node as { order: number }).order);
+    expect(Math.min(...siblings)).toBeGreaterThan(background.order);
+  });
+
+  it('reçoit, par la configuration seule, le fond du système puis les niveaux app et page, du plus bas au plus haut', () => {
+    const orders = Object.fromEntries(inBackground.map((extension) => [extension.name, extension.meta!.region!.order]));
+    expect(orders).toEqual({
+      'egen-fond-mesh-gradient': 0,
+      'egen-fond-niveau-app': 10,
+      'egen-fond-niveau-page': 30,
+    });
+  });
+
+  it('pose le fond du système avec des réglages venus de la configuration (props), non du code', () => {
+    const system = inBackground.find((extension) => extension.name === 'egen-fond-mesh-gradient')!;
+    expect(system.meta!.region!.props).toMatchObject({ preset: 'silk' });
+  });
+
+  it('chaque fond est global : sans cela le moteur le masque tant que l’app d’ossature n’est pas la page active', () => {
+    for (const extension of extensions) expect(extension.meta?.global, extension.name).toBe(true);
+  });
+
+  it('propose aussi des fonds prêts à poser, non placés d’office', () => {
+    const spare = extensions.filter((extension) => !extension.meta?.region?.parent).map((extension) => extension.name);
+    expect(spare.sort()).toEqual(['egen-fond-glass-tiles', 'egen-fond-particle-agent']);
+  });
+});

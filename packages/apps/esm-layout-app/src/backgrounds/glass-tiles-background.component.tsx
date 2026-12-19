@@ -1,21 +1,14 @@
 import React from 'react';
-import { GlassTiles, type GlassTilesProps } from '@egen/ui-kit/components/layout/glass-tiles';
+import { GLASS_TILES_DEFAULTS, GlassTiles, type GlassTilesProps } from '@egen/ui-kit/components/layout/glass-tiles';
+import { pickProps, SURFACE_KEYS } from './pick-props';
 
-/** Réglages reçus des `props` de l'élément (routes.json, organisation ou utilisateur). Le reste de l'état
- *  d'extension (props single-spa) n'est volontairement pas transmis au DOM. */
-type Settings = Pick<GlassTilesProps, 'preset' | 'layout' | 'presence' | 'palette' | 'speed'>;
+const KEYS = ['preset', 'shape', 'presence', ...Object.keys(GLASS_TILES_DEFAULTS), ...SURFACE_KEYS];
 
-export default function GlassTilesBackground({ preset, layout, presence, palette, speed }: Settings) {
+/** Fond de tuiles de verre, aux couleurs du thème. Tous ses réglages se posent dans les `props` de l'élément. */
+export default function GlassTilesBackground(props: Record<string, unknown>) {
   return (
     <div data-page-background style={{ position: 'fixed', inset: 0 }}>
-      <GlassTiles
-        pointerScope="window"
-        {...(preset !== undefined && { preset })}
-        {...(layout !== undefined && { layout })}
-        {...(presence !== undefined && { presence })}
-        {...(palette !== undefined && { palette })}
-        {...(speed !== undefined && { speed })}
-      />
+      <GlassTiles pointerScope="window" {...pickProps<GlassTilesProps>(props, KEYS)} />
     </div>
   );
 }

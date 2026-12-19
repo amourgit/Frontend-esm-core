@@ -1,21 +1,18 @@
 import React from 'react';
-import { MeshGradient, type MeshGradientProps } from '@egen/ui-kit/components/layout/mesh-gradient';
+import {
+  MESH_GRADIENT_DEFAULTS,
+  MeshGradient,
+  type MeshGradientProps,
+} from '@egen/ui-kit/components/layout/mesh-gradient';
+import { pickProps, SURFACE_KEYS } from './pick-props';
 
-/** Réglages reçus des `props` de l'élément (routes.json, organisation ou utilisateur). Le reste de l'état
- *  d'extension (props single-spa) n'est volontairement pas transmis au DOM. */
-type Settings = Pick<MeshGradientProps, 'preset' | 'pattern' | 'presence' | 'colors' | 'speed'>;
+const KEYS = ['preset', ...Object.keys(MESH_GRADIENT_DEFAULTS), ...SURFACE_KEYS];
 
-export default function MeshGradientBackground({ preset, pattern, presence, colors, speed }: Settings) {
+/** Fond dégradé animé, aux couleurs du thème. Tous ses réglages se posent dans les `props` de l'élément. */
+export default function MeshGradientBackground(props: Record<string, unknown>) {
   return (
     <div data-page-background style={{ position: 'fixed', inset: 0 }}>
-      <MeshGradient
-        pointerScope="window"
-        {...(preset !== undefined && { preset })}
-        {...(pattern !== undefined && { pattern })}
-        {...(presence !== undefined && { presence })}
-        {...(colors !== undefined && { colors })}
-        {...(speed !== undefined && { speed })}
-      />
+      <MeshGradient pointerScope="window" {...pickProps<MeshGradientProps>(props, KEYS)} />
     </div>
   );
 }

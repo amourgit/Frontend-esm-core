@@ -34,9 +34,7 @@
         },
         "visibility": {
           "rule": {
-            "notRoute": [
-              "/login*"
-            ]
+            "notRoute": ["/login*"]
           }
         }
       },
@@ -70,9 +68,7 @@
         },
         "visibility": {
           "rule": {
-            "notRoute": [
-              "/login*"
-            ]
+            "notRoute": ["/login*"]
           }
         }
       },
@@ -106,9 +102,7 @@
         },
         "visibility": {
           "rule": {
-            "notRoute": [
-              "/login*"
-            ]
+            "notRoute": ["/login*"]
           }
         }
       },
@@ -160,9 +154,7 @@
         },
         "visibility": {
           "rule": {
-            "notRoute": [
-              "/login*"
-            ]
+            "notRoute": ["/login*"]
           }
         }
       },
@@ -182,9 +174,7 @@
         },
         "visibility": {
           "rule": {
-            "notRoute": [
-              "/login*"
-            ]
+            "notRoute": ["/login*"]
           }
         }
       },
@@ -223,9 +213,7 @@
         },
         "visibility": {
           "rule": {
-            "notRoute": [
-              "/login*"
-            ]
+            "notRoute": ["/login*"]
           }
         }
       },
@@ -245,9 +233,7 @@
         },
         "visibility": {
           "rule": {
-            "notRoute": [
-              "/login*"
-            ]
+            "notRoute": ["/login*"]
           }
         }
       },
@@ -266,9 +252,7 @@
         },
         "visibility": {
           "rule": {
-            "notRoute": [
-              "/login*"
-            ]
+            "notRoute": ["/login*"]
           }
         }
       }
@@ -277,16 +261,48 @@
   "pages": [],
   "extensions": [
     {
+      "name": "egen-fond-niveau-app",
+      "component": "pageBackgroundAppLevel",
+      "meta": {
+        "global": true,
+        "region": {
+          "parent": "page.fond",
+          "order": 10
+        }
+      }
+    },
+    {
+      "name": "egen-fond-niveau-page",
+      "component": "pageBackgroundPageLevel",
+      "meta": {
+        "global": true,
+        "region": {
+          "parent": "page.fond",
+          "order": 30
+        }
+      }
+    },
+    {
       "name": "egen-fond-mesh-gradient",
       "component": "meshGradientBackground",
       "meta": {
-        "region": {}
+        "global": true,
+        "region": {
+          "parent": "page.fond",
+          "order": 0,
+          "props": {
+            "preset": "silk",
+            "quality": 0.6,
+            "maxFps": 30
+          }
+        }
       }
     },
     {
       "name": "egen-fond-glass-tiles",
       "component": "glassTilesBackground",
       "meta": {
+        "global": true,
         "region": {}
       }
     },
@@ -294,6 +310,7 @@
       "name": "egen-fond-particle-agent",
       "component": "particleAgentBackground",
       "meta": {
+        "global": true,
         "region": {}
       }
     }
