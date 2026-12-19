@@ -7,7 +7,14 @@ import {
   type RailGroupKey,
   type RailPosition,
 } from './rail-layout';
-import { moveToolWindow, restoreToolWindowPlacement, setToolWindowOpenMode } from './workbench.store';
+import {
+  moveToolWindow,
+  restoreToolWindowPlacement,
+  setGroupOpeningZone,
+  setToolWindowOpenMode,
+  setToolWindowOpeningZone,
+} from './workbench.store';
+import { resetZoneOpening, ZONE_LABELS, ZONE_TARGETS, zoneOpeningStore, type ZoneTarget } from './zone-opening';
 
 /**
  * Menu contextuel d'une option de rail, composé de **sections** indépendantes : chacune est produite par un
@@ -89,16 +96,64 @@ export const openModeSection: RailMenuSectionProvider = ({ tool }) => {
   };
 };
 
+/** Choix radio « automatique + une entrée par zone », partagé par l'option et le groupe. */
+function zoneChoices(current: ZoneTarget | null, autoHint: string | undefined, choose: (zone: ZoneTarget | null) => void) {
+  return [
+    { id: 'zone:auto', label: 'Automatique', hint: autoHint, checked: current === null, run: () => choose(null) },
+    ...ZONE_TARGETS.map((zone) => ({
+      id: `zone:${zone}`,
+      label: ZONE_LABELS[zone],
+      checked: current === zone,
+      run: () => choose(zone),
+    })),
+  ];
+}
+
+/**
+ * Zone ouverte par l'option : libre et indépendante du rail qui la porte (une option du rail gauche peut ouvrir la
+ * zone droite). « Automatique » suit le groupe, puis la configuration de l'app, puis la position.
+ */
+export const openingZoneSection: RailMenuSectionProvider = ({ tool }) => ({
+  id: 'opening-zone',
+  label: "S'ouvre dans",
+  kind: 'radio',
+  items: zoneChoices(tool.zoneOverride, tool.zoneOverride === null ? ZONE_LABELS[tool.zone] : undefined, (zone) =>
+    setToolWindowOpeningZone(tool, zone),
+  ),
+});
+
+/** Menu d'un groupe d'options : la zone s'applique à toutes celles du groupe qui n'ont pas de choix propre. */
+export interface RailGroupMenuContext {
+  key: RailGroupKey;
+  tools: readonly ToolWindow[];
+}
+
+export function buildRailGroupMenu({ key, tools }: RailGroupMenuContext): RailMenuSection[] {
+  const current = zoneOpeningStore.getState().groups[key] ?? null;
+  return [
+    {
+      id: 'group-opening-zone',
+      label: 'Le groupe ouvre dans',
+      kind: 'radio',
+      items: zoneChoices(current, undefined, (zone) => setGroupOpeningZone(key, zone, tools)),
+    },
+  ];
+}
+
 /** Retours aux valeurs proposées par les apps. */
 export const resetSection: RailMenuSectionProvider = ({ tool }) => ({
   id: 'reset',
   items: [
     { id: 'restore', label: "Position d'origine", hint: "celle de l'app", run: () => restoreToolWindowPlacement(tool) },
-    { id: 'reset-all', label: 'Tout réinitialiser', hint: 'tous les rails', run: () => resetRailLayout() },
+    { id: 'reset-all', label: 'Tout réinitialiser', hint: 'tous les rails', run: () => {
+          resetRailLayout();
+          resetZoneOpening();
+        },
+      },
   ],
 });
 
-const providers: RailMenuSectionProvider[] = [placementSection, openModeSection, resetSection];
+const providers: RailMenuSectionProvider[] = [placementSection, openingZoneSection, openModeSection, resetSection];
 
 /**
  * Ajoute une section au menu (avant la section de réinitialisation, qui reste en dernier). Retourne la fonction

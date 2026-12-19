@@ -192,7 +192,9 @@ describe('emplacement des options de rail (configurable à chaud)', () => {
       moveVia(screen.getByRole('button', { name: 'Annuaire' }), /Droite · bas/);
       expect(workbenchStore.getState()).toMatchObject({ active: { bottom: 'annuaire' }, compartments: { right: [] } });
       openMenu('Annuaire');
-      expect(within(screen.getByTestId('workbench-rail-menu')).queryByRole('menuitemradio')).not.toBeInTheDocument();
+      expect(
+        within(screen.getByTestId('workbench-rail-menu')).queryByRole('menuitemradio', { name: /Compartiment séparé/ }),
+      ).not.toBeInTheDocument();
     });
 
     it("« Position d'origine » rend aussi le mode de l'app", () => {

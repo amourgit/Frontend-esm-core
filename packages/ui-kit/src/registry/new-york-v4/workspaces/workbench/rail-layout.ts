@@ -179,7 +179,9 @@ export function applyRailMove(
 }
 
 /** Mode d'ouverture proposé par l'app : compartiment propre si sa `meta.compartment` est un objet. */
-export function proposedOpenMode(meta: { compartment?: unknown }): RailOpenMode {
+export function proposedOpenMode(meta: { compartment?: unknown; opening?: unknown }): RailOpenMode {
+  const declared = (meta.opening as { mode?: unknown } | null | undefined)?.mode;
+  if (isRailOpenMode(declared)) return declared;
   return meta.compartment !== undefined && meta.compartment !== 'default' && meta.compartment !== null
     ? 'separate'
     : 'default';

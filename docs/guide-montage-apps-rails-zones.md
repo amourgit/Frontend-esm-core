@@ -10,11 +10,18 @@ Une app ne monte du contenu que dans les emplacements du shell. L'ancienne sideb
 | Rail droit → zone droite | extension sur `shell-rail-right-slot` |
 | Rail droit (groupe bas) → zone basse | `shell-rail-bottom-slot` + `meta.rail: "right"` |
 
+## Quelle zone s'ouvre : `meta.opening`
+
+Le rail qui porte une option et la zone qu'elle ouvre sont indépendants. Sans configuration, la zone suit la position
+(tableau ci-dessus). Pour ouvrir une autre zone, quel que soit le rail :
+`"meta": { "title": "Annuaire", "opening": { "zone": "right", "mode": "separate" } }`. L'utilisateur le change par clic
+droit sur l'option, ou sur son groupe (« S'ouvre dans »). Voir `docs/SUIVI-OUVERTURE-ZONES.md`.
+
 ## L'app propose, l'utilisateur dispose
 
 La déclaration d'une option (slot + `meta.rail` + `meta.order`) n'est plus un emplacement absolu : c'est une **proposition**. À chaud, l'utilisateur déplace l'option par **glisser-déposer** (dans le même rail, haut ↔ bas, ou vers l'autre rail) ou par le **menu contextuel** du bouton (clic droit / Maj+F10 : « Déplacer vers », « Ouverture » (zone par défaut / compartiment séparé), « Position d'origine » (emplacement, rang et mode proposés par l'app), « Tout réinitialiser ». Le menu utilise le panneau « glass » du menu du profil (`StaggeredDropdown` + `Card variant="glass"`)).
 
-- La zone ouverte découle de la **position courante**, jamais de la déclaration : groupe haut → zone du même côté, groupe bas → zone basse. Une option ouverte qui change de zone s'y rouvre, selon son mode d'ouverture.
+- Sans `meta.opening` ni choix de l'utilisateur, la zone ouverte découle de la **position courante** : groupe haut → zone du même côté, groupe bas → zone basse. Une option ouverte qui change de zone s'y rouvre, selon son mode d'ouverture.
 - **Mode d'ouverture** (zones latérales) : dans le compartiment **par défaut** de la zone (une option à la fois) ou dans un compartiment **séparé** (empilé, ouvert indépendamment). `meta.compartment` (`'default'` ou objet de hauteurs) le *propose* ; le menu contextuel (« Ouverture ») le règle pour chaque option, quel que soit son emplacement, et le choix est mémorisé. Séparé sans hauteurs déclarées : hauteurs par défaut. Sans effet dans la zone basse ; le choix est conservé si l'option y passe puis revient sur un côté.
 - Le contenu reste rendu par le slot déclaré : l'app n'a rien à modifier. `openToolWindow(ancre, id)` ouvre la zone réelle de l'option ; l'ancre passée n'est qu'un repli.
 - Dans chaque groupe, les options en zone par défaut sont rangées d'abord, celles en compartiment séparé juste dessous, séparées par une fine ligne qui se trace à l'apparition ; les boutons glissent vers leur nouvelle place en temps réel quand le mode change (pas pendant un glisser-déposer ; désactivé si `prefers-reduced-motion`).

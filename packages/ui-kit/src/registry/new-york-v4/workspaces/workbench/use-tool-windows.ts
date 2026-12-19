@@ -16,15 +16,23 @@ import {
   proposedRailPosition,
   railLayoutStore,
   RAIL_GROUP_KEYS,
-  opensSeparatelyIn,
   partitionByOpening,
+  railGroupKey,
   resolveRailGroups,
-  zoneForPosition,
   type RailGroupKey,
   type RailLayoutState,
   type RailOpenMode,
   type RailPosition,
 } from './rail-layout';
+import {
+  emptyZoneOpening,
+  readOpeningProposal,
+  resolveOpening,
+  zoneOpeningStore,
+  type OpeningSource,
+  type ZoneOpeningState,
+  type ZoneTarget,
+} from './zone-opening';
 
 export interface ToolWindow {
   /** Nom de l'extension : identifiant de la fenêtre d'outils. */
@@ -37,8 +45,12 @@ export interface ToolWindow {
   proposed: RailPosition;
   /** Emplacement courant (proposition, ou choix de l'utilisateur). */
   position: RailPosition;
-  /** Zone ouverte par la fenêtre, déduite de `position`. */
+  /** Zone ouverte par la fenêtre : voir `resolveOpening` (choix utilisateur, configuration de l'app, position). */
   zone: ToolWindowAnchor;
+  /** D'où vient `zone` : choix pour l'option, choix pour son groupe, configuration de l'app ou position. */
+  zoneSource: OpeningSource;
+  /** Choix de l'utilisateur pour cette option seule, ou `null`. */
+  zoneOverride: ZoneTarget | null;
   /** Mode d'ouverture proposé par l'app (`meta.compartment`). */
   proposedMode: RailOpenMode;
   /** Mode d'ouverture courant (proposition, ou choix de l'utilisateur) ; mémorisé même en zone basse. */
@@ -76,6 +88,7 @@ export function buildToolWindows(
   declared: Readonly<Record<ToolWindowAnchor, readonly Declared[]>>,
   layout: RailLayoutState,
   isVisible: (slot: ToolWindowAnchor, extension: Declared, meta: ToolWindowMeta) => boolean = () => true,
+  opening: ZoneOpeningState = emptyZoneOpening(),
 ): { tools: Map<string, ToolWindow>; groups: Record<RailGroupKey, ToolWindow[]> } {
   const seen = new Set<string>();
   const ranked: Array<{ tool: ToolWindow; rank: number; index: number }> = [];
@@ -89,7 +102,13 @@ export function buildToolWindows(
       seen.add(extension.name);
       const proposed = proposedRailPosition(slot, meta);
       const current = layout.placements[extension.name] ?? proposed;
-      const zone = zoneForPosition(current);
+      const { zone, source: zoneSource } = resolveOpening({
+        id: extension.name,
+        position: current,
+        groupKey: railGroupKey(current),
+        proposal: readOpeningProposal(meta),
+        opening,
+      });
       const proposedMode = proposedOpenMode(meta);
       const openMode = layout.modes[extension.name] ?? proposedMode;
       ranked.push({
@@ -103,6 +122,8 @@ export function buildToolWindows(
           proposed,
           position: current,
           zone,
+          zoneSource,
+          zoneOverride: opening.options[extension.name] ?? null,
           proposedMode,
           openMode,
           compartment: zone === 'bottom' || openMode === 'default' ? null : separateCompartment(meta),
@@ -118,7 +139,7 @@ export function buildToolWindows(
   );
   // Dans chaque groupe : zone par défaut d'abord, compartiments séparés ensuite (séparés visuellement par le rail).
   const pick = (key: RailGroupKey) =>
-    partitionByOpening(ids[key], (id) => opensSeparatelyIn(tools.get(id)!.openMode, key)).map((id) => tools.get(id)!);
+    partitionByOpening(ids[key], (id) => tools.get(id)!.compartment !== null).map((id) => tools.get(id)!);
   const groups: Record<RailGroupKey, ToolWindow[]> = {
     'left:top': pick('left:top'),
     'left:bottom': pick('left:bottom'),
@@ -144,12 +165,16 @@ export function useRailLayout() {
   const bottom = useAssignedExtensions(TOOL_WINDOW_SLOTS.bottom);
   const activeModules = useActiveAppModules();
   const layout = useStore(railLayoutStore);
+  const { options: openingOptions, groups: openingGroups } = useStore(zoneOpeningStore);
   const { placements, modes, order } = layout;
   // Nouvelle liste à chaque (re)chargement de traductions : les boutons mémorisés relisent alors leur titre.
   const translations = useModuleTranslations([...left, ...right, ...bottom].map((extension) => extension.moduleName));
   return useMemo(
-    () => buildToolWindows({ left, right, bottom }, { placements, modes, order }, visibleFor(activeModules)),
-    [left, right, bottom, activeModules, placements, modes, order, translations],
+    () => buildToolWindows({ left, right, bottom }, { placements, modes, order }, visibleFor(activeModules), {
+        options: openingOptions,
+        groups: openingGroups,
+      }),
+    [left, right, bottom, activeModules, placements, modes, order, openingOptions, openingGroups, translations],
   );
 }
 
@@ -181,5 +206,5 @@ export function resolveToolWindow(id: string): ToolWindow | undefined {
       // slot pas encore enregistré (appel d'une app avant le montage des rails)
     }
   }
-  return buildToolWindows(declared, railLayoutStore.getState()).tools.get(id);
+  return buildToolWindows(declared, railLayoutStore.getState(), undefined, zoneOpeningStore.getState()).tools.get(id);
 }

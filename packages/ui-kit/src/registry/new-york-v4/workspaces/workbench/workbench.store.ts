@@ -12,6 +12,7 @@ import {
   type RailPosition,
 } from './rail-layout';
 import { resolveToolWindow } from './use-tool-windows';
+import { withGroupOpening, withOptionOpening, zoneOpeningStore, type ZoneTarget } from './zone-opening';
 
 /**
  * État global du plan de travail du shell (rails + zones façon IntelliJ).
@@ -249,6 +250,20 @@ export interface MovableToolWindow {
   position: RailPosition;
   proposedMode: RailOpenMode;
   openMode: RailOpenMode;
+  /** Zone ouverte actuellement ; absente : déduite de `position`. */
+  zone?: ToolWindowAnchor;
+}
+
+/** Ouverture actuelle de `tool` : sa zone résolue (choix, configuration, position) et son mode. */
+const currentOpening = (tool: MovableToolWindow): Opening => ({
+  zone: tool.zone ?? zoneForPosition(tool.position),
+  mode: tool.openMode,
+});
+
+/** Ouverture après un changement de configuration : relue depuis la résolution complète des rails. */
+function resolvedOpening(tool: MovableToolWindow, fallback: Opening): Opening {
+  const next = resolveToolWindow(tool.id);
+  return next ? { zone: next.zone, mode: next.openMode } : fallback;
 }
 
 /** Retire la fenêtre `id` de la zone `anchor` (défaut ou compartiment propre) ; vrai si elle y était ouverte. */
@@ -279,7 +294,7 @@ export function moveToolWindow(
   railLayoutStore.setState(
     applyRailMove(railLayoutStore.getState(), { id: tool.id, proposed: tool.proposed, to, groups }),
   );
-  relocate(tool, { position: tool.position, mode: tool.openMode }, { position: to, mode: tool.openMode });
+  relocate(tool, currentOpening(tool), resolvedOpening(tool, { zone: zoneForPosition(to), mode: tool.openMode }));
 }
 
 /**
@@ -289,31 +304,50 @@ export function moveToolWindow(
  */
 export function setToolWindowOpenMode(tool: MovableToolWindow, mode: RailOpenMode) {
   railLayoutStore.setState(applyOpenMode(railLayoutStore.getState(), tool.id, tool.proposedMode, mode));
-  relocate(tool, { position: tool.position, mode: tool.openMode }, { position: tool.position, mode });
+  relocate(tool, currentOpening(tool), resolvedOpening(tool, { zone: currentOpening(tool).zone, mode }));
+}
+
+/**
+ * Règle la zone que l'option `tool` ouvre (`null` : retour à la configuration de l'app ou de son groupe). Indépendant
+ * du placement dans les rails : une option de n'importe quel rail peut ouvrir n'importe quelle zone. Si l'option est
+ * ouverte, elle se rouvre aussitôt dans sa nouvelle zone.
+ */
+export function setToolWindowOpeningZone(tool: MovableToolWindow, zone: ZoneTarget | null) {
+  const from = currentOpening(tool);
+  zoneOpeningStore.setState(withOptionOpening(zoneOpeningStore.getState(), tool.id, zone));
+  relocate(tool, from, resolvedOpening(tool, { zone: zone ?? from.zone, mode: from.mode }));
+}
+
+/**
+ * Règle la zone que s'ouvre tout un groupe d'options (`null` : retire le choix). Les options qui ont un choix
+ * propre le gardent. Celles qui sont ouvertes se rouvrent dans leur nouvelle zone.
+ */
+export function setGroupOpeningZone(key: RailGroupKey, zone: ZoneTarget | null, tools: readonly MovableToolWindow[]) {
+  const before = tools.map(currentOpening);
+  zoneOpeningStore.setState(withGroupOpening(zoneOpeningStore.getState(), key, zone));
+  tools.forEach((tool, index) => relocate(tool, before[index], resolvedOpening(tool, before[index])));
 }
 
 /** Rend à la fenêtre `tool` l'emplacement, le rang et le mode d'ouverture proposés par son app. */
 export function restoreToolWindowPlacement(tool: MovableToolWindow) {
+  const from = currentOpening(tool);
   railLayoutStore.setState(withoutOverrides(railLayoutStore.getState(), tool.id));
-  relocate(
-    tool,
-    { position: tool.position, mode: tool.openMode },
-    { position: tool.proposed, mode: tool.proposedMode },
-  );
+  zoneOpeningStore.setState(withOptionOpening(zoneOpeningStore.getState(), tool.id, null));
+  relocate(tool, from, resolvedOpening(tool, { zone: zoneForPosition(tool.proposed), mode: tool.proposedMode }));
 }
 
 interface Opening {
-  position: RailPosition;
+  zone: ToolWindowAnchor;
   mode: RailOpenMode;
 }
 
 /** Compartiment propre seulement dans une zone latérale en mode « séparé » ; sinon compartiment par défaut. */
-const opensSeparately = ({ position, mode }: Opening) => mode === 'separate' && isSide(zoneForPosition(position));
+const opensSeparately = ({ zone, mode }: Opening) => mode === 'separate' && isSide(zone);
 
 /** Si la fenêtre est ouverte, la referme dans son ancienne zone/mode et la rouvre dans la nouvelle. */
 function relocate(tool: MovableToolWindow, from: Opening, to: Opening) {
-  const fromZone = zoneForPosition(from.position);
-  const toZone = zoneForPosition(to.position);
+  const fromZone = from.zone;
+  const toZone = to.zone;
   if (fromZone === toZone && opensSeparately(from) === opensSeparately(to)) return;
   if (!detach(fromZone, tool.id)) return;
   if (opensSeparately(to) && isSide(toZone)) openCompartment(toZone, tool.id);

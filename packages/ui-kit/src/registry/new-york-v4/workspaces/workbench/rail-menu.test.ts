@@ -21,14 +21,16 @@ function tool(zone: ToolWindow['zone']): ToolWindow {
 }
 
 describe('menu contextuel des rails (sections)', () => {
-  it("compose emplacement, ouverture (zones latérales seulement) et retours aux valeurs de l'app", () => {
+  it("compose emplacement, zone d'ouverture, mode (zones latérales seulement) et retours aux valeurs de l'app", () => {
     expect(buildRailMenu({ tool: tool('left'), groups }).map((section) => section.id)).toEqual([
       'placement',
+      'opening-zone',
       'open-mode',
       'reset',
     ]);
     expect(buildRailMenu({ tool: tool('bottom'), groups }).map((section) => section.id)).toEqual([
       'placement',
+      'opening-zone',
       'reset',
     ]);
   });
@@ -38,6 +40,7 @@ describe('menu contextuel des rails (sections)', () => {
     const unregister = registerRailMenuSection(() => ({ id: 'extra', items: [{ id: 'x', label: 'X', run }] }));
     expect(buildRailMenu({ tool: tool('left'), groups }).map((section) => section.id)).toEqual([
       'placement',
+      'opening-zone',
       'open-mode',
       'extra',
       'reset',

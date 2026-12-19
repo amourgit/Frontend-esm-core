@@ -35,14 +35,13 @@ import { CSS } from '@dnd-kit/utilities';
 import { isSafeToolWindowIconUrl } from '@egen-civitas/esm-extensions';
 import { useStore } from '@egen-civitas/esm-react-utils';
 import { getGlobalStore } from '@egen-civitas/esm-state';
-import { RailContextMenu, type RailMenuAnchor } from './rail-context-menu.component';
+import { RailContextMenu, type RailMenuAnchor, type RailMenuTarget } from './rail-context-menu.component';
 import { resolveWorkbenchIcon } from './workbench-icons';
 import { toolWindowTitle, useRailLayout, type ToolWindow } from './use-tool-windows';
 import {
   finalizeRailDrop,
   findRailGroup,
   isRailGroupDropId,
-  opensSeparatelyIn,
   parseRailGroupKey,
   partitionByOpening,
   previewRailDragOver,
@@ -88,6 +87,13 @@ const GROUP_LABELS: Readonly<Record<RailGroupKey, string>> = {
   'right:bottom': 'rail droit, en bas (zone basse)',
 };
 
+const GROUP_NAMES: Readonly<Record<RailGroupKey, string>> = {
+  'left:top': 'rail gauche · haut',
+  'left:bottom': 'rail gauche · bas',
+  'right:top': 'rail droit · haut',
+  'right:bottom': 'rail droit · bas',
+};
+
 /** Délai pendant lequel un clic consécutif à un dépôt est ignoré (le bouton lâché ne doit pas s'ouvrir). */
 const CLICK_GUARD_MS = 250;
 
@@ -98,6 +104,8 @@ interface RailDndValue {
   /** Vrai hors glisser-déposer (et juste après) : les boutons glissent vers leur nouvelle place, sinon non. */
   animateLayout: boolean;
   openMenu: (tool: ToolWindow, anchor: RailMenuAnchor) => void;
+  /** Clic droit sur un groupe : règle la zone ouverte par tout le groupe. */
+  openGroupMenu: (key: RailGroupKey, label: string, anchor: RailMenuAnchor) => void;
 }
 
 const RailDndContext = createContext<RailDndValue | null>(null);
@@ -121,7 +129,7 @@ function partitionGroups(groups: Groups, tools: ReadonlyMap<string, ToolWindow>)
   for (const key of RAIL_GROUP_KEYS) {
     const sorted = partitionByOpening(groups[key], (id) => {
       const tool = tools.get(id);
-      return Boolean(tool && opensSeparatelyIn(tool.openMode, key));
+      return Boolean(tool && tool.compartment !== null);
     });
     if (sorted !== groups[key]) {
       next[key] = [...sorted];
@@ -151,7 +159,7 @@ function RailDndProvider({ children }: { children: ReactNode }) {
   const { groups: resolved, tools } = useRailLayout();
   const [preview, setPreview] = useState<Groups | null>(null);
   const [draggingId, setDraggingId] = useState<string | null>(null);
-  const [menu, setMenu] = useState<{ tool: ToolWindow; anchor: RailMenuAnchor } | null>(null);
+  const [menu, setMenu] = useState<{ target: RailMenuTarget; anchor: RailMenuAnchor } | null>(null);
   const [settling, setSettling] = useState(false);
   const reducedMotion = useReducedMotion();
   const lastDropRef = useRef(0);
@@ -256,7 +264,9 @@ function RailDndProvider({ children }: { children: ReactNode }) {
       draggingId,
       isClickSuppressed: () => Date.now() - lastDropRef.current < CLICK_GUARD_MS,
       animateLayout: draggingId === null && !settling && !reducedMotion,
-      openMenu: (tool, anchor) => setMenu({ tool, anchor }),
+      openMenu: (tool, anchor) => setMenu({ target: { kind: 'tool', tool }, anchor }),
+      openGroupMenu: (key, label, anchor) =>
+        setMenu({ target: { kind: 'group', key, label, tools: groups[key] }, anchor }),
     }),
     [groups, draggingId, settling, reducedMotion],
   );
@@ -288,7 +298,7 @@ function RailDndProvider({ children }: { children: ReactNode }) {
         document.body,
       )}
       {menu && (
-        <RailContextMenu tool={menu.tool} anchor={menu.anchor} groups={idsOf(resolved)} onClose={() => setMenu(null)} />
+        <RailContextMenu target={menu.target} anchor={menu.anchor} groups={idsOf(resolved)} onClose={() => setMenu(null)} />
       )}
     </DndContext>
   );
@@ -314,7 +324,7 @@ function RailGroupView({ position, label }: { position: RailPosition; label: str
   const state = useStore(workbenchStore);
   const empty = tools.length === 0;
   // Premier bouton à compartiment séparé ; la séparation n'existe que s'il y a aussi des boutons « par défaut ».
-  const firstSeparate = tools.findIndex((tool) => opensSeparatelyIn(tool.openMode, key));
+  const firstSeparate = tools.findIndex((tool) => tool.compartment !== null);
   const rows: Array<ToolWindow | typeof SEPARATOR> = [...tools];
   if (firstSeparate > 0) rows.splice(firstSeparate, 0, SEPARATOR);
 
@@ -328,6 +338,13 @@ function RailGroupView({ position, label }: { position: RailPosition; label: str
       data-rail-group={key}
       data-empty={empty}
       data-over={isOver}
+      onContextMenu={(event) => {
+        // Clic droit ailleurs que sur un bouton (un bouton ouvre son propre menu : celui de l'option).
+        if ((event.target as HTMLElement).closest('button')) return;
+        event.preventDefault();
+        const { clientX: x, clientY: y } = event;
+        dnd.openGroupMenu(key, `Groupe : ${GROUP_NAMES[key]}`, { top: y, bottom: y, left: x, right: x });
+      }}
       className={`${styles.railGroup} egen-anim-stagger egen-anim-stagger--fade`}
     >
       <SortableContext items={tools.map((tool) => tool.id)} strategy={verticalListSortingStrategy}>
