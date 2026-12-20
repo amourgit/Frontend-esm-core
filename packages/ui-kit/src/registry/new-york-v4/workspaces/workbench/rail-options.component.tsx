@@ -3,6 +3,7 @@ import { RegionItem, useEditMode, useRegions, type RegionsDocument } from '@egen
 import { isSafeToolWindowIconUrl } from '@egen-civitas/esm-extensions';
 import { useStore } from '@egen-civitas/esm-react-utils';
 import { getGlobalStore } from '@egen-civitas/esm-state';
+import { registerRegionContributor } from '../../lib/region-contributors';
 import { RailContextMenu, type RailMenuAnchor, type RailMenuTarget } from './rail-context-menu.component';
 import {
   groupName,
@@ -194,3 +195,7 @@ export function RailOptionElements() {
     </>
   );
 }
+
+// `RegionsRoot` (couche `layout`) ne peut pas importer ce module (`workspaces`) : on s'enregistre comme
+// contribution de l'arbre, rendue par le fournisseur de régions — voir `lib/region-contributors`.
+registerRegionContributor(RailOptionElements);

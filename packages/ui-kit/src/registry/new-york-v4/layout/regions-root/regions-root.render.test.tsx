@@ -39,4 +39,17 @@ describe('racine des régions du shell', () => {
       ),
     ).not.toBeNull();
   });
+
+  it('rend les contributions enregistrées par les couches hautes (options de rail du workbench)', async () => {
+    // `layout` ne peut pas importer `workspaces` : le workbench enregistre `RailOptionElements` dans
+    // `lib/region-contributors`, que cette racine rend sous le fournisseur de régions.
+    const Probe = () => <div data-testid="region-contributor" />;
+    const { registerRegionContributor } = await import('../../lib/region-contributors');
+    registerRegionContributor(Probe);
+    let host!: HTMLElement;
+    await act(async () => {
+      host = renderRegionsRoot();
+    });
+    expect(host.querySelector('[data-testid="region-contributor"]')).not.toBeNull();
+  });
 });
