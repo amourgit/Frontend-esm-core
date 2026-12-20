@@ -54,10 +54,24 @@ l'arbre global. Les rails et les zones suivent la même voie :
 - Le compartiment séparé se décide sur la zone résolue. Mode d'ouverture mémorisé dans `egen-workbench-rail-layout` (version 2 :
   seulement les modes ; placements et ordre des versions antérieures sont ignorés, ils sont ceux des régions).
 
+## 4 bis. Visibilité des options par règle (fait)
+
+- `meta.visibility` (contrat : framework `esm-extensions`) reprend la syntaxe des régions : `rule` (route, rôle… évalués par le moteur),
+  `dimensions`, `hidden`, `requiresActiveApp`. `RailOptionElements` la transmet comme **réglage de l'élément** (`RegionItem settings`) :
+  c'est le moteur qui masque le bouton, et les couches de configuration (organisation, équipe, utilisateur) peuvent la remplacer
+  sans toucher au code de l'app.
+- `requiresActiveApp` l'emporte sur `meta.global` (défaut : vrai, sauf `global` et rail droit), comme dans `regions-root`.
+- Une option que le moteur ne garde pas dans l'arbre (règle ou dimension non satisfaite, masquage explicite) garde son élément mais
+  **n'ouvre plus sa zone** : `ToolWindow.available` (index `present` de `railIndexStore`) ; en mode édition, le moteur la montre
+  estompée pour la réafficher.
+- Seules les options à règle, dimensions ou `hidden` dépendent de l'arbre ; les autres restent disponibles tant que leur app l'est.
+
 ## 5. Reste
 
-- Les zones elles-mêmes restent des régions montées par hôtes (`page.zone-*`) ; leurs sous-régions et groupes d'onglets peuvent
-  suivre le même principe (une région `groupe.*` par ensemble d'options) si le besoin se présente.
+- **Zones en régions `groupe.*`** (compartiments = groupes) : pas fait. Les zones sont des racines React montées par hôtes
+  (`page.zone-*`) ; leurs compartiments, séparateurs proportionnels, animations et angles de redimensionnement vivent dans un seul
+  conteneur. Les faire rendre par le moteur impose de remonter les zones dans le fournisseur de régions et de refaire
+  les séparateurs au-dessus d'éléments enveloppés par le moteur : à faire avec un contrôle visuel en navigateur, pas à l'aveugle.
 - Clic droit sur un groupe : pas encore de test de rendu automatisé (vérifier dans le navigateur, mode édition).
 
 ## 6. Pièges

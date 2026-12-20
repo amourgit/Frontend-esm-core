@@ -25,6 +25,12 @@ Les rails sont des régions (`page.rail-gauche`, `page.rail-droite`) et leurs gr
 dans la clé `regions` de son `routes.json`. Placement et déplacement : moteur de régions (mode édition). Voir
 `docs/SUIVI-OUVERTURE-ZONES.md`.
 
+## Visibilité : `meta.visibility`
+
+Une option se montre ou se cache avec la syntaxe des régions : `"visibility": { "rule": { "route": ["/rh/*"] }, "dimensions": ["site"] }`
+(`hidden`, `requiresActiveApp` aussi). Le moteur applique la règle à l'élément du rail ; une option non visible n'ouvre plus sa zone.
+L'organisation peut la remplacer par ses couches de configuration. Voir `docs/SUIVI-OUVERTURE-ZONES.md` (section 4 bis).
+
 ## L'app propose, l'utilisateur dispose
 
 La déclaration d'une option (slot + `meta.rail` + `meta.group` + `meta.order`) est une **proposition** : l'option est un élément de l'arbre de régions, rangé par défaut dans la région de son groupe. À chaud, l'utilisateur la déplace par le **glisser-déposer du moteur de régions** (mode édition), vers un autre groupe ou un autre rail ; l'app n'a rien à faire.

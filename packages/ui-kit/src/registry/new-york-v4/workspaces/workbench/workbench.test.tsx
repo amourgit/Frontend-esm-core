@@ -41,9 +41,9 @@ const componentContext = { moduleName: '@egen/test', featureName: 'test', extens
 const column = { layout: { mode: 'flex', direction: 'column' } } as const;
 
 /** Rails dans un vrai arbre de régions : l'ossature minimale (deux rails, deux groupes chacun) + les options. */
-function Rails() {
+function Rails({ matches }: { matches?: (rule: unknown) => boolean }) {
   const system = useMemo(() => {
-    const instance = configureRegionSystem({ persistence: memoryRegionPersistence() });
+    const instance = configureRegionSystem({ persistence: memoryRegionPersistence(), matches });
     instance.propose('test:rails', {
       regions: {
         page: { layout: { mode: 'flex', direction: 'row' } },
@@ -105,7 +105,7 @@ beforeEach(() => {
     </div>
   )) as any);
   workbenchBadgeStore.setState({}, true);
-  railIndexStore.setState({ groups: { left: [], right: [] }, groupOf: {} }, true);
+  railIndexStore.setState({ groups: { left: [], right: [] }, groupOf: {}, present: [] }, true);
   zoneOpeningStore.setState(emptyZoneOpening(), true);
   window.localStorage.clear();
   document.documentElement.removeAttribute('style');
@@ -282,6 +282,51 @@ describe("rails (options dans l'arbre de régions)", () => {
     fireEvent.click(await screen.findByRole('menuitemradio', { name: /Zone basse/ }));
     expect(zoneOpeningStore.getState().options['annuaire-tree']).toBe('bottom');
     act(() => setEditMode(false));
+  });
+
+  it('meta.visibility : la règle est évaluée par le moteur de régions (bouton masqué, zone inaccessible)', async () => {
+    slots['shell-rail-left-slot'].push(
+      extension('annuaire-admin', '@egen/esm-annuaire-app', {
+        title: 'Admin',
+        visibility: { rule: { role: 'admin' } },
+      }),
+    );
+    const view = render(<Rails matches={() => false} />);
+    await screen.findByRole('button', { name: 'Annuaire' });
+    expect(screen.queryByRole('button', { name: 'Admin' })).not.toBeInTheDocument();
+    view.unmount();
+    render(<Rails matches={(rule) => (rule as { role?: string }).role === 'admin'} />);
+    expect(await screen.findByRole('button', { name: 'Admin' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Admin' }));
+    expect(workbenchStore.getState().active.left).toBe('annuaire-admin');
+  });
+
+  it("meta.visibility.hidden : option masquée d'office, hors mode édition", async () => {
+    slots['shell-rail-left-slot'].push(
+      extension('annuaire-cache', '@egen/esm-annuaire-app', { title: 'Cachée', visibility: { hidden: true } }),
+    );
+    render(<Rails />);
+    await screen.findByRole('button', { name: 'Annuaire' });
+    expect(screen.queryByRole('button', { name: 'Cachée' })).not.toBeInTheDocument();
+    expect(railIndexStore.getState().present).not.toContain('annuaire-cache');
+  });
+
+  it("meta.visibility.requiresActiveApp l'emporte sur meta.global", async () => {
+    slots['shell-rail-left-slot'].push(
+      extension('annuaire-toujours', '@egen/esm-annuaire-app', {
+        title: 'Toujours',
+        visibility: { requiresActiveApp: false },
+      }),
+      extension('annuaire-seulement', '@egen/esm-annuaire-app', {
+        title: 'Seulement actif',
+        global: true,
+        visibility: { requiresActiveApp: true },
+      }),
+    );
+    mounted.apps = [];
+    render(<Rails />);
+    expect(await screen.findByRole('button', { name: 'Toujours' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Seulement actif' })).not.toBeInTheDocument();
   });
 
   it("affiche l'initiale du titre quand l'icône est inconnue ou absente", async () => {

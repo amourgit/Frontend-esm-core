@@ -14,6 +14,7 @@ import {
   railIndexStore,
   RAIL_REGION_IDS,
   railSideOfRegion,
+  readVisibility,
   sameRailIndex,
   type IndexedNode,
 } from './rail-regions';
@@ -96,6 +97,12 @@ const RailButton = React.memo(function RailButton({ tool }: { tool: ToolWindow }
     </button>
   );
 });
+
+/** `meta.visibility` devient la visibilité par défaut de l'élément : le moteur de régions l'évalue et les couches la remplacent. */
+function visibilitySettings(tool: ToolWindow) {
+  const visibility = readVisibility(tool.meta);
+  return visibility ? { visibility } : undefined;
+}
 
 /** Publie l'index des rails (groupes et groupe de chaque option) à chaque changement de l'arbre. */
 function RailIndexer() {
@@ -187,6 +194,7 @@ export function RailOptionElements() {
           region={proposedGroupRegion(tool.slot, tool.meta)}
           order={(index + 1) * 10}
           label={toolWindowTitle(tool)}
+          settings={visibilitySettings(tool)}
         >
           <RailButton tool={tool} />
         </RegionItem>

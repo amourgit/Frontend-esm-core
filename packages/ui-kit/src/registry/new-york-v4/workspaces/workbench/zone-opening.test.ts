@@ -112,6 +112,42 @@ describe('ouverture de zones (système distinct des régions et du placement)', 
     expect(tools.get('a')).toMatchObject({ zone: 'bottom', position: { rail: 'left', group: 'bas' } });
   });
 
+  it("une option soumise à une règle n'est disponible que si le moteur la garde dans l'arbre", () => {
+    const declared = {
+      left: [declare('r', { visibility: { rule: { role: 'admin' } } }), declare('libre')],
+      right: [],
+      bottom: [],
+    };
+    const absent = buildToolWindows(declared, layout);
+    expect(absent.tools.get('r')!.available).toBe(false);
+    expect(absent.tools.get('libre')!.available).toBe(true);
+    const present = buildToolWindows(declared, layout, undefined, emptyZoneOpening(), {
+      groups: { left: [], right: [] },
+      groupOf: {},
+      present: ['r'],
+    });
+    expect(present.tools.get('r')!.available).toBe(true);
+    expect(
+      buildToolWindows(
+        { left: [declare('h', { visibility: { hidden: true } })], right: [], bottom: [] },
+        layout,
+      ).tools.get('h')!.available,
+    ).toBe(false);
+  });
+
+  it("l'index retient les options présentes, même hors d'un groupe", () => {
+    const index = indexRails([
+      {
+        kind: 'region',
+        id: 'page.rail-gauche',
+        parent: 'page',
+        children: [{ kind: 'element', id: 'rail.option.libre', parent: 'page.rail-gauche' }],
+      },
+    ]);
+    expect(index.present).toEqual(['libre']);
+    expect(index.groupOf).toEqual({});
+  });
+
   it("l'index lit l'arbre : groupes `groupe.*` des rails et groupe de chaque option", () => {
     const index = indexRails([
       {

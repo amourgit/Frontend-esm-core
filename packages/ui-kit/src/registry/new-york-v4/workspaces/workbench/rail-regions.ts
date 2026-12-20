@@ -95,21 +95,54 @@ export const proposedGroupRegion = (slot: ToolWindowAnchor, meta: { rail?: unkno
  * Index de l'arbre
  * ------------------------------------------------------------------------------------------------------------- */
 
+/**
+ * Visibilité d'une option (`meta.visibility`), avec la syntaxe des régions : le moteur la applique à l'élément de
+ * l'option ; le système des rails ne fait que l'y transmettre et en tirer la conséquence pour la zone.
+ */
+export interface OptionVisibility {
+  rule?: unknown;
+  dimensions?: string[];
+  hidden?: boolean;
+  requiresActiveApp?: boolean;
+}
+
+/** Lit `meta.visibility` ; les champs invalides sont ignorés (jamais fatal). */
+export function readVisibility(meta: unknown): OptionVisibility | undefined {
+  const raw = (meta as { visibility?: unknown } | null | undefined)?.visibility;
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
+  const { rule, dimensions, hidden, requiresActiveApp } = raw as Record<string, unknown>;
+  const visibility: OptionVisibility = {};
+  if (rule !== undefined && rule !== null && typeof rule === 'object') visibility.rule = rule;
+  if (Array.isArray(dimensions) && dimensions.every((d) => typeof d === 'string')) visibility.dimensions = dimensions;
+  if (typeof hidden === 'boolean') visibility.hidden = hidden;
+  if (typeof requiresActiveApp === 'boolean') visibility.requiresActiveApp = requiresActiveApp;
+  return Object.keys(visibility).length > 0 ? visibility : undefined;
+}
+
+/** Vrai quand seule l'arbre de régions peut dire si l'option est visible (règle, dimensions ou masquage explicite). */
+export const isEngineRestricted = (visibility: OptionVisibility | undefined): boolean =>
+  visibility !== undefined &&
+  (visibility.rule !== undefined || !!visibility.dimensions?.length || visibility.hidden === true);
+
 /** Ce que le système des rails retient de l'arbre de régions. */
 export interface RailIndex {
   /** Ids des régions de groupe, par côté, dans l'ordre de l'arbre. */
   groups: Record<RailSide, string[]>;
   /** Région de groupe qui contient chaque option (id de fenêtre d'outils), là où l'arbre l'a placée. */
   groupOf: Record<string, string>;
+  /** Options présentes dans l'arbre et visibles pour le moteur (règle et dimensions satisfaites, non masquées). */
+  present: string[];
 }
 
-export const emptyRailIndex = (): RailIndex => ({ groups: { left: [], right: [] }, groupOf: {} });
+export const emptyRailIndex = (): RailIndex => ({ groups: { left: [], right: [] }, groupOf: {}, present: [] });
 
 /** Le strict nécessaire d'un nœud d'arbre : permet de tester sans moteur de régions. */
 export interface IndexedNode {
   kind: 'region' | 'element';
   id: string;
   parent: string | null;
+  /** Masqué par son réglage de visibilité (présent dans l'arbre, caché hors mode édition). */
+  hidden?: boolean;
   children?: readonly IndexedNode[];
 }
 
@@ -123,8 +156,10 @@ export function indexRails(roots: readonly IndexedNode[]): RailIndex {
       const side = railSideOfRegion(node.id)!;
       if (!index.groups[side].includes(node.id)) index.groups[side].push(node.id);
     }
-    if (node.kind === 'element' && current && node.id.startsWith(OPTION_ELEMENT_PREFIX)) {
-      index.groupOf[node.id.slice(OPTION_ELEMENT_PREFIX.length)] = current;
+    if (node.kind === 'element' && node.id.startsWith(OPTION_ELEMENT_PREFIX)) {
+      const toolId = node.id.slice(OPTION_ELEMENT_PREFIX.length);
+      if (!node.hidden) index.present.push(toolId);
+      if (current) index.groupOf[toolId] = current;
     }
     for (const child of node.children ?? []) visit(child, current);
   };
@@ -138,6 +173,7 @@ export function sameRailIndex(a: RailIndex, b: RailIndex): boolean {
   return (
     same(a.groups.left, b.groups.left) &&
     same(a.groups.right, b.groups.right) &&
+    same([...a.present].sort(), [...b.present].sort()) &&
     keys.length === Object.keys(b.groupOf).length &&
     keys.every((key) => a.groupOf[key] === b.groupOf[key])
   );

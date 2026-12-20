@@ -19,7 +19,15 @@ import {
   type RailOpenMode,
   type RailPosition,
 } from './rail-layout';
-import { emptyRailIndex, proposedGroupName, proposedSide, railIndexStore, type RailIndex } from './rail-regions';
+import {
+  emptyRailIndex,
+  isEngineRestricted,
+  proposedGroupName,
+  proposedSide,
+  railIndexStore,
+  readVisibility,
+  type RailIndex,
+} from './rail-regions';
 import {
   emptyZoneOpening,
   readOpeningProposal,
@@ -41,6 +49,11 @@ export interface ToolWindow {
   proposed: RailPosition;
   /** Emplacement courant : le groupe où l'arbre de régions a placé l'option (la proposition tant qu'elle n'y est pas). */
   position: RailPosition;
+  /**
+   * Visible pour le moteur de régions (`meta.visibility` : règle, dimensions, masquage). Une option non disponible garde son
+   * élément de rail (le moteur le masque, le mode édition le montre) mais n'ouvre plus sa zone.
+   */
+  available: boolean;
   /** Région de groupe qui contient l'option, ou `null` tant que l'arbre ne l'a pas placée dans un groupe. */
   groupId: string | null;
   /** Zone ouverte par la fenêtre : voir `resolveOpening` (choix utilisateur, configuration de l'app, position). */
@@ -113,6 +126,7 @@ export function buildToolWindows(
         proposal: readOpeningProposal(meta),
         opening,
       });
+      const available = !isEngineRestricted(readVisibility(meta)) || index.present.includes(extension.name);
       const proposedMode = proposedOpenMode(meta);
       const openMode = layout.modes[extension.name] ?? proposedMode;
       ranked.push({
@@ -126,6 +140,7 @@ export function buildToolWindows(
           proposed,
           position: current,
           groupId,
+          available,
           zone,
           zoneSource,
           zoneOverride: opening.options[extension.name] ?? null,
@@ -147,7 +162,9 @@ export function buildToolWindows(
  */
 function visibleFor(activeModules: ReadonlySet<string>) {
   return (slot: ToolWindowAnchor, extension: Declared, meta: ToolWindowMeta) =>
-    slot === 'right' || meta.global === true || activeModules.has(extension.moduleName);
+    // `visibility.requiresActiveApp` (règles des régions) l'emporte sur la proposition `meta.global`.
+    !(readVisibility(meta)?.requiresActiveApp ?? (slot !== 'right' && meta.global !== true)) ||
+    activeModules.has(extension.moduleName);
 }
 
 /** Toutes les fenêtres d'outils visibles, avec leur place dans l'arbre de régions et la zone qu'elles ouvrent. */
@@ -158,7 +175,7 @@ export function useRailLayout() {
   const activeModules = useActiveAppModules();
   const { modes } = useStore(railLayoutStore);
   const { options: openingOptions, groups: openingGroups } = useStore(zoneOpeningStore);
-  const { groups: indexGroups, groupOf } = useStore(railIndexStore);
+  const { groups: indexGroups, groupOf, present } = useStore(railIndexStore);
   // Nouvelle liste à chaque (re)chargement de traductions : les boutons mémorisés relisent alors leur titre.
   const translations = useModuleTranslations([...left, ...right, ...bottom].map((extension) => extension.moduleName));
   return useMemo(
@@ -168,16 +185,28 @@ export function useRailLayout() {
         { modes },
         visibleFor(activeModules),
         { options: openingOptions, groups: openingGroups },
-        { groups: indexGroups, groupOf },
+        { groups: indexGroups, groupOf, present },
       ),
-    [left, right, bottom, activeModules, modes, openingOptions, openingGroups, indexGroups, groupOf, translations],
+    [
+      left,
+      right,
+      bottom,
+      activeModules,
+      modes,
+      openingOptions,
+      openingGroups,
+      indexGroups,
+      groupOf,
+      present,
+      translations,
+    ],
   );
 }
 
 /** Fenêtres d'outils qui s'ouvrent dans la zone `anchor`, dans l'ordre de leurs déclarations. */
 export function useToolWindows(anchor: ToolWindowAnchor): ToolWindow[] {
   const { list } = useRailLayout();
-  return useMemo(() => list.filter((tool) => tool.zone === anchor), [list, anchor]);
+  return useMemo(() => list.filter((tool) => tool.available && tool.zone === anchor), [list, anchor]);
 }
 
 /**
