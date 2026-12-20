@@ -94,7 +94,9 @@
         },
         "layout": {
           "mode": "flex",
-          "direction": "column"
+          "direction": "column",
+          "align": "center",
+          "gap": "0.25rem"
         },
         "size": {
           "width": "var(--egen-rail-width, 2.5rem)",
@@ -104,6 +106,9 @@
           "rule": {
             "notRoute": ["/login*"]
           }
+        },
+        "appearance": {
+          "padding": "0.5rem 0"
         }
       },
       "page.zone": {
@@ -225,7 +230,9 @@
         },
         "layout": {
           "mode": "flex",
-          "direction": "column"
+          "direction": "column",
+          "align": "center",
+          "gap": "0.25rem"
         },
         "size": {
           "width": "var(--egen-rail-width, 2.5rem)",
@@ -235,6 +242,9 @@
           "rule": {
             "notRoute": ["/login*"]
           }
+        },
+        "appearance": {
+          "padding": "0.5rem 0"
         }
       },
       "page.espace-travail": {
@@ -254,6 +264,66 @@
           "rule": {
             "notRoute": ["/login*"]
           }
+        }
+      },
+      "page.rail-gauche.groupe.haut": {
+        "name": "Groupe haut",
+        "parent": "page.rail-gauche",
+        "order": 10,
+        "layout": {
+          "mode": "flex",
+          "direction": "column",
+          "align": "center",
+          "gap": "0.25rem"
+        },
+        "size": {
+          "grow": 1,
+          "minHeight": "0"
+        }
+      },
+      "page.rail-gauche.groupe.bas": {
+        "name": "Groupe bas",
+        "parent": "page.rail-gauche",
+        "order": 20,
+        "layout": {
+          "mode": "flex",
+          "direction": "column",
+          "align": "center",
+          "gap": "0.25rem"
+        },
+        "size": {
+          "grow": 0,
+          "shrink": 0
+        }
+      },
+      "page.rail-droite.groupe.haut": {
+        "name": "Groupe haut",
+        "parent": "page.rail-droite",
+        "order": 10,
+        "layout": {
+          "mode": "flex",
+          "direction": "column",
+          "align": "center",
+          "gap": "0.25rem"
+        },
+        "size": {
+          "grow": 1,
+          "minHeight": "0"
+        }
+      },
+      "page.rail-droite.groupe.bas": {
+        "name": "Groupe bas",
+        "parent": "page.rail-droite",
+        "order": 20,
+        "layout": {
+          "mode": "flex",
+          "direction": "column",
+          "align": "center",
+          "gap": "0.25rem"
+        },
+        "size": {
+          "grow": 0,
+          "shrink": 0
         }
       }
     }

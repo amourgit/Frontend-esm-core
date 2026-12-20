@@ -2,7 +2,6 @@
 import React, { type ComponentProps } from 'react';
 import { createRoot } from 'react-dom/client';
 import { egenComponentDecorator } from '@egen-civitas/esm-react-utils';
-import { WorkbenchRails } from './tool-window-rail.component';
 import { ToolWindowZone } from './tool-window-zone.component';
 
 /**
@@ -17,35 +16,23 @@ const decoratorOptions = {
   featureName: 'workbench',
   strictMode: false,
 };
-const DecoratedRails = egenComponentDecorator<ComponentProps<typeof WorkbenchRails>>(decoratorOptions)(WorkbenchRails);
 const DecoratedToolWindowZone =
   egenComponentDecorator<ComponentProps<typeof ToolWindowZone>>(decoratorOptions)(ToolWindowZone);
 
 export interface WorkbenchTargets {
-  railLeft: HTMLElement | null;
-  railRight: HTMLElement | null;
   zoneLeft: HTMLElement | null;
   zoneRight: HTMLElement | null;
   zoneBottom: HTMLElement | null;
 }
 
 /**
- * Monte le plan de travail du shell : rails gauche/droit fixes et zones gauche, droite, bas
- * redimensionnables. À utiliser uniquement par le shell, une seule fois ; les apps y déclarent
+ * Monte les zones du plan de travail du shell (gauche, droite, bas, redimensionnables). Les rails n'y sont plus : leurs
+ * options sont des éléments de l'arbre de régions (`RailOptionElements`, monté par le fournisseur de régions). À utiliser uniquement par le shell, une seule fois ; les apps y déclarent
  * leurs fenêtres d'outils par extensions (voir `ToolWindowMeta`).
  *
- * Tant qu'aucune extension n'est déclarée, les rails sont vides et les zones repliées.
+ * Tant qu'aucune extension n'est déclarée, les zones restent repliées.
  */
-export function renderWorkbench({ railLeft, railRight, zoneLeft, zoneRight, zoneBottom }: WorkbenchTargets) {
-  // Les deux rails partagent une seule racine (et donc un seul contexte de glisser-déposer) : ils sont rendus par
-  // portails dans leurs conteneurs, ce qui permet de déplacer une option d'un rail à l'autre.
-  if (railLeft || railRight) {
-    const host = document.createElement('div');
-    host.setAttribute('data-egen-workbench-rails', '');
-    host.style.display = 'contents';
-    document.body.appendChild(host);
-    createRoot(host).render(<DecoratedRails left={railLeft} right={railRight} />);
-  }
+export function renderWorkbench({ zoneLeft, zoneRight, zoneBottom }: WorkbenchTargets) {
   if (zoneLeft) createRoot(zoneLeft).render(<DecoratedToolWindowZone anchor="left" />);
   if (zoneRight) createRoot(zoneRight).render(<DecoratedToolWindowZone anchor="right" />);
   if (zoneBottom) createRoot(zoneBottom).render(<DecoratedToolWindowZone anchor="bottom" />);

@@ -12,19 +12,14 @@ import { useAssignedExtensions, useStore } from '@egen-civitas/esm-react-utils';
 import { translateModule, useModuleTranslations } from '../../lib/module-translations';
 import { useActiveAppModules } from '../../lib/active-app-modules';
 import {
+  positionOfGroupRegion,
   proposedOpenMode,
-  proposedRailPosition,
   railLayoutStore,
-  RAIL_GROUP_KEYS,
-  partitionByOpening,
-  railGroupKey,
-  resolveRailGroups,
-  type RailGroupKey,
   type RailLayoutState,
   type RailOpenMode,
   type RailPosition,
 } from './rail-layout';
-import { useRailGroupKeys } from './rail-groups';
+import { emptyRailIndex, proposedGroupName, proposedSide, railIndexStore, type RailIndex } from './rail-regions';
 import {
   emptyZoneOpening,
   readOpeningProposal,
@@ -44,8 +39,10 @@ export interface ToolWindow {
   slot: ToolWindowAnchor;
   /** Emplacement proposé par l'app (déduit de sa déclaration). */
   proposed: RailPosition;
-  /** Emplacement courant (proposition, ou choix de l'utilisateur). */
+  /** Emplacement courant : le groupe où l'arbre de régions a placé l'option (la proposition tant qu'elle n'y est pas). */
   position: RailPosition;
+  /** Région de groupe qui contient l'option, ou `null` tant que l'arbre ne l'a pas placée dans un groupe. */
+  groupId: string | null;
   /** Zone ouverte par la fenêtre : voir `resolveOpening` (choix utilisateur, configuration de l'app, position). */
   zone: ToolWindowAnchor;
   /** D'où vient `zone` : choix pour l'option, choix pour son groupe, configuration de l'app ou position. */
@@ -90,33 +87,37 @@ export function buildToolWindows(
   layout: RailLayoutState,
   isVisible: (slot: ToolWindowAnchor, extension: Declared, meta: ToolWindowMeta) => boolean = () => true,
   opening: ZoneOpeningState = emptyZoneOpening(),
-  /** Groupes de rail déclarés (`registerRailGroup`), présents même sans option. */
-  declaredGroups: readonly RailGroupKey[] = [],
-): { tools: Map<string, ToolWindow>; groups: Record<RailGroupKey, ToolWindow[]> } {
+  /** Index des rails dans l'arbre de régions : où chaque option est réellement placée. */
+  index: RailIndex = emptyRailIndex(),
+): { tools: Map<string, ToolWindow>; list: ToolWindow[] } {
   const seen = new Set<string>();
   const ranked: Array<{ tool: ToolWindow; rank: number; index: number }> = [];
-  let index = 0;
+  let position = 0;
   for (const slot of SLOT_ANCHORS) {
     for (const extension of declared[slot] ?? []) {
-      const position = index++;
+      const at = position++;
       if (!isToolWindowMeta(extension.meta) || seen.has(extension.name)) continue;
       const meta = extension.meta;
       if (!isVisible(slot, extension, meta)) continue;
       seen.add(extension.name);
-      const proposed = proposedRailPosition(slot, meta);
-      const current = layout.placements[extension.name] ?? proposed;
+      const proposed: RailPosition = {
+        rail: proposedSide(slot, meta.rail),
+        group: proposedGroupName(slot, (meta as { group?: unknown }).group),
+      };
+      const groupId = index.groupOf[extension.name] ?? null;
+      const current = positionOfGroupRegion(groupId ?? undefined) ?? proposed;
       const { zone, source: zoneSource } = resolveOpening({
         id: extension.name,
         position: current,
-        groupKey: railGroupKey(current),
+        groupId,
         proposal: readOpeningProposal(meta),
         opening,
       });
       const proposedMode = proposedOpenMode(meta);
       const openMode = layout.modes[extension.name] ?? proposedMode;
       ranked.push({
-        rank: meta.order ?? position,
-        index: position,
+        rank: meta.order ?? at,
+        index: at,
         tool: {
           id: extension.name,
           moduleName: extension.moduleName,
@@ -124,6 +125,7 @@ export function buildToolWindows(
           slot,
           proposed,
           position: current,
+          groupId,
           zone,
           zoneSource,
           zoneOverride: opening.options[extension.name] ?? null,
@@ -135,19 +137,8 @@ export function buildToolWindows(
     }
   }
   ranked.sort((a, b) => a.rank - b.rank || a.index - b.index);
-  const tools = new Map(ranked.map(({ tool }) => [tool.id, tool]));
-  const ids = resolveRailGroups(
-    ranked.map(({ tool }) => ({ id: tool.id, proposed: tool.proposed })),
-    layout,
-    declaredGroups,
-  );
-  // Dans chaque groupe : zone par défaut d'abord, compartiments séparés ensuite (séparés visuellement par le rail).
-  const pick = (key: RailGroupKey) =>
-    partitionByOpening(ids[key], (id) => tools.get(id)!.compartment !== null).map((id) => tools.get(id)!);
-  const groups = Object.fromEntries(
-    (Object.keys(ids) as RailGroupKey[]).map((key) => [key, pick(key)]),
-  ) as Record<RailGroupKey, ToolWindow[]>;
-  return { tools, groups };
+  const list = ranked.map(({ tool }) => tool);
+  return { tools: new Map(list.map((tool) => [tool.id, tool])), list };
 }
 
 /**
@@ -159,45 +150,39 @@ function visibleFor(activeModules: ReadonlySet<string>) {
     slot === 'right' || meta.global === true || activeModules.has(extension.moduleName);
 }
 
-/** Toutes les fenêtres d'outils visibles, réparties dans les quatre groupes des rails. */
+/** Toutes les fenêtres d'outils visibles, avec leur place dans l'arbre de régions et la zone qu'elles ouvrent. */
 export function useRailLayout() {
   const left = useAssignedExtensions(TOOL_WINDOW_SLOTS.left);
   const right = useAssignedExtensions(TOOL_WINDOW_SLOTS.right);
   const bottom = useAssignedExtensions(TOOL_WINDOW_SLOTS.bottom);
   const activeModules = useActiveAppModules();
-  const layout = useStore(railLayoutStore);
-  const declaredGroupKeys = useRailGroupKeys();
+  const { modes } = useStore(railLayoutStore);
   const { options: openingOptions, groups: openingGroups } = useStore(zoneOpeningStore);
-  const { placements, modes, order } = layout;
+  const { groups: indexGroups, groupOf } = useStore(railIndexStore);
   // Nouvelle liste à chaque (re)chargement de traductions : les boutons mémorisés relisent alors leur titre.
   const translations = useModuleTranslations([...left, ...right, ...bottom].map((extension) => extension.moduleName));
   return useMemo(
-    () => buildToolWindows({ left, right, bottom }, { placements, modes, order }, visibleFor(activeModules), {
-        options: openingOptions,
-        groups: openingGroups,
-      }, declaredGroupKeys),
-    [left, right, bottom, activeModules, placements, modes, order, openingOptions, openingGroups, declaredGroupKeys, translations],
-  );
-}
-
-/**
- * Fenêtres d'outils qui s'ouvrent dans la zone `anchor`, dans l'ordre de leurs rails. Avec `rail` (zone basse),
- * seulement celles portées par ce rail.
- */
-export function useToolWindows(anchor: ToolWindowAnchor, rail?: 'left' | 'right'): ToolWindow[] {
-  const { groups } = useRailLayout();
-  return useMemo(
     () =>
-      RAIL_GROUP_KEYS.flatMap((key) => groups[key]).filter(
-        (tool) => tool.zone === anchor && (!rail || tool.position.rail === rail),
+      buildToolWindows(
+        { left, right, bottom },
+        { modes },
+        visibleFor(activeModules),
+        { options: openingOptions, groups: openingGroups },
+        { groups: indexGroups, groupOf },
       ),
-    [groups, anchor, rail],
+    [left, right, bottom, activeModules, modes, openingOptions, openingGroups, indexGroups, groupOf, translations],
   );
 }
 
+/** Fenêtres d'outils qui s'ouvrent dans la zone `anchor`, dans l'ordre de leurs déclarations. */
+export function useToolWindows(anchor: ToolWindowAnchor): ToolWindow[] {
+  const { list } = useRailLayout();
+  return useMemo(() => list.filter((tool) => tool.zone === anchor), [list, anchor]);
+}
+
 /**
- * Résolution hors React (actions du store, appels d'une app) : fenêtre d'outils `id` placée selon la disposition
- * courante, sans filtre de visibilité. `undefined` si aucune app ne la déclare (encore).
+ * Résolution hors React (actions du store, appels d'une app) : fenêtre d'outils `id` placée selon l'arbre de régions
+ * courant, sans filtre de visibilité. `undefined` si aucune app ne la déclare (encore).
  */
 export function resolveToolWindow(id: string): ToolWindow | undefined {
   const declared = { left: [], right: [], bottom: [] } as Record<ToolWindowAnchor, Declared[]>;
@@ -208,5 +193,11 @@ export function resolveToolWindow(id: string): ToolWindow | undefined {
       // slot pas encore enregistré (appel d'une app avant le montage des rails)
     }
   }
-  return buildToolWindows(declared, railLayoutStore.getState(), undefined, zoneOpeningStore.getState()).tools.get(id);
+  return buildToolWindows(
+    declared,
+    railLayoutStore.getState(),
+    undefined,
+    zoneOpeningStore.getState(),
+    railIndexStore.getState(),
+  ).tools.get(id);
 }

@@ -3,6 +3,7 @@ import React, { useCallback, useEffect } from 'react';
 import type { AssignedExtension } from '@egen-civitas/esm-extensions';
 import { Region, RegionsProvider, getRegionSystem, type RegionSettings } from '@egen-civitas/esm-regions';
 import { useSession } from '@egen-civitas/esm-react-utils';
+import { RailOptionElements } from '../../workspaces/workbench/rail-options.component';
 import { useActiveAppModules } from './active-modules';
 import { FRAME_REGION, ORGANIZATION } from './constants';
 import { FirstRegion } from './first-region';
@@ -52,6 +53,7 @@ export const RegionsRoot: React.FC = () => {
         <Region id={FRAME_REGION} />
         <FirstRegion />
         <TransientLevels dateRules={announcements} />
+        <RailOptionElements />
       </RegionsProvider>
     </ShellUiProvider>
   );

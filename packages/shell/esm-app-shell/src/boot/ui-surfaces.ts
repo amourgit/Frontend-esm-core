@@ -81,11 +81,10 @@ function showRegionsRoot() {
 }
 
 function showWorkbench() {
-  // Plan de travail dans l'arbre de régions : rails et zones montés dans des hôtes permanents rattachés aux régions
-  // de l'ossature (`page.rail-*`, `page.zone-*`, `page.espace-travail`), qui peuvent apparaître plus tard ou être remontées.
+  // Zones du plan de travail dans l'arbre de régions : montées dans des hôtes permanents rattachés aux régions de
+  // l'ossature (`page.zone-*`, `page.espace-travail`), qui peuvent apparaître plus tard ou être remontées. Les rails n'ont
+  // plus d'hôte : leurs options sont des éléments de l'arbre (`RailOptionElements`, dans le fournisseur de régions).
   renderWorkbench({
-    railLeft: regionHost('page.rail-gauche'),
-    railRight: regionHost('page.rail-droite'),
     zoneLeft: regionHost('page.zone-gauche'),
     zoneRight: regionHost('page.zone-droite'),
     zoneBottom: regionHost('page.zone-bas'),

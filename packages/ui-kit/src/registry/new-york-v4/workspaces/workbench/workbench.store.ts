@@ -3,11 +3,9 @@ import { type ToolWindowAnchor } from '@egen-civitas/esm-extensions';
 import { DEFAULT_COMPARTMENT_ID } from './compartments';
 import {
   applyOpenMode,
-  applyRailMove,
   railLayoutStore,
   withoutOverrides,
   zoneForPosition,
-  type RailGroupKey,
   type RailOpenMode,
   type RailPosition,
 } from './rail-layout';
@@ -281,23 +279,6 @@ function detach(anchor: ToolWindowAnchor, id: string): boolean {
 }
 
 /**
- * Place la fenêtre d'outils `tool` dans le groupe `to` (glisser-déposer, menu du rail). `groups` est la
- * répartition visible **après** le déplacement (ordre compris). Si la fenêtre était ouverte et change de zone,
- * elle se rouvre dans sa nouvelle zone, selon son mode d'ouverture : la zone suit la position, sans que l'app
- * ait rien à faire.
- */
-export function moveToolWindow(
-  tool: MovableToolWindow,
-  to: RailPosition,
-  groups: Readonly<Record<RailGroupKey, readonly string[]>>,
-) {
-  railLayoutStore.setState(
-    applyRailMove(railLayoutStore.getState(), { id: tool.id, proposed: tool.proposed, to, groups }),
-  );
-  relocate(tool, currentOpening(tool), resolvedOpening(tool, { zone: zoneForPosition(to), mode: tool.openMode }));
-}
-
-/**
  * Règle le mode d'ouverture de la fenêtre `tool` dans les zones latérales : compartiment par défaut ou compartiment
  * séparé. Mémorisé (seule la différence avec la proposition de l'app) ; si la fenêtre est ouverte, elle se rouvre
  * aussitôt dans le nouveau mode.
@@ -322,13 +303,13 @@ export function setToolWindowOpeningZone(tool: MovableToolWindow, zone: ZoneTarg
  * Règle la zone que s'ouvre tout un groupe d'options (`null` : retire le choix). Les options qui ont un choix
  * propre le gardent. Celles qui sont ouvertes se rouvrent dans leur nouvelle zone.
  */
-export function setGroupOpeningZone(key: RailGroupKey, zone: ZoneTarget | null, tools: readonly MovableToolWindow[]) {
+export function setGroupOpeningZone(key: string, zone: ZoneTarget | null, tools: readonly MovableToolWindow[]) {
   const before = tools.map(currentOpening);
   zoneOpeningStore.setState(withGroupOpening(zoneOpeningStore.getState(), key, zone));
   tools.forEach((tool, index) => relocate(tool, before[index], resolvedOpening(tool, before[index])));
 }
 
-/** Rend à la fenêtre `tool` l'emplacement, le rang et le mode d'ouverture proposés par son app. */
+/** Rend à la fenêtre `tool` la zone et le mode d'ouverture proposés par son app (le placement est celui des régions). */
 export function restoreToolWindowPlacement(tool: MovableToolWindow) {
   const from = currentOpening(tool);
   railLayoutStore.setState(withoutOverrides(railLayoutStore.getState(), tool.id));
@@ -339,6 +320,27 @@ export function restoreToolWindowPlacement(tool: MovableToolWindow) {
 interface Opening {
   zone: ToolWindowAnchor;
   mode: RailOpenMode;
+}
+
+/**
+ * Remet chaque fenêtre ouverte dans la zone et le mode qu'elle ouvre **maintenant**. Sert quand l'arbre de régions
+ * déplace une option (glisser-déposer en mode édition, couche utilisateur) : la zone par défaut suit son groupe, et
+ * une option déjà ouverte ne doit pas rester dans l'ancienne zone.
+ */
+export function syncOpenToolWindows(tools: Iterable<MovableToolWindow & { zone: ToolWindowAnchor }>) {
+  for (const tool of tools) {
+    const state = workbenchStore.getState();
+    for (const anchor of ZONE_ANCHORS) {
+      const inCompartment = isSide(anchor) && getOpenCompartments(anchor, state).includes(tool.id);
+      if (!inCompartment && state.active[anchor] !== tool.id) continue;
+      relocate(
+        tool,
+        { zone: anchor, mode: inCompartment ? 'separate' : 'default' },
+        { zone: tool.zone, mode: tool.openMode },
+      );
+      break;
+    }
+  }
 }
 
 /** Compartiment propre seulement dans une zone latérale en mode « séparé » ; sinon compartiment par défaut. */

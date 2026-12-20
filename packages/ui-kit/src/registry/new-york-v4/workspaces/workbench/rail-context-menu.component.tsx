@@ -5,7 +5,7 @@ import { MenuDivider, MenuItem, MenuList } from '../../navigation/menu-list';
 import { Card } from '../../ui/card';
 import { buildRailGroupMenu, buildRailMenu } from './rail-menu';
 import { toolWindowTitle, type ToolWindow } from './use-tool-windows';
-import { parseRailGroupKey, type RailGroupKey, type RailSide } from './rail-layout';
+import { railSideOfRegion, type RailSide } from './rail-regions';
 import styles from './workbench.module.css';
 
 /** Rectangle de l'option qui ouvre le menu (coordonnées fenêtre). */
@@ -24,38 +24,34 @@ const VIEWPORT_MARGIN = 4;
 
 /** Ce que le menu règle : une option, ou tout un groupe d'options (clic droit sur le groupe). */
 export type RailMenuTarget =
-  | { kind: 'tool'; tool: ToolWindow }
-  | { kind: 'group'; key: RailGroupKey; label: string; tools: readonly ToolWindow[] };
+  { kind: 'tool'; tool: ToolWindow } | { kind: 'group'; key: string; label: string; tools: readonly ToolWindow[] };
 
 /**
  * Menu contextuel d'une option de rail : même panneau « glass » que le menu du profil dans la TopBar
- * (`StaggeredDropdown` en `panelOnly` + `Card variant="glass"`), positionné au point du clic. Alternative au
- * glisser-déposer (clavier, lecteurs d'écran, précision). Son contenu vient des sections de `rail-menu.ts`.
+ * (`StaggeredDropdown` en `panelOnly` + `Card variant="glass"`), positionné au point du clic. Son contenu vient des sections de `rail-menu.ts`.
  */
 export function RailContextMenu({
   target,
   anchor,
-  groups,
   onClose,
 }: {
   target: RailMenuTarget;
   anchor: RailMenuAnchor;
-  groups: Readonly<Record<RailGroupKey, readonly string[]>>;
   onClose: () => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [point, setPoint] = useState<{ x: number; y: number } | null>(null);
   const title = target.kind === 'tool' ? toolWindowTitle(target.tool) : target.label;
   const sections = useMemo(
-    () => (target.kind === 'tool' ? buildRailMenu({ tool: target.tool, groups }) : buildRailGroupMenu(target)),
-    [target, groups],
+    () => (target.kind === 'tool' ? buildRailMenu({ tool: target.tool }) : buildRailGroupMenu(target)),
+    [target],
   );
 
   // Placement : du côté de l'écran opposé au rail (rail gauche → menu à droite du bouton, rail droit → à gauche),
   // à la hauteur de l'option, puis recalage dans la fenêtre. Les tailles de mise en page ne dépendent pas de
   // l'animation d'ouverture. Le focus va au premier élément actif.
   const { top, left, right } = anchor;
-  const side: RailSide = target.kind === 'tool' ? target.tool.position.rail : (parseRailGroupKey(target.key)?.rail ?? 'left');
+  const side: RailSide = target.kind === 'tool' ? target.tool.position.rail : (railSideOfRegion(target.key) ?? 'left');
   useLayoutEffect(() => {
     const node = ref.current;
     if (!node) return;

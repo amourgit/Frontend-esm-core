@@ -1,12 +1,15 @@
 /* eslint-disable testing-library/no-node-access --
    Ces tests vérifient la structure rendue (portails, conteneurs montés hors React, classes
    et attributs DOM) : il n'existe pas de requête Testing Library équivalente. */
-import React, { useContext } from 'react';
+import React, { useContext, useMemo } from 'react';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { type AssignedExtension } from '@egen-civitas/esm-extensions';
+import type * as RealUtils from '@egen-civitas/esm-react-utils';
 import { ComponentContext, ExtensionSlot, useAssignedExtensions } from '@egen-civitas/esm-react-utils';
-import { LeftRail, RightRail } from './tool-window-rail.component';
+import { Region, RegionsProvider, configureRegionSystem, memoryRegionPersistence } from '@egen-civitas/esm-regions';
+import { RailOptionElements } from './rail-options.component';
+import { railIndexStore } from './rail-regions';
 import { ToolWindowZone } from './tool-window-zone.component';
 import {
   clampZoneSize,
@@ -20,6 +23,48 @@ import {
   workbenchStore,
 } from './workbench.store';
 import { formatToolWindowBadge, setToolWindowBadge, workbenchBadgeStore } from './workbench-badges';
+
+// Le fournisseur de régions (paquet externe) utilise le vrai react-utils, pas le mock du ui-kit : il lui faut son contexte.
+let realUtils: typeof RealUtils;
+beforeAll(async () => {
+  realUtils = await vi.importActual<typeof RealUtils>('@egen-civitas/esm-react-utils');
+});
+const componentContext = { moduleName: '@egen/test', featureName: 'test', extension: undefined } as never;
+
+const column = { layout: { mode: 'flex', direction: 'column' } } as const;
+
+/** Rails dans un vrai arbre de régions : l'ossature minimale (deux rails, deux groupes chacun) + les options. */
+function Rails() {
+  const system = useMemo(() => {
+    const instance = configureRegionSystem({ persistence: memoryRegionPersistence() });
+    instance.propose('test:rails', {
+      regions: {
+        page: { layout: { mode: 'flex', direction: 'row' } },
+        'page.rail-gauche': { parent: 'page', order: 10, ...column },
+        'page.rail-droite': { parent: 'page', order: 20, ...column },
+        'page.rail-gauche.groupe.haut': { parent: 'page.rail-gauche', order: 10, ...column },
+        'page.rail-gauche.groupe.bas': { parent: 'page.rail-gauche', order: 20, ...column },
+        'page.rail-droite.groupe.haut': { parent: 'page.rail-droite', order: 10, ...column },
+        'page.rail-droite.groupe.bas': { parent: 'page.rail-droite', order: 20, ...column },
+      },
+    });
+    return instance;
+  }, []);
+  return (
+    <realUtils.ComponentContext.Provider value={componentContext}>
+      <RegionsProvider system={system}>
+        <Region id="page" />
+        <RailOptionElements />
+      </RegionsProvider>
+    </realUtils.ComponentContext.Provider>
+  );
+}
+
+/** Libellés des boutons contenus dans une région (rail ou groupe), dans l'ordre du DOM. */
+function labels(regionId: string): Array<string | null> {
+  const region = document.querySelector(`[data-region-id='${regionId}']`);
+  return Array.from(region?.querySelectorAll('button') ?? []).map((button) => button.getAttribute('aria-label'));
+}
 
 const mounted = vi.hoisted(() => ({ apps: [] as string[] }));
 vi.mock('single-spa', () => ({ getMountedApps: () => mounted.apps }));
@@ -53,6 +98,7 @@ beforeEach(() => {
     </div>
   )) as any);
   workbenchBadgeStore.setState({}, true);
+  railIndexStore.setState({ groups: { left: [], right: [] }, groupOf: {} }, true);
   window.localStorage.clear();
   document.documentElement.removeAttribute('style');
   workbenchStore.setState(
@@ -117,60 +163,56 @@ describe('store du plan de travail', () => {
   });
 });
 
-describe('rails', () => {
-  it('rail droit : une option de la zone basse (meta.rail = right) vit en bas du rail droit, pas du gauche', () => {
+describe("rails (options dans l'arbre de régions)", () => {
+  it('rail droit : une option de la zone basse (meta.rail = right) vit dans le groupe bas du rail droit, pas du gauche', async () => {
     slots['shell-rail-bottom-slot'].push(
       extension('flash', '@egen/esm-annuaire-app', { title: 'Flash info', icon: 'Megaphone', rail: 'right' }),
     );
-    const { unmount } = render(<RightRail />);
-    const bottomRight = within(screen.getByRole('group', { name: 'Panneau inférieur' }));
-    expect(bottomRight.getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual(['Flash info']);
-    unmount();
-    render(<LeftRail />);
-    const bottomLeft = within(screen.getByRole('group', { name: 'Panneau inférieur' }));
-    expect(bottomLeft.getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual(['Terminal']);
+    render(<Rails />);
+    await screen.findByRole('button', { name: 'Flash info' });
+    expect(labels('page.rail-droite.groupe.bas')).toEqual(['Flash info']);
+    expect(labels('page.rail-gauche.groupe.bas')).toEqual(['Terminal']);
   });
 
-  it("rail gauche : seulement les fenêtres de l'app active, triées, meta invalide ignorée", () => {
-    render(<LeftRail />);
-    const side = within(screen.getByRole('group', { name: 'Panneau latéral' }));
-    expect(side.getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual(['Recherche', 'Annuaire']);
-    const bottom = within(screen.getByRole('group', { name: 'Panneau inférieur' }));
-    expect(bottom.getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual(['Terminal']);
+  it("rail gauche : seulement les fenêtres de l'app active, triées, meta invalide ignorée", async () => {
+    render(<Rails />);
+    await screen.findByRole('button', { name: 'Annuaire' });
+    expect(labels('page.rail-gauche.groupe.haut')).toEqual(['Recherche', 'Annuaire']);
+    expect(labels('page.rail-gauche.groupe.bas')).toEqual(['Terminal']);
   });
 
-  it("rail gauche : le contenu change avec l'app active", () => {
+  it("rail gauche : le contenu change avec l'app active", async () => {
     mounted.apps = ['@egen/esm-sites-app-page-0'];
-    render(<LeftRail />);
-    expect(screen.getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual(['Sites']);
+    render(<Rails />);
+    await screen.findByRole('button', { name: 'Sites' });
+    expect(labels('page.rail-gauche')).toEqual(['Sites']);
   });
 
-  it("rail gauche : une fenêtre `global` reste affichée quelle que soit l'app active", () => {
+  it("rail gauche : une fenêtre `global` reste affichée quelle que soit l'app active", async () => {
     slots['shell-rail-left-slot'].push(
       extension('annuaire-global', '@egen/esm-annuaire-app', { title: 'Annuaire global', icon: 'Users', global: true }),
     );
     mounted.apps = ['@egen/esm-sites-app-page-0'];
-    const view = render(<LeftRail />);
+    const view = render(<Rails />);
+    await screen.findByRole('button', { name: 'Annuaire global' });
     // Sans `order`, l'ordre est celui du slot : l'option globale vient après `sites-tree`.
-    expect(screen.getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual([
-      'Sites',
-      'Annuaire global',
-    ]);
+    expect(labels('page.rail-gauche')).toEqual(['Sites', 'Annuaire global']);
     mounted.apps = [];
     view.unmount();
-    render(<LeftRail />);
-    expect(screen.getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual(['Annuaire global']);
+    render(<Rails />);
+    await screen.findByRole('button', { name: 'Annuaire global' });
+    expect(labels('page.rail-gauche')).toEqual(['Annuaire global']);
   });
 
-  it("rail droit : global, indépendant de l'app active", () => {
+  it("rail droit : global, indépendant de l'app active", async () => {
     mounted.apps = [];
-    render(<RightRail />);
-    expect(screen.getByRole('button', { name: 'Notifications' })).toBeInTheDocument();
+    render(<Rails />);
+    expect(await screen.findByRole('button', { name: 'Notifications' })).toBeInTheDocument();
   });
 
-  it('un clic ouvre la zone (aria-pressed) et un second clic la referme', () => {
-    render(<LeftRail />);
-    const button = screen.getByRole('button', { name: 'Annuaire' });
+  it('un clic ouvre la zone (aria-pressed) et un second clic la referme', async () => {
+    render(<Rails />);
+    const button = await screen.findByRole('button', { name: 'Annuaire' });
     expect(button).toHaveAttribute('aria-pressed', 'false');
     fireEvent.click(button);
     expect(button).toHaveAttribute('aria-pressed', 'true');
@@ -179,15 +221,36 @@ describe('rails', () => {
     expect(button).toHaveAttribute('aria-pressed', 'false');
   });
 
-  it('un bouton du groupe bas charge la zone basse, pas la zone gauche', () => {
-    render(<LeftRail />);
-    fireEvent.click(screen.getByRole('button', { name: 'Terminal' }));
+  it('un bouton du groupe bas charge la zone basse, pas la zone gauche', async () => {
+    render(<Rails />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Terminal' }));
     expect(workbenchStore.getState().active).toEqual({ left: null, right: null, bottom: 'terminal' });
   });
 
-  it("affiche l'initiale du titre quand l'icône est inconnue ou absente", () => {
-    render(<RightRail />);
-    expect(screen.getByRole('button', { name: 'Notifications' })).toHaveTextContent('N');
+  it('une option qui déclare meta.opening ouvre cette zone, quel que soit son rail', async () => {
+    slots['shell-rail-left-slot'].push(
+      extension('annuaire-droite', '@egen/esm-annuaire-app', { title: 'Vers la droite', opening: { zone: 'right' } }),
+    );
+    render(<Rails />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Vers la droite' }));
+    expect(labels('page.rail-gauche.groupe.haut')).toContain('Vers la droite');
+    expect(workbenchStore.getState().active).toEqual({ left: null, right: 'annuaire-droite', bottom: null });
+  });
+
+  it("meta.group range l'option dans une région de groupe nommée, créée si personne ne l'a déclarée", async () => {
+    slots['shell-rail-left-slot'].push(
+      extension('annuaire-outils', '@egen/esm-annuaire-app', { title: 'Outils', group: 'outils' }),
+    );
+    render(<Rails />);
+    await screen.findByRole('button', { name: 'Outils' });
+    expect(labels('page.rail-gauche.groupe.outils')).toEqual(['Outils']);
+    expect(railIndexStore.getState().groups.left).toContain('page.rail-gauche.groupe.outils');
+    expect(railIndexStore.getState().groupOf['annuaire-outils']).toBe('page.rail-gauche.groupe.outils');
+  });
+
+  it("affiche l'initiale du titre quand l'icône est inconnue ou absente", async () => {
+    render(<Rails />);
+    expect(await screen.findByRole('button', { name: 'Notifications' })).toHaveTextContent('N');
   });
 });
 
@@ -317,7 +380,7 @@ describe('poignée de redimensionnement', () => {
 
 describe('pastilles des boutons de rail', () => {
   it("affiche la pastille publiée pour une fenêtre d'outils et la retire à 0", () => {
-    render(<RightRail />);
+    render(<Rails />);
     expect(screen.queryByTestId('workbench-badge-notifications')).not.toBeInTheDocument();
     act(() => setToolWindowBadge('notifications', 3));
     expect(screen.getByTestId('workbench-badge-notifications')).toHaveTextContent(/^3$/);
@@ -407,7 +470,7 @@ describe('icône personnalisée de rail (apps distantes)', () => {
       extension('remote-ok', '@remote/app', { title: 'Remote', iconUrl: 'https://cdn.example.org/a.svg' }),
       extension('remote-bad', '@remote/app', { title: 'Bad', iconUrl: 'javascript:alert(1)' }),
     ];
-    render(<RightRail />);
+    render(<Rails />);
     // meta invalide (iconUrl dangereuse) : l'entrée n'est pas affichée du tout
     expect(
       screen.getByRole('button', { name: 'Remote' }).querySelector('span[style*="--egen-rail-icon"]'),
@@ -433,7 +496,7 @@ describe('compartiments verticaux des zones latérales', () => {
     Array.from(screen.getByTestId('workbench-zone-right').querySelectorAll('section[data-compartment]'));
 
   it("un compartiment propre s'ouvre sans toucher au compartiment par défaut", () => {
-    render(<RightRail />);
+    render(<Rails />);
     fireEvent.click(screen.getByRole('button', { name: 'Discussion' }));
     expect(workbenchStore.getState().compartments.right).toEqual(['chat']);
     expect(workbenchStore.getState().active.right).toBeNull();

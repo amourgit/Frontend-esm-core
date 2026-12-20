@@ -14,15 +14,17 @@ import {
 import { buildRailGroupMenu, buildRailMenu } from './rail-menu';
 import { setGroupOpeningZone, setToolWindowOpeningZone, workbenchStore } from './workbench.store';
 import { railLayoutStore } from './rail-layout';
+import { indexRails, isRailGroupRegion } from './rail-regions';
 
-const layout = { placements: {}, modes: {}, order: {} };
+const layout = { modes: {} };
+const TOP = 'page.rail-gauche.groupe.haut';
 const declare = (name: string, meta: Record<string, unknown> = {}) => ({
   name,
   moduleName: '@egen/test',
   meta: { title: name, ...meta },
 });
 
-describe("ouverture de zones (système distinct des régions et du placement)", () => {
+describe('ouverture de zones (système distinct des régions et du placement)', () => {
   beforeEach(() => {
     resetZoneOpening();
     window.localStorage.clear();
@@ -67,12 +69,12 @@ describe("ouverture de zones (système distinct des régions et du placement)", 
   it("ordre : choix pour l'option > choix pour le groupe > déclaration de l'app > position", () => {
     const base = {
       id: 'a',
-      position: { rail: 'left', group: 'top' } as const,
-      groupKey: 'left:top' as const,
+      position: { rail: 'left', group: 'haut' } as const,
+      groupId: TOP,
       proposal: { zone: 'right' as const },
     };
     expect(resolveOpening({ ...base, opening: emptyZoneOpening() })).toEqual({ zone: 'right', source: 'declared' });
-    const grouped = withGroupOpening(emptyZoneOpening(), 'left:top', 'bottom');
+    const grouped = withGroupOpening(emptyZoneOpening(), TOP, 'bottom');
     expect(resolveOpening({ ...base, opening: grouped })).toEqual({ zone: 'bottom', source: 'group' });
     const own = withOptionOpening(grouped, 'a', 'left');
     expect(resolveOpening({ ...base, opening: own })).toEqual({ zone: 'left', source: 'option' });
@@ -82,33 +84,80 @@ describe("ouverture de zones (système distinct des régions et du placement)", 
     });
   });
 
-  it('un choix de groupe ne touche que les options de ce groupe', () => {
-    const opening = withGroupOpening(emptyZoneOpening(), 'left:top', 'right');
+  it('un choix de groupe ne touche que les options de ce groupe (région `groupe.*`)', () => {
+    const outils = 'page.rail-gauche.groupe.outils';
+    const opening = withGroupOpening(emptyZoneOpening(), TOP, 'right');
+    const index = { groups: { left: [TOP, outils], right: [] }, groupOf: { a: TOP, b: TOP, d: outils } };
     const { tools } = buildToolWindows(
-      { left: [declare('a'), declare('b')], right: [declare('c')], bottom: [] },
+      { left: [declare('a'), declare('b'), declare('d')], right: [], bottom: [] },
       layout,
       undefined,
       opening,
+      index,
     );
-    expect(tools.get('a')!.zone).toBe('right');
+    expect(tools.get('a')).toMatchObject({ zone: 'right', zoneSource: 'group', groupId: TOP });
     expect(tools.get('b')!.zone).toBe('right');
-    expect(tools.get('c')!.zone).toBe('right');
-    const other = buildToolWindows({ left: [declare('a')], right: [], bottom: [declare('z')] }, layout, undefined, opening);
-    expect(other.tools.get('z')!.zone).toBe('bottom');
+    expect(tools.get('d')).toMatchObject({ zone: 'left', zoneSource: 'position' });
+  });
+
+  it("l'option suit la région où l'arbre la place : groupe du bas → zone basse", () => {
+    const bas = 'page.rail-gauche.groupe.bas';
+    const { tools } = buildToolWindows(
+      { left: [declare('a')], right: [], bottom: [] },
+      layout,
+      undefined,
+      emptyZoneOpening(),
+      { groups: { left: [bas], right: [] }, groupOf: { a: bas } },
+    );
+    expect(tools.get('a')).toMatchObject({ zone: 'bottom', position: { rail: 'left', group: 'bas' } });
+  });
+
+  it("l'index lit l'arbre : groupes `groupe.*` des rails et groupe de chaque option", () => {
+    const index = indexRails([
+      {
+        kind: 'region',
+        id: 'page.rail-gauche',
+        parent: 'page',
+        children: [
+          {
+            kind: 'region',
+            id: TOP,
+            parent: 'page.rail-gauche',
+            children: [{ kind: 'element', id: 'rail.option.a', parent: TOP }],
+          },
+          {
+            kind: 'region',
+            id: 'page.rail-gauche.autre',
+            parent: 'page.rail-gauche',
+            children: [{ kind: 'element', id: 'rail.option.x', parent: 'page.rail-gauche.autre' }],
+          },
+        ],
+      },
+      { kind: 'region', id: 'page.zone-gauche.groupe.z', parent: 'page' },
+    ]);
+    expect(index.groups).toEqual({ left: [TOP], right: [] });
+    expect(index.groupOf).toEqual({ a: TOP });
+    expect(isRailGroupRegion('page.rail-droite.groupe.ia')).toBe(true);
+    expect(isRailGroupRegion('page.rail-droite.groupes')).toBe(false);
+    expect(isRailGroupRegion('page.haut.groupe.x')).toBe(false);
   });
 
   it('retirer un choix rend la valeur précédente', () => {
     const set = withOptionOpening(emptyZoneOpening(), 'a', 'bottom');
     expect(withOptionOpening(set, 'a', null)).toEqual(emptyZoneOpening());
-    expect(withGroupOpening(withGroupOpening(emptyZoneOpening(), 'left:top', 'left'), 'left:top', null)).toEqual(
-      emptyZoneOpening(),
-    );
+    expect(withGroupOpening(withGroupOpening(emptyZoneOpening(), TOP, 'left'), TOP, null)).toEqual(emptyZoneOpening());
   });
 
   it('relit un état mémorisé en écartant le invalide', () => {
-    expect(parseZoneOpening({ version: 1, options: { a: 'right', b: 'nord' }, groups: { 'left:top': 'bottom', x: 'left' } })).toEqual({
+    expect(
+      parseZoneOpening({
+        version: 1,
+        options: { a: 'right', b: 'nord' },
+        groups: { [TOP]: 'bottom', x: 'left', 'left:top': 'right' },
+      }),
+    ).toEqual({
       options: { a: 'right' },
-      groups: { 'left:top': 'bottom' },
+      groups: { [TOP]: 'bottom' },
     });
     expect(parseZoneOpening({ version: 99, options: { a: 'right' } })).toEqual(emptyZoneOpening());
     expect(parseZoneOpening(null)).toEqual(emptyZoneOpening());
@@ -121,28 +170,34 @@ describe("ouverture de zones (système distinct des régions et du placement)", 
   it('menus : une section par option, une pour le groupe, cochées selon le choix', () => {
     const { tools } = buildToolWindows({ left: [declare('a')], right: [], bottom: [] }, layout);
     const tool = tools.get('a')!;
-    const groups = { 'left:top': ['a'], 'left:bottom': [], 'right:top': [], 'right:bottom': [] };
-    const section = buildRailMenu({ tool, groups }).find((s) => s.id === 'opening-zone')!;
+    const section = buildRailMenu({ tool }).find((s) => s.id === 'opening-zone')!;
     expect(section.items.map((i) => i.id)).toEqual(['zone:auto', 'zone:left', 'zone:right', 'zone:bottom']);
     expect(section.items.find((i) => i.checked)!.id).toBe('zone:auto');
-    zoneOpeningStore.setState(withGroupOpening(emptyZoneOpening(), 'left:top', 'right'));
-    const group = buildRailGroupMenu({ key: 'left:top', tools: [tool] })[0];
+    zoneOpeningStore.setState(withGroupOpening(emptyZoneOpening(), TOP, 'right'));
+    const group = buildRailGroupMenu({ key: TOP, tools: [tool] })[0];
     expect(group.items.find((i) => i.checked)!.id).toBe('zone:right');
   });
 
   it('actions : une option ouverte se rouvre dans sa nouvelle zone, et un groupe aussi', () => {
-    railLayoutStore.setState({ placements: {}, modes: {}, order: {} }, true);
+    railLayoutStore.setState({ modes: {} }, true);
     workbenchStore.setState({ active: { left: 'a', right: null, bottom: null } });
-    const movable = { id: 'a', proposed: { rail: 'left', group: 'top' }, position: { rail: 'left', group: 'top' }, proposedMode: 'default', openMode: 'default', zone: 'left' } as const;
+    const movable = {
+      id: 'a',
+      proposed: { rail: 'left', group: 'haut' },
+      position: { rail: 'left', group: 'haut' },
+      proposedMode: 'default',
+      openMode: 'default',
+      zone: 'left',
+    } as const;
     setToolWindowOpeningZone(movable, 'bottom');
     expect(zoneOpeningStore.getState().options.a).toBe('bottom');
     expect(workbenchStore.getState().active).toMatchObject({ left: null, bottom: 'a' });
     setToolWindowOpeningZone({ ...movable, zone: 'bottom' }, null);
     expect(zoneOpeningStore.getState().options.a).toBeUndefined();
-    setGroupOpeningZone('left:top', 'right', []);
-    expect(zoneOpeningStore.getState().groups['left:top']).toBe('right');
-    setGroupOpeningZone('left:top', null, []);
-    expect(zoneOpeningStore.getState().groups['left:top']).toBeUndefined();
+    setGroupOpeningZone(TOP, 'right', []);
+    expect(zoneOpeningStore.getState().groups[TOP]).toBe('right');
+    setGroupOpeningZone(TOP, null, []);
+    expect(zoneOpeningStore.getState().groups[TOP]).toBeUndefined();
     expect(resolveToolWindow('a')).toBeUndefined();
   });
 });

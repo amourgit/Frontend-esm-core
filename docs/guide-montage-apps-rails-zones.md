@@ -17,24 +17,26 @@ Le rail qui porte une option et la zone qu'elle ouvre sont indépendants. Sans c
 `"meta": { "title": "Annuaire", "opening": { "zone": "right", "mode": "separate" } }`. L'utilisateur le change par clic
 droit sur l'option, ou sur son groupe (« S'ouvre dans »). Voir `docs/SUIVI-OUVERTURE-ZONES.md`.
 
-## Groupes du rail : `meta.group`
+## Groupes du rail : régions `groupe.*`
 
-Un rail n'a plus que deux groupes imposés : `meta.group` range l'option dans un groupe nommé (`"group": "outils"`), créé dès
-qu'une option s'y range. `registerRailGroup({ rail, id, label, anchor, order })` le nomme et choisit sa place dans le rail.
-Voir `docs/SUIVI-OUVERTURE-ZONES.md` (section 4).
+Les rails sont des régions (`page.rail-gauche`, `page.rail-droite`) et leurs groupes aussi : une région dont l'id contient
+`groupe.<nom>`. `haut` et `bas` existent par défaut. `meta.group` range l'option dans un groupe nommé
+(`"group": "outils"` → `page.rail-gauche.groupe.outils`, créé s'il n'existe pas). Une app peut déclarer ses propres groupes
+dans la clé `regions` de son `routes.json`. Placement et déplacement : moteur de régions (mode édition). Voir
+`docs/SUIVI-OUVERTURE-ZONES.md`.
 
 ## L'app propose, l'utilisateur dispose
 
-La déclaration d'une option (slot + `meta.rail` + `meta.order`) n'est plus un emplacement absolu : c'est une **proposition**. À chaud, l'utilisateur déplace l'option par **glisser-déposer** (dans le même rail, haut ↔ bas, ou vers l'autre rail) ou par le **menu contextuel** du bouton (clic droit / Maj+F10 : « Déplacer vers », « Ouverture » (zone par défaut / compartiment séparé), « Position d'origine » (emplacement, rang et mode proposés par l'app), « Tout réinitialiser ». Le menu utilise le panneau « glass » du menu du profil (`StaggeredDropdown` + `Card variant="glass"`)).
+La déclaration d'une option (slot + `meta.rail` + `meta.group` + `meta.order`) est une **proposition** : l'option est un élément de l'arbre de régions, rangé par défaut dans la région de son groupe. À chaud, l'utilisateur la déplace par le **glisser-déposer du moteur de régions** (mode édition), vers un autre groupe ou un autre rail ; l'app n'a rien à faire.
 
 - Sans `meta.opening` ni choix de l'utilisateur, la zone ouverte découle de la **position courante** : groupe haut → zone du même côté, groupe bas → zone basse. Une option ouverte qui change de zone s'y rouvre, selon son mode d'ouverture.
 - **Mode d'ouverture** (zones latérales) : dans le compartiment **par défaut** de la zone (une option à la fois) ou dans un compartiment **séparé** (empilé, ouvert indépendamment). `meta.compartment` (`'default'` ou objet de hauteurs) le *propose* ; le menu contextuel (« Ouverture ») le règle pour chaque option, quel que soit son emplacement, et le choix est mémorisé. Séparé sans hauteurs déclarées : hauteurs par défaut. Sans effet dans la zone basse ; le choix est conservé si l'option y passe puis revient sur un côté.
 - Le contenu reste rendu par le slot déclaré : l'app n'a rien à modifier. `openToolWindow(ancre, id)` ouvre la zone réelle de l'option ; l'ancre passée n'est qu'un repli.
-- Dans chaque groupe, les options en zone par défaut sont rangées d'abord, celles en compartiment séparé juste dessous, séparées par une fine ligne qui se trace à l'apparition ; les boutons glissent vers leur nouvelle place en temps réel quand le mode change (pas pendant un glisser-déposer ; désactivé si `prefers-reduced-motion`).
+- Dans une zone latérale, les options en compartiment séparé s'empilent à côté du compartiment par défaut, chacune ouverte indépendamment. Le clic droit sur une option ouvre son menu (zone ouverte, mode d'ouverture, retour aux réglages de l'app), en mode édition.
 - Le menu contextuel s'ouvre à la hauteur de l'option, décalé du rail, du côté opposé à celui-ci.
 - La visibilité suit la déclaration (rail droit = global ; sinon app active ou `meta.global`), quel que soit l'emplacement choisi.
-- Le menu est composé de sections (`rail-menu.ts`, `registerRailMenuSection` pour en ajouter). Seules les surcharges (emplacements, modes d'ouverture, ordres) sont mémorisées (`localStorage`, clé `egen-workbench-rail-layout`, versionnée) : une nouvelle app arrive à l'emplacement qu'elle propose, et la place des options d'apps non montées est conservée.
-- Code : `rail-layout.ts` (modèle pur + store), `rail-menu.ts` (sections du menu), `use-tool-windows.ts` (résolution), `tool-window-rail.component.tsx` (`@dnd-kit`, un seul contexte pour les deux rails via portails), `workbench.store.ts` (`moveToolWindow`, `setToolWindowOpenMode`, `restoreToolWindowPlacement`).
+- Le menu est composé de sections (`rail-menu.ts`, `registerRailMenuSection` pour en ajouter). Seules les surcharges d'ouverture sont mémorisées (`localStorage`, `egen-workbench-rail-layout` pour les modes, `egen-workbench-zone-opening` pour les zones, versionnés) : une nouvelle option apparaît sans réglage.
+- Code : `rail-regions.ts` (index de l'arbre), `rail-options.component.tsx` (options = éléments de régions, menus), `rail-layout.ts` (modes d'ouverture), `rail-menu.ts` (sections du menu), `use-tool-windows.ts` (résolution), `zone-opening.ts` (zones ouvertes), `workbench.store.ts` (actions).
 
 Règles :
 

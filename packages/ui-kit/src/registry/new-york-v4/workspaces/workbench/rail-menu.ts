@@ -1,17 +1,6 @@
 import type { ToolWindow } from './use-tool-windows';
-import { arrangeRailGroups, railGroupLabel, railGroupsStore } from './rail-groups';
+import { resetRailLayout } from './rail-layout';
 import {
-  isSameRailPosition,
-  parseRailGroupKey,
-  railGroupKey,
-  zoneForPosition,
-  RAIL_GROUP_KEYS,
-  resetRailLayout,
-  type RailGroupKey,
-  type RailPosition,
-} from './rail-layout';
-import {
-  moveToolWindow,
   restoreToolWindowPlacement,
   setGroupOpeningZone,
   setToolWindowOpenMode,
@@ -47,43 +36,9 @@ export interface RailMenuSection {
 
 export interface RailMenuContext {
   tool: ToolWindow;
-  /** Répartition visible actuelle des rails (ids). */
-  groups: Readonly<Record<RailGroupKey, readonly string[]>>;
 }
 
 export type RailMenuSectionProvider = (context: RailMenuContext) => RailMenuSection | null;
-
-/** Groupes où l'option peut aller : les quatre par défaut et tous ceux qui existent (déclarés ou nommés par une app). */
-function moveTargets(groups: Readonly<Record<RailGroupKey, readonly string[]>>) {
-  const declared = railGroupsStore.getState().declared;
-  const keys = new Set<RailGroupKey>([...RAIL_GROUP_KEYS, ...(Object.keys(groups) as RailGroupKey[])]);
-  return (['left', 'right'] as const).flatMap((side) => {
-    const { start, end } = arrangeRailGroups([...keys], side, declared);
-    return [...start, ...end].map((key) => {
-      const position = parseRailGroupKey(key)!;
-      return { position, label: railGroupLabel(key, declared), hint: ZONE_LABELS[zoneForPosition(position)].toLowerCase() };
-    });
-  });
-}
-
-/** Emplacement : où l'option apparaît (dans quel groupe de quel rail). */
-export const placementSection: RailMenuSectionProvider = ({ tool, groups }) => ({
-  id: 'placement',
-  label: 'Déplacer vers',
-  items: moveTargets(groups).map(({ position, label, hint }) => ({
-    id: `move:${railGroupKey(position)}`,
-    label,
-    hint,
-    disabled: isSameRailPosition(position, tool.position),
-    run: () => {
-      const to = railGroupKey(position);
-      const next = {} as Record<RailGroupKey, readonly string[]>;
-      for (const key of Object.keys(groups) as RailGroupKey[]) next[key] = groups[key].filter((id) => id !== tool.id);
-      next[to] = [...(next[to] ?? []), tool.id];
-      moveToolWindow(tool, position, next);
-    },
-  })),
-});
 
 /** Ouverture de la zone : compartiment par défaut ou compartiment séparé (zones latérales uniquement). */
 export const openModeSection: RailMenuSectionProvider = ({ tool }) => {
@@ -106,7 +61,11 @@ export const openModeSection: RailMenuSectionProvider = ({ tool }) => {
 };
 
 /** Choix radio « automatique + une entrée par zone », partagé par l'option et le groupe. */
-function zoneChoices(current: ZoneTarget | null, autoHint: string | undefined, choose: (zone: ZoneTarget | null) => void) {
+function zoneChoices(
+  current: ZoneTarget | null,
+  autoHint: string | undefined,
+  choose: (zone: ZoneTarget | null) => void,
+) {
   return [
     { id: 'zone:auto', label: 'Automatique', hint: autoHint, checked: current === null, run: () => choose(null) },
     ...ZONE_TARGETS.map((zone) => ({
@@ -133,7 +92,8 @@ export const openingZoneSection: RailMenuSectionProvider = ({ tool }) => ({
 
 /** Menu d'un groupe d'options : la zone s'applique à toutes celles du groupe qui n'ont pas de choix propre. */
 export interface RailGroupMenuContext {
-  key: RailGroupKey;
+  /** Id de la région `groupe.*` (`page.rail-gauche.groupe.haut`). */
+  key: string;
   tools: readonly ToolWindow[];
 }
 
@@ -153,16 +113,20 @@ export function buildRailGroupMenu({ key, tools }: RailGroupMenuContext): RailMe
 export const resetSection: RailMenuSectionProvider = ({ tool }) => ({
   id: 'reset',
   items: [
-    { id: 'restore', label: "Position d'origine", hint: "celle de l'app", run: () => restoreToolWindowPlacement(tool) },
-    { id: 'reset-all', label: 'Tout réinitialiser', hint: 'tous les rails', run: () => {
-          resetRailLayout();
-          resetZoneOpening();
-        },
+    { id: 'restore', label: "Réglages d'origine", hint: "ceux de l'app", run: () => restoreToolWindowPlacement(tool) },
+    {
+      id: 'reset-all',
+      label: 'Tout réinitialiser',
+      hint: 'toutes les options',
+      run: () => {
+        resetRailLayout();
+        resetZoneOpening();
       },
+    },
   ],
 });
 
-const providers: RailMenuSectionProvider[] = [placementSection, openingZoneSection, openModeSection, resetSection];
+const providers: RailMenuSectionProvider[] = [openingZoneSection, openModeSection, resetSection];
 
 /**
  * Ajoute une section au menu (avant la section de réinitialisation, qui reste en dernier). Retourne la fonction

@@ -1,6 +1,5 @@
 export * from '../../lib/active-app-modules';
 export * from './use-tool-windows';
-export * from './tool-window-rail.component';
 export * from './tool-window-zone.component';
 export * from './tool-window-header.component';
 export * from './splitter.component';
@@ -12,4 +11,5 @@ export * from './section-nav-panel.component';
 export * from './compartments';
 export * from './rail-layout';
 export * from './zone-opening';
-export * from './rail-groups';
+export * from './rail-regions';
+export { RailOptionElements } from './rail-options.component';

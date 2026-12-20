@@ -1,20 +1,13 @@
 import { getGlobalStore } from '@egen-civitas/esm-state';
 import type { ToolWindowAnchor } from '@egen-civitas/esm-extensions';
-import {
-  isRailOpenMode,
-  zoneForPosition,
-  type RailGroupKey,
-  type RailOpenMode,
-  type RailPosition,
-  parseRailGroupKey,
-} from './rail-layout';
+import { isRailOpenMode, zoneForPosition, type RailOpenMode, type RailPosition } from './rail-layout';
+import { isRailGroupRegion } from './rail-regions';
 
 /**
  * Ouverture de zones : **dans quelle zone** une option (ou un groupe d'options) s'ouvre.
  *
- * Ce système est volontairement séparé de deux autres, qu'il ne faut pas confondre :
- * - les **régions** (`page.rail-gauche`, …) décident OÙ les options et leurs groupes sont placés ;
- * - le **placement** (`rail-layout.ts`) mémorise le rang et le groupe choisis par l'utilisateur.
+ * Ce système est volontairement séparé des **régions** (`page.rail-gauche`, …), qui décident OÙ les options et leurs
+ * groupes sont placés et les déplacent (`rail-regions.ts`). Un groupe est ici une région `groupe.*` d'un rail.
  *
  * Ici, on configure uniquement la **cible** d'ouverture, librement croisée : une option du rail gauche peut ouvrir
  * la zone droite, une option du rail droit la zone basse, etc. Aucune zone n'est codée en dur dans une option.
@@ -65,7 +58,8 @@ export interface ZoneOpeningState {
   /** Zone choisie par l'utilisateur pour une option (id d'option). */
   options: Record<string, ZoneTarget>;
   /** Zone choisie par l'utilisateur pour tout un groupe. */
-  groups: Partial<Record<RailGroupKey, ZoneTarget>>;
+  /** Zone choisie par l'utilisateur pour tout un groupe (id de la région `groupe.*`). */
+  groups: Record<string, ZoneTarget>;
 }
 
 export type OpeningSource = 'option' | 'group' | 'declared' | 'position';
@@ -78,14 +72,15 @@ export function emptyZoneOpening(): ZoneOpeningState {
 export function resolveOpening(input: {
   id: string;
   position: RailPosition;
-  groupKey: RailGroupKey;
+  /** Région de groupe où se trouve l'option, ou `null`. */
+  groupId: string | null;
   proposal?: OpeningProposal;
   opening: ZoneOpeningState;
 }): { zone: ZoneTarget; source: OpeningSource } {
-  const { id, position, groupKey, proposal, opening } = input;
+  const { id, position, groupId, proposal, opening } = input;
   const own = opening.options[id];
   if (own) return { zone: own, source: 'option' };
-  const group = opening.groups[groupKey];
+  const group = groupId ? opening.groups[groupId] : undefined;
   if (group) return { zone: group, source: 'group' };
   if (proposal) return { zone: proposal.zone, source: 'declared' };
   return { zone: zoneForPosition(position), source: 'position' };
@@ -100,11 +95,7 @@ export function withOptionOpening(state: ZoneOpeningState, id: string, zone: Zon
 }
 
 /** Nouveau choix pour un groupe ; `zone === null` le retire. */
-export function withGroupOpening(
-  state: ZoneOpeningState,
-  key: RailGroupKey,
-  zone: ZoneTarget | null,
-): ZoneOpeningState {
+export function withGroupOpening(state: ZoneOpeningState, key: string, zone: ZoneTarget | null): ZoneOpeningState {
   const groups = { ...state.groups };
   if (zone === null) delete groups[key];
   else groups[key] = zone;
@@ -125,7 +116,7 @@ export function parseZoneOpening(raw: unknown): ZoneOpeningState {
   }
   if (groups && typeof groups === 'object') {
     for (const [key, zone] of Object.entries(groups as Record<string, unknown>)) {
-      if (parseRailGroupKey(key) && isZoneTarget(zone)) state.groups[key as RailGroupKey] = zone;
+      if (isRailGroupRegion(key) && isZoneTarget(zone)) state.groups[key] = zone;
     }
   }
   return state;

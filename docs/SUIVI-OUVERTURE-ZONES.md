@@ -1,8 +1,8 @@
-# Suivi — Ouverture de zones libre (rails × zones), séparée des régions
+# Suivi — Ouverture de zones libre (rails × zones), rails dans les régions
 
-> **Point de reprise** : **O1 faite** (ouverture de zones) et **O2a faite** (groupes de rail libres et nommés). Reste
-> **O2b** (rendre les options et groupes du rail par l'arbre de régions). Mettre ce fichier à jour à CHAQUE étape
-> terminée avant de pousser.
+> **Point de reprise** : **O1** (ouverture de zones libre), **O2a** (groupes nommés) et **O2b** (rails rendus par l'arbre de
+> régions) sont faits. Le glisser-déposer et le déplacement des options et des groupes sont ceux du moteur de régions
+> (mode édition) : ils ne se refont jamais dans les rails. Mettre ce fichier à jour à CHAQUE étape terminée avant de pousser.
 
 ## 1. Demande (Kim, 19/12/2026)
 
@@ -16,53 +16,52 @@ l'arbre global. Les rails et les zones suivent la même voie :
 3. Une option qui ne fait que naviguer vers une page n'ouvre aucune zone.
 4. Configuration par clic droit, sur une option ou sur un groupe d'options.
 
-## 2. Les trois systèmes à ne pas confondre
+## 2. Qui fait quoi
 
 | Système | Répond à | Où |
 | --- | --- | --- |
-| **Régions** (framework `esm-regions`, arbre `page.*`) | où sont placés les options, les groupes, les zones | `docs/SUIVI-SHELL-REGIONS.md` |
-| **Placement** des options | quel rang, quel groupe a choisi l'utilisateur | `workbench/rail-layout.ts` |
-| **Ouverture de zones** (ce document) | quelle zone s'ouvre au clic | `workbench/zone-opening.ts` |
+| **Régions** (framework `esm-regions`, arbre `page.*`) | où sont placés et déplacés les options, les groupes et les zones ; glisser-déposer | `docs/SUIVI-SHELL-REGIONS.md` |
+| **Rails** (`workbench/rail-regions.ts`, `rail-options.component.tsx`) | **indexent** l'arbre : options (éléments) et groupes (régions `groupe.*`) | ui-kit |
+| **Ouverture de zones** (`workbench/zone-opening.ts`) | quelle zone s'ouvre au clic, pour une option ou un groupe | ui-kit |
 
-## 3. Ce que fait O1 (fait)
+## 3. Les rails dans l'arbre (O2b, fait)
 
-- **Configuration déclarée** : `meta.opening: { zone: 'left' | 'right' | 'bottom', mode?: 'default' | 'separate' }` dans le
-  `routes.json` de l'option (contrat : framework `esm-extensions`, `TOOL-WINDOWS.md`). Absente → comportement d'avant.
-- **Choix de l'utilisateur** : clic droit sur une option (section « S'ouvre dans » : Automatique, Zone gauche, Zone droite,
-  Zone basse) ou clic droit sur un groupe (« Le groupe ouvre dans »). Mémorisé (`egen-workbench-zone-opening`, versionné,
-  seulement les écarts) ; « Tout réinitialiser » l'efface aussi.
-- **Ordre de résolution** (`resolveOpening`) : choix pour l'option > choix pour le groupe > `meta.opening` > position dans
-  le rail (compatibilité). `ToolWindow.zone`, `zoneSource` et `zoneOverride` l'exposent.
-- **Table zone → région** : `ZONE_REGION_IDS` (`page.zone-gauche`, `page.zone-droite`, `page.zone-bas`), en configuration.
-- Une option ouverte qui change de zone s'y rouvre aussitôt (compartiment par défaut ou séparé selon son mode).
-- Code : `zone-opening.ts` (modèle pur + store), `use-tool-windows.ts` (résolution), `workbench.store.ts`
-  (`setToolWindowOpeningZone`, `setGroupOpeningZone`), `rail-menu.ts` (sections), `rail-context-menu.component.tsx`
-  (cible option ou groupe), `tool-window-rail.component.tsx` (clic droit sur le groupe). Tests : `zone-opening.test.ts`.
-- Le compartiment séparé se décide désormais d'après la zone **résolue** (`tool.compartment`), plus d'après le groupe.
+- Chaque option de rail est un **élément** de l'arbre (`rail.option.<id>`), posé par `RailOptionElements` dans le fournisseur
+  de régions du shell (`regions-root`). Son parent par défaut est la région de son groupe : `page.rail-gauche.groupe.haut`
+  (slots de rail) ou `…groupe.bas` (slot de zone basse), ou `…groupe.<nom>` avec `meta.group`.
+- **Groupes** : toute région de `page.rail-gauche` / `page.rail-droite` dont l'id contient un segment `groupe.<nom>`. Deux
+  existent par défaut par rail (`esm-layout-app`, `routes.json`). Une app en déclare d'autres comme n'importe quelle région
+  (clé `regions` de son `routes.json`) ; si une option référence un groupe que personne n'a déclaré, une proposition de rang bas
+  le crée sous le rail. Les groupes se placent où l'on veut dans l'arbre ; le moteur gère leur mise en page (`size.grow`
+  pousse le groupe du bas).
+- **Déplacement** : en mode édition, le moteur de régions déplace options et groupes. Une option déjà ouverte suit sa zone
+  (`syncOpenToolWindows`).
+- **Index** (`indexRails`, publié dans `railIndexStore` par `RailIndexer`) : groupes par côté et groupe de chaque option.
+  Lisible hors de l'arbre React (les zones sont dans d'autres racines).
+- **Option** : clic droit (mode édition) → « S'ouvre dans » (Automatique, Zone gauche, droite, basse), mode d'ouverture, retour
+  aux réglages de l'app. **Groupe** : clic droit sur le groupe, hors d'un bouton → « Le groupe ouvre dans ».
+- Plus de « Déplacer vers » ni de glisser-déposer propre aux rails : supprimés (régions).
 
-## 4. O2a : groupes de rail libres (fait)
+## 4. Ouverture de zones (O1)
 
-- `RailGroup` n'est plus `'top' | 'bottom'` mais un nom libre (lettres, chiffres, tirets). `top` et `bottom` existent toujours
-  et gardent leur comportement ; tout autre groupe existe dès qu'une option s'y range ou qu'il est déclaré.
-- **Rangement** : `meta.group` dans le `routes.json` (contrat : framework `esm-extensions`). L'option va dans ce groupe du
-  rail de son slot (`rail` pour le slot de zone basse).
-- **Déclaration** : `registerRailGroup({ rail, id, label?, anchor?: 'start' | 'end', order? })` (`rail-groups.ts`) nomme un
-  groupe, le place avant (`start`) ou après (`end`) l'espace libre du rail, et le fait exister sans option.
-- **Utilisateur** : le glisser-déposer, « Déplacer vers » et le clic droit sur un groupe couvrent tous les groupes existants ;
-  placement, ordre et ouverture mémorisés par clé `côté:groupe` (relecture tolérante, même version de stockage).
-- La zone ouverte reste indépendante du groupe (section 3) : un groupe libre ouvre par défaut la zone de son côté.
-- Le compartiment séparé se décide sur la zone résolue. Pendant un glisser, l'aperçu de séparation utilise la position
-  de départ de l'option.
+- **Déclaré** : `meta.opening: { zone: 'left' | 'right' | 'bottom', mode?: 'default' | 'separate' }` (contrat : framework
+  `esm-extensions`, `TOOL-WINDOWS.md`). Une option qui navigue seulement vers une page n'en déclare pas.
+- **Choix de l'utilisateur** : mémorisé (`egen-workbench-zone-opening`, seulement les écarts) ; les groupes sont désignés par l'id
+  de leur région. « Tout réinitialiser » l'efface.
+- **Ordre de résolution** (`resolveOpening`) : choix pour l'option > choix pour le groupe > `meta.opening` > position (groupe
+  `bas` → zone basse, sinon la zone du côté). `ToolWindow.zone`, `zoneSource`, `zoneOverride`, `groupId` l'exposent.
+- **Table zone → région** : `ZONE_REGION_IDS` (`page.zone-gauche`, `page.zone-droite`, `page.zone-bas`).
+- Le compartiment séparé se décide sur la zone résolue. Mode d'ouverture mémorisé dans `egen-workbench-rail-layout` (version 2 :
+  seulement les modes ; placements et ordre des versions antérieures sont ignorés, ils sont ceux des régions).
 
-## 4 bis. O2b : à faire
+## 5. Reste
 
-- Rendre les rails par les régions (`page.rail-gauche`, `page.rail-droite`) : une option est un élément de région dont le
-  parent par défaut est son rail ; chaque groupe est une sous-région déclarée par configuration (`registerRailGroup` en est
-  l'équivalent actuel, hors arbre). Le glisser-déposer, qui vit dans une seule racine React pour les deux rails, devra
-  être repensé pour des sous-régions montées séparément.
-- Le système d'ouverture n'a pas à changer pour cela : il ne connaît que des ids d'option et de groupe.
+- Les zones elles-mêmes restent des régions montées par hôtes (`page.zone-*`) ; leurs sous-régions et groupes d'onglets peuvent
+  suivre le même principe (une région `groupe.*` par ensemble d'options) si le besoin se présente.
+- Clic droit sur un groupe : pas encore de test de rendu automatisé (vérifier dans le navigateur, mode édition).
 
-## 5. Pièges
+## 6. Pièges
 
-- Ne pas déduire la zone de la position hors de `resolveOpening` : c'est le seul endroit (repli de compatibilité).
-- Une option du groupe du bas qui ouvre une zone latérale reste dans le groupe du bas : son bouton ne bouge pas.
+- Ne jamais déduire la zone de la position hors de `resolveOpening` (seul repli de compatibilité).
+- Une option du groupe `bas` qui ouvre une zone latérale reste dans le groupe `bas` : son bouton ne bouge pas.
+- Le fournisseur de régions du shell doit rester le seul à monter `RailOptionElements` (une seule racine, pas de doublon).
