@@ -7,7 +7,14 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { type AssignedExtension } from '@egen-civitas/esm-extensions';
 import type * as RealUtils from '@egen-civitas/esm-react-utils';
 import { ComponentContext, ExtensionSlot, useAssignedExtensions } from '@egen-civitas/esm-react-utils';
-import { Region, RegionsProvider, configureRegionSystem, memoryRegionPersistence } from '@egen-civitas/esm-regions';
+import {
+  Region,
+  RegionsProvider,
+  configureRegionSystem,
+  memoryRegionPersistence,
+  setEditMode,
+} from '@egen-civitas/esm-regions';
+import { zoneOpeningStore, emptyZoneOpening } from './zone-opening';
 import { RailOptionElements } from './rail-options.component';
 import { railIndexStore } from './rail-regions';
 import { ToolWindowZone } from './tool-window-zone.component';
@@ -99,6 +106,7 @@ beforeEach(() => {
   )) as any);
   workbenchBadgeStore.setState({}, true);
   railIndexStore.setState({ groups: { left: [], right: [] }, groupOf: {} }, true);
+  zoneOpeningStore.setState(emptyZoneOpening(), true);
   window.localStorage.clear();
   document.documentElement.removeAttribute('style');
   workbenchStore.setState(
@@ -246,6 +254,34 @@ describe("rails (options dans l'arbre de régions)", () => {
     expect(labels('page.rail-gauche.groupe.outils')).toEqual(['Outils']);
     expect(railIndexStore.getState().groups.left).toContain('page.rail-gauche.groupe.outils');
     expect(railIndexStore.getState().groupOf['annuaire-outils']).toBe('page.rail-gauche.groupe.outils');
+  });
+
+  it('mode édition : le clic droit sur un groupe règle la zone que tout le groupe ouvre', async () => {
+    zoneOpeningStore.setState(emptyZoneOpening(), true);
+    render(<Rails />);
+    await screen.findByRole('button', { name: 'Annuaire' });
+    act(() => setEditMode(true));
+    const group = document.querySelector("[data-region-id='page.rail-gauche.groupe.haut']")!;
+    fireEvent.contextMenu(group);
+    fireEvent.click(await screen.findByRole('menuitemradio', { name: /Zone droite/ }));
+    expect(zoneOpeningStore.getState().groups['page.rail-gauche.groupe.haut']).toBe('right');
+    // Le choix s'applique aux options du groupe : un clic ouvre maintenant la zone droite.
+    fireEvent.click(screen.getByRole('button', { name: 'Annuaire' }));
+    expect(workbenchStore.getState().active.right).toBe('annuaire-tree');
+    act(() => setEditMode(false));
+  });
+
+  it('mode édition : le clic droit sur une option règle sa zone ; hors édition, aucun menu', async () => {
+    zoneOpeningStore.setState(emptyZoneOpening(), true);
+    render(<Rails />);
+    const button = await screen.findByRole('button', { name: 'Annuaire' });
+    fireEvent.contextMenu(button);
+    expect(screen.queryByRole('menuitemradio', { name: /Zone basse/ })).not.toBeInTheDocument();
+    act(() => setEditMode(true));
+    fireEvent.contextMenu(button);
+    fireEvent.click(await screen.findByRole('menuitemradio', { name: /Zone basse/ }));
+    expect(zoneOpeningStore.getState().options['annuaire-tree']).toBe('bottom');
+    act(() => setEditMode(false));
   });
 
   it("affiche l'initiale du titre quand l'icône est inconnue ou absente", async () => {
