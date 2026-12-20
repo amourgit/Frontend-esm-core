@@ -1,5 +1,11 @@
 # @egen/ui-kit
 
+## 0.22.2
+
+### Patch Changes
+
+- 9bc4fea: Rails : retrait du CSS de l'ancien glisser-déposer (groupes, séparateurs, survol), et tests du clic droit sur une option et sur un groupe en mode édition.
+
 ## 0.22.1
 
 ### Patch Changes
