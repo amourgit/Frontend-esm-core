@@ -1,5 +1,13 @@
 # @egen/ui-kit
 
+## 0.22.1
+
+### Patch Changes
+
+- fb125b4: `RegionsRoot` ne peut plus importer le workbench (règle de couches `layout` → `workspaces`) : les options de rail
+  s'enregistrent comme contributions de l'arbre via `lib/region-contributors`, rendues par le fournisseur de régions.
+  Aucun changement d'API.
+
 ## 0.22.0
 
 ### Minor Changes
