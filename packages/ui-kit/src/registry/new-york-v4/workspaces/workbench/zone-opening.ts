@@ -6,7 +6,7 @@ import {
   type RailGroupKey,
   type RailOpenMode,
   type RailPosition,
-  RAIL_GROUP_KEYS,
+  parseRailGroupKey,
 } from './rail-layout';
 
 /**
@@ -124,9 +124,8 @@ export function parseZoneOpening(raw: unknown): ZoneOpeningState {
     for (const [id, zone] of Object.entries(options)) if (id && isZoneTarget(zone)) state.options[id] = zone;
   }
   if (groups && typeof groups === 'object') {
-    for (const key of RAIL_GROUP_KEYS) {
-      const zone = (groups as Record<string, unknown>)[key];
-      if (isZoneTarget(zone)) state.groups[key] = zone;
+    for (const [key, zone] of Object.entries(groups as Record<string, unknown>)) {
+      if (parseRailGroupKey(key) && isZoneTarget(zone)) state.groups[key as RailGroupKey] = zone;
     }
   }
   return state;

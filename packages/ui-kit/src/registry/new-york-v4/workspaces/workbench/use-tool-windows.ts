@@ -24,6 +24,7 @@ import {
   type RailOpenMode,
   type RailPosition,
 } from './rail-layout';
+import { useRailGroupKeys } from './rail-groups';
 import {
   emptyZoneOpening,
   readOpeningProposal,
@@ -89,6 +90,8 @@ export function buildToolWindows(
   layout: RailLayoutState,
   isVisible: (slot: ToolWindowAnchor, extension: Declared, meta: ToolWindowMeta) => boolean = () => true,
   opening: ZoneOpeningState = emptyZoneOpening(),
+  /** Groupes de rail déclarés (`registerRailGroup`), présents même sans option. */
+  declaredGroups: readonly RailGroupKey[] = [],
 ): { tools: Map<string, ToolWindow>; groups: Record<RailGroupKey, ToolWindow[]> } {
   const seen = new Set<string>();
   const ranked: Array<{ tool: ToolWindow; rank: number; index: number }> = [];
@@ -136,16 +139,14 @@ export function buildToolWindows(
   const ids = resolveRailGroups(
     ranked.map(({ tool }) => ({ id: tool.id, proposed: tool.proposed })),
     layout,
+    declaredGroups,
   );
   // Dans chaque groupe : zone par défaut d'abord, compartiments séparés ensuite (séparés visuellement par le rail).
   const pick = (key: RailGroupKey) =>
     partitionByOpening(ids[key], (id) => tools.get(id)!.compartment !== null).map((id) => tools.get(id)!);
-  const groups: Record<RailGroupKey, ToolWindow[]> = {
-    'left:top': pick('left:top'),
-    'left:bottom': pick('left:bottom'),
-    'right:top': pick('right:top'),
-    'right:bottom': pick('right:bottom'),
-  };
+  const groups = Object.fromEntries(
+    (Object.keys(ids) as RailGroupKey[]).map((key) => [key, pick(key)]),
+  ) as Record<RailGroupKey, ToolWindow[]>;
   return { tools, groups };
 }
 
@@ -165,6 +166,7 @@ export function useRailLayout() {
   const bottom = useAssignedExtensions(TOOL_WINDOW_SLOTS.bottom);
   const activeModules = useActiveAppModules();
   const layout = useStore(railLayoutStore);
+  const declaredGroupKeys = useRailGroupKeys();
   const { options: openingOptions, groups: openingGroups } = useStore(zoneOpeningStore);
   const { placements, modes, order } = layout;
   // Nouvelle liste à chaque (re)chargement de traductions : les boutons mémorisés relisent alors leur titre.
@@ -173,8 +175,8 @@ export function useRailLayout() {
     () => buildToolWindows({ left, right, bottom }, { placements, modes, order }, visibleFor(activeModules), {
         options: openingOptions,
         groups: openingGroups,
-      }),
-    [left, right, bottom, activeModules, placements, modes, order, openingOptions, openingGroups, translations],
+      }, declaredGroupKeys),
+    [left, right, bottom, activeModules, placements, modes, order, openingOptions, openingGroups, declaredGroupKeys, translations],
   );
 }
 

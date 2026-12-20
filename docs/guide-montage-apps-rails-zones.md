@@ -17,6 +17,12 @@ Le rail qui porte une option et la zone qu'elle ouvre sont indépendants. Sans c
 `"meta": { "title": "Annuaire", "opening": { "zone": "right", "mode": "separate" } }`. L'utilisateur le change par clic
 droit sur l'option, ou sur son groupe (« S'ouvre dans »). Voir `docs/SUIVI-OUVERTURE-ZONES.md`.
 
+## Groupes du rail : `meta.group`
+
+Un rail n'a plus que deux groupes imposés : `meta.group` range l'option dans un groupe nommé (`"group": "outils"`), créé dès
+qu'une option s'y range. `registerRailGroup({ rail, id, label, anchor, order })` le nomme et choisit sa place dans le rail.
+Voir `docs/SUIVI-OUVERTURE-ZONES.md` (section 4).
+
 ## L'app propose, l'utilisateur dispose
 
 La déclaration d'une option (slot + `meta.rail` + `meta.order`) n'est plus un emplacement absolu : c'est une **proposition**. À chaud, l'utilisateur déplace l'option par **glisser-déposer** (dans le même rail, haut ↔ bas, ou vers l'autre rail) ou par le **menu contextuel** du bouton (clic droit / Maj+F10 : « Déplacer vers », « Ouverture » (zone par défaut / compartiment séparé), « Position d'origine » (emplacement, rang et mode proposés par l'app), « Tout réinitialiser ». Le menu utilise le panneau « glass » du menu du profil (`StaggeredDropdown` + `Card variant="glass"`)).

@@ -1,7 +1,10 @@
 import type { ToolWindow } from './use-tool-windows';
+import { arrangeRailGroups, railGroupLabel, railGroupsStore } from './rail-groups';
 import {
   isSameRailPosition,
+  parseRailGroupKey,
   railGroupKey,
+  zoneForPosition,
   RAIL_GROUP_KEYS,
   resetRailLayout,
   type RailGroupKey,
@@ -50,18 +53,24 @@ export interface RailMenuContext {
 
 export type RailMenuSectionProvider = (context: RailMenuContext) => RailMenuSection | null;
 
-const MOVE_TARGETS: ReadonlyArray<{ position: RailPosition; label: string; hint: string }> = [
-  { position: { rail: 'left', group: 'top' }, label: 'Gauche · haut', hint: 'zone gauche' },
-  { position: { rail: 'left', group: 'bottom' }, label: 'Gauche · bas', hint: 'zone basse' },
-  { position: { rail: 'right', group: 'top' }, label: 'Droite · haut', hint: 'zone droite' },
-  { position: { rail: 'right', group: 'bottom' }, label: 'Droite · bas', hint: 'zone basse' },
-];
+/** Groupes où l'option peut aller : les quatre par défaut et tous ceux qui existent (déclarés ou nommés par une app). */
+function moveTargets(groups: Readonly<Record<RailGroupKey, readonly string[]>>) {
+  const declared = railGroupsStore.getState().declared;
+  const keys = new Set<RailGroupKey>([...RAIL_GROUP_KEYS, ...(Object.keys(groups) as RailGroupKey[])]);
+  return (['left', 'right'] as const).flatMap((side) => {
+    const { start, end } = arrangeRailGroups([...keys], side, declared);
+    return [...start, ...end].map((key) => {
+      const position = parseRailGroupKey(key)!;
+      return { position, label: railGroupLabel(key, declared), hint: ZONE_LABELS[zoneForPosition(position)].toLowerCase() };
+    });
+  });
+}
 
-/** Emplacement : où l'option apparaît (donc quelle zone elle ouvre). */
+/** Emplacement : où l'option apparaît (dans quel groupe de quel rail). */
 export const placementSection: RailMenuSectionProvider = ({ tool, groups }) => ({
   id: 'placement',
   label: 'Déplacer vers',
-  items: MOVE_TARGETS.map(({ position, label, hint }) => ({
+  items: moveTargets(groups).map(({ position, label, hint }) => ({
     id: `move:${railGroupKey(position)}`,
     label,
     hint,
@@ -69,8 +78,8 @@ export const placementSection: RailMenuSectionProvider = ({ tool, groups }) => (
     run: () => {
       const to = railGroupKey(position);
       const next = {} as Record<RailGroupKey, readonly string[]>;
-      for (const key of RAIL_GROUP_KEYS) next[key] = groups[key].filter((id) => id !== tool.id);
-      next[to] = [...next[to], tool.id];
+      for (const key of Object.keys(groups) as RailGroupKey[]) next[key] = groups[key].filter((id) => id !== tool.id);
+      next[to] = [...(next[to] ?? []), tool.id];
       moveToolWindow(tool, position, next);
     },
   })),

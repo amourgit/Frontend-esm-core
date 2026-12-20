@@ -12,3 +12,4 @@ export * from './section-nav-panel.component';
 export * from './compartments';
 export * from './rail-layout';
 export * from './zone-opening';
+export * from './rail-groups';

@@ -38,6 +38,7 @@ import { getGlobalStore } from '@egen-civitas/esm-state';
 import { RailContextMenu, type RailMenuAnchor, type RailMenuTarget } from './rail-context-menu.component';
 import { resolveWorkbenchIcon } from './workbench-icons';
 import { toolWindowTitle, useRailLayout, type ToolWindow } from './use-tool-windows';
+import { arrangeRailGroups, railGroupLabel, useRailGroupDeclarations } from './rail-groups';
 import {
   finalizeRailDrop,
   findRailGroup,
@@ -47,7 +48,6 @@ import {
   previewRailDragOver,
   railGroupDropId,
   railGroupKey,
-  RAIL_GROUP_KEYS,
   type RailGroupKey,
   type RailPosition,
   type RailSide,
@@ -80,19 +80,15 @@ export const editModeStore = getGlobalStore<{ active: boolean }>('egen-edit-mode
 const groupDroppableId = railGroupDropId;
 const isGroupDroppableId = (id: UniqueIdentifier) => isRailGroupDropId(String(id));
 
-const GROUP_LABELS: Readonly<Record<RailGroupKey, string>> = {
+/** Libellés d'accessibilité des groupes par défaut ; un groupe libre prend son nom déclaré. */
+const GROUP_LABELS: Readonly<Partial<Record<RailGroupKey, string>>> = {
   'left:top': 'rail gauche, en haut (zone gauche)',
   'left:bottom': 'rail gauche, en bas (zone basse)',
   'right:top': 'rail droit, en haut (zone droite)',
   'right:bottom': 'rail droit, en bas (zone basse)',
 };
 
-const GROUP_NAMES: Readonly<Record<RailGroupKey, string>> = {
-  'left:top': 'rail gauche · haut',
-  'left:bottom': 'rail gauche · bas',
-  'right:top': 'rail droit · haut',
-  'right:bottom': 'rail droit · bas',
-};
+const groupAria = (key: RailGroupKey) => GROUP_LABELS[key] ?? `rail ${railGroupLabel(key).toLowerCase()}`;
 
 /** Délai pendant lequel un clic consécutif à un dépôt est ignoré (le bouton lâché ne doit pas s'ouvrir). */
 const CLICK_GUARD_MS = 250;
@@ -111,12 +107,9 @@ interface RailDndValue {
 const RailDndContext = createContext<RailDndValue | null>(null);
 
 function idsOf(groups: Record<RailGroupKey, ToolWindow[]>): Groups {
-  return {
-    'left:top': groups['left:top'].map((tool) => tool.id),
-    'left:bottom': groups['left:bottom'].map((tool) => tool.id),
-    'right:top': groups['right:top'].map((tool) => tool.id),
-    'right:bottom': groups['right:bottom'].map((tool) => tool.id),
-  };
+  return Object.fromEntries(
+    (Object.keys(groups) as RailGroupKey[]).map((key) => [key, groups[key].map((tool) => tool.id)]),
+  ) as Groups;
 }
 
 /**
@@ -126,7 +119,7 @@ function idsOf(groups: Record<RailGroupKey, ToolWindow[]>): Groups {
 function partitionGroups(groups: Groups, tools: ReadonlyMap<string, ToolWindow>): Groups {
   let changed = false;
   const next = { ...groups };
-  for (const key of RAIL_GROUP_KEYS) {
+  for (const key of Object.keys(groups) as RailGroupKey[]) {
     const sorted = partitionByOpening(groups[key], (id) => {
       const tool = tools.get(id);
       return Boolean(tool && tool.compartment !== null);
@@ -171,12 +164,7 @@ function RailDndProvider({ children }: { children: ReactNode }) {
     if (!preview) return resolved;
     const pick = (key: RailGroupKey) =>
       preview[key].map((id) => tools.get(id)).filter((tool): tool is ToolWindow => Boolean(tool));
-    return {
-      'left:top': pick('left:top'),
-      'left:bottom': pick('left:bottom'),
-      'right:top': pick('right:top'),
-      'right:bottom': pick('right:bottom'),
-    };
+    return Object.fromEntries((Object.keys(preview) as RailGroupKey[]).map((key) => [key, pick(key)])) as typeof resolved;
   }, [preview, resolved, tools]);
 
   const sensors = useSensors(
@@ -233,7 +221,9 @@ function RailDndProvider({ children }: { children: ReactNode }) {
       if (!drop) return;
       const { to, groups: final } = drop;
       const before = idsOf(resolved);
-      const unchanged = RAIL_GROUP_KEYS.every((key) => final[key].join('\n') === before[key].join('\n'));
+      const unchanged = (Object.keys(final) as RailGroupKey[]).every(
+        (key) => (final[key] ?? []).join('\n') === (before[key] ?? []).join('\n'),
+      );
       if (unchanged) return;
       moveToolWindow(tool, parseRailGroupKey(to)!, final);
     },
@@ -247,7 +237,7 @@ function RailDndProvider({ children }: { children: ReactNode }) {
     };
     const where = (id: UniqueIdentifier | undefined) => {
       const key = id === undefined || !preview ? undefined : findGroup(preview, id);
-      return key ? GROUP_LABELS[key] : 'hors des rails';
+      return key ? groupAria(key) : 'hors des rails';
     };
     return {
       onDragStart: ({ active }) => `Déplacement de ${title(active.id)}.`,
@@ -343,7 +333,7 @@ function RailGroupView({ position, label }: { position: RailPosition; label: str
         if ((event.target as HTMLElement).closest('button')) return;
         event.preventDefault();
         const { clientX: x, clientY: y } = event;
-        dnd.openGroupMenu(key, `Groupe : ${GROUP_NAMES[key]}`, { top: y, bottom: y, left: x, right: x });
+        dnd.openGroupMenu(key, `Groupe : ${railGroupLabel(key)}`, { top: y, bottom: y, left: x, right: x });
       }}
       className={`${styles.railGroup} egen-anim-stagger egen-anim-stagger--fade`}
     >
@@ -457,6 +447,23 @@ const RailButtonFace = React.forwardRef<HTMLButtonElement, RailButtonFaceProps>(
 
 function RailNav({ side }: { side: RailSide }) {
   const dnd = useContext(RailDndContext)!;
+  const declared = useRailGroupDeclarations();
+  const { start, end } = arrangeRailGroups(Object.keys(dnd.groups) as RailGroupKey[], side, declared);
+  const view = (key: RailGroupKey) => (
+    <RailGroupView
+      key={key}
+      position={parseRailGroupKey(key)!}
+      label={
+        key === 'left:top'
+          ? 'Panneau latéral'
+          : key === 'right:top'
+            ? 'Panneau droit'
+            : key.endsWith(':bottom')
+              ? 'Panneau inférieur'
+              : railGroupLabel(key, declared)
+      }
+    />
+  );
   return (
     <nav
       aria-label={side === 'left' ? "Outils de l'application" : 'Outils globaux'}
@@ -464,12 +471,9 @@ function RailNav({ side }: { side: RailSide }) {
       data-dragging={dnd.draggingId !== null}
       className={styles.rail}
     >
-      <RailGroupView
-        position={{ rail: side, group: 'top' }}
-        label={side === 'left' ? 'Panneau latéral' : 'Panneau droit'}
-      />
+      {start.map(view)}
       <span className={styles.railSpacer} />
-      <RailGroupView position={{ rail: side, group: 'bottom' }} label="Panneau inférieur" />
+      {end.map(view)}
     </nav>
   );
 }

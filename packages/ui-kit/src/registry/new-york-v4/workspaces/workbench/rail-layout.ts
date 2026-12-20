@@ -16,16 +16,18 @@ import type { ToolWindowAnchor, ToolWindowMeta } from '@egen-civitas/esm-extensi
  *   rail gauche, groupe bas  → zone basse       rail droit, groupe bas  → zone basse
  */
 export type RailSide = 'left' | 'right';
-export type RailGroup = 'top' | 'bottom';
+/** Id d'un groupe de rail : `top` et `bottom` par défaut, ou tout nom libre (`outils`, `ia`…) déclaré par une app. */
+export type RailGroup = string;
 
 export interface RailPosition {
   rail: RailSide;
   group: RailGroup;
 }
 
-/** Clé d'un groupe de rail : `left:top`, `left:bottom`, `right:top`, `right:bottom`. */
+/** Clé d'un groupe de rail : `left:top`, `right:bottom`, `left:outils`… */
 export type RailGroupKey = `${RailSide}:${RailGroup}`;
 
+/** Les quatre groupes toujours présents ; les autres existent dès qu'une app ou une déclaration les nomme. */
 export const RAIL_GROUP_KEYS: readonly RailGroupKey[] = ['left:top', 'left:bottom', 'right:top', 'right:bottom'];
 
 export const RAIL_LAYOUT_STORAGE_KEY = 'egen-workbench-rail-layout';
@@ -57,7 +59,9 @@ export function railGroupKey({ rail, group }: RailPosition): RailGroupKey {
 }
 
 export function parseRailGroupKey(key: string): RailPosition | null {
-  const [rail, group] = key.split(':');
+  const at = key.indexOf(':');
+  const rail = key.slice(0, at);
+  const group = key.slice(at + 1);
   return isRailSide(rail) && isRailGroup(group) ? { rail, group } : null;
 }
 
@@ -71,9 +75,13 @@ export function zoneForPosition({ rail, group }: RailPosition): ToolWindowAnchor
 }
 
 /** Emplacement proposé par la déclaration d'une app (slot de rail + `meta.rail` pour la zone basse). */
-export function proposedRailPosition(declared: ToolWindowAnchor, meta: Pick<ToolWindowMeta, 'rail'>): RailPosition {
-  if (declared === 'bottom') return { rail: meta.rail === 'right' ? 'right' : 'left', group: 'bottom' };
-  return { rail: declared, group: 'top' };
+export function proposedRailPosition(
+  declared: ToolWindowAnchor,
+  meta: Pick<ToolWindowMeta, 'rail'> & { group?: unknown },
+): RailPosition {
+  const named = isRailGroup(meta.group) ? meta.group : undefined;
+  if (declared === 'bottom') return { rail: meta.rail === 'right' ? 'right' : 'left', group: named ?? 'bottom' };
+  return { rail: declared, group: named ?? 'top' };
 }
 
 /**
@@ -114,11 +122,16 @@ export interface RailLayoutEntry {
 export function resolveRailGroups(
   entries: readonly RailLayoutEntry[],
   layout: RailLayoutState,
+  /** Groupes déclarés (même vides) en plus des quatre par défaut. */
+  extraKeys: readonly RailGroupKey[] = [],
 ): Record<RailGroupKey, string[]> {
-  const base = emptyGroups();
+  const keys = new Set<RailGroupKey>([...RAIL_GROUP_KEYS, ...extraKeys]);
+  for (const entry of entries) keys.add(railGroupKey(layout.placements[entry.id] ?? entry.proposed));
+  for (const key of Object.keys(layout.order)) if (parseRailGroupKey(key)) keys.add(key as RailGroupKey);
+  const base = emptyGroups([...keys]);
   for (const entry of entries) base[railGroupKey(layout.placements[entry.id] ?? entry.proposed)].push(entry.id);
-  const groups = emptyGroups();
-  for (const key of RAIL_GROUP_KEYS) {
+  const groups = emptyGroups([...keys]);
+  for (const key of keys) {
     const present = new Set(base[key]);
     const chosen = (layout.order[key] ?? []).filter((id) => present.has(id));
     groups[key] = mergeOrder(chosen, base[key]);
@@ -146,8 +159,10 @@ export function partitionByOpening(ids: readonly string[], isSeparate: (id: stri
   return sorted.every((id, index) => id === ids[index]) ? ids : sorted;
 }
 
-export function emptyGroups(): Record<RailGroupKey, string[]> {
-  return { 'left:top': [], 'left:bottom': [], 'right:top': [], 'right:bottom': [] };
+export function emptyGroups(extraKeys: readonly RailGroupKey[] = []): Record<RailGroupKey, string[]> {
+  const groups: Record<RailGroupKey, string[]> = { 'left:top': [], 'left:bottom': [], 'right:top': [], 'right:bottom': [] };
+  for (const key of extraKeys) groups[key] ??= [];
+  return groups;
 }
 
 /**
@@ -169,7 +184,8 @@ export function applyRailMove(
 
   const target = railGroupKey(move.to);
   const order: RailLayoutState['order'] = {};
-  for (const key of RAIL_GROUP_KEYS) {
+  const keys = new Set<string>([...RAIL_GROUP_KEYS, ...Object.keys(move.groups), ...Object.keys(layout.order)]);
+  for (const key of keys as Set<RailGroupKey>) {
     const visible = (move.groups[key] ?? []).filter((id) => key === target || id !== move.id);
     const previous = (layout.order[key] ?? []).filter((id) => id !== move.id);
     const merged = mergeOrder(visible, previous);
@@ -207,7 +223,7 @@ export function withoutOverrides(layout: RailLayoutState, id: string): RailLayou
   const modes = { ...layout.modes };
   delete modes[id];
   const order: RailLayoutState['order'] = {};
-  for (const key of RAIL_GROUP_KEYS) {
+  for (const key of Object.keys(layout.order) as RailGroupKey[]) {
     const rest = (layout.order[key] ?? []).filter((other) => other !== id);
     if (rest.length > 0) order[key] = rest;
   }
@@ -234,9 +250,9 @@ export function isRailGroupDropId(id: string): boolean {
 export function findRailGroup(groups: Readonly<Record<RailGroupKey, readonly string[]>>, id: string) {
   if (isRailGroupDropId(id)) {
     const key = id.slice(GROUP_DROP_PREFIX.length) as RailGroupKey;
-    return RAIL_GROUP_KEYS.includes(key) ? key : undefined;
+    return key in groups ? key : undefined;
   }
-  return RAIL_GROUP_KEYS.find((key) => groups[key].includes(id));
+  return (Object.keys(groups) as RailGroupKey[]).find((key) => groups[key].includes(id));
 }
 
 /**
@@ -285,8 +301,9 @@ function isRailSide(value: unknown): value is RailSide {
   return value === 'left' || value === 'right';
 }
 
-function isRailGroup(value: unknown): value is RailGroup {
-  return value === 'top' || value === 'bottom';
+/** Un id de groupe : lettres, chiffres et tirets (pas de `:` qui sépare le côté du groupe dans la clé). */
+export function isRailGroup(value: unknown): value is RailGroup {
+  return typeof value === 'string' && /^[a-z0-9][a-z0-9-]{0,39}$/i.test(value);
 }
 
 function defaultLayout(): RailLayoutState {
@@ -316,11 +333,10 @@ export function parseRailLayout(raw: unknown): RailLayoutState {
     }
   }
   if (order && typeof order === 'object') {
-    for (const key of RAIL_GROUP_KEYS) {
-      const ids = (order as Record<string, unknown>)[key];
-      if (Array.isArray(ids)) {
+    for (const [key, ids] of Object.entries(order as Record<string, unknown>)) {
+      if (parseRailGroupKey(key) && Array.isArray(ids)) {
         const clean = [...new Set(ids.filter((id): id is string => typeof id === 'string' && id.length > 0))];
-        if (clean.length > 0) layout.order[key] = clean;
+        if (clean.length > 0) layout.order[key as RailGroupKey] = clean;
       }
     }
   }
