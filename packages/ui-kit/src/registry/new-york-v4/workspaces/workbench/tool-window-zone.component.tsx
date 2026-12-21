@@ -1,5 +1,6 @@
-import React, { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { TOOL_WINDOW_SLOTS, type ToolWindowAnchor } from '@egen-civitas/esm-extensions';
+import { Region, RegionItem, type RegionsNode } from '@egen-civitas/esm-regions';
 import { ComponentContext, ExtensionSlot, useStore } from '@egen-civitas/esm-react-utils';
 import { X } from 'lucide-react';
 import { CompartmentSplitter, CornerSplitter, Splitter } from './splitter.component';
@@ -19,7 +20,23 @@ import {
   workbenchStore,
   type SideAnchor,
 } from './workbench.store';
+import { ZONE_REGION_IDS } from './zone-opening';
 import styles from './workbench.module.css';
+
+/** Région `groupe.compartiments` d'une zone : le conteneur de ses compartiments (`page.zone-gauche.groupe.compartiments`). */
+export const zoneGroupRegionId = (anchor: ToolWindowAnchor) => `${ZONE_REGION_IDS[anchor]}.groupe.compartiments`;
+
+/**
+ * L'enveloppe d'un élément de région ne doit pas exister pour la mise en page : compartiments, poignées et écarts restent
+ * des enfants directs du conteneur (la répartition proportionnelle des hauteurs ne change pas).
+ */
+const TRANSPARENT_ELEMENT: RegionsNode = { appearance: { css: { display: 'contents' } } };
+
+/** Le conteneur des compartiments remplit la zone et s'étire dans sa colonne. */
+const COMPARTMENTS_GROUP: RegionsNode = {
+  layout: { mode: 'flex', direction: 'column' },
+  size: { grow: 1, minWidth: '0', minHeight: '0' },
+};
 
 /**
  * Contexte de composant des zones. Le shell monte chaque zone dans un `createRoot` autonome, hors de tout
@@ -165,27 +182,46 @@ export function ToolWindowZone({ anchor }: ToolWindowZoneProps) {
     >
       {open && (
         <>
-          {displayed.map(({ tool, item }, index) => (
-            <Fragment key={item.key}>
-              {index > 0 && settled && side && (
-                <CompartmentSplitter
-                  anchor={side}
-                  index={index - 1}
-                  items={items}
-                  heights={heights}
-                  label={`Redimensionner ${toolWindowTitle(displayed[index - 1].tool)} et ${toolWindowTitle(tool)}`}
+          <Region id={zoneGroupRegionId(anchor)} settings={{ ...COMPARTMENTS_GROUP, name: `Compartiments de la zone` }}>
+            {displayed.flatMap(({ tool, item }, index) => [
+              ...(index > 0
+                ? [
+                    <RegionItem
+                      key={`${item.key}:gap`}
+                      id={`zone.${anchor}.gap.${item.key}`}
+                      label="Écart entre compartiments"
+                      settings={TRANSPARENT_ELEMENT}
+                    >
+                      {settled && side ? (
+                        <CompartmentSplitter
+                          anchor={side}
+                          index={index - 1}
+                          items={items}
+                          heights={heights}
+                          label={`Redimensionner ${toolWindowTitle(displayed[index - 1].tool)} et ${toolWindowTitle(tool)}`}
+                        />
+                      ) : (
+                        <span aria-hidden="true" className={styles.compartmentGap} />
+                      )}
+                    </RegionItem>,
+                  ]
+                : []),
+              <RegionItem
+                key={item.key}
+                id={`zone.${anchor}.compartment.${item.key}`}
+                label={toolWindowTitle(tool)}
+                settings={TRANSPARENT_ELEMENT}
+              >
+                <Compartment
+                  anchor={anchor}
+                  tool={tool}
+                  height={heights[index]}
+                  own={item.key !== compartmentKey(side ?? 'left')}
+                  single={displayed.length === 1}
                 />
-              )}
-              {index > 0 && !(settled && side) && <span aria-hidden="true" className={styles.compartmentGap} />}
-              <Compartment
-                anchor={anchor}
-                tool={tool}
-                height={heights[index]}
-                own={item.key !== compartmentKey(side ?? 'left')}
-                single={displayed.length === 1}
-              />
-            </Fragment>
-          ))}
+              </RegionItem>,
+            ])}
+          </Region>
           {phase !== 'closing' && <Splitter anchor={anchor} label={`Redimensionner ${title}`} />}
           {/* Angles : à l'intersection de la zone basse et de chaque zone latérale ouverte (deux axes à la fois). */}
           {anchor === 'bottom' && phase !== 'closing' && active.left !== null && (

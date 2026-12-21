@@ -4,7 +4,7 @@ export * from './tool-window-zone.component';
 export * from './tool-window-header.component';
 export * from './splitter.component';
 export * from './workbench-icons';
-export * from './workbench.render';
+export { ZoneElements } from './zone-elements.component';
 export * from './workbench.store';
 export * from './workbench-badges';
 export * from './section-nav-panel.component';

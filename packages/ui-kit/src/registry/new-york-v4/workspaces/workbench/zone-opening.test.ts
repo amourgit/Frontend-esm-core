@@ -87,7 +87,7 @@ describe('ouverture de zones (système distinct des régions et du placement)', 
   it('un choix de groupe ne touche que les options de ce groupe (région `groupe.*`)', () => {
     const outils = 'page.rail-gauche.groupe.outils';
     const opening = withGroupOpening(emptyZoneOpening(), TOP, 'right');
-    const index = { groups: { left: [TOP, outils], right: [] }, groupOf: { a: TOP, b: TOP, d: outils } };
+    const index = { groups: { left: [TOP, outils], right: [] }, groupOf: { a: TOP, b: TOP, d: outils }, present: [] };
     const { tools } = buildToolWindows(
       { left: [declare('a'), declare('b'), declare('d')], right: [], bottom: [] },
       layout,
@@ -107,7 +107,7 @@ describe('ouverture de zones (système distinct des régions et du placement)', 
       layout,
       undefined,
       emptyZoneOpening(),
-      { groups: { left: [bas], right: [] }, groupOf: { a: bas } },
+      { groups: { left: [bas], right: [] }, groupOf: { a: bas }, present: [] },
     );
     expect(tools.get('a')).toMatchObject({ zone: 'bottom', position: { rail: 'left', group: 'bas' } });
   });

@@ -16,8 +16,9 @@ import {
 } from '@egen-civitas/esm-regions';
 import { zoneOpeningStore, emptyZoneOpening } from './zone-opening';
 import { RailOptionElements } from './rail-options.component';
+import { ZoneElements } from './zone-elements.component';
+import { zoneGroupRegionId } from './tool-window-zone.component';
 import { railIndexStore } from './rail-regions';
-import { ToolWindowZone } from './tool-window-zone.component';
 import {
   clampZoneSize,
   closeToolWindow,
@@ -40,15 +41,18 @@ const componentContext = { moduleName: '@egen/test', featureName: 'test', extens
 
 const column = { layout: { mode: 'flex', direction: 'column' } } as const;
 
-/** Rails dans un vrai arbre de régions : l'ossature minimale (deux rails, deux groupes chacun) + les options. */
-function Rails({ matches }: { matches?: (rule: unknown) => boolean }) {
+/** Arbre de régions de test : l'ossature minimale (rails, groupes de rails, zones) + les contributions données. */
+function Harness({ matches, children }: { matches?: (rule: unknown) => boolean; children: React.ReactNode }) {
   const system = useMemo(() => {
     const instance = configureRegionSystem({ persistence: memoryRegionPersistence(), matches });
     instance.propose('test:rails', {
       regions: {
         page: { layout: { mode: 'flex', direction: 'row' } },
+        'page.zone-gauche': { parent: 'page', order: 5, ...column },
         'page.rail-gauche': { parent: 'page', order: 10, ...column },
+        'page.zone-bas': { parent: 'page', order: 15, ...column },
         'page.rail-droite': { parent: 'page', order: 20, ...column },
+        'page.zone-droite': { parent: 'page', order: 25, ...column },
         'page.rail-gauche.groupe.haut': { parent: 'page.rail-gauche', order: 10, ...column },
         'page.rail-gauche.groupe.bas': { parent: 'page.rail-gauche', order: 20, ...column },
         'page.rail-droite.groupe.haut': { parent: 'page.rail-droite', order: 10, ...column },
@@ -61,11 +65,25 @@ function Rails({ matches }: { matches?: (rule: unknown) => boolean }) {
     <realUtils.ComponentContext.Provider value={componentContext}>
       <RegionsProvider system={system}>
         <Region id="page" />
-        <RailOptionElements />
+        {children}
       </RegionsProvider>
     </realUtils.ComponentContext.Provider>
   );
 }
+
+/** Rails (options en éléments de régions). */
+const Rails = ({ matches }: { matches?: (rule: unknown) => boolean }) => (
+  <Harness matches={matches}>
+    <RailOptionElements />
+  </Harness>
+);
+
+/** Zones (cadres en éléments de régions, compartiments en éléments de leur groupe). */
+const Zones = () => (
+  <Harness>
+    <ZoneElements />
+  </Harness>
+);
 
 /** Libellés des boutons contenus dans une région (rail ou groupe), dans l'ordre du DOM. */
 function labels(regionId: string): Array<string | null> {
@@ -337,14 +355,14 @@ describe("rails (options dans l'arbre de régions)", () => {
 
 describe('zones', () => {
   it("replie la zone (taille 0, masquée) tant qu'aucune fenêtre n'est active", () => {
-    render(<ToolWindowZone anchor="left" />);
+    render(<Zones />);
     expect(screen.getByTestId('workbench-zone-left')).not.toBeVisible();
     expect(document.documentElement.style.getPropertyValue('--egen-zone-left-width')).toBe('0px');
   });
 
   it('affiche seulement la fenêtre active, publie la taille et propose la fermeture', () => {
     workbenchStore.setState({ active: { left: 'annuaire-tree', right: null, bottom: null } });
-    render(<ToolWindowZone anchor="left" />);
+    render(<Zones />);
     expect(screen.getByRole('heading', { name: 'Annuaire' })).toBeInTheDocument();
     expect(screen.getByText('content:annuaire-tree')).toBeInTheDocument();
     expect(screen.getByTestId('workbench-zone-left').querySelector('header [data-tool-window-header]')).not.toBeNull();
@@ -360,28 +378,65 @@ describe('zones', () => {
 
   it("se replie seule quand la fenêtre active n'appartient plus à l'app montée", () => {
     workbenchStore.setState({ active: { left: 'sites-tree', right: null, bottom: null } });
-    render(<ToolWindowZone anchor="left" />);
+    render(<Zones />);
     expect(screen.getByTestId('workbench-zone-left')).not.toBeVisible();
     expect(document.documentElement.style.getPropertyValue('--egen-zone-left-width')).toBe('0px');
   });
 
   it('la zone basse publie sa hauteur', () => {
     workbenchStore.setState({ active: { left: null, right: null, bottom: 'terminal' } });
-    render(<ToolWindowZone anchor="bottom" />);
+    render(<Zones />);
     expect(document.documentElement.style.getPropertyValue('--egen-zone-bottom-height')).toBe(
       `${DEFAULT_ZONE_SIZES.bottom}px`,
     );
   });
 });
 
+/** Région qui porte une zone (sa cellule dans la grille) : c'est elle que mesurent les poignées. */
+const zoneCell = (anchor: 'left' | 'right' | 'bottom') =>
+  document.querySelector<HTMLElement>(
+    `[data-region-id='${{ left: 'page.zone-gauche', right: 'page.zone-droite', bottom: 'page.zone-bas' }[anchor]}']`,
+  )!;
+
+describe("zones dans l'arbre de régions", () => {
+  it('le cadre de la zone est un élément de sa région, ses compartiments sont dans la région groupe.compartiments', () => {
+    slots['shell-rail-left-slot'].push(
+      extension('chat-gauche', '@egen/esm-annuaire-app', { title: 'Discussion', compartment: { height: 40 } }),
+    );
+    workbenchStore.setState({
+      active: { left: 'annuaire-tree', right: null, bottom: null },
+      compartments: { left: ['chat-gauche'], right: [] },
+    });
+    render(<Zones />);
+    const zoneRegion = document.querySelector("[data-region-id='page.zone-gauche']")!;
+    const frame = within(zoneRegion as HTMLElement).getByTestId('workbench-zone-left');
+    const group = frame.querySelector(`[data-region-id='${zoneGroupRegionId('left')}']`)!;
+    expect(group).not.toBeNull();
+    expect(zoneGroupRegionId('left')).toBe('page.zone-gauche.groupe.compartiments');
+    expect(group.querySelectorAll('[data-compartment]')).toHaveLength(2);
+    // Chaque compartiment et l'écart entre eux sont des éléments de la région de groupe.
+    expect(
+      Array.from(group.querySelectorAll('[data-element-id]')).map((el) => el.getAttribute('data-element-id')),
+    ).toEqual([
+      expect.stringMatching(/^zone\.left\.compartment\./),
+      expect.stringMatching(/^zone\.left\.gap\./),
+      expect.stringMatching(/^zone\.left\.compartment\./),
+    ]);
+  });
+
+  it('la zone basse a son propre groupe de compartiments', () => {
+    workbenchStore.setState({ active: { left: null, right: null, bottom: 'terminal' } });
+    render(<Zones />);
+    const group = document.querySelector(`[data-region-id='${zoneGroupRegionId('bottom')}']`)!;
+    expect(group.closest("[data-region-id='page.zone-bas']")).not.toBeNull();
+    expect(group.querySelectorAll('[data-compartment]')).toHaveLength(1);
+  });
+});
+
 describe('poignée de redimensionnement', () => {
   function openLeftZone() {
     workbenchStore.setState({ active: { left: 'annuaire-tree', right: null, bottom: null } });
-    render(
-      <div data-testid="cell">
-        <ToolWindowZone anchor="left" />
-      </div>,
-    );
+    render(<Zones />);
     return screen.getByRole('separator');
   }
 
@@ -404,7 +459,7 @@ describe('poignée de redimensionnement', () => {
 
   it('se redimensionne au glisser depuis le bord fixe de la zone', () => {
     const handle = openLeftZone();
-    const cell = screen.getByTestId('cell');
+    const cell = zoneCell('left');
     vi.spyOn(cell, 'getBoundingClientRect').mockReturnValue({ left: 40, right: 320, top: 0, bottom: 600 } as DOMRect);
 
     fireEvent.pointerDown(handle, { button: 0, clientX: 320, clientY: 100 });
@@ -422,7 +477,7 @@ describe('poignée de redimensionnement', () => {
 
   it('la frontière suit le pointeur sans saut, même si la poignée est saisie à côté de son centre', () => {
     const handle = openLeftZone();
-    vi.spyOn(screen.getByTestId('cell'), 'getBoundingClientRect').mockReturnValue({
+    vi.spyOn(zoneCell('left'), 'getBoundingClientRect').mockReturnValue({
       left: 40,
       right: 320,
       top: 0,
@@ -441,12 +496,8 @@ describe('poignée de redimensionnement', () => {
 
   it('zone droite : le glisser vers la gauche agrandit', () => {
     workbenchStore.setState({ active: { left: null, right: 'notifications', bottom: null } });
-    render(
-      <div data-testid="cell">
-        <ToolWindowZone anchor="right" />
-      </div>,
-    );
-    vi.spyOn(screen.getByTestId('cell'), 'getBoundingClientRect').mockReturnValue({
+    render(<Zones />);
+    vi.spyOn(zoneCell('right'), 'getBoundingClientRect').mockReturnValue({
       left: 1500,
       right: 1880,
       top: 0,
@@ -490,7 +541,7 @@ describe('contexte de composant des zones', () => {
       return null;
     }) as any);
     workbenchStore.setState({ active: { left: null, right: 'notifications', bottom: null } });
-    render(<ToolWindowZone anchor="right" />);
+    render(<Zones />);
     expect(received?.moduleName).toBeTruthy();
   });
 });
@@ -504,7 +555,7 @@ describe("poignées d'angle (intersection de trois zones)", () => {
         bottom: 'terminal',
       },
     });
-    render(<ToolWindowZone anchor="bottom" />);
+    render(<Zones />);
   }
   const corner = (side: string) => document.querySelector(`[data-corner="${side}"]`) as HTMLElement | null;
 
@@ -592,7 +643,7 @@ describe('compartiments verticaux des zones latérales', () => {
       active: { left: null, right: 'notifications', bottom: null },
       compartments: { left: [], right: ['chat', 'agenda'] },
     });
-    render(<ToolWindowZone anchor="right" />);
+    render(<Zones />);
     const sections = stack();
     expect(sections.map((s) => s.getAttribute('data-compartment'))).toEqual(['default', 'own', 'own']);
     const total = sections.reduce((acc, s) => acc + Number(s.getAttribute('data-height')), 0);
@@ -604,7 +655,7 @@ describe('compartiments verticaux des zones latérales', () => {
 
   it('un compartiment propre seul ouvre la zone et la remplit', () => {
     workbenchStore.setState({ compartments: { left: [], right: ['chat'] } });
-    render(<ToolWindowZone anchor="right" />);
+    render(<Zones />);
     expect(screen.getByTestId('workbench-zone-right')).toBeVisible();
     expect(stack()).toHaveLength(1);
   });
@@ -614,7 +665,7 @@ describe('compartiments verticaux des zones latérales', () => {
       active: { left: null, right: 'notifications', bottom: null },
       compartments: { left: [], right: ['chat'] },
     });
-    render(<ToolWindowZone anchor="right" />);
+    render(<Zones />);
     fireEvent.click(screen.getByRole('button', { name: 'Fermer Discussion' }));
     expect(workbenchStore.getState().compartments.right).toEqual([]);
     expect(workbenchStore.getState().active.right).toBe('notifications');
@@ -628,7 +679,7 @@ describe('compartiments verticaux des zones latérales', () => {
       active: { left: null, right: 'notifications', bottom: null },
       compartments: { left: [], right: ['chat'] },
     });
-    render(<ToolWindowZone anchor="right" />);
+    render(<Zones />);
     const handle = screen.getByRole('separator', { name: /Redimensionner Notifications et Discussion/ });
     fireEvent.keyDown(handle, { key: 'ArrowUp' });
     const { heights } = workbenchStore.getState();
@@ -645,9 +696,11 @@ describe('compartiments verticaux des zones latérales', () => {
       active: { left: null, right: 'notifications', bottom: null },
       compartments: { left: [], right: ['chat'] },
     });
-    render(<ToolWindowZone anchor="right" />);
+    render(<Zones />);
     const handle = screen.getByRole('separator', { name: /Redimensionner Notifications et Discussion/ });
-    vi.spyOn(handle.parentElement as HTMLElement, 'getBoundingClientRect').mockReturnValue({ height: 506 } as DOMRect);
+    vi.spyOn(handle.closest('[data-region-id]') as HTMLElement, 'getBoundingClientRect').mockReturnValue({
+      height: 506,
+    } as DOMRect);
     vi.spyOn(handle, 'getBoundingClientRect').mockReturnValue({ height: 6 } as DOMRect);
     fireEvent.pointerDown(handle, { button: 0, clientY: 300 });
     fireEvent.pointerMove(handle, { clientY: 250 }); // 50 px vers le haut = 10 % de 500 px

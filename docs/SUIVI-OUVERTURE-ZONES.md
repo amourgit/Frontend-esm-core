@@ -66,12 +66,22 @@ l'arbre global. Les rails et les zones suivent la même voie :
   estompée pour la réafficher.
 - Seules les options à règle, dimensions ou `hidden` dépendent de l'arbre ; les autres restent disponibles tant que leur app l'est.
 
+## 4 ter. Zones dans l'arbre de régions (fait, branche `feat/zones-regions`)
+
+- Chaque zone est un **élément** de sa région (`zone.left.frame` dans `page.zone-gauche`, idem droite et bas), posé par
+  `ZoneElements` dans le fournisseur de régions. Plus d'hôte ni de racine React propre : `renderWorkbench` et les hôtes
+  `page.zone-*` du shell sont supprimés ; règles de visibilité et couches de configuration s'appliquent aux zones.
+- Les compartiments sont des **éléments** de la région `<zone>.groupe.compartiments` (`page.zone-gauche.groupe.compartiments`),
+  déclarée par le code dans le cadre de la zone (elle s'affiche là tant qu'une couche ne la range pas ailleurs). Écarts et
+  poignées entre compartiments sont aussi des éléments du groupe ; les enveloppes d'éléments sont sans boîte
+  (`display: contents`) : les hauteurs proportionnelles ne changent pas.
+- Cadre de zone, animation, taille et poignées de bord/angle restent ceux de `ToolWindowZone`. Les poignées mesurent la
+  région de zone (`closest('[data-region-id]')`).
+- À contrôler dans le navigateur avant de fusionner : disposition des zones (hauteur, marges), animation d'ouverture et de
+  fermeture, poignées de redimensionnement (bord, angles, entre compartiments), mode édition sur une zone.
+
 ## 5. Reste
 
-- **Zones en régions `groupe.*`** (compartiments = groupes) : pas fait. Les zones sont des racines React montées par hôtes
-  (`page.zone-*`) ; leurs compartiments, séparateurs proportionnels, animations et angles de redimensionnement vivent dans un seul
-  conteneur. Les faire rendre par le moteur impose de remonter les zones dans le fournisseur de régions et de refaire
-  les séparateurs au-dessus d'éléments enveloppés par le moteur : à faire avec un contrôle visuel en navigateur, pas à l'aveugle.
 - Clic droit sur un groupe : pas encore de test de rendu automatisé (vérifier dans le navigateur, mode édition).
 
 ## 6. Pièges
