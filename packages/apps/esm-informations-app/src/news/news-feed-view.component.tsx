@@ -268,7 +268,7 @@ export function NewsFeedView({ onShowNotification, audience = 'all' }: NewsFeedV
         !searchQuery ||
         art.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
         (art.summary ?? art.description ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
-        art.author.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (art.author ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
         art.tags?.some((t) => t.toLowerCase().includes(searchQuery.toLowerCase()));
 
       if (!matchesSearch) return false;

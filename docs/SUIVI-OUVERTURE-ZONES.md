@@ -66,7 +66,7 @@ l'arbre global. Les rails et les zones suivent la même voie :
   estompée pour la réafficher.
 - Seules les options à règle, dimensions ou `hidden` dépendent de l'arbre ; les autres restent disponibles tant que leur app l'est.
 
-## 4 ter. Zones dans l'arbre de régions (fait, branche `feat/zones-regions`)
+## 4 ter. Zones dans l’arbre de régions (fait)
 
 - Chaque zone est un **élément** de sa région (`zone.left.frame` dans `page.zone-gauche`, idem droite et bas), posé par
   `ZoneElements` dans le fournisseur de régions. Plus d'hôte ni de racine React propre : `renderWorkbench` et les hôtes
@@ -77,9 +77,9 @@ l'arbre global. Les rails et les zones suivent la même voie :
   (`display: contents`) : les hauteurs proportionnelles ne changent pas.
 - Cadre de zone, animation, taille et poignées de bord/angle restent ceux de `ToolWindowZone`. Les poignées mesurent la
   région de zone (`closest('[data-region-id]')`).
-- À contrôler dans le navigateur avant de fusionner : disposition des zones (hauteur, marges), animation d'ouverture et de
+- Tests structurels seulement ; à regarder dans le navigateur : disposition des zones (hauteur, marges), animation d'ouverture et de
   fermeture, poignées de redimensionnement (bord, angles, entre compartiments), mode édition sur une zone.
-## 4 quater. Catalogue des régions (code écrit, non validé ni poussé)
+## 4 quater. Catalogue des régions (fait)
 
 - Onglet **Régions** des Implementer Tools (`esm-implementer-tools-app/src/regions/`) : toutes les régions, groupes (`groupe.*`) et
   éléments de l'arbre, avec leur parent, qui les a placés (déclaration, app, code, couche d'organisation, de dimension ou
@@ -91,7 +91,6 @@ l'arbre global. Les rails et les zones suivent la même voie :
 
 ## 5. Reste
 
-- Clic droit sur un groupe : pas encore de test de rendu automatisé (vérifier dans le navigateur, mode édition).
 
 ## 6. Pièges
 
