@@ -5,6 +5,7 @@ import { Configuration } from '../configuration/configuration.component';
 import { FrontendModules } from '../frontend-modules/frontend-modules.component';
 import { BackendDependencies } from '../backend-dependencies/backend-dependencies.component';
 import { FeatureFlags } from '../feature-flags/feature-flags.component';
+import { RegionsCatalog } from '../regions/regions-catalog.component';
 import type { FrontendModule } from '../types';
 import type { ResolvedDependenciesModule } from '../backend-dependencies/egen-backend-dependencies';
 import styles from './popup.styles.module.css';
@@ -31,8 +32,10 @@ export default function Popup({ frontendModules, backendDependencies, visibleTab
       return <FrontendModules frontendModules={frontendModules} />;
     } else if (activeTab === 2) {
       return <BackendDependencies backendDependencies={backendDependencies} />;
-    } else {
+    } else if (activeTab === 3) {
       return <FeatureFlags />;
+    } else {
+      return <RegionsCatalog />;
     }
   }, [activeTab, backendDependencies, frontendModules]);
 
@@ -53,6 +56,9 @@ export default function Popup({ frontendModules, backendDependencies, visibleTab
               </TabsTrigger>
               <TabsTrigger value="3" className="darkThemeSwitch">
                 {t('featureFlags', 'Feature flags')}
+              </TabsTrigger>
+              <TabsTrigger value="4" className="darkThemeSwitch">
+                {t('regionsCatalog', 'Régions')}
               </TabsTrigger>
             </TabsList>
           </Tabs>
