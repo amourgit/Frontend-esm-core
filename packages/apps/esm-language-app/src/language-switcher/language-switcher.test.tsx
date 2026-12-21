@@ -7,6 +7,9 @@ import { useSession } from '@egen-civitas/esm-framework';
 vi.mock('@egen-civitas/esm-framework', () => import('@egen-civitas/esm-framework/mock'));
 import { FLAG_BY_LOCALE } from './locale-flags';
 import LanguageSwitcher from './language-switcher.component';
+// Le panneau est chargé à la demande (`lazy`) par le composant. On le précharge ici : sa transformation par Vite,
+// lente à froid sur un runner chargé, est alors comptée à la collecte et non dans les 5 s du test.
+import '../change-language/change-language-panel.component';
 
 const mockUseSession = vi.mocked(useSession);
 
@@ -35,8 +38,7 @@ describe('LanguageSwitcher', () => {
     expect(screen.queryByTestId('change-language-panel')).not.toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button'));
-    // Le contenu du panneau est chargé à la demande : on lui laisse le temps, même sous charge.
-    expect(await screen.findByRole('radio', { name: /english/i }, { timeout: 5000 })).toBeInTheDocument();
+    expect(await screen.findByRole('radio', { name: /english/i })).toBeInTheDocument();
 
     await userEvent.click(screen.getByTitle('Changer de langue'));
     expect(screen.queryByTestId('change-language-panel')).not.toBeInTheDocument();

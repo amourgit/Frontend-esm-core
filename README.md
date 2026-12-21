@@ -222,7 +222,7 @@ If you're unsure whether your linked version is actually being used, add a `cons
 
 Versioning, releasing, and publishing `@egen-civitas/*` packages (and generating their TypeDoc API documentation) is no longer done from this repository — that process now lives in [`Frontend-esm-framework`](https://github.com/amourgit/Frontend-esm-framework), since that's where those packages are actually defined. See that repository's own README for the current process.
 
-> **⚠️ `.github/workflows/docs-build.yml` (and the other `docs-*.yml` workflows) need attention.** They run `yarn turbo run document`, which builds `esm-framework`'s TypeDoc output at `packages/framework/esm-framework/docs/` — a path that only ever existed here through the now-removed relative workspace link. `core`'s own `packages/` has never contained a literal `framework/` directory, so this pipeline could not have produced real output even before this change. It should be moved to live in `Frontend-esm-framework` (where the source now canonically resides) rather than patched in place — not done as part of this fix given how security-sensitive that workflow is (PR-triggered code execution, attack-file gating, artifact validation). Flagged here rather than silently left for someone to discover via a failed CI run.
+> Les workflows `docs-*.yml` hérités, qui visaient `packages/framework/` (absent de ce dépôt), ont été supprimés. La génération de la documentation d'API relève de [`Frontend-esm-framework`](https://github.com/amourgit/Frontend-esm-framework).
 
 This repo's own `package.json` is `"private": true` and isn't published; it's versioned and deployed independently of the framework.
 
