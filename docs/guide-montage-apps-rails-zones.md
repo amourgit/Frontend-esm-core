@@ -25,6 +25,12 @@ Les rails sont des régions (`page.rail-gauche`, `page.rail-droite`) et leurs gr
 dans la clé `regions` de son `routes.json`. Placement et déplacement : moteur de régions (mode édition). Voir
 `docs/SUIVI-OUVERTURE-ZONES.md`.
 
+## Zones : régions `page.zone-*`
+
+Une zone est un élément de sa région (`page.zone-gauche`, `page.zone-droite`, `page.zone-bas`) et ses compartiments sont les
+éléments de la région `…groupe.compartiments`. Pour l'organisation : règles de visibilité, dimensions et couches de configuration
+s'appliquent à ces régions comme au reste de l'ossature. Une app n'a rien à déclarer : elle propose ses fenêtres d'outils (slots, `meta`).
+
 ## Visibilité : `meta.visibility`
 
 Une option se montre ou se cache avec la syntaxe des régions : `"visibility": { "rule": { "route": ["/rh/*"] }, "dimensions": ["site"] }`

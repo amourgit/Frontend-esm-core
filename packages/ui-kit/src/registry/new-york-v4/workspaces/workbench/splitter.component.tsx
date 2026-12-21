@@ -43,7 +43,11 @@ export function Splitter({ anchor, label }: SplitterProps) {
 
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0) return;
-    const cell = event.currentTarget.parentElement?.parentElement ?? event.currentTarget.parentElement;
+    // Cellule de la zone : la région qui contient le cadre ; hors arbre de régions, le parent du cadre.
+    const cell =
+      event.currentTarget.closest('[data-region-id]') ??
+      event.currentTarget.parentElement?.parentElement ??
+      event.currentTarget.parentElement;
     if (!cell) return;
     const rect = cell.getBoundingClientRect();
     // Bord fixe de la zone : gauche pour `left`, droite pour `right`, bas pour `bottom`.
@@ -192,7 +196,8 @@ export function CompartmentSplitter({ anchor, index, items, heights, label }: Co
 
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0) return;
-    const zone = event.currentTarget.parentElement;
+    // Conteneur des compartiments : la région `groupe.compartiments` (les enveloppes d'éléments n'ont pas de boîte).
+    const zone = event.currentTarget.closest('[data-region-id]') ?? event.currentTarget.parentElement;
     if (!zone) return;
     // Hauteur répartie entre les compartiments = hauteur de la zone moins les écarts (poignées).
     const gap = event.currentTarget.getBoundingClientRect().height;

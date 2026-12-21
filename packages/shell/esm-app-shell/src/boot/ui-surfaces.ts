@@ -2,7 +2,6 @@ import { setupLayoutHeightSync } from '../layout-sync';
 import {
   integrateBreakpoints,
   renderActionableNotifications,
-  renderWorkbench,
   renderInlineNotifications,
   renderLoadingSpinner,
   renderRegionsRoot,
@@ -81,14 +80,9 @@ function showRegionsRoot() {
 }
 
 function showWorkbench() {
-  // Zones du plan de travail dans l'arbre de régions : montées dans des hôtes permanents rattachés aux régions de
-  // l'ossature (`page.zone-*`, `page.espace-travail`), qui peuvent apparaître plus tard ou être remontées. Les rails n'ont
-  // plus d'hôte : leurs options sont des éléments de l'arbre (`RailOptionElements`, dans le fournisseur de régions).
-  renderWorkbench({
-    zoneLeft: regionHost('page.zone-gauche'),
-    zoneRight: regionHost('page.zone-droite'),
-    zoneBottom: regionHost('page.zone-bas'),
-  });
+  // Rails et zones n'ont plus d'hôte : leurs options, cadres et compartiments sont des éléments de l'arbre de régions
+  // (`RailOptionElements`, `ZoneElements`, dans le fournisseur de régions). Reste l'espace de travail, monté dans un hôte
+  // permanent rattaché à sa région, qui peut apparaître plus tard ou être remontée.
   renderWorkspaceWindowsAndMenu(regionHost('page.espace-travail'));
 }
 
