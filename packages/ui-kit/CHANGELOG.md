@@ -1,5 +1,11 @@
 # @egen/ui-kit
 
+## 0.24.3
+
+### Patch Changes
+
+- 3109a45: `meta.visibility` est lu avec son type publié (`ToolWindowVisibility`) ; sa validation est celle du contrat `esm-extensions`.
+
 ## 0.24.2
 
 ### Patch Changes
