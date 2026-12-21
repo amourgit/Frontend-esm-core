@@ -1,5 +1,11 @@
 # @egen/ui-kit
 
+## 0.24.1
+
+### Patch Changes
+
+- 297bbe3: Requiert `@egen-civitas/esm-extensions` 3.6.0 : `meta.opening` et `meta.group` sont lus avec leurs types publiés.
+
 ## 0.24.0
 
 ### Minor Changes
