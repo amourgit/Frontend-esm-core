@@ -1,5 +1,5 @@
 import { getGlobalStore } from '@egen-civitas/esm-state';
-import type { ToolWindowAnchor } from '@egen-civitas/esm-extensions';
+import type { ToolWindowAnchor, ToolWindowVisibility } from '@egen-civitas/esm-extensions';
 
 /**
  * Les rails dans l'arbre de régions.
@@ -96,31 +96,11 @@ export const proposedGroupRegion = (slot: ToolWindowAnchor, meta: { rail?: unkno
  * ------------------------------------------------------------------------------------------------------------- */
 
 /**
- * Visibilité d'une option (`meta.visibility`), avec la syntaxe des régions : le moteur la applique à l'élément de
- * l'option ; le système des rails ne fait que l'y transmettre et en tirer la conséquence pour la zone.
+ * Vrai quand seul l'arbre de régions peut dire si l'option est visible (`meta.visibility` : règle, dimensions ou masquage
+ * explicite). Le moteur applique la règle à l'élément de l'option ; le système des rails n'en tire que la conséquence
+ * pour la zone.
  */
-export interface OptionVisibility {
-  rule?: unknown;
-  dimensions?: string[];
-  hidden?: boolean;
-  requiresActiveApp?: boolean;
-}
-
-/** Lit `meta.visibility` ; les champs invalides sont ignorés (jamais fatal). */
-export function readVisibility(meta: unknown): OptionVisibility | undefined {
-  const raw = (meta as { visibility?: unknown } | null | undefined)?.visibility;
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
-  const { rule, dimensions, hidden, requiresActiveApp } = raw as Record<string, unknown>;
-  const visibility: OptionVisibility = {};
-  if (rule !== undefined && rule !== null && typeof rule === 'object') visibility.rule = rule;
-  if (Array.isArray(dimensions) && dimensions.every((d) => typeof d === 'string')) visibility.dimensions = dimensions;
-  if (typeof hidden === 'boolean') visibility.hidden = hidden;
-  if (typeof requiresActiveApp === 'boolean') visibility.requiresActiveApp = requiresActiveApp;
-  return Object.keys(visibility).length > 0 ? visibility : undefined;
-}
-
-/** Vrai quand seule l'arbre de régions peut dire si l'option est visible (règle, dimensions ou masquage explicite). */
-export const isEngineRestricted = (visibility: OptionVisibility | undefined): boolean =>
+export const isEngineRestricted = (visibility: ToolWindowVisibility | undefined): boolean =>
   visibility !== undefined &&
   (visibility.rule !== undefined || !!visibility.dimensions?.length || visibility.hidden === true);
 

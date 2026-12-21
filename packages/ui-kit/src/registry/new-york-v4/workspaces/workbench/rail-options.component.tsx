@@ -14,7 +14,6 @@ import {
   railIndexStore,
   RAIL_REGION_IDS,
   railSideOfRegion,
-  readVisibility,
   sameRailIndex,
   type IndexedNode,
 } from './rail-regions';
@@ -100,7 +99,7 @@ const RailButton = React.memo(function RailButton({ tool }: { tool: ToolWindow }
 
 /** `meta.visibility` devient la visibilité par défaut de l'élément : le moteur de régions l'évalue et les couches la remplacent. */
 function visibilitySettings(tool: ToolWindow) {
-  const visibility = readVisibility(tool.meta);
+  const { visibility } = tool.meta;
   return visibility ? { visibility } : undefined;
 }
 

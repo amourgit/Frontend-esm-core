@@ -25,7 +25,6 @@ import {
   proposedGroupName,
   proposedSide,
   railIndexStore,
-  readVisibility,
   type RailIndex,
 } from './rail-regions';
 import {
@@ -126,7 +125,7 @@ export function buildToolWindows(
         proposal: readOpeningProposal(meta),
         opening,
       });
-      const available = !isEngineRestricted(readVisibility(meta)) || index.present.includes(extension.name);
+      const available = !isEngineRestricted(meta.visibility) || index.present.includes(extension.name);
       const proposedMode = proposedOpenMode(meta);
       const openMode = layout.modes[extension.name] ?? proposedMode;
       ranked.push({
@@ -163,7 +162,7 @@ export function buildToolWindows(
 function visibleFor(activeModules: ReadonlySet<string>) {
   return (slot: ToolWindowAnchor, extension: Declared, meta: ToolWindowMeta) =>
     // `visibility.requiresActiveApp` (règles des régions) l'emporte sur la proposition `meta.global`.
-    !(readVisibility(meta)?.requiresActiveApp ?? (slot !== 'right' && meta.global !== true)) ||
+    !(meta.visibility?.requiresActiveApp ?? (slot !== 'right' && meta.global !== true)) ||
     activeModules.has(extension.moduleName);
 }
 
