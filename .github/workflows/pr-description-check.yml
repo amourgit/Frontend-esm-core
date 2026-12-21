@@ -1,14 +1,15 @@
 name: PR description check
 
-# Contrôle isolé (aucun workflow réutilisable externe). pull_request_target : le code de la PR n'est
-# jamais récupéré ni exécuté ; le corps passe par une variable d'environnement (pas d'interpolation shell).
+# Contrôle isolé (aucun workflow réutilisable externe). pull_request et non pull_request_target (bloqué par
+# défaut par GitHub sur les dépôts publics) : aucun secret ni droit d'écriture n'est nécessaire, le code de la
+# PR n'est jamais récupéré ni exécuté ; le corps passe par une variable d'environnement (pas d'interpolation shell).
 #
 # Règle (cf. .github/copilot-instructions.md) : le corps doit contenir une section « ## Summary »
 # réellement renseignée (les commentaires HTML du modèle ne comptent pas).
 # Les PR ouvertes par un bot (Dependabot, etc.) sont exemptées.
 
 on:
-  pull_request_target:
+  pull_request:
     types:
       - opened
       - edited

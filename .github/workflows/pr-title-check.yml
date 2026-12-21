@@ -1,7 +1,8 @@
 name: PR title check
 
-# Contrôle isolé (aucun workflow réutilisable externe). pull_request_target : le code de la PR n'est
-# jamais récupéré ni exécuté ; le titre passe par une variable d'environnement (pas d'interpolation shell).
+# Contrôle isolé (aucun workflow réutilisable externe). pull_request et non pull_request_target (bloqué par
+# défaut par GitHub sur les dépôts publics) : aucun secret ni droit d'écriture n'est nécessaire, le code de la
+# PR n'est jamais récupéré ni exécuté ; le titre passe par une variable d'environnement (pas d'interpolation shell).
 #
 # Formats acceptés (types : feat, fix, chore, docs, test) :
 #   (feat) Résumé            — format documenté dans .github/copilot-instructions.md
@@ -10,7 +11,7 @@ name: PR title check
 # « refactor » est refusé. Les PR ouvertes par un bot (Dependabot, etc.) sont exemptées.
 
 on:
-  pull_request_target:
+  pull_request:
     types:
       - opened
       - edited

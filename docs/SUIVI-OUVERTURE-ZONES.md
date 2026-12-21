@@ -66,6 +66,16 @@ l'arbre global. Les rails et les zones suivent la même voie :
   estompée pour la réafficher.
 - Seules les options à règle, dimensions ou `hidden` dépendent de l'arbre ; les autres restent disponibles tant que leur app l'est.
 
+## 4 quater. Catalogue des régions (code écrit, non validé ni poussé)
+
+- Onglet **Régions** des Implementer Tools (`esm-implementer-tools-app/src/regions/`) : toutes les régions, groupes (`groupe.*`) et
+  éléments de l'arbre, avec leur parent, qui les a placés (déclaration, app, code, couche d'organisation, de dimension ou
+  d'utilisateur) et, pour une option de rail, la zone qu'elle ouvre et d'où vient ce choix. Lecture seule, filtre texte, détail
+  des contributions par nœud, éléments orphelins, couches actives.
+- `catalog.ts` (pur) lit `RegionSystemState` et l'arbre résolu : la dernière contribution qui fixe `parent` est « placé par ».
+- Limites : les réglages par écran sont listés (`écran:<nom>`) mais pas évalués ; le brouillon d'édition remplace sa couche ;
+  les noms de sources sont ceux que les apps donnent au moteur.
+
 ## 5. Reste
 
 - **Zones en régions `groupe.*`** (compartiments = groupes) : pas fait. Les zones sont des racines React montées par hôtes
