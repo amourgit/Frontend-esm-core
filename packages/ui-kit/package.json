@@ -123,7 +123,7 @@
     "radix-ui": "^1.8.2",
     "react-aria": "^3.38.1",
     "react-aria-components": "1.23.0",
-    "react-day-picker": "^10.0.2",
+    "react-day-picker": "^10.0.3",
     "react-hook-form": "^7.93.0",
     "react-is": "^19.3.1",
     "react-resizable-panels": "^4",
