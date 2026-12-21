@@ -1,5 +1,5 @@
 import { getGlobalStore } from '@egen-civitas/esm-state';
-import type { ToolWindowAnchor } from '@egen-civitas/esm-extensions';
+import type { ToolWindowAnchor, ToolWindowMeta } from '@egen-civitas/esm-extensions';
 import { DEFAULT_GROUP_NAMES, groupName, railSideOfRegion, type RailSide } from './rail-regions';
 
 /**
@@ -47,8 +47,8 @@ export function zoneForPosition({ rail, group }: RailPosition): ToolWindowAnchor
 }
 
 /** Mode d'ouverture proposé par l'app : `meta.opening.mode`, sinon compartiment propre si `meta.compartment` est un objet. */
-export function proposedOpenMode(meta: { compartment?: unknown; opening?: unknown }): RailOpenMode {
-  const declared = (meta.opening as { mode?: unknown } | null | undefined)?.mode;
+export function proposedOpenMode(meta: Pick<ToolWindowMeta, 'compartment' | 'opening'>): RailOpenMode {
+  const declared = meta.opening?.mode;
   if (isRailOpenMode(declared)) return declared;
   return meta.compartment !== undefined && meta.compartment !== 'default' && meta.compartment !== null
     ? 'separate'

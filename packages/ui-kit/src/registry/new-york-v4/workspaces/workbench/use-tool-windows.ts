@@ -115,7 +115,7 @@ export function buildToolWindows(
       seen.add(extension.name);
       const proposed: RailPosition = {
         rail: proposedSide(slot, meta.rail),
-        group: proposedGroupName(slot, (meta as { group?: unknown }).group),
+        group: proposedGroupName(slot, meta.group),
       };
       const groupId = index.groupOf[extension.name] ?? null;
       const current = positionOfGroupRegion(groupId ?? undefined) ?? proposed;
