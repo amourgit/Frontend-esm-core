@@ -1,5 +1,11 @@
 # @egen/ui-kit
 
+## 0.24.2
+
+### Patch Changes
+
+- e949dcf: Requiert `@egen-civitas/esm-extensions` 3.7.0 (`meta.visibility`).
+
 ## 0.24.1
 
 ### Patch Changes
