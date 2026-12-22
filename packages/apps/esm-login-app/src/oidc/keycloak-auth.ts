@@ -472,46 +472,64 @@ function providerSettings(provider: OidcProviderConfig) {
   };
 }
 
+/** Prépare une transaction PKCE et l'URL d'autorisation correspondante (synchrone : `window.open` l'exige). */
+function createAuthorizationRequest(
+  provider: OidcProviderConfig,
+  silent: boolean,
+): { txn: PkceTransaction; url: string } {
+  const txn: PkceTransaction = {
+    state: randomUrlToken(24),
+    nonce: randomUrlToken(24),
+    verifier: randomUrlToken(48),
+    redirectUri: redirectCallbackUri(),
+    silent,
+    createdAt: Date.now(),
+  };
+  const params = new URLSearchParams({
+    client_id: provider.clientId,
+    redirect_uri: txn.redirectUri,
+    response_type: 'code',
+    scope: provider.scope || 'openid profile email',
+    state: txn.state,
+    nonce: txn.nonce,
+    code_challenge: pkceChallenge(txn.verifier),
+    code_challenge_method: 'S256',
+  });
+  if (silent) params.set('prompt', 'none');
+  return { txn, url: `${oidcEndpoints(provider).authorizeUrl}?${params.toString()}` };
+}
+
+interface CallbackMessage {
+  source?: string;
+  state?: string;
+  code?: string;
+  error?: string;
+}
+
+/** Message de la page callback attendue : même origine, bonne fenêtre, bon `state`. */
+function callbackMessage(event: MessageEvent, state: string, from: Window | null): CallbackMessage | null {
+  if (event.origin !== window.location.origin || (from && event.source !== from)) return null;
+  const data = event.data as CallbackMessage | null;
+  return data?.source === SILENT_CALLBACK_SOURCE && data.state === state ? data : null;
+}
+
 /**
- * Démarre le flow redirect : mémorise la transaction PKCE puis envoie
- * l'utilisateur (navigation pleine page) ou une iframe cachée (silencieux)
- * vers l'authorization endpoint du fournisseur.
+ * Flow redirect : navigation pleine page, ou tentative silencieuse (`prompt=none`)
+ * dans une iframe cachée.
  */
 export async function startOidcRedirect(provider: OidcProviderConfig, opts?: { silent?: boolean }): Promise<void> {
   if (logoutPending) return;
   const silent = opts?.silent === true;
-  const verifier = randomUrlToken(48);
-  const state = randomUrlToken(24);
-  const nonce = randomUrlToken(24);
-  const redirectUri = redirectCallbackUri();
-  savePkceTransaction({ state, nonce, verifier, redirectUri, silent, createdAt: Date.now() });
-
-  const params = new URLSearchParams({
-    client_id: provider.clientId,
-    redirect_uri: redirectUri,
-    response_type: 'code',
-    scope: provider.scope || 'openid profile email',
-    state,
-    nonce,
-    code_challenge: pkceChallenge(verifier),
-    code_challenge_method: 'S256',
-  });
-  if (silent) params.set('prompt', 'none');
-
-  const { authorizeUrl } = oidcEndpoints(provider);
-  const url = `${authorizeUrl}?${params.toString()}`;
+  const { txn, url } = createAuthorizationRequest(provider, silent);
 
   if (!silent) {
+    savePkceTransaction(txn);
     window.location.assign(url);
     return;
   }
 
-  // Silencieux : iframe cachée vers le authorize endpoint. Si le fournisseur
-  // a une session SSO, il répond par une redirection vers notre callback —
-  // qui, détectant qu'elle est en iframe, renvoie le code au parent par
-  // postMessage (voir oidc-callback.component). Le login UI de Keycloak
-  // porte X-Frame-Options : il ne peut de toute façon jamais s'y afficher,
-  // prompt=none garantit qu'on n'en a pas besoin.
+  // La transaction reste en mémoire : une tentative silencieuse qui expire ne peut pas effacer celle d'une
+  // connexion interactive lancée entre-temps.
   const frame = document.createElement('iframe');
   frame.setAttribute('aria-hidden', 'true');
   frame.style.cssText = 'position:absolute;width:0;height:0;border:0;visibility:hidden;';
@@ -523,33 +541,78 @@ export async function startOidcRedirect(provider: OidcProviderConfig, opts?: { s
     frame.remove();
     clearTimeout(timer);
   };
-
-  const timer = setTimeout(() => {
-    cleanup();
-    // prompt=none sans session → login_required/interaction_required :
-    // on efface la transaction pour ne pas laisser un state orphelin.
-    clearPkceTransaction();
-  }, 15_000);
-
+  const timer = setTimeout(cleanup, 15_000);
   const onMessage = (event: MessageEvent) => {
-    // Même origine uniquement : la callback est servie par ce SPA.
-    if (event.origin !== window.location.origin) return;
-    const data = event.data as { source?: string; state?: string; code?: string; error?: string } | null;
-    if (!data || data.source !== SILENT_CALLBACK_SOURCE || data.state !== state) return;
-
+    const data = callbackMessage(event, txn.state, null);
+    if (!data) return;
     cleanup();
-    if (!data.code) {
-      clearPkceTransaction();
-      return;
+    // Une connexion aboutie entre-temps (popup) prime sur la sonde.
+    if (data.code && !loadTokens()) {
+      void exchangeAuthorizationCode(provider, data.code, txn).catch(() => undefined);
     }
-    void exchangeAuthorizationCode(provider, data.code, state)
-      .then(() => undefined)
-      .catch(() => {
-        clearPkceTransaction();
-        resetSession();
-      });
   };
   window.addEventListener('message', onMessage);
+}
+
+const POPUP_WIDTH = 480;
+const POPUP_HEIGHT = 640;
+
+export type OidcPopupResult = 'signed-in' | 'cancelled' | 'redirected';
+
+let popupLogin: { window: Window; result: Promise<OidcPopupResult> } | null = null;
+
+/**
+ * Connexion interactive dans une petite fenêtre centrée sur l'onglet courant, qui n'est pas rechargé.
+ * À appeler directement depuis le clic. Fenêtre bloquée par le navigateur : repli sur la redirection pleine page.
+ */
+export function oidcPopupLogin(provider: OidcProviderConfig): Promise<OidcPopupResult> {
+  if (logoutPending) return Promise.resolve('cancelled');
+  if (popupLogin && !popupLogin.window.closed) {
+    popupLogin.window.focus();
+    return popupLogin.result;
+  }
+
+  const { txn, url } = createAuthorizationRequest(provider, false);
+  const left = Math.round(window.screenX + Math.max(0, (window.outerWidth - POPUP_WIDTH) / 2));
+  const top = Math.round(window.screenY + Math.max(0, (window.outerHeight - POPUP_HEIGHT) / 2));
+  const popup = window.open(
+    url,
+    'egen-sso',
+    `popup=yes,width=${POPUP_WIDTH},height=${POPUP_HEIGHT},left=${left},top=${top}`,
+  );
+  if (!popup) {
+    savePkceTransaction(txn);
+    window.location.assign(url);
+    return Promise.resolve('redirected');
+  }
+  popup.focus();
+
+  const result = new Promise<OidcPopupResult>((resolve, reject) => {
+    const cleanup = () => {
+      window.removeEventListener('message', onMessage);
+      clearInterval(closedPoll);
+      popupLogin = null;
+    };
+    const onMessage = (event: MessageEvent) => {
+      const data = callbackMessage(event, txn.state, popup);
+      if (!data) return;
+      cleanup();
+      popup.close();
+      if (!data.code) {
+        reject(new OidcTokenError(data.error ?? 'OIDC sign-in failed'));
+        return;
+      }
+      exchangeAuthorizationCode(provider, data.code, txn).then(() => resolve('signed-in'), reject);
+    };
+    const closedPoll = setInterval(() => {
+      if (!popup.closed) return;
+      cleanup();
+      resolve('cancelled');
+    }, 500);
+    window.addEventListener('message', onMessage);
+  });
+  popupLogin = { window: popup, result };
+  return result;
 }
 
 /**
@@ -560,13 +623,8 @@ export async function startOidcRedirect(provider: OidcProviderConfig, opts?: { s
 async function exchangeAuthorizationCode(
   provider: OidcProviderConfig,
   code: string,
-  state: string,
+  txn: PkceTransaction,
 ): Promise<SessionStore> {
-  const txn = loadPkceTransaction();
-  if (!txn || txn.state !== state) {
-    throw new OidcTokenError('OIDC state mismatch');
-  }
-
   const tokens = await requestTokens(provider, {
     grant_type: 'authorization_code',
     code,
@@ -602,7 +660,21 @@ export async function completeOidcRedirect(provider: OidcProviderConfig): Promis
   if (error || !code || !state) {
     throw new OidcTokenError(params.get('error_description') ?? error ?? 'Missing OIDC callback parameters');
   }
-  return exchangeAuthorizationCode(provider, code, state);
+  const txn = loadPkceTransaction();
+  if (!txn || txn.state !== state) {
+    throw new OidcTokenError('OIDC state mismatch');
+  }
+  return exchangeAuthorizationCode(provider, code, txn);
+}
+
+/**
+ * La page callback doit-elle seulement relayer le code à la fenêtre qui l'a demandé ?
+ * Oui en iframe (sonde silencieuse), ou en popup : la transaction est alors en mémoire chez l'ouvreur.
+ * Un onglet revenu d'une redirection pleine page détient, lui, sa transaction.
+ */
+export function oidcCallbackTarget(state: string | null): Window | null {
+  if (window.self !== window.top) return window.parent;
+  return window.opener && loadPkceTransaction()?.state !== state ? (window.opener as Window) : null;
 }
 
 // ─── Interception du session endpoint ────────────────────────────────────────

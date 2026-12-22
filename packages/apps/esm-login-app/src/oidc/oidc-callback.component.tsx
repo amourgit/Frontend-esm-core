@@ -2,15 +2,15 @@ import React, { useEffect, useRef, useState } from 'react';
 import { navigate, useConfig, useSession } from '@egen-civitas/esm-framework';
 import { useTranslation } from 'react-i18next';
 import { type ConfigSchema } from '../config-schema';
-import { completeOidcRedirect, SILENT_CALLBACK_SOURCE } from './keycloak-auth';
+import { completeOidcRedirect, oidcCallbackTarget, SILENT_CALLBACK_SOURCE } from './keycloak-auth';
 
 /**
  * Route /login/callback du flow OIDC redirect (provider.flow === 'redirect').
  *
- * Deux contextes :
+ * Trois contextes :
  * - navigation pleine page (retour du fournisseur après login) : on échange
  *   le code contre des jetons puis on entre dans le SPA ;
- * - iframe cachée de la tentative silencieuse (prompt=none) : on se contente
+ * - popup de connexion ou iframe cachée (prompt=none) : on se contente
  *   de relayer code/state au parent par postMessage — le parent détient la
  *   transaction PKCE et fait l'échange.
  */
@@ -20,8 +20,6 @@ const OidcCallback: React.FC = () => {
   const { t } = useTranslation();
   const [error, setError] = useState('');
   const startedRef = useRef(false);
-
-  const inIframe = typeof window !== 'undefined' && window.self !== window.top;
 
   useEffect(() => {
     if (startedRef.current) return;
@@ -35,8 +33,9 @@ const OidcCallback: React.FC = () => {
       error: params.get('error') ?? params.get('error_description') ?? undefined,
     };
 
-    if (inIframe) {
-      window.parent.postMessage(payload, window.location.origin);
+    const target = oidcCallbackTarget(params.get('state'));
+    if (target) {
+      target.postMessage(payload, window.location.origin);
       return;
     }
 
@@ -48,7 +47,7 @@ const OidcCallback: React.FC = () => {
     completeOidcRedirect(provider).catch((err: unknown) => {
       setError(err instanceof Error ? err.message : 'OIDC callback failed');
     });
-  }, [inIframe, provider]);
+  }, [provider]);
 
   useEffect(() => {
     if (!authenticated || error) return;

@@ -15,7 +15,7 @@ import {
 } from '@egen-civitas/esm-framework';
 import { getThemeMode } from '@egen-civitas/esm-theme';
 import { type ConfigSchema } from '../config-schema';
-import { oidcPasswordLogin, startOidcRedirect } from '../oidc/keycloak-auth';
+import { oidcPasswordLogin, oidcPopupLogin, startOidcRedirect } from '../oidc/keycloak-auth';
 import { cn } from '../utils/cn';
 import { Input } from '@egen/ui-kit/components/ui/input';
 import { BlurFade } from './ui/blur-fade.component';
@@ -139,10 +139,14 @@ const Login: React.FC = () => {
   const handleSsoLogin = useCallback(() => {
     setIsLoggingIn(true);
     setModalStatus('loading');
-    void startOidcRedirect(loginProvider).catch(() => {
+    const reset = () => {
       setIsLoggingIn(false);
       setModalStatus('closed');
-    });
+    };
+    // Succès : la session est injectée et la page poursuit comme après toute connexion.
+    void oidcPopupLogin(loginProvider).then((result) => {
+      if (result !== 'redirected') reset();
+    }, reset);
   }, [loginProvider]);
 
   useEffect(() => {
@@ -373,14 +377,13 @@ const Login: React.FC = () => {
             </motion.div>
           </AnimatePresence>
 
-          {/* ── SSO OIDC redirect : renvoie vers le fournisseur (PKCE), retour sur /login/callback ── */}
+          {/* ── SSO OIDC redirect : petite fenêtre du fournisseur (PKCE), l'onglet courant reste en place ── */}
           {oidcRedirect && (
             <div className="flex w-full flex-col items-center gap-4">
               <BlurFade delay={0.4} className="w-full">
                 <GlassButton
                   type="button"
                   onClick={handleSsoLogin}
-                  disabled={modalStatus !== 'closed'}
                   className="w-full"
                   contentClassName="gap-2 text-foreground"
                 >
