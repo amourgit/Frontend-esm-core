@@ -241,13 +241,14 @@ export async function oidcPasswordLogin(
 // et le retry 401 d'egenFetch peuvent tous demander un refresh en même temps.
 // Avec rotation des refresh tokens, deux grants concurrents feraient échouer le
 // second (jeton déjà consommé) → faux logout. On partage une seule promesse.
-let refreshInFlight: Promise<OidcTokenSet> | null = null;
+type RefreshHolder = Window & { __egenOidcRefresh?: Promise<OidcTokenSet> | null };
 
 function refreshTokens(provider: OidcProviderConfig): Promise<OidcTokenSet> {
-  refreshInFlight ??= doRefreshTokens(provider).finally(() => {
-    refreshInFlight = null;
+  const holder = window as RefreshHolder;
+  holder.__egenOidcRefresh ??= doRefreshTokens(provider).finally(() => {
+    holder.__egenOidcRefresh = null;
   });
-  return refreshInFlight;
+  return holder.__egenOidcRefresh;
 }
 
 async function doRefreshTokens(provider: OidcProviderConfig): Promise<OidcTokenSet> {
@@ -259,6 +260,10 @@ async function doRefreshTokens(provider: OidcProviderConfig): Promise<OidcTokenS
     grant_type: 'refresh_token',
     refresh_token: stored.refreshToken,
   });
+  // Déconnexion survenue pendant la requête : le résultat est jeté.
+  if (loadTokens()?.refreshToken !== stored.refreshToken) {
+    throw new Error('OIDC session ended during refresh');
+  }
   // Keycloak peut ne pas renvoyer d'id_token au refresh : on conserve l'ancien.
   // Le provider est conservé aussi : c'est lui qui permet au bootstrap inline
   // (avant chargement de cette app) de rejouer ce refresh au prochain boot.
@@ -277,11 +282,19 @@ async function doRefreshTokens(provider: OidcProviderConfig): Promise<OidcTokenS
  * Logout) — la session SSO meurt côté serveur au lieu de survivre jusqu'au
  * timeout realm. Le fournisseur redirige ensuite vers post_logout_redirect_uri.
  */
-export function oidcLogout(): void {
+export function oidcLogout(): boolean {
   const tokens = loadTokens();
+  // Posé AVANT de vider la session : les gardes qui réagissent à la déconnexion ne doivent ni relancer un SSO
+  // silencieux (la session fournisseur vit encore) ni annuler la navigation vers end_session.
+  logoutPending = true;
   resetSession();
-  notifyProviderLogout(tokens);
+  const redirecting = notifyProviderLogout(tokens);
+  logoutPending = redirecting;
+  return redirecting;
 }
+
+/** Vrai entre le départ vers end_session et le déchargement de la page. */
+let logoutPending = false;
 
 function defaultPostLogoutRedirectUri(): string {
   try {
@@ -298,9 +311,9 @@ function defaultPostLogoutRedirectUri(): string {
  * page — l'endpoint répond par une redirection). Best-effort : toute erreur
  * est ignorée, le logout local a déjà eu lieu.
  */
-function notifyProviderLogout(tokens: OidcTokenSet | null): void {
+function notifyProviderLogout(tokens: OidcTokenSet | null): boolean {
   const provider = tokens?.provider;
-  if (!tokens?.idToken || !provider?.tokenUrl || typeof window === 'undefined') return;
+  if (!tokens?.idToken || !provider?.tokenUrl || typeof window === 'undefined') return false;
 
   try {
     const endSession = new URL(provider.tokenUrl);
@@ -313,36 +326,54 @@ function notifyProviderLogout(tokens: OidcTokenSet | null): void {
     if (redirectUri) params.set('post_logout_redirect_uri', redirectUri);
 
     window.location.assign(`${endSession.origin}${endSession.pathname}?${params.toString()}`);
+    return true;
   } catch {
     // best-effort : le logout local a déjà eu lieu
+    return false;
   }
 }
 
 // ─── Watchdog de session OIDC ────────────────────────────────────────────────
 //
-//  Les access tokens OIDC sont des JWT autonomes : révoquer la session chez le
-//  fournisseur n'invalide PAS les jetons déjà émis — ils restent acceptés
-//  jusqu'à `exp`. Le refresh token grant, lui, est validé côté serveur à
-//  chaque appel : c'est donc le SEUL moyen de détecter une révocation avant
-//  l'expiration de l'access token. Ce watchdog tente un refresh
-//  périodiquement : `invalid_grant` → session locale terminée → les gardes
-//  redirigent vers le login. Une panne réseau ne déconnecte pas (le prochain
-//  tick réessaie).
+//  Les access tokens sont des JWT autonomes : une révocation ne les invalide
+//  pas localement. Le watchdog interroge l'endpoint userinfo, qui vérifie la
+//  session côté fournisseur SANS la prolonger (un refresh périodique la
+//  garderait vivante indéfiniment et annulerait le délai d'inactivité).
+//  401 → un refresh tranche ; `invalid_grant` → session terminée. Une panne
+//  réseau ne déconnecte pas.
 
 /** Intervalle par défaut du watchdog (ms) — surchargeable via `provider.sessionCheckIntervalMs`. */
 const DEFAULT_SESSION_CHECK_INTERVAL_MS = 60_000;
+
+function endSessionIfDead(err: unknown): void {
+  if (isDefinitiveAuthError(err)) resetSession();
+}
+
+async function checkSession(provider: OidcProviderConfig): Promise<void> {
+  const tokens = loadTokens();
+  if (!tokens) return;
+  if (tokens.expiresAt - EXPIRY_MARGIN_MS <= Date.now()) {
+    await refreshTokens(provider);
+    return;
+  }
+  const response = await fetch(provider.tokenUrl.replace(/\/token\/?$/, '/userinfo'), {
+    headers: { Authorization: `Bearer ${tokens.accessToken}` },
+  });
+  if (response.status === 401 && loadTokens()?.accessToken === tokens.accessToken) {
+    await refreshTokens(provider);
+  }
+}
 
 function startOidcSessionWatchdog(provider: OidcProviderConfig, intervalMs: number): void {
   // `<= 0` désactive explicitement la vérification périodique.
   if (!Number.isFinite(intervalMs) || intervalMs <= 0 || typeof window === 'undefined') return;
 
-  setInterval(() => {
-    const tokens = loadTokens();
-    if (!tokens?.refreshToken) return;
-    refreshTokens(provider).catch((err: unknown) => {
-      if (isDefinitiveAuthError(err)) resetSession();
-    });
-  }, intervalMs);
+  const check = () => void checkSession(provider).catch(endSessionIfDead);
+  setInterval(check, intervalMs);
+  // Retour sur l'onglet : vérification immédiate (les minuteries d'arrière-plan sont ralenties).
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) check();
+  });
 }
 
 // ─── Authorization Code + PKCE (provider.flow === 'redirect') ────────────────
@@ -447,6 +478,7 @@ function providerSettings(provider: OidcProviderConfig) {
  * vers l'authorization endpoint du fournisseur.
  */
 export async function startOidcRedirect(provider: OidcProviderConfig, opts?: { silent?: boolean }): Promise<void> {
+  if (logoutPending) return;
   const silent = opts?.silent === true;
   const verifier = randomUrlToken(48);
   const state = randomUrlToken(24);
@@ -613,8 +645,8 @@ async function currentOidcSession(provider: OidcProviderConfig): Promise<Session
   if (tokens.expiresAt - EXPIRY_MARGIN_MS <= Date.now()) {
     try {
       tokens = await refreshTokens(provider);
-    } catch {
-      resetSession();
+    } catch (err) {
+      endSessionIfDead(err);
       return LOGGED_OUT_SESSION as Session;
     }
   }
@@ -687,16 +719,23 @@ async function installOidcAuth(provider: OidcProviderConfig): Promise<void> {
 
   setAuthorizationProvider({
     getAuthorization: async () => {
-      const tokens = loadTokens();
-      if (!tokens || tokens.expiresAt - EXPIRY_MARGIN_MS <= Date.now()) return null;
-      return `Bearer ${tokens.accessToken}`;
+      let tokens = loadTokens();
+      if (tokens && tokens.expiresAt - EXPIRY_MARGIN_MS <= Date.now()) {
+        try {
+          tokens = await refreshTokens(provider);
+        } catch (err) {
+          endSessionIfDead(err);
+          return null;
+        }
+      }
+      return tokens ? `Bearer ${tokens.accessToken}` : null;
     },
     refresh: async () => {
       try {
         await refreshTokens(provider);
         return true;
-      } catch {
-        resetSession();
+      } catch (err) {
+        endSessionIfDead(err);
         return false;
       }
     },
@@ -713,8 +752,8 @@ async function installOidcAuth(provider: OidcProviderConfig): Promise<void> {
   if (current.expiresAt - EXPIRY_MARGIN_MS <= Date.now()) {
     try {
       current = await refreshTokens(provider);
-    } catch {
-      resetSession();
+    } catch (err) {
+      endSessionIfDead(err);
       return;
     }
   }

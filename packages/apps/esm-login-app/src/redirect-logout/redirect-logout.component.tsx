@@ -22,7 +22,10 @@ const RedirectLogout: React.FC = () => {
     } else {
       const logout = config.provider.type === 'oidc' ? performOidcLogout : performLogout;
       logout()
-        .then(() => {
+        .then((redirecting) => {
+          // Déjà en route vers end_session : toute navigation ici courserait la redirection.
+          if (redirecting === true) return;
+
           const defaultLanguage = document.documentElement.getAttribute('data-default-lang');
 
           setUserLanguage({

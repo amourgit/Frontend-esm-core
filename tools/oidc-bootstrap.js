@@ -239,10 +239,16 @@
     if (!stored.refreshToken || !stored.provider) {
       return Promise.reject(new Error('No OIDC refresh token available'));
     }
-    return requestTokens(stored.provider, {
+    // Un seul refresh par page : promesse partagée avec esm-login-app.
+    if (window.__egenOidcRefresh) return window.__egenOidcRefresh;
+    var pending = requestTokens(stored.provider, {
       grant_type: 'refresh_token',
       refresh_token: stored.refreshToken,
     }).then(function (tokens) {
+      var current = loadTokens();
+      if (!current || current.refreshToken !== stored.refreshToken) {
+        throw new Error('OIDC session ended during refresh');
+      }
       var next = {
         accessToken: tokens.accessToken,
         refreshToken: tokens.refreshToken || stored.refreshToken,
@@ -253,6 +259,12 @@
       saveTokens(next);
       return next;
     });
+    var release = function () {
+      window.__egenOidcRefresh = null;
+    };
+    window.__egenOidcRefresh = pending;
+    pending.then(release, release);
+    return pending;
   }
 
   // Miroir de currentOidcSession() dans keycloak-auth.ts.

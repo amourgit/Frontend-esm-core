@@ -20,7 +20,6 @@
   "loggingIn": "Connexion en cours",
   "login": "Connexion",
   "loginButtonIconDescription": "Bouton de connexion",
-  "loginOrDivider": "ou connectez-vous avec votre compte",
   "loginPasswordPrompt": "Connexion en tant que {{username}}",
   "loginPasswordTitle": "Entrez votre mot de passe",
   "loginPreparing": "Préparation de votre espace...",

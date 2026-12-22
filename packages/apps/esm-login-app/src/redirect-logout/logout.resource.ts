@@ -23,9 +23,10 @@ export async function performLogout() {
  * Logout OIDC (provider.type === 'oidc') : pas de backend /session à fermer —
  * on efface les jetons et on repasse la session en non authentifié.
  */
-export async function performOidcLogout() {
-  oidcLogout();
+export async function performOidcLogout(): Promise<boolean> {
+  const redirecting = oidcLogout();
 
   // clear the SWR cache on logout, do not revalidate
   mutate(() => true, undefined, { revalidate: false });
+  return redirecting;
 }
