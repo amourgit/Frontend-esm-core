@@ -41,6 +41,9 @@ const EmbedFrame: React.FC<Props> = ({ entry, core, view, intents }) => {
       locales: m.locales,
       // Table des routes du Core : `navigation.exists` et `NOT_FOUND` sur `navigate` (absente : non servie).
       ...(core.routeExists ? { routeExists: core.routeExists.bind(core) } : {}),
+      // SSO silencieux : le host charge `auth.silentSso` de l'app dans une iframe cachée puis recharge
+      // l'app — une session Keycloak donne une session app sans UI (aucun jeton ne passe par le Core).
+      ...(m.auth?.silentSso ? { silentSso: m.auth.silentSso } : {}),
       // Table d'intents de l'opérateur : `navigation.intent(slug, params)` → page de l'app fournisseuse (jamais choisie par l'appelante).
       ...(intents && !view
         ? { intents: (slug: string, params: Record<string, unknown>) => resolveIntent(intents, slug, params) }

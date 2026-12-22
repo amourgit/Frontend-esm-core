@@ -378,7 +378,7 @@ test('manifeste v2 : accepté, champs v2 validés ; en v1 ils sont refusés', ()
   assert.deepEqual(checkEmbedManifest(v2({ technology: 'svelte' })), []);
   assert.match(checkEmbedManifest(manifest({ provides: [{ intent: 'a-b', path: '/x' }] })).join(' '), /réservé à manifestVersion 2/);
   assert.match(checkEmbedManifest(manifest({ manifestVersion: 3 })).join(' '), /1 ou 2 attendu/);
-  for (const bad of [{ provides: [{ intent: 'Dossier', path: '/x' }] }, { provides: [{ intent: 'dossier', path: '/x' }] }, { provides: [{ intent: 'a-b', path: 'x' }] }, { provides: [{ intent: 'a-b', path: '/x' }, { intent: 'a-b', path: '/y' }] }, { sdk: { range: 'latest' } }, { locales: ['fr_FR'] }, { integration: 'iframe' }, { entry: '//evil' }, { publisher: { name: '' } }]) {
+  for (const bad of [{ provides: [{ intent: 'Dossier', path: '/x' }] }, { provides: [{ intent: 'dossier', path: '/x' }] }, { provides: [{ intent: 'a-b', path: 'x' }] }, { provides: [{ intent: 'a-b', path: '/x' }, { intent: 'a-b', path: '/y' }] }, { sdk: { range: 'latest' } }, { locales: ['fr_FR'] }, { integration: 'iframe' }, { entry: '//evil' }, { publisher: { name: '' } }, { auth: 'x' }, { auth: { silentSso: 'https://evil.example/x' } }, { auth: { silentSso: '/oauth/login?prompt=none', autre: 1 } }]) {
     assert.ok(checkEmbedManifest(v2(bad)).length > 0, JSON.stringify(bad));
   }
 });
@@ -390,7 +390,7 @@ test('parité : le manifeste v1/v2 reçoit le même verdict que le protocole pub
   } catch {
     return t.skip('@egen-civitas/esm-embed-protocol non installé (yarn install)');
   }
-  const corpus = [manifest(), v2(), v2({ technology: 'vanilla' }), manifest({ provides: [] }), manifest({ manifestVersion: 3 }), v2({ provides: [{ intent: 'a-b', path: '/x' }, { intent: 'a-b', path: '/y' }] }), v2({ provides: [{ intent: 'a-b', path: 'x' }] }), v2({ provides: [{ intent: 'ab', path: '/x' }] }), v2({ sdk: { range: '^0.9.0' } }), v2({ sdk: { range: 'x' } }), v2({ locales: ['fr', 'en-GB'] }), v2({ locales: ['fr_FR'] }), v2({ entry: '/app' }), v2({ entry: 'app' }), v2({ integration: 'native' }), v2({ integration: 'x' }), v2({ configSchema: { type: 'object' } }), v2({ configSchema: 'x' })];
+  const corpus = [manifest(), v2(), v2({ technology: 'vanilla' }), manifest({ provides: [] }), manifest({ manifestVersion: 3 }), v2({ provides: [{ intent: 'a-b', path: '/x' }, { intent: 'a-b', path: '/y' }] }), v2({ provides: [{ intent: 'a-b', path: 'x' }] }), v2({ provides: [{ intent: 'ab', path: '/x' }] }), v2({ sdk: { range: '^0.9.0' } }), v2({ sdk: { range: 'x' } }), v2({ locales: ['fr', 'en-GB'] }), v2({ locales: ['fr_FR'] }), v2({ entry: '/app' }), v2({ entry: 'app' }), v2({ integration: 'native' }), v2({ integration: 'x' }), v2({ configSchema: { type: 'object' } }), v2({ configSchema: 'x' }), v2({ auth: { silentSso: '/oauth/openid/login?prompt=none' } }), v2({ auth: { silentSso: 'https://evil.example/x' } }), manifest({ auth: { silentSso: '/oauth/login?prompt=none' } })];
   for (const m of corpus) {
     assert.equal(checkEmbedManifest(m).length > 0, !proto.validateManifest(m).ok, JSON.stringify(m).slice(0, 160));
   }

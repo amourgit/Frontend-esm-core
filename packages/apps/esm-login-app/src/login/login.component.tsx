@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowLeft, ArrowRight, Eye, EyeOff, Loader, Lock, User } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Eye, EyeOff, KeyRound, Loader, Lock, User } from 'lucide-react';
 import {
   applyDevAuthBypassForLogin,
   interpolateUrl,
@@ -15,7 +15,7 @@ import {
 } from '@egen-civitas/esm-framework';
 import { getThemeMode } from '@egen-civitas/esm-theme';
 import { type ConfigSchema } from '../config-schema';
-import { oidcPasswordLogin } from '../oidc/keycloak-auth';
+import { oidcPasswordLogin, startOidcRedirect } from '../oidc/keycloak-auth';
 import { cn } from '../utils/cn';
 import { Input } from '@egen/ui-kit/components/ui/input';
 import { BlurFade } from './ui/blur-fade.component';
@@ -64,6 +64,7 @@ const Login: React.FC = () => {
   const usernameInputRef = useRef<HTMLInputElement>(null);
   const confettiRef = useRef<ConfettiRef>(null);
   const redirectTimerRef = useRef<ReturnType<typeof setTimeout>>();
+  const silentSsoTriedRef = useRef(false);
 
   const twoStep = !!showPasswordOnSeparateScreen;
   const passwordRevealed = !twoStep || showPasswordField;
@@ -121,6 +122,28 @@ const Login: React.FC = () => {
       }
     }
   }, [username, navigate, location, user, loginProvider]);
+
+  // Flow OIDC 'redirect' : tentative de SSO silencieux (prompt=none dans une
+  // iframe cachée) au premier affichage du login. Si le fournisseur a une
+  // session, l'utilisateur entre sans rien voir ; sinon la page reste telle
+  // quelle et le bouton SSO ci-dessous fait la redirection interactive.
+  const oidcRedirect = loginProvider.type === 'oidc' && loginProvider.flow === 'redirect';
+  useEffect(() => {
+    if (!oidcRedirect || authenticated || silentSsoTriedRef.current) return;
+    silentSsoTriedRef.current = true;
+    void startOidcRedirect(loginProvider, { silent: true }).catch(() => {
+      // La tentative silencieuse est best-effort : le formulaire reste utilisable.
+    });
+  }, [oidcRedirect, authenticated, loginProvider]);
+
+  const handleSsoLogin = useCallback(() => {
+    setIsLoggingIn(true);
+    setModalStatus('loading');
+    void startOidcRedirect(loginProvider).catch(() => {
+      setIsLoggingIn(false);
+      setModalStatus('closed');
+    });
+  }, [loginProvider]);
 
   useEffect(() => {
     if (showPasswordOnSeparateScreen) {
@@ -349,6 +372,29 @@ const Login: React.FC = () => {
               </BlurFade>
             </motion.div>
           </AnimatePresence>
+
+          {/* ── SSO OIDC redirect : renvoie vers le fournisseur (PKCE), retour sur /login/callback ── */}
+          {oidcRedirect && (
+            <div className="flex w-full flex-col items-center gap-4">
+              <BlurFade delay={0.4} className="w-full">
+                <GlassButton
+                  type="button"
+                  onClick={handleSsoLogin}
+                  disabled={modalStatus !== 'closed'}
+                  className="w-full"
+                  contentClassName="gap-2 text-foreground"
+                >
+                  {isLoggingIn ? <Loader className="h-4 w-4 animate-spin" /> : <KeyRound className="h-4 w-4" />}
+                  {t('loginWithSso', 'Continue with EGEN')}
+                </GlassButton>
+              </BlurFade>
+              <BlurFade delay={0.45}>
+                <span className="text-xs font-medium text-muted-foreground">
+                  {t('loginOrDivider', 'or sign in with your account')}
+                </span>
+              </BlurFade>
+            </div>
+          )}
 
           {/* ── Formulaire ── */}
           <form onSubmit={handleSubmit} className="w-full max-w-[300px] space-y-6 min-h-48">

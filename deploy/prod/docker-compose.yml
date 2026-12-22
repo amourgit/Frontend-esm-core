@@ -3,6 +3,10 @@ services:
     build:
       context: ../..
       dockerfile: deploy/prod/Dockerfile
+      # Réseau hôte pendant le build : la synchronisation des apps externes
+      # (external-apps.docker.json → http://localhost:<port>/egen-config.json)
+      # doit joindre les applications qui tournent sur la machine.
+      network: host
       args:
         # Variables de build bakées dans les bundles (locale, titre, marque,
         # chemins). Interpolées depuis .env (deploy/prod/.env) — le .env racine
@@ -20,6 +24,9 @@ services:
         EGEN_CTX_MODE: ${EGEN_CTX_MODE}
         EGEN_CTX_DEFAULT_SPACE_NAME: ${EGEN_CTX_DEFAULT_SPACE_NAME}
         EGEN_CTX_DEFAULT_SITE_NAME: ${EGEN_CTX_DEFAULT_SITE_NAME}
+        # Déclaration des apps externes pour la synchro du build (défaut :
+        # external-apps.docker.json ; EGEN_EXTERNAL_APPS dans .env pour changer).
+        EGEN_EXTERNAL_APPS: ${EGEN_EXTERNAL_APPS:-external-apps.docker.json}
     image: egen-core:prod
     container_name: egen-core
     restart: unless-stopped

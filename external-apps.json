@@ -2,7 +2,7 @@
   "$comment": "Voie unique : SDK embed (docs/integration-apps/17 et 18). Chaque app publie egen-config.json à la racine de son URL ; ce fichier n'est que le lieu d'approbation des droits.",
   "embed": [
     {
-      "url": "http://themes.egen.com",
+      "url": "http://localhost:3200",
       "grants": {
         "notifications": {},
         "events": {
@@ -36,7 +36,7 @@
       "config": {}
     },
     {
-      "url": "http://design.egen.com",
+      "url": "http://localhost:9001",
       "grants": {
         "notifications": false,
         "events": false,
@@ -64,7 +64,7 @@
       "config": {}
     },
     {
-      "url": "http://factory.egen.com",
+      "url": "http://localhost:9080",
       "grants": {
         "notifications": false,
         "events": false,
@@ -94,35 +94,9 @@
       "limits": {},
       "config": {}
     },
+    
     {
-      "url": "http://flows.egen.com",
-      "grants": {
-        "notifications": false,
-        "events": false,
-        "extensions": {
-          "contribute": [
-            "topbar-nav-slot",
-            "shell-rail-left-slot"
-          ]
-        },
-        "iframe": {
-          "sandbox": [
-            "allow-downloads",
-            "allow-modals",
-            "allow-popups-to-escape-sandbox"
-          ],
-          "allow": [
-            "clipboard-read",
-            "clipboard-write",
-            "fullscreen"
-          ]
-        }
-      },
-      "limits": {},
-      "config": {}
-    },
-    {
-      "url": "http://chat.egen.com",
+      "url": "http://localhost:8085",
       "grants": {
         "notifications": false,
         "events": false,
@@ -151,7 +125,7 @@
       "config": {}
     },
     {
-      "url": "http://n8n.egen.com",
+      "url": "http://localhost:5678",
       "grants": {
         "notifications": false,
         "events": false,
@@ -180,7 +154,7 @@
       "config": {}
     },
     {
-      "url": "http://rh.egen.com",
+      "url": "http://localhost:8099",
       "grants": {
         "notifications": false,
         "events": false,
@@ -209,7 +183,7 @@
       "config": {}
     },
     {
-      "url": "http://projets.egen.com",
+      "url": "http://localhost:8100",
       "grants": {
         "notifications": false,
         "events": false,

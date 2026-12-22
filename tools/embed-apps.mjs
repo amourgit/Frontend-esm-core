@@ -50,7 +50,7 @@ const VERSION_RE = /^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/;
 const TECHS = ['nextjs', 'react', 'vue', 'angular', 'svelte', 'vanilla', 'static', 'other'];
 const INTEGRATIONS = ['embedded', 'native', 'webcomponent'];
 /** Champs additifs de la v2 : refusés en v1, validés en v2 (même règle que `validateManifest` du protocole). */
-const V2_ONLY = ['description', 'publisher', 'integration', 'entry', 'sdk', 'provides', 'configSchema', 'locales'];
+const V2_ONLY = ['description', 'publisher', 'integration', 'entry', 'sdk', 'provides', 'configSchema', 'locales', 'auth'];
 /** Paramètres jamais transportés dans une adresse : MÊME liste que `DEFAULT_SENSITIVE_PARAMS` du protocole (parité testée). */
 export const SENSITIVE_PARAMS = ['token', 'access_token', 'id_token', 'refresh_token', 'code', 'state', 'password', 'secret', 'otp', 'session', 'sessionid', 'auth', 'key', 'api_key', 'apikey'];
 const QUERY_PARAM_RE = /^[A-Za-z][A-Za-z0-9_.-]{0,63}$/;
@@ -148,6 +148,14 @@ export function checkV2Fields(m, allowHttp = false) {
     else if (JSON.stringify(m.configSchema).length > 8 * 1024) errors.push('configSchema : ≤ 8 Ko');
   }
   if (m.locales !== undefined && !(Array.isArray(m.locales) && m.locales.length <= 50 && m.locales.every((l) => typeof l === 'string' && LOCALE_RE.test(l)))) errors.push('locales : tableau de codes BCP 47');
+  if (m.auth !== undefined) {
+    const a = m.auth;
+    if (!isObj(a)) errors.push('auth : objet attendu');
+    else {
+      for (const k of Object.keys(a)) if (k !== 'silentSso') errors.push(`auth.${k} : champ inconnu`);
+      if (a.silentSso !== undefined && !isInternalPath(a.silentSso)) errors.push('auth.silentSso : chemin interne attendu (ex. /oauth/openid/login?prompt=none)');
+    }
+  }
   return errors;
 }
 

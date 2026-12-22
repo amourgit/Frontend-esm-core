@@ -9,6 +9,7 @@ export const mockConfig: ConfigSchema = {
   provider: {
     type: 'basic',
     clientId: '',
+    flow: 'password',
     loginUrl: '',
     scope: 'openid profile email',
     sessionCheckIntervalMs: 60000,

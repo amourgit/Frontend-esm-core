@@ -593,47 +593,47 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@egen-civitas/esm-embed-client@npm:^0.14.0":
-  version: 0.14.0
-  resolution: "@egen-civitas/esm-embed-client@npm:0.14.0"
+"@egen-civitas/esm-embed-client@npm:^0.14.1":
+  version: 0.14.1
+  resolution: "@egen-civitas/esm-embed-client@npm:0.14.1"
   dependencies:
-    "@egen-civitas/esm-embed-protocol": "npm:^0.15.0"
+    "@egen-civitas/esm-embed-protocol": "npm:^0.16.0"
   peerDependencies:
     react: ">=18"
   peerDependenciesMeta:
     react:
       optional: true
-  checksum: 10/0949993a5a22d159b878adcd0cb32c94459b27831b46d6dccee733877f3f217394766f8789fc1a5e506d0c3658d0f9b8326a20f3e6540179329894c39abe26e6
+  checksum: 10/31cbd241880ebcd5a40b7dbed2af0fa46e8811cb6a6c9072e2a9c7bb69e57a74d679f3ee50de0b06fba8d114edac5922f492cdf5cd3f11fec9b32261762df9e5
   languageName: node
   linkType: hard
 
-"@egen-civitas/esm-embed-host@npm:^0.13.0, @egen-civitas/esm-embed-host@npm:^0.13.1":
-  version: 0.13.1
-  resolution: "@egen-civitas/esm-embed-host@npm:0.13.1"
+"@egen-civitas/esm-embed-host@npm:^0.14.0":
+  version: 0.14.0
+  resolution: "@egen-civitas/esm-embed-host@npm:0.14.0"
   dependencies:
-    "@egen-civitas/esm-embed-protocol": "npm:^0.15.0"
-  checksum: 10/5895183b6f8bd1643416df3a8e87dd90f62f06f82148b89542a6cf4ca274b7eaa2296824e8f0bc1c79ca9fa5b5040e46e558894ea1a79a7de627e29859b255db
+    "@egen-civitas/esm-embed-protocol": "npm:^0.16.0"
+  checksum: 10/f28b10b43db9ce5ef957b2e48e222d999b973ad4acaa75a8beccf62572adcfbfa363c5eae91446da6619b48913e53a12f73bcbd57925365bcf71c41bdb8f0edc
   languageName: node
   linkType: hard
 
-"@egen-civitas/esm-embed-protocol@npm:^0.15.0":
-  version: 0.15.0
-  resolution: "@egen-civitas/esm-embed-protocol@npm:0.15.0"
-  checksum: 10/0b920ad7243b622d23860c91cfca1d1592170f0b631f768e7ce7ac853fd2a9eb72c9e24cb16073a41144434aa2bbf89fa00c5afc929d545aaaa13e9df3d1adf6
+"@egen-civitas/esm-embed-protocol@npm:^0.16.0":
+  version: 0.16.0
+  resolution: "@egen-civitas/esm-embed-protocol@npm:0.16.0"
+  checksum: 10/70ea9f8b2c0711db816a663c674901bfafff8ffd62ccc33f210d0f74a2cdb2b8785e9ec4da99d2353ce372615c318f9473f3a965aa27e1e2b2d2b758d0346f92
   languageName: node
   linkType: hard
 
-"@egen-civitas/esm-embed-testing@npm:^0.11.0":
-  version: 0.11.0
-  resolution: "@egen-civitas/esm-embed-testing@npm:0.11.0"
+"@egen-civitas/esm-embed-testing@npm:^0.11.1":
+  version: 0.11.1
+  resolution: "@egen-civitas/esm-embed-testing@npm:0.11.1"
   dependencies:
-    "@egen-civitas/esm-embed-client": "npm:^0.14.0"
-    "@egen-civitas/esm-embed-host": "npm:^0.13.0"
-    "@egen-civitas/esm-embed-protocol": "npm:^0.15.0"
+    "@egen-civitas/esm-embed-client": "npm:^0.14.1"
+    "@egen-civitas/esm-embed-host": "npm:^0.14.0"
+    "@egen-civitas/esm-embed-protocol": "npm:^0.16.0"
   bin:
     egen-embed-check: bin/egen-embed-check.mjs
     egen-embed-sim: bin/egen-embed-sim.mjs
-  checksum: 10/26050272bf873045819656fdc4f510cbad511546bb75c06f35dbcc4bcfdf5dbf1aed52e81128f7f46110bb8be206ce9317cccdf0a646ad67967a0a8eb57ae474
+  checksum: 10/04f6c5f20bfb83db9bedb588d7554b2fb7bc8892576f3fca5cca19d28f94f1fab78a35be6097b02df425a2eff37a465e4cfa8362298b47b021709c8be650d7ca
   languageName: node
   linkType: hard
 
@@ -947,14 +947,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@egen-civitas/sdk@npm:^0.12.0":
-  version: 0.12.0
-  resolution: "@egen-civitas/sdk@npm:0.12.0"
+"@egen-civitas/sdk@npm:^0.12.1":
+  version: 0.12.1
+  resolution: "@egen-civitas/sdk@npm:0.12.1"
   dependencies:
-    "@egen-civitas/esm-embed-client": "npm:^0.14.0"
-    "@egen-civitas/esm-embed-protocol": "npm:^0.15.0"
+    "@egen-civitas/esm-embed-client": "npm:^0.14.1"
+    "@egen-civitas/esm-embed-protocol": "npm:^0.16.0"
   peerDependencies:
-    "@egen-civitas/esm-embed-testing": ^0.11.0
+    "@egen-civitas/esm-embed-testing": ^0.11.1
     react: ">=18"
     vue: ^3.3.0
   peerDependenciesMeta:
@@ -964,7 +964,7 @@ __metadata:
       optional: true
     vue:
       optional: true
-  checksum: 10/d22346d02c1ebca8b6b781a78b0999c4031b5cda0a9163590d285fc76903153c36bd8b85d670c8429fd4dcdcc11479b3a0ef931c99ed58ccf43e73b36882ed1e
+  checksum: 10/2544d0d08682b147e1d456b477acab93f6e97e894d90e20cebc5ca1cdf710cbd8e4b0ba24bbcae21902a793ffdc6d04609ecaf78c32b112a7ec012e9cc10145c
   languageName: node
   linkType: hard
 
@@ -1014,10 +1014,10 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@egen/egen@workspace:packages/tooling/egen"
   dependencies:
-    "@egen-civitas/esm-embed-protocol": "npm:^0.15.0"
-    "@egen-civitas/esm-embed-testing": "npm:^0.11.0"
+    "@egen-civitas/esm-embed-protocol": "npm:^0.16.0"
+    "@egen-civitas/esm-embed-testing": "npm:^0.11.1"
     "@egen-civitas/rspack-config": "npm:^4.0.0"
-    "@egen-civitas/sdk": "npm:^0.12.0"
+    "@egen-civitas/sdk": "npm:^0.12.1"
     "@egen-civitas/webpack-config": "npm:^2.0.0"
     "@egen/esm-app-shell": "workspace:*"
     "@inquirer/prompts": "npm:9.0.0"
@@ -1579,8 +1579,8 @@ __metadata:
     "@egen-civitas/esm-context": "npm:^1.0.6"
     "@egen-civitas/esm-data-api": "npm:^3.0.1"
     "@egen-civitas/esm-dynamic-loading": "npm:^2.2.4"
-    "@egen-civitas/esm-embed-host": "npm:^0.13.1"
-    "@egen-civitas/esm-embed-protocol": "npm:^0.15.0"
+    "@egen-civitas/esm-embed-host": "npm:^0.14.0"
+    "@egen-civitas/esm-embed-protocol": "npm:^0.16.0"
     "@egen-civitas/esm-error-handling": "npm:^1.0.4"
     "@egen-civitas/esm-expression-evaluator": "npm:^1.0.1"
     "@egen-civitas/esm-extensions": "npm:^3.7.0"

@@ -16,6 +16,7 @@ import {
   type SessionStore,
 } from '@egen-civitas/esm-framework';
 import { type ConfigSchema } from '../config-schema';
+import { sha256Bytes } from './sha256';
 import { clearTokens, loadTokens, saveTokens, type OidcTokenSet } from './token-store';
 
 type OidcProviderConfig = ConfigSchema['provider'];
@@ -342,6 +343,234 @@ function startOidcSessionWatchdog(provider: OidcProviderConfig, intervalMs: numb
       if (isDefinitiveAuthError(err)) resetSession();
     });
   }, intervalMs);
+}
+
+// ─── Authorization Code + PKCE (provider.flow === 'redirect') ────────────────
+//
+//  Le formulaire local reste sur 'password' (ROPC). En 'redirect', la
+//  connexion passe par le navigateur : le SPA envoie l'utilisateur sur le
+//  authorization endpoint du fournisseur (PKCE + state + nonce), qui le
+//  ramène sur la route /login/callback avec un code à échanger.
+//  startSilentOidcLogin() tente la même chose en prompt=none dans une iframe
+//  cachée : si le fournisseur a déjà une session SSO, le code revient sans UI.
+
+const PKCE_STORAGE_KEY = 'egen.oidc.pkce';
+/** `source` des messages postMessage émis par la page callback chargée dans l'iframe silencieuse. */
+export const SILENT_CALLBACK_SOURCE = 'egen-oidc-callback';
+/** Durée de vie d'une transaction PKCE (ms) — au-delà, on la considère périmée. */
+const PKCE_TRANSACTION_TTL_MS = 10 * 60 * 1000;
+
+interface PkceTransaction {
+  state: string;
+  nonce: string;
+  verifier: string;
+  redirectUri: string;
+  /** true = tentative silencieuse (iframe prompt=none), le code revient par postMessage. */
+  silent: boolean;
+  createdAt: number;
+}
+
+function base64UrlEncode(buffer: ArrayBuffer | Uint8Array): string {
+  const bytes = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer);
+  let binary = '';
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+}
+
+function randomUrlToken(byteLength = 32): string {
+  const bytes = new Uint8Array(byteLength);
+  crypto.getRandomValues(bytes);
+  return base64UrlEncode(bytes);
+}
+
+function pkceChallenge(verifier: string): string {
+  // SHA-256 pur JS : crypto.subtle est indisponible hors contexte sécurisé (HTTP).
+  return base64UrlEncode(sha256Bytes(verifier));
+}
+
+function loadPkceTransaction(): PkceTransaction | null {
+  try {
+    const raw = window.sessionStorage.getItem(PKCE_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as PkceTransaction;
+    if (!parsed?.state || !parsed?.verifier || Date.now() - parsed.createdAt > PKCE_TRANSACTION_TTL_MS) {
+      clearPkceTransaction();
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function savePkceTransaction(txn: PkceTransaction): void {
+  try {
+    window.sessionStorage.setItem(PKCE_STORAGE_KEY, JSON.stringify(txn));
+  } catch {
+    // stockage indisponible : le flow redirect ne peut pas aboutir
+  }
+}
+
+function clearPkceTransaction(): void {
+  try {
+    window.sessionStorage.removeItem(PKCE_STORAGE_KEY);
+  } catch {
+    // ignoré
+  }
+}
+
+/** Endpoints déduits du tokenUrl (`…/protocol/openid-connect/token` → `/auth`, `/logout`). */
+function oidcEndpoints(provider: OidcProviderConfig): { authorizeUrl: string; endSessionUrl: string } {
+  const token = new URL(provider.tokenUrl);
+  const base = token.href.replace(/\/token\/?$/, '');
+  return { authorizeUrl: `${base}/auth`, endSessionUrl: `${base}/logout` };
+}
+
+/** URL de callback du flow redirect : sous la base du SPA, routée par root.component. */
+function redirectCallbackUri(): string {
+  const spaBase = (window as { spaBase?: string }).spaBase ?? '';
+  return `${window.location.origin}${spaBase.replace(/\/$/, '')}/login/callback`;
+}
+
+function providerSettings(provider: OidcProviderConfig) {
+  return {
+    tokenUrl: provider.tokenUrl,
+    clientId: provider.clientId,
+    scope: provider.scope,
+    postLogoutRedirectUri: provider.postLogoutRedirectUri,
+  };
+}
+
+/**
+ * Démarre le flow redirect : mémorise la transaction PKCE puis envoie
+ * l'utilisateur (navigation pleine page) ou une iframe cachée (silencieux)
+ * vers l'authorization endpoint du fournisseur.
+ */
+export async function startOidcRedirect(provider: OidcProviderConfig, opts?: { silent?: boolean }): Promise<void> {
+  const silent = opts?.silent === true;
+  const verifier = randomUrlToken(48);
+  const state = randomUrlToken(24);
+  const nonce = randomUrlToken(24);
+  const redirectUri = redirectCallbackUri();
+  savePkceTransaction({ state, nonce, verifier, redirectUri, silent, createdAt: Date.now() });
+
+  const params = new URLSearchParams({
+    client_id: provider.clientId,
+    redirect_uri: redirectUri,
+    response_type: 'code',
+    scope: provider.scope || 'openid profile email',
+    state,
+    nonce,
+    code_challenge: pkceChallenge(verifier),
+    code_challenge_method: 'S256',
+  });
+  if (silent) params.set('prompt', 'none');
+
+  const { authorizeUrl } = oidcEndpoints(provider);
+  const url = `${authorizeUrl}?${params.toString()}`;
+
+  if (!silent) {
+    window.location.assign(url);
+    return;
+  }
+
+  // Silencieux : iframe cachée vers le authorize endpoint. Si le fournisseur
+  // a une session SSO, il répond par une redirection vers notre callback —
+  // qui, détectant qu'elle est en iframe, renvoie le code au parent par
+  // postMessage (voir oidc-callback.component). Le login UI de Keycloak
+  // porte X-Frame-Options : il ne peut de toute façon jamais s'y afficher,
+  // prompt=none garantit qu'on n'en a pas besoin.
+  const frame = document.createElement('iframe');
+  frame.setAttribute('aria-hidden', 'true');
+  frame.style.cssText = 'position:absolute;width:0;height:0;border:0;visibility:hidden;';
+  frame.src = url;
+  document.body.appendChild(frame);
+
+  const cleanup = () => {
+    window.removeEventListener('message', onMessage);
+    frame.remove();
+    clearTimeout(timer);
+  };
+
+  const timer = setTimeout(() => {
+    cleanup();
+    // prompt=none sans session → login_required/interaction_required :
+    // on efface la transaction pour ne pas laisser un state orphelin.
+    clearPkceTransaction();
+  }, 15_000);
+
+  const onMessage = (event: MessageEvent) => {
+    // Même origine uniquement : la callback est servie par ce SPA.
+    if (event.origin !== window.location.origin) return;
+    const data = event.data as { source?: string; state?: string; code?: string; error?: string } | null;
+    if (!data || data.source !== SILENT_CALLBACK_SOURCE || data.state !== state) return;
+
+    cleanup();
+    if (!data.code) {
+      clearPkceTransaction();
+      return;
+    }
+    void exchangeAuthorizationCode(provider, data.code, state)
+      .then(() => undefined)
+      .catch(() => {
+        clearPkceTransaction();
+        resetSession();
+      });
+  };
+  window.addEventListener('message', onMessage);
+}
+
+/**
+ * Échange un code d'autorisation contre des jetons (PKCE), mémorise le
+ * provider pour le bootstrap/refresh et injecte la session — même contrat
+ * que oidcPasswordLogin.
+ */
+async function exchangeAuthorizationCode(
+  provider: OidcProviderConfig,
+  code: string,
+  state: string,
+): Promise<SessionStore> {
+  const txn = loadPkceTransaction();
+  if (!txn || txn.state !== state) {
+    throw new OidcTokenError('OIDC state mismatch');
+  }
+
+  const tokens = await requestTokens(provider, {
+    grant_type: 'authorization_code',
+    code,
+    redirect_uri: txn.redirectUri,
+    client_id: provider.clientId,
+    code_verifier: txn.verifier,
+  });
+  clearPkceTransaction();
+
+  // Le nonce lie l'id_token à cette transaction : s'il est présent et
+  // différent, ce n'est pas notre flux (réponse injectée).
+  const idClaims = tokens.idToken ? decodeJwtPayload(tokens.idToken) : null;
+  if (idClaims?.nonce !== undefined && idClaims.nonce !== txn.nonce) {
+    resetSession();
+    throw new OidcTokenError('OIDC nonce mismatch');
+  }
+
+  saveTokens({ ...tokens, provider: providerSettings(provider) });
+  return injectSession(sessionFromTokens(tokens));
+}
+
+/**
+ * Point d'entrée de la route /login/callback : lit code/state dans l'URL,
+ * les échange, puis renvoie la session. À appeler uniquement en navigation
+ * pleine page — en iframe, le composant callback se contente de relayer le
+ * code au parent (postMessage) sans échange.
+ */
+export async function completeOidcRedirect(provider: OidcProviderConfig): Promise<SessionStore> {
+  const params = new URLSearchParams(window.location.search);
+  const error = params.get('error');
+  const code = params.get('code');
+  const state = params.get('state');
+  if (error || !code || !state) {
+    throw new OidcTokenError(params.get('error_description') ?? error ?? 'Missing OIDC callback parameters');
+  }
+  return exchangeAuthorizationCode(provider, code, state);
 }
 
 // ─── Interception du session endpoint ────────────────────────────────────────

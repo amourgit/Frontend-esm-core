@@ -89,10 +89,14 @@ RUN printf '%s\n' \
     "EGEN_CTX_DEFAULT_SITE_NAME=\"${EGEN_CTX_DEFAULT_SITE_NAME}\"" \
     > .env
 
-# external-apps.json référence des URL locales (http://localhost:…) injoignables
-# pendant le build : le verrou external-apps/ est déjà commité, on saute la
-# resynchronisation et le contrôle distant. Sans effet à l'exécution.
-ENV EGEN_EXTERNAL_APPS=/app/.external-apps.absent.json
+# Apps externes : external-apps.docker.json référence les URL localhost des
+# applications hébergées sur la machine (http://localhost:<port>) — injoignables
+# depuis un build isolé : docker-compose.yml passe build.network: host pour que
+# la synchro de prepare:prod les joigne. Surchargeable en build arg
+# (EGEN_EXTERNAL_APPS=external-apps.json pour les URL de production, ou un
+# chemin vers un fichier absent pour sauter la synchronisation).
+ARG EGEN_EXTERNAL_APPS=external-apps.docker.json
+ENV EGEN_EXTERNAL_APPS=/app/${EGEN_EXTERNAL_APPS}
 
 # yarn build:prod (turbo build + précompression) puis yarn prepare:prod
 # (validation config runtime + précompression) — le tout avant start:prod.

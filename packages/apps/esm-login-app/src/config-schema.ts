@@ -22,6 +22,13 @@ export const configSchema = {
       _default: '',
       _description: "OIDC public client id registered at the provider. Only used when provider.type is 'oidc'.",
     },
+    flow: {
+      _type: Type.String,
+      _default: 'password',
+      _description:
+        "OIDC only: 'password' keeps the ROPC grant on the login form; 'redirect' uses the authorization code flow with PKCE — the user is sent to the provider login page and back on a callback route.",
+      _validators: [validators.oneOf(['password', 'redirect'])],
+    },
     scope: {
       _type: Type.String,
       _default: 'openid profile email',
@@ -201,6 +208,7 @@ export interface ConfigSchema {
   };
   provider: {
     clientId: string;
+    flow: 'password' | 'redirect';
     loginUrl: string;
     postLogoutRedirectUri: string;
     scope: string;
