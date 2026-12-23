@@ -11,7 +11,11 @@
 
 ## Refonte UX (voir `PLAN-REFONTE-UX.md`)
 
-🔒 En cours : étapes 1 et 2.
+✅ Étapes 1 et 2 faites, verrou levé.
+- Page Backoffice supprimée : `/rh/frais`, `/rh/documents`, `/rh/relations` (incidents de travail inclus).
+- Accueil en `HeroCarousel` (`@egen/ui-kit`).
+- App RH classée « métier » ; instantané du registre régénéré.
+- Non testé : rendu navigateur, mobile, lecteur d’écran.
 
 ## Lot 5 — Performance & talents
 

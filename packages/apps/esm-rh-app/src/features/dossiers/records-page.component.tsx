@@ -12,7 +12,7 @@ import { formatDate } from '../../shared/format';
 import { RhPage } from '../../shared/rh-page.component';
 import { RhEmpty, RhError, RhForbidden, RhLoading } from '../../shared/rh-page-state';
 
-interface BackofficeData {
+interface RecordsData {
   expenseClaims: ExpenseClaim[];
   documents: HrDocument[];
   cases: RelationCase[];
@@ -28,7 +28,15 @@ const NEXT_CASE_STATUS: Record<string, string | null> = {
   RESOLVED: 'CLOSED',
 };
 
-export default function BackofficePage() {
+export type RecordsDomain = 'frais' | 'documents' | 'relations';
+
+const TITLE_KEYS: Record<RecordsDomain, string> = {
+  frais: 'rhExpensesTitle',
+  documents: 'rhDocumentsTitle',
+  relations: 'navRelations',
+};
+
+export default function RecordsPage({ domain }: { domain: RecordsDomain }) {
   const { t } = useTranslation();
   const ports = useRhPorts();
   const access = useRhAccess();
@@ -42,10 +50,10 @@ export default function BackofficePage() {
   const [incidentForm, setIncidentForm] = useState({ employmentId: '', kind: 'ACCIDENT' as WorkIncident['kind'], occurredAt: '', description: '' });
   const [incidentStatus, setIncidentStatus] = useState<Record<string, WorkIncident['status']>>({});
   const [error, setError] = useState<string | null>(null);
-  const allowed = access.can('view', 'frais') || access.can('view', 'documents') || access.can('view', 'relations') || access.can('view', 'rh');
+  const allowed = access.can('view', domain) || access.can('view', 'rh');
 
-  const { data, error: loadError, isLoading } = useSWR<BackofficeData>(
-    allowed ? ['rh/backoffice', role] : null,
+  const { data, error: loadError, isLoading } = useSWR<RecordsData>(
+    allowed ? ['rh/records', role] : null,
     async () => {
       const [expenseClaims, documents, cases, incidents, employments, persons, assignments] = await Promise.all([
         ports.repositories.expenseClaims.list({ page: 1, pageSize: 200 }),
@@ -96,10 +104,10 @@ export default function BackofficePage() {
     }
   };
 
-  if (!allowed) return <RhPage title={t('rhBackofficeTitle')}><RhForbidden /></RhPage>;
-  if (isLoading) return <RhPage title={t('rhBackofficeTitle')}><RhLoading /></RhPage>;
-  if (loadError) return <RhPage title={t('rhBackofficeTitle')}><RhError error={loadError} /></RhPage>;
-  if (!data) return <RhPage title={t('rhBackofficeTitle')}><RhEmpty title={t('rhCommonEmpty')} /></RhPage>;
+  if (!allowed) return <RhPage title={t(TITLE_KEYS[domain])}><RhForbidden /></RhPage>;
+  if (isLoading) return <RhPage title={t(TITLE_KEYS[domain])}><RhLoading /></RhPage>;
+  if (loadError) return <RhPage title={t(TITLE_KEYS[domain])}><RhError error={loadError} /></RhPage>;
+  if (!data) return <RhPage title={t(TITLE_KEYS[domain])}><RhEmpty title={t('rhCommonEmpty')} /></RhPage>;
 
   const employmentOptions = data.employments.map((employment) => (
     <NativeSelectOption key={employment.id} value={employment.id}>{employmentLabel(employment.id)}</NativeSelectOption>
@@ -111,7 +119,8 @@ export default function BackofficePage() {
     data.assignments.filter((assignment) => assignment.employmentId === employmentId);
 
   return (
-    <RhPage title={t('rhBackofficeTitle')}>
+    <RhPage title={t(TITLE_KEYS[domain])}>
+      {domain === 'frais' ? (
       <Section
         title={t('rhExpensesTitle')}
         count={data.expenseClaims.length}
@@ -182,7 +191,8 @@ export default function BackofficePage() {
           </Table>
         )}
       </Section>
-
+      ) : null}
+      {domain === 'documents' ? (
       <Section
         title={t('rhDocumentsTitle')}
         count={data.documents.length}
@@ -231,7 +241,8 @@ export default function BackofficePage() {
           </Table>
         )}
       </Section>
-
+      ) : null}
+      {domain === 'relations' ? (
       <Section
         title={t('rhRelationsTitle')}
         count={data.cases.length}
@@ -294,7 +305,8 @@ export default function BackofficePage() {
           </Table>
         )}
       </Section>
-
+      ) : null}
+      {domain === 'relations' ? (
       <Section
         title={t('rhIncidentsTitle')}
         description={t('rhIncidentsDescription')}
@@ -368,6 +380,7 @@ export default function BackofficePage() {
           </Table>
         )}
       </Section>
+      ) : null}
 
       {error ? <p className="text-sm text-destructive">{error}</p> : null}
     </RhPage>

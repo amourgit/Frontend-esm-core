@@ -3,7 +3,7 @@
   "totals": {
     "apps": 29,
     "pages": 19,
-    "extensions": 101,
+    "extensions": 103,
     "modals": 3,
     "slots": 20
   },
@@ -1620,7 +1620,7 @@
           }
         },
         {
-          "name": "rh-nav-backoffice",
+          "name": "rh-nav-frais",
           "slot": "topbar-nav-slot",
           "component": "navEntry",
           "order": 560,
@@ -1633,12 +1633,56 @@
             "group": "gestion",
             "groupLabel": "Gestion RH",
             "groupLabelKey": "navGroupGestion",
-            "label": "Frais & documents",
-            "labelKey": "navBackoffice",
-            "description": "Notes de frais, documents, relations",
-            "descriptionKey": "navBackofficeDesc",
+            "label": "Frais",
+            "labelKey": "navExpenses",
+            "description": "Notes de frais",
+            "descriptionKey": "navExpensesDesc",
             "icon": "Wallet",
-            "route": "rh/backoffice"
+            "route": "rh/frais"
+          }
+        },
+        {
+          "name": "rh-nav-documents",
+          "slot": "topbar-nav-slot",
+          "component": "navEntry",
+          "order": 561,
+          "online": true,
+          "offline": false,
+          "meta": {
+            "section": "rh",
+            "sectionLabel": "Ressources Humaines",
+            "sectionLabelKey": "navRh",
+            "group": "gestion",
+            "groupLabel": "Gestion RH",
+            "groupLabelKey": "navGroupGestion",
+            "label": "Documents",
+            "labelKey": "navDocuments",
+            "description": "Documents RH et échéances",
+            "descriptionKey": "navDocumentsDesc",
+            "icon": "Document",
+            "route": "rh/documents"
+          }
+        },
+        {
+          "name": "rh-nav-relations",
+          "slot": "topbar-nav-slot",
+          "component": "navEntry",
+          "order": 562,
+          "online": true,
+          "offline": false,
+          "meta": {
+            "section": "rh",
+            "sectionLabel": "Ressources Humaines",
+            "sectionLabelKey": "navRh",
+            "group": "gestion",
+            "groupLabel": "Gestion RH",
+            "groupLabelKey": "navGroupGestion",
+            "label": "Relations",
+            "labelKey": "navRelations",
+            "description": "Réclamations, discipline et incidents",
+            "descriptionKey": "navRelationsDesc",
+            "icon": "Group",
+            "route": "rh/relations"
           }
         },
         {

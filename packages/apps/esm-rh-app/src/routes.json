@@ -315,7 +315,7 @@
       }
     },
     {
-      "name": "rh-nav-backoffice",
+      "name": "rh-nav-frais",
       "slot": "topbar-nav-slot",
       "component": "navEntry",
       "online": true,
@@ -328,12 +328,56 @@
         "group": "gestion",
         "groupLabel": "Gestion RH",
         "groupLabelKey": "navGroupGestion",
-        "label": "Frais & documents",
-        "labelKey": "navBackoffice",
-        "description": "Notes de frais, documents, relations",
-        "descriptionKey": "navBackofficeDesc",
+        "label": "Frais",
+        "labelKey": "navExpenses",
+        "description": "Notes de frais",
+        "descriptionKey": "navExpensesDesc",
         "icon": "Wallet",
-        "route": "rh/backoffice"
+        "route": "rh/frais"
+      }
+    },
+    {
+      "name": "rh-nav-documents",
+      "slot": "topbar-nav-slot",
+      "component": "navEntry",
+      "online": true,
+      "offline": false,
+      "order": 561,
+      "meta": {
+        "section": "rh",
+        "sectionLabel": "Ressources Humaines",
+        "sectionLabelKey": "navRh",
+        "group": "gestion",
+        "groupLabel": "Gestion RH",
+        "groupLabelKey": "navGroupGestion",
+        "label": "Documents",
+        "labelKey": "navDocuments",
+        "description": "Documents RH et échéances",
+        "descriptionKey": "navDocumentsDesc",
+        "icon": "Document",
+        "route": "rh/documents"
+      }
+    },
+    {
+      "name": "rh-nav-relations",
+      "slot": "topbar-nav-slot",
+      "component": "navEntry",
+      "online": true,
+      "offline": false,
+      "order": 562,
+      "meta": {
+        "section": "rh",
+        "sectionLabel": "Ressources Humaines",
+        "sectionLabelKey": "navRh",
+        "group": "gestion",
+        "groupLabel": "Gestion RH",
+        "groupLabelKey": "navGroupGestion",
+        "label": "Relations",
+        "labelKey": "navRelations",
+        "description": "Réclamations, discipline et incidents",
+        "descriptionKey": "navRelationsDesc",
+        "icon": "Group",
+        "route": "rh/relations"
       }
     },
     {
