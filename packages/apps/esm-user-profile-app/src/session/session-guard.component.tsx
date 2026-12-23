@@ -32,7 +32,7 @@ const SessionGuard: React.FC = () => {
 
   return (
     <BrowserRouter basename={egenSpaBase}>
-      <Navigate to={interpolateUrl(sessionConfig.loginRoute)} state={{ referrer: currentRoute }} />
+      <Navigate to={interpolateUrl(sessionConfig.loginRoute)} state={{ referrer: `${currentRoute}${window.location.search}${window.location.hash}` }} />
     </BrowserRouter>
   );
 };
