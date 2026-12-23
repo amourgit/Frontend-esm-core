@@ -9,6 +9,10 @@
 > Gestion RH (Congés, Validations, Mon équipe, Temps, Recrutement,
 > Performance, Frais & documents) → Rapports → Mon espace (salarié).
 
+## Refonte UX (voir `PLAN-REFONTE-UX.md`)
+
+🔒 En cours : étapes 1 et 2.
+
 ## Lot 5 — Performance & talents
 
 Statut : **implémenté**. §8 : évaluation et objectifs rattachés à une
