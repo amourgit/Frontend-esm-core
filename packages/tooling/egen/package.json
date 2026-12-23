@@ -62,8 +62,8 @@
   ],
   "homepage": "https://github.com/amourgit/Frontend-esm-core/tree/main/packages/tooling/egen#readme",
   "dependencies": {
-    "@egen-civitas/esm-embed-protocol": "^0.16.0",
-    "@egen-civitas/esm-embed-testing": "^0.11.1",
+    "@egen-civitas/esm-embed-protocol": "^0.16.1",
+    "@egen-civitas/esm-embed-testing": "^0.11.2",
     "@egen-civitas/rspack-config": "^4.0.0",
     "@egen-civitas/sdk": "^0.12.1",
     "@egen-civitas/webpack-config": "^2.0.0",
