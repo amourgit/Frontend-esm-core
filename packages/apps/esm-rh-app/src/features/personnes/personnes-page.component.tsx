@@ -2,7 +2,9 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import useSWR, { useSWRConfig } from 'swr';
 import { Link } from 'react-router-dom';
-import { Badge, Button, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, Input, Section, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@egen/ui-kit';
+import { Badge, Button, Input, Section, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@egen/ui-kit';
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '../../shared/rh-dialog';
+import { NativeSelect, NativeSelectOption } from '@egen/ui-kit/components/ui/native-select';
 import type { Paged } from '../../data/ports';
 import type { Person } from '../../domain/hr';
 import { personDisplayName } from '../../domain/hr';
@@ -18,7 +20,7 @@ export default function PersonnesPage() {
   const role = useRhRole();
   const { mutate } = useSWRConfig();
   const [search, setSearch] = useState('');
-  const [form, setForm] = useState({ firstName: '', lastName: '', matricule: '', email: '', phone: '', hireDate: '' });
+  const [form, setForm] = useState({ firstName: '', lastName: '', matricule: '', email: '', phone: '', hireDate: '', gender: '' as Person['gender'] | '' });
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const allowed = access.can('view', 'persons');
@@ -39,8 +41,9 @@ export default function PersonnesPage() {
         email: form.email || undefined,
         phone: form.phone || undefined,
         hireDate: form.hireDate || undefined,
+        gender: form.gender || undefined,
       });
-      setForm({ firstName: '', lastName: '', matricule: '', email: '', phone: '', hireDate: '' });
+      setForm({ firstName: '', lastName: '', matricule: '', email: '', phone: '', hireDate: '', gender: '' });
       setOpen(false);
       void mutate((key) => Array.isArray(key) && key[0] === 'rh/persons');
     } catch (err) {
@@ -93,6 +96,14 @@ export default function PersonnesPage() {
                       <Input id="person-hire" type="date" value={form.hireDate} onChange={(e) => setForm({ ...form, hireDate: e.target.value })} />
                     </RhField>
                   </div>
+                  <RhField label={t('rhPersonnesGender')} htmlFor="person-gender">
+                    <NativeSelect id="person-gender" value={form.gender} onChange={(e) => setForm({ ...form, gender: e.target.value as Person['gender'] | '' })} wrapperClassName="w-full">
+                      <NativeSelectOption value="">{t('rhCommonChoose')}</NativeSelectOption>
+                      <NativeSelectOption value="MALE">{t('rhGender_MALE')}</NativeSelectOption>
+                      <NativeSelectOption value="FEMALE">{t('rhGender_FEMALE')}</NativeSelectOption>
+                      <NativeSelectOption value="OTHER">{t('rhGender_OTHER')}</NativeSelectOption>
+                    </NativeSelect>
+                  </RhField>
                   {error ? <p className="text-sm text-destructive">{error}</p> : null}
                 </div>
                 <DialogFooter>

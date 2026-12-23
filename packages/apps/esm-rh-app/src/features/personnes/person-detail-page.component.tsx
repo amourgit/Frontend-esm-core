@@ -2,9 +2,10 @@ import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
 import useSWR, { useSWRConfig } from 'swr';
-import { Badge, Button, Checkbox, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Input, Section, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@egen/ui-kit';
+import { Badge, Button, Checkbox, Input, Section, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@egen/ui-kit';
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '../../shared/rh-dialog';
 import { NativeSelect, NativeSelectOption } from '@egen/ui-kit/components/ui/native-select';
-import type { Assignment, Employment, Mandate, Person } from '../../domain/hr';
+import type { Assignment, DepartureReason, Employment, EmploymentAmendment, Mandate, Person } from '../../domain/hr';
 import { buildPersonTimeline, isAssignmentInEffectAt, isEmploymentInEffectAt, isMandateInEffectAt, personDisplayName } from '../../domain/hr';
 import type { DimensionSnapshot } from '../../domain/dimensions';
 import { todayDateOnly, type DateOnly } from '../../domain/dates';
@@ -21,6 +22,7 @@ interface PersonDetail {
   employments: Employment[];
   assignments: Record<string, Assignment[]>;
   mandates: Record<string, Mandate[]>;
+  amendments: Record<string, EmploymentAmendment[]>;
   positionTitles: Record<string, string>;
   positionDimensions: Record<string, string>;
   dimensionNames: Record<string, string>;
@@ -48,6 +50,16 @@ interface MandateForm {
   endDate: string;
 }
 
+const AMENDMENT_FIELDS = ['contractType', 'weeklyHours', 'positionTitle', 'managerEmploymentId', 'other'] as const;
+
+interface AmendmentForm {
+  employmentId: string;
+  field: EmploymentAmendment['field'];
+  newValue: string;
+  reason: string;
+  effectiveDate: string;
+}
+
 const EMPTY_EMPLOYMENT: EmploymentForm = {
   contractType: 'CDI',
   legalEmployerDimensionId: '',
@@ -66,8 +78,12 @@ export default function PersonDetailPage() {
   const [employmentOpen, setEmploymentOpen] = useState(false);
   const [mandateForm, setMandateForm] = useState<MandateForm>({ employmentId: '', dimensionId: '', type: 'member', title: '', startDate: '', endDate: '' });
   const [mandateOpen, setMandateOpen] = useState(false);
+  const [amendForm, setAmendForm] = useState<AmendmentForm>({ employmentId: '', field: 'positionTitle', newValue: '', reason: '', effectiveDate: '' });
+  const [amendOpen, setAmendOpen] = useState(false);
   const [endingId, setEndingId] = useState<string | null>(null);
   const [endDate, setEndDate] = useState('');
+  const [endReason, setEndReason] = useState<DepartureReason>('RESIGNATION');
+  const [endNoticeDate, setEndNoticeDate] = useState('');
   const [at, setAt] = useState<DateOnly>(todayDateOnly());
   const [showHistory, setShowHistory] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -89,6 +105,12 @@ export default function PersonDetailPage() {
           await ports.repositories.mandates.listByEmployment(employment.id),
         ] as const),
       );
+      const amendmentEntries = await Promise.all(
+        employments.map(async (employment) => [
+          employment.id,
+          await ports.repositories.employmentAmendments.listByEmployment(employment.id),
+        ] as const),
+      );
       const snapshot = await ports.repositories.dimensions.snapshot();
       const dimensionNames = Object.fromEntries(
         snapshot.dimensions.map((dimension) => [dimension.id, `${dimension.code} — ${dimension.name}`]),
@@ -108,6 +130,7 @@ export default function PersonDetailPage() {
         employments,
         assignments: Object.fromEntries(assignmentEntries),
         mandates: Object.fromEntries(mandateEntries),
+        amendments: Object.fromEntries(amendmentEntries),
         positionTitles,
         positionDimensions,
         dimensionNames,
@@ -190,13 +213,35 @@ export default function PersonDetailPage() {
     }
   };
 
+  const submitAmendment = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setError(null);
+    try {
+      await ports.commands.createEmploymentAmendment({
+        employmentId: amendForm.employmentId,
+        field: amendForm.field,
+        newValue: amendForm.newValue,
+        reason: amendForm.reason || undefined,
+        effectiveDate: amendForm.effectiveDate,
+      });
+      setAmendForm({ ...amendForm, newValue: '', reason: '', effectiveDate: '' });
+      setAmendOpen(false);
+      refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    }
+  };
+
   const submitEndEmployment = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!endingId || !endDate) return;
     setError(null);
     try {
-      await ports.commands.endEmployment({ employmentId: endingId, endDate });
+      await ports.commands.endEmployment({ employmentId: endingId, endDate, reason: endReason, noticeEndDate: endNoticeDate || null });
       setEndingId(null);
+      setEndDate('');
+      setEndNoticeDate('');
+      setEndReason('RESIGNATION');
       refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -214,6 +259,10 @@ export default function PersonDetailPage() {
         <div className="grid gap-3 text-sm md:grid-cols-3">
           <div><span className="text-muted-foreground">{t('rhPersonnesMatricule')} :</span> {data.person.matricule ?? '—'}</div>
           <div><span className="text-muted-foreground">{t('rhCommonEmail')} :</span> {data.person.email ?? '—'}</div>
+          <div>
+            <span className="text-muted-foreground">{t('rhPersonnesGender')} :</span>{' '}
+            {data.person.gender ? t(`rhGender_${data.person.gender}`) : '—'}
+          </div>
           <div><span className="text-muted-foreground">{t('rhCommonStatus')} :</span> <Badge variant="secondary">{data.person.status}</Badge></div>
         </div>
       </Section>
@@ -258,6 +307,7 @@ export default function PersonDetailPage() {
                 <p className="mt-2 text-sm">
                   {employment.positionTitle ? `${employment.positionTitle} · ` : ''}
                   {formatDate(employment.startDate)} → {formatDate(employment.endDate)} · {t('rhCommonWeeklyHours')}: {employment.weeklyHours ?? '—'}
+                  {employment.departureReason ? ` · ${t(`rhDepartureReason_${employment.departureReason}`)}` : ''}
                 </p>
 
                 <div className="mt-4">
@@ -309,6 +359,33 @@ export default function PersonDetailPage() {
                         <li key={mandate.id} className="flex flex-wrap items-center gap-2 rounded-md border border-border px-3 py-2 text-sm">
                           <Badge variant="outline">{mandate.type}</Badge>
                           {mandate.title ?? data.dimensionNames[mandate.dimensionId] ?? mandate.dimensionId} — {formatDate(mandate.startDate)} → {formatDate(mandate.endDate)}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+
+                <div className="mt-4">
+                  <div className="mb-2 flex items-center justify-between">
+                    <h3 className="text-sm font-semibold">{t('rhAmendmentsTitle')}</h3>
+                    <Button type="button" variant="ghost" size="sm" onClick={() => { setAmendForm({ ...amendForm, employmentId: employment.id, effectiveDate: new Date().toISOString().slice(0, 10) }); setError(null); setAmendOpen(true); }}>
+                      {t('rhAmendmentsNew')}
+                    </Button>
+                  </div>
+                  {(data.amendments[employment.id] ?? []).length === 0 ? (
+                    <RhEmpty title={t('rhCommonEmpty')} />
+                  ) : (
+                    <ul className="space-y-2">
+                      {(data.amendments[employment.id] ?? []).map((amendment) => (
+                        <li key={amendment.id} className="rounded-md border border-border px-3 py-2 text-sm">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <Badge variant="outline">{amendment.field}</Badge>
+                            <span>{formatDate(amendment.effectiveDate)}</span>
+                            <span className="text-muted-foreground">
+                              {amendment.previousValue ?? '—'} → {amendment.newValue ?? '—'}
+                            </span>
+                          </div>
+                          {amendment.reason ? <p className="mt-1 text-xs text-muted-foreground">{amendment.reason}</p> : null}
                         </li>
                       ))}
                     </ul>
@@ -440,6 +517,16 @@ export default function PersonDetailPage() {
               <RhField label={t('rhCommonEndDate')} htmlFor="emp-end-date" required>
                 <Input id="emp-end-date" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} required />
               </RhField>
+              <RhField label={t('rhDepartureReason')} htmlFor="emp-end-reason" required>
+                <NativeSelect id="emp-end-reason" value={endReason} onChange={(e) => setEndReason(e.target.value as DepartureReason)}>
+                  {(['RESIGNATION', 'DISMISSAL', 'RETIREMENT', 'END_OF_CONTRACT', 'MUTUAL_AGREEMENT', 'OTHER'] as DepartureReason[]).map((reason) => (
+                    <NativeSelectOption key={reason} value={reason}>{t(`rhDepartureReason_${reason}`)}</NativeSelectOption>
+                  ))}
+                </NativeSelect>
+              </RhField>
+              <RhField label={t('rhDepartureNoticeEnd')} htmlFor="emp-end-notice">
+                <Input id="emp-end-notice" type="date" value={endNoticeDate} onChange={(e) => setEndNoticeDate(e.target.value)} />
+              </RhField>
               {error ? <p className="text-sm text-destructive">{error}</p> : null}
             </div>
             <DialogFooter>
@@ -447,6 +534,44 @@ export default function PersonDetailPage() {
                 <Button type="button" variant="outline">{t('rhCommonCancel')}</Button>
               </DialogClose>
               <Button type="submit">{t('rhCommonConfirm')}</Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={amendOpen} onOpenChange={setAmendOpen}>
+        <DialogContent className="sm:max-w-lg">
+          <form onSubmit={submitAmendment}>
+            <DialogHeader>
+              <DialogTitle>{t('rhAmendmentsNew')}</DialogTitle>
+              <DialogDescription>{t('rhAmendmentsNewDescription')}</DialogDescription>
+            </DialogHeader>
+            <div className="grid gap-4 py-4">
+              <div className="grid grid-cols-2 gap-4">
+                <RhField label={t('rhAmendmentsField')} htmlFor="amd-field" required>
+                  <NativeSelect id="amd-field" value={amendForm.field} onChange={(e) => setAmendForm({ ...amendForm, field: e.target.value as EmploymentAmendment['field'] })} wrapperClassName="w-full">
+                    {AMENDMENT_FIELDS.map((field) => (
+                      <NativeSelectOption key={field} value={field}>{t(`rhAmendmentField_${field}`)}</NativeSelectOption>
+                    ))}
+                  </NativeSelect>
+                </RhField>
+                <RhField label={t('rhAmendmentsEffectiveDate')} htmlFor="amd-date" required>
+                  <Input id="amd-date" type="date" value={amendForm.effectiveDate} onChange={(e) => setAmendForm({ ...amendForm, effectiveDate: e.target.value })} required />
+                </RhField>
+              </div>
+              <RhField label={t('rhAmendmentsNewValue')} htmlFor="amd-value" required>
+                <Input id="amd-value" value={amendForm.newValue} onChange={(e) => setAmendForm({ ...amendForm, newValue: e.target.value })} required placeholder={amendForm.field === 'contractType' ? 'CDI' : amendForm.field === 'weeklyHours' ? '35' : ''} />
+              </RhField>
+              <RhField label={t('rhAmendmentsReason')} htmlFor="amd-reason">
+                <Input id="amd-reason" value={amendForm.reason} onChange={(e) => setAmendForm({ ...amendForm, reason: e.target.value })} />
+              </RhField>
+              {error ? <p className="text-sm text-destructive">{error}</p> : null}
+            </div>
+            <DialogFooter>
+              <DialogClose asChild>
+                <Button type="button" variant="outline">{t('rhCommonCancel')}</Button>
+              </DialogClose>
+              <Button type="submit">{t('rhCommonSave')}</Button>
             </DialogFooter>
           </form>
         </DialogContent>

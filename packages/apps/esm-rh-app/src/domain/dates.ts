@@ -81,3 +81,28 @@ export function addDays(date: DateOnly, days: number): DateOnly {
   const pad = (value: number) => String(value).padStart(2, '0');
   return `${result.getUTCFullYear()}-${pad(result.getUTCMonth() + 1)}-${pad(result.getUTCDate())}`;
 }
+
+/** Jour de la semaine : 0 = dimanche … 6 = samedi (calendrier UTC, stable). */
+export function weekdayOf(date: DateOnly): number {
+  if (!isDateOnly(date)) throw new Error(`Date invalide : ${date}`);
+  const [year, month, day] = date.split('-').map(Number);
+  return new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+}
+
+/** Samedi ou dimanche. */
+export function isWeekendDate(date: DateOnly): boolean {
+  const day = weekdayOf(date);
+  return day === 0 || day === 6;
+}
+
+/** L'heure murale `HH:MM` tombe-t-elle dans la plage nocturne [start, end) ? */
+export function isNightWallTime(value: string, nightStartHour: number, nightEndHour: number): boolean {
+  const match = /^(\d{2}):(\d{2})$/.exec(value);
+  if (!match) return false;
+  const hour = Number(match[1]);
+  if (nightStartHour > nightEndHour) {
+    // Plage à cheval sur minuit (ex. 21h–6h).
+    return hour >= nightStartHour || hour < nightEndHour;
+  }
+  return hour >= nightStartHour && hour < nightEndHour;
+}

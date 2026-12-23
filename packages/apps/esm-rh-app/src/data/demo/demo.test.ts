@@ -61,15 +61,21 @@ describe('data/demo', () => {
     ).resolves.toEqual({ allowed: true, reason: undefined });
   });
 
-  it('applique le mode superuser : tous les droits sont accordés', async () => {
+  it('applique la matrice des rôles : employé restreint, auditeur en lecture seule', async () => {
     const employeePorts = createPorts('employee');
-    expect(employeePorts.access.can('view', 'persons')).toBe(true);
-    expect(employeePorts.access.can('view', 'person', { personId: 'person-other' })).toBe(true);
-    expect(employeePorts.access.can('administer', 'parametres')).toBe(true);
+    expect(employeePorts.access.can('view', 'persons')).toBe(false);
+    expect(employeePorts.access.can('view', 'person', { personId: DEMO_PERSON_MME_N })).toBe(true);
+    expect(employeePorts.access.can('view', 'person', { personId: 'person-other' })).toBe(false);
+    expect(employeePorts.access.can('administer', 'parametres')).toBe(false);
 
     employeePorts.access.setRole('auditor');
     expect(employeePorts.access.can('view', 'persons')).toBe(true);
+    expect(employeePorts.access.can('update', 'persons')).toBe(false);
     expect(employeePorts.access.role()).toBe('auditor');
+
+    const managerPorts = createPorts('hr-manager');
+    expect(managerPorts.access.can('view', 'persons')).toBe(true);
+    expect(managerPorts.access.can('update', 'persons')).toBe(true);
   });
 
   it('valide les commandes sans contourner les invariants', async () => {
@@ -79,6 +85,7 @@ describe('data/demo', () => {
       employmentId: DEMO_EMPLOYMENT_MME_N,
       positionId: 'position-dir-rh',
       kind: 'secondary',
+      functionId: 'fn-direction',
       startDate: '2026-01-01',
       fte: 0.2,
     });
@@ -180,9 +187,13 @@ describe('data/demo', () => {
       ports.commands.updateAssignment({ assignmentId: assignment.id, fte: 1.5 }),
     ).rejects.toMatchObject({ code: 'VALIDATION' });
 
-    const ended = await ports.commands.endEmployment({ employmentId: employment.id, endDate: '2026-11-30' });
+    const ended = await ports.commands.endEmployment({ employmentId: employment.id, endDate: '2026-11-30', reason: 'END_OF_CONTRACT' });
     expect(ended.status).toBe('TERMINATED');
     expect(ended.endDate).toBe('2026-11-30');
+    expect(ended.departureReason).toBe('END_OF_CONTRACT');
+    // Le départ déclenche automatiquement le parcours OFFBOARDING.
+    const tasks = await ports.repositories.journeyTasks.list({ employmentId: employment.id });
+    expect(tasks.items.filter((task) => task.kind === 'OFFBOARDING').length).toBeGreaterThanOrEqual(4);
   });
 });
 
@@ -402,9 +413,18 @@ describe('performance, talents, backoffice (lots 5-6)', () => {
       cycleId: cycle.id,
       employmentId: DEMO_EMPLOYMENT_MME_N,
     });
-    await ports.commands.updateEvaluation({ evaluationId: evaluation.id, status: 'SUBMITTED' });
-    const validated = await ports.commands.updateEvaluation({ evaluationId: evaluation.id, status: 'VALIDATED' });
-    expect(validated.status).toBe('VALIDATED');
+    // Circuit : auto-évaluation → manager → DRH → direction.
+    await ports.commands.submitSelfEvaluation({
+      evaluationId: evaluation.id,
+      rating: 4,
+      comment: 'Bonne année',
+      actorEmploymentId: DEMO_EMPLOYMENT_MME_N,
+    });
+    const submitted = await ports.commands.updateEvaluation({ evaluationId: evaluation.id, rating: 4, status: 'SUBMITTED' });
+    expect(submitted.status).toBe('SUBMITTED');
+    await ports.commands.updateEvaluation({ evaluationId: evaluation.id, status: 'VALIDATED' });
+    const approved = await ports.commands.updateEvaluation({ evaluationId: evaluation.id, status: 'APPROVED' });
+    expect(approved.status).toBe('APPROVED');
 
     const skill = await ports.commands.addSkill({ personId: DEMO_PERSON_MME_N, name: 'Recherche', level: 4 });
     expect(skill.level).toBe(4);
@@ -439,5 +459,277 @@ describe('performance, talents, backoffice (lots 5-6)', () => {
       actorEmploymentId: DEMO_EMPLOYMENT_MME_N,
     });
     expect(paid.status).toBe('PAID');
+  });
+});
+
+describe('référentiel professionnel et durcissement (ajustement.md)', () => {
+  it('lie métier ↔ emploi et poste ↔ emploi, et impose l’emploi exercé', async () => {
+    const ports = createPorts();
+
+    const fn = await ports.commands.createJobFunction({ code: 'FN-TEST', name: 'Fonction test' });
+    const link = await ports.commands.linkJobFunction({ jobId: 'job-administration', functionId: fn.id });
+    expect(link.functionId).toBe(fn.id);
+    const jobLinks = await ports.repositories.jobEmployments.listByJob('job-administration');
+    expect(jobLinks.some((item) => item.functionId === fn.id)).toBe(true);
+
+    const posLink = await ports.commands.addPositionFunction({
+      positionId: 'position-enseignant-fil-gl',
+      functionId: fn.id,
+      primary: false,
+    });
+    expect(posLink.primary).toBe(false);
+
+    // Emploi neuf pour éviter les conflits de quotité avec Ali.
+    const person = await ports.commands.createPerson({ firstName: 'Ref', lastName: 'Test' });
+    const employment = await ports.commands.createEmployment({
+      personId: person.id,
+      legalEmployerDimensionId: demoDimensionId('UNIV'),
+      contractType: 'CDI',
+      startDate: '2026-01-01',
+    });
+
+    // Le poste a désormais 2 emplois : l'affectation doit préciser functionId.
+    await expect(
+      ports.commands.assignPosition({
+        employmentId: employment.id,
+        positionId: 'position-enseignant-fil-gl',
+        kind: 'secondary',
+        startDate: '2027-01-01',
+        fte: 0.1,
+      }),
+    ).rejects.toMatchObject({ code: 'VALIDATION' });
+
+    const assignment = await ports.commands.assignPosition({
+      employmentId: employment.id,
+      positionId: 'position-enseignant-fil-gl',
+      kind: 'secondary',
+      functionId: fn.id,
+      startDate: '2027-01-01',
+      fte: 0.1,
+    });
+    expect(assignment.functionId).toBe(fn.id);
+
+    // Une fonction non associée au poste est refusée.
+    await expect(
+      ports.commands.assignPosition({
+        employmentId: employment.id,
+        positionId: 'position-enseignant-fil-gl',
+        kind: 'secondary',
+        functionId: 'fn-direction',
+        startDate: '2027-02-01',
+        fte: 0.1,
+      }),
+    ).rejects.toMatchObject({ code: 'VALIDATION' });
+  });
+
+  it('un seul emploi principal par poste', async () => {
+    const ports = createPorts();
+    await ports.commands.addPositionFunction({ positionId: 'position-enseignant-info', functionId: 'fn-gestionnaire-rh', primary: true });
+    const links = await ports.repositories.positionEmployments.listByPosition('position-enseignant-info');
+    expect(links.filter((link) => link.primary && link.validTo === null)).toHaveLength(1);
+  });
+
+  it('enregistre un avenant et l’applique au contrat', async () => {
+    const ports = createPorts();
+    const amendment = await ports.commands.createEmploymentAmendment({
+      employmentId: DEMO_EMPLOYMENT_ALI,
+      field: 'weeklyHours',
+      newValue: '35',
+      reason: 'Passage à 4/5',
+      effectiveDate: '2026-01-01',
+    });
+    expect(amendment.field).toBe('weeklyHours');
+    const employment = await ports.repositories.employments.get(DEMO_EMPLOYMENT_ALI);
+    expect(employment.weeklyHours).toBe(35);
+    const amendments = await ports.repositories.employmentAmendments.listByEmployment(DEMO_EMPLOYMENT_ALI);
+    expect(amendments.some((item) => item.id === amendment.id)).toBe(true);
+  });
+
+  it('déclare un accident du travail avec échéance CNSS à J+2', async () => {
+    const ports = createPorts();
+    const incident = await ports.commands.declareWorkIncident({
+      employmentId: DEMO_EMPLOYMENT_ALI,
+      kind: 'ACCIDENT',
+      occurredAt: '2026-03-10',
+      description: 'Chute dans les escaliers',
+    });
+    expect(incident.status).toBe('DECLARED');
+    expect(incident.declarationDueAt).toBe('2026-03-12');
+    const updated = await ports.commands.updateWorkIncident({ incidentId: incident.id, cnssDeclaredAt: '2026-03-11' });
+    expect(updated.cnssDeclaredAt).toBe('2026-03-11');
+  });
+
+  it('gère un plan de succession sur un poste', async () => {
+    const ports = createPorts();
+    const plan = await ports.commands.createSuccessionPlan({
+      positionId: 'position-dir-rh',
+      successorEmploymentId: DEMO_EMPLOYMENT_MME_N,
+      readiness: 3,
+    });
+    expect(plan.status).toBe('IDENTIFIED');
+    const updated = await ports.commands.updateSuccessionPlan({ planId: plan.id, readiness: 5, status: 'READY' });
+    expect(updated.status).toBe('READY');
+    const plans = await ports.repositories.successionPlans.listByPosition('position-dir-rh');
+    expect(plans.length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('refuse un CDD de plus de 24 mois sans dérogation', async () => {
+    const ports = createPorts();
+    const person = await ports.commands.createPerson({ firstName: 'CDD', lastName: 'Long' });
+    await expect(
+      ports.commands.createEmployment({
+        personId: person.id,
+        legalEmployerDimensionId: demoDimensionId('UNIV'),
+        contractType: 'CDD',
+        startDate: '2026-01-01',
+        endDate: '2029-01-01',
+      }),
+    ).rejects.toMatchObject({ code: 'VALIDATION' });
+    const ok = await ports.commands.createEmployment({
+      personId: person.id,
+      legalEmployerDimensionId: demoDimensionId('UNIV'),
+      contractType: 'CDD',
+      startDate: '2026-01-01',
+      endDate: '2027-12-31',
+    });
+    expect(ok.contractType).toBe('CDD');
+  });
+
+  it('génère les tâches d’onboarding à l’embauche et journalise les actions', async () => {
+    const ports = createPorts();
+    const openings = await ports.repositories.openings.list({ pageSize: 10 });
+    const opening = openings.items.find((item) => item.status === 'OPEN') ?? openings.items[0];
+    const application = await ports.commands.createApplication({
+      openingId: opening.id,
+      firstName: 'Audit',
+      lastName: 'Test',
+      email: 'audit@test.local',
+    });
+    await ports.commands.advanceApplication({ applicationId: application.id, stage: 'SCREENING' });
+    await ports.commands.addInterview({ applicationId: application.id, at: '2030-06-01T10:00', kind: 'technique', rating: 4 });
+    await ports.commands.advanceApplication({ applicationId: application.id, stage: 'OFFER' });
+    const { employment } = await ports.commands.hireApplication({
+      applicationId: application.id,
+      legalEmployerDimensionId: demoDimensionId('UNIV'),
+      contractType: 'CDI',
+      startDate: '2026-06-01',
+    });
+    const tasks = await ports.repositories.journeyTasks.listByEmployment(employment.id);
+    expect(tasks.filter((task) => task.kind === 'ONBOARDING').length).toBe(4);
+
+    const audit = await ports.repositories.auditEvents.list({ page: 1, pageSize: 50 });
+    expect(audit.items.some((event) => event.action === 'application.hire')).toBe(true);
+    expect(audit.items.every((event) => event.summary.length > 0)).toBe(true);
+  });
+});
+
+describe('durcissement conformité (audit B)', () => {
+  it('gère une demande d’heures supplémentaires avec majoration et valideur', async () => {
+    const ports = createPorts();
+    const request = await ports.commands.requestOvertime({
+      employmentId: DEMO_EMPLOYMENT_ALI,
+      date: '2026-05-09', // samedi
+      minutes: 180,
+      period: 'WEEKEND',
+      reason: 'Inventaire laboratoire',
+    });
+    expect(request.rate).toBe(0.5);
+    expect(request.status).toBe('PENDING');
+
+    const decided = await ports.commands.decideOvertimeRequest({
+      requestId: request.id,
+      decision: 'approve',
+      actorEmploymentId: DEMO_EMPLOYMENT_MME_N,
+    });
+    expect(decided.status).toBe('APPROVED');
+
+    const audit = await ports.repositories.auditEvents.list({ page: 1, pageSize: 50 });
+    expect(audit.items.some((event) => event.action === 'overtime.request')).toBe(true);
+    expect(audit.items.some((event) => event.action === 'overtime.decide')).toBe(true);
+  });
+
+  it('refuse la validation de ses propres heures supplémentaires', async () => {
+    const ports = createPorts();
+    await expect(
+      ports.commands.requestOvertime({
+        employmentId: DEMO_EMPLOYMENT_MME_N,
+        date: '2026-05-11',
+        minutes: 60,
+        period: 'DAY',
+      }),
+    ).rejects.toMatchObject({ code: 'CONFLICT' });
+  });
+
+  it('masque les dossiers relations confidentiels hors gestion RH', async () => {
+    const hrPorts = createDemoRhPorts({ persist: false, latencyMs: 0, defaultRole: 'hr-responsible' });
+    const employeePorts = createDemoRhPorts({ persist: false, latencyMs: 0, defaultRole: 'employee' });
+    const auditorPorts = createDemoRhPorts({ persist: false, latencyMs: 0, defaultRole: 'auditor' });
+
+    // Crée un dossier confidentiel via les ports RH.
+    await hrPorts.commands.createRelationCase({
+      personId: DEMO_PERSON_MME_N,
+      kind: 'DISCIPLINARY',
+      subject: 'Test confidentiel',
+      confidential: true,
+    });
+
+    const hrList = await hrPorts.repositories.relationCases.list({ page: 1, pageSize: 50 });
+    const confidential = hrList.items.find((item) => item.subject === 'Test confidentiel');
+    expect(confidential?.confidential).toBe(true);
+
+    const employeeList = await employeePorts.repositories.relationCases.list({ page: 1, pageSize: 50 });
+    expect(employeeList.items.some((item) => item.subject === 'Test confidentiel')).toBe(false);
+
+    const auditorList = await auditorPorts.repositories.relationCases.list({ page: 1, pageSize: 50 });
+    expect(auditorList.items.some((item) => item.subject === 'Test confidentiel')).toBe(false);
+    await expect(auditorPorts.repositories.relationCases.get(confidential!.id)).rejects.toMatchObject({ code: 'NOT_FOUND' });
+  });
+
+  it('accrédite le droit légal de congé payé à la création d’un emploi', async () => {
+    const ports = createPorts();
+    const person = await ports.commands.createPerson({ firstName: 'Accrual', lastName: 'Test' });
+    const employment = await ports.commands.createEmployment({
+      personId: person.id,
+      legalEmployerDimensionId: demoDimensionId('UNIV'),
+      contractType: 'CDI',
+      startDate: '2026-01-05',
+    });
+    const allocations = await ports.repositories.leaveAllocations.list({ employmentId: employment.id });
+    const cp = allocations.items.find((item) => item.allocated === 24);
+    expect(cp).toBeDefined();
+    expect(cp!.fromDate).toBe('2026-01-05');
+  });
+
+  it('exige le motif de départ et génère le parcours de sortie', async () => {
+    const ports = createPorts();
+    await expect(
+      ports.commands.endEmployment({ employmentId: DEMO_EMPLOYMENT_ALI, endDate: '2026-12-31' }),
+    ).rejects.toMatchObject({ code: 'VALIDATION' });
+
+    const ended = await ports.commands.endEmployment({
+      employmentId: DEMO_EMPLOYMENT_ALI,
+      endDate: '2026-12-31',
+      reason: 'RESIGNATION',
+      noticeEndDate: '2026-12-15',
+    });
+    expect(ended.departureReason).toBe('RESIGNATION');
+    expect(ended.noticeEndDate).toBe('2026-12-15');
+    const tasks = await ports.repositories.journeyTasks.listByEmployment(DEMO_EMPLOYMENT_ALI);
+    const offboarding = tasks.filter((task) => task.kind === 'OFFBOARDING');
+    expect(offboarding.length).toBeGreaterThanOrEqual(4);
+    expect(offboarding.some((task) => task.title.includes('Attestation'))).toBe(true);
+  });
+
+  it('ouvre un dossier disciplinaire confidentiel en cas de licenciement', async () => {
+    const ports = createPorts();
+    await ports.commands.endEmployment({
+      employmentId: DEMO_EMPLOYMENT_ALI,
+      endDate: '2026-12-31',
+      reason: 'DISMISSAL',
+    });
+    const cases = await ports.repositories.relationCases.list({ page: 1, pageSize: 50 });
+    const dismissal = cases.items.find((item) => item.kind === 'DISCIPLINARY' && item.confidential);
+    expect(dismissal).toBeDefined();
+    expect(dismissal!.subject).toContain('Licenciement');
   });
 });

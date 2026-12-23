@@ -34,7 +34,12 @@ export interface Objective {
   status: ObjectiveStatus;
 }
 
-export type EvaluationStatus = 'DRAFT' | 'SUBMITTED' | 'VALIDATED';
+/**
+ * Circuit d'évaluation (rapport §2) : DRAFT → SELF_REVIEW (auto-évaluation du
+ * salarié) → SUBMITTED (évaluation du manager) → VALIDATED (DRH) → APPROVED
+ * (direction). Chaque étape est tracée dans le journal d'audit.
+ */
+export type EvaluationStatus = 'DRAFT' | 'SELF_REVIEW' | 'SUBMITTED' | 'VALIDATED' | 'APPROVED';
 
 export interface Evaluation {
   id: string;
@@ -42,13 +47,20 @@ export interface Evaluation {
   employmentId: string;
   assignmentId?: string;
   mandateId?: string;
-  /** Note globale 1..5. */
+  /** Auto-évaluation du salarié (note 1..5 + commentaire). */
+  selfRating?: number;
+  selfComment?: string;
+  selfEvaluatedAt?: DateOnly | null;
+  /** Note consolidée du manager (fixée à l'étape SUBMITTED). */
   rating?: number;
   strengths?: string;
   improvements?: string;
   status: EvaluationStatus;
   validatedByEmploymentId?: string;
   validatedAt?: DateOnly | null;
+  /** Approbation direction (étape finale du circuit). */
+  approvedByEmploymentId?: string;
+  approvedAt?: DateOnly | null;
 }
 
 // -----------------------------------------------------------------------------
@@ -120,7 +132,9 @@ export function assertCycleTransition(from: ReviewCycleStatus, to: ReviewCycleSt
 }
 
 export function assertEvaluationTransition(from: EvaluationStatus, to: EvaluationStatus): void {
-  const order: EvaluationStatus[] = ['DRAFT', 'SUBMITTED', 'VALIDATED'];
+  const order: EvaluationStatus[] = ['DRAFT', 'SELF_REVIEW', 'SUBMITTED', 'VALIDATED', 'APPROVED'];
+  // SELF_REVIEW est répétable (le salarié peut compléter/rectifier son auto-évaluation).
+  if (from === 'SELF_REVIEW' && to === 'SELF_REVIEW') return;
   if (order.indexOf(to) !== order.indexOf(from) + 1) {
     throw conflict(`Transition d’évaluation impossible : ${from} → ${to}`);
   }

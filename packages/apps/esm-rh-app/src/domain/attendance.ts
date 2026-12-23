@@ -1,5 +1,6 @@
-import { compareDateOnly, isDateOnly, type DateOnly } from './dates';
+import { compareDateOnly, isDateOnly, isWeekendDate, type DateOnly } from './dates';
 import { isDateOnlyWithin } from './dates';
+import { GABON_LABOR_RULES } from './policies';
 import type { Employment } from './hr';
 import { isEmploymentInEffectAt } from './hr';
 import { conflict, validation } from './errors';
@@ -303,4 +304,54 @@ export interface AttendanceRequest {
   decidedByEmploymentId?: string;
   decidedAt?: DateOnly | null;
   decisionComment?: string;
+}
+
+// -----------------------------------------------------------------------------
+// Heures supplémentaires — demande, majoration et circuit de validation
+//   Majorations gabonaises (GABON_LABOR_RULES) : +25 % jour, +50 % nuit
+//   (21h–6h) et week-end. Le taux est figé sur la demande à sa création.
+// -----------------------------------------------------------------------------
+
+export type OvertimePeriod = 'DAY' | 'NIGHT' | 'WEEKEND';
+export type OvertimeRequestStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED';
+
+export interface OvertimeRequest {
+  id: string;
+  employmentId: string;
+  date: DateOnly;
+  /** Durée demandée en minutes. */
+  minutes: number;
+  period: OvertimePeriod;
+  /** Taux de majoration figé à la création (0.25 ou 0.5). */
+  rate: number;
+  reason?: string;
+  status: OvertimeRequestStatus;
+  /** Valideur résolu à la demande (même règle que les congés/pointages). */
+  approverEmploymentId?: string | null;
+  approverVia?: 'supervision' | 'supervision-climb' | 'mandate' | 'none';
+  approverChain?: string[];
+  decidedByEmploymentId?: string;
+  decidedAt?: DateOnly | null;
+  decisionComment?: string;
+  createdAt: DateOnly;
+}
+
+/** Majoration applicable selon la période : jour +25 %, nuit/week-end +50 %. */
+export function overtimeRateFor(period: OvertimePeriod): number {
+  return period === 'DAY' ? GABON_LABOR_RULES.overtimeDayRate : GABON_LABOR_RULES.overtimeNightWeekendRate;
+}
+
+/** Suggère la période de majoration la plus favorable à la date (week-end prioritaire). */
+export function suggestOvertimePeriod(date: DateOnly): OvertimePeriod {
+  return isWeekendDate(date) ? 'WEEKEND' : 'DAY';
+}
+
+export function assertOvertimeRequest(input: { minutes: number; period: OvertimePeriod }): void {
+  if (!Number.isFinite(input.minutes) || input.minutes <= 0) {
+    throw validation('minutes doit être un entier positif');
+  }
+  if (input.minutes > 24 * 60) throw validation('minutes ne peut excéder 24 h');
+  if (input.period !== 'DAY' && input.period !== 'NIGHT' && input.period !== 'WEEKEND') {
+    throw validation('period doit être DAY, NIGHT ou WEEKEND');
+  }
 }

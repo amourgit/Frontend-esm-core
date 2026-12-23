@@ -18,7 +18,7 @@ export function createDemoRhPorts(options: CreateDemoRhPortsOptions = {}): RhPor
   // `administer`) — l'application est un outil de gestion, pas self-service.
   const access = createDemoAccessPolicy(options.defaultRole ?? 'hr-responsible');
   return {
-    repositories: createDemoRepositories(store, latencyMs),
+    repositories: createDemoRepositories(store, latencyMs, access),
     access,
     commands: createDemoCommands(store, access),
     meta: {

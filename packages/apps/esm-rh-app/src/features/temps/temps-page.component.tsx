@@ -2,9 +2,10 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import useSWR, { useSWRConfig } from 'swr';
 import { Link } from 'react-router-dom';
-import { Badge, Button, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, Input, Section, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@egen/ui-kit';
+import { Badge, Button, Input, Section, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@egen/ui-kit';
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '../../shared/rh-dialog';
 import { NativeSelect, NativeSelectOption } from '@egen/ui-kit/components/ui/native-select';
-import { datesInMonthRange, type AttendanceRecord, type AttendanceRequest, type AttendanceRequestKind, type ShiftAssignment, type ShiftType } from '../../domain/attendance';
+import { datesInMonthRange, type AttendanceRecord, type AttendanceRequest, type AttendanceRequestKind, type OvertimePeriod, type OvertimeRequest, type ShiftAssignment, type ShiftType } from '../../domain/attendance';
 import type { DateOnly } from '../../domain/dates';
 import type { Employment, Person } from '../../domain/hr';
 import { personDisplayName } from '../../domain/hr';
@@ -21,6 +22,7 @@ interface TempsData {
   shiftAssignments: ShiftAssignment[];
   attendances: AttendanceRecord[];
   attendanceRequests: AttendanceRequest[];
+  overtimeRequests: OvertimeRequest[];
   todayCheckins: { employmentId: string; logType: 'IN' | 'OUT'; at: string }[];
   myEmploymentId?: string;
 }
@@ -68,6 +70,7 @@ export default function TempsPage() {
   const [shiftForm, setShiftForm] = useState({ code: '', name: '', startTime: '08:30', endTime: '17:00', lateGraceMinutes: '15', earlyGraceMinutes: '15' });
   const [assignForm, setAssignForm] = useState({ employmentId: '', shiftTypeId: '', startDate: '', endDate: '' });
   const [requestForm, setRequestForm] = useState({ employmentId: '', date: '', kind: 'VALIDATION' as AttendanceRequestKind, note: '' });
+  const [overtimeForm, setOvertimeForm] = useState({ date: '', minutes: '60', period: 'DAY' as OvertimePeriod, reason: '' });
   const [error, setError] = useState<string | null>(null);
   const allowed = access.can('view', 'temps');
 
@@ -77,7 +80,7 @@ export default function TempsPage() {
   const { data, error: loadError, isLoading } = useSWR<TempsData>(
     allowed ? ['rh/temps', month, employmentFilter, role] : null,
     async () => {
-      const [employments, persons, shiftTypes, shiftAssignments, attendances, todayCheckins, attendanceRequests] = await Promise.all([
+      const [employments, persons, shiftTypes, shiftAssignments, attendances, todayCheckins, attendanceRequests, overtimeRequests] = await Promise.all([
         ports.repositories.employments.list({ page: 1, pageSize: 500 }),
         ports.repositories.persons.list({ page: 1, pageSize: 500 }),
         ports.repositories.shiftTypes.list({ page: 1, pageSize: 100 }),
@@ -94,6 +97,7 @@ export default function TempsPage() {
           to: `${today}T23:59`,
         }),
         ports.repositories.attendanceRequests.list({ page: 1, pageSize: 200 }),
+        ports.repositories.overtimeRequests.list({ page: 1, pageSize: 200 }),
       ]);
       return {
         employments: employments.items,
@@ -102,6 +106,7 @@ export default function TempsPage() {
         shiftAssignments: shiftAssignments.items,
         attendances,
         attendanceRequests: attendanceRequests.items,
+        overtimeRequests: overtimeRequests.items,
         todayCheckins: todayCheckins.items,
         myEmploymentId: subject.employmentId,
       };
@@ -215,6 +220,40 @@ export default function TempsPage() {
       setError(err instanceof Error ? err.message : String(err));
     }
   };
+
+  const submitOvertime = async () => {
+    setError(null);
+    try {
+      await ports.commands.requestOvertime({
+        employmentId: requestForm.employmentId || employmentFilter || subject.employmentId || '',
+        date: overtimeForm.date || today,
+        minutes: Number(overtimeForm.minutes) || 0,
+        period: overtimeForm.period,
+        reason: overtimeForm.reason || undefined,
+      });
+      setOvertimeForm({ date: '', minutes: '60', period: 'DAY', reason: '' });
+      refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    }
+  };
+
+  const decideOvertime = async (request: OvertimeRequest, decision: 'approve' | 'reject') => {
+    setError(null);
+    try {
+      await ports.commands.decideOvertimeRequest({
+        requestId: request.id,
+        decision,
+        actorEmploymentId: subject.employmentId,
+      });
+      refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    }
+  };
+
+  const overtimePeriodLabel = (period: OvertimePeriod) =>
+    period === 'DAY' ? t('rhTempsOvertimePeriodDay') : period === 'NIGHT' ? t('rhTempsOvertimePeriodNight') : t('rhTempsOvertimePeriodWeekend');
 
   if (!allowed) return <RhPage title={t('rhTempsTitle')}><RhForbidden /></RhPage>;
   if (isLoading) return <RhPage title={t('rhTempsTitle')}><RhLoading /></RhPage>;
@@ -353,6 +392,62 @@ export default function TempsPage() {
                       <div className="flex gap-2">
                         <Button type="button" size="sm" variant="outline" onClick={() => void decideRequest(request, 'approve')}>{t('rhValidationsApprove')}</Button>
                         <Button type="button" size="sm" variant="ghost" onClick={() => void decideRequest(request, 'reject')}>{t('rhValidationsReject')}</Button>
+                      </div>
+                    ) : null}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
+      </Section>
+
+      <Section
+        title={t('rhTempsOvertime')}
+        count={data.overtimeRequests.length}
+        actions={
+          <div className="flex flex-wrap items-end gap-2">
+            <Input type="date" value={overtimeForm.date} onChange={(e) => setOvertimeForm({ ...overtimeForm, date: e.target.value })} aria-label={t('rhCommonStartDate')} className="w-40" />
+            <Input type="number" min="1" value={overtimeForm.minutes} onChange={(e) => setOvertimeForm({ ...overtimeForm, minutes: e.target.value })} aria-label={t('rhTempsOvertimeMinutes')} className="w-32" />
+            <NativeSelect value={overtimeForm.period} onChange={(e) => setOvertimeForm({ ...overtimeForm, period: e.target.value as OvertimePeriod })} aria-label={t('rhTempsOvertimePeriod')} wrapperClassName="w-44">
+              <NativeSelectOption value="DAY">{t('rhTempsOvertimePeriodDay')}</NativeSelectOption>
+              <NativeSelectOption value="NIGHT">{t('rhTempsOvertimePeriodNight')}</NativeSelectOption>
+              <NativeSelectOption value="WEEKEND">{t('rhTempsOvertimePeriodWeekend')}</NativeSelectOption>
+            </NativeSelect>
+            <Input placeholder={t('rhTempsOvertimeReason')} value={overtimeForm.reason} onChange={(e) => setOvertimeForm({ ...overtimeForm, reason: e.target.value })} className="w-56" />
+            <Button type="button" size="sm" onClick={() => void submitOvertime()}>{t('rhTempsOvertimeSubmit')}</Button>
+          </div>
+        }
+      >
+        {data.overtimeRequests.length === 0 ? <RhEmpty title={t('rhCommonEmpty')} /> : (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t('rhLeaveRequestEmployment')}</TableHead>
+                <TableHead>{t('rhCommonStartDate')}</TableHead>
+                <TableHead>{t('rhTempsOvertimeDuration')}</TableHead>
+                <TableHead>{t('rhTempsOvertimePeriod')}</TableHead>
+                <TableHead>{t('rhTempsOvertimeRate')}</TableHead>
+                <TableHead>{t('rhTempsOvertimeReason')}</TableHead>
+                <TableHead>{t('rhCommonStatus')}</TableHead>
+                <TableHead>{t('rhCommonActions')}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {data.overtimeRequests.map((request) => (
+                <TableRow key={request.id}>
+                  <TableCell className="font-medium">{employmentLabel(request.employmentId)}</TableCell>
+                  <TableCell>{formatDate(request.date)}</TableCell>
+                  <TableCell>{Math.floor(request.minutes / 60)}h{String(request.minutes % 60).padStart(2, '0')}</TableCell>
+                  <TableCell><Badge variant="outline">{overtimePeriodLabel(request.period)}</Badge></TableCell>
+                  <TableCell>+{Math.round(request.rate * 100)} %</TableCell>
+                  <TableCell>{request.reason ?? '—'}</TableCell>
+                  <TableCell><Badge variant={request.status === 'APPROVED' ? 'secondary' : request.status === 'REJECTED' ? 'destructive' : 'outline'}>{request.status}</Badge></TableCell>
+                  <TableCell>
+                    {request.status === 'PENDING' ? (
+                      <div className="flex gap-2">
+                        <Button type="button" size="sm" variant="outline" onClick={() => void decideOvertime(request, 'approve')}>{t('rhValidationsApprove')}</Button>
+                        <Button type="button" size="sm" variant="ghost" onClick={() => void decideOvertime(request, 'reject')}>{t('rhValidationsReject')}</Button>
                       </div>
                     ) : null}
                   </TableCell>

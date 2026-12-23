@@ -7,7 +7,7 @@ import { NativeSelect, NativeSelectOption } from '@egen/ui-kit/components/ui/nat
 import type { Employment, Person } from '../../domain/hr';
 import { personDisplayName } from '../../domain/hr';
 import { leaveBalancesAt, type LeaveAllocation, type LeaveBalance, type LeaveRequest, type LeaveRequestStatus, type LeaveType } from '../../domain/leave';
-import { todayDateOnly } from '../../domain/dates';
+import { addDays, compareDateOnly, todayDateOnly } from '../../domain/dates';
 import { useRhAccess, useRhPorts, useRhRole } from '../../shared/rh-data.context';
 import { formatLeaveDays, formatLeaveRange, leaveStatusVariant } from '../../shared/leave-format';
 import { LeaveRequestDialog } from '../../shared/leave-request-dialog.component';
@@ -85,6 +85,12 @@ export default function CongesPage() {
   const leaveTypeLabel = (leaveTypeId: string) => {
     const leaveType = data?.leaveTypes.items.find((item) => item.id === leaveTypeId);
     return leaveType ? `${leaveType.code} — ${leaveType.name}` : leaveTypeId;
+  };
+  /** SLA de décision : jours calendaires écoulés depuis la demande. */
+  const slaOverdue = (request: LeaveRequest): boolean => {
+    const leaveType = data?.leaveTypes.items.find((item) => item.id === request.leaveTypeId);
+    if (!leaveType?.approvalSlaDays || !request.createdAt) return false;
+    return compareDateOnly(todayDateOnly(), addDays(request.createdAt, leaveType.approvalSlaDays)) > 0;
   };
 
   const act = async (requestId: string, decision: 'approve' | 'reject') => {
@@ -199,7 +205,12 @@ export default function CongesPage() {
                   <TableCell>{formatLeaveRange(request.fromDate, request.toDate)}</TableCell>
                   <TableCell>{formatLeaveDays(request.totalDays)}{request.halfDay ? ` (${t('rhLeaveRequestHalfDay')})` : ''}</TableCell>
                   <TableCell className="max-w-48 truncate">{request.reason ?? '—'}</TableCell>
-                  <TableCell><Badge variant={leaveStatusVariant(request.status)}>{request.status}</Badge></TableCell>
+                  <TableCell>
+                    <Badge variant={leaveStatusVariant(request.status)}>{request.status}</Badge>
+                    {request.status === 'PENDING' && slaOverdue(request) ? (
+                      <Badge variant="destructive" className="ml-1">{t('rhLeaveSlaOverdue')}</Badge>
+                    ) : null}
+                  </TableCell>
                   <TableCell>
                     <div className="flex gap-2">
                       {request.status === 'PENDING' ? (

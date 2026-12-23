@@ -3,14 +3,18 @@ import type { AuditEvent } from '../../domain/policies';
 import type {
   Assignment,
   Employment,
+  DepartureReason,
   EmploymentAmendment,
   EmploymentStatus,
   Job,
+  JobEmployment,
+  JobFunction,
   Mandate,
   Person,
   PersonGender,
   PersonStatus,
   Position,
+  PositionEmployment,
   PositionOccupancy,
   RhRole,
 } from '../../domain/hr';
@@ -34,6 +38,9 @@ import type {
   AttendanceRequestStatus,
   Checkin,
   CheckinLogType,
+  OvertimePeriod,
+  OvertimeRequest,
+  OvertimeRequestStatus,
   ShiftAssignment,
   ShiftType,
 } from '../../domain/attendance';
@@ -135,6 +142,23 @@ export interface JobRepository {
   get(id: string): Promise<Job>;
 }
 
+export interface JobFunctionRepository {
+  list(query?: PageQuery & { active?: boolean }): Promise<Paged<JobFunction>>;
+  get(id: string): Promise<JobFunction>;
+}
+
+/** Liens Métier ↔ Emploi (job_employment). */
+export interface JobEmploymentRepository {
+  listByJob(jobId: string): Promise<JobEmployment[]>;
+  listByFunction(functionId: string): Promise<JobEmployment[]>;
+}
+
+/** Liens Poste ↔ Emploi (position_employment). */
+export interface PositionEmploymentRepository {
+  listByPosition(positionId: string): Promise<PositionEmployment[]>;
+  listByFunction(functionId: string): Promise<PositionEmployment[]>;
+}
+
 export interface PositionRepository {
   list(query?: PositionQuery): Promise<Paged<PositionListItem>>;
   get(id: string): Promise<Position>;
@@ -202,6 +226,12 @@ export interface AttendanceRequestRepository {
   list(query?: PageQuery & { employmentId?: string; status?: AttendanceRequestStatus }): Promise<Paged<AttendanceRequest>>;
   listByEmployment(employmentId: string): Promise<AttendanceRequest[]>;
   get(id: string): Promise<AttendanceRequest>;
+}
+
+export interface OvertimeRequestRepository {
+  list(query?: PageQuery & { employmentId?: string; status?: OvertimeRequestStatus }): Promise<Paged<OvertimeRequest>>;
+  listByEmployment(employmentId: string): Promise<OvertimeRequest[]>;
+  get(id: string): Promise<OvertimeRequest>;
 }
 
 export interface JobOpeningRepository {
@@ -292,6 +322,9 @@ export interface RhRepositories {
   persons: PersonRepository;
   employments: EmploymentRepository;
   jobs: JobRepository;
+  jobFunctions: JobFunctionRepository;
+  jobEmployments: JobEmploymentRepository;
+  positionEmployments: PositionEmploymentRepository;
   positions: PositionRepository;
   assignments: AssignmentRepository;
   mandates: MandateRepository;
@@ -304,6 +337,7 @@ export interface RhRepositories {
   checkins: CheckinRepository;
   attendances: AttendanceRepository;
   attendanceRequests: AttendanceRequestRepository;
+  overtimeRequests: OvertimeRequestRepository;
   openings: JobOpeningRepository;
   applications: JobApplicationRepository;
   journeyTasks: JourneyTaskRepository;
@@ -408,6 +442,10 @@ export interface EndEmploymentInput {
   /** Requis pour `TERMINATED`, ignoré pour `SUSPENDED`. */
   endDate?: DateOnly | null;
   status?: Extract<EmploymentStatus, 'TERMINATED' | 'SUSPENDED'>;
+  /** Motif de départ (requis pour `TERMINATED`). */
+  reason?: DepartureReason;
+  /** Fin de préavis (avant endDate). */
+  noticeEndDate?: DateOnly | null;
 }
 
 export interface CreateJobInput {
@@ -446,6 +484,7 @@ export interface ClosePositionInput {
 export interface UpdateAssignmentInput {
   assignmentId: string;
   kind?: Assignment['kind'];
+  functionId?: string | null;
   startDate?: DateOnly;
   endDate?: DateOnly | null;
   fte?: number;
@@ -456,6 +495,8 @@ export interface AssignPositionInput {
   employmentId: string;
   positionId: string;
   kind: Assignment['kind'];
+  /** Emploi exercé, obligatoire de fait quand le poste a plusieurs emplois associés. */
+  functionId?: string;
   startDate: DateOnly;
   endDate?: DateOnly | null;
   fte: number;
@@ -466,6 +507,31 @@ export interface CloseAssignmentInput {
   assignmentId: string;
   endDate: DateOnly;
   reason?: string;
+}
+
+export interface CreateJobFunctionInput {
+  code: string;
+  name: string;
+  description?: string;
+}
+
+export interface LinkJobFunctionInput {
+  jobId: string;
+  functionId: string;
+  validFrom?: DateOnly;
+  validTo?: DateOnly | null;
+}
+
+export interface AddPositionFunctionInput {
+  positionId: string;
+  functionId: string;
+  primary?: boolean;
+  validFrom?: DateOnly;
+  validTo?: DateOnly | null;
+}
+
+export interface RemoveLinkInput {
+  linkId: string;
 }
 
 export interface CreateMandateInput {
@@ -516,6 +582,8 @@ export interface CreateLeaveTypeInput {
   includeHoliday?: boolean;
   applicableAfterDays?: number;
   maxContinuousDays?: number;
+  accrualDaysPerMonth?: number;
+  approvalSlaDays?: number;
 }
 
 export interface UpdateLeaveTypeInput {
@@ -528,6 +596,8 @@ export interface UpdateLeaveTypeInput {
   includeHoliday?: boolean;
   applicableAfterDays?: number | null;
   maxContinuousDays?: number | null;
+  accrualDaysPerMonth?: number | null;
+  approvalSlaDays?: number | null;
   active?: boolean;
 }
 
@@ -643,6 +713,23 @@ export interface DecideAttendanceRequestInput {
   actorEmploymentId?: string;
 }
 
+export interface CreateOvertimeRequestInput {
+  employmentId: string;
+  date: DateOnly;
+  /** Durée demandée en minutes. */
+  minutes: number;
+  period: OvertimePeriod;
+  reason?: string;
+}
+
+export interface DecideOvertimeRequestInput {
+  requestId: string;
+  decision: 'approve' | 'reject';
+  comment?: string;
+  /** Emploi du décideur ; requis pour vérifier le valideur désigné. */
+  actorEmploymentId?: string;
+}
+
 export interface CreateJourneyTaskInput {
   employmentId: string;
   kind: JourneyKind;
@@ -700,6 +787,15 @@ export interface UpdateEvaluationInput {
   strengths?: string;
   improvements?: string;
   status?: EvaluationStatus;
+}
+
+/** Auto-évaluation du salarié — étape SELF_REVIEW du circuit. */
+export interface SubmitSelfEvaluationInput {
+  evaluationId: string;
+  rating?: number;
+  comment?: string;
+  /** Emploi de l'auteur ; doit être l'emploi évalué sauf habilitation RH. */
+  actorEmploymentId?: string;
 }
 
 export interface AddSkillInput {
@@ -808,6 +904,11 @@ export interface RhCommands {
   createPosition(input: CreatePositionInput): Promise<Position>;
   closePosition(input: ClosePositionInput): Promise<Position>;
   assignPosition(input: AssignPositionInput): Promise<Assignment>;
+  createJobFunction(input: CreateJobFunctionInput): Promise<JobFunction>;
+  linkJobFunction(input: LinkJobFunctionInput): Promise<JobEmployment>;
+  unlinkJobFunction(input: RemoveLinkInput): Promise<void>;
+  addPositionFunction(input: AddPositionFunctionInput): Promise<PositionEmployment>;
+  removePositionFunction(input: RemoveLinkInput): Promise<void>;
   updateAssignment(input: UpdateAssignmentInput): Promise<Assignment>;
   closeAssignment(input: CloseAssignmentInput): Promise<Assignment>;
   createMandate(input: CreateMandateInput): Promise<Mandate>;
@@ -826,6 +927,8 @@ export interface RhCommands {
   checkOut(input: CheckinInput): Promise<Checkin>;
   requestAttendance(input: CreateAttendanceRequestInput): Promise<AttendanceRequest>;
   decideAttendanceRequest(input: DecideAttendanceRequestInput): Promise<AttendanceRequest>;
+  requestOvertime(input: CreateOvertimeRequestInput): Promise<OvertimeRequest>;
+  decideOvertimeRequest(input: DecideOvertimeRequestInput): Promise<OvertimeRequest>;
   createOpening(input: CreateOpeningInput): Promise<JobOpening>;
   updateOpening(input: UpdateOpeningInput): Promise<JobOpening>;
   createApplication(input: CreateApplicationInput): Promise<JobApplication>;
@@ -839,6 +942,7 @@ export interface RhCommands {
   createObjective(input: CreateObjectiveInput): Promise<Objective>;
   updateObjective(input: UpdateObjectiveInput): Promise<Objective>;
   createEvaluation(input: CreateEvaluationInput): Promise<Evaluation>;
+  submitSelfEvaluation(input: SubmitSelfEvaluationInput): Promise<Evaluation>;
   updateEvaluation(input: UpdateEvaluationInput): Promise<Evaluation>;
   addSkill(input: AddSkillInput): Promise<Skill>;
   addCertification(input: AddCertificationInput): Promise<Certification>;

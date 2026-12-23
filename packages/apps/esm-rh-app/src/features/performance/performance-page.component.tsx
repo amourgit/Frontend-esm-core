@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import useSWR, { useSWRConfig } from 'swr';
 import { Badge, Button, Input, Section, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@egen/ui-kit';
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '../../shared/rh-dialog';
 import { NativeSelect, NativeSelectOption } from '@egen/ui-kit/components/ui/native-select';
 import type { Certification, Evaluation, Objective, ReviewCycle, Skill } from '../../domain/performance';
 import type { DateOnly } from '../../domain/dates';
@@ -32,7 +33,9 @@ export default function PerformancePage() {
   const [objectiveForm, setObjectiveForm] = useState({ cycleId: '', employmentId: '', title: '', target: '' });
   const [evaluationForm, setEvaluationForm] = useState({ cycleId: '', employmentId: '' });
   const [talentForm, setTalentForm] = useState({ personId: '', kind: 'skill' as 'skill' | 'certification', name: '', level: '3', issuer: '', issuedAt: '', expiresAt: '' });
+  const [selfEval, setSelfEval] = useState<{ evaluationId: string; rating: string; comment: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const subject = access.subject();
   const allowed = access.can('view', 'performance') || access.can('view', 'talents') || access.can('view', 'rh');
 
   const { data, error: loadError, isLoading } = useSWR<PerformanceData>(
@@ -233,18 +236,23 @@ export default function PerformancePage() {
               <TableRow>
                 <TableHead>{t('rhPerformanceCycle')}</TableHead>
                 <TableHead>{t('rhLeaveRequestEmployment')}</TableHead>
+                <TableHead>{t('rhPerformanceSelfRating')}</TableHead>
                 <TableHead>{t('rhPerformanceRating')}</TableHead>
                 <TableHead>{t('rhCommonStatus')}</TableHead>
                 <TableHead>{t('rhCommonActions')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {data.evaluations.map((evaluation) => (
+              {data.evaluations.map((evaluation) => {
+                const isOwn = subject.employmentId !== undefined && evaluation.employmentId === subject.employmentId;
+                const canSelfEvaluate = isOwn && (evaluation.status === 'DRAFT' || evaluation.status === 'SELF_REVIEW');
+                return (
                 <TableRow key={evaluation.id}>
                   <TableCell>{cycleName(evaluation.cycleId)}</TableCell>
                   <TableCell className="font-medium">{employmentLabel(evaluation.employmentId)}</TableCell>
+                  <TableCell>{evaluation.selfRating ?? '—'}{evaluation.selfComment ? <span className="block text-xs text-muted-foreground">{evaluation.selfComment}</span> : null}</TableCell>
                   <TableCell>
-                    {evaluation.status === 'DRAFT' ? (
+                    {evaluation.status === 'DRAFT' || evaluation.status === 'SELF_REVIEW' ? (
                       <NativeSelect value={evaluation.rating ?? ''} onChange={(e) => void run(() => ports.commands.updateEvaluation({ evaluationId: evaluation.id, rating: e.target.value ? Number(e.target.value) : undefined }))} aria-label={t('rhPerformanceRating')} wrapperClassName="w-24">
                         <NativeSelectOption value="">—</NativeSelectOption>
                         {[1, 2, 3, 4, 5].map((rating) => <NativeSelectOption key={rating} value={rating}>{rating}</NativeSelectOption>)}
@@ -253,17 +261,26 @@ export default function PerformancePage() {
                       evaluation.rating ?? '—'
                     )}
                   </TableCell>
-                  <TableCell><Badge variant={evaluation.status === 'VALIDATED' ? 'secondary' : 'outline'}>{evaluation.status}</Badge></TableCell>
+                  <TableCell><Badge variant={evaluation.status === 'APPROVED' ? 'secondary' : evaluation.status === 'VALIDATED' ? 'default' : 'outline'}>{evaluation.status}</Badge></TableCell>
                   <TableCell>
-                    {evaluation.status === 'DRAFT' ? (
-                      <Button type="button" size="sm" variant="outline" onClick={() => void run(() => ports.commands.updateEvaluation({ evaluationId: evaluation.id, status: 'SUBMITTED' }))}>{t('rhPerformanceSubmit')}</Button>
-                    ) : null}
-                    {evaluation.status === 'SUBMITTED' ? (
-                      <Button type="button" size="sm" variant="outline" onClick={() => void run(() => ports.commands.updateEvaluation({ evaluationId: evaluation.id, status: 'VALIDATED' }))}>{t('rhPerformanceValidate')}</Button>
-                    ) : null}
+                    <div className="flex flex-wrap gap-2">
+                      {canSelfEvaluate ? (
+                        <Button type="button" size="sm" variant="outline" onClick={() => setSelfEval({ evaluationId: evaluation.id, rating: evaluation.selfRating ? String(evaluation.selfRating) : '', comment: evaluation.selfComment ?? '' })}>{t('rhPerformanceSelfEval')}</Button>
+                      ) : null}
+                      {evaluation.status === 'SELF_REVIEW' ? (
+                        <Button type="button" size="sm" variant="outline" onClick={() => void run(() => ports.commands.updateEvaluation({ evaluationId: evaluation.id, status: 'SUBMITTED' }))}>{t('rhPerformanceSubmit')}</Button>
+                      ) : null}
+                      {evaluation.status === 'SUBMITTED' ? (
+                        <Button type="button" size="sm" variant="outline" onClick={() => void run(() => ports.commands.updateEvaluation({ evaluationId: evaluation.id, status: 'VALIDATED' }))}>{t('rhPerformanceValidate')}</Button>
+                      ) : null}
+                      {evaluation.status === 'VALIDATED' ? (
+                        <Button type="button" size="sm" variant="outline" onClick={() => void run(() => ports.commands.updateEvaluation({ evaluationId: evaluation.id, status: 'APPROVED' }))}>{t('rhPerformanceApprove')}</Button>
+                      ) : null}
+                    </div>
                   </TableCell>
                 </TableRow>
-              ))}
+                );
+              })}
             </TableBody>
           </Table>
         )}
@@ -340,6 +357,43 @@ export default function PerformancePage() {
           </div>
         </div>
       </Section>
+
+      <Dialog open={selfEval !== null} onOpenChange={(open) => { if (!open) setSelfEval(null); }}>
+        <DialogContent className="sm:max-w-md">
+          <form onSubmit={(event) => {
+            event.preventDefault();
+            if (!selfEval) return;
+            void run(() => ports.commands.submitSelfEvaluation({
+              evaluationId: selfEval.evaluationId,
+              rating: selfEval.rating ? Number(selfEval.rating) : undefined,
+              comment: selfEval.comment || undefined,
+              actorEmploymentId: subject.employmentId,
+            }), () => setSelfEval(null));
+          }}>
+            <DialogHeader>
+              <DialogTitle>{t('rhPerformanceSelfEval')}</DialogTitle>
+              <DialogDescription>{t('rhPerformanceSelfEvalDescription')}</DialogDescription>
+            </DialogHeader>
+            <div className="grid gap-4 py-4">
+              <RhField label={t('rhPerformanceRating')} htmlFor="self-eval-rating">
+                <NativeSelect id="self-eval-rating" value={selfEval?.rating ?? ''} onChange={(e) => selfEval && setSelfEval({ ...selfEval, rating: e.target.value })}>
+                  <NativeSelectOption value="">—</NativeSelectOption>
+                  {[1, 2, 3, 4, 5].map((rating) => <NativeSelectOption key={rating} value={rating}>{rating}</NativeSelectOption>)}
+                </NativeSelect>
+              </RhField>
+              <RhField label={t('rhPerformanceSelfComment')} htmlFor="self-eval-comment">
+                <Input id="self-eval-comment" value={selfEval?.comment ?? ''} onChange={(e) => selfEval && setSelfEval({ ...selfEval, comment: e.target.value })} />
+              </RhField>
+            </div>
+            <DialogFooter>
+              <DialogClose asChild>
+                <Button type="button" variant="outline">{t('rhCommonCancel')}</Button>
+              </DialogClose>
+              <Button type="submit">{t('rhCommonConfirm')}</Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
 
       {error ? <p className="text-sm text-destructive">{error}</p> : null}
     </RhPage>

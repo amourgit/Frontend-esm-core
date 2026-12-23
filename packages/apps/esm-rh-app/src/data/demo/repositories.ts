@@ -21,10 +21,14 @@ import {
   personDisplayName,
   type Assignment,
   type Employment,
+  type EmploymentAmendment,
   type Job,
+  type JobEmployment,
+  type JobFunction,
   type Mandate,
   type Person,
   type Position,
+  type PositionEmployment,
 } from '../../domain/hr';
 import { isDateOnlyWithin, todayDateOnly, type DateOnly } from '../../domain/dates';
 import type {
@@ -36,11 +40,9 @@ import type {
 } from '../../domain/leave';
 import { computeAttendanceAt, datesInMonthRange, isShiftAssignmentInEffectAt, type AttendanceRecord, type Checkin, type ShiftAssignment, type ShiftType } from '../../domain/attendance';
 import type { ApplicationStage, JobApplication, JobOpening, JourneyKind, JourneyTask, JourneyTaskStatus, OpeningStatus } from '../../domain/recruitment';
-import type { Certification, Evaluation, EvaluationStatus, Objective, ObjectiveStatus, ReviewCycle, ReviewCycleStatus, Skill } from '../../domain/performance';
+import type { Certification, Evaluation, EvaluationStatus, Objective, ObjectiveStatus, ReviewCycle, ReviewCycleStatus, Skill, SuccessionPlan, SuccessionStatus } from '../../domain/performance';
 import type { DocumentKind, ExpenseClaim, ExpenseClaimStatus, HrDocument, RelationCase, RelationCaseKind, RelationCaseStatus, WorkIncident, WorkIncidentKind, WorkIncidentStatus } from '../../domain/admin';
 import type { AuditEvent } from '../../domain/policies';
-import type { EmploymentAmendment } from '../../domain/hr';
-import type { SuccessionPlan, SuccessionStatus } from '../../domain/performance';
 import { notFound } from '../../domain/errors';
 import type {
   AssignmentRepository,
@@ -50,6 +52,8 @@ import type {
   DimensionRepository,
   EmploymentRepository,
   HolidayRepository,
+  JobEmploymentRepository,
+  JobFunctionRepository,
   JobRepository,
   LeaveAllocationRepository,
   LeaveRequestRepository,
@@ -58,6 +62,7 @@ import type {
   PageQuery,
   Paged,
   PersonRepository,
+  PositionEmploymentRepository,
   PositionListItem,
   PositionQuery,
   PositionRepository,
@@ -65,6 +70,7 @@ import type {
   ShiftAssignmentRepository,
   ShiftTypeRepository,
   AttendanceRequestRepository,
+  OvertimeRequestRepository,
   CertificationRepository,
   ExpenseClaimRepository,
   HrDocumentRepository,
@@ -80,6 +86,7 @@ import type {
   JobApplicationRepository,
   JobOpeningRepository,
   JourneyTaskRepository,
+  AccessPolicy,
 } from '../ports';
 import rawSnapshot from './dimensions.snapshot.json';
 import type { DemoRhStore } from './store';
@@ -115,10 +122,18 @@ function loadSnapshot(): DimensionSnapshot {
   return snapshot;
 }
 
-export function createDemoRepositories(store: DemoRhStore, latencyMs = 0): RhRepositories {
+export function createDemoRepositories(store: DemoRhStore, latencyMs = 0, access?: AccessPolicy): RhRepositories {
   const snapshot = loadSnapshot();
   const delay = () => sleep(latencyMs);
   const state = () => store.getState();
+  // Les dossiers relations confidentiels ne sont visibles que par les rôles
+  // habilités à les administrer (gestion RH) — jamais par manager, auditeur,
+  // recruteur ou salarié.
+  const canSeeConfidential = (): boolean => {
+    if (!access) return true;
+    const role = access.role();
+    return role === 'hr-manager' || role === 'hr-responsible';
+  };
 
   const dimensions: DimensionRepository = {
     async snapshot() {
@@ -254,6 +269,45 @@ export function createDemoRepositories(store: DemoRhStore, latencyMs = 0): RhRep
       const job = state().jobs.find((item) => item.id === id);
       if (!job) throw notFound('Métier', id);
       return job;
+    },
+  };
+
+  const jobFunctions: JobFunctionRepository = {
+    async list(query = {}) {
+      await delay();
+      const items = state().jobFunctions.filter((fn) => {
+        if (query.active !== undefined && fn.active !== query.active) return false;
+        return matchesSearch([fn.code, fn.name, fn.description], query.search);
+      });
+      return paginate(items, query);
+    },
+    async get(id: string) {
+      await delay();
+      const fn = state().jobFunctions.find((item) => item.id === id);
+      if (!fn) throw notFound('Fonction', id);
+      return fn;
+    },
+  };
+
+  const jobEmployments: JobEmploymentRepository = {
+    async listByJob(jobId: string) {
+      await delay();
+      return state().jobEmployments.filter((item) => item.jobId === jobId);
+    },
+    async listByFunction(functionId: string) {
+      await delay();
+      return state().jobEmployments.filter((item) => item.functionId === functionId);
+    },
+  };
+
+  const positionEmployments: PositionEmploymentRepository = {
+    async listByPosition(positionId: string) {
+      await delay();
+      return state().positionEmployments.filter((item) => item.positionId === positionId);
+    },
+    async listByFunction(functionId: string) {
+      await delay();
+      return state().positionEmployments.filter((item) => item.functionId === functionId);
     },
   };
 
@@ -566,6 +620,28 @@ export function createDemoRepositories(store: DemoRhStore, latencyMs = 0): RhRep
     },
   };
 
+  const overtimeRequests: OvertimeRequestRepository = {
+    async list(query = {}) {
+      await delay();
+      const items = state().overtimeRequests.filter((request) => {
+        if (query.employmentId && request.employmentId !== query.employmentId) return false;
+        if (query.status && request.status !== query.status) return false;
+        return matchesSearch([request.reason ?? '', request.date], query.search);
+      });
+      return paginate(items, query);
+    },
+    async listByEmployment(employmentId: string) {
+      await delay();
+      return state().overtimeRequests.filter((request) => request.employmentId === employmentId);
+    },
+    async get(id: string) {
+      await delay();
+      const request = state().overtimeRequests.find((item) => item.id === id);
+      if (!request) throw notFound('Demande d’heures supplémentaires', id);
+      return request;
+    },
+  };
+
   const openings: JobOpeningRepository = {
     async list(query = {}) {
       await delay();
@@ -675,6 +751,7 @@ export function createDemoRepositories(store: DemoRhStore, latencyMs = 0): RhRep
     async list(query = {}) {
       await delay();
       const items = state().relationCases.filter((relationCase) => {
+        if (relationCase.confidential && !canSeeConfidential()) return false;
         if (query.personId && relationCase.personId !== query.personId) return false;
         if (query.kind && relationCase.kind !== query.kind) return false;
         if (query.status && relationCase.status !== query.status) return false;
@@ -687,6 +764,7 @@ export function createDemoRepositories(store: DemoRhStore, latencyMs = 0): RhRep
       await delay();
       const relationCase = state().relationCases.find((item) => item.id === id);
       if (!relationCase) throw notFound('Dossier relation', id);
+      if (relationCase.confidential && !canSeeConfidential()) throw notFound('Dossier relation', id);
       return relationCase;
     },
   };
@@ -865,6 +943,9 @@ export function createDemoRepositories(store: DemoRhStore, latencyMs = 0): RhRep
     persons,
     employments,
     jobs,
+    jobFunctions,
+    jobEmployments,
+    positionEmployments,
     positions,
     assignments,
     mandates,
@@ -880,6 +961,7 @@ export function createDemoRepositories(store: DemoRhStore, latencyMs = 0): RhRep
     applications,
     journeyTasks,
     attendanceRequests,
+    overtimeRequests,
     reviewCycles,
     objectives,
     evaluations,

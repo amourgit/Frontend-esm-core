@@ -50,6 +50,7 @@ export class DemoRhStore {
         Array.isArray(parsed.applications) &&
         Array.isArray(parsed.journeyTasks) &&
         Array.isArray(parsed.attendanceRequests) &&
+        Array.isArray(parsed.overtimeRequests) &&
         Array.isArray(parsed.reviewCycles) &&
         Array.isArray(parsed.objectives) &&
         Array.isArray(parsed.evaluations) &&
@@ -61,6 +62,9 @@ export class DemoRhStore {
         Array.isArray(parsed.workIncidents) &&
         Array.isArray(parsed.employmentAmendments) &&
         Array.isArray(parsed.successionPlans) &&
+        Array.isArray(parsed.jobFunctions) &&
+        Array.isArray(parsed.jobEmployments) &&
+        Array.isArray(parsed.positionEmployments) &&
         Array.isArray(parsed.auditEvents)
       ) {
         return parsed as DemoRhData;

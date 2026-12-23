@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSWRConfig } from 'swr';
-import { Badge, Button, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, Input, Section, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@egen/ui-kit';
+import { Badge, Button, Input, Section, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@egen/ui-kit';
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '../../shared/rh-dialog';
 import type { LeaveType } from '../../domain/leave';
 import { useRhPorts } from '../../shared/rh-data.context';
 import { RhField } from '../../shared/rh-field.component';
@@ -17,7 +18,7 @@ export function LeaveTypesSection({ leaveTypes }: LeaveTypesSectionProps) {
   const ports = useRhPorts();
   const { mutate } = useSWRConfig();
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({ code: '', name: '', maxLeavesAllowed: '', applicableAfterDays: '', maxContinuousDays: '' });
+  const [form, setForm] = useState({ code: '', name: '', maxLeavesAllowed: '', applicableAfterDays: '', maxContinuousDays: '', accrualDaysPerMonth: '', approvalSlaDays: '' });
   const [error, setError] = useState<string | null>(null);
 
   const refresh = () => void mutate((key) => Array.isArray(key) && String(key[0]).startsWith('rh/'));
@@ -32,8 +33,10 @@ export function LeaveTypesSection({ leaveTypes }: LeaveTypesSectionProps) {
         maxLeavesAllowed: form.maxLeavesAllowed ? Number(form.maxLeavesAllowed) : undefined,
         applicableAfterDays: form.applicableAfterDays ? Number(form.applicableAfterDays) : undefined,
         maxContinuousDays: form.maxContinuousDays ? Number(form.maxContinuousDays) : undefined,
+        accrualDaysPerMonth: form.accrualDaysPerMonth ? Number(form.accrualDaysPerMonth) : undefined,
+        approvalSlaDays: form.approvalSlaDays ? Number(form.approvalSlaDays) : undefined,
       });
-      setForm({ code: '', name: '', maxLeavesAllowed: '', applicableAfterDays: '', maxContinuousDays: '' });
+      setForm({ code: '', name: '', maxLeavesAllowed: '', applicableAfterDays: '', maxContinuousDays: '', accrualDaysPerMonth: '', approvalSlaDays: '' });
       setOpen(false);
       refresh();
     } catch (err) {
@@ -85,6 +88,14 @@ export function LeaveTypesSection({ leaveTypes }: LeaveTypesSectionProps) {
                     <Input id="lt-maxdays" type="number" min="0" value={form.maxContinuousDays} onChange={(e) => setForm({ ...form, maxContinuousDays: e.target.value })} />
                   </RhField>
                 </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <RhField label={t('rhLeaveTypeAccrual')} htmlFor="lt-accrual">
+                    <Input id="lt-accrual" type="number" min="0" step="0.5" value={form.accrualDaysPerMonth} onChange={(e) => setForm({ ...form, accrualDaysPerMonth: e.target.value })} />
+                  </RhField>
+                  <RhField label={t('rhLeaveTypeSla')} htmlFor="lt-sla">
+                    <Input id="lt-sla" type="number" min="0" value={form.approvalSlaDays} onChange={(e) => setForm({ ...form, approvalSlaDays: e.target.value })} />
+                  </RhField>
+                </div>
                 {error ? <p className="text-sm text-destructive">{error}</p> : null}
               </div>
               <DialogFooter>
@@ -108,6 +119,8 @@ export function LeaveTypesSection({ leaveTypes }: LeaveTypesSectionProps) {
               <TableHead>{t('rhLeaveTypeName')}</TableHead>
               <TableHead>{t('rhLeaveTypeMaxLeaves')}</TableHead>
               <TableHead>{t('rhLeaveTypeApplicableAfter')}</TableHead>
+              <TableHead>{t('rhLeaveTypeAccrual')}</TableHead>
+              <TableHead>{t('rhLeaveTypeSla')}</TableHead>
               <TableHead>{t('rhCommonStatus')}</TableHead>
               <TableHead>{t('rhCommonActions')}</TableHead>
             </TableRow>
@@ -119,6 +132,8 @@ export function LeaveTypesSection({ leaveTypes }: LeaveTypesSectionProps) {
                 <TableCell>{leaveType.name}{leaveType.isLwp ? ` (${t('rhLeaveTypeLwp')})` : ''}</TableCell>
                 <TableCell>{leaveType.maxLeavesAllowed ?? '—'}</TableCell>
                 <TableCell>{leaveType.applicableAfterDays ?? '—'}</TableCell>
+                <TableCell>{leaveType.accrualDaysPerMonth ?? '—'}</TableCell>
+                <TableCell>{leaveType.approvalSlaDays ?? '—'}</TableCell>
                 <TableCell><Badge variant={leaveType.active ? 'secondary' : 'outline'}>{leaveType.active ? t('rhCommonActive') : t('rhMetiersInactive')}</Badge></TableCell>
                 <TableCell>
                   <Button type="button" size="sm" variant="outline" onClick={() => void toggle(leaveType)}>

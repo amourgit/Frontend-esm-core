@@ -282,3 +282,84 @@ Statut : **lot 0 terminé et poussé** (vérifications dépôt vertes : `yarn ve
 Lot 1 : Organisation, Personnes, Emplois, Métiers, Postes, Affectations, Mandats,
 vue à date — objectif : scénario annexe B vert (Mme N., DEP-MATH avant/après
 2025-09-01, SOLV-ANCIEN refusé après 2026-08-31, ORG-CIV).
+
+---
+
+## Passe de correction post-audit (deep-research-report + ajustement.md)
+
+Corrections issues de l'audit de conformité et de `docs/rh/ajustement.md` :
+
+- **Journal d'audit** (`domain/policies.ts`, `AuditEvent`) : tracé « qui/quoi/quand »
+  sur les actions sensibles (personnes, emplois, affectations, avenants, incidents,
+  succession, liens fonction, embauche) ; visible dans Rapports → Journal d'audit.
+- **Avenants de contrat** (`EmploymentAmendment`) : champ, ancienne/nouvelle valeur,
+  motif, date d'effet ; appliqués au contrat ; gérés sur la fiche personne.
+- **Règles gabonaises paramétrées** (`GABON_LABOR_RULES`) : CDD ≤ 24 mois contrôlé à
+  la création d'emploi, échéance déclaration AT CNSS à J+2.
+- **Onboarding automatique** : 4 tâches ONBOARDING générées à l'embauche.
+- **Accidents du travail** (`WorkIncident`) : déclaration, suivi de statut,
+  déclaration CNSS datée ; écran Backoffice → Santé & sécurité.
+- **Succession** (`SuccessionPlan`) : successeur, préparation 1-5, statut ; fiche poste.
+- **Équité H/F** : champ `gender` sur Person (formulaire + fiche), indicateur dans Rapports.
+- **Rapports** : ETP, turnover, absentéisme, répartition H/F, journal d'audit.
+- **Matrice des rôles réactivée** : `SUPERUSER_MODE = false` ; rôles employee /
+  manager / hr-manager / hr-responsible / recruiter / trainer / auditor
+  (auditeur = lecture seule). Rôle de repli `hr-responsible`.
+- **Référentiel professionnel (ajustement.md)** : nouvelle entité `JobFunction`
+  (emploi/fonction), liens N:N `JobEmployment` (métier↔emploi) et
+  `PositionEmployment` (poste↔emploi, caractère principal unique actif), et
+  `Assignment.functionId` = emploi réellement exercé — obligatoire quand le poste
+  a plusieurs emplois associés, validé contre les liens du poste.
+  `Position.jobId` reste le métier de rattachement principal (compatibilité).
+
+### Tests
+
+- `src/data/demo/demo.test.ts` : 23 tests verts (accès par rôles, liens
+  fonction, emploi exercé, avenant, AT/CNSS, succession, CDD 24 mois,
+  onboarding auto + audit).
+
+---
+
+## Deuxième passe de durcissement (écarts restants de l'audit)
+
+Suite au bilan de conformité complet, les écarts corrigeables côté frontend :
+
+- **Audit trail étendu** : toutes les commandes mutantes sont désormais
+  journalisées (métiers, postes, affectations, mandats, congés, horaires,
+  pointages, HS, recrutement, parcours, performance, compétences, frais,
+  documents, dossiers relations) — plus seulement les « actions sensibles ».
+- **Dossiers confidentiels cloisonnés** : `relationCases` ne retourne les
+  dossiers `confidential` qu'aux rôles `hr-manager`/`hr-responsible`
+  (`NOT_FOUND` sinon, y compris pour `auditor`).
+- **Heures supplémentaires** (`OvertimeRequest`, `domain/attendance.ts`) :
+  demande en minutes + période DAY/NIGHT/WEEKEND, taux figé à la création
+  (+25 % jour, +50 % nuit 21h–6h et week-end via `GABON_LABOR_RULES`),
+  valideur résolu comme les congés, pas d'auto-validation, un seul PENDING
+  par jour. Écran Temps → section « Heures supplémentaires ».
+- **Droits légaux injectés** : catalogue porté à 16 fériés 2025 ; congé
+  maternité borné à 14 semaines (70 j ouvrés) ; allocation CP automatique de
+  24 j à la création d'emploi (`accrualDaysPerMonth` = 2 j/mois, configurable
+  par type de congé).
+- **Offboarding enrichi** : `endEmployment` exige le motif
+  (`DepartureReason` : démission, licenciement, retraite, fin CDD, rupture
+  conventionnelle, autre) + fin de préavis ; génère automatiquement 5 tâches
+  OFFBOARDING (entretien de sortie, attestation, passation, matériel/accès,
+  solde de tout compte) ; un licenciement ouvre un dossier disciplinaire
+  confidentiel (procédure contradictoire).
+- **Performance — circuit complet** : `EvaluationStatus` =
+  DRAFT→SELF_REVIEW→SUBMITTED→VALIDATED→APPROVED ; `submitSelfEvaluation`
+  (auto-évaluation réservée à l'emploi évalué ou au RH habilité) ; SUBMITTED
+  exige la note du manager ; VALIDATED = DRH, APPROVED = direction.
+- **Rapports** : indicateurs santé-sécurité (incidents, AT à déclarer CNSS
+  avec alerte de retard J+2), délai moyen de recrutement, heures
+  supplémentaires approuvées ventilées par taux, export CSV de l'effectif.
+- **Gouvernance congés** : `LeaveType.accrualDaysPerMonth` (acquisition
+  légale paramétrable) et `approvalSlaDays` (SLA de décision — badge
+  « SLA dépassé » sur les demandes en retard dans Congés).
+
+### Tests
+
+- `src/data/demo/demo.test.ts` : 29 tests verts (ajout : HS + valideur,
+  auto-évaluation interdite à autrui, cloisonnement confidentiel par rôle,
+  acquisition CP légale, motif de départ + offboarding auto, dossier
+  disciplinaire licenciement).

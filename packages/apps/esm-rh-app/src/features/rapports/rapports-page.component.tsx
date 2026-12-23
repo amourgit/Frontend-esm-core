@@ -7,6 +7,9 @@ import { addDays, compareDateOnly, todayDateOnly, type DateOnly } from '../../do
 import { detectAssignmentConflicts, occupancyAt, personDisplayName, type Assignment, type Employment, type Person, type Position } from '../../domain/hr';
 import { countLeaveDays, type Holiday, type LeaveRequest } from '../../domain/leave';
 import type { AuditEvent } from '../../domain/policies';
+import type { WorkIncident } from '../../domain/admin';
+import type { JobApplication } from '../../domain/recruitment';
+import type { OvertimeRequest } from '../../domain/attendance';
 import { useRhAccess, useRhPorts, useRhRole } from '../../shared/rh-data.context';
 import { RhPage } from '../../shared/rh-page.component';
 import { RhEmpty, RhError, RhForbidden, RhLoading } from '../../shared/rh-page-state';
@@ -19,6 +22,9 @@ interface RapportsData {
   leaveRequests: LeaveRequest[];
   holidays: Holiday[];
   auditEvents: AuditEvent[];
+  workIncidents: WorkIncident[];
+  applications: JobApplication[];
+  overtimeRequests: OvertimeRequest[];
 }
 
 function Stat({ label, value }: { label: string; value: string | number }) {
@@ -43,7 +49,7 @@ export default function RapportsPage() {
   const { data, error: loadError, isLoading } = useSWR<RapportsData>(
     allowed ? ['rh/rapports', role] : null,
     async () => {
-      const [employments, persons, positions, assignments, leaveRequests, holidays, auditEvents] = await Promise.all([
+      const [employments, persons, positions, assignments, leaveRequests, holidays, auditEvents, workIncidents, applications, overtimeRequests] = await Promise.all([
         ports.repositories.employments.list({ page: 1, pageSize: 2000 }),
         ports.repositories.persons.list({ page: 1, pageSize: 2000 }),
         ports.repositories.positions.list({ page: 1, pageSize: 2000 }),
@@ -51,6 +57,9 @@ export default function RapportsPage() {
         ports.repositories.leaveRequests.list({ page: 1, pageSize: 2000 }),
         ports.repositories.holidays.list({ page: 1, pageSize: 500 }),
         ports.repositories.auditEvents.list({ page: 1, pageSize: 100 }),
+        ports.repositories.workIncidents.list({ page: 1, pageSize: 500 }),
+        ports.repositories.applications.list({ page: 1, pageSize: 1000 }),
+        ports.repositories.overtimeRequests.list({ page: 1, pageSize: 1000 }),
       ]);
       return {
         employments: employments.items,
@@ -60,6 +69,9 @@ export default function RapportsPage() {
         leaveRequests: leaveRequests.items,
         holidays: holidays.items,
         auditEvents: auditEvents.items,
+        workIncidents: workIncidents.items,
+        applications: applications.items,
+        overtimeRequests: overtimeRequests.items,
       };
     },
   );
@@ -124,9 +136,37 @@ export default function RapportsPage() {
     const activeHeadcount = data.persons.filter(
       (person) => person.status === 'ACTIVE' && activePersonIds.has(person.id),
     );
-    const male = activeHeadcount.filter((person) => person.gender === 'MALE').length;
-    const female = activeHeadcount.filter((person) => person.gender === 'FEMALE').length;
+    const male = activeHeadcount.filter((person) => person.gender === 'M').length;
+    const female = activeHeadcount.filter((person) => person.gender === 'F').length;
     const unknown = activeHeadcount.length - male - female;
+
+    // Santé-sécurité : incidents déclarés, et parmi eux ceux dont la déclaration
+    // CNSS (J+2) n'est pas encore faite ou est en retard.
+    const incidents = data.workIncidents;
+    const incidentsPendingCnss = incidents.filter(
+      (incident) => !incident.cnssDeclaredAt && compareDateOnly(incident.declarationDueAt, today) < 0,
+    ).length;
+    const incidentsToDeclare = incidents.filter((incident) => !incident.cnssDeclaredAt).length;
+
+    // Recrutement : délai moyen (jours) entre candidature et décision.
+    const decidedApplications = data.applications.filter(
+      (application) => application.decidedAt && (application.stage === 'HIRED' || application.stage === 'REJECTED' || application.stage === 'WITHDRAWN'),
+    );
+    const recruitmentDelayDays = decidedApplications.length
+      ? Math.round(
+          decidedApplications.reduce((sum, application) => {
+            const [ay, am, ad] = application.appliedAt.split('-').map(Number);
+            const [dy, dm, dd] = application.decidedAt!.split('-').map(Number);
+            return sum + Math.round((Date.UTC(dy, dm - 1, dd) - Date.UTC(ay, am - 1, ad)) / 86400000);
+          }, 0) / decidedApplications.length,
+        )
+      : null;
+
+    // Heures supplémentaires : minutes approuvées, ventilées par taux de majoration.
+    const approvedOvertime = data.overtimeRequests.filter((request) => request.status === 'APPROVED');
+    const overtimeMinutes = approvedOvertime.reduce((sum, request) => sum + request.minutes, 0);
+    const overtimeMajoration25 = approvedOvertime.filter((request) => request.rate === 0.25).reduce((sum, request) => sum + request.minutes, 0);
+    const overtimeMajoration50 = approvedOvertime.filter((request) => request.rate === 0.5).reduce((sum, request) => sum + request.minutes, 0);
 
     return {
       employments: activeEmployments.length,
@@ -141,6 +181,13 @@ export default function RapportsPage() {
       turnoverRate,
       absenteeismRate,
       genderCounts: { male, female, unknown, total: activeHeadcount.length },
+      incidents: incidents.length,
+      incidentsToDeclare,
+      incidentsPendingCnss,
+      recruitmentDelayDays,
+      overtimeMinutes,
+      overtimeMajoration25,
+      overtimeMajoration50,
     };
   }, [data, today]);
 
@@ -178,9 +225,45 @@ export default function RapportsPage() {
     return person && employment ? personDisplayName(person) : employmentId;
   };
 
+  /** Export CSV de l'effectif (personnes + emplois) — téléchargement navigateur. */
+  const exportEmploymentsCsv = () => {
+    const header = ['personId', 'nom', 'prenom', 'genre', 'contrat', 'debut', 'fin', 'statut', 'poste'];
+    const rows = data.employments.map((employment) => {
+      const person = data.persons.find((item) => item.id === employment.personId);
+      return [
+        employment.personId,
+        person?.lastName ?? '',
+        person?.firstName ?? '',
+        person?.gender ?? '',
+        employment.contractType,
+        employment.startDate,
+        employment.endDate ?? '',
+        employment.status,
+        employment.positionTitle ?? '',
+      ];
+    });
+    const csv = [header, ...rows]
+      .map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(';'))
+      .join('\n');
+    const blob = new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `effectif-rh-${today}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <RhPage title={t('rhReportsTitle')}>
-      <Section title={t('rhReportsIndicators')}>
+      <Section
+        title={t('rhReportsIndicators')}
+        actions={
+          <Button type="button" size="sm" variant="outline" onClick={exportEmploymentsCsv}>
+            {t('rhReportsExportCsv')}
+          </Button>
+        }
+      >
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           <Stat label={t('rhReportsEmployments')} value={stats.employments} />
           <Stat label={t('rhReportsPersons')} value={stats.persons} />
@@ -195,6 +278,19 @@ export default function RapportsPage() {
             label={t('rhReportsGenderRatio')}
             value={`${stats.genderCounts.female}F / ${stats.genderCounts.male}H`}
           />
+          <Stat label={t('rhReportsIncidents')} value={stats.incidents} />
+          <Stat
+            label={t('rhReportsIncidentsCnss')}
+            value={stats.incidentsPendingCnss > 0 ? `${stats.incidentsPendingCnss} !` : stats.incidentsToDeclare}
+          />
+          <Stat
+            label={t('rhReportsRecruitmentDelay')}
+            value={stats.recruitmentDelayDays !== null ? `${stats.recruitmentDelayDays} j` : '—'}
+          />
+          <Stat
+            label={t('rhReportsOvertime')}
+            value={`${Math.floor(stats.overtimeMinutes / 60)}h${String(stats.overtimeMinutes % 60).padStart(2, '0')}`}
+          />
         </div>
         <p className="mt-2 text-xs text-muted-foreground">
           {t('rhReportsGenderDetail', {
@@ -202,6 +298,11 @@ export default function RapportsPage() {
             male: stats.genderCounts.male,
             unknown: stats.genderCounts.unknown,
             total: stats.genderCounts.total,
+          })}
+          {' · '}
+          {t('rhReportsOvertimeDetail', {
+            rate25: Math.floor(stats.overtimeMajoration25 / 60),
+            rate50: Math.floor(stats.overtimeMajoration50 / 60),
           })}
         </p>
       </Section>

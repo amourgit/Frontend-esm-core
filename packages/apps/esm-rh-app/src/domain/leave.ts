@@ -31,6 +31,10 @@ export interface LeaveType {
   /** Délai minimal entre la demande et le début (jours calendaires). */
   applicableAfterDays?: number;
   maxContinuousDays?: number;
+  /** Acquisition mensuelle de droits (jours ouvrables/mois) — ex. 2 j pour le CP gabonais. */
+  accrualDaysPerMonth?: number;
+  /** SLA de décision du valideur (jours calendaires) — au-delà, la demande est « en retard ». */
+  approvalSlaDays?: number;
   active: boolean;
 }
 

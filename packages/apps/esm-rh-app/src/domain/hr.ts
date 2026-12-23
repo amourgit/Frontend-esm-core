@@ -12,6 +12,8 @@ export type RhRole =
 
 export type PersonStatus = 'ACTIVE' | 'INACTIVE' | 'LEFT';
 export type EmploymentStatus = 'ACTIVE' | 'SUSPENDED' | 'TERMINATED' | 'SCHEDULED';
+/** Motif de départ — alimente le parcours de sortie et le dossier disciplinant le cas échéant. */
+export type DepartureReason = 'RESIGNATION' | 'DISMISSAL' | 'RETIREMENT' | 'END_OF_CONTRACT' | 'MUTUAL_AGREEMENT' | 'OTHER';
 export type ContractType = 'CDI' | 'CDD' | 'STAGE' | 'INTERIM' | 'CONTRACTOR';
 export type AssignmentKind = 'primary' | 'secondary' | 'interim';
 export type AssignmentStatus = 'PLANNED' | 'ACTIVE' | 'ENDED' | 'CANCELLED';
@@ -46,6 +48,9 @@ export interface Employment {
   weeklyHours?: number;
   positionTitle?: string;
   managerEmploymentId?: string;
+  /** Renseignés à la fin de contrat (motif + fin de préavis). */
+  departureReason?: DepartureReason;
+  noticeEndDate?: DateOnly | null;
   metadata?: Record<string, unknown>;
 }
 
@@ -57,6 +62,58 @@ export interface Job {
   family?: string;
   level?: string;
   active: boolean;
+}
+
+// -- Référentiel professionnel (docs/rh/ajustement.md §2-3) ---------------------
+// Métier (Job) ↔ Emploi/fonction (JobFunction) : N:N via JobEmployment.
+// Emploi ↔ Poste : N:N via PositionEmployment (caractère principal, validité).
+// L'affectation peut préciser l'emploi réellement exercé (Assignment.functionId).
+
+/** Emploi / fonction professionnelle : ensemble cohérent d'activités et de responsabilités. */
+export interface JobFunction {
+  id: string;
+  code: string;
+  name: string;
+  description?: string;
+  active: boolean;
+}
+
+/** Lien Métier ↔ Emploi (job_employment). */
+export interface JobEmployment {
+  id: string;
+  jobId: string;
+  functionId: string;
+  validFrom: DateOnly;
+  validTo: DateOnly | null;
+}
+
+/** Lien Poste ↔ Emploi (position_employment) : `primary` distingue l'emploi principal. */
+export interface PositionEmployment {
+  id: string;
+  positionId: string;
+  functionId: string;
+  primary: boolean;
+  validFrom: DateOnly;
+  validTo: DateOnly | null;
+}
+
+export function assertJobFunction(input: { code: string; name: string }): void {
+  if (!input.code.trim()) throw validation('code requis');
+  if (!input.name.trim()) throw validation('name requis');
+}
+
+/** Un poste ne peut avoir qu'un seul emploi principal actif à une date donnée. */
+export function assertSinglePrimaryFunction(links: PositionEmployment[], candidate: PositionEmployment): void {
+  if (!candidate.primary) return;
+  const conflict = links.some(
+    (link) =>
+      link.id !== candidate.id &&
+      link.positionId === candidate.positionId &&
+      link.primary &&
+      link.validTo === null &&
+      candidate.validTo === null,
+  );
+  if (conflict) throw validation('Le poste a déjà un emploi principal actif');
 }
 
 export interface Position {
@@ -76,6 +133,8 @@ export interface Assignment {
   id: string;
   employmentId: string;
   positionId: string;
+  /** Emploi réellement exercé, quand le poste est associé à plusieurs emplois. */
+  functionId?: string;
   kind: AssignmentKind;
   startDate: DateOnly;
   endDate: DateOnly | null;

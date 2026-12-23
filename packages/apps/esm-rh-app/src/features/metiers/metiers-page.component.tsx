@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import useSWR, { useSWRConfig } from 'swr';
-import { Badge, Button, Checkbox, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, Input, Section, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@egen/ui-kit';
+import { Badge, Button, Checkbox, Input, Section, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@egen/ui-kit';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '../../shared/rh-dialog';
+import { NativeSelect, NativeSelectOption } from '@egen/ui-kit/components/ui/native-select';
 import type { Paged } from '../../data/ports';
-import type { Job } from '../../domain/hr';
+import type { Job, JobEmployment, JobFunction } from '../../domain/hr';
 import { useRhPorts } from '../../shared/rh-data.context';
 import { RhField } from '../../shared/rh-field.component';
 import { RhPage } from '../../shared/rh-page.component';
@@ -16,6 +18,8 @@ export default function MetiersPage() {
   const [search, setSearch] = useState('');
   const [showInactive, setShowInactive] = useState(false);
   const [form, setForm] = useState({ code: '', name: '', family: '', level: '', description: '' });
+  const [fnForm, setFnForm] = useState({ code: '', name: '', description: '' });
+  const [linkForm, setLinkForm] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
 
   const { data, error: loadError, isLoading } = useSWR<Paged<Job>>(
@@ -23,7 +27,58 @@ export default function MetiersPage() {
     () => ports.repositories.jobs.list({ page: 1, pageSize: 200, search: search || undefined, active: showInactive ? undefined : true }),
   );
 
-  const refresh = () => mutate((key) => Array.isArray(key) && key[0] === 'rh/metiers');
+  const refresh = () => mutate((key) => Array.isArray(key) && typeof key[0] === 'string' && key[0].startsWith('rh/'));
+
+  interface FunctionsData {
+    functions: JobFunction[];
+    links: Record<string, JobEmployment[]>;
+    jobs: Job[];
+  }
+
+  const { data: functionsData } = useSWR<FunctionsData>(
+    ['rh/metiers-functions'],
+    async () => {
+      const [functions, jobs] = await Promise.all([
+        ports.repositories.jobFunctions.list({ page: 1, pageSize: 200 }),
+        ports.repositories.jobs.list({ page: 1, pageSize: 500 }),
+      ]);
+      const links = Object.fromEntries(
+        await Promise.all(
+          functions.items.map(async (fn) => [fn.id, await ports.repositories.jobEmployments.listByFunction(fn.id)] as const),
+        ),
+      );
+      return { functions: functions.items, links, jobs: jobs.items };
+    },
+  );
+
+  const submitFunction = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setError(null);
+    try {
+      await ports.commands.createJobFunction({
+        code: fnForm.code,
+        name: fnForm.name,
+        description: fnForm.description || undefined,
+      });
+      setFnForm({ code: '', name: '', description: '' });
+      refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    }
+  };
+
+  const linkFunction = async (functionId: string) => {
+    const jobId = linkForm[functionId];
+    if (!jobId) return;
+    setError(null);
+    try {
+      await ports.commands.linkJobFunction({ jobId, functionId });
+      setLinkForm({ ...linkForm, [functionId]: '' });
+      refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    }
+  };
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -136,6 +191,106 @@ export default function MetiersPage() {
                   </TableCell>
                 </TableRow>
               ))}
+            </TableBody>
+          </Table>
+        )}
+      </Section>
+
+      <Section
+        title={t('rhFunctionsTitle')}
+        description={t('rhFunctionsDescription')}
+        count={functionsData?.functions.length ?? 0}
+        actions={
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button type="button" size="sm">{t('rhFunctionsNew')}</Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-lg">
+              <form onSubmit={submitFunction}>
+                <DialogHeader>
+                  <DialogTitle>{t('rhFunctionsNew')}</DialogTitle>
+                  <DialogDescription>{t('rhFunctionsNewDescription')}</DialogDescription>
+                </DialogHeader>
+                <div className="grid gap-4 py-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <RhField label={t('rhMetiersCode')} htmlFor="fn-code" required>
+                      <Input id="fn-code" value={fnForm.code} onChange={(e) => setFnForm({ ...fnForm, code: e.target.value })} required />
+                    </RhField>
+                    <RhField label={t('rhMetiersName')} htmlFor="fn-name" required>
+                      <Input id="fn-name" value={fnForm.name} onChange={(e) => setFnForm({ ...fnForm, name: e.target.value })} required />
+                    </RhField>
+                  </div>
+                  <RhField label={t('rhMetiersDescription')} htmlFor="fn-description">
+                    <Input id="fn-description" value={fnForm.description} onChange={(e) => setFnForm({ ...fnForm, description: e.target.value })} />
+                  </RhField>
+                  {error ? <p className="text-sm text-destructive">{error}</p> : null}
+                </div>
+                <DialogFooter>
+                  <DialogTrigger asChild>
+                    <Button type="button" variant="outline">{t('rhCommonCancel')}</Button>
+                  </DialogTrigger>
+                  <Button type="submit">{t('rhCommonSave')}</Button>
+                </DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
+        }
+      >
+        {!functionsData || functionsData.functions.length === 0 ? <RhEmpty title={t('rhCommonEmpty')} /> : (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t('rhMetiersCode')}</TableHead>
+                <TableHead>{t('rhMetiersName')}</TableHead>
+                <TableHead>{t('rhFunctionsLinkedJobs')}</TableHead>
+                <TableHead>{t('rhFunctionsLinkJob')}</TableHead>
+                <TableHead>{t('rhCommonActions')}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {functionsData.functions.map((fn) => {
+                const links = functionsData.links[fn.id] ?? [];
+                const jobName = (jobId: string) => {
+                  const job = functionsData.jobs.find((item) => item.id === jobId);
+                  return job ? `${job.code} — ${job.name}` : jobId;
+                };
+                return (
+                  <TableRow key={fn.id}>
+                    <TableCell className="font-medium">{fn.code}</TableCell>
+                    <TableCell>{fn.name}</TableCell>
+                    <TableCell>
+                      {links.length === 0 ? '—' : (
+                        <ul className="space-y-1">
+                          {links.map((link) => (
+                            <li key={link.id} className="flex items-center gap-2 text-sm">
+                              <span>{jobName(link.jobId)}</span>
+                              <Button type="button" variant="ghost" size="sm" onClick={() => void ports.commands.unlinkJobFunction({ linkId: link.id }).then(refresh)}>
+                                {t('rhCommonRemove')}
+                              </Button>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-2">
+                        <NativeSelect value={linkForm[fn.id] ?? ''} onChange={(e) => setLinkForm({ ...linkForm, [fn.id]: e.target.value })} aria-label={t('rhFunctionsLinkJob')} wrapperClassName="w-52">
+                          <NativeSelectOption value="">{t('rhCommonChoose')}</NativeSelectOption>
+                          {functionsData.jobs.filter((job) => job.active).map((job) => (
+                            <NativeSelectOption key={job.id} value={job.id}>{job.code} — {job.name}</NativeSelectOption>
+                          ))}
+                        </NativeSelect>
+                        <Button type="button" size="sm" variant="outline" disabled={!linkForm[fn.id]} onClick={() => void linkFunction(fn.id)}>
+                          {t('rhCommonAdd')}
+                        </Button>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={fn.active ? 'secondary' : 'outline'}>{fn.active ? t('rhMetiersActive') : t('rhMetiersInactive')}</Badge>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
             </TableBody>
           </Table>
         )}

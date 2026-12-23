@@ -1,11 +1,9 @@
-import type { Assignment, Employment, Job, Mandate, Person, Position } from '../../domain/hr';
+import type { Assignment, Employment, EmploymentAmendment, Job, JobEmployment, JobFunction, Mandate, Person, Position, PositionEmployment } from '../../domain/hr';
 import type { Holiday, LeaveAllocation, LeaveRequest, LeaveType } from '../../domain/leave';
-import type { AttendanceRequest, Checkin, ShiftAssignment, ShiftType } from '../../domain/attendance';
+import type { AttendanceRequest, Checkin, OvertimeRequest, ShiftAssignment, ShiftType } from '../../domain/attendance';
 import type { JobApplication, JobOpening, JourneyTask } from '../../domain/recruitment';
-import type { Certification, Evaluation, Objective, ReviewCycle, Skill } from '../../domain/performance';
+import type { Certification, Evaluation, Objective, ReviewCycle, Skill, SuccessionPlan } from '../../domain/performance';
 import type { ExpenseClaim, HrDocument, RelationCase, WorkIncident } from '../../domain/admin';
-import type { EmploymentAmendment } from '../../domain/hr';
-import type { SuccessionPlan } from '../../domain/performance';
 import type { AuditEvent } from '../../domain/policies';
 import rawSnapshot from './dimensions.snapshot.json';
 
@@ -13,6 +11,9 @@ export interface DemoRhData {
   persons: Person[];
   employments: Employment[];
   jobs: Job[];
+  jobFunctions: JobFunction[];
+  jobEmployments: JobEmployment[];
+  positionEmployments: PositionEmployment[];
   positions: Position[];
   assignments: Assignment[];
   mandates: Mandate[];
@@ -27,6 +28,7 @@ export interface DemoRhData {
   applications: JobApplication[];
   journeyTasks: JourneyTask[];
   attendanceRequests: AttendanceRequest[];
+  overtimeRequests: OvertimeRequest[];
   reviewCycles: ReviewCycle[];
   objectives: Objective[];
   evaluations: Evaluation[];
@@ -153,6 +155,36 @@ export function createSeedData(): DemoRhData {
       level: 'Agent',
       active: true,
     },
+  ];
+
+  // Référentiel professionnel (ajustement.md) : Emplois/fonctions + liens N:N.
+  const jobFunctions: JobFunction[] = [
+    { id: 'fn-enseignant-chercheur', code: 'FN-ENS', name: 'Enseignant-chercheur', description: 'Activités d’enseignement et de recherche.', active: true },
+    { id: 'fn-gestionnaire-rh', code: 'FN-GES-RH', name: 'Gestionnaire RH', description: 'Administration du personnel et des dossiers RH.', active: true },
+    { id: 'fn-responsable-dept', code: 'FN-RESP-DEP', name: 'Responsable de département', description: 'Management d’une unité académique.', active: true },
+    { id: 'fn-direction', code: 'FN-DIR', name: 'Direction', description: 'Pilotage stratégique de l’organisation.', active: true },
+    { id: 'fn-administration', code: 'FN-ADM', name: 'Administration générale', description: 'Support administratif transversal.', active: true },
+  ];
+
+  const jobEmployments: JobEmployment[] = [
+    { id: 'jobemp-ens', jobId: 'job-enseignant-chercheur', functionId: 'fn-enseignant-chercheur', validFrom: '2024-09-01', validTo: null },
+    { id: 'jobemp-gestion', jobId: 'job-administration', functionId: 'fn-gestionnaire-rh', validFrom: '2024-09-01', validTo: null },
+    { id: 'jobemp-gestion2', jobId: 'job-administration', functionId: 'fn-administration', validFrom: '2024-09-01', validTo: null },
+    { id: 'jobemp-respdep', jobId: 'job-responsable-departement', functionId: 'fn-responsable-dept', validFrom: '2024-09-01', validTo: null },
+    { id: 'jobemp-respdep2', jobId: 'job-responsable-departement', functionId: 'fn-enseignant-chercheur', validFrom: '2024-09-01', validTo: null },
+    { id: 'jobemp-dir', jobId: 'job-direction', functionId: 'fn-direction', validFrom: '2024-09-01', validTo: null },
+  ];
+
+  const positionEmployments: PositionEmployment[] = [
+    { id: 'posemp-dir-rh', positionId: 'position-dir-rh', functionId: 'fn-direction', primary: true, validFrom: '2024-09-01', validTo: null },
+    { id: 'posemp-dir-rh2', positionId: 'position-dir-rh', functionId: 'fn-gestionnaire-rh', primary: false, validFrom: '2024-09-01', validTo: null },
+    { id: 'posemp-gest-rh', positionId: 'position-gestionnaire-rh', functionId: 'fn-gestionnaire-rh', primary: true, validFrom: '2024-09-01', validTo: null },
+    { id: 'posemp-doyen', positionId: 'position-doyen-sciences', functionId: 'fn-direction', primary: true, validFrom: '2024-09-01', validTo: null },
+    { id: 'posemp-chef-info', positionId: 'position-chef-dep-info', functionId: 'fn-responsable-dept', primary: true, validFrom: '2024-09-01', validTo: null },
+    { id: 'posemp-chef-info2', positionId: 'position-chef-dep-info', functionId: 'fn-enseignant-chercheur', primary: false, validFrom: '2024-09-01', validTo: null },
+    { id: 'posemp-ens-info', positionId: 'position-enseignant-info', functionId: 'fn-enseignant-chercheur', primary: true, validFrom: '2024-09-01', validTo: null },
+    { id: 'posemp-chef-math', positionId: 'position-chef-dep-math', functionId: 'fn-responsable-dept', primary: true, validFrom: '2024-09-01', validTo: null },
+    { id: 'posemp-ens-fil', positionId: 'position-enseignant-fil-gl', functionId: 'fn-enseignant-chercheur', primary: true, validFrom: '2024-09-01', validTo: null },
   ];
 
   const positions: Position[] = [
@@ -312,6 +344,10 @@ export function createSeedData(): DemoRhData {
       code: 'CP',
       name: 'Congés payés',
       maxLeavesAllowed: 30,
+      // Droit légal : 2 jours ouvrables par mois de travail effectif.
+      accrualDaysPerMonth: 2,
+      // Le valideur doit statuer sous 3 jours calendaires.
+      approvalSlaDays: 3,
       isLwp: false,
       allowNegative: false,
       includeHoliday: false,
@@ -322,6 +358,8 @@ export function createSeedData(): DemoRhData {
       id: 'leave-type-maternite',
       code: 'MAT',
       name: 'Congé maternité',
+      // 14 semaines (GABON_LABOR_RULES.maternityWeeks) ≈ 70 jours ouvrés.
+      maxContinuousDays: 70,
       isLwp: false,
       allowNegative: true,
       includeHoliday: true,
@@ -357,14 +395,26 @@ export function createSeedData(): DemoRhData {
     },
   ];
 
+  // Catalogue des jours fériés — 16 jours/an conformément aux règles gabonaises
+  // (GABON_LABOR_RULES.publicHolidaysPerYear). Liste configurable, non exhaustive
+  // du droit local : à valider avec le service RH pour les jours à caractère local.
   const holidays: Holiday[] = [
     { id: 'holiday-2025-01-01', date: '2025-01-01', name: 'Jour de l’an' },
-    { id: 'holiday-2025-04-21', date: '2025-04-21', name: 'Fête du travail' },
+    { id: 'holiday-2025-04-18', date: '2025-04-18', name: 'Jeudi saint' },
+    { id: 'holiday-2025-04-19', date: '2025-04-19', name: 'Vendredi saint' },
+    { id: 'holiday-2025-04-21', date: '2025-04-21', name: 'Lundi de Pâques' },
+    { id: 'holiday-2025-04-22', date: '2025-04-22', name: 'Mardi de Pâques' },
     { id: 'holiday-2025-05-01', date: '2025-05-01', name: 'Fête du travail' },
     { id: 'holiday-2025-05-29', date: '2025-05-29', name: 'Ascension' },
+    { id: 'holiday-2025-06-09', date: '2025-06-09', name: 'Lundi de Pentecôte' },
+    { id: 'holiday-2025-06-19', date: '2025-06-19', name: 'Fête-Dieu' },
     { id: 'holiday-2025-08-15', date: '2025-08-15', name: 'Assomption' },
+    { id: 'holiday-2025-08-17', date: '2025-08-17', name: 'Fête nationale' },
     { id: 'holiday-2025-11-01', date: '2025-11-01', name: 'Toussaint' },
+    { id: 'holiday-2025-11-11', date: '2025-11-11', name: 'Armistice' },
+    { id: 'holiday-2025-12-08', date: '2025-12-08', name: 'Immaculée Conception' },
     { id: 'holiday-2025-12-25', date: '2025-12-25', name: 'Noël' },
+    { id: 'holiday-2025-12-26', date: '2025-12-26', name: 'Lendemain de Noël' },
     { id: 'holiday-2026-01-01', date: '2026-01-01', name: 'Jour de l’an' },
   ];
 
@@ -653,10 +703,30 @@ export function createSeedData(): DemoRhData {
     },
   ];
 
+  const overtimeRequests: OvertimeRequest[] = [
+    {
+      id: 'overtime-request-ali-1',
+      employmentId: DEMO_EMPLOYMENT_ALI,
+      date: '2025-04-05',
+      minutes: 120,
+      period: 'WEEKEND',
+      rate: 0.5,
+      reason: 'Clôture du projet de recherche avant échéance',
+      status: 'PENDING',
+      approverEmploymentId: DEMO_EMPLOYMENT_MME_N,
+      approverVia: 'supervision',
+      approverChain: ['POS-CHEF-DEPT'],
+      createdAt: '2025-04-04',
+    },
+  ];
+
   return {
     persons,
     employments,
     jobs,
+    jobFunctions,
+    jobEmployments,
+    positionEmployments,
     positions,
     assignments,
     mandates,
@@ -671,6 +741,7 @@ export function createSeedData(): DemoRhData {
     applications,
     journeyTasks,
     attendanceRequests,
+    overtimeRequests,
     reviewCycles,
     objectives,
     evaluations,

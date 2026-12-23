@@ -1,8 +1,14 @@
 # Contrat API RH — frontend `@egen/esm-rh-app`
 
-État : **lot 2**. Le frontend ne dépend d'aucun backend : `data/demo` fournit une
-implémentation figée des ports, `data/http` est réservé et échoue explicitement
-(`UNAVAILABLE`) tant que les services ne sont pas exposés.
+État : **lots 0→7 + deux passes de correction** (`ajustement.md` intégré :
+référentiel professionnel Métier↔Emploi↔Poste, avenants, audit complet,
+AT, succession, équité, règles gabonaises, matrice des rôles active ;
+puis durcissement : heures supplémentaires majorées, auto-évaluation et
+circuit manager→DRH→direction, offboarding automatique, droits légaux
+injectés, SLA de validation, dossiers confidentiels cloisonnés). Le frontend ne dépend d'aucun
+backend : `data/demo` fournit une implémentation figée des ports, `data/http`
+est réservé et échoue explicitement (`UNAVAILABLE`) tant que les services ne
+sont pas exposés.
 
 ## 1. Principes
 
@@ -24,9 +30,20 @@ ports — il ne réimplémente jamais un service externe.
 
 ### Possédé par ce frontend (domaine RH)
 
-- Noyau : `Person`, `Employment` (contrat, employeur légal = Dimension),
-  `Job`, `Position`, `Assignment` (postes occupés, `primary`/`secondary`/
-  `interim`, FTE), `Mandate` — tout en effectif-dating, jamais d'écrasement.
+- Noyau : `Person` (avec `gender`), `Employment` (contrat, employeur légal =
+  Dimension, `managerEmploymentId`), `Job` (métier), `JobFunction` (emploi /
+  fonction professionnelle), `Position`, `Assignment` (postes occupés,
+  `primary`/`secondary`/`interim`, FTE, `functionId` = emploi exercé),
+  `Mandate` — tout en effectif-dating, jamais d'écrasement.
+- Référentiel professionnel (`ajustement.md`) : `JobEmployment` (Métier↔Emploi,
+  N:N daté) et `PositionEmployment` (Poste↔Emploi, N:N daté, un seul
+  `primary` actif par poste). `Position.jobId` reste le métier de rattachement
+  principal pour compatibilité.
+- Durcissement : `EmploymentAmendment` (avenants de contrat), `WorkIncident`
+  (accidents du travail / maladies pro., échéance CNSS J+2), `SuccessionPlan`
+  (postes critiques), `AuditEvent` (journal qui/quoi/quand sur actions
+  sensibles), `GABON_LABOR_RULES` (CDD ≤ 24 mois, congés 2j/mois, maternité
+  14 sem., HS +25/+50 %, 16 fériés).
 - Dimensions : lecture du référentiel (snapshot) pour chemins, parents,
   `canAssignAt`, employeur légal ; le référentiel lui-même appartient au
   service Dimensions.
@@ -64,13 +81,21 @@ GraphQL ou événementiel, à condition de préserver les invariants du domaine.
 | `Person` | `repositories.persons` | Individu, dossier unique, matricule, contact, statut. |
 | `Employment` | `repositories.employments` | Relation contractuelle avec un employeur légal (`legalEmployerDimensionId`). |
 | `Job` | `repositories.jobs` | Métier : nature du travail, famille, niveau. |
+| `JobFunction` | `repositories.jobFunctions` | Emploi / fonction professionnelle (référentiel). |
+| `JobEmployment` | `repositories.jobEmployments` | Lien Métier↔Emploi (N:N, daté). |
+| `PositionEmployment` | `repositories.positionEmployments` | Lien Poste↔Emploi (N:N, daté, `primary` unique actif). |
 | `Position` | `repositories.positions` | Poste existant même vacant ; `occupancy` déduit vacant/occupé/interim. |
-| `Assignment` | `repositories.assignments` | Occupation datée d'un poste avec `kind` (`primary`, `secondary`, `interim`) et `fte`. |
+| `Assignment` | `repositories.assignments` | Occupation datée d'un poste avec `kind` (`primary`, `secondary`, `interim`), `fte` et `functionId` (emploi exercé). |
 | `Mandate` | `repositories.mandates` | Responsabilité/fonction datée dans une Dimension. |
-| `LeaveType` | `repositories.leaveTypes` | Type de congé : quota, LWP, délai, durée max, report. |
+| `LeaveType` | `repositories.leaveTypes` | Type de congé : quota, LWP, délai, durée max, report, `accrualDaysPerMonth` (droit légal), `approvalSlaDays` (SLA de décision). |
 | `LeaveAllocation` | `repositories.leaveAllocations` | Quota alloué à un emploi sur une période. |
 | `LeaveRequest` | `repositories.leaveRequests` | Demande datée (`fromDate`/`toDate`, demi-journée), statut, valideur désigné. |
 | `Holiday` | `repositories.holidays` | Jour férié déduisant des jours de congé. |
+| `EmploymentAmendment` | `repositories.employmentAmendments` | Avenant de contrat : champ, avant/après, motif, date d'effet. |
+| `WorkIncident` | `repositories.workIncidents` | Accident du travail / maladie pro. : survenue, échéance CNSS (J+2), déclaration datée. |
+| `SuccessionPlan` | `repositories.successionPlans` | Plan de succession : successeur, préparation 1-5, statut. |
+| `AuditEvent` | `repositories.auditEvents` | Journal d'audit : acteur, action, entité, horodatage, résumé. |
+| `OvertimeRequest` | `repositories.overtimeRequests` | Demande d'heures supplémentaires : durée, période (DAY/NIGHT/WEEKEND), taux de majoration figé (+25 %/+50 %), valideur, décision. |
 
 Filtres communs : pagination (`page`, `pageSize`), `search`, date de situation `at`.
 
@@ -89,6 +114,27 @@ Filtres communs : pagination (`page`, `pageSize`), `search`, date de situation `
 - Le valideur d'une demande n'est jamais le demandeur ; si le poste supérieur est
   vacant, on remonte la supervision puis on cherche le mandat responsable dans la
   Dimension et ses ancêtres. Aucun valideur : blocage explicite.
+- Un poste a au plus un `PositionEmployment` `primary` actif à une date ; un
+  rattachement principal remplace l'ancien (jamais deux primaires actifs).
+- Une affectation sur un poste multi-emplois exige `functionId` (emploi exercé),
+  fonction liée au poste ; un seul PENDING de pointage/HS par jour et par emploi.
+- Le taux de majoration HS est figé à la demande (+25 % jour, +50 % nuit 21h–6h
+  et week-end, `GABON_LABOR_RULES`) ; personne ne valide sa propre demande.
+- L'évaluation suit le circuit DRAFT→SELF_REVIEW→SUBMITTED→VALIDATED→APPROVED ;
+  SUBMITTED exige la note du manager, l'auto-évaluation est réservée à
+  l'emploi évalué ou au RH habilité.
+- La fin de contrat (`TERMINATED`) exige le motif de départ et déclenche le
+  parcours OFFBOARDING ; `DISMISSAL` ouvre un dossier disciplinaire confidentiel.
+- Les dossiers relations `confidential` ne sont visibles que des rôles
+  `hr-manager`/`hr-responsible` (NOT_FOUND sinon).
+- `Assignment.functionId`, si fourni, doit référencer une fonction liée au poste
+  (`PositionEmployment` actif) ; si le poste a plusieurs emplois associés et que
+  `functionId` est absent, la commande est refusée (`VALIDATION`) — on n'infère
+  jamais un emploi parmi plusieurs (ajustement.md §7.2).
+- Un CDD ne peut excéder 24 mois (renouvellement inclus) sans dérogation
+  (`GABON_LABOR_RULES.cddMaxMonths`).
+- Les actions sensibles sont journalisées dans `AuditEvent` (acteur = emploi du
+  sujet connecté, ou `null` pour le système).
 
 ## 4. Commandes attendues
 
@@ -96,7 +142,7 @@ Filtres communs : pagination (`page`, `pageSize`), `search`, date de situation `
 |---|---|---|
 | `createPerson` / `updatePerson` | Crée/met à jour un dossier personne. | `VALIDATION`. |
 | `createEmployment` | Crée une relation contractuelle ; l'employeur légal doit être une dimension `is_legal_employer` en vigueur. | `NOT_FOUND`, `VALIDATION`. |
-| `endEmployment` | Termine (`TERMINATED` + `endDate`) ou suspend (`SUSPENDED`) un emploi. | `NOT_FOUND`, `VALIDATION`. |
+| `endEmployment` | Termine (`TERMINATED` + `endDate` + `reason` obligatoire + `noticeEndDate` optionnelle) ou suspend (`SUSPENDED`) un emploi. La fin génère automatiquement les tâches OFFBOARDING (entretien de sortie, attestation, passation, matériel/accès, solde de tout compte) et, en cas de `DISMISSAL`, un dossier disciplinaire confidentiel. | `NOT_FOUND`, `VALIDATION`. |
 | `createJob` / `updateJob` | Catalogue des métiers (code unique, activation). | `NOT_FOUND`, `CONFLICT` (code), `VALIDATION`. |
 | `createPosition` | Crée un poste dans une dimension assignable, avec supervision sans cycle. | `NOT_FOUND`, `VALIDATION`, `CONFLICT` (code, cycle, auto-supervision). |
 | `closePosition` | Clôture un poste (`validTo`, statut `CLOSED`). | `NOT_FOUND`, `VALIDATION`. |
@@ -114,16 +160,23 @@ Filtres communs : pagination (`page`, `pageSize`), `search`, date de situation `
 | `assignShift` / `endShiftAssignment` | Affectation datée d'un horaire à un emploi (sans chevauchement). | `NOT_FOUND`, `VALIDATION`, `CONFLICT`. |
 | `checkIn` / `checkOut` | Pointage IN/OUT apparié sur l'emploi. | `NOT_FOUND`, `VALIDATION`, `CONFLICT`. |
 | `requestAttendance` / `decideAttendanceRequest` | Demande de validation/correction de pointage ; valideur résolu comme les congés, motif obligatoire pour correction, pas d'auto-validation. | `NOT_FOUND`, `VALIDATION`, `CONFLICT`. |
+| `requestOvertime` / `decideOvertimeRequest` | Demande d'HS (minutes, période DAY/NIGHT/WEEKEND) ; taux figé selon `GABON_LABOR_RULES` (+25 % jour, +50 % nuit 21h–6h et week-end) ; valideur résolu, pas d'auto-validation, un seul PENDING par jour. | `NOT_FOUND`, `VALIDATION`, `CONFLICT`. |
 | `createOpening` / `updateOpening` | Offre datée sur une Dimension (quota, statut OPEN/FILLED). | `NOT_FOUND`, `CONFLICT` (code), `VALIDATION`. |
 | `createApplication` / `advanceApplication` / `addInterview` | Candidature à étapes contrôlées (APPLIED→…→HIRED, REJECTED/WITHDRAWN) ; entretien planifié fait passer à INTERVIEW. | `NOT_FOUND`, `VALIDATION` (transition), `CONFLICT` (offre fermée). |
 | `hireApplication` | Embauche : crée Person + Employment sur l'employeur légal choisi ; exige OFFER + offre ouverte ; clôt l'offre au quota. | `NOT_FOUND`, `VALIDATION`, `CONFLICT`. |
 | `createJourneyTask` / `updateJourneyTask` | Tâches de parcours (ONBOARDING/MOBILITY/OFFBOARDING) par emploi. | `NOT_FOUND`, `VALIDATION`. |
 | `createReviewCycle` / `transitionReviewCycle` | Cycle d'évaluation (DRAFT→OPEN→CLOSED, code unique). | `NOT_FOUND`, `CONFLICT`, `VALIDATION`. |
 | `createObjective` / `updateObjective` | Objectif rattaché à une affectation OU un mandat (exclusif), progression 0-100. | `NOT_FOUND`, `VALIDATION`, `CONFLICT`. |
-| `createEvaluation` / `updateEvaluation` | Évaluation notée 1-5 (DRAFT→SUBMITTED→VALIDATED) ; cycle OPEN requis. | `NOT_FOUND`, `VALIDATION`, `CONFLICT`. |
+| `createEvaluation` / `submitSelfEvaluation` / `updateEvaluation` | Circuit d'évaluation : DRAFT→SELF_REVIEW (auto-évaluation du salarié)→SUBMITTED (note manager requise)→VALIDATED (DRH)→APPROVED (direction) ; auto-évaluation réservée à l'emploi évalué ou au RH habilité. | `NOT_FOUND`, `VALIDATION`, `CONFLICT`. |
 | `addSkill` / `addCertification` | Compétences (niveau 1-5) et certifications (dates) à la personne. | `NOT_FOUND`, `VALIDATION`. |
 | `createExpenseClaim` / `submitExpenseClaim` / `decideExpenseClaim` | Note de frais à l'emploi ; soumission imputée à une affectation avec valideur résolu ; circuit DRAFT→SUBMITTED→APPROVED/REJECTED→PAID ; pas d'auto-validation. | `NOT_FOUND`, `VALIDATION`, `CONFLICT`. |
 | `createHrDocument` / `createRelationCase` / `transitionRelationCase` | Documents rattachés personne/emploi ; dossiers relations à étapes avec flag confidentiel. | `NOT_FOUND`, `VALIDATION`, `CONFLICT`. |
+| `createEmploymentAmendment` | Avenant de contrat (champ `contractType`/`weeklyHours`/`positionTitle`/`managerEmploymentId`/`other`), appliqué à l'emploi. | `NOT_FOUND`, `VALIDATION`. |
+| `declareWorkIncident` / `updateWorkIncident` | Déclaration AT/maladie pro. (échéance CNSS J+2), suivi de statut et déclaration CNSS datée. | `NOT_FOUND`, `VALIDATION`. |
+| `createSuccessionPlan` / `updateSuccessionPlan` | Plan de succession sur poste (successeur, préparation 1-5, statut). | `NOT_FOUND`, `VALIDATION`. |
+| `createJobFunction` | Fonction professionnelle du référentiel (code unique). | `NOT_FOUND`, `CONFLICT` (code), `VALIDATION`. |
+| `linkJobFunction` / `unlinkJobFunction` | Lien Métier↔Emploi (N:N, daté). | `NOT_FOUND`, `CONFLICT` (doublon), `VALIDATION`. |
+| `addPositionFunction` / `removePositionFunction` | Lien Poste↔Emploi ; `primary` unique actif (le nouveau principal dépossède l'ancien). | `NOT_FOUND`, `CONFLICT` (doublon), `VALIDATION`. |
 
 État : **lots 2→7** — toutes les commandes ci-dessus sont implémentées dans
 `data/demo`. La simulation de réorganisation (lot 7) est un calcul pur côté
@@ -151,6 +204,14 @@ se fier au seul rôle affiché.
 - `recruiter` : postes, talents, recrutement.
 - `trainer` : talents, formations.
 - `auditor` : lecture seule.
+
+Les dossiers relations `confidential` ne sont retournés que pour les rôles
+gestion RH (`hr-manager`, `hr-responsible`) — masqués en `NOT_FOUND` aux autres
+(employé, manager, auditeur, recruteur, formateur).
+
+La matrice `AccessPolicy` est **active** en démo (`SUPERUSER_MODE = false`) ; le
+rôle de repli est `hr-responsible` (outil de gestion). `auditor` conserve la vue
+complète en lecture seule — il n'a aucune action non-view.
 
 ## 7. Dimension : branchement futur
 
