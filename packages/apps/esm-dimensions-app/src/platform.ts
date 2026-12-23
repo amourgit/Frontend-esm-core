@@ -41,7 +41,7 @@ export const PLATFORM_MODULES: ReadonlySet<string> = new Set(
  * dimensions autres que celle par défaut.
  */
 export const BUSINESS_MODULES: ReadonlySet<string> = new Set(
-  ['annuaire', 'informations', 'rh', 'ui-kit'].map((name) => `@egen/esm-${name}-app`),
+  ['informations', 'rh', 'ui-kit'].map((name) => `@egen/esm-${name}-app`),
 );
 
 /** Un placement décidé par l'administration (app ou contribution) prime toujours. */

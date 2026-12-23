@@ -13,7 +13,7 @@ describe('plateforme', () => {
   });
 
   it('laisse le contenu à la règle des dimensions', () => {
-    expect(isVisible(contribution('@egen/esm-annuaire-app'), context(), hidden)).toBe(false);
+    expect(isVisible(contribution('@egen/esm-rh-app'), context(), hidden)).toBe(false);
     expect(isVisible(contribution('@tiers/app-externe'), context(), hidden)).toBe(false);
   });
 

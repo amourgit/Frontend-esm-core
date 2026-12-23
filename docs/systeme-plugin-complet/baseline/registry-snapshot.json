@@ -1,120 +1,13 @@
 {
   "schema": 1,
   "totals": {
-    "apps": 29,
-    "pages": 19,
-    "extensions": 103,
+    "apps": 28,
+    "pages": 18,
+    "extensions": 98,
     "modals": 3,
     "slots": 20
   },
   "apps": {
-    "@egen/esm-annuaire-app": {
-      "dir": "esm-annuaire-app",
-      "pages": [
-        {
-          "component": "root",
-          "route": "annuaire",
-          "online": true,
-          "offline": false
-        }
-      ],
-      "extensions": [
-        {
-          "name": "annuaire-rail",
-          "slot": "shell-rail-left-slot",
-          "component": "railPanel",
-          "order": 10,
-          "online": true,
-          "offline": false,
-          "meta": {
-            "title": "Annuaire",
-            "titleKey": "navDirectory",
-            "icon": "Users",
-            "order": 10,
-            "global": true
-          }
-        },
-        {
-          "name": "annuaire-nav-contacts",
-          "slot": "topbar-nav-slot",
-          "component": "navEntry",
-          "order": 510,
-          "online": true,
-          "offline": false,
-          "meta": {
-            "section": "annuaire",
-            "sectionLabel": "Annuaire",
-            "sectionLabelKey": "navDirectory",
-            "group": "collaborateurs",
-            "groupLabel": "Collaborateurs",
-            "groupLabelKey": "navGroupPeople",
-            "label": "Tous les Contacts",
-            "labelKey": "navAllContacts",
-            "description": "Recherche par nom, poste, email et téléphone",
-            "descriptionKey": "navAllContactsDesc",
-            "icon": "Contact",
-            "route": "annuaire/contacts"
-          }
-        },
-        {
-          "name": "annuaire-nav-organigramme",
-          "slot": "topbar-nav-slot",
-          "component": "navEntry",
-          "order": 520,
-          "online": true,
-          "offline": false,
-          "meta": {
-            "section": "annuaire",
-            "sectionLabel": "Annuaire",
-            "sectionLabelKey": "navDirectory",
-            "group": "collaborateurs",
-            "groupLabel": "Collaborateurs",
-            "groupLabelKey": "navGroupPeople",
-            "label": "Organigramme",
-            "labelKey": "navOrgChart",
-            "description": "Structure hiérarchique et directions",
-            "descriptionKey": "navOrgChartDesc",
-            "icon": "Layers",
-            "route": "annuaire/organigramme"
-          }
-        },
-        {
-          "name": "annuaire-nav-structures",
-          "slot": "topbar-nav-slot",
-          "component": "navEntry",
-          "order": 530,
-          "online": true,
-          "offline": false,
-          "meta": {
-            "section": "annuaire",
-            "sectionLabel": "Annuaire",
-            "sectionLabelKey": "navDirectory",
-            "group": "structures",
-            "groupLabel": "Structures & Sites",
-            "groupLabelKey": "navGroupStructures",
-            "label": "Pôles & Directions",
-            "labelKey": "navDepartments",
-            "description": "Départements administratifs et opérationnels",
-            "descriptionKey": "navDepartmentsDesc",
-            "icon": "Building2",
-            "route": "annuaire/structures"
-          }
-        },
-        {
-          "name": "annuaire-home-directory-section",
-          "slot": "home-sections",
-          "component": "homeDirectorySection",
-          "order": 50,
-          "online": true,
-          "offline": false,
-          "meta": {
-            "title": "Annuaire",
-            "titleKey": "navDirectory"
-          }
-        }
-      ],
-      "modals": []
-    },
     "@egen/esm-appearance-app": {
       "dir": "esm-appearance-app",
       "pages": [],

@@ -6,8 +6,9 @@ import { RhLoading } from './shared/rh-page-state';
 const HomePage = React.lazy(() => import('./features/home/home-page.component'));
 const MoiPage = React.lazy(() => import('./features/moi/moi-page.component'));
 const OrganisationPage = React.lazy(() => import('./features/organisation/organisation-page.component'));
-const PersonnesPage = React.lazy(() => import('./features/personnes/personnes-page.component'));
-const PersonDetailPage = React.lazy(() => import('./features/personnes/person-detail-page.component'));
+const PersonnesPage = React.lazy(() => import('./features/personnel/personnel-page.component'));
+const PersonDetailPage = React.lazy(() => import('./features/personnel/fiche/fiche-page.component'));
+const PersonCreatePage = React.lazy(() => import('./features/personnel/person-create-page.component'));
 const PostesPage = React.lazy(() => import('./features/postes/postes-page.component'));
 const PosteDetailPage = React.lazy(() => import('./features/postes/poste-detail-page.component'));
 const EmploisPage = React.lazy(() => import('./features/emplois/emplois-page.component'));
@@ -38,7 +39,9 @@ const Root: React.FC = () => (
           <Route path="rh/moi" element={<MoiPage />} />
           <Route path="rh/organisation" element={<OrganisationPage />} />
           <Route path="rh/personnes" element={<PersonnesPage />} />
+          <Route path="rh/personnes/gestion" element={<PersonCreatePage />} />
           <Route path="rh/personnes/:id" element={<PersonDetailPage />} />
+          <Route path="rh/personnes/:id/:tab" element={<PersonDetailPage />} />
           <Route path="rh/emplois" element={<EmploisPage />} />
           <Route path="rh/metiers" element={<MetiersPage />} />
           <Route path="rh/postes" element={<PostesPage />} />

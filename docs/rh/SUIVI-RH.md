@@ -17,6 +17,15 @@
 - App RH classée « métier » ; instantané du registre régénéré.
 - Non testé : rendu navigateur, mobile, lecteur d’écran.
 
+## Reprise de l'Annuaire dans le Personnel
+
+- `/rh/personnes` : cartes, liste, galerie, filtres, vCard/QR, impression, CSV, sur les données RH ; filtres rapides par Dimension occupée.
+- Fiche `/rh/personnes/:id/:tab` : en-tête et coordonnées de l'Annuaire ; onglets Parcours, Congés, Compétences, Documents.
+- Création d'une personne : `/rh/personnes/gestion`.
+- Retirés : boutique/avis/fidélité, adresse de livraison, organigramme et structures de l'Annuaire, messagerie et Teams factices, filtre badge.
+- `esm-annuaire-app` supprimée (avec sa section de la page d'accueil du Core).
+- Non testé : rendu navigateur, mobile, lecteur d'écran.
+
 ## Lot 5 — Performance & talents
 
 Statut : **implémenté**. §8 : évaluation et objectifs rattachés à une
