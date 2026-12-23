@@ -1,0 +1,443 @@
+import { describe, expect, it } from 'vitest';
+import { createDemoRhPorts } from './index';
+import { DEMO_EMPLOYMENT_ALI, DEMO_EMPLOYMENT_MME_N, DEMO_PERSON_MME_N, demoDimensionId } from './seed';
+import { RhApiError } from '../../domain/errors';
+import { todayDateOnly } from '../../domain/dates';
+
+function createPorts(role: 'employee' | 'hr-manager' = 'hr-manager') {
+  return createDemoRhPorts({ persist: false, latencyMs: 0, defaultRole: role });
+}
+
+describe('data/demo', () => {
+  it('expose les portefeuilles RH derrière les ports', async () => {
+    const ports = createPorts();
+    const persons = await ports.repositories.persons.list({ pageSize: 10 });
+    expect(persons.total).toBe(2);
+    const person = await ports.repositories.persons.get(DEMO_PERSON_MME_N);
+    expect(person.firstName).toBe('Nadia');
+
+    const employments = await ports.repositories.employments.listByPerson(DEMO_PERSON_MME_N);
+    expect(employments).toHaveLength(1);
+
+    const mandates = await ports.repositories.mandates.listByEmployment(DEMO_EMPLOYMENT_MME_N);
+    expect(mandates.map((mandate) => mandate.dimensionId)).toContain(demoDimensionId('COM-SCI'));
+  });
+
+  it('déduit la situation de Mme N. aux dates clés', async () => {
+    const ports = createPorts();
+    const atMarch = await ports.repositories.assignments.listByEmployment(DEMO_EMPLOYMENT_MME_N, '2025-03-01');
+    expect(atMarch).toHaveLength(3);
+    expect(atMarch.map((assignment) => assignment.kind).sort()).toEqual(['interim', 'primary', 'secondary']);
+
+    const atToday = await ports.repositories.assignments.listByEmployment(DEMO_EMPLOYMENT_MME_N, todayDateOnly());
+    expect(atToday).toHaveLength(2);
+
+    const filGl = await ports.repositories.positions.get('position-enseignant-fil-gl');
+    const marchOccupancy = await ports.repositories.positions.occupancy(filGl.id, '2025-03-01');
+    expect(marchOccupancy.vacant).toBe(false);
+    expect(marchOccupancy.interimOccupants[0]?.person.id).toBe(DEMO_PERSON_MME_N);
+    const todayOccupancy = await ports.repositories.positions.occupancy(filGl.id, todayDateOnly());
+    expect(todayOccupancy.vacant).toBe(true);
+  });
+
+  it('lit l’arbre Dimension et les parents historiques', async () => {
+    const ports = createPorts();
+    const depMath = await ports.repositories.dimensions.getDimension(demoDimensionId('DEP-MATH'));
+    const parentMarch = await ports.repositories.dimensions.children(depMath.id, '2025-03-01');
+    void parentMarch;
+    const path = await ports.repositories.dimensions.path(depMath.id, '2025-03-01');
+    expect(path.map((dimension) => dimension.code)).toEqual(['UNIV', 'FAC-DROIT', 'DEP-MATH']);
+    const pathAfter = await ports.repositories.dimensions.path(depMath.id, '2025-09-01');
+    expect(pathAfter.map((dimension) => dimension.code)).toEqual(['UNIV', 'FAC-SCI', 'DEP-MATH']);
+  });
+
+  it('refuse l’affectation à SRV-ANCIEN après clôture et accepte ORG-CIV', async () => {
+    const ports = createPorts();
+    await expect(
+      ports.repositories.dimensions.canAssignAt(demoDimensionId('SRV-ANCIEN'), '2026-09-01'),
+    ).resolves.toEqual({ allowed: false, reason: 'NOT_EFFECTIVE' });
+    await expect(
+      ports.repositories.dimensions.canAssignAt(demoDimensionId('ORG-CIV'), '2026-09-01'),
+    ).resolves.toEqual({ allowed: true, reason: undefined });
+  });
+
+  it('applique le mode superuser : tous les droits sont accordés', async () => {
+    const employeePorts = createPorts('employee');
+    expect(employeePorts.access.can('view', 'persons')).toBe(true);
+    expect(employeePorts.access.can('view', 'person', { personId: 'person-other' })).toBe(true);
+    expect(employeePorts.access.can('administer', 'parametres')).toBe(true);
+
+    employeePorts.access.setRole('auditor');
+    expect(employeePorts.access.can('view', 'persons')).toBe(true);
+    expect(employeePorts.access.role()).toBe('auditor');
+  });
+
+  it('valide les commandes sans contourner les invariants', async () => {
+    const ports = createPorts();
+
+    const assignment = await ports.commands.assignPosition({
+      employmentId: DEMO_EMPLOYMENT_MME_N,
+      positionId: 'position-dir-rh',
+      kind: 'secondary',
+      startDate: '2026-01-01',
+      fte: 0.2,
+    });
+    expect(assignment.kind).toBe('secondary');
+
+    await expect(
+      ports.commands.assignPosition({
+        employmentId: DEMO_EMPLOYMENT_MME_N,
+        positionId: 'position-doyen-sciences',
+        kind: 'primary',
+        startDate: '2026-01-01',
+        fte: 0.1,
+      }),
+    ).rejects.toBeInstanceOf(RhApiError);
+
+    await expect(
+      ports.commands.createMandate({
+        employmentId: DEMO_EMPLOYMENT_MME_N,
+        dimensionId: demoDimensionId('SRV-ANCIEN'),
+        type: 'member',
+        startDate: '2026-09-01',
+      }),
+    ).rejects.toMatchObject({ code: 'VALIDATION' });
+  });
+
+  it('gère le cycle de vie d’un emploi et d’un poste', async () => {
+    const ports = createPorts();
+
+    const person = await ports.commands.createPerson({ firstName: 'Test', lastName: 'Personne' });
+    const univ = demoDimensionId('UNIV');
+    const depInfo = demoDimensionId('DEP-INFO');
+
+    const employment = await ports.commands.createEmployment({
+      personId: person.id,
+      legalEmployerDimensionId: univ,
+      contractType: 'CDD',
+      startDate: '2026-01-01',
+      endDate: '2026-12-31',
+      weeklyHours: 35,
+    });
+    expect(employment.status).toBe('ACTIVE');
+
+    // Un employeur légal doit être une dimension habilitée.
+    await expect(
+      ports.commands.createEmployment({
+        personId: person.id,
+        legalEmployerDimensionId: depInfo,
+        contractType: 'CDI',
+        startDate: '2026-01-01',
+      }),
+    ).rejects.toMatchObject({ code: 'VALIDATION' });
+
+    const job = await ports.commands.createJob({ code: 'TEST-JOB', name: 'Métier test' });
+    const position = await ports.commands.createPosition({
+      code: 'POSTE-TEST',
+      title: 'Poste test',
+      jobId: job.id,
+      dimensionId: depInfo,
+      validFrom: '2026-01-01',
+    });
+    expect(position.status).toBe('ACTIVE');
+
+    // Supervision : un poste peut déclarer un superviseur existant.
+    await expect(
+      ports.commands.createPosition({
+        code: 'POSTE-TEST-2',
+        title: 'Poste test 2',
+        jobId: job.id,
+        dimensionId: depInfo,
+        reportsToPositionId: position.id,
+        validFrom: '2026-01-01',
+      }),
+    ).resolves.toMatchObject({ reportsToPositionId: position.id });
+    await expect(
+      ports.commands.createPosition({
+        code: 'POSTE-TEST-3',
+        title: 'Poste test 3',
+        jobId: job.id,
+        dimensionId: depInfo,
+        reportsToPositionId: 'position-inconnu',
+        validFrom: '2026-01-01',
+      }),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(
+      ports.commands.closePosition({ positionId: position.id, validTo: '2026-06-30' }),
+    ).resolves.toMatchObject({ status: 'CLOSED' });
+
+    // updateAssignment : avenant FTE puis clôture.
+    const assignment = await ports.commands.assignPosition({
+      employmentId: employment.id,
+      positionId: 'position-enseignant-fil-gl',
+      kind: 'primary',
+      startDate: '2026-02-01',
+      fte: 0.5,
+    });
+    const updated = await ports.commands.updateAssignment({ assignmentId: assignment.id, fte: 0.8 });
+    expect(updated.fte).toBe(0.8);
+    await expect(
+      ports.commands.updateAssignment({ assignmentId: assignment.id, fte: 1.5 }),
+    ).rejects.toMatchObject({ code: 'VALIDATION' });
+
+    const ended = await ports.commands.endEmployment({ employmentId: employment.id, endDate: '2026-11-30' });
+    expect(ended.status).toBe('TERMINATED');
+    expect(ended.endDate).toBe('2026-11-30');
+  });
+});
+
+describe('data/demo — congés', () => {
+  it('expose les types, allocations, demandes et fériés', async () => {
+    const ports = createPorts();
+    const types = await ports.repositories.leaveTypes.list({ pageSize: 10 });
+    expect(types.items.map((item) => item.code)).toContain('CP');
+    const requests = await ports.repositories.leaveRequests.list({ pageSize: 10 });
+    expect(requests.items).toHaveLength(1);
+    expect(requests.items[0]?.status).toBe('PENDING');
+    const holidays = await ports.repositories.holidays.listBetween('2025-01-01', '2025-12-31');
+    expect(holidays.length).toBeGreaterThan(0);
+  });
+
+  it('crée une demande avec le bon valideur et la fait valider', async () => {
+    const ports = createPorts();
+    // Ali Benali (gestionnaire RH) : son poste GEST-RH est vacant au-dessus
+    // (DIR-RH inoccupé) → repli sur le mandat responsible de SRV-PERS : Mme N.
+    const request = await ports.commands.requestLeave({
+      employmentId: DEMO_EMPLOYMENT_ALI,
+      leaveTypeId: 'leave-type-conges-payes',
+      fromDate: '2030-03-04',
+      toDate: '2030-03-08',
+      reason: 'Congé_test',
+    });
+    expect(request.status).toBe('PENDING');
+    expect(request.approverEmploymentId).toBe(DEMO_EMPLOYMENT_MME_N);
+    expect(request.totalDays).toBeGreaterThan(0);
+
+    const pending = await ports.repositories.leaveRequests.listPendingForApprover(DEMO_EMPLOYMENT_MME_N);
+    expect(pending.map((item) => item.id)).toContain(request.id);
+
+    const decided = await ports.commands.validateRequest({
+      requestId: request.id,
+      decision: 'approve',
+      comment: 'OK',
+    });
+    expect(decided.status).toBe('APPROVED');
+
+    // Auto-validation interdite : la demande d'Ali ne peut pas être décidée par Ali.
+    const other = await ports.commands.requestLeave({
+      employmentId: DEMO_EMPLOYMENT_ALI,
+      leaveTypeId: 'leave-type-conges-payes',
+      fromDate: '2030-04-01',
+      toDate: '2030-04-05',
+    });
+    await expect(
+      ports.commands.validateRequest({ requestId: other.id, decision: 'approve', actorEmploymentId: DEMO_EMPLOYMENT_ALI }),
+    ).rejects.toMatchObject({ code: 'CONFLICT' });
+
+    // Chevauchement refusé.
+    await expect(
+      ports.commands.requestLeave({
+        employmentId: DEMO_EMPLOYMENT_ALI,
+        leaveTypeId: 'leave-type-conges-payes',
+        fromDate: '2030-03-05',
+        toDate: '2030-03-07',
+      }),
+    ).rejects.toMatchObject({ code: 'VALIDATION' });
+  });
+
+  it('annule une demande en attente', async () => {
+    const ports = createPorts();
+    const request = await ports.commands.requestLeave({
+      employmentId: DEMO_EMPLOYMENT_MME_N,
+      leaveTypeId: 'leave-type-conges-payes',
+      fromDate: '2030-05-06',
+      toDate: '2030-05-10',
+    });
+    const cancelled = await ports.commands.cancelLeaveRequest({ requestId: request.id });
+    expect(cancelled.status).toBe('CANCELLED');
+  });
+});
+
+describe('recrutement et parcours (lot 4)', () => {
+  it('fait avancer une candidature jusqu’à l’embauche', async () => {
+    const ports = createPorts();
+    const openings = await ports.repositories.openings.list({ pageSize: 10 });
+    expect(openings.items.length).toBeGreaterThan(0);
+    const opening = openings.items[0];
+
+    const application = await ports.commands.createApplication({
+      openingId: opening.id,
+      firstName: 'Test',
+      lastName: 'Candidat',
+      email: 'test@example.invalid',
+    });
+    expect(application.stage).toBe('APPLIED');
+
+    // Saut d'étape interdit : APPLIED → OFFER refusé.
+    await expect(
+      ports.commands.advanceApplication({ applicationId: application.id, stage: 'OFFER' }),
+    ).rejects.toMatchObject({ code: 'VALIDATION' });
+
+    await ports.commands.advanceApplication({ applicationId: application.id, stage: 'SCREENING' });
+    // L'entretien planifié fait passer automatiquement à INTERVIEW.
+    const interviewed = await ports.commands.addInterview({
+      applicationId: application.id,
+      at: '2030-06-01T10:00',
+      kind: 'technique',
+      rating: 5,
+    });
+    expect(interviewed.stage).toBe('INTERVIEW');
+    await ports.commands.advanceApplication({ applicationId: application.id, stage: 'OFFER' });
+
+    // Embauche : crée personne + emploi, clôt l'offre si le quota est atteint.
+    const { person, employment } = await ports.commands.hireApplication({
+      applicationId: application.id,
+      legalEmployerDimensionId: demoDimensionId('UNIV'),
+      contractType: 'CDI',
+      startDate: '2030-07-01',
+    });
+    expect(person.firstName).toBe('Test');
+    expect(employment.personId).toBe(person.id);
+    expect(employment.legalEmployerDimensionId).toBe(demoDimensionId('UNIV'));
+
+    const refreshed = await ports.repositories.applications.get(application.id);
+    expect(refreshed.stage).toBe('HIRED');
+  });
+
+  it('gère les tâches de parcours par emploi', async () => {
+    const ports = createPorts();
+    const tasks = await ports.repositories.journeyTasks.listByEmployment(DEMO_EMPLOYMENT_ALI);
+    expect(tasks.length).toBeGreaterThan(0);
+
+    const created = await ports.commands.createJourneyTask({
+      employmentId: DEMO_EMPLOYMENT_ALI,
+      kind: 'OFFBOARDING',
+      title: 'Remise du matériel',
+      dueDate: '2031-01-15',
+    });
+    expect(created.status).toBe('TODO');
+
+    const done = await ports.commands.updateJourneyTask({ taskId: created.id, status: 'DONE' });
+    expect(done.status).toBe('DONE');
+  });
+});
+
+describe('demandes de pointage (lot 3)', () => {
+  it('crée une demande de correction et la fait décider par le valideur', async () => {
+    const ports = createPorts();
+    const request = await ports.commands.requestAttendance({
+      employmentId: DEMO_EMPLOYMENT_ALI,
+      date: '2025-05-06',
+      kind: 'CORRECTION',
+      note: 'Pointage oublié',
+    });
+    expect(request.status).toBe('PENDING');
+    expect(request.approverEmploymentId).toBeTruthy();
+
+    // Le demandeur ne peut pas se valider lui-même.
+    await expect(
+      ports.commands.decideAttendanceRequest({
+        requestId: request.id,
+        decision: 'approve',
+        actorEmploymentId: DEMO_EMPLOYMENT_ALI,
+      }),
+    ).rejects.toMatchObject({ code: 'CONFLICT' });
+
+    const decided = await ports.commands.decideAttendanceRequest({
+      requestId: request.id,
+      decision: 'approve',
+      actorEmploymentId: request.approverEmploymentId!,
+      comment: 'Vu',
+    });
+    expect(decided.status).toBe('APPROVED');
+    expect(decided.decidedByEmploymentId).toBe(request.approverEmploymentId);
+  });
+
+  it('exige un motif pour une correction et bloque les doublons', async () => {
+    const ports = createPorts();
+    await expect(
+      ports.commands.requestAttendance({
+        employmentId: DEMO_EMPLOYMENT_ALI,
+        date: '2025-05-07',
+        kind: 'CORRECTION',
+      }),
+    ).rejects.toMatchObject({ code: 'VALIDATION' });
+
+    await ports.commands.requestAttendance({
+      employmentId: DEMO_EMPLOYMENT_ALI,
+      date: '2025-05-08',
+      kind: 'VALIDATION',
+    });
+    await expect(
+      ports.commands.requestAttendance({
+        employmentId: DEMO_EMPLOYMENT_ALI,
+        date: '2025-05-08',
+        kind: 'VALIDATION',
+      }),
+    ).rejects.toMatchObject({ code: 'CONFLICT' });
+  });
+});
+
+describe('performance, talents, backoffice (lots 5-6)', () => {
+  it('gère un cycle, un objectif et une évaluation', async () => {
+    const ports = createPorts();
+    const cycle = await ports.commands.createReviewCycle({
+      code: 'CYC-TEST',
+      name: 'Cycle test',
+      startDate: '2030-01-01',
+      endDate: '2030-12-31',
+    });
+    expect(cycle.status).toBe('DRAFT');
+    await ports.commands.transitionReviewCycle({ cycleId: cycle.id, status: 'OPEN' });
+
+    const objective = await ports.commands.createObjective({
+      cycleId: cycle.id,
+      employmentId: DEMO_EMPLOYMENT_MME_N,
+      title: 'Objectif test',
+    });
+    const updated = await ports.commands.updateObjective({ objectiveId: objective.id, progress: 100 });
+    expect(updated.status).toBe('DONE');
+
+    const evaluation = await ports.commands.createEvaluation({
+      cycleId: cycle.id,
+      employmentId: DEMO_EMPLOYMENT_MME_N,
+    });
+    await ports.commands.updateEvaluation({ evaluationId: evaluation.id, status: 'SUBMITTED' });
+    const validated = await ports.commands.updateEvaluation({ evaluationId: evaluation.id, status: 'VALIDATED' });
+    expect(validated.status).toBe('VALIDATED');
+
+    const skill = await ports.commands.addSkill({ personId: DEMO_PERSON_MME_N, name: 'Recherche', level: 4 });
+    expect(skill.level).toBe(4);
+  });
+
+  it('fait circuler une note de frais DRAFT → SUBMITTED → APPROVED → PAID', async () => {
+    const ports = createPorts();
+    const claim = await ports.commands.createExpenseClaim({
+      employmentId: DEMO_EMPLOYMENT_ALI,
+      kind: 'mission',
+      label: 'Frais test',
+      amount: 10000,
+      incurredAt: '2030-03-10',
+    });
+    expect(claim.status).toBe('DRAFT');
+
+    const assignment = (await ports.repositories.assignments.listByEmployment(DEMO_EMPLOYMENT_ALI, '2030-03-10'))[0];
+    const submitted = await ports.commands.submitExpenseClaim({ claimId: claim.id, assignmentId: assignment.id });
+    expect(submitted.status).toBe('SUBMITTED');
+    expect(submitted.approverEmploymentId).toBeTruthy();
+
+    const approved = await ports.commands.decideExpenseClaim({
+      claimId: claim.id,
+      decision: 'approve',
+      actorEmploymentId: submitted.approverEmploymentId!,
+    });
+    expect(approved.status).toBe('APPROVED');
+
+    const paid = await ports.commands.decideExpenseClaim({
+      claimId: claim.id,
+      decision: 'pay',
+      actorEmploymentId: DEMO_EMPLOYMENT_MME_N,
+    });
+    expect(paid.status).toBe('PAID');
+  });
+});

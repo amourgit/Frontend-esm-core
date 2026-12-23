@@ -1,0 +1,61 @@
+import React, { Suspense } from 'react';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { RhDataProvider } from './shared/rh-data.context';
+import { RhLoading } from './shared/rh-page-state';
+
+const HomePage = React.lazy(() => import('./features/home/home-page.component'));
+const MoiPage = React.lazy(() => import('./features/moi/moi-page.component'));
+const OrganisationPage = React.lazy(() => import('./features/organisation/organisation-page.component'));
+const PersonnesPage = React.lazy(() => import('./features/personnes/personnes-page.component'));
+const PersonDetailPage = React.lazy(() => import('./features/personnes/person-detail-page.component'));
+const PostesPage = React.lazy(() => import('./features/postes/postes-page.component'));
+const PosteDetailPage = React.lazy(() => import('./features/postes/poste-detail-page.component'));
+const EmploisPage = React.lazy(() => import('./features/emplois/emplois-page.component'));
+const MetiersPage = React.lazy(() => import('./features/metiers/metiers-page.component'));
+const CongesPage = React.lazy(() => import('./features/conges/conges-page.component'));
+const ValidationsPage = React.lazy(() => import('./features/validations/validations-page.component'));
+const EquipePage = React.lazy(() => import('./features/equipe/equipe-page.component'));
+const TempsPage = React.lazy(() => import('./features/temps/temps-page.component'));
+const RecrutementPage = React.lazy(() => import('./features/recrutement/recrutement-page.component'));
+const PerformancePage = React.lazy(() => import('./features/performance/performance-page.component'));
+const BackofficePage = React.lazy(() => import('./features/backoffice/backoffice-page.component'));
+const RapportsPage = React.lazy(() => import('./features/rapports/rapports-page.component'));
+
+// =============================================================================
+//  ROOT — Application RH
+//
+//  Toutes les routes sont sous `rh` : accueil, mon espace, organisation,
+//  personnes et postes. Les autres lots brancheront congés, temps, performance,
+//  talents, frais, documents, relations, rapports et paramétrage.
+// =============================================================================
+
+const Root: React.FC = () => (
+  <BrowserRouter basename={window.getEgenSpaBase()}>
+    <RhDataProvider>
+      <Suspense fallback={<div className="p-6"><RhLoading /></div>}>
+        <Routes>
+          <Route path="rh" element={<HomePage />} />
+          <Route path="rh/moi" element={<MoiPage />} />
+          <Route path="rh/organisation" element={<OrganisationPage />} />
+          <Route path="rh/personnes" element={<PersonnesPage />} />
+          <Route path="rh/personnes/:id" element={<PersonDetailPage />} />
+          <Route path="rh/emplois" element={<EmploisPage />} />
+          <Route path="rh/metiers" element={<MetiersPage />} />
+          <Route path="rh/postes" element={<PostesPage />} />
+          <Route path="rh/postes/:id" element={<PosteDetailPage />} />
+          <Route path="rh/conges" element={<CongesPage />} />
+          <Route path="rh/validations" element={<ValidationsPage />} />
+          <Route path="rh/equipe" element={<EquipePage />} />
+          <Route path="rh/temps" element={<TempsPage />} />
+          <Route path="rh/recrutement" element={<RecrutementPage />} />
+          <Route path="rh/performance" element={<PerformancePage />} />
+          <Route path="rh/backoffice" element={<BackofficePage />} />
+          <Route path="rh/rapports" element={<RapportsPage />} />
+          <Route path="rh/*" element={<HomePage />} />
+        </Routes>
+      </Suspense>
+    </RhDataProvider>
+  </BrowserRouter>
+);
+
+export default Root;

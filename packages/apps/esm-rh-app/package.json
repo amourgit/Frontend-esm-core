@@ -1,0 +1,78 @@
+{
+  "name": "@egen/esm-rh-app",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MPL-2.0",
+  "description": "Ressources Humaines — personnes, emplois, affectations, mandats, supervision et dimensions.",
+  "browser": "dist/egen-esm-rh-app.js",
+  "main": "src/index.ts",
+  "source": true,
+  "scripts": {
+    "start": "egen develop",
+    "serve": "rspack serve --mode=development",
+    "debug": "npm run serve",
+    "test": "cross-env TZ=UTC vitest run --passWithNoTests",
+    "test:watch": "cross-env TZ=UTC vitest watch",
+    "build": "rspack --mode=production",
+    "build:development": "rspack --mode=development",
+    "analyze": "rspack --mode=production --env analyze=true",
+    "typescript": "tsc",
+    "lint": "eslint src --ext ts,tsx",
+    "extract-translations": "i18next 'src/**/*.component.tsx' 'src/**/*.extension.tsx' --config='../../../tools/i18next-parser.config.js'",
+    "coverage": "cross-env TZ=UTC vitest run --coverage --passWithNoTests"
+  },
+  "keywords": [
+    "egen",
+    "microfrontends",
+    "rh",
+    "ressources-humaines",
+    "hr"
+  ],
+  "browserslist": [
+    "extends browserslist-config-egen"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/amourgit/Frontend-esm-core.git",
+    "directory": "packages/apps/esm-rh-app"
+  },
+  "dependencies": {
+    "@egen-civitas/esm-config": "^2.0.3",
+    "@egen-civitas/esm-framework": "^9.12.5",
+    "@egen-civitas/esm-translations": "^1.0.5",
+    "@egen/ui-kit": "workspace:*",
+    "dayjs": "^1.11.23",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.30.6",
+    "single-spa": "^6.0.0",
+    "swr": "2.5.1"
+  },
+  "peerDependencies": {
+    "@egen-civitas/esm-config": ">=2.0.3",
+    "@egen-civitas/esm-framework": "^9.12.5",
+    "@egen-civitas/esm-translations": ">=1.0.5",
+    "dayjs": "1.x",
+    "react": "18.x",
+    "react-dom": "18.x",
+    "react-i18next": "16.x",
+    "react-router-dom": "6.x",
+    "single-spa": "6.x",
+    "swr": "2.x"
+  },
+  "devDependencies": {
+    "@egen-civitas/esm-matching": "^0.2.2",
+    "@egen/core-contracts": "workspace:*",
+    "@vitest/coverage-v8": "^5.1.2",
+    "cross-env": "^10.1.0",
+    "happy-dom": "^21.0.4",
+    "i18next": "^25.10.10",
+    "react-i18next": "^16.6.6",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  },
+  "bugs": {
+    "url": "https://github.com/amourgit/Frontend-esm-core/issues"
+  },
+  "homepage": "https://github.com/amourgit/Frontend-esm-core/tree/main/packages/apps/esm-rh-app#readme"
+}

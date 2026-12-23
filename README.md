@@ -30,6 +30,7 @@ A set of frontend modules provides the core technical functionality of the appli
 - [@egen/esm-layout-app](packages/apps/esm-layout-app)
 - [@egen/esm-user-profile-app](packages/apps/esm-user-profile-app)
 - [@egen/esm-dimensions-app](packages/apps/esm-dimensions-app)
+- [@egen/esm-rh-app](packages/apps/esm-rh-app)
 - [@egen/esm-language-app](packages/apps/esm-language-app)
 - [@egen/esm-appearance-app](packages/apps/esm-appearance-app)
 - [@egen/esm-clock-app](packages/apps/esm-clock-app)

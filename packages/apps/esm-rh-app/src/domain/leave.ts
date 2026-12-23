@@ -1,0 +1,359 @@
+import { compareDateOnly, isDateOnly, isDateOnlyWithin, type DateOnly } from './dates';
+import {
+  isAssignmentInEffectAt,
+  isEmploymentInEffectAt,
+  isMandateInEffectAt,
+  occupancyAt,
+  type Assignment,
+  type Employment,
+  type Mandate,
+  type Person,
+  type Position,
+} from './hr';
+import { dimensionAncestorsAt, type DimensionSnapshot, type OrganizationDimension } from './dimensions';
+import { conflict, validation } from './errors';
+
+// -----------------------------------------------------------------------------
+// Congés — types et règles métier pures
+// -----------------------------------------------------------------------------
+
+export type LeaveRequestStatus = 'DRAFT' | 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED';
+
+export interface LeaveType {
+  id: string;
+  code: string;
+  name: string;
+  /** Quota annuel indicatif (jours). */
+  maxLeavesAllowed?: number;
+  isLwp: boolean;
+  allowNegative: boolean;
+  includeHoliday: boolean;
+  /** Délai minimal entre la demande et le début (jours calendaires). */
+  applicableAfterDays?: number;
+  maxContinuousDays?: number;
+  active: boolean;
+}
+
+export interface Holiday {
+  id: string;
+  date: DateOnly;
+  name: string;
+}
+
+export interface LeaveAllocation {
+  id: string;
+  employmentId: string;
+  leaveTypeId: string;
+  fromDate: DateOnly;
+  toDate: DateOnly;
+  allocated: number;
+  carryForward?: boolean;
+}
+
+export interface LeaveRequest {
+  id: string;
+  employmentId: string;
+  leaveTypeId: string;
+  fromDate: DateOnly;
+  toDate: DateOnly;
+  halfDay: boolean;
+  halfDayDate?: DateOnly | null;
+  totalDays: number;
+  reason?: string;
+  status: LeaveRequestStatus;
+  approverEmploymentId?: string | null;
+  decidedAt?: DateOnly | null;
+  decisionComment?: string;
+  createdAt: DateOnly;
+}
+
+export interface LeaveBalance {
+  employmentId: string;
+  leaveTypeId: string;
+  allocated: number;
+  used: number;
+  pending: number;
+  remaining: number;
+}
+
+// -- Jours ouvrés ------------------------------------------------------------
+
+function isWeekend(date: DateOnly): boolean {
+  const day = new Date(`${date}T00:00:00Z`).getUTCDay();
+  return day === 0 || day === 6;
+}
+
+/**
+ * Nombre de jours de congé entre deux dates : hors week-ends ; les jours
+ * fériés sont exclus sauf si `includeHoliday`. `halfDay` retire 0,5 jour.
+ */
+export function countLeaveDays(
+  fromDate: DateOnly,
+  toDate: DateOnly,
+  holidays: Holiday[],
+  options: { includeHoliday?: boolean; halfDay?: boolean } = {},
+): number {
+  if (!isDateOnly(fromDate) || !isDateOnly(toDate)) return 0;
+  if (compareDateOnly(fromDate, toDate) > 0) return 0;
+  const holidayDates = new Set(holidays.map((holiday) => holiday.date));
+  let days = 0;
+  const cursor = new Date(`${fromDate}T00:00:00Z`);
+  const end = new Date(`${toDate}T00:00:00Z`);
+  while (cursor <= end) {
+    const date = cursor.toISOString().slice(0, 10);
+    const counted = !isWeekend(date) && (options.includeHoliday || !holidayDates.has(date));
+    if (counted) days += 1;
+    cursor.setUTCDate(cursor.getUTCDate() + 1);
+  }
+  return options.halfDay ? days - 0.5 : days;
+}
+
+// -- Soldes -------------------------------------------------------------------
+
+function allocationActiveOn(allocation: LeaveAllocation, at: DateOnly): boolean {
+  return isDateOnlyWithin(allocation.fromDate, allocation.toDate, at);
+}
+
+function requestDaysOverlap(request: LeaveRequest, fromDate: DateOnly, toDate: DateOnly): boolean {
+  return compareDateOnly(request.fromDate, toDate) <= 0 && compareDateOnly(request.toDate, fromDate) >= 0;
+}
+
+/**
+ * Soldes par emploi et type de congé à une date : alloué - consommé (approuvés)
+ * - en attente. Une allocation couvre une période ; on prend la plus récente
+ * couvrant `at`, sinon la dernière connue.
+ */
+export function leaveBalancesAt(
+  allocations: LeaveAllocation[],
+  requests: LeaveRequest[],
+  employments: Employment[],
+  at: DateOnly,
+): LeaveBalance[] {
+  const result = new Map<string, LeaveBalance>();
+  const employmentIds = new Set(employments.map((employment) => employment.id));
+
+  for (const employmentId of employmentIds) {
+    const empAllocations = allocations.filter((allocation) => allocation.employmentId === employmentId);
+    const empRequests = requests.filter((request) => request.employmentId === employmentId);
+    const typeIds = new Set([
+      ...empAllocations.map((allocation) => allocation.leaveTypeId),
+      ...empRequests.map((request) => request.leaveTypeId),
+    ]);
+    for (const leaveTypeId of typeIds) {
+      const covering = empAllocations
+        .filter((allocation) => allocation.leaveTypeId === leaveTypeId && allocationActiveOn(allocation, at))
+        .sort((a, b) => compareDateOnly(b.fromDate, a.fromDate));
+      const latest = covering[0] ?? empAllocations.filter((a) => a.leaveTypeId === leaveTypeId).sort((a, b) => compareDateOnly(b.toDate, a.toDate))[0];
+      const allocated = latest?.allocated ?? 0;
+
+      const used = empRequests
+        .filter((request) => request.leaveTypeId === leaveTypeId && request.status === 'APPROVED')
+        .reduce((sum, request) => sum + request.totalDays, 0);
+      const pending = empRequests
+        .filter((request) => request.leaveTypeId === leaveTypeId && request.status === 'PENDING')
+        .reduce((sum, request) => sum + request.totalDays, 0);
+
+      result.set(`${employmentId}:${leaveTypeId}`, {
+        employmentId,
+        leaveTypeId,
+        allocated,
+        used,
+        pending,
+        remaining: allocated - used - pending,
+      });
+    }
+  }
+  return [...result.values()];
+}
+
+// -- Validation des demandes --------------------------------------------------
+
+export interface LeaveRequestCheck {
+  allowed: boolean;
+  reason?: 'NOT_FOUND' | 'NOT_EFFECTIVE' | 'INACTIVE_TYPE' | 'TOO_SOON' | 'TOO_LONG' | 'INSUFFICIENT_BALANCE' | 'OVERLAP';
+  totalDays?: number;
+}
+
+/**
+ * Vérifie une demande de congé : dates, type actif, délai, durée max, solde,
+ * chevauchement avec une autre demande de même emploi.
+ */
+export function checkLeaveRequest(
+  input: { employmentId: string; leaveTypeId: string; fromDate: DateOnly; toDate: DateOnly; halfDay?: boolean; halfDayDate?: DateOnly | null },
+  ctx: {
+    employments: Employment[];
+    leaveTypes: LeaveType[];
+    allocations: LeaveAllocation[];
+    requests: LeaveRequest[];
+    holidays: Holiday[];
+    today: DateOnly;
+  },
+): LeaveRequestCheck {
+  if (!isDateOnly(input.fromDate) || !isDateOnly(input.toDate)) {
+    return { allowed: false, reason: 'NOT_FOUND' };
+  }
+  if (compareDateOnly(input.fromDate, input.toDate) > 0) {
+    throw validation('toDate doit être postérieure ou égale à fromDate');
+  }
+  const employment = ctx.employments.find((item) => item.id === input.employmentId);
+  if (!employment) return { allowed: false, reason: 'NOT_FOUND' };
+  if (!isEmploymentInEffectAt(employment, input.fromDate)) return { allowed: false, reason: 'NOT_EFFECTIVE' };
+
+  const leaveType = ctx.leaveTypes.find((item) => item.id === input.leaveTypeId);
+  if (!leaveType || !leaveType.active) return { allowed: false, reason: 'INACTIVE_TYPE' };
+
+  if (leaveType.applicableAfterDays && compareDateOnly(input.fromDate, addDays(ctx.today, leaveType.applicableAfterDays)) < 0) {
+    return { allowed: false, reason: 'TOO_SOON' };
+  }
+
+  const totalDays = countLeaveDays(input.fromDate, input.toDate, ctx.holidays, {
+    includeHoliday: leaveType.includeHoliday,
+    halfDay: input.halfDay === true,
+  });
+  if (totalDays <= 0) return { allowed: false, reason: 'NOT_FOUND' };
+  if (leaveType.maxContinuousDays && totalDays > leaveType.maxContinuousDays) {
+    return { allowed: false, reason: 'TOO_LONG', totalDays };
+  }
+
+  const balance = leaveBalancesAt(ctx.allocations, ctx.requests, ctx.employments, input.fromDate)
+    .find((item) => item.employmentId === input.employmentId && item.leaveTypeId === input.leaveTypeId);
+  const remaining = balance?.remaining ?? 0;
+  const wouldBeNegative = remaining - totalDays < -1e-9;
+  if (wouldBeNegative && !leaveType.allowNegative) {
+    return { allowed: false, reason: 'INSUFFICIENT_BALANCE', totalDays };
+  }
+
+  const overlap = ctx.requests.some(
+    (request) =>
+      request.employmentId === input.employmentId &&
+      (request.status === 'PENDING' || request.status === 'APPROVED' || request.status === 'DRAFT') &&
+      requestDaysOverlap(request, input.fromDate, input.toDate),
+  );
+  if (overlap) return { allowed: false, reason: 'OVERLAP', totalDays };
+
+  return { allowed: true, totalDays };
+}
+
+function addDays(date: DateOnly, days: number): DateOnly {
+  const cursor = new Date(`${date}T00:00:00Z`);
+  cursor.setUTCDate(cursor.getUTCDate() + days);
+  return cursor.toISOString().slice(0, 10);
+}
+
+// -- Résolution du valideur (instructions §8) ---------------------------------
+
+export interface ApproverContext {
+  assignments: Assignment[];
+  positions: Position[];
+  employments: Employment[];
+  persons: Person[];
+  mandates: Mandate[];
+  snapshot: DimensionSnapshot;
+  at: DateOnly;
+}
+
+export interface ApproverResolution {
+  /** Emploi du valideur retenu, `null` si aucun valideur trouvé. */
+  approverEmploymentId: string | null;
+  /** Comment le valideur a été trouvé — traçabilité. */
+  via: 'supervision' | 'supervision-climb' | 'mandate' | 'none';
+  /** Chaîne de supervision parcourue (codes poste). */
+  chain: string[];
+}
+
+/**
+ * Valideur par défaut d'une demande de congé :
+ * 1. occupant du poste supérieur de l'affectation principale de l'emploi ;
+ * 2. si ce poste est vacant, on remonte la chaîne de supervision ;
+ * 3. sinon, on cherche un mandat `responsible` dans la Dimension du poste et
+ *    ses ancêtres ;
+ * 4. aucun valideur : blocage explicite (`approverEmploymentId: null`).
+ */
+export function resolveLeaveApprover(
+  employmentId: string,
+  ctx: ApproverContext,
+): ApproverResolution {
+  const empty: ApproverResolution = { approverEmploymentId: null, via: 'none', chain: [] };
+  const employment = ctx.employments.find((item) => item.id === employmentId);
+  if (!employment) return empty;
+
+  // 1. Affectation principale de l'emploi à la date.
+  const primary = ctx.assignments.find(
+    (assignment) =>
+      assignment.employmentId === employmentId &&
+      assignment.kind === 'primary' &&
+      isAssignmentInEffectAt(assignment, ctx.at),
+  );
+  if (!primary) {
+    // Sans affectation principale : repli sur le mandat responsible de
+    // l'employeur légal de l'emploi.
+    return resolveByMandate(employment.legalEmployerDimensionId, employmentId, ctx, empty.chain);
+  }
+
+  const position = ctx.positions.find((item) => item.id === primary.positionId);
+  if (!position) return empty;
+
+  // 2. Chaîne de supervision : premier poste occupé au `at`.
+  const chain: string[] = [];
+  const seen = new Set<string>([position.id]);
+  let currentReportsTo = position.reportsToPositionId ?? null;
+  let climbed = false;
+  while (currentReportsTo && !seen.has(currentReportsTo) && chain.length < 30) {
+    seen.add(currentReportsTo);
+    const supervisor = ctx.positions.find((item) => item.id === currentReportsTo);
+    if (!supervisor) break;
+    chain.push(supervisor.code);
+    const occupancy = occupancyAt(ctx.assignments, ctx.employments, ctx.persons, supervisor.id, ctx.at);
+    const holder = (occupancy.primaryOccupants[0] ?? occupancy.occupants[0]);
+    if (holder && holder.employment.id !== employmentId) {
+      return {
+        approverEmploymentId: holder.employment.id,
+        via: climbed ? 'supervision-climb' : 'supervision',
+        chain,
+      };
+    }
+    climbed = true;
+    currentReportsTo = supervisor.reportsToPositionId ?? null;
+  }
+
+  // 3. Mandat `responsible` dans la Dimension du poste et ses ancêtres.
+  return resolveByMandate(position.dimensionId, employmentId, ctx, chain);
+}
+
+function resolveByMandate(
+  dimensionId: string,
+  requesterEmploymentId: string,
+  ctx: ApproverContext,
+  chain: string[],
+): ApproverResolution {
+  const ancestors = dimensionAncestorsAt(ctx.snapshot, dimensionId, ctx.at);
+  const scopeIds = new Set([dimensionId, ...ancestors.map((item) => item.id)]);
+  const mandate = ctx.mandates
+    .filter(
+      (item) =>
+        item.type === 'responsible' &&
+        item.employmentId !== requesterEmploymentId &&
+        scopeIds.has(item.dimensionId) &&
+        isMandateInEffectAt(item, ctx.at) &&
+        ctx.employments.some((employment) => employment.id === item.employmentId && isEmploymentInEffectAt(employment, ctx.at)),
+    )
+    .sort((a, b) => compareDateOnly(a.startDate, b.startDate))[0];
+  if (mandate) {
+    return { approverEmploymentId: mandate.employmentId, via: 'mandate', chain };
+  }
+  return { approverEmploymentId: null, via: 'none', chain };
+}
+
+// -- Commandes métier ---------------------------------------------------------
+
+export function assertCanDecide(request: LeaveRequest, actorEmploymentId: string): void {
+  if (request.status !== 'PENDING') {
+    throw conflict('Cette demande a déjà été traitée');
+  }
+  if (request.approverEmploymentId && request.approverEmploymentId !== actorEmploymentId) {
+    throw conflict('Vous n’êtes pas le valideur désigné de cette demande');
+  }
+  if (request.employmentId === actorEmploymentId) {
+    throw conflict('Personne ne peut valider sa propre demande');
+  }
+}

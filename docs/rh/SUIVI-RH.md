@@ -1,0 +1,284 @@
+# Suivi RH — `@egen/esm-rh-app`
+
+> **Décision produit** : cette application est avant tout un **outil de
+> gestion RH** pour les utilisateurs administrateurs/gestionnaires (droits
+> de gestion), PAS une application grand public pour le personnel. Les
+> écrans « Mon espace » / « Ma situation » (self-service salarié) sont
+> conservés mais relégués en fin de navigation, dans leur propre groupe.
+> La navigation est ordonnée : Pilotage → Organisation → Personnes →
+> Gestion RH (Congés, Validations, Mon équipe, Temps, Recrutement,
+> Performance, Frais & documents) → Rapports → Mon espace (salarié).
+
+## Lot 5 — Performance & talents
+
+Statut : **implémenté**. §8 : évaluation et objectifs rattachés à une
+affectation OU un mandat ; compétences et certifications à la personne.
+
+### Fait (lot 5)
+
+- Domaine `domain/performance.ts` : `ReviewCycle` (DRAFT→OPEN→CLOSED),
+  `Objective` (cycle + emploi + affectation|mandat, progression 0-100),
+  `Evaluation` (DRAFT→SUBMITTED→VALIDATED, note 1-5), `Skill` et
+  `Certification` (personne, dates de validité contrôlées).
+- Ports : repositories `reviewCycles`, `objectives`, `evaluations`,
+  `skills`, `certifications` ; commandes de cycle, objectif, évaluation,
+  compétence, certification. Invariants : scope exclusif
+  affectation/mandat, cycle OPEN requis pour évaluer, transitions
+  contrôlées, auto-validation de l'évaluation tracée.
+- Écran `/rh/performance` : cycles, objectifs (progression inline),
+  évaluations (notes + transitions), talents (compétences + certifications).
+  Navigation : entrée « Performance » ; snapshot registry 99 extensions.
+
+## Lot 6 — Frais, documents, relations
+
+Statut : **implémenté**. §8 : frais à l'emploi, imputés à une affectation
+choisie ; documents et dossiers rattachés personne/emploi.
+
+### Fait (lot 6)
+
+- Domaine `domain/admin.ts` : `ExpenseClaim` (DRAFT→SUBMITTED→APPROVED/
+  REJECTED→PAID ; soumission exige une affectation de l'emploi et résout
+  le valideur comme les congés ; pas d'auto-validation), `HrDocument`
+  (personne et/ou emploi, dates), `RelationCase` (OPEN→IN_REVIEW→
+  RESOLVED→CLOSED, flag confidentiel).
+- Ports : repositories `expenseClaims`, `hrDocuments`, `relationCases` ;
+  commandes `createExpenseClaim`, `submitExpenseClaim`,
+  `decideExpenseClaim`, `createHrDocument`, `createRelationCase`,
+  `transitionRelationCase`.
+- Écran `/rh/backoffice` : trois sections (notes de frais avec imputation
+  et circuit, documents RH, dossiers relations). Navigation : entrée
+  « Frais & documents » ; snapshot registry 100 extensions.
+
+## Lot 7 — Rapports, simulation de réorganisation, paramétrage
+
+Statut : **implémenté avec écarts motivés** (voir ci-dessous).
+
+### Fait (lot 7)
+
+- Domaine : aucune nouvelle entité — agrégation côté client sur les
+  repositories existants + `detectAssignmentConflicts`/`occupancyAt`.
+- Écran `/rh/rapports` : indicateurs (emplois/personnes actifs, postes
+  occupés/total, taux de vacance, congés en attente/approuvés) et
+  **simulation de réorganisation** : affectation hypothétique
+  (emploi + poste + type + FTE + dates) évaluée sans persistance —
+  conflits détectés et occupation résultante affichés.
+- Navigation : entrée « Rapports » (groupe Pilotage).
+
+### Écarts motivés du lot 7
+
+- Pas d'import CSV avec prévisualisation : à brancher sur le backend
+  réel (port `import` non spécifié dans `CONTRAT-API.md`).
+- Pas de personnalisation sans code (champs/formulaires/vues
+  enregistrées) : nécessite un service de métadonnées absent du périmètre
+  frontend démo.
+- Pas de recherche globale transverse : reportée, les listes par domaine
+  ont déjà recherche + filtres.
+- Pas de page Paramètres dédiée : les catalogues existants
+  (types de congé, horaires) sont administrés dans leurs écrans.
+
+### Vérifications (lots 0→7)
+
+- `vitest` : 51 tests verts dans `esm-rh-app` (dates, HR, dimensions,
+  congés, temps, recrutement, performance, backoffice, ports démo,
+  superuser).
+- `yarn verify` : vert sur tout le dépôt (101 tâches ; checks nav/i18n/
+  naming + lint + tests + typescript).
+- `yarn build:prod` : 32 tâches vertes + precompress.
+- `yarn verify:publish` : tarball `@egen/ui-kit` conforme.
+- Non testé : rendu navigateur réel (pas de session `yarn start`),
+  responsive/mobile, lecteur d'écran.
+
+## Lot 3 — Temps (pointages, présence, horaires)
+
+Statut : **implémenté**. Inspiration HRMS `employee_checkin` /
+`shift_assignment` / `shift_type` / `attendance` (hors paie).
+
+### Fait (lot 3)
+
+- Domaine `domain/attendance.ts` : `ShiftType` (heures, tolérance retard/
+  départ anticipé), `ShiftAssignment` (affectation d'horaire datée sur un
+  emploi), `Checkin` (IN/OUT horodaté), `computeAttendanceAt` /
+  `attendanceSummaryAt` (présence du jour et du mois : minutes travaillées,
+  retards, départs anticipés, jours pointés/absents).
+- Ports : repositories `shiftTypes`, `shiftAssignments`, `checkins`,
+  `attendances` ; commandes `createShiftType`, `updateShiftType`,
+  `assignShift`, `endShiftAssignment`, `checkIn`, `checkOut`.
+- Démo : graine (types d'horaire, affectations datées, pointages) +
+  commandes avec invariants (pas de chevauchement d'assignation, pointage
+  apparié IN→OUT).
+- Écran `/rh/temps` : pointages du jour, présence du mois, horaires et
+  affectations, **demandes de pointage** (validation/correction avec
+  motif, valideur résolu comme les congés, pas d'auto-validation).
+  Navigation : entrée « Temps » ; snapshot registry 97
+  extensions. Tests domaine + commandes + demandes verts.
+
+### Complément lot 3 — validation des pointages
+
+- Domaine : `AttendanceRequest` (VALIDATION/CORRECTION, PENDING→
+  APPROVED/REJECTED/CANCELLED, valideur + chaîne de supervision tracés).
+- Ports : repository `attendanceRequests` ; commandes `requestAttendance`
+  (bloque si aucun valideur, doublon PENDING refusé, motif obligatoire
+  pour correction) et `decideAttendanceRequest` (valideur désigné, pas
+  d'auto-validation).
+
+## Lot 4 — Recrutement & parcours
+
+Statut : **implémenté**. Inspiration HRMS `job_opening` / `job_applicant` /
+`employee_onboarding` (hors paie).
+
+### Fait (lot 4)
+
+- Domaine `domain/recruitment.ts` : `JobOpening` (offre datée sur une
+  Dimension, quota de postes), `JobApplication` (étapes APPLIED → SCREENING
+  → INTERVIEW → OFFER → HIRED, REJECTED/WITHDRAWN ; entretiens notés),
+  `JourneyTask` (ONBOARDING/MOBILITY/OFFBOARDING par emploi) ; transitions
+  d'étapes contrôlées (`canAdvanceStage`/`assertStageTransition`).
+- Ports : repositories `openings`, `applications`, `journeyTasks` ;
+  commandes `createOpening`, `updateOpening`, `createApplication`,
+  `advanceApplication`, `addInterview`, `hireApplication`
+  (crée Person + Employment rattaché à l'employeur légal choisi, passe
+  l'offre en FILLED au quota), `createJourneyTask`, `updateJourneyTask`.
+- Démo : graine (2 offres, 2 candidatures, tâches de parcours d'Ali) ;
+  `hireApplication` exige l'étape OFFER, l'offre ouverte, un employeur légal
+  valide à la date de début.
+- Écran `/rh/recrutement` : offres (création, statut), candidatures
+  (avancement d'étape, ajout d'entretien, rejet, embauche via dialogue
+  employeur légal/contrat/dates), tâches de parcours (création, DONE).
+  Navigation : entrée « Recrutement » ; snapshot registry 98 extensions.
+  Tests : flux complet candidature → embauche + parcours (12 tests démo).
+
+## Lot 1 — Organisation, Personnes, Emplois, Métiers, Postes, Affectations, Mandats, vue à date
+
+Statut : **lots 1 et 2 implémentés, non poussés**. Décision : l'utilisateur connecté est
+traité comme superutilisateur (tous droits/rôles) pour tester toutes les
+fonctionnalités — `SUPERUSER_MODE` dans `src/data/demo/access.ts`, à retirer avant
+la mise en production. Les fonctionnalités des doctypes HRMS (`egen-hrms-rh`)
+sont reprises une à une, avec modularité et contrats entre domaines.
+
+### Fait (lot 1)
+
+- Domaine : `buildPersonTimeline` (frise 360°), helpers dates.
+- Ports : commandes `createPerson`, `updatePerson`, `createEmployment`,
+  `endEmployment`, `createJob`, `updateJob`, `createPosition`, `closePosition`,
+  `updateAssignment` ; filtres `status`/`at`/`active` sur les repositories.
+- Démo : invariants complètes (employeur légal, anti-cycle supervision,
+  code unique, FTE, primaire unique, chevauchement poste).
+- Écrans : `/rh/emplois` (contrats, filtre statut + vue à date), `/rh/metiers`
+  (catalogue + création + activation), `/rh/postes/:id` (fiche : chemin
+  hiérarchique, supervision, occupants à date, affectations, clôtures),
+  `/rh/personnes/:id` (frise, vue à date, historique, création emploi/mandat,
+  fin de contrat), `/rh/personnes` (création), `/rh/organisation` (vue à date +
+  fiche dimension), `/rh/postes` (vue à date + liens fiches). Chaînes i18n
+  corrigées (plus de texte en dur).
+- Navigation : entrées topbar Emplois et Métiers ; snapshot registry régénéré
+  (93 extensions).
+
+### Fait (lot 2 — Congés, Validations, Mon équipe)
+
+- Domaine `domain/leave.ts` : `LeaveType`, `LeaveAllocation`, `LeaveRequest`,
+  `Holiday` ; `countLeaveDays` (hors week-ends et fériés, demi-journée),
+  `leaveBalancesAt` (alloué − pris − en attente), `checkLeaveRequest`
+  (dates, type actif, délai, durée max, solde, chevauchement),
+  `resolveLeaveApprover` (supervision → remontée de poste vacant → mandat
+  `responsible` dans la Dimension et ses ancêtres ; jamais le demandeur ;
+  blocage explicite sinon), `assertCanDecide` (pas d'auto-validation).
+- Domaine `domain/team.ts` : `teamMembersAt` (postes rapportant à mes postes
+  + `managerEmploymentId`).
+- Ports : repositories `leaveTypes`, `leaveAllocations`, `leaveRequests`,
+  `holidays` ; commandes `requestLeave`, `validateRequest`,
+  `cancelLeaveRequest`, `createLeaveType`, `updateLeaveType`, `allocateLeave`.
+- Démo : graine enrichie (3 types de congé, allocations 2025, 8 fériés,
+  une demande en attente, mandat `responsible` SRV-PERS pour Mme N.) ;
+  `createDemoCommands(store, access)` résout le valideur depuis le sujet.
+- Écrans : `/rh/conges` (soldes, demandes avec filtres et actions,
+  types de congé), `/rh/validations` (boîte en attente + historique,
+  décision avec commentaire), `/rh/equipe` (membres par supervision),
+  Mon espace enrichi (soldes, demandes, dialogue de demande) ; dialogue
+  partagé `LeaveRequestDialog`. Navigation : Congés, Mon équipe,
+  Validations + snapshot registry régénéré (96 extensions).
+
+### Tests
+
+- `vitest` : 37 tests verts (dates, HR, dimensions, leave, team, ports démo,
+  commandes, frise, superuser).
+- `yarn verify` : vert sur tout le dépôt (checks nav/i18n/naming + lint +
+  tests + typescript, 101 tâches).
+- `yarn build:prod` et `verify:publish` : à confirmer sur cette itération.
+
+### Non testé / limites
+
+- Pas de rendu navigateur vérifié.
+- Congés : pas de politiques de congé, d'avenants, ni calendrier dédié ;
+  soldes calculés côté client sur la graine.
+- Validations : uniquement les congés (pas de lot, délégation, autres flux).
+- Équipe : uniquement supervision + `managerEmploymentId` (pas de présence).
+- Organigramme de supervision non dédié ; pas d'avenants ni période d'essai
+  (lot 1).
+
+### Prochain lot
+
+Lot 3 : Temps (pointages, feuilles de temps, plannings) — en s'inspirant des
+doctypes HRMS `attendance`/`shift_assignment`/`employee_checkin`, hors paie.
+
+## Lot 0 — socle, ports, Dimension, navigation
+
+Statut : **lot 0 terminé et poussé** (vérifications dépôt vertes : `yarn verify`,
+`yarn build:prod`, `yarn verify:publish`).
+
+### Fait
+
+- Paquet `packages/apps/esm-rh-app` (`@egen/esm-rh-app`, privé) créé sur le modèle des
+  apps Core : `package.json`, `tsconfig`, `rspack.config.js`, `vitest.config.ts`,
+  `src/index.ts`, `src/routes.json`, `translations/{fr,en}.json`.
+- Architecture `src/domain` (TS pur), `src/data/ports`, `src/data/demo`, `src/data/http`
+  (réservé, `UNAVAILABLE`), `src/features/*`, `src/shared/*`.
+- Domaine : `Person`, `Employment`, `Job`, `Position`, `Assignment`, `Mandate`,
+  dates `DateOnly`, erreurs typées, occupation vacant/occupé/interim, conflits
+  (primaire unique, FTE, chevauchements), access policy par rôle.
+- Démonstration locale figée : store `localStorage` avec réinitialisation, latence
+  configurable, `dataSource: 'demo' | 'http'`, `defaultRole`, sélecteur de rôle
+  visible seulement en `spaEnv === 'development'`.
+- Snapshot Dimension annexe A dans `src/data/demo/dimensions.snapshot.json` +
+  `DimensionRepository` (snapshot, templates, dimensions, ancêtres/enfants/chemin,
+  arbre à date, `canAssignAt`). Validation à l'import : unicité, références,
+  parents autorisés, dates, parent unique à une date, cycles, employeur légal.
+- Navigation : page `rh`, rail global `rh` via `SectionNavPanel`, entrées topbar
+  (Accueil, Ma situation, Organisation, Personnes, Postes). Routes :
+  `/rh`, `/rh/moi`, `/rh/organisation`, `/rh/personnes`, `/rh/personnes/:id`,
+  `/rh/postes`.
+- Écrans lot 0 : accueil (indicateurs/raccourcis), mon espace (emplois, affectations,
+  mandats), organisation (arbre Dimension à date), personnes (liste + dossier),
+  postes (occupation/vacance à date).
+- Commandes métier lot 0 : `assignPosition`, `closeAssignment`, `createMandate`,
+  `endMandate` avec invariants ; `requestLeave`/`validateRequest` en coquille
+  `UNAVAILABLE` pour les lots suivants.
+- `docs/rh/CONTRAT-API.md` rédigé ; inventaire fonctionnel dans
+  `docs/rh/INVENTAIRE-FONCTIONNEL.md`.
+- Entrée externe HRMS retirée de `external-apps.docker.json` et
+  `external-apps copy.json` (`external-apps.json` ne la contenait pas).
+  `EGEN_CORE_REDIRECT=false` reste à appliquer côté HRMS (hors dépôt).
+
+### Tests
+
+- `yarn workspace @egen/esm-rh-app test` : 21 tests verts (dates, règles HR,
+  snapshot Dimension, ports démo, commandes, accès).
+- `yarn verify` : 101 tâches vertes (lint, typescript, tests, traductions,
+  navigation, registry).
+- `yarn build:prod` : 32 tâches vertes + precompress.
+- `yarn verify:publish` : tarball `@egen/ui-kit` conforme.
+- `node --test tools/*.test.mjs` : 124 tests verts (snapshot registry régénéré :
+  29 apps / 19 pages / 91 extensions).
+
+### Non testé / limites connues
+
+- Pas encore de rendu navigateur vérifié (pas de `yarn start` lancé dans cette session).
+- `requestLeave`/`validateRequest` ne sont pas implémentées (lot 2).
+- Les écrans Postes/Organisation n'ont pas de vue à date dédiée (lot 1).
+- La supervision `reportsToPositionId` est stockée mais pas encore exploitée par un
+  écran ni un validateur (lot 1/2).
+
+### Prochain lot
+
+Lot 1 : Organisation, Personnes, Emplois, Métiers, Postes, Affectations, Mandats,
+vue à date — objectif : scénario annexe B vert (Mme N., DEP-MATH avant/après
+2025-09-01, SOLV-ANCIEN refusé après 2026-08-31, ORG-CIV).

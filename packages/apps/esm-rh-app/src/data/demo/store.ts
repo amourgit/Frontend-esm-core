@@ -1,0 +1,82 @@
+import type { DemoRhData } from './seed';
+import { createSeedData } from './seed';
+
+const STORAGE_KEY = '@egen/esm-rh-app/demo-state';
+
+export class DemoRhStore {
+  private state: DemoRhData;
+  private readonly persist: boolean;
+
+  constructor(persist = true) {
+    this.persist = persist && typeof window !== 'undefined' && typeof window.localStorage !== 'undefined';
+    this.state = this.load();
+  }
+
+  getState(): DemoRhData {
+    return this.state;
+  }
+
+  reset(): void {
+    this.state = createSeedData();
+    this.save();
+  }
+
+  replace(next: DemoRhData): void {
+    this.state = next;
+    this.save();
+  }
+
+  private load(): DemoRhData {
+    if (!this.persist) return createSeedData();
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return createSeedData();
+      const parsed = JSON.parse(raw) as Partial<DemoRhData>;
+      if (
+        Array.isArray(parsed.persons) &&
+        Array.isArray(parsed.employments) &&
+        Array.isArray(parsed.jobs) &&
+        Array.isArray(parsed.positions) &&
+        Array.isArray(parsed.assignments) &&
+        Array.isArray(parsed.mandates) &&
+        Array.isArray(parsed.leaveTypes) &&
+        Array.isArray(parsed.leaveAllocations) &&
+        Array.isArray(parsed.leaveRequests) &&
+        Array.isArray(parsed.holidays) &&
+        Array.isArray(parsed.shiftTypes) &&
+        Array.isArray(parsed.shiftAssignments) &&
+        Array.isArray(parsed.checkins) &&
+        Array.isArray(parsed.openings) &&
+        Array.isArray(parsed.applications) &&
+        Array.isArray(parsed.journeyTasks) &&
+        Array.isArray(parsed.attendanceRequests) &&
+        Array.isArray(parsed.reviewCycles) &&
+        Array.isArray(parsed.objectives) &&
+        Array.isArray(parsed.evaluations) &&
+        Array.isArray(parsed.skills) &&
+        Array.isArray(parsed.certifications) &&
+        Array.isArray(parsed.expenseClaims) &&
+        Array.isArray(parsed.hrDocuments) &&
+        Array.isArray(parsed.relationCases) &&
+        Array.isArray(parsed.workIncidents) &&
+        Array.isArray(parsed.employmentAmendments) &&
+        Array.isArray(parsed.successionPlans) &&
+        Array.isArray(parsed.auditEvents)
+      ) {
+        return parsed as DemoRhData;
+      }
+    } catch {
+      // Les données locales corrompues sont ignorées : on repart sur la graine.
+    }
+    return createSeedData();
+  }
+
+  private save(): void {
+    if (!this.persist) return;
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
+    } catch {
+      // Le stockage peut être indisponible (navigation privée, quota) : la démo reste en mémoire.
+    }
+  }
+}

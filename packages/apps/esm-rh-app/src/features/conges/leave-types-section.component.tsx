@@ -1,0 +1,135 @@
+import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useSWRConfig } from 'swr';
+import { Badge, Button, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, Input, Section, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@egen/ui-kit';
+import type { LeaveType } from '../../domain/leave';
+import { useRhPorts } from '../../shared/rh-data.context';
+import { RhField } from '../../shared/rh-field.component';
+import { RhEmpty } from '../../shared/rh-page-state';
+
+interface LeaveTypesSectionProps {
+  leaveTypes: LeaveType[];
+}
+
+/** Catalogue des types de congé : création et activation/désactivation. */
+export function LeaveTypesSection({ leaveTypes }: LeaveTypesSectionProps) {
+  const { t } = useTranslation();
+  const ports = useRhPorts();
+  const { mutate } = useSWRConfig();
+  const [open, setOpen] = useState(false);
+  const [form, setForm] = useState({ code: '', name: '', maxLeavesAllowed: '', applicableAfterDays: '', maxContinuousDays: '' });
+  const [error, setError] = useState<string | null>(null);
+
+  const refresh = () => void mutate((key) => Array.isArray(key) && String(key[0]).startsWith('rh/'));
+
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setError(null);
+    try {
+      await ports.commands.createLeaveType({
+        code: form.code,
+        name: form.name,
+        maxLeavesAllowed: form.maxLeavesAllowed ? Number(form.maxLeavesAllowed) : undefined,
+        applicableAfterDays: form.applicableAfterDays ? Number(form.applicableAfterDays) : undefined,
+        maxContinuousDays: form.maxContinuousDays ? Number(form.maxContinuousDays) : undefined,
+      });
+      setForm({ code: '', name: '', maxLeavesAllowed: '', applicableAfterDays: '', maxContinuousDays: '' });
+      setOpen(false);
+      refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    }
+  };
+
+  const toggle = async (leaveType: LeaveType) => {
+    try {
+      await ports.commands.updateLeaveType({ leaveTypeId: leaveType.id, active: !leaveType.active });
+      refresh();
+    } catch {
+      // L'erreur est ignorée : le rechargement SWR réaffiche l'état réel.
+    }
+  };
+
+  return (
+    <Section
+      title={t('rhLeaveTypesTitle')}
+      count={leaveTypes.length}
+      actions={
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogTrigger asChild>
+            <Button type="button" size="sm">{t('rhLeaveTypesNew')}</Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-lg">
+            <form onSubmit={submit}>
+              <DialogHeader>
+                <DialogTitle>{t('rhLeaveTypesNew')}</DialogTitle>
+                <DialogDescription>{t('rhLeaveTypesNewDescription')}</DialogDescription>
+              </DialogHeader>
+              <div className="grid gap-4 py-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <RhField label={t('rhLeaveTypeCode')} htmlFor="lt-code" required>
+                    <Input id="lt-code" value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} required />
+                  </RhField>
+                  <RhField label={t('rhLeaveTypeName')} htmlFor="lt-name" required>
+                    <Input id="lt-name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
+                  </RhField>
+                </div>
+                <div className="grid grid-cols-3 gap-4">
+                  <RhField label={t('rhLeaveTypeMaxLeaves')} htmlFor="lt-max">
+                    <Input id="lt-max" type="number" min="0" step="0.5" value={form.maxLeavesAllowed} onChange={(e) => setForm({ ...form, maxLeavesAllowed: e.target.value })} />
+                  </RhField>
+                  <RhField label={t('rhLeaveTypeApplicableAfter')} htmlFor="lt-after">
+                    <Input id="lt-after" type="number" min="0" value={form.applicableAfterDays} onChange={(e) => setForm({ ...form, applicableAfterDays: e.target.value })} />
+                  </RhField>
+                  <RhField label={t('rhLeaveTypeMaxContinuous')} htmlFor="lt-maxdays">
+                    <Input id="lt-maxdays" type="number" min="0" value={form.maxContinuousDays} onChange={(e) => setForm({ ...form, maxContinuousDays: e.target.value })} />
+                  </RhField>
+                </div>
+                {error ? <p className="text-sm text-destructive">{error}</p> : null}
+              </div>
+              <DialogFooter>
+                <DialogClose asChild>
+                  <Button type="button" variant="outline">{t('rhCommonCancel')}</Button>
+                </DialogClose>
+                <Button type="submit">{t('rhCommonSave')}</Button>
+              </DialogFooter>
+            </form>
+          </DialogContent>
+        </Dialog>
+      }
+    >
+      {leaveTypes.length === 0 ? (
+        <RhEmpty title={t('rhCommonEmpty')} />
+      ) : (
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{t('rhLeaveTypeCode')}</TableHead>
+              <TableHead>{t('rhLeaveTypeName')}</TableHead>
+              <TableHead>{t('rhLeaveTypeMaxLeaves')}</TableHead>
+              <TableHead>{t('rhLeaveTypeApplicableAfter')}</TableHead>
+              <TableHead>{t('rhCommonStatus')}</TableHead>
+              <TableHead>{t('rhCommonActions')}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {leaveTypes.map((leaveType) => (
+              <TableRow key={leaveType.id}>
+                <TableCell className="font-medium">{leaveType.code}</TableCell>
+                <TableCell>{leaveType.name}{leaveType.isLwp ? ` (${t('rhLeaveTypeLwp')})` : ''}</TableCell>
+                <TableCell>{leaveType.maxLeavesAllowed ?? '—'}</TableCell>
+                <TableCell>{leaveType.applicableAfterDays ?? '—'}</TableCell>
+                <TableCell><Badge variant={leaveType.active ? 'secondary' : 'outline'}>{leaveType.active ? t('rhCommonActive') : t('rhMetiersInactive')}</Badge></TableCell>
+                <TableCell>
+                  <Button type="button" size="sm" variant="outline" onClick={() => void toggle(leaveType)}>
+                    {leaveType.active ? t('rhMetiersDeactivate') : t('rhMetiersActivate')}
+                  </Button>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      )}
+    </Section>
+  );
+}

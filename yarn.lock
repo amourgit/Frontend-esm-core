@@ -2699,6 +2699,43 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@egen/esm-rh-app@workspace:packages/apps/esm-rh-app":
+  version: 0.0.0-use.local
+  resolution: "@egen/esm-rh-app@workspace:packages/apps/esm-rh-app"
+  dependencies:
+    "@egen-civitas/esm-config": "npm:^2.0.3"
+    "@egen-civitas/esm-framework": "npm:^9.12.5"
+    "@egen-civitas/esm-matching": "npm:^0.2.2"
+    "@egen-civitas/esm-translations": "npm:^1.0.5"
+    "@egen/core-contracts": "workspace:*"
+    "@egen/ui-kit": "workspace:*"
+    "@vitest/coverage-v8": "npm:^5.1.2"
+    cross-env: "npm:^10.1.0"
+    dayjs: "npm:^1.11.23"
+    happy-dom: "npm:^21.0.4"
+    i18next: "npm:^25.10.10"
+    react: "npm:^18.3.1"
+    react-dom: "npm:^18.3.1"
+    react-i18next: "npm:^16.6.6"
+    react-router-dom: "npm:^6.30.6"
+    single-spa: "npm:^6.0.0"
+    swr: "npm:2.5.1"
+    vite: "npm:^8.4.1"
+    vitest: "npm:^5.1.2"
+  peerDependencies:
+    "@egen-civitas/esm-config": ">=2.0.3"
+    "@egen-civitas/esm-framework": ^9.12.5
+    "@egen-civitas/esm-translations": ">=1.0.5"
+    dayjs: 1.x
+    react: 18.x
+    react-dom: 18.x
+    react-i18next: 16.x
+    react-router-dom: 6.x
+    single-spa: 6.x
+    swr: 2.x
+  languageName: unknown
+  linkType: soft
+
 "@egen/esm-search-app@workspace:packages/apps/esm-search-app":
   version: 0.0.0-use.local
   resolution: "@egen/esm-search-app@workspace:packages/apps/esm-search-app"

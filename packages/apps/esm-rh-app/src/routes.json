@@ -1,0 +1,362 @@
+{
+  "$schema": "https://egen.alpha.vercel.com/routes.schema.json",
+  "pages": [
+    {
+      "component": "root",
+      "route": "rh",
+      "online": true,
+      "region": {
+        "parent": "page.principal",
+        "name": "rh"
+      },
+      "offline": false
+    }
+  ],
+  "extensions": [
+    {
+      "name": "rh-rail",
+      "slot": "shell-rail-left-slot",
+      "component": "railPanel",
+      "online": true,
+      "offline": false,
+      "order": 20,
+      "meta": {
+        "title": "Ressources Humaines",
+        "titleKey": "navRh",
+        "icon": "Users",
+        "order": 20,
+        "global": true
+      }
+    },
+    {
+      "name": "rh-nav-accueil",
+      "slot": "topbar-nav-slot",
+      "component": "navEntry",
+      "online": true,
+      "offline": false,
+      "order": 500,
+      "meta": {
+        "section": "rh",
+        "sectionLabel": "Ressources Humaines",
+        "sectionLabelKey": "navRh",
+        "group": "general",
+        "groupLabel": "Général",
+        "groupLabelKey": "navGroupGeneral",
+        "label": "Accueil",
+        "labelKey": "navHome",
+        "description": "Vue d'ensemble RH",
+        "descriptionKey": "navHomeDesc",
+        "icon": "Home",
+        "route": "rh"
+      }
+    },
+    {
+      "name": "rh-nav-mon-espace",
+      "slot": "topbar-nav-slot",
+      "component": "navEntry",
+      "online": true,
+      "offline": false,
+      "order": 580,
+      "meta": {
+        "section": "rh",
+        "sectionLabel": "Ressources Humaines",
+        "sectionLabelKey": "navRh",
+        "group": "espace",
+        "groupLabel": "Mon espace",
+        "groupLabelKey": "navGroupMySpace",
+        "label": "Ma situation",
+        "labelKey": "navMySituation",
+        "description": "Emplois, affectations et mandats personnels",
+        "descriptionKey": "navMySituationDesc",
+        "icon": "User",
+        "route": "rh/moi"
+      }
+    },
+    {
+      "name": "rh-nav-organisation",
+      "slot": "topbar-nav-slot",
+      "component": "navEntry",
+      "online": true,
+      "offline": false,
+      "order": 505,
+      "meta": {
+        "section": "rh",
+        "sectionLabel": "Ressources Humaines",
+        "sectionLabelKey": "navRh",
+        "group": "organisation",
+        "groupLabel": "Organisation",
+        "groupLabelKey": "navGroupOrganisation",
+        "label": "Organisation",
+        "labelKey": "navOrganisation",
+        "description": "Arbre des dimensions et structures",
+        "descriptionKey": "navOrganisationDesc",
+        "icon": "TreeViewAlt",
+        "route": "rh/organisation"
+      }
+    },
+    {
+      "name": "rh-nav-personnes",
+      "slot": "topbar-nav-slot",
+      "component": "navEntry",
+      "online": true,
+      "offline": false,
+      "order": 520,
+      "meta": {
+        "section": "rh",
+        "sectionLabel": "Ressources Humaines",
+        "sectionLabelKey": "navRh",
+        "group": "personnes",
+        "groupLabel": "Personnes",
+        "groupLabelKey": "navGroupPeople",
+        "label": "Personnes",
+        "labelKey": "navPeople",
+        "description": "Annuaire RH et dossiers personnels",
+        "descriptionKey": "navPeopleDesc",
+        "icon": "Group",
+        "route": "rh/personnes"
+      }
+    },
+    {
+      "name": "rh-nav-emplois",
+      "slot": "topbar-nav-slot",
+      "component": "navEntry",
+      "online": true,
+      "offline": false,
+      "order": 525,
+      "meta": {
+        "section": "rh",
+        "sectionLabel": "Ressources Humaines",
+        "sectionLabelKey": "navRh",
+        "group": "personnes",
+        "groupLabel": "Personnes",
+        "groupLabelKey": "navGroupPeople",
+        "label": "Emplois",
+        "labelKey": "navEmployments",
+        "description": "Contrats et relations employeur",
+        "descriptionKey": "navEmploymentsDesc",
+        "icon": "Briefcase",
+        "route": "rh/emplois"
+      }
+    },
+    {
+      "name": "rh-nav-postes",
+      "slot": "topbar-nav-slot",
+      "component": "navEntry",
+      "online": true,
+      "offline": false,
+      "order": 510,
+      "meta": {
+        "section": "rh",
+        "sectionLabel": "Ressources Humaines",
+        "sectionLabelKey": "navRh",
+        "group": "organisation",
+        "groupLabel": "Organisation",
+        "groupLabelKey": "navGroupOrganisation",
+        "label": "Postes",
+        "labelKey": "navPositions",
+        "description": "Postes, occupants et vacants",
+        "descriptionKey": "navPositionsDesc",
+        "icon": "Table",
+        "route": "rh/postes"
+      }
+    },
+    {
+      "name": "rh-nav-metiers",
+      "slot": "topbar-nav-slot",
+      "component": "navEntry",
+      "online": true,
+      "offline": false,
+      "order": 515,
+      "meta": {
+        "section": "rh",
+        "sectionLabel": "Ressources Humaines",
+        "sectionLabelKey": "navRh",
+        "group": "organisation",
+        "groupLabel": "Organisation",
+        "groupLabelKey": "navGroupOrganisation",
+        "label": "Métiers",
+        "labelKey": "navJobs",
+        "description": "Catalogue des métiers et familles",
+        "descriptionKey": "navJobsDesc",
+        "icon": "List",
+        "route": "rh/metiers"
+      }
+    },
+    {
+      "name": "rh-nav-conges",
+      "slot": "topbar-nav-slot",
+      "component": "navEntry",
+      "online": true,
+      "offline": false,
+      "order": 530,
+      "meta": {
+        "section": "rh",
+        "sectionLabel": "Ressources Humaines",
+        "sectionLabelKey": "navRh",
+        "group": "gestion",
+        "groupLabel": "Gestion RH",
+        "groupLabelKey": "navGroupGestion",
+        "label": "Congés",
+        "labelKey": "navLeaves",
+        "description": "Demandes, soldes et types de congé",
+        "descriptionKey": "navLeavesDesc",
+        "icon": "Calendar",
+        "route": "rh/conges"
+      }
+    },
+    {
+      "name": "rh-nav-equipe",
+      "slot": "topbar-nav-slot",
+      "component": "navEntry",
+      "online": true,
+      "offline": false,
+      "order": 540,
+      "meta": {
+        "section": "rh",
+        "sectionLabel": "Ressources Humaines",
+        "sectionLabelKey": "navRh",
+        "group": "gestion",
+        "groupLabel": "Gestion RH",
+        "groupLabelKey": "navGroupGestion",
+        "label": "Mon équipe",
+        "labelKey": "navMyTeam",
+        "description": "Membres de l'équipe et subordonnés",
+        "descriptionKey": "navMyTeamDesc",
+        "icon": "Users",
+        "route": "rh/equipe"
+      }
+    },
+    {
+      "name": "rh-nav-validations",
+      "slot": "topbar-nav-slot",
+      "component": "navEntry",
+      "online": true,
+      "offline": false,
+      "order": 535,
+      "meta": {
+        "section": "rh",
+        "sectionLabel": "Ressources Humaines",
+        "sectionLabelKey": "navRh",
+        "group": "gestion",
+        "groupLabel": "Gestion RH",
+        "groupLabelKey": "navGroupGestion",
+        "label": "Validations",
+        "labelKey": "navValidations",
+        "description": "Demandes en attente de ma décision",
+        "descriptionKey": "navValidationsDesc",
+        "icon": "FileCheck",
+        "route": "rh/validations"
+      }
+    },
+    {
+      "name": "rh-nav-temps",
+      "slot": "topbar-nav-slot",
+      "component": "navEntry",
+      "online": true,
+      "offline": false,
+      "order": 545,
+      "meta": {
+        "section": "rh",
+        "sectionLabel": "Ressources Humaines",
+        "sectionLabelKey": "navRh",
+        "group": "gestion",
+        "groupLabel": "Gestion RH",
+        "groupLabelKey": "navGroupGestion",
+        "label": "Temps",
+        "labelKey": "navTime",
+        "description": "Pointages, présence et horaires",
+        "descriptionKey": "navTimeDesc",
+        "icon": "CalendarCheck",
+        "route": "rh/temps"
+      }
+    },
+    {
+      "name": "rh-nav-recrutement",
+      "slot": "topbar-nav-slot",
+      "component": "navEntry",
+      "online": true,
+      "offline": false,
+      "order": 550,
+      "meta": {
+        "section": "rh",
+        "sectionLabel": "Ressources Humaines",
+        "sectionLabelKey": "navRh",
+        "group": "gestion",
+        "groupLabel": "Gestion RH",
+        "groupLabelKey": "navGroupGestion",
+        "label": "Recrutement",
+        "labelKey": "navRecruitment",
+        "description": "Offres, candidatures, parcours",
+        "descriptionKey": "navRecruitmentDesc",
+        "icon": "UserPlus",
+        "route": "rh/recrutement"
+      }
+    },
+    {
+      "name": "rh-nav-performance",
+      "slot": "topbar-nav-slot",
+      "component": "navEntry",
+      "online": true,
+      "offline": false,
+      "order": 555,
+      "meta": {
+        "section": "rh",
+        "sectionLabel": "Ressources Humaines",
+        "sectionLabelKey": "navRh",
+        "group": "gestion",
+        "groupLabel": "Gestion RH",
+        "groupLabelKey": "navGroupGestion",
+        "label": "Performance",
+        "labelKey": "navPerformance",
+        "description": "Cycles, objectifs, évaluations, talents",
+        "descriptionKey": "navPerformanceDesc",
+        "icon": "Target",
+        "route": "rh/performance"
+      }
+    },
+    {
+      "name": "rh-nav-backoffice",
+      "slot": "topbar-nav-slot",
+      "component": "navEntry",
+      "online": true,
+      "offline": false,
+      "order": 560,
+      "meta": {
+        "section": "rh",
+        "sectionLabel": "Ressources Humaines",
+        "sectionLabelKey": "navRh",
+        "group": "gestion",
+        "groupLabel": "Gestion RH",
+        "groupLabelKey": "navGroupGestion",
+        "label": "Frais & documents",
+        "labelKey": "navBackoffice",
+        "description": "Notes de frais, documents, relations",
+        "descriptionKey": "navBackofficeDesc",
+        "icon": "Wallet",
+        "route": "rh/backoffice"
+      }
+    },
+    {
+      "name": "rh-nav-rapports",
+      "slot": "topbar-nav-slot",
+      "component": "navEntry",
+      "online": true,
+      "offline": false,
+      "order": 570,
+      "meta": {
+        "section": "rh",
+        "sectionLabel": "Ressources Humaines",
+        "sectionLabelKey": "navRh",
+        "group": "direction",
+        "groupLabel": "Pilotage",
+        "groupLabelKey": "navGroupDirection",
+        "label": "Rapports",
+        "labelKey": "navReports",
+        "description": "Indicateurs et simulation de réorganisation",
+        "descriptionKey": "navReportsDesc",
+        "icon": "BarChart3",
+        "route": "rh/rapports"
+      }
+    }
+  ]
+}
