@@ -1,3 +1,4 @@
+import { ContractTypeName } from '../../shared/contract-types';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import useSWR from 'swr';
@@ -86,7 +87,7 @@ export default function EquipePage() {
                   </TableCell>
                   <TableCell>{member.position.title}</TableCell>
                   <TableCell className="max-w-56 truncate">{data.dimensionNames[member.position.dimensionId] ?? member.position.dimensionId}</TableCell>
-                  <TableCell>{member.employment.contractType}</TableCell>
+                  <TableCell><ContractTypeName code={member.employment.contractType} /></TableCell>
                   <TableCell><Badge variant="outline">{member.kind}</Badge></TableCell>
                   <TableCell><Badge variant={member.employment.status === 'ACTIVE' ? 'secondary' : 'outline'}>{member.employment.status}</Badge></TableCell>
                 </TableRow>

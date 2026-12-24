@@ -43,7 +43,7 @@ export function assertExpenseClaim(claim: Pick<ExpenseClaim, 'amount' | 'label' 
 // Documents — modèles, attestations, échéances
 // -----------------------------------------------------------------------------
 
-export type DocumentKind = 'ATTESTATION' | 'CONTRACT' | 'POLICY' | 'CERTIFICATE' | 'OTHER';
+export type DocumentKind = string;
 
 export interface HrDocument {
   id: string;
@@ -69,7 +69,7 @@ export function assertDocumentDates(issuedAt?: DateOnly, expiresAt?: DateOnly | 
 // Relations — réclamations, discipline, confidentialité
 // -----------------------------------------------------------------------------
 
-export type RelationCaseKind = 'GRIEVANCE' | 'DISCIPLINARY' | 'OTHER';
+export type RelationCaseKind = string;
 export type RelationCaseStatus = 'OPEN' | 'IN_REVIEW' | 'RESOLVED' | 'CLOSED';
 
 export interface RelationCase {

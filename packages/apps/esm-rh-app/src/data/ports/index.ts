@@ -1,3 +1,4 @@
+import type { ReferenceItem, ReferenceList } from '../../domain/references';
 import type { ContractTypeDef } from '../../domain/contract-types';
 import type {
   AccrualMode,
@@ -963,6 +964,8 @@ export interface RhCommands {
   validateRequest(input: ValidateRequestInput): Promise<LeaveRequest>;
   cancelLeaveRequest(input: CancelLeaveRequestInput): Promise<LeaveRequest>;
   createLeaveType(input: CreateLeaveTypeInput): Promise<LeaveType>;
+  listReferences(list: ReferenceList): Promise<ReferenceItem[]>;
+  saveReference(list: ReferenceList, item: ReferenceItem): Promise<ReferenceItem>;
   listContractTypes(): Promise<ContractTypeDef[]>;
   saveContractType(input: ContractTypeDef): Promise<ContractTypeDef>;
   listApprovalCircuits(): Promise<ApprovalCircuit[]>;

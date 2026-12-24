@@ -1,3 +1,5 @@
+import { ReferenceSection } from '../../shared/reference-section.component';
+import { ContractTypeName } from '../../shared/contract-types';
 import { ContractTypesSection } from './contract-types-section.component';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -102,7 +104,7 @@ export default function EmploisPage() {
                     </Link>
                     {employment.positionTitle ? <span className="block text-xs text-muted-foreground">{employment.positionTitle}</span> : null}
                   </TableCell>
-                  <TableCell>{employment.contractType}</TableCell>
+                  <TableCell><ContractTypeName code={employment.contractType} /></TableCell>
                   <TableCell className="max-w-56 truncate">{dimensionName(employment.legalEmployerDimensionId)}</TableCell>
                   <TableCell>{formatDate(employment.startDate)}</TableCell>
                   <TableCell>{formatDate(employment.endDate)}</TableCell>
@@ -115,6 +117,9 @@ export default function EmploisPage() {
         )}
       </Section>
       {access.can('administer', 'rh') ? <ContractTypesSection /> : null}
+      {access.can('administer', 'rh') ? (
+        <ReferenceSection list="departureReason" title={t('rhRefDepartureReasons')} />
+      ) : null}
     </RhPage>
   );
 }

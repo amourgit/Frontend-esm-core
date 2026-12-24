@@ -1,3 +1,4 @@
+import { defaultReferences, type ReferenceItem, type ReferenceList } from '../../domain/references';
 import { DEFAULT_CONTRACT_TYPES, type ContractTypeDef } from '../../domain/contract-types';
 import { advanceStep, buildRequestSteps, selectCircuit, type ApprovalCircuit, type ApprovalScope } from '../../domain/workflow';
 import { addDays, addMonths, compareDateOnly, isDateOnly, isDateOnlyWithin, rangesOverlap, todayDateOnly, type DateOnly } from '../../domain/dates';
@@ -288,6 +289,8 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
     if (!found) throw validation(`Type de contrat inconnu ou inactif : ${code}`);
     return found;
   };
+
+  const references = (list: ReferenceList): ReferenceItem[] => state().references?.[list] ?? defaultReferences(list);
 
   /** Journal d'audit « qui/quoi/quand » — tracé sur les actions sensibles. */
   const audit = (action: string, entityType: string, entityId: string, summary: string): void => {
@@ -1008,6 +1011,21 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       return [...(state().approvalCircuits ?? [])];
     },
 
+    async listReferences(list: ReferenceList): Promise<ReferenceItem[]> {
+      return references(list).map((item) => ({ ...item }));
+    },
+
+    async saveReference(list: ReferenceList, item: ReferenceItem): Promise<ReferenceItem> {
+      assertRequired(item.code, 'code');
+      assertRequired(item.label, 'label');
+      const saved = { ...item, code: item.code.trim().toUpperCase(), label: item.label.trim() };
+      const data = state();
+      data.references = { ...data.references, [list]: [...references(list).filter((i) => i.code !== saved.code), saved] };
+      audit('reference.save', list, saved.code, `Liste ${list} : ${saved.label}`);
+      replace();
+      return saved;
+    },
+
     async listContractTypes(): Promise<ContractTypeDef[]> {
       return contractTypes().map((item) => ({ ...item }));
     },
@@ -1531,6 +1549,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         weeklyHours: input.weeklyHours,
         positionTitle: opening.title,
       };
+      requireContractType(employment.contractType);
       data.employments.push(employment);
       accrueStatutoryLeave(data, employment);
       application.stage = 'HIRED';

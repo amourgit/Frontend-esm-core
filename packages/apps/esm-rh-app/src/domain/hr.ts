@@ -13,7 +13,8 @@ export type RhRole =
 export type PersonStatus = 'ACTIVE' | 'INACTIVE' | 'LEFT';
 export type EmploymentStatus = 'ACTIVE' | 'SUSPENDED' | 'TERMINATED' | 'SCHEDULED';
 /** Motif de départ — alimente le parcours de sortie et le dossier disciplinant le cas échéant. */
-export type DepartureReason = 'RESIGNATION' | 'DISMISSAL' | 'RETIREMENT' | 'END_OF_CONTRACT' | 'MUTUAL_AGREEMENT' | 'OTHER';
+/** Codes des listes paramétrables (`references.ts`). */
+export type DepartureReason = string;
 /** Code d’un type de contrat du référentiel (`contract-types.ts`). */
 export type ContractType = string;
 export type AssignmentKind = 'primary' | 'secondary' | 'interim';

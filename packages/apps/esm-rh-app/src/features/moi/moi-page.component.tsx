@@ -1,3 +1,4 @@
+import { ContractTypeName } from '../../shared/contract-types';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import useSWR from 'swr';
@@ -127,7 +128,7 @@ export default function MoiPage() {
             <TableBody>
               {data.employments.map((employment) => (
                 <TableRow key={employment.id}>
-                  <TableCell>{employment.contractType}</TableCell>
+                  <TableCell><ContractTypeName code={employment.contractType} /></TableCell>
                   <TableCell>{formatDate(employment.startDate)}</TableCell>
                   <TableCell>{formatDate(employment.endDate)}</TableCell>
                   <TableCell>{employment.status}</TableCell>

@@ -1,3 +1,5 @@
+import { ReferenceName, ReferenceOptions } from '../../shared/references';
+import { ReferenceSection } from '../../shared/reference-section.component';
 import { StepHint } from '../../shared/step-hint.component';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -48,8 +50,8 @@ export default function RecordsPage({ domain }: { domain: RecordsDomain }) {
   const subject = access.subject();
   const [expenseForm, setExpenseForm] = useState({ employmentId: '', kind: '', label: '', amount: '', incurredAt: '' });
   const [submitForm, setSubmitForm] = useState<Record<string, string>>({});
-  const [docForm, setDocForm] = useState({ personId: '', kind: 'ATTESTATION' as const, title: '', issuedAt: '' });
-  const [caseForm, setCaseForm] = useState({ personId: '', kind: 'GRIEVANCE' as const, subject: '', confidential: false });
+  const [docForm, setDocForm] = useState({ personId: '', kind: 'ATTESTATION', title: '', issuedAt: '' });
+  const [caseForm, setCaseForm] = useState({ personId: '', kind: 'GRIEVANCE', subject: '', confidential: false });
   const [incidentForm, setIncidentForm] = useState({ employmentId: '', kind: 'ACCIDENT' as WorkIncident['kind'], occurredAt: '', description: '' });
   const [incidentStatus, setIncidentStatus] = useState<Record<string, WorkIncident['status']>>({});
   const [error, setError] = useState<string | null>(null);
@@ -200,10 +202,8 @@ export default function RecordsPage({ domain }: { domain: RecordsDomain }) {
               <NativeSelectOption value="">{t('rhPersonnesTitle')}</NativeSelectOption>
               {personOptions}
             </NativeSelect>
-            <NativeSelect value={docForm.kind} onChange={(e) => setDocForm({ ...docForm, kind: e.target.value as typeof docForm.kind })} aria-label={t('rhDocumentsKind')} wrapperClassName="w-40">
-              {(['ATTESTATION', 'CONTRACT', 'POLICY', 'CERTIFICATE', 'OTHER'] as const).map((kind) => (
-                <NativeSelectOption key={kind} value={kind}>{kind}</NativeSelectOption>
-              ))}
+            <NativeSelect value={docForm.kind} onChange={(e) => setDocForm({ ...docForm, kind: e.target.value })} aria-label={t('rhDocumentsKind')} wrapperClassName="w-40">
+              <ReferenceOptions list="documentKind" />
             </NativeSelect>
             <Input placeholder={t('rhDocumentsTitleField')} value={docForm.title} onChange={(e) => setDocForm({ ...docForm, title: e.target.value })} className="w-56" />
             <Input type="date" value={docForm.issuedAt} onChange={(e) => setDocForm({ ...docForm, issuedAt: e.target.value })} aria-label={t('rhCommonStartDate')} className="w-36" />
@@ -230,7 +230,7 @@ export default function RecordsPage({ domain }: { domain: RecordsDomain }) {
                 <TableRow key={document.id}>
                   <TableCell>{document.personId ? personLabel(document.personId) : '—'}</TableCell>
                   <TableCell className="font-medium">{document.title}</TableCell>
-                  <TableCell><Badge variant="outline">{document.kind}</Badge></TableCell>
+                  <TableCell><Badge variant="outline"><ReferenceName list="documentKind" code={document.kind} /></Badge></TableCell>
                   <TableCell>{document.issuedAt ? formatDate(document.issuedAt) : '—'}</TableCell>
                   <TableCell>{document.reference ?? '—'}</TableCell>
                 </TableRow>
@@ -250,10 +250,8 @@ export default function RecordsPage({ domain }: { domain: RecordsDomain }) {
               <NativeSelectOption value="">{t('rhPersonnesTitle')}</NativeSelectOption>
               {personOptions}
             </NativeSelect>
-            <NativeSelect value={caseForm.kind} onChange={(e) => setCaseForm({ ...caseForm, kind: e.target.value as typeof caseForm.kind })} aria-label={t('rhRelationsKind')} wrapperClassName="w-40">
-              {(['GRIEVANCE', 'DISCIPLINARY', 'OTHER'] as const).map((kind) => (
-                <NativeSelectOption key={kind} value={kind}>{kind}</NativeSelectOption>
-              ))}
+            <NativeSelect value={caseForm.kind} onChange={(e) => setCaseForm({ ...caseForm, kind: e.target.value })} aria-label={t('rhRelationsKind')} wrapperClassName="w-40">
+              <ReferenceOptions list="caseKind" />
             </NativeSelect>
             <Input placeholder={t('rhRelationsSubject')} value={caseForm.subject} onChange={(e) => setCaseForm({ ...caseForm, subject: e.target.value })} className="w-56" />
             <label className="flex items-center gap-2 text-sm">
@@ -286,7 +284,7 @@ export default function RecordsPage({ domain }: { domain: RecordsDomain }) {
                   <TableRow key={relationCase.id}>
                     <TableCell className="font-medium">{personLabel(relationCase.personId)}</TableCell>
                     <TableCell>{relationCase.subject}</TableCell>
-                    <TableCell><Badge variant="outline">{relationCase.kind}</Badge></TableCell>
+                    <TableCell><Badge variant="outline"><ReferenceName list="caseKind" code={relationCase.kind} /></Badge></TableCell>
                     <TableCell><Badge variant={relationCase.status === 'CLOSED' ? 'secondary' : 'outline'}>{relationCase.status}</Badge></TableCell>
                     <TableCell>{relationCase.confidential ? t('rhCommonYes') : '—'}</TableCell>
                     <TableCell>
@@ -381,6 +379,12 @@ export default function RecordsPage({ domain }: { domain: RecordsDomain }) {
       ) : null}
 
       {error ? <p className="text-sm text-destructive">{error}</p> : null}
+      {access.can('administer', 'rh') && domain === 'documents' ? (
+        <ReferenceSection list="documentKind" title={t('rhRefDocumentKinds')} />
+      ) : null}
+      {access.can('administer', 'rh') && domain === 'relations' ? (
+        <ReferenceSection list="caseKind" title={t('rhRefCaseKinds')} />
+      ) : null}
     </RhPage>
   );
 }

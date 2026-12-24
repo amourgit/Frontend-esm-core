@@ -99,12 +99,6 @@
   "rhCongesTitle": "Congés",
   "rhDepartureNoticeEnd": "Fin de préavis",
   "rhDepartureReason": "Motif de départ",
-  "rhDepartureReason_DISMISSAL": "Licenciement",
-  "rhDepartureReason_END_OF_CONTRACT": "Fin de CDD",
-  "rhDepartureReason_MUTUAL_AGREEMENT": "Rupture conventionnelle",
-  "rhDepartureReason_OTHER": "Autre",
-  "rhDepartureReason_RESIGNATION": "Démission",
-  "rhDepartureReason_RETIREMENT": "Retraite",
   "rhDocumentsKind": "Type",
   "rhDocumentsReference": "Référence",
   "rhDocumentsTitle": "Documents RH",
@@ -489,5 +483,8 @@
   "rhContractTypesTitle": "Types de contrat",
   "rhContractTypesMonths": "{{months}} mois maximum",
   "rhContractTypesMax": "Durée maximale (mois)",
-  "rhContractTypesSave": "Enregistrer"
+  "rhContractTypesSave": "Enregistrer",
+  "rhRefDepartureReasons": "Motifs de départ",
+  "rhRefDocumentKinds": "Catégories de documents",
+  "rhRefCaseKinds": "Catégories de dossiers"
 }

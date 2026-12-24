@@ -20,3 +20,8 @@ export function ContractTypeOptions() {
       </NativeSelectOption>
     ));
 }
+
+export function ContractTypeName({ code }: { code: string }) {
+  const { contractTypes } = useContractTypes();
+  return <>{contractTypes.find((type) => type.code === code)?.label ?? code}</>;
+}

@@ -1,4 +1,5 @@
-import { ContractTypeOptions } from '../../shared/contract-types';
+import { ReferenceName, ReferenceOptions } from '../../shared/references';
+import { ContractTypeName, ContractTypeOptions } from '../../shared/contract-types';
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
@@ -357,7 +358,7 @@ export default function PersonDetailPage({ embedded = false }: { embedded?: bool
             {visibleEmployments.map((employment) => (
               <div key={employment.id} className="p-4">
                 <div className="flex flex-wrap items-center gap-2">
-                  <Badge>{employment.contractType}</Badge>
+                  <Badge><ContractTypeName code={employment.contractType} /></Badge>
                   <Badge variant="outline">{employment.status}</Badge>
                   <span className="text-sm text-muted-foreground">
                     {data.dimensionNames[employment.legalEmployerDimensionId] ?? employment.legalEmployerDimensionId}
@@ -382,7 +383,12 @@ export default function PersonDetailPage({ embedded = false }: { embedded?: bool
                   {employment.positionTitle ? `${employment.positionTitle} · ` : ''}
                   {formatDate(employment.startDate)} → {formatDate(employment.endDate)} · {t('rhCommonWeeklyHours')}:{' '}
                   {employment.weeklyHours ?? '—'}
-                  {employment.departureReason ? ` · ${t(`rhDepartureReason_${employment.departureReason}`)}` : ''}
+                  {employment.departureReason ? (
+                    <>
+                      {' · '}
+                      <ReferenceName list="departureReason" code={employment.departureReason} />
+                    </>
+                  ) : null}
                 </p>
 
                 <div className="mt-4">
@@ -615,7 +621,7 @@ export default function PersonDetailPage({ embedded = false }: { embedded?: bool
                   <NativeSelectOption value="">{t('rhCommonChoose')}</NativeSelectOption>
                   {data.employments.map((employment) => (
                     <NativeSelectOption key={employment.id} value={employment.id}>
-                      {employment.contractType} — {formatDate(employment.startDate)}
+                      <ContractTypeName code={employment.contractType} /> — {formatDate(employment.startDate)}
                     </NativeSelectOption>
                   ))}
                 </NativeSelect>
@@ -720,20 +726,7 @@ export default function PersonDetailPage({ embedded = false }: { embedded?: bool
                   value={endReason}
                   onChange={(e) => setEndReason(e.target.value as DepartureReason)}
                 >
-                  {(
-                    [
-                      'RESIGNATION',
-                      'DISMISSAL',
-                      'RETIREMENT',
-                      'END_OF_CONTRACT',
-                      'MUTUAL_AGREEMENT',
-                      'OTHER',
-                    ] as DepartureReason[]
-                  ).map((reason) => (
-                    <NativeSelectOption key={reason} value={reason}>
-                      {t(`rhDepartureReason_${reason}`)}
-                    </NativeSelectOption>
-                  ))}
+                  <ReferenceOptions list="departureReason" />
                 </NativeSelect>
               </RhField>
               <RhField label={t('rhDepartureNoticeEnd')} htmlFor="emp-end-notice">

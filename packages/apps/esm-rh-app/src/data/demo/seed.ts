@@ -1,3 +1,4 @@
+import type { ReferenceItem, ReferenceList } from '../../domain/references';
 import type { ContractTypeDef } from '../../domain/contract-types';
 import type { ApprovalCircuit } from '../../domain/workflow';
 import type { Assignment, Employment, EmploymentAmendment, Job, JobEmployment, JobFunction, Mandate, Person, Position, PositionEmployment } from '../../domain/hr';
@@ -24,6 +25,7 @@ export interface DemoRhData {
   leaveRequests: LeaveRequest[];
   /** Absent des anciens états enregistrés. */
   contractTypes?: ContractTypeDef[];
+  references?: Partial<Record<ReferenceList, ReferenceItem[]>>;
   approvalCircuits?: ApprovalCircuit[];
   holidays: Holiday[];
   shiftTypes: ShiftType[];

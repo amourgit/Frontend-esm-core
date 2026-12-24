@@ -1,3 +1,4 @@
+import { ContractTypeName } from '../../shared/contract-types';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
@@ -296,7 +297,7 @@ export default function PosteDetailPage() {
                       <NativeSelectOption value="">{t('rhCommonChoose')}</NativeSelectOption>
                       {data.employments.items.map((employment) => (
                         <NativeSelectOption key={employment.id} value={employment.id}>
-                          {employmentLabel(employment.id)} — {employment.contractType}
+                          {employmentLabel(employment.id)} — <ContractTypeName code={employment.contractType} />
                         </NativeSelectOption>
                       ))}
                     </NativeSelect>
@@ -480,7 +481,7 @@ export default function PosteDetailPage() {
                   <NativeSelectOption value="">{t('rhCommonChoose')}</NativeSelectOption>
                   {data.employments.items.map((employment) => (
                     <NativeSelectOption key={employment.id} value={employment.id}>
-                      {employmentLabel(employment.id)} — {employment.contractType}
+                      {employmentLabel(employment.id)} — <ContractTypeName code={employment.contractType} />
                     </NativeSelectOption>
                   ))}
                 </NativeSelect>

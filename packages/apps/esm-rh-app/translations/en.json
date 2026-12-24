@@ -99,12 +99,6 @@
   "rhCongesTitle": "Leave",
   "rhDepartureNoticeEnd": "End of notice period",
   "rhDepartureReason": "Departure reason",
-  "rhDepartureReason_DISMISSAL": "Dismissal",
-  "rhDepartureReason_END_OF_CONTRACT": "End of fixed-term",
-  "rhDepartureReason_MUTUAL_AGREEMENT": "Mutual agreement",
-  "rhDepartureReason_OTHER": "Other",
-  "rhDepartureReason_RESIGNATION": "Resignation",
-  "rhDepartureReason_RETIREMENT": "Retirement",
   "rhDocumentsKind": "Kind",
   "rhDocumentsReference": "Reference",
   "rhDocumentsTitle": "HR documents",
@@ -489,5 +483,8 @@
   "rhContractTypesTitle": "Contract types",
   "rhContractTypesMonths": "{{months}} months maximum",
   "rhContractTypesMax": "Maximum duration (months)",
-  "rhContractTypesSave": "Save"
+  "rhContractTypesSave": "Save",
+  "rhRefDepartureReasons": "Departure reasons",
+  "rhRefDocumentKinds": "Document categories",
+  "rhRefCaseKinds": "Case categories"
 }
