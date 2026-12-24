@@ -48,7 +48,7 @@ export const EmployeeCard: React.FC<EmployeeCardProps> = ({ employee, onSelect, 
         playXboxSound('select');
         onSelect(employee);
       }}
-      className="group relative flex flex-col justify-between bg-background hover:bg-muted/50 text-muted-foreground rounded-2xl border border-current shadow-xl transition-all duration-200 cursor-pointer overflow-hidden p-4"
+      className="group relative flex h-full flex-col justify-between bg-transparent text-muted-foreground transition-colors duration-200 cursor-pointer p-4 hover:bg-muted/40"
     >
       {/* Ligne Haute : Bouton QR Code vCard à gauche + Badge Spécial à droite */}
       <div className="flex items-start justify-between w-full mb-2">
@@ -107,7 +107,7 @@ export const EmployeeCard: React.FC<EmployeeCardProps> = ({ employee, onSelect, 
         <p className="text-[11px] font-medium text-muted-foreground line-clamp-1 mt-0.5">{employee.role}</p>
       </div>
 
-      {/* Informations de contact détaillées (Poste fixe, Site/Location, Mobile, Email) */}
+      {/* Informations de contact détaillées (Poste fixe, Dimension, Mobile, Email) */}
       <div className="w-full space-y-1.5 text-xs text-muted-foreground mb-3 pt-2 border-t border-current/15">
         {/* Poste interne fixe */}
         <div className="flex items-center justify-center gap-1.5 text-[11px]">
@@ -115,10 +115,10 @@ export const EmployeeCard: React.FC<EmployeeCardProps> = ({ employee, onSelect, 
           <span className="font-mono text-muted-foreground">{employee.extension}</span>
         </div>
 
-        {/* Site / Localisation (Location) */}
+        {/* Dimension organisationnelle */}
         <div className="flex items-center justify-center gap-1.5 text-[11px] text-primary">
           <MapPin className="w-3 h-3 text-primary shrink-0" />
-          <span className="truncate max-w-[190px]">{employee.site}</span>
+          <span className="truncate max-w-[190px]">{employee.dimension}</span>
         </div>
 
         {/* Téléphone mobile */}

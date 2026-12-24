@@ -181,28 +181,44 @@ interface PopoverProps {
   label: string;
   onClose: () => void;
   children: React.ReactNode;
+  /**
+   * Racine de recherche de l'ancre. Quand plusieurs FilterBar coexistent dans
+   * le même document (apps fractionnées, onglets gardés montés…), une
+   * recherche globale `document.querySelector` peut tomber sur le bouton
+   * d'une AUTRE instance : le popover se positionnerait alors sur un élément
+   * masqué ou hors-champ et semblerait ne pas s'ouvrir. On limite donc la
+   * recherche au sous-arbre de cette instance.
+   */
+  root?: HTMLElement | null;
 }
 
-function Popover({ anchorKey, label, onClose, children }: PopoverProps) {
+function Popover({ anchorKey, label, onClose, children, root }: PopoverProps) {
   const ref = React.useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
   const [anchor, setAnchor] = React.useState<HTMLElement | null>(null);
   const [dark, setDark] = React.useState(false);
   const [pos, setPos] = React.useState<{ top: number; left: number } | null>(null);
+  const rootRef = React.useRef<HTMLElement | null | undefined>(root);
+  rootRef.current = root;
+
+  const findAnchor = React.useCallback(
+    (key: string) => (rootRef.current ?? document).querySelector<HTMLElement>(`[data-fb-anchor="${key}"]`),
+    [],
+  );
 
   React.useLayoutEffect(() => {
-    const el = document.querySelector<HTMLElement>(`[data-fb-anchor="${anchorKey}"]`);
-    setAnchor(el);
+    const el = findAnchor(anchorKey);
+    setAnchor(el ?? null);
     setDark(!!el?.closest('.dark'));
-  }, [anchorKey]);
+  }, [anchorKey, findAnchor]);
 
   const keyRef = React.useRef(anchorKey);
   keyRef.current = anchorKey;
   React.useEffect(
     () => () => {
-      document.querySelector<HTMLElement>(`[data-fb-anchor="${keyRef.current}"]`)?.focus();
+      findAnchor(keyRef.current)?.focus();
     },
-    [],
+    [findAnchor],
   );
 
   React.useLayoutEffect(() => {
@@ -618,6 +634,7 @@ export function FilterBar({
   const reduce = useReducedMotion();
   const [open, setOpen] = React.useState<OpenState>(null);
   const [flashId, setFlashId] = React.useState<string | null>(null);
+  const rootRef = React.useRef<HTMLDivElement>(null);
 
   const itemRefs = React.useRef<(HTMLButtonElement | null)[]>([]);
   const [focusIdx, setFocusIdx] = React.useState(0);
@@ -881,6 +898,7 @@ export function FilterBar({
 
   return (
     <div
+      ref={rootRef}
       role="toolbar"
       aria-label={ariaLabel}
       aria-orientation="horizontal"
@@ -1053,7 +1071,7 @@ export function FilterBar({
       )}
 
       {open && anchorKey && (
-        <Popover anchorKey={anchorKey} label={popoverLabel} onClose={() => setOpen(null)}>
+        <Popover anchorKey={anchorKey} label={popoverLabel} onClose={() => setOpen(null)} root={rootRef.current}>
           {openPopoverContent()}
         </Popover>
       )}

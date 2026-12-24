@@ -34,7 +34,7 @@ const employee: DirectoryEmployee = {
   fullName: 'Awa Ngoma',
   role: 'Ingénieure',
   department: 'Production',
-  site: 'Libreville',
+  dimension: 'Libreville',
   extension: '123',
   phone: '',
   email: 'awa@egen.ga',

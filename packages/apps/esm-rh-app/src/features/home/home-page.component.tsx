@@ -1,8 +1,11 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import useSWR from 'swr';
 import { useNavigate } from 'react-router-dom';
-import { HeroCarousel } from '@egen/ui-kit/components/media/hero-carousel';
+import DuotoneTeamRoster from './hero-user';
+import type { TeamMember } from './hero-user';
+import NavExplorer from './nav-explorer.component';
+import { useDirectory } from '../personnel/data/use-directory';
 import { todayDateOnly } from '../../domain/dates';
 import { useRhAccess, useRhPorts, useRhRole } from '../../shared/rh-data.context';
 import { RhPage } from '../../shared/rh-page.component';
@@ -23,6 +26,22 @@ export default function HomePage() {
   const role = useRhRole();
   const canViewPersons = access.can('view', 'persons');
   const subject = access.subject();
+  const { directory } = useDirectory(canViewPersons);
+
+  // Mur des portraits : les personnes RH projetées par l'annuaire
+  // (nom, rôle, dimension, photo/monogramme, fiche 360°).
+  const rosterMembers = useMemo<TeamMember[]>(
+    () =>
+      (directory?.employees ?? []).map((emp) => ({
+        name: emp.fullName,
+        role: emp.role === '—' ? emp.statusLabel : emp.role,
+        craft: emp.dimension !== '—' ? emp.dimension : emp.role,
+        bio: emp.skills.length > 0 ? emp.skills.slice(0, 3).join(' · ') : emp.statusLabel,
+        photo: emp.avatar,
+        href: `/rh/personnes/${emp.id}`,
+      })),
+    [directory],
+  );
 
   const { data, error, isLoading } = useSWR<Counts>(
     ['rh/home-counts', role, canViewPersons, subject.personId],
@@ -47,9 +66,24 @@ export default function HomePage() {
     },
   );
 
-  if (isLoading) return <RhPage title={t('rhHomeTitle')}><RhLoading /></RhPage>;
-  if (error) return <RhPage title={t('rhHomeTitle')}><RhError error={error} /></RhPage>;
-  if (!data) return <RhPage title={t('rhHomeTitle')}><RhEmpty title={t('rhCommonEmpty')} /></RhPage>;
+  if (isLoading)
+    return (
+      <RhPage title={t('rhHomeTitle')}>
+        <RhLoading />
+      </RhPage>
+    );
+  if (error)
+    return (
+      <RhPage title={t('rhHomeTitle')}>
+        <RhError error={error} />
+      </RhPage>
+    );
+  if (!data)
+    return (
+      <RhPage title={t('rhHomeTitle')}>
+        <RhEmpty title={t('rhCommonEmpty')} />
+      </RhPage>
+    );
 
   const cards = [
     {
@@ -91,18 +125,42 @@ export default function HomePage() {
 
   return (
     <RhPage title={t('rhHomeTitle')}>
-      <HeroCarousel
-        className="h-[30rem] rounded-2xl border border-border"
-        variant="deck"
-        tone="theme"
-        background={false}
-        items={cards.map((card) => ({
-          id: card.key,
-          title: card.value === null ? card.label : String(card.value),
-          description: card.value === null ? t('rhHomeOverviewDescription') : card.label,
-          actions: [{ label: t('rhCommonOpen'), onClick: () => navigate(card.to) }],
-        }))}
+      <DuotoneTeamRoster
+        members={rosterMembers}
+        className="rounded-2xl"
+        preset="cobalt"
+        height="38rem"
+        eyebrow={t('rhHomeRosterEyebrow')}
+        title={t('rhHomeRosterTitle')}
+        intro={t('rhHomeRosterIntro')}
+        cta={{ label: t('rhHomeRosterCta'), href: '/rh/personnes' }}
+        labels={{
+          pause: t('rhRosterPause'),
+          play: t('rhRosterPlay'),
+          team: t('rhRosterTeam'),
+          memberLink: t('rhRosterMemberLink'),
+        }}
+        onMemberSelect={(member) => {
+          if (member.href) navigate(member.href);
+        }}
+        clickFollowsLink={false}
       />
+      <div className="mt-4">
+        <NavExplorer />
+      </div>
+      <div className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(min(100%,12rem),1fr))] gap-3">
+        {cards.map((card) => (
+          <button
+            key={card.key}
+            type="button"
+            onClick={() => navigate(card.to)}
+            className="rounded-2xl border border-border bg-background p-4 text-left shadow-sm transition-colors hover:bg-muted/50"
+          >
+            <p className="text-2xl font-bold text-foreground">{card.value === null ? '—' : card.value}</p>
+            <p className="text-xs text-muted-foreground">{card.label}</p>
+          </button>
+        ))}
+      </div>
     </RhPage>
   );
 }

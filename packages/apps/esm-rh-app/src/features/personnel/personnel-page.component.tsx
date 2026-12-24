@@ -11,9 +11,24 @@ export default function PersonnelPage() {
   const allowed = useRhAccess().can('view', 'persons');
   const { directory, error, isLoading, refresh } = useDirectory(allowed);
 
-  if (!allowed) return <RhPage title={t('navPeople')}><RhForbidden /></RhPage>;
-  if (error) return <RhPage title={t('navPeople')}><RhError error={error} /></RhPage>;
-  if (isLoading || !directory) return <RhPage title={t('navPeople')}><RhLoading /></RhPage>;
+  if (!allowed)
+    return (
+      <RhPage title={t('navPeople')}>
+        <RhForbidden />
+      </RhPage>
+    );
+  if (error)
+    return (
+      <RhPage title={t('navPeople')}>
+        <RhError error={error} />
+      </RhPage>
+    );
+  if (isLoading || !directory)
+    return (
+      <RhPage title={t('navPeople')}>
+        <RhLoading />
+      </RhPage>
+    );
 
-  return <PersonnelDirectory employees={directory.employees} sites={directory.sites} onRefresh={refresh} />;
+  return <PersonnelDirectory employees={directory.employees} dimensions={directory.dimensions} onRefresh={refresh} />;
 }

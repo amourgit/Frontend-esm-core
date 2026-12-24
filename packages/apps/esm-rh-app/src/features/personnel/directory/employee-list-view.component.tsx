@@ -30,7 +30,7 @@ export const EmployeeListView: React.FC<EmployeeListViewProps> = ({ employees, o
         imageAlt: emp.fullName,
         name: emp.fullName,
         role: emp.role,
-        site: emp.site,
+        dimension: emp.dimension,
         extension: emp.extension,
         phone: emp.phone,
         email: emp.email,
@@ -86,8 +86,8 @@ export const EmployeeListView: React.FC<EmployeeListViewProps> = ({ employees, o
           },
           { key: 'role', header: 'Fonction / Titre', width: '20%' },
           {
-            key: 'site',
-            header: 'Site',
+            key: 'dimension',
+            header: 'Dimension',
             width: '14%',
             render: (value) => (
               <span className="flex items-center gap-1.5 normal-case">

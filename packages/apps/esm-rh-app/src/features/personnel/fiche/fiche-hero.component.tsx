@@ -74,10 +74,10 @@ export function FicheHero({ employee, onPrevEmployee, onNextEmployee }: FicheHer
             <span className="font-mono">
               {t('rhFicheStaffId')} <strong className="font-semibold text-foreground">{employee.extension}</strong>
             </span>
-            {employee.site !== '—' ? (
+            {employee.dimension !== '—' ? (
               <>
                 <span className="text-border">•</span>
-                <span>{employee.site}</span>
+                <span>{employee.dimension}</span>
               </>
             ) : null}
           </div>

@@ -97,6 +97,12 @@ export function createSeedData(): DemoRhData {
   const comSci = demoDimensionId('COM-SCI');
   const dirRh = demoDimensionId('DIR-RH');
   const srvPers = demoDimensionId('SRV-PERS');
+  const facDroit = demoDimensionId('FAC-DROIT');
+  const l3gl = demoDimensionId('L3-GL');
+  const srvAncien = demoDimensionId('SRV-ANCIEN');
+  const dirTech = demoDimensionId('DIR-TECH');
+  const srvDev = demoDimensionId('SRV-DEV');
+  const labIa = demoDimensionId('LAB-IA');
 
   const persons: Person[] = [
     {
@@ -182,6 +188,14 @@ export function createSeedData(): DemoRhData {
       level: 'Agent',
       active: true,
     },
+    {
+      id: 'job-informatique',
+      code: 'INFO',
+      name: 'Informatique',
+      family: 'Support',
+      level: 'Agent',
+      active: true,
+    },
   ];
 
   // Référentiel professionnel (ajustement.md) : Emplois/fonctions + liens N:N.
@@ -219,6 +233,13 @@ export function createSeedData(): DemoRhData {
       code: 'FN-ADM',
       name: 'Administration générale',
       description: 'Support administratif transversal.',
+      active: true,
+    },
+    {
+      id: 'fn-informatique',
+      code: 'FN-INFO',
+      name: 'Informatique',
+      description: 'Développement, administration systèmes et support numérique.',
       active: true,
     },
   ];
@@ -260,6 +281,13 @@ export function createSeedData(): DemoRhData {
       validTo: null,
     },
     { id: 'jobemp-dir', jobId: 'job-direction', functionId: 'fn-direction', validFrom: '2024-09-01', validTo: null },
+    {
+      id: 'jobemp-info',
+      jobId: 'job-informatique',
+      functionId: 'fn-informatique',
+      validFrom: '2024-09-01',
+      validTo: null,
+    },
   ];
 
   const positionEmployments: PositionEmployment[] = [
@@ -486,6 +514,56 @@ export function createSeedData(): DemoRhData {
       endDate: null,
       status: 'ACTIVE',
     },
+    {
+      id: 'mandate-madeleine-com-sci',
+      employmentId: 'employment-madeleine-renombo',
+      dimensionId: comSci,
+      type: 'president',
+      title: 'Présidente de la commission scientifique',
+      startDate: '2020-09-01',
+      endDate: null,
+      status: 'ACTIVE',
+    },
+    {
+      id: 'mandate-paul-srv-pers',
+      employmentId: 'employment-paul-ekoue',
+      dimensionId: srvPers,
+      type: 'member',
+      title: 'Membre du service du personnel',
+      startDate: '2018-01-15',
+      endDate: null,
+      status: 'ACTIVE',
+    },
+    {
+      id: 'mandate-serge-lab-ia',
+      employmentId: 'employment-serge-nkoghe',
+      dimensionId: labIa,
+      type: 'member',
+      title: 'Membre du laboratoire IA',
+      startDate: '2022-09-01',
+      endDate: null,
+      status: 'ACTIVE',
+    },
+    {
+      id: 'mandate-hyacinthe-l3gl',
+      employmentId: 'employment-hyacinthe-muele',
+      dimensionId: l3gl,
+      type: 'responsible',
+      title: 'Responsable pédagogique L3 GL',
+      startDate: '2021-09-01',
+      endDate: null,
+      status: 'ACTIVE',
+    },
+    {
+      id: 'mandate-bertrand-com-sci',
+      employmentId: 'employment-bertrand-avega',
+      dimensionId: comSci,
+      type: 'member',
+      title: 'Membre de la commission scientifique',
+      startDate: '2021-09-01',
+      endDate: null,
+      status: 'ACTIVE',
+    },
   ];
 
   const leaveTypes: LeaveType[] = [
@@ -582,6 +660,75 @@ export function createSeedData(): DemoRhData {
       approverEmploymentId: DEMO_EMPLOYMENT_MME_N,
       createdAt: '2025-07-10',
     },
+    {
+      id: 'leave-request-junior-aout',
+      employmentId: 'employment-junior-obiang',
+      leaveTypeId: 'leave-type-conges-payes',
+      fromDate: '2026-08-10',
+      toDate: '2026-08-14',
+      halfDay: false,
+      totalDays: 5,
+      reason: 'Congés annuels',
+      status: 'APPROVED',
+      approverEmploymentId: DEMO_EMPLOYMENT_MME_N,
+      createdAt: '2026-07-20',
+      decidedAt: '2026-07-22',
+    },
+    {
+      id: 'leave-request-clarisse-decembre',
+      employmentId: 'employment-clarisse-mayouba',
+      leaveTypeId: 'leave-type-conges-payes',
+      fromDate: '2026-12-20',
+      toDate: '2026-12-31',
+      halfDay: false,
+      totalDays: 8,
+      reason: 'Fêtes de fin d’année',
+      status: 'APPROVED',
+      approverEmploymentId: 'employment-hyacinthe-muele',
+      createdAt: '2026-11-15',
+      decidedAt: '2026-11-18',
+    },
+    {
+      id: 'leave-request-landry-juillet',
+      employmentId: 'employment-landry-ondo',
+      leaveTypeId: 'leave-type-conges-payes',
+      fromDate: '2026-07-06',
+      toDate: '2026-07-10',
+      halfDay: false,
+      totalDays: 5,
+      reason: 'Congés d’été en famille',
+      status: 'REJECTED',
+      approverEmploymentId: DEMO_EMPLOYMENT_ALI,
+      decisionComment: 'Effectif insuffisant sur la période de clôture',
+      createdAt: '2026-06-20',
+      decidedAt: '2026-06-24',
+    },
+    {
+      id: 'leave-request-brice-decembre',
+      employmentId: 'employment-brice-minko',
+      leaveTypeId: 'leave-type-conges-payes',
+      fromDate: '2026-12-14',
+      toDate: '2026-12-18',
+      halfDay: false,
+      totalDays: 5,
+      reason: 'Congés de fin d’année',
+      status: 'PENDING',
+      approverEmploymentId: DEMO_EMPLOYMENT_ALI,
+      createdAt: '2026-12-10',
+    },
+    {
+      id: 'leave-request-ornella-fin-annee',
+      employmentId: 'employment-ornella-biyoghe',
+      leaveTypeId: 'leave-type-conges-payes',
+      fromDate: '2026-12-28',
+      toDate: '2026-12-31',
+      halfDay: false,
+      totalDays: 4,
+      reason: 'Pont de fin d’année',
+      status: 'PENDING',
+      approverEmploymentId: DEMO_EMPLOYMENT_ALI,
+      createdAt: '2026-12-15',
+    },
   ];
 
   const shiftTypes: ShiftType[] = [
@@ -631,14 +778,20 @@ export function createSeedData(): DemoRhData {
     { id: 'checkin-ali-1-out', employmentId: DEMO_EMPLOYMENT_ALI, logType: 'OUT', at: '2025-03-03T17:05' },
     { id: 'checkin-ali-2-in', employmentId: DEMO_EMPLOYMENT_ALI, logType: 'IN', at: '2025-03-04T09:10' },
     { id: 'checkin-ali-2-out', employmentId: DEMO_EMPLOYMENT_ALI, logType: 'OUT', at: '2025-03-04T16:40' },
+    { id: 'checkin-serge-1-in', employmentId: 'employment-serge-nkoghe', logType: 'IN', at: '2026-12-23T08:15' },
+    { id: 'checkin-serge-1-out', employmentId: 'employment-serge-nkoghe', logType: 'OUT', at: '2026-12-23T17:02' },
+    { id: 'checkin-landry-1-in', employmentId: 'employment-landry-ondo', logType: 'IN', at: '2026-12-23T08:40' },
+    { id: 'checkin-landry-1-out', employmentId: 'employment-landry-ondo', logType: 'OUT', at: '2026-12-23T17:10' },
+    { id: 'checkin-gael-1-in', employmentId: 'employment-gael-nziengui', logType: 'IN', at: '2026-12-23T09:05' },
+    { id: 'checkin-gael-1-out', employmentId: 'employment-gael-nziengui', logType: 'OUT', at: '2026-12-23T18:30' },
   ];
 
   const openings: JobOpening[] = [
     {
       id: 'opening-ens-info',
       code: 'OFF-2025-001',
-      title: 'Enseignant-chercheur — Informatique',
-      positionId: 'position-enseignant-info',
+      title: 'Enseignant-chercheur — Génie Logiciel',
+      positionId: 'position-enseignant-fil-gl',
       openings: 1,
       targetStartDate: '2025-09-01',
       status: 'OPEN',
@@ -646,8 +799,8 @@ export function createSeedData(): DemoRhData {
     {
       id: 'opening-gest-rh',
       code: 'OFF-2025-002',
-      title: 'Gestionnaire RH',
-      positionId: 'position-gestionnaire-rh',
+      title: 'Agent du personnel',
+      positionId: 'position-agent-personnel-3',
       openings: 1,
       targetStartDate: '2025-10-01',
       status: 'OPEN',
@@ -694,6 +847,30 @@ export function createSeedData(): DemoRhData {
       dueDate: '2023-02-15',
       status: 'TODO',
     },
+    {
+      id: 'journey-ornella-1',
+      employmentId: 'employment-ornella-biyoghe',
+      kind: 'ONBOARDING',
+      title: 'Signature du contrat de travail',
+      dueDate: '2024-01-31',
+      status: 'DONE',
+    },
+    {
+      id: 'journey-ornella-2',
+      employmentId: 'employment-ornella-biyoghe',
+      kind: 'ONBOARDING',
+      title: 'Formation aux outils RH',
+      dueDate: '2024-03-15',
+      status: 'DONE',
+    },
+    {
+      id: 'journey-naomi-1',
+      employmentId: 'employment-naomi-ebot',
+      kind: 'ONBOARDING',
+      title: 'Accueil et remise du matériel',
+      dueDate: '2025-09-30',
+      status: 'TODO',
+    },
   ];
 
   const reviewCycles: ReviewCycle[] = [
@@ -703,6 +880,14 @@ export function createSeedData(): DemoRhData {
       name: 'Évaluation annuelle 2025',
       startDate: '2025-01-01',
       endDate: '2025-12-31',
+      status: 'OPEN',
+    },
+    {
+      id: 'cycle-2026',
+      code: 'CYC-2026',
+      name: 'Évaluation annuelle 2026',
+      startDate: '2026-01-01',
+      endDate: '2026-12-31',
       status: 'OPEN',
     },
   ];
@@ -718,6 +903,36 @@ export function createSeedData(): DemoRhData {
       progress: 50,
       status: 'IN_PROGRESS',
     },
+    {
+      id: 'objective-serge-1',
+      cycleId: 'cycle-2026',
+      employmentId: 'employment-serge-nkoghe',
+      assignmentId: 'assignment-extra-1',
+      title: 'Encadrer deux stagaires du master IA',
+      target: '2 rapports de stage validés',
+      progress: 40,
+      status: 'IN_PROGRESS',
+    },
+    {
+      id: 'objective-landry-1',
+      cycleId: 'cycle-2026',
+      employmentId: 'employment-landry-ondo',
+      assignmentId: 'assignment-extra-14',
+      title: 'Dématérialiser les dossiers du service',
+      target: '100 % des dossiers indexés',
+      progress: 65,
+      status: 'IN_PROGRESS',
+    },
+    {
+      id: 'objective-paulk-1',
+      cycleId: 'cycle-2026',
+      employmentId: 'employment-paul-ekoue',
+      assignmentId: 'assignment-extra-11',
+      title: 'Déployer le plan GPEC 2026-2028',
+      target: 'Cartographie des besoins validée',
+      progress: 30,
+      status: 'IN_PROGRESS',
+    },
   ];
 
   const evaluations: Evaluation[] = [
@@ -729,11 +944,29 @@ export function createSeedData(): DemoRhData {
       strengths: 'Rigueur, ponctualité',
       status: 'SUBMITTED',
     },
+    {
+      id: 'evaluation-landry-1',
+      cycleId: 'cycle-2025',
+      employmentId: 'employment-landry-ondo',
+      rating: 5,
+      strengths: 'Organisation, réactivité',
+      status: 'SUBMITTED',
+    },
+    {
+      id: 'evaluation-brice-1',
+      cycleId: 'cycle-2025',
+      employmentId: 'employment-brice-minko',
+      rating: 3,
+      strengths: 'Ponctualité',
+      status: 'DRAFT',
+    },
   ];
 
   const skills: Skill[] = [
     { id: 'skill-mme-n-1', personId: DEMO_PERSON_MME_N, name: 'Mathématiques', level: 5 },
+    { id: 'skill-mme-n-2', personId: DEMO_PERSON_MME_N, name: 'Encadrement de la recherche', level: 5 },
     { id: 'skill-ali-1', personId: DEMO_PERSON_ALI, name: 'Gestion administrative', level: 3 },
+    { id: 'skill-ali-2', personId: DEMO_PERSON_ALI, name: 'Logiciels RH', level: 4 },
   ];
 
   const certifications: Certification[] = [
@@ -760,6 +993,18 @@ export function createSeedData(): DemoRhData {
       status: 'SUBMITTED',
       approverEmploymentId: DEMO_EMPLOYMENT_MME_N,
     },
+    {
+      id: 'expense-gael-1',
+      employmentId: 'employment-gael-nziengui',
+      assignmentId: 'assignment-extra-23',
+      kind: 'mission',
+      label: 'Déplacement salon professionnel SI',
+      amount: 120000,
+      currency: 'XAF',
+      incurredAt: '2026-10-20',
+      status: 'SUBMITTED',
+      approverEmploymentId: DEMO_EMPLOYMENT_MME_N,
+    },
   ];
 
   const hrDocuments: HrDocument[] = [
@@ -771,6 +1016,26 @@ export function createSeedData(): DemoRhData {
       title: 'Attestation de travail',
       reference: 'ATT-2025-014',
       issuedAt: '2025-01-10',
+      expiresAt: null,
+    },
+    {
+      id: 'doc-paul-1',
+      personId: 'person-paul-ekoue',
+      employmentId: 'employment-paul-ekoue',
+      kind: 'ATTESTATION',
+      title: 'Attestation de travail',
+      reference: 'ATT-2026-003',
+      issuedAt: '2026-02-10',
+      expiresAt: null,
+    },
+    {
+      id: 'doc-madeleine-1',
+      personId: 'person-madeleine-renombo',
+      employmentId: 'employment-madeleine-renombo',
+      kind: 'DIPLOMA',
+      title: 'Diplôme d’État — Droit public',
+      reference: 'DIP-1998-117',
+      issuedAt: '1998-07-01',
       expiresAt: null,
     },
   ];
@@ -785,6 +1050,15 @@ export function createSeedData(): DemoRhData {
       confidential: false,
       createdAt: '2025-02-20',
     },
+    {
+      id: 'case-ornella-1',
+      personId: 'person-ornella-biyoghe',
+      kind: 'GRIEVANCE',
+      subject: 'Charge de travail en période d’intégration',
+      status: 'IN_REVIEW',
+      confidential: true,
+      createdAt: '2026-11-05',
+    },
   ];
 
   const workIncidents: WorkIncident[] = [
@@ -798,6 +1072,15 @@ export function createSeedData(): DemoRhData {
       status: 'CLOSED',
       cnssDeclaredAt: '2025-03-06',
     },
+    {
+      id: 'incident-esther-1',
+      employmentId: 'employment-esther-mba',
+      kind: 'OCCUPATIONAL_DISEASE',
+      occurredAt: '2026-09-14',
+      description: 'Fatigue oculaire liée au travail sur écran prolongé',
+      declarationDueAt: '2026-09-16',
+      status: 'UNDER_INVESTIGATION',
+    },
   ];
 
   const employmentAmendments: EmploymentAmendment[] = [
@@ -809,6 +1092,24 @@ export function createSeedData(): DemoRhData {
       newValue: '40',
       reason: 'Passage à temps plein',
       effectiveDate: '2024-06-01',
+    },
+    {
+      id: 'amendment-ornella-1',
+      employmentId: 'employment-ornella-biyoghe',
+      field: 'weeklyHours',
+      previousValue: '24',
+      newValue: '35',
+      reason: 'Passage à 80 % après période d’essai',
+      effectiveDate: '2025-06-01',
+    },
+    {
+      id: 'amendment-naomi-1',
+      employmentId: 'employment-naomi-ebot',
+      field: 'positionTitle',
+      previousValue: 'Agent d’accueil',
+      newValue: 'Agent d’accueil et standard',
+      reason: 'Évolution de poste après six mois',
+      effectiveDate: '2026-03-01',
     },
   ];
 
@@ -833,6 +1134,24 @@ export function createSeedData(): DemoRhData {
       entityId: DEMO_PERSON_MME_N,
       summary: 'Mise à jour du dossier personne',
     },
+    {
+      id: 'audit-seed-2',
+      at: '2026-12-15T14:30',
+      actorEmploymentId: DEMO_EMPLOYMENT_ALI,
+      action: 'leave.request.create',
+      entityType: 'leaveRequest',
+      entityId: 'leave-request-ornella-fin-annee',
+      summary: 'Création d’une demande de congés',
+    },
+    {
+      id: 'audit-seed-3',
+      at: '2026-12-20T09:05',
+      actorEmploymentId: DEMO_EMPLOYMENT_MME_N,
+      action: 'position.assign',
+      entityType: 'assignment',
+      entityId: 'assignment-extra-15',
+      summary: 'Affectation de Hyacinthe Mouele au poste de chef de département Info',
+    },
   ];
 
   const attendanceRequests: AttendanceRequest[] = [
@@ -842,6 +1161,17 @@ export function createSeedData(): DemoRhData {
       date: '2025-04-02',
       kind: 'CORRECTION',
       note: 'Oubli du pointage de sortie',
+      status: 'PENDING',
+      approverEmploymentId: DEMO_EMPLOYMENT_MME_N,
+      approverVia: 'supervision',
+      approverChain: ['POS-CHEF-DEPT'],
+    },
+    {
+      id: 'attendance-request-junior-1',
+      employmentId: 'employment-junior-obiang',
+      date: '2026-12-22',
+      kind: 'CORRECTION',
+      note: 'Pointage d’entrée oublié (télétravail)',
       status: 'PENDING',
       approverEmploymentId: DEMO_EMPLOYMENT_MME_N,
       approverVia: 'supervision',
@@ -864,24 +1194,646 @@ export function createSeedData(): DemoRhData {
       approverChain: ['POS-CHEF-DEPT'],
       createdAt: '2025-04-04',
     },
+    {
+      id: 'overtime-request-esther-1',
+      employmentId: 'employment-esther-mba',
+      date: '2026-12-19',
+      minutes: 180,
+      period: 'WEEKEND',
+      rate: 0.5,
+      reason: 'Soutenance de master co-encadrée',
+      status: 'PENDING',
+      approverEmploymentId: 'employment-madeleine-renombo',
+      approverVia: 'supervision',
+      approverChain: ['POS-DOYEN-SCI'],
+      createdAt: '2026-12-18',
+    },
   ];
 
+  // ──────────────────────────────────────────────────────────────────────────
+  // Effectif complémentaire : 24 recrutements couvrant toute l'organisation.
+  // Table-driven : chaque ligne produit Person + Employment + Affectation
+  // (primaire, 1 ETP) + allocation CP + compétences. Un poste = un occupant.
+  // ──────────────────────────────────────────────────────────────────────────
+
+  // Postes supplémentaires (chacun avec son emploi principal associé).
+  const extraPositionSpecs: Array<{
+    id: string;
+    code: string;
+    title: string;
+    jobId: string;
+    dimensionId: string;
+    reportsToPositionId: string | null;
+    functionId: string;
+  }> = [
+    // Enseignants-chercheurs
+    {
+      id: 'position-ens-info-2',
+      code: 'ENS-INFO-2',
+      title: 'Enseignant-chercheur — Informatique',
+      jobId: 'job-enseignant-chercheur',
+      dimensionId: depInfo,
+      reportsToPositionId: 'position-chef-dep-info',
+      functionId: 'fn-enseignant-chercheur',
+    },
+    {
+      id: 'position-ens-info-3',
+      code: 'ENS-INFO-3',
+      title: 'Enseignant-chercheur — Informatique',
+      jobId: 'job-enseignant-chercheur',
+      dimensionId: depInfo,
+      reportsToPositionId: 'position-chef-dep-info',
+      functionId: 'fn-enseignant-chercheur',
+    },
+    {
+      id: 'position-ens-math-1',
+      code: 'ENS-MATH-1',
+      title: 'Enseignant-chercheur — Mathématiques',
+      jobId: 'job-enseignant-chercheur',
+      dimensionId: depMath,
+      reportsToPositionId: 'position-chef-dep-math',
+      functionId: 'fn-enseignant-chercheur',
+    },
+    {
+      id: 'position-ens-math-2',
+      code: 'ENS-MATH-2',
+      title: 'Enseignant-chercheur — Mathématiques',
+      jobId: 'job-enseignant-chercheur',
+      dimensionId: depMath,
+      reportsToPositionId: 'position-chef-dep-math',
+      functionId: 'fn-enseignant-chercheur',
+    },
+    {
+      id: 'position-ens-math-3',
+      code: 'ENS-MATH-3',
+      title: 'Enseignant-chercheur — Mathématiques',
+      jobId: 'job-enseignant-chercheur',
+      dimensionId: depMath,
+      reportsToPositionId: 'position-chef-dep-math',
+      functionId: 'fn-enseignant-chercheur',
+    },
+    {
+      id: 'position-ens-fil-1',
+      code: 'ENS-FIL-1',
+      title: 'Enseignant-chercheur — Génie Logiciel',
+      jobId: 'job-enseignant-chercheur',
+      dimensionId: filGl,
+      reportsToPositionId: 'position-chef-dep-info',
+      functionId: 'fn-enseignant-chercheur',
+    },
+    {
+      id: 'position-ens-droit-1',
+      code: 'ENS-DROIT-1',
+      title: 'Enseignant-chercheur — Droit',
+      jobId: 'job-enseignant-chercheur',
+      dimensionId: facDroit,
+      reportsToPositionId: 'position-chef-pole-droit',
+      functionId: 'fn-enseignant-chercheur',
+    },
+    {
+      id: 'position-ens-droit-2',
+      code: 'ENS-DROIT-2',
+      title: 'Enseignant-chercheur — Droit',
+      jobId: 'job-enseignant-chercheur',
+      dimensionId: facDroit,
+      reportsToPositionId: 'position-chef-pole-droit',
+      functionId: 'fn-enseignant-chercheur',
+    },
+    {
+      id: 'position-ens-sci-1',
+      code: 'ENS-SCI-1',
+      title: 'Enseignant-chercheur — Sciences',
+      jobId: 'job-enseignant-chercheur',
+      dimensionId: facSci,
+      reportsToPositionId: 'position-doyen-sciences',
+      functionId: 'fn-enseignant-chercheur',
+    },
+    {
+      id: 'position-ens-sci-2',
+      code: 'ENS-SCI-2',
+      title: 'Enseignant-chercheur — Sciences',
+      jobId: 'job-enseignant-chercheur',
+      dimensionId: facSci,
+      reportsToPositionId: 'position-doyen-sciences',
+      functionId: 'fn-enseignant-chercheur',
+    },
+    // Direction & pédagogie
+    {
+      id: 'position-doyen-droit',
+      code: 'DOYEN-DROIT',
+      title: 'Doyen de la Faculté de Droit',
+      jobId: 'job-direction',
+      dimensionId: facDroit,
+      reportsToPositionId: null,
+      functionId: 'fn-direction',
+    },
+    {
+      id: 'position-chef-pole-droit',
+      code: 'CHEF-DROIT',
+      title: 'Chef de pôle — Droit',
+      jobId: 'job-responsable-departement',
+      dimensionId: facDroit,
+      reportsToPositionId: 'position-doyen-droit',
+      functionId: 'fn-responsable-dept',
+    },
+    {
+      id: 'position-resp-pedagogique',
+      code: 'RESP-PED-L3',
+      title: 'Responsable pédagogique — Licence 3 GL',
+      jobId: 'job-responsable-departement',
+      dimensionId: l3gl,
+      reportsToPositionId: 'position-chef-dep-info',
+      functionId: 'fn-responsable-dept',
+    },
+    // RH & administration
+    {
+      id: 'position-gest-rh-2',
+      code: 'GEST-RH-2',
+      title: 'Gestionnaire RH adjoint',
+      jobId: 'job-administration',
+      dimensionId: srvPers,
+      reportsToPositionId: 'position-dir-rh',
+      functionId: 'fn-gestionnaire-rh',
+    },
+    {
+      id: 'position-charge-etudes-rh',
+      code: 'CHARGE-ETU-RH',
+      title: 'Chargé d’études RH',
+      jobId: 'job-administration',
+      dimensionId: srvPers,
+      reportsToPositionId: 'position-dir-rh',
+      functionId: 'fn-gestionnaire-rh',
+    },
+    {
+      id: 'position-agent-personnel-1',
+      code: 'AGT-PERS-1',
+      title: 'Agent du personnel',
+      jobId: 'job-administration',
+      dimensionId: srvPers,
+      reportsToPositionId: 'position-gestionnaire-rh',
+      functionId: 'fn-administration',
+    },
+    {
+      id: 'position-agent-personnel-2',
+      code: 'AGT-PERS-2',
+      title: 'Agent du personnel',
+      jobId: 'job-administration',
+      dimensionId: srvPers,
+      reportsToPositionId: 'position-gestionnaire-rh',
+      functionId: 'fn-administration',
+    },
+    // Poste laissé vacant : cible de l’offre OFF-2025-002.
+    {
+      id: 'position-agent-personnel-3',
+      code: 'AGT-PERS-3',
+      title: 'Agent du personnel',
+      jobId: 'job-administration',
+      dimensionId: srvPers,
+      reportsToPositionId: 'position-gestionnaire-rh',
+      functionId: 'fn-administration',
+    },
+    {
+      id: 'position-archiviste',
+      code: 'ARCHIVISTE',
+      title: 'Archiviste',
+      jobId: 'job-administration',
+      dimensionId: srvAncien,
+      reportsToPositionId: 'position-dir-rh',
+      functionId: 'fn-administration',
+    },
+    {
+      id: 'position-assistant-dir-rh',
+      code: 'ASSIST-DIR-RH',
+      title: 'Assistant de direction RH',
+      jobId: 'job-administration',
+      dimensionId: dirRh,
+      reportsToPositionId: 'position-dir-rh',
+      functionId: 'fn-administration',
+    },
+    {
+      id: 'position-accueil',
+      code: 'ACCUEIL',
+      title: 'Agent d’accueil',
+      jobId: 'job-administration',
+      dimensionId: srvPers,
+      reportsToPositionId: 'position-gestionnaire-rh',
+      functionId: 'fn-administration',
+    },
+    // Informatique
+    {
+      id: 'position-dev-fullstack',
+      code: 'DEV-FULL',
+      title: 'Développeur Fullstack',
+      jobId: 'job-informatique',
+      dimensionId: srvDev,
+      reportsToPositionId: null,
+      functionId: 'fn-informatique',
+    },
+    {
+      id: 'position-admin-systeme',
+      code: 'ADMIN-SYS',
+      title: 'Administrateur système',
+      jobId: 'job-informatique',
+      dimensionId: dirTech,
+      reportsToPositionId: null,
+      functionId: 'fn-informatique',
+    },
+  ];
+
+  const extraPositions: Position[] = extraPositionSpecs.map((spec) => ({
+    id: spec.id,
+    code: spec.code,
+    title: spec.title,
+    jobId: spec.jobId,
+    dimensionId: spec.dimensionId,
+    reportsToPositionId: spec.reportsToPositionId,
+    validFrom: '2024-09-01',
+    validTo: null,
+  }));
+
+  const extraPositionEmployments: PositionEmployment[] = extraPositionSpecs.map((spec, index) => ({
+    id: `posemp-extra-${index + 1}`,
+    positionId: spec.id,
+    functionId: spec.functionId,
+    primary: true,
+    validFrom: '2024-09-01',
+    validTo: null,
+  }));
+
+  // Recrutements : l'ordre de la table fixe les matricules RH-0003…RH-0026
+  // et les identifiants `employment-<slug>` / `assignment-extra-<n>`.
+  const extraHires: Array<{
+    personId: string;
+    firstName: string;
+    lastName: string;
+    gender: 'F' | 'M';
+    hireDate: string;
+    endDate?: string | null;
+    weeklyHours?: number;
+    positionId: string;
+    contractType: string;
+    managerEmploymentId?: string;
+  }> = [
+    // Enseignants-chercheurs
+    {
+      personId: 'person-serge-nkoghe',
+      firstName: 'Serge',
+      lastName: 'Nkoghe',
+      gender: 'M',
+      hireDate: '2021-09-01',
+      positionId: 'position-ens-info-2',
+      contractType: 'CDI',
+      managerEmploymentId: 'employment-hyacinthe-muele',
+    },
+    {
+      personId: 'person-clarisse-mayouba',
+      firstName: 'Clarisse',
+      lastName: 'Mayouba',
+      gender: 'F',
+      hireDate: '2022-01-10',
+      positionId: 'position-ens-info-3',
+      contractType: 'CDI',
+      managerEmploymentId: 'employment-hyacinthe-muele',
+    },
+    {
+      personId: 'person-junior-obiang',
+      firstName: 'Junior',
+      lastName: 'Obiang',
+      gender: 'M',
+      hireDate: '2020-09-01',
+      positionId: 'position-ens-math-1',
+      contractType: 'CDI',
+      managerEmploymentId: DEMO_EMPLOYMENT_MME_N,
+    },
+    {
+      personId: 'person-prisca-ndong',
+      firstName: 'Prisca',
+      lastName: 'Ndong',
+      gender: 'F',
+      hireDate: '2023-02-01',
+      positionId: 'position-ens-math-2',
+      contractType: 'CDI',
+      managerEmploymentId: DEMO_EMPLOYMENT_MME_N,
+    },
+    {
+      personId: 'person-sandra-obame',
+      firstName: 'Sandra',
+      lastName: 'Obame',
+      gender: 'F',
+      hireDate: '2024-09-01',
+      positionId: 'position-ens-math-3',
+      contractType: 'CDI',
+      managerEmploymentId: DEMO_EMPLOYMENT_MME_N,
+    },
+    {
+      personId: 'person-rodrigue-mouity',
+      firstName: 'Rodrigue',
+      lastName: 'Mouity',
+      gender: 'M',
+      hireDate: '2022-09-01',
+      positionId: 'position-ens-fil-1',
+      contractType: 'CDI',
+      managerEmploymentId: 'employment-hyacinthe-muele',
+    },
+    {
+      personId: 'person-grace-atsame',
+      firstName: 'Grâce',
+      lastName: 'Atsame',
+      gender: 'F',
+      hireDate: '2021-01-15',
+      positionId: 'position-ens-droit-1',
+      contractType: 'CDI',
+      managerEmploymentId: 'employment-bertrand-avega',
+    },
+    {
+      personId: 'person-ulrich-bikoro',
+      firstName: 'Ulrich',
+      lastName: 'Bikoro',
+      gender: 'M',
+      hireDate: '2023-09-01',
+      positionId: 'position-ens-droit-2',
+      contractType: 'CDI',
+      managerEmploymentId: 'employment-bertrand-avega',
+    },
+    {
+      personId: 'person-esther-mba',
+      firstName: 'Esther',
+      lastName: 'Mba',
+      gender: 'F',
+      hireDate: '2020-01-10',
+      positionId: 'position-ens-sci-1',
+      contractType: 'CDI',
+      managerEmploymentId: 'employment-madeleine-renombo',
+    },
+    {
+      personId: 'person-sylvie-ombouet',
+      firstName: 'Sylvie',
+      lastName: 'Ombouet',
+      gender: 'F',
+      hireDate: '2022-09-01',
+      positionId: 'position-ens-sci-2',
+      contractType: 'CDI',
+      managerEmploymentId: 'employment-madeleine-renombo',
+    },
+    // Direction & pédagogie
+    {
+      personId: 'person-paul-ekoue',
+      firstName: 'Paul',
+      lastName: 'Ekoue',
+      gender: 'M',
+      hireDate: '2018-01-15',
+      positionId: 'position-dir-rh',
+      contractType: 'CDI',
+    },
+    {
+      personId: 'person-madeleine-renombo',
+      firstName: 'Madeleine',
+      lastName: 'Renombo',
+      gender: 'F',
+      hireDate: '2015-09-01',
+      positionId: 'position-doyen-sciences',
+      contractType: 'CDI',
+    },
+    {
+      personId: 'person-solange-mboumba',
+      firstName: 'Solange',
+      lastName: 'Mboumba',
+      gender: 'F',
+      hireDate: '2017-09-01',
+      positionId: 'position-doyen-droit',
+      contractType: 'CDI',
+    },
+    {
+      personId: 'person-landry-ondo',
+      firstName: 'Landry',
+      lastName: 'Ondo',
+      gender: 'M',
+      hireDate: '2021-03-01',
+      positionId: 'position-charge-etudes-rh',
+      contractType: 'CDI',
+      managerEmploymentId: DEMO_EMPLOYMENT_ALI,
+    },
+    {
+      personId: 'person-hyacinthe-muele',
+      firstName: 'Hyacinthe',
+      lastName: 'Mouele',
+      gender: 'M',
+      hireDate: '2019-09-01',
+      positionId: 'position-chef-dep-info',
+      contractType: 'CDI',
+      managerEmploymentId: 'employment-madeleine-renombo',
+    },
+    {
+      personId: 'person-bertrand-avega',
+      firstName: 'Bertrand',
+      lastName: 'Avega',
+      gender: 'M',
+      hireDate: '2020-09-01',
+      positionId: 'position-chef-pole-droit',
+      contractType: 'CDI',
+      managerEmploymentId: 'employment-solange-mboumba',
+    },
+    // RH & administration
+    {
+      personId: 'person-nadege-essono',
+      firstName: 'Nadège',
+      lastName: 'Essono',
+      gender: 'F',
+      hireDate: '2022-06-01',
+      positionId: 'position-gest-rh-2',
+      contractType: 'CDI',
+      managerEmploymentId: 'employment-paul-ekoue',
+    },
+    {
+      personId: 'person-brice-minko',
+      firstName: 'Brice',
+      lastName: 'Minko',
+      gender: 'M',
+      hireDate: '2023-01-10',
+      positionId: 'position-agent-personnel-1',
+      contractType: 'CDI',
+      managerEmploymentId: DEMO_EMPLOYMENT_ALI,
+    },
+    {
+      personId: 'person-ornella-biyoghe',
+      firstName: 'Ornella',
+      lastName: 'Biyoghe',
+      gender: 'F',
+      hireDate: '2024-02-01',
+      endDate: '2026-01-31',
+      weeklyHours: 35,
+      positionId: 'position-agent-personnel-2',
+      contractType: 'CDD',
+      managerEmploymentId: DEMO_EMPLOYMENT_ALI,
+    },
+    {
+      personId: 'person-cedric-mayack',
+      firstName: 'Cédric',
+      lastName: 'Mayack',
+      gender: 'M',
+      hireDate: '2019-09-01',
+      positionId: 'position-archiviste',
+      contractType: 'CDI',
+      managerEmploymentId: 'employment-paul-ekoue',
+    },
+    {
+      personId: 'person-yannick-moubelet',
+      firstName: 'Yannick',
+      lastName: 'Moubelet',
+      gender: 'M',
+      hireDate: '2022-09-01',
+      positionId: 'position-assistant-dir-rh',
+      contractType: 'CDI',
+      managerEmploymentId: 'employment-paul-ekoue',
+    },
+    {
+      personId: 'person-naomi-ebot',
+      firstName: 'Naomi',
+      lastName: 'Ebot',
+      gender: 'F',
+      hireDate: '2025-09-01',
+      endDate: '2027-08-31',
+      weeklyHours: 30,
+      positionId: 'position-accueil',
+      contractType: 'CDD',
+      managerEmploymentId: DEMO_EMPLOYMENT_ALI,
+    },
+    // Informatique
+    {
+      personId: 'person-gael-nziengui',
+      firstName: 'Gaël',
+      lastName: 'Nziengui',
+      gender: 'M',
+      hireDate: '2021-09-01',
+      positionId: 'position-dev-fullstack',
+      contractType: 'CDI',
+    },
+    {
+      personId: 'person-marcel-tsiba',
+      firstName: 'Marcel',
+      lastName: 'Tsiba',
+      gender: 'M',
+      hireDate: '2019-01-15',
+      positionId: 'position-admin-systeme',
+      contractType: 'CDI',
+    },
+  ];
+
+  const slug = (personId: string) => personId.replace(/^person-/, '');
+  const emailSlug = (value: string) =>
+    value
+      .normalize('NFD')
+      .replace(/\p{Diacritic}/gu, '')
+      .toLowerCase();
+  const hireEmploymentId = (personId: string) => `employment-${slug(personId)}`;
+
+  const hireSkillsByJob: Record<string, Array<[string, number]>> = {
+    'job-enseignant-chercheur': [
+      ['Recherche scientifique', 4],
+      ['Pédagogie universitaire', 3],
+    ],
+    'job-responsable-departement': [
+      ['Management d’équipe', 4],
+      ['Droit universitaire', 3],
+    ],
+    'job-direction': [
+      ['Pilotage stratégique', 5],
+      ['Gestion budgétaire', 4],
+    ],
+    'job-administration': [
+      ['Gestion administrative', 3],
+      ['Accueil et orientation', 2],
+    ],
+    'job-informatique': [
+      ['Développement web', 4],
+      ['Administration système', 3],
+    ],
+  };
+
+  const extraPersons: Person[] = extraHires.map((hire, index) => ({
+    id: hire.personId,
+    firstName: hire.firstName,
+    lastName: hire.lastName,
+    gender: hire.gender,
+    matricule: `RH-${String(index + 3).padStart(4, '0')}`,
+    email: `${emailSlug(hire.firstName)}.${emailSlug(hire.lastName)}@example.invalid`,
+    phone: `+000 000 000 ${String(index + 3).padStart(3, '0')}`,
+    status: 'ACTIVE',
+    birthDate: `${1978 + ((index * 5) % 22)}-${String((index % 12) + 1).padStart(2, '0')}-${String((index % 27) + 1).padStart(2, '0')}`,
+    hireDate: hire.hireDate,
+  }));
+
+  const extraEmployments: Employment[] = extraHires.map((hire) => ({
+    id: hireEmploymentId(hire.personId),
+    personId: hire.personId,
+    legalEmployerDimensionId: univ,
+    contractType: hire.contractType,
+    startDate: hire.hireDate,
+    endDate: hire.endDate ?? null,
+    status: 'ACTIVE',
+    weeklyHours: hire.weeklyHours ?? 40,
+    positionTitle: extraPositionSpecs.find((spec) => spec.id === hire.positionId)?.title,
+    managerEmploymentId: hire.managerEmploymentId,
+  }));
+
+  const extraAssignments: Assignment[] = extraHires.map((hire, index) => ({
+    id: `assignment-extra-${index + 1}`,
+    employmentId: hireEmploymentId(hire.personId),
+    positionId: hire.positionId,
+    functionId: extraPositionSpecs.find((spec) => spec.id === hire.positionId)?.functionId,
+    kind: 'primary',
+    startDate: hire.hireDate,
+    endDate: null,
+    fte: 1,
+    status: 'ACTIVE',
+  }));
+
+  const extraLeaveAllocations: LeaveAllocation[] = extraEmployments.map((employment, index) => ({
+    id: `leave-alloc-extra-${index + 1}`,
+    employmentId: employment.id,
+    leaveTypeId: 'leave-type-conges-payes',
+    fromDate: '2026-01-01',
+    toDate: '2026-12-31',
+    allocated: 30,
+  }));
+
+  const extraSkills: Skill[] = extraHires.flatMap((hire, index) => {
+    const jobId = extraPositionSpecs.find((spec) => spec.id === hire.positionId)?.jobId ?? '';
+    return (hireSkillsByJob[jobId] ?? []).map(([name, level], skillIndex) => ({
+      id: `skill-extra-${index + 1}-${skillIndex + 1}`,
+      personId: hire.personId,
+      name,
+      level,
+    }));
+  });
+
+  const extraShiftAssignments: ShiftAssignment[] = extraEmployments
+    .filter((_, index) => index % 3 === 0)
+    .map((employment, index) => ({
+      id: `shift-assign-extra-${index + 1}`,
+      employmentId: employment.id,
+      shiftTypeId: index % 2 === 0 ? 'shift-type-standard' : 'shift-type-matin',
+      startDate: employment.startDate,
+      endDate: null,
+      status: 'ACTIVE',
+    }));
+
   return {
-    persons,
-    employments,
+    persons: [...persons, ...extraPersons],
+    employments: [...employments, ...extraEmployments],
     jobs,
     jobFunctions,
     jobEmployments,
-    positionEmployments,
-    positions,
-    assignments,
+    positionEmployments: [...positionEmployments, ...extraPositionEmployments],
+    positions: [...positions, ...extraPositions],
+    assignments: [...assignments, ...extraAssignments],
     mandates,
     leaveTypes,
-    leaveAllocations,
+    leaveAllocations: [...leaveAllocations, ...extraLeaveAllocations],
     leaveRequests,
     holidays,
     shiftTypes,
-    shiftAssignments,
+    shiftAssignments: [...shiftAssignments, ...extraShiftAssignments],
     checkins,
     openings,
     applications,
@@ -891,7 +1843,7 @@ export function createSeedData(): DemoRhData {
     reviewCycles,
     objectives,
     evaluations,
-    skills,
+    skills: [...skills, ...extraSkills],
     certifications,
     expenseClaims,
     hrDocuments,

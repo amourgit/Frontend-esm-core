@@ -56,6 +56,7 @@ export {
 } from './registry/new-york-v4/workspaces/workspaces2';
 export * from './registry/new-york-v4/navigation/staggered-menu';
 export * from './registry/new-york-v4/navigation/cascading-nav-dropdown';
+export * from './registry/new-york-v4/navigation/chapter-scrubber';
 export * from './registry/new-york-v4/layout/sheet';
 export * from './registry/new-york-v4/layout/glass-card';
 export * from './registry/new-york-v4/layout/containers';
@@ -73,6 +74,7 @@ export * from './registry/new-york-v4/navigation/top-bar';
 export * from './registry/new-york-v4/data/radial-orbital-timeline';
 export * from './registry/new-york-v4/data/sites';
 export * from './registry/new-york-v4/tableau';
+export * from './registry/new-york-v4/timeline';
 export * from './registry/new-york-v4/forms/filters';
 export { Loader, type LoaderProps, showPageLoader, usePageLoading } from './registry/new-york-v4/feedback/spinner';
 export * from './ui';

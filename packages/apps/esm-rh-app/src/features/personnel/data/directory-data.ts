@@ -6,7 +6,7 @@ export interface DirectoryEmployee {
   fullName: string;
   role: string;
   department: string;
-  site: string; // Location = Site
+  dimension: string; // Dimension organisationnelle de rattachement
   extension: string; // Numéro interne fixe (ex: 987-765-3210)
   phone: string;
   email: string;
@@ -28,11 +28,9 @@ export interface DirectoryEmployee {
   reviewsCount?: number;
 }
 
-export interface DirectorySite {
+export interface DirectoryDimension {
   id: string;
   name: string;
-  city: string;
-  address: string;
   employeeCount: number;
 }
 
@@ -44,4 +42,3 @@ export function getEmployeeCover(emp: DirectoryEmployee): string {
   if (emp.coverImage) return emp.coverImage;
   return 'https://images.unsplash.com/photo-1497366216548-37526070297c?w=1920&auto=format&fit=crop&q=80';
 }
-

@@ -27,7 +27,15 @@ import {
   DialogTitle,
 } from '../../shared/rh-dialog';
 import { NativeSelect, NativeSelectOption } from '@egen/ui-kit/components/ui/native-select';
-import type { Assignment, DepartureReason, Employment, EmploymentAmendment, Mandate, Person } from '../../domain/hr';
+import type {
+  Assignment,
+  DepartureReason,
+  Employment,
+  EmploymentAmendment,
+  Mandate,
+  Person,
+  TimelineEntryKind,
+} from '../../domain/hr';
 import {
   buildPersonTimeline,
   isAssignmentInEffectAt,
@@ -40,10 +48,31 @@ import { todayDateOnly, type DateOnly } from '../../domain/dates';
 import { useRhPorts } from '../../shared/rh-data.context';
 import { RhAtDate } from '../../shared/rh-at-date.component';
 import { RhField } from '../../shared/rh-field.component';
-import { RhTimeline } from '../../shared/rh-timeline.component';
+import { TimelineDialBlock } from '@egen/ui-kit/components/timeline/timeline-circle';
+import type { TimelineDialItem } from '@egen/ui-kit/components/timeline/timeline-circle';
 import { formatDate, formatFte } from '../../shared/format';
 import { RhPage } from '../../shared/rh-page.component';
 import { RhEmpty, RhError, RhLoading } from '../../shared/rh-page-state';
+import { ArrowRightLeft, Award, Briefcase, LogOut, Undo2 } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+
+const TIMELINE_KIND_LABEL_KEYS: Record<TimelineEntryKind, string> = {
+  'employment-start': 'rhTimelineEmploymentStart',
+  'employment-end': 'rhTimelineEmploymentEnd',
+  'assignment-start': 'rhTimelineAssignmentStart',
+  'assignment-end': 'rhTimelineAssignmentEnd',
+  'mandate-start': 'rhTimelineMandateStart',
+  'mandate-end': 'rhTimelineMandateEnd',
+};
+
+const TIMELINE_KIND_ICONS: Record<TimelineEntryKind, LucideIcon> = {
+  'employment-start': Briefcase,
+  'employment-end': LogOut,
+  'assignment-start': ArrowRightLeft,
+  'assignment-end': Undo2,
+  'mandate-start': Award,
+  'mandate-end': Award,
+};
 
 interface PersonDetail {
   person: Person;
@@ -206,6 +235,20 @@ export default function PersonDetailPage({
     );
   }, [data]);
 
+  // Frise chronologique : la roue ui-kit (`TimelineDialBlock`) affiche le
+  // même historique, projeté en items pilotés par props.
+  const timelineItems = useMemo<TimelineDialItem[]>(
+    () =>
+      timeline.map((entry) => ({
+        id: entry.id,
+        title: entry.label,
+        date: formatDate(entry.date),
+        eyebrow: t(TIMELINE_KIND_LABEL_KEYS[entry.kind]),
+        icon: TIMELINE_KIND_ICONS[entry.kind],
+      })),
+    [timeline, t],
+  );
+
   const legalEmployers = useMemo(
     () => (data?.snapshot.dimensions ?? []).filter((dimension) => dimension.isLegalEmployer),
     [data],
@@ -351,7 +394,15 @@ export default function PersonDetailPage({
           </div>
 
           <Section title={t('rhPersonnesTimeline')}>
-            <RhTimeline entries={timeline} />
+            <TimelineDialBlock
+              items={timelineItems}
+              defaultIndex={Math.max(0, timelineItems.length - 1)}
+              labels={{
+                group: t('rhPersonnesTimeline'),
+                previous: t('rhTimelinePrevious'),
+                next: t('rhTimelineNext'),
+              }}
+            />
           </Section>
 
           <Section

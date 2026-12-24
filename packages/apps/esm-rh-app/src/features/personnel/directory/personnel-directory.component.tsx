@@ -29,6 +29,7 @@ import {
   UserCheck,
   ExternalLink,
   UserPlus,
+  CaseSensitive,
 } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
@@ -37,7 +38,7 @@ import {
   type ClickExpandItem,
   type ClickExpandTone,
 } from '../components/ui/click-expand-gallery.component';
-import { type DirectorySite, type DirectoryEmployee, getEmployeeUuid } from '../data/directory-data';
+import { type DirectoryDimension, type DirectoryEmployee, getEmployeeUuid } from '../data/directory-data';
 import { EmployeeCard } from '../directory/employee-card.component';
 import { EmployeeListView } from '../directory/employee-list-view.component';
 import { EmployeeDetailModal } from '../directory/employee-detail-modal.component';
@@ -49,6 +50,7 @@ import {
   type Filter,
   type FilterSchema,
 } from '@egen/ui-kit/internal';
+import { ChapterScrubber, type Chapter } from '@egen/ui-kit/components/navigation/chapter-scrubber';
 
 interface PersonnelDirectoryProps {
   onShowNotification?: (msg: string, type?: 'success' | 'info' | 'warning' | 'error') => void;
@@ -58,7 +60,7 @@ interface PersonnelDirectoryProps {
    */
   employees: DirectoryEmployee[];
   /** Dimensions occupées, utilisées comme filtres rapides. */
-  sites: DirectorySite[];
+  dimensions: DirectoryDimension[];
   /**
    * Appelée par le bouton « Actualiser ». Rechargez vos données ici
    * (le composant attend la fin de la promesse avant de confirmer).
@@ -67,8 +69,6 @@ interface PersonnelDirectoryProps {
 }
 
 type Lang = 'fr' | 'en';
-
-const ALPHABET = ['All', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')];
 
 // ─────────────────────────────────────────────────────────────
 // Traductions (FR / EN)
@@ -103,8 +103,8 @@ interface Dict {
   filterClear: string;
   filterAria: string;
 
-  sitesLabel: string;
-  allSites: string;
+  dimensionsLabel: string;
+  allDimensions: string;
 
   emptyTitle: string;
   emptyText: string;
@@ -123,7 +123,8 @@ interface Dict {
   notifNothingToExport: string;
   notifNothingToPrint: string;
 
-  fSite: string;
+  fInitial: string;
+  fDimension: string;
   fRole: string;
   fStatus: string;
   fBadge: string;
@@ -137,7 +138,7 @@ interface Dict {
 
   colName: string;
   colRole: string;
-  colSite: string;
+  colDimension: string;
   colExt: string;
   colPhone: string;
   colEmail: string;
@@ -161,7 +162,7 @@ interface Dict {
   printGenerated: (date: string) => string;
   printCount: (count: number) => string;
   printCriteria: string;
-  printCritSite: (name: string) => string;
+  printCritDimension: (name: string) => string;
   printCritLetter: (letter: string) => string;
   printCritSearch: (query: string) => string;
   printCritAdvanced: (count: number) => string;
@@ -178,7 +179,7 @@ const FR: Dict = {
   tabAbout: 'À propos',
 
   title: 'Annuaire Collaborateurs',
-  searchPlaceholder: 'Rechercher un collaborateur, un poste, un site, une compétence...',
+  searchPlaceholder: 'Rechercher un collaborateur, un poste, une dimension, une compétence...',
   searchAria: 'Rechercher dans le personnel',
   clearSearch: 'Effacer la recherche',
   refresh: 'Actualiser la liste',
@@ -192,12 +193,12 @@ const FR: Dict = {
   filtersBtn: 'Filtres',
 
   filterAdd: 'Filtrer',
-  filterEmpty: 'Ajouter un filtre (Site, Poste, Statut...)',
+  filterEmpty: 'Ajouter un filtre (Dimension, Poste, Statut...)',
   filterClear: 'Effacer les filtres',
   filterAria: 'Filtrer les collaborateurs du personnel',
 
-  sitesLabel: 'Sites :',
-  allSites: 'Tous les sites',
+  dimensionsLabel: 'Dimensions :',
+  allDimensions: 'Toutes les dimensions',
 
   emptyTitle: 'Aucun collaborateur ne correspond à ces critères',
   emptyText:
@@ -217,7 +218,8 @@ const FR: Dict = {
   notifNothingToExport: 'Aucun collaborateur à exporter avec les filtres actuels',
   notifNothingToPrint: 'Aucun collaborateur à imprimer avec les filtres actuels',
 
-  fSite: 'Site (Location)',
+  fInitial: 'Initiale',
+  fDimension: 'Dimension',
   fRole: 'Poste / Titre',
   fStatus: 'Statut de présence',
   fBadge: 'Distinction / Rôle',
@@ -231,14 +233,14 @@ const FR: Dict = {
 
   colName: 'Nom Complet',
   colRole: 'Rôle / Poste',
-  colSite: 'Site (Location)',
+  colDimension: 'Dimension',
   colExt: 'Poste Fixe',
   colPhone: 'Téléphone',
   colEmail: 'Email',
   colStatus: 'Statut',
 
   orgTitle: "Organigramme Institutionnel de l'Entreprise",
-  orgSubtitle: 'Structure des délégations régionales et affectations directes par Sites.',
+  orgSubtitle: 'Structure des délégations régionales et affectations directes par Dimensions.',
   orgTop: 'Sommet Hiérarchique',
   orgDG: 'Direction Générale',
   orgDGSub: 'Gouvernance Stratégique & Arbitrages',
@@ -247,10 +249,10 @@ const FR: Dict = {
 
   aboutTitle: "À propos de l'Annuaire du Personnel",
   aboutP1:
-    "L'Annuaire du Personnel rassemble l'ensemble des agents, directeurs, ingénieurs et collaborateurs répartis sur tous nos sites géographiques et organisationnels.",
+    "L'Annuaire du Personnel rassemble l'ensemble des agents, directeurs, ingénieurs et collaborateurs répartis sur toutes nos dimensions organisationnelles.",
   aboutSyncTitle: 'Synchronisation des coordonnées',
   aboutSyncText:
-    "Les numéros de postes internes fixes, coordonnées directes, emails et affectations de sites sont automatiquement synchronisés avec le référentiel d'entreprise.",
+    "Les numéros de postes internes fixes, coordonnées directes, emails et affectations de dimensions sont automatiquement synchronisées avec le référentiel d'entreprise.",
   aboutP3:
     "Vous pouvez exporter n'importe quelle fiche contact sous format standard vCard (.vcf) compatible avec vos clients de messagerie et smartphones en scannant le QR code dédié.",
 
@@ -258,7 +260,7 @@ const FR: Dict = {
   printGenerated: (date) => `Généré le ${date}`,
   printCount: (n) => `${n} collaborateur${n > 1 ? 's' : ''}`,
   printCriteria: 'Critères',
-  printCritSite: (name) => `Site : ${name}`,
+  printCritDimension: (name) => `Dimension : ${name}`,
   printCritLetter: (l) => `Initiale : ${l}`,
   printCritSearch: (q) => `Recherche : « ${q} »`,
   printCritAdvanced: (n) => `${n} filtre${n > 1 ? 's' : ''} avancé${n > 1 ? 's' : ''}`,
@@ -275,7 +277,7 @@ const EN: Dict = {
   tabAbout: 'About',
 
   title: 'Staff Directory',
-  searchPlaceholder: 'Search for a colleague, a job title, a site, a skill...',
+  searchPlaceholder: 'Search for a colleague, a job title, a dimension, a skill...',
   searchAria: 'Search the directory',
   clearSearch: 'Clear search',
   refresh: 'Refresh list',
@@ -289,12 +291,12 @@ const EN: Dict = {
   filtersBtn: 'Filters',
 
   filterAdd: 'Filter',
-  filterEmpty: 'Add a filter (Site, Role, Status...)',
+  filterEmpty: 'Add a filter (Dimension, Role, Status...)',
   filterClear: 'Clear filters',
   filterAria: 'Filter the directory members',
 
-  sitesLabel: 'Sites:',
-  allSites: 'All sites',
+  dimensionsLabel: 'Dimensions:',
+  allDimensions: 'All dimensions',
 
   emptyTitle: 'No colleague matches these criteria',
   emptyText: 'Check the spelling of the name, the selected letter, or remove some filters to widen the search.',
@@ -313,7 +315,8 @@ const EN: Dict = {
   notifNothingToExport: 'No colleague to export with the current filters',
   notifNothingToPrint: 'No colleague to print with the current filters',
 
-  fSite: 'Site (Location)',
+  fInitial: 'Initial',
+  fDimension: 'Dimension',
   fRole: 'Job title',
   fStatus: 'Presence status',
   fBadge: 'Distinction / Role',
@@ -327,14 +330,14 @@ const EN: Dict = {
 
   colName: 'Full name',
   colRole: 'Role / Job title',
-  colSite: 'Site (Location)',
+  colDimension: 'Dimension',
   colExt: 'Desk extension',
   colPhone: 'Phone',
   colEmail: 'Email',
   colStatus: 'Status',
 
   orgTitle: 'Institutional Organization Chart',
-  orgSubtitle: 'Structure of regional delegations and direct assignments by Site.',
+  orgSubtitle: 'Structure of regional delegations and direct assignments by Dimension.',
   orgTop: 'Top of the hierarchy',
   orgDG: 'General Management',
   orgDGSub: 'Strategic governance & arbitration',
@@ -343,10 +346,10 @@ const EN: Dict = {
 
   aboutTitle: 'About the Staff Directory',
   aboutP1:
-    'The Staff Directory brings together all agents, directors, engineers and colleagues across every geographic and organizational site.',
+    'The Staff Directory brings together all agents, directors, engineers and colleagues across every organizational dimension.',
   aboutSyncTitle: 'Contact details synchronization',
   aboutSyncText:
-    'Internal desk extensions, direct contact details, emails and site assignments are automatically synchronized with the company repository.',
+    'Internal desk extensions, direct contact details, emails and dimension assignments are automatically synchronized with the company repository.',
   aboutP3:
     'You can export any contact card in the standard vCard (.vcf) format, compatible with your email clients and smartphones, by scanning the dedicated QR code.',
 
@@ -354,7 +357,7 @@ const EN: Dict = {
   printGenerated: (date) => `Generated on ${date}`,
   printCount: (n) => `${n} colleague${n > 1 ? 's' : ''}`,
   printCriteria: 'Criteria',
-  printCritSite: (name) => `Site: ${name}`,
+  printCritDimension: (name) => `Dimension: ${name}`,
   printCritLetter: (l) => `Initial: ${l}`,
   printCritSearch: (q) => `Search: "${q}"`,
   printCritAdvanced: (n) => `${n} advanced filter${n > 1 ? 's' : ''}`,
@@ -377,14 +380,14 @@ const normalizeText = (value: string): string =>
 /** Initiale normalisée en majuscule (É → E). */
 const initialOf = (value: string): string => normalizeText(value).charAt(0).toUpperCase();
 
-/** Partie « nom du site » avant le séparateur « • ». */
+/** Partie « nom de la dimension » avant le séparateur « • ». */
 
 /**
- * Appartenance d'un collaborateur à un site.
+ * Appartenance d'un collaborateur à une dimension.
  * Correspondance exacte prioritaire, sinon correspondance sur la partie avant « • ».
  */
-const employeeInSite = (emp: DirectoryEmployee, site: DirectorySite): boolean => {
-  if (emp.site === site.name) return true;
+const employeeInDimension = (emp: DirectoryEmployee, dimension: DirectoryDimension): boolean => {
+  if (emp.dimension === dimension.name) return true;
   return false;
 };
 
@@ -392,14 +395,25 @@ const employeeInSite = (emp: DirectoryEmployee, site: DirectorySite): boolean =>
 const csvCell = (value: unknown): string => `"${String(value ?? '').replace(/"/g, '""')}"`;
 
 /** Schéma de filtres du FilterBar, traduit selon la langue active. */
-const buildFilterSchema = (t: Dict, sites: DirectorySite[]): FilterSchema => ({
+const buildFilterSchema = (
+  t: Dict,
+  dimensions: DirectoryDimension[],
+  initialOptions: { value: string; label: string }[],
+): FilterSchema => ({
   fields: [
     {
-      id: 'site',
-      label: t.fSite,
+      id: 'initial',
+      label: t.fInitial,
+      type: 'select',
+      icon: <CaseSensitive className="w-3.5 h-3.5" />,
+      options: initialOptions,
+    },
+    {
+      id: 'dimension',
+      label: t.fDimension,
       type: 'select',
       icon: <MapPin className="w-3.5 h-3.5" />,
-      options: sites.map((s) => ({
+      options: dimensions.map((s) => ({
         value: s.name,
         label: s.name,
       })),
@@ -432,8 +446,10 @@ const buildFilterSchema = (t: Dict, sites: DirectorySite[]): FilterSchema => ({
 
 function getDirectoryEmployeeFieldValue(employee: DirectoryEmployee, fieldId: string): unknown {
   switch (fieldId) {
-    case 'site':
-      return employee.site;
+    case 'initial':
+      return [initialOf(employee.lastName), initialOf(employee.firstName)];
+    case 'dimension':
+      return employee.dimension;
     case 'role':
       return employee.role;
     case 'status':
@@ -528,10 +544,10 @@ function useFillHeight<T extends HTMLElement>() {
 }
 
 // ─────────────────────────────────────────────────────────────
-// Pilule de site (indicateur actif animé)
+// Pilule de dimension (indicateur actif animé)
 // ─────────────────────────────────────────────────────────────
 
-interface SitePillProps {
+interface DimensionPillProps {
   key?: React.Key;
   active: boolean;
   onClick: () => void;
@@ -539,7 +555,7 @@ interface SitePillProps {
   children: React.ReactNode;
 }
 
-function SitePill({ active, onClick, reduceMotion, children }: SitePillProps) {
+function DimensionPill({ active, onClick, reduceMotion, children }: DimensionPillProps) {
   return (
     <motion.button
       type="button"
@@ -554,7 +570,7 @@ function SitePill({ active, onClick, reduceMotion, children }: SitePillProps) {
     >
       {active && (
         <motion.span
-          layoutId="directory-site-pill"
+          layoutId="directory-dimension-pill"
           className="absolute inset-0 rounded-full bg-primary shadow-md shadow-primary/20"
           transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 460, damping: 34 }}
         />
@@ -600,7 +616,7 @@ function PrintSheet({ employees, criteria, t }: PrintSheetProps) {
           <tr>
             <th>{t.colName}</th>
             <th>{t.colRole}</th>
-            <th>{t.colSite}</th>
+            <th>{t.colDimension}</th>
             <th>{t.colExt}</th>
             <th>{t.colPhone}</th>
             <th>{t.colEmail}</th>
@@ -612,7 +628,7 @@ function PrintSheet({ employees, criteria, t }: PrintSheetProps) {
             <tr key={e.id}>
               <td>{e.fullName}</td>
               <td>{e.role}</td>
-              <td>{e.site}</td>
+              <td>{e.dimension}</td>
               <td>{e.extension}</td>
               <td>{e.phone}</td>
               <td>{e.email}</td>
@@ -630,7 +646,7 @@ function PrintSheet({ employees, criteria, t }: PrintSheetProps) {
 // Page
 // ─────────────────────────────────────────────────────────────
 
-export function PersonnelDirectory({ onShowNotification, employees, sites, onRefresh }: PersonnelDirectoryProps) {
+export function PersonnelDirectory({ onShowNotification, employees, dimensions, onRefresh }: PersonnelDirectoryProps) {
   const reduceMotion = useReducedMotion() ?? false;
 
   const { i18n } = useTranslation();
@@ -640,19 +656,15 @@ export function PersonnelDirectory({ onShowNotification, employees, sites, onRef
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Filtre rapide par Site (Location)
-  const [selectedSitePill, setSelectedSitePill] = useState<string>('all');
-
-  // Filtre alphabétique vertical
-  const [selectedLetter, setSelectedLetter] = useState<string>('All');
+  // Filtre rapide par Dimension
+  const [selectedDimensionPill, setSelectedDimensionPill] = useState<string>('all');
 
   // Barre de recherche libre
   const [searchQuery, setSearchQuery] = useState<string>('');
 
-  // Filtres issus du composant de référence FilterBar (schéma traduit)
-  const filterSchema = useMemo(() => buildFilterSchema(t, sites), [t, sites]);
+  // Filtres issus du composant de référence FilterBar (schéma traduit).
+  // Le filtre alphabétique (scrubber) est synchronisé via le champ 'initial'.
   const [filters, setFilters] = useState<Filter[]>([]);
-  const { fields, onChange: onFiltersChange } = useFilterSchema(filterSchema, filters, setFilters);
 
   // Affichage de la FilterBar sur mobile (toujours visible à partir de md)
   const [showFilters, setShowFilters] = useState<boolean>(false);
@@ -702,7 +714,7 @@ export function PersonnelDirectory({ onShowNotification, employees, sites, onRef
       employees.map((emp) => ({
         emp,
         haystack: normalizeText(
-          [emp.fullName, emp.role, emp.site, emp.extension, emp.phone, emp.email, ...(emp.skills ?? [])]
+          [emp.fullName, emp.role, emp.dimension, emp.extension, emp.phone, emp.email, ...(emp.skills ?? [])]
             .filter(Boolean)
             .join(' '),
         ),
@@ -711,40 +723,96 @@ export function PersonnelDirectory({ onShowNotification, employees, sites, onRef
     [employees],
   );
 
-  // Lettres pour lesquelles il existe au moins un collaborateur
-  const availableLetters = useMemo(() => new Set<string>(index.flatMap((item) => Array.from(item.initials))), [index]);
+  // Effectif par initiale (noms + prénoms), partagé entre le scrubber
+  // alphabétique et le champ « initial » du FilterBar.
+  const letterCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const { initials } of index) {
+      for (const letter of initials) counts.set(letter, (counts.get(letter) ?? 0) + 1);
+    }
+    return counts;
+  }, [index]);
 
-  // Nombre de collaborateurs par site
-  const siteCounts = useMemo(() => {
+  const presentLetters = useMemo(
+    () => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').filter((letter) => (letterCounts.get(letter) ?? 0) > 0),
+    [letterCounts],
+  );
+
+  // Options du champ « initial » du schéma FilterBar (même source que le scrubber).
+  const initialFilterOptions = useMemo(
+    () => presentLetters.map((letter) => ({ value: letter, label: `${letter} · ${letterCounts.get(letter)}` })),
+    [presentLetters, letterCounts],
+  );
+
+  const filterSchema = useMemo(
+    () => buildFilterSchema(t, dimensions, initialFilterOptions),
+    [t, dimensions, initialFilterOptions],
+  );
+  const { fields, onChange: onFiltersChange } = useFilterSchema(filterSchema, filters, setFilters);
+
+  // Initiale active : dérivée du filtre « initial » du FilterBar, donc le
+  // scrubber alphabétique et les filtres avancés restent synchronisés dans
+  // les deux sens (chip « Initiale » ↔ tick de la lettre).
+  const letterFilter = filters.find((f) => f.field === 'initial' && f.operator === 'is');
+  const selectedLetter = letterFilter?.values[0] ?? 'All';
+  const applyLetter = (letter: string) => {
+    const next = filters.filter((f) => f.field !== 'initial');
+    if (letter !== 'All') {
+      next.push({ id: `initial-${letter}`, field: 'initial', operator: 'is', values: [letter] });
+    }
+    onFiltersChange(next);
+  };
+
+  // Chapitres du filtre alphabétique : « Tous » + une lettre par initiale
+  // realmente présente dans l'annuaire (effectif affiché en meta).
+  const letterChapters = useMemo<Chapter[]>(
+    () => [
+      { id: 'All', title: t.letterAll, meta: String(index.length) },
+      ...presentLetters.map((letter) => ({
+        id: letter,
+        title: letter,
+        meta: String(letterCounts.get(letter)),
+        description: t.letterTitle(letter),
+      })),
+    ],
+    [index.length, presentLetters, letterCounts, t],
+  );
+
+  const letterCurrentIndex = Math.max(
+    0,
+    letterChapters.findIndex((chapter) => chapter.id === selectedLetter),
+  );
+
+  // Nombre de collaborateurs par dimension
+  const dimensionCounts = useMemo(() => {
     const counts: Record<string, number> = {};
-    sites.forEach((site) => {
-      counts[site.id] = employees.filter((e) => employeeInSite(e, site)).length;
+    dimensions.forEach((dimension) => {
+      counts[dimension.id] = employees.filter((e) => employeeInDimension(e, dimension)).length;
     });
     return counts;
   }, [employees]);
 
-  // Filtrage combiné : Recherche libre + Pilules Sites + Alphabétique + FilterBar
+  // Filtrage combiné : Recherche libre + Pilules Dimensions + Alphabétique + FilterBar
   const filteredEmployees = useMemo(() => {
     const matchesActiveFilters = createFilterPredicate(filters, filterSchema, getDirectoryEmployeeFieldValue);
     const tokens = normalizeText(searchQuery).split(/\s+/).filter(Boolean);
-    const activeSite = selectedSitePill === 'all' ? null : (sites.find((s) => s.id === selectedSitePill) ?? null);
+    const activeDimension =
+      selectedDimensionPill === 'all' ? null : (dimensions.find((s) => s.id === selectedDimensionPill) ?? null);
 
     return index
-      .filter(({ emp, haystack, initials }) => {
-        // 1. Filtre par Site via pilules rapides
-        if (activeSite && !employeeInSite(emp, activeSite)) return false;
+      .filter(({ emp, haystack }) => {
+        // 1. Filtre par Dimension via pilules rapides
+        if (activeDimension && !employeeInDimension(emp, activeDimension)) return false;
 
-        // 2. Filtre alphabétique A-Z (initiale du nom OU du prénom)
-        if (selectedLetter !== 'All' && !initials.has(selectedLetter)) return false;
-
-        // 3. Recherche plein texte (tous les mots saisis doivent correspondre, accents ignorés)
+        // 2. Recherche plein texte (tous les mots saisis doivent correspondre, accents ignorés)
         if (tokens.length > 0 && !tokens.every((tok) => haystack.includes(tok))) return false;
 
-        // 4. Évaluation du composant de filtre de référence (FilterBar)
+        // 3. Évaluation du composant de filtre de référence (FilterBar),
+        //    qui inclut le filtre alphabétique « initial » synchronisé avec le scrubber
         return matchesActiveFilters(emp);
       })
       .map(({ emp }) => emp);
-  }, [index, selectedSitePill, selectedLetter, searchQuery, filters, filterSchema]);
+  }, [index, selectedDimensionPill, searchQuery, filters, filterSchema]);
 
   // Transformation des données pour le composant ClickExpandGallery
   const expandItems = useMemo<ClickExpandItem<DirectoryEmployee>[]>(() => {
@@ -785,7 +853,7 @@ export function PersonnelDirectory({ onShowNotification, employees, sites, onRef
           ...(emp.extension ? [{ label: `${t.colExt} : ${emp.extension}`, tone: 'neutral' as const }] : []),
         ],
         details: [
-          { id: 'site', label: t.fSite, value: emp.site, icon: <MapPin className="w-3.5 h-3.5" /> },
+          { id: 'dimension', label: t.fDimension, value: emp.dimension, icon: <MapPin className="w-3.5 h-3.5" /> },
           {
             id: 'phone',
             label: t.colPhone,
@@ -847,18 +915,18 @@ export function PersonnelDirectory({ onShowNotification, employees, sites, onRef
   // Critères actifs (affichés en tête de la feuille d'impression)
   const printCriteria = useMemo(() => {
     const criteria: string[] = [];
-    const site = sites.find((s) => s.id === selectedSitePill);
-    if (site) criteria.push(t.printCritSite(site.name));
+    const dimension = dimensions.find((s) => s.id === selectedDimensionPill);
+    if (dimension) criteria.push(t.printCritDimension(dimension.name));
     if (selectedLetter !== 'All') criteria.push(t.printCritLetter(selectedLetter));
     if (searchQuery.trim()) criteria.push(t.printCritSearch(searchQuery.trim()));
     if (filters.length > 0) criteria.push(t.printCritAdvanced(filters.length));
     return criteria;
-  }, [selectedSitePill, selectedLetter, searchQuery, filters, t]);
+  }, [selectedDimensionPill, selectedLetter, searchQuery, filters, t]);
 
   // Retour en haut de la liste dès que les critères changent
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
-  }, [selectedSitePill, selectedLetter, searchQuery, filters, viewMode, reduceMotion]);
+  }, [selectedDimensionPill, selectedLetter, searchQuery, filters, viewMode, reduceMotion]);
 
   // Lance l'impression une fois la feuille montée dans le DOM
   useEffect(() => {
@@ -877,8 +945,7 @@ export function PersonnelDirectory({ onShowNotification, employees, sites, onRef
   // Réinitialiser tous les filtres
   const handleResetFilters = () => {
     playXboxSound('back');
-    setSelectedSitePill('all');
-    setSelectedLetter('All');
+    setSelectedDimensionPill('all');
     setSearchQuery('');
     setFilters([]);
     onShowNotification?.(t.notifFiltersReset, 'info');
@@ -911,11 +978,11 @@ export function PersonnelDirectory({ onShowNotification, employees, sites, onRef
       return;
     }
     playXboxSound('achievement');
-    const headers = [t.colName, t.colRole, t.colSite, t.colExt, t.colPhone, t.colEmail, t.colStatus];
+    const headers = [t.colName, t.colRole, t.colDimension, t.colExt, t.colPhone, t.colEmail, t.colStatus];
     const rows = filteredEmployees.map((e) => [
       e.fullName,
       e.role,
-      e.site,
+      e.dimension,
       e.extension,
       e.phone,
       e.email,
@@ -986,7 +1053,7 @@ export function PersonnelDirectory({ onShowNotification, employees, sites, onRef
       className="w-full h-full min-h-full flex-1 flex flex-col bg-transparent relative overflow-hidden"
     >
       <div className="relative z-10 flex h-full min-h-0 flex-1 flex-col overflow-hidden px-3 py-2 text-foreground sm:px-6 lg:px-8">
-        {/* ── PARTIE HAUTE FIXE (TITRE, RECHERCHE, FILTERBAR, PILULES SITES) ── */}
+        {/* ── PARTIE HAUTE FIXE (TITRE, RECHERCHE, FILTERBAR, PILULES DIMENSIONS) ── */}
         <motion.div
           initial={reduceMotion ? false : { opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
@@ -1204,11 +1271,11 @@ export function PersonnelDirectory({ onShowNotification, employees, sites, onRef
             </motion.div>
           </div>
 
-          {/* Ligne 4 : Pilules rapides par Site (Location) */}
+          {/* Ligne 4 : Pilules rapides par Dimension */}
           <div className="w-full min-w-0 flex items-center gap-2">
             <div className="flex shrink-0 items-center gap-1 px-2.5 py-1 rounded-lg bg-muted border border-border text-[11px] font-bold text-primary">
               <MapPin className="w-3 h-3" />
-              <span className="hidden sm:inline">{t.sitesLabel}</span>
+              <span className="hidden sm:inline">{t.dimensionsLabel}</span>
             </div>
 
             <div
@@ -1220,31 +1287,31 @@ export function PersonnelDirectory({ onShowNotification, employees, sites, onRef
                 }
               }}
             >
-              <SitePill
-                active={selectedSitePill === 'all'}
+              <DimensionPill
+                active={selectedDimensionPill === 'all'}
                 reduceMotion={reduceMotion}
                 onClick={() => {
                   playXboxSound('select');
-                  setSelectedSitePill('all');
+                  setSelectedDimensionPill('all');
                 }}
               >
-                {t.allSites} ({employees.length})
-              </SitePill>
+                {t.allDimensions} ({employees.length})
+              </DimensionPill>
 
-              {sites.map((site) => {
-                const isSelected = selectedSitePill === site.id;
+              {dimensions.map((dimension) => {
+                const isSelected = selectedDimensionPill === dimension.id;
                 return (
-                  <SitePill
-                    key={site.id}
+                  <DimensionPill
+                    key={dimension.id}
                     active={isSelected}
                     reduceMotion={reduceMotion}
                     onClick={() => {
                       playXboxSound('select');
-                      setSelectedSitePill(site.id);
+                      setSelectedDimensionPill(dimension.id);
                     }}
                   >
                     <MapPin className={`w-3 h-3 ${isSelected ? 'text-primary-foreground' : 'text-primary'}`} />
-                    <span>{site.name}</span>
+                    <span>{dimension.name}</span>
                     <span
                       className={`text-[10px] px-1.5 py-px rounded-full font-bold ${
                         isSelected
@@ -1252,9 +1319,9 @@ export function PersonnelDirectory({ onShowNotification, employees, sites, onRef
                           : 'bg-muted text-muted-foreground'
                       }`}
                     >
-                      {siteCounts[site.id] ?? 0}
+                      {dimensionCounts[dimension.id] ?? 0}
                     </span>
-                  </SitePill>
+                  </DimensionPill>
                 );
               })}
             </div>
@@ -1296,10 +1363,14 @@ export function PersonnelDirectory({ onShowNotification, employees, sites, onRef
                 <motion.div
                   key="grid"
                   {...viewAnim}
-                  className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-3 sm:gap-3.5 pb-8 pt-1.5"
+                  className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] border-t border-l border-foreground/60 pb-8 pt-0"
                 >
                   {filteredEmployees.map((emp, i) => (
-                    <motion.div key={emp.id} className="min-w-0" {...cardAnim(i)}>
+                    <motion.div
+                      key={emp.id}
+                      className="min-w-0 border-r border-b border-foreground/60"
+                      {...cardAnim(i)}
+                    >
                       <EmployeeCard
                         employee={emp}
                         onSelect={(selected) => openEmployee(selected, false)}
@@ -1357,55 +1428,27 @@ export function PersonnelDirectory({ onShowNotification, employees, sites, onRef
             </AnimatePresence>
           </div>
 
-          {/* ── FILTRE ALPHABÉTIQUE VERTICAL : toutes les lettres visibles, scroll si l'écran est trop court ── */}
+          {/* ── FILTRE ALPHABÉTIQUE : rail de ticks ChapterScrubber (ui-kit) ── */}
           <motion.aside
             aria-label={t.alphabetAria}
             initial={reduceMotion ? false : { opacity: 0, x: 12 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.3, delay: 0.1 }}
-            className="shrink-0 w-10 sm:w-11 h-full max-h-full min-h-0 flex flex-col rounded-2xl border border-border bg-card text-card-foreground shadow-sm shadow-xl overflow-hidden select-none z-10"
+            className="shrink-0 w-[4.5rem] sm:w-20 h-full max-h-full min-h-0 flex items-center justify-center z-10 select-none"
           >
-            <div className="flex-1 min-h-0 flex flex-col items-stretch justify-start content-start gap-0.5 sm:gap-1 px-1 py-1.5 overflow-y-auto overflow-x-hidden overscroll-contain scrollbar-thin scrollbar-thumb-primary-500/30 hover:scrollbar-thumb-primary-400/50">
-              {ALPHABET.map((letter) => {
-                const isAll = letter === 'All';
-                const isSelected = selectedLetter === letter;
-                const isAvailable = isAll || availableLetters.has(letter);
-                return (
-                  <motion.button
-                    key={letter}
-                    type="button"
-                    disabled={!isAvailable}
-                    aria-pressed={isSelected}
-                    whileHover={reduceMotion || !isAvailable || isSelected ? undefined : { scale: 1.1 }}
-                    whileTap={reduceMotion || !isAvailable ? undefined : { scale: 0.9 }}
-                    onClick={() => {
-                      playXboxSound('select');
-                      // Re-cliquer sur la lettre active revient à « Tous »
-                      setSelectedLetter((prev) => (prev === letter && !isAll ? 'All' : letter));
-                    }}
-                    className={`relative flex w-full flex-1 min-h-[22px] max-h-[30px] items-center justify-center rounded-lg font-bold leading-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 ${
-                      isAll ? 'text-[9px] tracking-tight' : 'text-[10px] sm:text-[11px]'
-                    } ${
-                      isSelected
-                        ? 'font-black text-primary-foreground'
-                        : isAvailable
-                          ? 'cursor-pointer text-muted-foreground hover:bg-accent hover:text-foreground'
-                          : 'cursor-not-allowed text-muted-foreground opacity-50'
-                    }`}
-                    title={isAll ? t.letterAllTitle : t.letterTitle(letter)}
-                  >
-                    {isSelected && (
-                      <motion.span
-                        layoutId="directory-letter-active"
-                        className="absolute inset-0 rounded-lg bg-primary shadow-md shadow-primary/40 ring-1 ring-border"
-                        transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 500, damping: 36 }}
-                      />
-                    )}
-                    <span className="relative z-10">{isAll ? t.letterAll : letter}</span>
-                  </motion.button>
-                );
-              })}
-            </div>
+            <ChapterScrubber
+              chapters={letterChapters}
+              currentIndex={letterCurrentIndex}
+              side="left"
+              rowHeight={13}
+              label={t.alphabetAria}
+              onSelect={(chapter) => {
+                playXboxSound('select');
+                // Re-cliquer sur la lettre active revient à « Tous » ; le
+                // filtre « initial » du FilterBar suit (source unique).
+                applyLetter(selectedLetter === chapter.id && chapter.id !== 'All' ? 'All' : chapter.id);
+              }}
+            />
           </motion.aside>
         </div>
       </div>

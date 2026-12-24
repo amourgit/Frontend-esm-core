@@ -12,7 +12,7 @@ describe('data/demo', () => {
   it('expose les portefeuilles RH derrière les ports', async () => {
     const ports = createPorts();
     const persons = await ports.repositories.persons.list({ pageSize: 10 });
-    expect(persons.total).toBe(2);
+    expect(persons.total).toBe(26);
     const person = await ports.repositories.persons.get(DEMO_PERSON_MME_N);
     expect(person.firstName).toBe('Nadia');
 
@@ -122,9 +122,9 @@ describe('data/demo', () => {
 
     const assignment = await ports.commands.assignPosition({
       employmentId: DEMO_EMPLOYMENT_MME_N,
-      positionId: 'position-dir-rh',
+      positionId: 'position-agent-personnel-3',
       kind: 'secondary',
-      functionId: 'fn-direction',
+      functionId: 'fn-administration',
       startDate: '2026-01-01',
       fte: 0.2,
     });
@@ -271,7 +271,7 @@ describe('data/demo — congés', () => {
     const types = await ports.repositories.leaveTypes.list({ pageSize: 10 });
     expect(types.items.map((item) => item.code)).toContain('CP');
     const requests = await ports.repositories.leaveRequests.list({ pageSize: 10 });
-    expect(requests.items).toHaveLength(1);
+    expect(requests.items).toHaveLength(6);
     expect(requests.items[0]?.status).toBe('PENDING');
     const holidays = await ports.repositories.holidays.listBetween('2025-01-01', '2025-12-31');
     expect(holidays.length).toBeGreaterThan(0);
@@ -295,10 +295,12 @@ describe('data/demo — congés', () => {
       fromDate: '2030-06-03',
       toDate: '2030-06-05',
     });
+    // Étape 1 « hierarchy » : le supérieur hiérarchique d'Ali est l'occupant
+    // du poste DIR-RH (Paul Ekoué) ; étape 2 : Mme N. (validateur spécifique).
     const first = await ports.commands.validateRequest({
       requestId: request.id,
       decision: 'approve',
-      actorEmploymentId: DEMO_EMPLOYMENT_MME_N,
+      actorEmploymentId: 'employment-paul-ekoue',
     });
     expect(first.status).toBe('PENDING');
     const last = await ports.commands.validateRequest({
@@ -311,8 +313,8 @@ describe('data/demo — congés', () => {
 
   it('crée une demande avec le bon valideur et la fait valider', async () => {
     const ports = createPorts();
-    // Ali Benali (gestionnaire RH) : son poste GEST-RH est vacant au-dessus
-    // (DIR-RH inoccupé) → repli sur le mandat responsible de SRV-PERS : Mme N.
+    // Ali Benali (gestionnaire RH) : son supérieur hiérarchique est l'occupant
+    // du poste DIR-RH au-dessus de GEST-RH : Paul Ekoué.
     const request = await ports.commands.requestLeave({
       employmentId: DEMO_EMPLOYMENT_ALI,
       leaveTypeId: 'leave-type-conges-payes',
@@ -321,16 +323,17 @@ describe('data/demo — congés', () => {
       reason: 'Congé_test',
     });
     expect(request.status).toBe('PENDING');
-    expect(request.approverEmploymentId).toBe(DEMO_EMPLOYMENT_MME_N);
+    expect(request.approverEmploymentId).toBe('employment-paul-ekoue');
     expect(request.totalDays).toBeGreaterThan(0);
 
-    const pending = await ports.repositories.leaveRequests.listPendingForApprover(DEMO_EMPLOYMENT_MME_N);
+    const pending = await ports.repositories.leaveRequests.listPendingForApprover('employment-paul-ekoue');
     expect(pending.map((item) => item.id)).toContain(request.id);
 
     const decided = await ports.commands.validateRequest({
       requestId: request.id,
       decision: 'approve',
       comment: 'OK',
+      actorEmploymentId: 'employment-paul-ekoue',
     });
     expect(decided.status).toBe('APPROVED');
 
@@ -742,7 +745,11 @@ describe('référentiel professionnel et durcissement (ajustement.md)', () => {
   it(' rattache une offre à un poste et refuse les doublons ouverts', async () => {
     const ports = createPorts();
     const positions = await ports.repositories.positions.list({ pageSize: 50 });
-    const vacant = positions.items.find((item) => item.occupancy.vacant);
+    const openings = await ports.repositories.openings.list({ pageSize: 50 });
+    const openPositionIds = new Set(
+      openings.items.filter((item) => item.status === 'OPEN').map((item) => item.positionId),
+    );
+    const vacant = positions.items.find((item) => item.occupancy.vacant && !openPositionIds.has(item.id));
     expect(vacant).toBeDefined();
 
     const opening = await ports.commands.createOpening({
@@ -789,7 +796,7 @@ describe('durcissement conformité (audit B)', () => {
     const decided = await ports.commands.decideOvertimeRequest({
       requestId: request.id,
       decision: 'approve',
-      actorEmploymentId: DEMO_EMPLOYMENT_MME_N,
+      actorEmploymentId: 'employment-paul-ekoue',
     });
     expect(decided.status).toBe('APPROVED');
 
@@ -800,12 +807,17 @@ describe('durcissement conformité (audit B)', () => {
 
   it('refuse la validation de ses propres heures supplémentaires', async () => {
     const ports = createPorts();
+    const request = await ports.commands.requestOvertime({
+      employmentId: DEMO_EMPLOYMENT_ALI,
+      date: '2026-05-11',
+      minutes: 60,
+      period: 'DAY',
+    });
     await expect(
-      ports.commands.requestOvertime({
-        employmentId: DEMO_EMPLOYMENT_MME_N,
-        date: '2026-05-11',
-        minutes: 60,
-        period: 'DAY',
+      ports.commands.decideOvertimeRequest({
+        requestId: request.id,
+        decision: 'approve',
+        actorEmploymentId: DEMO_EMPLOYMENT_ALI,
       }),
     ).rejects.toMatchObject({ code: 'CONFLICT' });
   });

@@ -79,7 +79,7 @@ TITLE:${employee.role}
 TEL;TYPE=WORK,VOICE:${employee.extension}
 TEL;TYPE=CELL,VOICE:${employee.phone}
 EMAIL;TYPE=PREF,INTERNET:${employee.email}
-ADR;TYPE=WORK:;;${employee.site};Kinshasa;;RDC
+ADR;TYPE=WORK:;;${employee.dimension};Kinshasa;;RDC
 NOTE:${employee.bio || ''}
 END:VCARD`;
 
@@ -191,7 +191,7 @@ END:VCARD`;
               <span>•</span>
               <span className="flex items-center gap-1 text-muted-foreground">
                 <MapPin className="w-3 h-3 text-primary" />
-                {employee.site}
+                {employee.dimension}
               </span>
             </div>
           </div>
@@ -304,16 +304,18 @@ END:VCARD`;
                       <MapPin className="w-4 h-4" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-[10px] text-muted-foreground uppercase font-semibold">Site de Rattachement</p>
-                      <p className="text-xs font-medium text-muted-foreground truncate">{employee.site}</p>
+                      <p className="text-[10px] text-muted-foreground uppercase font-semibold">
+                        Dimension de rattachement
+                      </p>
+                      <p className="text-xs font-medium text-muted-foreground truncate">{employee.dimension}</p>
                     </div>
                   </div>
                   <button
-                    onClick={() => copyToClipboard(employee.site, 'Site')}
+                    onClick={() => copyToClipboard(employee.dimension, 'Dimension')}
                     className="p-1 text-muted-foreground hover:text-foreground"
-                    title="Copier le site"
+                    title="Copier la dimension"
                   >
-                    {copiedField === 'Site' ? (
+                    {copiedField === 'Dimension' ? (
                       <Check className="w-3.5 h-3.5 text-success-500" />
                     ) : (
                       <Copy className="w-3.5 h-3.5" />
@@ -373,8 +375,6 @@ END:VCARD`;
               <Mail className="w-3.5 h-3.5" />
               <span>Contacter via Outlook</span>
             </button>
-
-            
           </div>
         </div>
       </div>

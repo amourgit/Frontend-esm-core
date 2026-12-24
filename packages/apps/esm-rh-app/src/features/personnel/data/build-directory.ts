@@ -3,7 +3,7 @@ import type { Assignment, Employment, Person, Position } from '../../../domain/h
 import type { DateOnly } from '../../../domain/dates';
 import type { LeaveRequest } from '../../../domain/leave';
 import type { Skill } from '../../../domain/performance';
-import type { DirectoryEmployee, DirectorySite } from './directory-data';
+import type { DirectoryEmployee, DirectoryDimension } from './directory-data';
 
 export interface DirectorySources {
   persons: Person[];
@@ -33,7 +33,7 @@ const initialsAvatar = (name: string): string => {
 
 /** Projette le référentiel RH sur le format des cartes et fiches du personnel. */
 export function buildDirectory(sources: DirectorySources, at: DateOnly, labels: DirectoryLabels) {
-  const { persons, employments, assignments, positions, dimensions, leaveRequests, skills } = sources;
+  const { persons, employments, assignments, positions, dimensions: sourceDimensions, leaveRequests, skills } = sources;
 
   const employees: DirectoryEmployee[] = persons.map((person) => {
     const current = employments.filter((e) => e.personId === person.id && isEmploymentInEffectAt(e, at));
@@ -41,7 +41,7 @@ export function buildDirectory(sources: DirectorySources, at: DateOnly, labels: 
     const active = assignments.filter((a) => ids.has(a.employmentId) && isAssignmentInEffectAt(a, at));
     const main = active.find((a) => a.kind === 'primary') ?? active[0];
     const position = positions.find((p) => p.id === main?.positionId);
-    const unit = dimensions.find((d) => d.id === position?.dimensionId)?.name ?? '—';
+    const unit = sourceDimensions.find((d) => d.id === position?.dimensionId)?.name ?? '—';
     const onLeave = leaveRequests.some(
       (r) => ids.has(r.employmentId) && r.status === 'APPROVED' && r.fromDate <= at && r.toDate >= at,
     );
@@ -61,7 +61,7 @@ export function buildDirectory(sources: DirectorySources, at: DateOnly, labels: 
       fullName,
       role: position?.title ?? current[0]?.positionTitle ?? '—',
       department: unit,
-      site: unit,
+      dimension: unit,
       group: unit,
       extension: person.matricule ?? '—',
       phone: person.phone ?? '',
@@ -75,10 +75,10 @@ export function buildDirectory(sources: DirectorySources, at: DateOnly, labels: 
   });
 
   const counts = new Map<string, number>();
-  employees.forEach((e) => e.site !== '—' && counts.set(e.site, (counts.get(e.site) ?? 0) + 1));
-  const sites: DirectorySite[] = [...counts]
+  employees.forEach((e) => e.dimension !== '—' && counts.set(e.dimension, (counts.get(e.dimension) ?? 0) + 1));
+  const dimensions: DirectoryDimension[] = [...counts]
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([name, employeeCount]) => ({ id: name, name, city: '', address: '', employeeCount }));
+    .map(([name, employeeCount]) => ({ id: name, name, employeeCount }));
 
-  return { employees, sites };
+  return { employees, dimensions };
 }

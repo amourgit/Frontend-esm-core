@@ -1,7 +1,11 @@
 import type { DemoRhData } from './seed';
 import { createSeedData } from './seed';
 
-const STORAGE_KEY = '@egen/esm-rh-app/demo-state';
+// La clé est versionnée : quand le schéma ou la graine évolue, l'état
+// persisté par une version antérieure est ignoré (sinon les anciennes données
+// — ex. un effectif réduit — masqueraient silencieusement la nouvelle graine).
+const STORAGE_KEY = '@egen/esm-rh-app/demo-state:v2';
+const LEGACY_STORAGE_KEYS = ['@egen/esm-rh-app/demo-state'];
 
 export class DemoRhStore {
   private state: DemoRhData;
@@ -29,6 +33,7 @@ export class DemoRhStore {
   private load(): DemoRhData {
     if (!this.persist) return createSeedData();
     try {
+      for (const legacyKey of LEGACY_STORAGE_KEYS) window.localStorage.removeItem(legacyKey);
       const raw = window.localStorage.getItem(STORAGE_KEY);
       if (!raw) return createSeedData();
       const parsed = JSON.parse(raw) as Partial<DemoRhData>;

@@ -61,7 +61,7 @@ export type ClickExpandItem<T = unknown> = {
   status?: { label: string; tone?: ClickExpandTone };
   /** Pastilles supplémentaires (badge, distinction...) — contenu ouvert. */
   chips?: ClickExpandChip[];
-  /** Lignes d'informations (site, téléphone, email...) — contenu ouvert. */
+  /** Lignes d'informations (dimension, téléphone, email...) — contenu ouvert. */
   details?: ClickExpandDetail[];
   /** Étiquettes (compétences...) — contenu ouvert. */
   tags?: readonly string[];
@@ -188,8 +188,7 @@ const DEFAULT_CLASSNAMES: Required<ClickExpandClassNames> = {
   tagsTitle: 'text-muted-foreground',
   tag: 'border border-border bg-muted text-muted-foreground',
   actionPrimary: 'bg-primary text-primary-foreground shadow-lg hover:bg-primary/90',
-  actionSecondary:
-    'border border-border bg-muted text-muted-foreground hover:bg-accent hover:text-accent-foreground',
+  actionSecondary: 'border border-border bg-muted text-muted-foreground hover:bg-accent hover:text-accent-foreground',
 };
 
 const DEFAULT_TONES: Record<ClickExpandTone, ClickExpandToneClasses> = {
@@ -718,7 +717,7 @@ export default ClickExpandGallery;
 //      status: { label: 'En ligne', tone: 'success' },
 //      chips: [{ label: 'MVP', tone: 'accent' }],
 //      details: [
-//        { id: 'site', label: 'Site', value: p.site, icon: <MapPin className="w-3.5 h-3.5" /> },
+//        { id: 'dimension', label: 'Dimension', value: p.dimension, icon: <MapPin className="w-3.5 h-3.5" /> },
 //        { id: 'mail', label: 'Email', value: p.email, href: `mailto:${p.email}`, icon: <Mail className="w-3.5 h-3.5" /> },
 //      ],
 //      tags: p.skills,
