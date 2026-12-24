@@ -446,8 +446,8 @@
   "rhValidationsApprove": "Approuver",
   "rhValidationsComment": "Commentaire",
   "rhValidationsEmpty": "Aucune demande en attente",
-  "rhValidationsHistory": "Historique",
-  "rhValidationsPending": "En attente de ma décision",
+  "rhValidationsHistory": "Historique des congés",
+  "rhValidationsPending": "À traiter",
   "rhValidationsReject": "Rejeter",
   "rhValidationsTitle": "Validations",
   "rhCircuitTitle": "Circuits de validation",
@@ -466,5 +466,7 @@
   "rhCircuitDelete": "Supprimer",
   "rhCircuitSubject": "Demandes concernées",
   "rhCircuitAttendance": "Régularisations de présence",
-  "rhCircuitOvertime": "Heures supplémentaires"
+  "rhCircuitOvertime": "Heures supplémentaires",
+  "rhInboxKind": "Demande",
+  "rhInboxDetail": "Détail"
 }

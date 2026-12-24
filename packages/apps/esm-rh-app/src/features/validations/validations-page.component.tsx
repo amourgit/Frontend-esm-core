@@ -1,3 +1,5 @@
+import { formatDate } from '../../shared/format';
+import { buildInbox, type InboxItem, type InboxKind } from './build-inbox';
 import { StepHint } from '../../shared/step-hint.component';
 import { ApprovalCircuitsSection } from './approval-circuits-section.component';
 import React, { useState } from 'react';
@@ -15,19 +17,26 @@ import { formatLeaveRange } from '../../shared/leave-format';
 import { RhPage } from '../../shared/rh-page.component';
 import { RhEmpty, RhError, RhForbidden, RhLoading } from '../../shared/rh-page-state';
 
+const KINDS: Record<InboxKind, string> = {
+  leave: 'navLeaves',
+  expense: 'rhExpensesTitle',
+  attendance: 'rhCircuitAttendance',
+  overtime: 'rhCircuitOvertime',
+};
+
 interface ValidationsData {
-  pending: LeaveRequest[];
+  pending: InboxItem[];
   history: LeaveRequest[];
   employments: { items: Employment[] };
   persons: { items: Person[] };
 }
 
 interface DecisionState {
-  request: LeaveRequest;
+  request: InboxItem;
   decision: 'approve' | 'reject';
 }
 
-/** Boîte de validation : demandes de congé en attente dont je suis le valideur. */
+/** File unique des demandes à décider ; l’historique reste celui des congés. */
 export default function ValidationsPage() {
   const { t } = useTranslation();
   const ports = useRhPorts();
@@ -44,12 +53,21 @@ export default function ValidationsPage() {
     allowed ? ['rh/validations', subject.employmentId, role] : null,
     async () => {
       const approverId = subject.employmentId!;
-      const [pending, allRequests, employments, persons] = await Promise.all([
-        ports.repositories.leaveRequests.listPendingForApprover(approverId),
+      const all = { page: 1, pageSize: 10000 };
+      const [leave, expenses, attendance, overtime, allRequests, employments, persons] = await Promise.all([
+        ports.repositories.leaveRequests.list(all),
+        ports.repositories.expenseClaims.list(all),
+        ports.repositories.attendanceRequests.list(all),
+        ports.repositories.overtimeRequests.list(all),
         ports.repositories.leaveRequests.list({ page: 1, pageSize: 200, approverEmploymentId: approverId }),
         ports.repositories.employments.list({ page: 1, pageSize: 500 }),
         ports.repositories.persons.list({ page: 1, pageSize: 500 }),
       ]);
+      const pending = buildInbox(
+        { leave: leave.items, expenses: expenses.items, attendance: attendance.items, overtime: overtime.items },
+        approverId,
+        access.can('administer', 'conges'),
+      );
       return {
         pending,
         history: allRequests.items.filter((request) => request.status !== 'PENDING'),
@@ -65,7 +83,7 @@ export default function ValidationsPage() {
     const person = data?.persons.items.find((item) => item.id === personId);
     return person ? personDisplayName(person) : personId;
   };
-  const requesterLabel = (request: LeaveRequest) => {
+  const requesterLabel = (request: { employmentId: string }) => {
     const employment = data?.employments.items.find((item) => item.id === request.employmentId);
     return employment ? personName(employment.personId) : request.employmentId;
   };
@@ -75,11 +93,12 @@ export default function ValidationsPage() {
     if (!decision) return;
     setError(null);
     try {
-      await ports.commands.validateRequest({
-        requestId: decision.request.id,
-        decision: decision.decision,
-        comment: comment || undefined,
-      });
+      const { id, kind } = decision.request;
+      const input = { decision: decision.decision, comment: comment || undefined };
+      if (kind === 'leave') await ports.commands.validateRequest({ requestId: id, ...input });
+      else if (kind === 'expense') await ports.commands.decideExpenseClaim({ claimId: id, ...input });
+      else if (kind === 'attendance') await ports.commands.decideAttendanceRequest({ requestId: id, ...input });
+      else await ports.commands.decideOvertimeRequest({ requestId: id, ...input });
       setDecision(null);
       setComment('');
       refresh();
@@ -93,7 +112,7 @@ export default function ValidationsPage() {
   if (loadError) return <RhPage title={t('rhValidationsTitle')}><RhError error={loadError} /></RhPage>;
   if (!data) return <RhPage title={t('rhValidationsTitle')}><RhEmpty title={t('rhCommonEmpty')} /></RhPage>;
 
-  const renderTable = (requests: LeaveRequest[], showActions: boolean) => (
+  const renderHistory = (requests: LeaveRequest[]) => (
     <Table>
       <TableHeader>
         <TableRow>
@@ -101,7 +120,7 @@ export default function ValidationsPage() {
           <TableHead>{t('rhCommonStartDate')}</TableHead>
           <TableHead>{t('rhLeaveRequestDays')}</TableHead>
           <TableHead>{t('rhLeaveRequestReason')}</TableHead>
-          {showActions ? <TableHead>{t('rhCommonActions')}</TableHead> : <TableHead>{t('rhCommonStatus')}</TableHead>}
+          <TableHead>{t('rhCommonStatus')}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -115,20 +134,47 @@ export default function ValidationsPage() {
             <TableCell>{formatLeaveRange(request.fromDate, request.toDate)}</TableCell>
             <TableCell>{request.totalDays}</TableCell>
             <TableCell className="max-w-48 truncate">{request.reason ?? '—'}</TableCell>
-            {showActions ? (
-              <TableCell>
-                <div className="flex gap-2">
-                  <Button type="button" size="sm" onClick={() => { setDecision({ request, decision: 'approve' }); setComment(''); setError(null); }}>
-                    {t('rhValidationsApprove')}
-                  </Button>
-                  <Button type="button" size="sm" variant="outline" onClick={() => { setDecision({ request, decision: 'reject' }); setComment(''); setError(null); }}>
-                    {t('rhValidationsReject')}
-                  </Button>
-                </div>
-              </TableCell>
-            ) : (
-              <TableCell>{request.status}{request.decisionComment ? ` — ${request.decisionComment}` : ''}</TableCell>
-            )}
+            <TableCell>{request.status}{request.decisionComment ? ` — ${request.decisionComment}` : ''}</TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  );
+
+  const open = (request: InboxItem, choice: 'approve' | 'reject') => {
+    setDecision({ request, decision: choice });
+    setComment('');
+    setError(null);
+  };
+  const inbox = (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>{t('rhInboxKind')}</TableHead>
+          <TableHead>{t('rhLeaveRequestRequester')}</TableHead>
+          <TableHead>{t('rhCommonStartDate')}</TableHead>
+          <TableHead>{t('rhInboxDetail')}</TableHead>
+          <TableHead>{t('rhLeaveRequestReason')}</TableHead>
+          <TableHead>{t('rhCommonActions')}</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {data.pending.map((item) => (
+          <TableRow key={`${item.kind}:${item.id}`}>
+            <TableCell>{t(KINDS[item.kind])}</TableCell>
+            <TableCell className="font-medium">
+              {requesterLabel(item)}
+              <StepHint request={item} />
+            </TableCell>
+            <TableCell>{formatDate(item.date)}</TableCell>
+            <TableCell>{item.detail}</TableCell>
+            <TableCell className="max-w-48 truncate">{item.reason ?? '—'}</TableCell>
+            <TableCell>
+              <div className="flex gap-2">
+                <Button type="button" size="sm" onClick={() => open(item, 'approve')}>{t('rhValidationsApprove')}</Button>
+                <Button type="button" size="sm" variant="outline" onClick={() => open(item, 'reject')}>{t('rhValidationsReject')}</Button>
+              </div>
+            </TableCell>
           </TableRow>
         ))}
       </TableBody>
@@ -138,11 +184,11 @@ export default function ValidationsPage() {
   return (
     <RhPage title={t('rhValidationsTitle')}>
       <Section title={t('rhValidationsPending')} count={data.pending.length}>
-        {data.pending.length === 0 ? <RhEmpty title={t('rhValidationsEmpty')} /> : renderTable(data.pending, true)}
+        {data.pending.length === 0 ? <RhEmpty title={t('rhValidationsEmpty')} /> : inbox}
       </Section>
 
       <Section title={t('rhValidationsHistory')} count={data.history.length}>
-        {data.history.length === 0 ? <RhEmpty title={t('rhCommonEmpty')} /> : renderTable(data.history, false)}
+        {data.history.length === 0 ? <RhEmpty title={t('rhCommonEmpty')} /> : renderHistory(data.history)}
       </Section>
 
       <Dialog open={decision !== null} onOpenChange={(open) => { if (!open) setDecision(null); }}>
@@ -153,7 +199,7 @@ export default function ValidationsPage() {
                 {decision?.decision === 'approve' ? t('rhValidationsApprove') : t('rhValidationsReject')}
               </DialogTitle>
               <DialogDescription>
-                {decision ? `${requesterLabel(decision.request)} — ${formatLeaveRange(decision.request.fromDate, decision.request.toDate)}` : ''}
+                {decision ? `${requesterLabel(decision.request)} — ${t(KINDS[decision.request.kind])} ${formatDate(decision.request.date)}` : ''}
               </DialogDescription>
             </DialogHeader>
             <div className="py-4">

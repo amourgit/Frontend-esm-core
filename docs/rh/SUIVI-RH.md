@@ -29,7 +29,7 @@
 ## Fonctionnel (voir `PLAN-FONCTIONNEL.md`)
 
 - Étape 1 faite : libellé « personne — affectation » sur les écrans, « Relation de travail » au lieu d'« Emploi » pour le contrat.
-- Étape 2 (congés) : circuits de validation configurables, étapes figées sur chaque demande, réglage sur la page Validations, étendu aux frais, présences et heures supplémentaires, étape en cours affichée. Délais par étape : à faire.
+- Étape 2 (congés) : circuits de validation configurables, étapes figées sur chaque demande, réglage sur la page Validations, étendu aux frais, présences et heures supplémentaires, étape en cours affichée. Page Validations : file unique « À traiter » (quatre demandes). Délais par étape : à faire.
 
 ## Lot 5 — Performance & talents
 

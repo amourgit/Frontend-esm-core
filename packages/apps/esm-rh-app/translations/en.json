@@ -446,8 +446,8 @@
   "rhValidationsApprove": "Approve",
   "rhValidationsComment": "Comment",
   "rhValidationsEmpty": "No pending requests",
-  "rhValidationsHistory": "History",
-  "rhValidationsPending": "Awaiting my decision",
+  "rhValidationsHistory": "Leave history",
+  "rhValidationsPending": "To do",
   "rhValidationsReject": "Reject",
   "rhValidationsTitle": "Approvals",
   "rhCircuitTitle": "Approval circuits",
@@ -466,5 +466,7 @@
   "rhCircuitDelete": "Delete",
   "rhCircuitSubject": "Request kind",
   "rhCircuitAttendance": "Attendance corrections",
-  "rhCircuitOvertime": "Overtime"
+  "rhCircuitOvertime": "Overtime",
+  "rhInboxKind": "Request",
+  "rhInboxDetail": "Detail"
 }
