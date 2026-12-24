@@ -14,6 +14,7 @@ describe('période d’essai', () => {
     const base = { id: 'e1', contractType: 'CDI', startDate: '2026-03-15', status: 'ACTIVE' } as never;
     const confirmed = { ...(base as object), id: 'e2', probationConfirmedOn: '2026-04-01' } as never;
     expect(probationsDue([base, confirmed], [type], '2026-04-01').map((d) => d.employment.id)).toEqual(['e1']);
-    expect(probationsDue([base], [type], '2026-07-01')).toEqual([]);
+    expect(probationsDue([base], [type], '2026-07-01')).toHaveLength(1);
+    expect(probationsDue([base], [type], '2027-07-01')).toEqual([]);
   });
 });

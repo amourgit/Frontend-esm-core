@@ -1,3 +1,4 @@
+import type { TrainingCourse, TrainingEnrollment } from '../../domain/training';
 import { tasksFromTemplate, type JourneyTemplate } from '../../domain/journey-templates';
 import { defaultReferences, type ReferenceItem, type ReferenceList } from '../../domain/references';
 import { DEFAULT_CONTRACT_TYPES, pendingProbationEnd, type ContractTypeDef } from '../../domain/contract-types';
@@ -1197,6 +1198,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       const end = pendingProbationEnd(employment, contractTypes());
       if (!end) throw conflict('Aucune période d’essai à décider pour cette relation');
       if (input.newEndDate) {
+        if (end < todayDateOnly()) throw conflict('L’essai est échu : il ne peut plus être prolongé');
         assertDateOnly(input.newEndDate, 'newEndDate');
         if (input.newEndDate <= end) throw validation('La nouvelle fin doit suivre la fin actuelle');
         employment.probationEndDate = input.newEndDate;
@@ -1204,6 +1206,46 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         employment.probationConfirmedOn = todayDateOnly();
       }
       audit('probation.decide', 'employment', employment.id, input.newEndDate ? 'Essai prolongé' : 'Essai confirmé');
+      replace();
+    },
+
+    async listTraining(): Promise<{ courses: TrainingCourse[]; enrollments: TrainingEnrollment[] }> {
+      const data = state();
+      return { courses: [...(data.trainingCourses ?? [])], enrollments: [...(data.trainingEnrollments ?? [])] };
+    },
+
+    async createTrainingCourse(input: Omit<TrainingCourse, 'id'>): Promise<TrainingCourse> {
+      assertRequired(input.title, 'title');
+      const data = state();
+      const course = { ...input, id: nextId('training-course') };
+      data.trainingCourses = [...(data.trainingCourses ?? []), course];
+      audit('training-course.create', 'training-course', course.id, `Formation ${course.title}`);
+      replace();
+      return course;
+    },
+
+    async enrollTraining(input: Omit<TrainingEnrollment, 'id' | 'status'>): Promise<TrainingEnrollment> {
+      assertDateOnly(input.date, 'date');
+      const data = state();
+      if (!data.trainingCourses?.some((item) => item.id === input.courseId)) throw notFound('Formation', input.courseId);
+      if (!data.persons.some((item) => item.id === input.personId)) throw notFound('Personne', input.personId);
+      const enrollments = data.trainingEnrollments ?? [];
+      if (enrollments.some((e) => e.courseId === input.courseId && e.personId === input.personId && e.status === 'PLANNED')) {
+        throw conflict('Cette personne est déjà inscrite à cette formation');
+      }
+      const enrollment = { ...input, id: nextId('training'), status: 'PLANNED' as const };
+      data.trainingEnrollments = [...enrollments, enrollment];
+      audit('training.enroll', 'training', enrollment.id, 'Inscription à une formation');
+      replace();
+      return enrollment;
+    },
+
+    async setTrainingStatus(id: string, status: TrainingEnrollment['status']): Promise<void> {
+      const data = state();
+      const enrollment = data.trainingEnrollments?.find((item) => item.id === id);
+      if (!enrollment) throw notFound('Inscription', id);
+      enrollment.status = status;
+      audit('training.status', 'training', id, `Formation : ${status}`);
       replace();
     },
 

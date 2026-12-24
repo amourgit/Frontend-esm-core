@@ -46,18 +46,21 @@ export function pendingProbationEnd(employment: Employment, types: ContractTypeD
   );
 }
 
-/** Essais à décider : échéance à moins de `window` jours, passée ou à venir. */
+/** Essais à décider : échéance dans `window` jours, ou dépassée depuis moins de `overdue` jours. */
 export function probationsDue(
   employments: Employment[],
   types: ContractTypeDef[],
   today: DateOnly,
   window = 30,
+  overdue = 365,
 ): Array<{ employment: Employment; end: DateOnly }> {
   const day = 86_400_000;
   return employments
     .flatMap((employment) => {
       const end = pendingProbationEnd(employment, types);
-      return end && Math.abs(Date.parse(end) - Date.parse(today)) <= window * day ? [{ employment, end }] : [];
+      if (!end) return [];
+      const remaining = Date.parse(end) - Date.parse(today);
+      return remaining <= window * day && remaining >= -overdue * day ? [{ employment, end }] : [];
     })
     .sort((a, b) => a.end.localeCompare(b.end));
 }

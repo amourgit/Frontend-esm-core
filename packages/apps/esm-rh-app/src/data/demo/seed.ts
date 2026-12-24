@@ -1,3 +1,4 @@
+import type { TrainingCourse, TrainingEnrollment } from '../../domain/training';
 import type { JourneyTemplate } from '../../domain/journey-templates';
 import type { ReferenceItem, ReferenceList } from '../../domain/references';
 import type { ContractTypeDef } from '../../domain/contract-types';
@@ -46,6 +47,8 @@ export interface DemoRhData {
   contractTypes?: ContractTypeDef[];
   references?: Partial<Record<ReferenceList, ReferenceItem[]>>;
   journeyTemplates?: JourneyTemplate[];
+  trainingCourses?: TrainingCourse[];
+  trainingEnrollments?: TrainingEnrollment[];
   approvalCircuits?: ApprovalCircuit[];
   holidays: Holiday[];
   shiftTypes: ShiftType[];

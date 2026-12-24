@@ -1,3 +1,4 @@
+import type { TrainingCourse, TrainingEnrollment } from '../../domain/training';
 import type { JourneyTemplate } from '../../domain/journey-templates';
 import type { ReferenceItem, ReferenceList } from '../../domain/references';
 import type { ContractTypeDef } from '../../domain/contract-types';
@@ -977,6 +978,10 @@ export interface RhCommands {
   applyJourneyTemplate(input: { templateId: string; employmentId: string; date: DateOnly }): Promise<number>;
   /** Confirme l’essai, ou le prolonge jusqu’à `newEndDate`. La rupture passe par `endEmployment`. */
   decideProbation(input: { employmentId: string; newEndDate?: DateOnly }): Promise<void>;
+  listTraining(): Promise<{ courses: TrainingCourse[]; enrollments: TrainingEnrollment[] }>;
+  createTrainingCourse(input: Omit<TrainingCourse, 'id'>): Promise<TrainingCourse>;
+  enrollTraining(input: Omit<TrainingEnrollment, 'id' | 'status'>): Promise<TrainingEnrollment>;
+  setTrainingStatus(id: string, status: TrainingEnrollment['status']): Promise<void>;
   listContractTypes(): Promise<ContractTypeDef[]>;
   saveContractType(input: ContractTypeDef): Promise<ContractTypeDef>;
   listApprovalCircuits(): Promise<ApprovalCircuit[]>;

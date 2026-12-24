@@ -3,7 +3,7 @@
   "totals": {
     "apps": 28,
     "pages": 18,
-    "extensions": 101,
+    "extensions": 102,
     "modals": 3,
     "slots": 20
   },
@@ -1430,6 +1430,15 @@
                     "icon": "Star",
                     "description": "Cycles, objectifs, évaluations et talents",
                     "descriptionKey": "navPerformanceDesc"
+                  },
+                  {
+                    "key": "formations",
+                    "label": "Formations",
+                    "labelKey": "navTraining",
+                    "description": "Catalogue, inscriptions et validités",
+                    "descriptionKey": "navTrainingDesc",
+                    "icon": "Star",
+                    "route": "rh/formations"
                   }
                 ],
                 "tone": "light-dark(oklch(0.60 0.17 218), oklch(0.73 0.14 218))"
@@ -1861,6 +1870,28 @@
             "descriptionKey": "navPerformanceDesc",
             "icon": "Star",
             "route": "rh/performance"
+          }
+        },
+        {
+          "name": "rh-nav-formations",
+          "slot": "topbar-nav-slot",
+          "component": "navEntry",
+          "order": 510,
+          "online": true,
+          "offline": false,
+          "meta": {
+            "section": "rh",
+            "sectionLabel": "Ressources Humaines",
+            "sectionLabelKey": "navRh",
+            "group": "performance",
+            "groupLabel": "Performance & développement",
+            "groupLabelKey": "navGroupPerformance",
+            "label": "Formations",
+            "labelKey": "navTraining",
+            "description": "Catalogue, inscriptions et validités",
+            "descriptionKey": "navTrainingDesc",
+            "icon": "Star",
+            "route": "rh/formations"
           }
         },
         {

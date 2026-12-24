@@ -24,6 +24,7 @@ export function ProbationSection() {
   );
   const [dates, setDates] = useState<Record<string, string>>({});
   const [reason, setReason] = useState('');
+  const [ending, setEnding] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const due = probationsDue(employments, contractTypes, todayDateOnly());
 
@@ -51,19 +52,26 @@ export function ProbationSection() {
           {due.map(({ employment, end }) => (
             <TableRow key={employment.id}>
               <TableCell className="font-medium">{employmentLabel(employment.id)}</TableCell>
-              <TableCell>{formatDate(end)}</TableCell>
+              <TableCell>
+                {formatDate(end)}
+                {end < todayDateOnly() ? <span className="block text-xs text-destructive">{t('rhProbationOverdue')}</span> : null}
+              </TableCell>
               <TableCell>
                 <div className="flex flex-wrap items-center justify-end gap-2">
                   <Button type="button" size="sm" onClick={() => void run(() => ports.commands.decideProbation({ employmentId: employment.id }))}>
                     {t('rhProbationConfirm')}
                   </Button>
+                  {end < todayDateOnly() ? null : (
+                    <>
                   <Input type="date" className="w-40" value={dates[employment.id] ?? ''} onChange={(e) => setDates({ ...dates, [employment.id]: e.target.value })} aria-label={t('rhProbationNewEnd')} />
                   <Button type="button" size="sm" variant="outline" disabled={!dates[employment.id]} onClick={() => void run(() => ports.commands.decideProbation({ employmentId: employment.id, newEndDate: dates[employment.id] as DateOnly }))}>
                     {t('rhProbationExtend')}
                   </Button>
-                  <Button type="button" size="sm" variant="destructive" disabled={!reason} onClick={() => void run(() => ports.commands.endEmployment({ employmentId: employment.id, status: 'TERMINATED', endDate: todayDateOnly(), reason }))}>
-                    {t('rhProbationEnd')}
+                  <Button type="button" size="sm" variant="destructive" disabled={!reason} onClick={() => ending === employment.id ? void run(() => ports.commands.endEmployment({ employmentId: employment.id, status: 'TERMINATED', endDate: todayDateOnly(), reason })) : setEnding(employment.id)}>
+                    {ending === employment.id ? t('rhProbationEndConfirm') : t('rhProbationEnd')}
                   </Button>
+                    </>
+                  )}
                 </div>
               </TableCell>
             </TableRow>
