@@ -1,3 +1,4 @@
+import { ContractTypesSection } from './contract-types-section.component';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import useSWR, { useSWRConfig } from 'swr';
@@ -9,7 +10,7 @@ import type { Employment, Person } from '../../domain/hr';
 import type { DimensionSnapshot } from '../../domain/dimensions';
 import { todayDateOnly, type DateOnly } from '../../domain/dates';
 import { personDisplayName } from '../../domain/hr';
-import { useRhPorts } from '../../shared/rh-data.context';
+import { useRhAccess, useRhPorts } from '../../shared/rh-data.context';
 import { RhAtDate } from '../../shared/rh-at-date.component';
 import { formatDate } from '../../shared/format';
 import { RhPage } from '../../shared/rh-page.component';
@@ -25,6 +26,7 @@ const EMPLOYMENT_STATUSES = ['ACTIVE', 'SUSPENDED', 'TERMINATED', 'SCHEDULED'] a
 
 export default function EmploisPage() {
   const { t } = useTranslation();
+  const access = useRhAccess();
   const ports = useRhPorts();
   const { mutate } = useSWRConfig();
   const [search, setSearch] = useState('');
@@ -112,6 +114,7 @@ export default function EmploisPage() {
           </Table>
         )}
       </Section>
+      {access.can('administer', 'rh') ? <ContractTypesSection /> : null}
     </RhPage>
   );
 }

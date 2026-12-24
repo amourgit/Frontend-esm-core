@@ -14,7 +14,8 @@ export type PersonStatus = 'ACTIVE' | 'INACTIVE' | 'LEFT';
 export type EmploymentStatus = 'ACTIVE' | 'SUSPENDED' | 'TERMINATED' | 'SCHEDULED';
 /** Motif de départ — alimente le parcours de sortie et le dossier disciplinant le cas échéant. */
 export type DepartureReason = 'RESIGNATION' | 'DISMISSAL' | 'RETIREMENT' | 'END_OF_CONTRACT' | 'MUTUAL_AGREEMENT' | 'OTHER';
-export type ContractType = 'CDI' | 'CDD' | 'STAGE' | 'INTERIM' | 'CONTRACTOR';
+/** Code d’un type de contrat du référentiel (`contract-types.ts`). */
+export type ContractType = string;
 export type AssignmentKind = 'primary' | 'secondary' | 'interim';
 export type AssignmentStatus = 'PLANNED' | 'ACTIVE' | 'ENDED' | 'CANCELLED';
 export type MandateType = 'member' | 'president' | 'secretary' | 'responsible' | 'representative';

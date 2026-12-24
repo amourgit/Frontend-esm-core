@@ -1,3 +1,4 @@
+import { ContractTypeOptions } from '../../shared/contract-types';
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
@@ -55,7 +56,6 @@ interface PersonDetail {
   snapshot: DimensionSnapshot;
 }
 
-const CONTRACT_TYPES = ['CDI', 'CDD', 'STAGE', 'INTERIM', 'CONTRACTOR'] as const;
 const MANDATE_TYPES = ['member', 'president', 'secretary', 'responsible', 'representative'] as const;
 
 interface EmploymentForm {
@@ -526,11 +526,7 @@ export default function PersonDetailPage({ embedded = false }: { embedded?: bool
                     }
                     wrapperClassName="w-full"
                   >
-                    {CONTRACT_TYPES.map((type) => (
-                      <NativeSelectOption key={type} value={type}>
-                        {type}
-                      </NativeSelectOption>
-                    ))}
+                    <ContractTypeOptions />
                   </NativeSelect>
                 </RhField>
                 <RhField label={t('rhEmploisEmployer')} htmlFor="emp-employer" required>

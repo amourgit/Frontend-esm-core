@@ -485,5 +485,9 @@
   "rhAllocationSummary": "Leave granted: {{granted}} of {{total}}",
   "rhLeaveAccrualMode": "When leave becomes available",
   "rhLeaveAccrualUpfront": "All at the start",
-  "rhLeaveAccrualMonthly": "Accrued monthly"
+  "rhLeaveAccrualMonthly": "Accrued monthly",
+  "rhContractTypesTitle": "Contract types",
+  "rhContractTypesMonths": "{{months}} months maximum",
+  "rhContractTypesMax": "Maximum duration (months)",
+  "rhContractTypesSave": "Save"
 }

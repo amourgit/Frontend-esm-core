@@ -1,3 +1,4 @@
+import type { ContractTypeDef } from '../../domain/contract-types';
 import type { ApprovalCircuit } from '../../domain/workflow';
 import type { Assignment, Employment, EmploymentAmendment, Job, JobEmployment, JobFunction, Mandate, Person, Position, PositionEmployment } from '../../domain/hr';
 import type { Holiday, LeaveAllocation, LeaveRequest, LeaveType } from '../../domain/leave';
@@ -22,6 +23,7 @@ export interface DemoRhData {
   leaveAllocations: LeaveAllocation[];
   leaveRequests: LeaveRequest[];
   /** Absent des anciens états enregistrés. */
+  contractTypes?: ContractTypeDef[];
   approvalCircuits?: ApprovalCircuit[];
   holidays: Holiday[];
   shiftTypes: ShiftType[];

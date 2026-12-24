@@ -1,3 +1,4 @@
+import { ContractTypeOptions } from '../../shared/contract-types';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import useSWR, { useSWRConfig } from 'swr';
@@ -319,9 +320,7 @@ export default function RecrutementPage() {
               <div className="grid grid-cols-2 gap-4">
                 <RhField label={t('rhCommonContractType')} htmlFor="hire-type" required>
                   <NativeSelect id="hire-type" value={hireForm.contractType} onChange={(e) => setHireForm({ ...hireForm, contractType: e.target.value as Employment['contractType'] })}>
-                    {(['CDI', 'CDD', 'STAGE', 'INTERIM', 'CONTRACTOR'] as const).map((type) => (
-                      <NativeSelectOption key={type} value={type}>{type}</NativeSelectOption>
-                    ))}
+                    <ContractTypeOptions />
                   </NativeSelect>
                 </RhField>
                 <RhField label={t('rhCommonStartDate')} htmlFor="hire-start" required>

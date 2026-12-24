@@ -1,3 +1,4 @@
+import { DEFAULT_CONTRACT_TYPES, type ContractTypeDef } from '../../domain/contract-types';
 import { advanceStep, buildRequestSteps, selectCircuit, type ApprovalCircuit, type ApprovalScope } from '../../domain/workflow';
 import { addDays, addMonths, compareDateOnly, isDateOnly, isDateOnlyWithin, rangesOverlap, todayDateOnly, type DateOnly } from '../../domain/dates';
 import { canAssignDimensionAt, dimensionById, parseDimensionSnapshot, assertValidDimensionSnapshot } from '../../domain/dimensions';
@@ -280,6 +281,14 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
     return { configured: Boolean(circuit), steps };
   };
 
+  const contractTypes = (): ContractTypeDef[] => state().contractTypes ?? DEFAULT_CONTRACT_TYPES;
+
+  const requireContractType = (code: string): ContractTypeDef => {
+    const found = contractTypes().find((item) => item.code === code && item.active);
+    if (!found) throw validation(`Type de contrat inconnu ou inactif : ${code}`);
+    return found;
+  };
+
   /** Journal d'audit « qui/quoi/quand » — tracé sur les actions sensibles. */
   const audit = (action: string, entityType: string, entityId: string, summary: string): void => {
     const event: AuditEvent = {
@@ -401,7 +410,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         throw notFound('Personne', input.personId);
       }
       assertLegalEmployerDimension(snapshot, input.legalEmployerDimensionId, input.startDate);
-      assertContractDuration(input.contractType, input.startDate, input.endDate ?? null);
+      assertContractDuration(requireContractType(input.contractType), input.startDate, input.endDate ?? null);
 
       const employment: Employment = {
         id: nextId('employment'),
@@ -997,6 +1006,23 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
 
     async listApprovalCircuits(): Promise<ApprovalCircuit[]> {
       return [...(state().approvalCircuits ?? [])];
+    },
+
+    async listContractTypes(): Promise<ContractTypeDef[]> {
+      return contractTypes().map((item) => ({ ...item }));
+    },
+
+    /** Crée ou met à jour un type, identifié par son code. */
+    async saveContractType(input: ContractTypeDef): Promise<ContractTypeDef> {
+      assertRequired(input.code, 'code');
+      assertRequired(input.label, 'label');
+      if (input.maxMonths !== undefined && !(input.maxMonths > 0)) throw validation('maxMonths doit être positif');
+      const saved = { ...input, code: input.code.trim().toUpperCase(), label: input.label.trim() };
+      const data = state();
+      data.contractTypes = [...contractTypes().filter((item) => item.code !== saved.code), saved];
+      audit('contract-type.save', 'contract-type', saved.code, `Type de contrat ${saved.label}`);
+      replace();
+      return saved;
     },
 
     async createLeaveType(input: CreateLeaveTypeInput): Promise<LeaveType> {
@@ -1974,6 +2000,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         other: undefined,
       }[input.field];
 
+      if (input.field === 'contractType') requireContractType(input.newValue.trim());
       const amendment: EmploymentAmendment = {
         id: nextId('amendment'),
         employmentId: input.employmentId,
@@ -1987,8 +2014,8 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
 
       // Application de l'avenant sur l'emploi courant.
       const newValue = amendment.newValue ?? '';
-      if (input.field === 'contractType' && ['CDI', 'CDD', 'STAGE', 'INTERIM', 'CONTRACTOR'].includes(newValue)) {
-        employment.contractType = newValue as Employment['contractType'];
+      if (input.field === 'contractType') {
+        employment.contractType = newValue;
       } else if (input.field === 'weeklyHours') {
         const hours = Number(newValue);
         if (!Number.isFinite(hours) || hours <= 0) throw validation('newValue doit être un nombre d’heures positif');

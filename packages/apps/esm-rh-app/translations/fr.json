@@ -485,5 +485,9 @@
   "rhAllocationSummary": "Droits attribués : {{granted}} sur {{total}}",
   "rhLeaveAccrualMode": "Mise à disposition des droits",
   "rhLeaveAccrualUpfront": "En totalité dès le début",
-  "rhLeaveAccrualMonthly": "Acquis chaque mois"
+  "rhLeaveAccrualMonthly": "Acquis chaque mois",
+  "rhContractTypesTitle": "Types de contrat",
+  "rhContractTypesMonths": "{{months}} mois maximum",
+  "rhContractTypesMax": "Durée maximale (mois)",
+  "rhContractTypesSave": "Enregistrer"
 }

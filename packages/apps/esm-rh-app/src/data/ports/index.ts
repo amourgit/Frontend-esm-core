@@ -1,3 +1,4 @@
+import type { ContractTypeDef } from '../../domain/contract-types';
 import type {
   AccrualMode,
   LeaveScope,
@@ -962,6 +963,8 @@ export interface RhCommands {
   validateRequest(input: ValidateRequestInput): Promise<LeaveRequest>;
   cancelLeaveRequest(input: CancelLeaveRequestInput): Promise<LeaveRequest>;
   createLeaveType(input: CreateLeaveTypeInput): Promise<LeaveType>;
+  listContractTypes(): Promise<ContractTypeDef[]>;
+  saveContractType(input: ContractTypeDef): Promise<ContractTypeDef>;
   listApprovalCircuits(): Promise<ApprovalCircuit[]>;
   createApprovalCircuit(input: Omit<ApprovalCircuit, 'id'>): Promise<ApprovalCircuit>;
   deleteApprovalCircuit(id: string): Promise<void>;

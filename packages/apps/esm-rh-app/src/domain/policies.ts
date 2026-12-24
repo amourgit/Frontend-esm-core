@@ -1,3 +1,4 @@
+import type { ContractTypeDef } from './contract-types';
 import { isDateOnly, type DateOnly } from './dates';
 import { validation } from './errors';
 
@@ -61,21 +62,16 @@ export function monthsBetween(startDate: DateOnly, endDate: DateOnly): number {
   return (ey - sy) * 12 + (em - sm);
 }
 
-/**
- * Durée maximale d'un CDD au Gabon : 24 mois renouvellement inclus.
- * `derogationApproved` simule la dérogation administrative prévue par la loi.
- */
+/** Limite de durée du type de contrat ; `derogationApproved` simule une dérogation. */
 export function assertContractDuration(
-  contractType: 'CDI' | 'CDD' | 'STAGE' | 'INTERIM' | 'CONTRACTOR',
+  contractType: ContractTypeDef,
   startDate: DateOnly,
   endDate: DateOnly | null,
   derogationApproved = false,
 ): void {
-  if (contractType !== 'CDD' || endDate === null) return;
-  const months = monthsBetween(startDate, endDate);
-  if (months > GABON_LABOR_RULES.cddMaxMonths && !derogationApproved) {
-    throw validation(
-      `Un CDD ne peut excéder ${GABON_LABOR_RULES.cddMaxMonths} mois (renouvellement inclus) sans dérogation`,
-    );
+  const { maxMonths, label } = contractType;
+  if (!maxMonths || endDate === null || derogationApproved) return;
+  if (monthsBetween(startDate, endDate) > maxMonths) {
+    throw validation(`Un contrat « ${label} » ne peut excéder ${maxMonths} mois sans dérogation`);
   }
 }
