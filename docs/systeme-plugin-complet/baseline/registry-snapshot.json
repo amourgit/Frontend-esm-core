@@ -3,7 +3,7 @@
   "totals": {
     "apps": 28,
     "pages": 18,
-    "extensions": 102,
+    "extensions": 103,
     "modals": 3,
     "slots": 20
   },
@@ -1236,29 +1236,31 @@
             "section": "rh",
             "navTree": [
               {
+                "key": "accueil",
+                "label": "Accueil",
+                "labelKey": "navHome",
+                "route": "rh",
+                "icon": "House",
+                "description": "Synthèse de l'activité RH et compteurs",
+                "descriptionKey": "navHomeDesc"
+              },
+              {
+                "key": "dashboard",
+                "label": "Dashboard (futur)",
+                "labelKey": "navDashboard",
+                "route": "rh/tableau-de-bord",
+                "icon": "LayoutGrid",
+                "description": "Tableau de bord RH — à venir",
+                "descriptionKey": "navDashboardDesc"
+              },
+              {
                 "key": "travail",
                 "label": "Mon travail",
                 "labelKey": "navGroupWork",
-                "description": "Ce qui attend une décision et la vue d’ensemble",
+                "description": "Ce qui attend une décision",
                 "descriptionKey": "navGroupWorkDesc",
                 "tone": "light-dark(oklch(0.60 0.17 359), oklch(0.73 0.14 359))",
                 "children": [
-                  {
-                    "key": "accueil",
-                    "label": "Vue d’ensemble",
-                    "labelKey": "navSubVueEnsemble",
-                    "children": [
-                      {
-                        "key": "accueil",
-                        "label": "Accueil",
-                        "labelKey": "navHome",
-                        "route": "rh",
-                        "icon": "House",
-                        "description": "Synthèse de l'activité RH et compteurs",
-                        "descriptionKey": "navHomeDesc"
-                      }
-                    ]
-                  },
                   {
                     "key": "workflows",
                     "label": "Workflows & validations",
@@ -1642,18 +1644,31 @@
             "section": "rh",
             "sectionLabel": "Ressources Humaines",
             "sectionLabelKey": "navRh",
-            "group": "travail",
-            "groupLabel": "Mon travail",
-            "groupLabelKey": "navGroupWork",
             "label": "Accueil",
             "labelKey": "navHome",
             "description": "Synthèse de l'activité RH et compteurs",
             "descriptionKey": "navHomeDesc",
             "icon": "House",
-            "route": "rh",
-            "subgroup": "accueil",
-            "subgroupLabel": "Vue d’ensemble",
-            "subgroupLabelKey": "navSubVueEnsemble"
+            "route": "rh"
+          }
+        },
+        {
+          "name": "rh-nav-dashboard",
+          "slot": "topbar-nav-slot",
+          "component": "navEntry",
+          "order": 15,
+          "online": true,
+          "offline": false,
+          "meta": {
+            "section": "rh",
+            "sectionLabel": "Ressources Humaines",
+            "sectionLabelKey": "navRh",
+            "label": "Dashboard (futur)",
+            "labelKey": "navDashboard",
+            "description": "Tableau de bord RH — à venir",
+            "descriptionKey": "navDashboardDesc",
+            "icon": "LayoutGrid",
+            "route": "rh/tableau-de-bord"
           }
         },
         {
