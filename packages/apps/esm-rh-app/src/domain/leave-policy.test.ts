@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { countLeaveDays, leaveBalancesAt } from './leave';
+import { carriedOverDays, countLeaveDays, leaveBalancesAt } from './leave';
 
 describe('politiques de congé', () => {
   it('décompte selon les jours de repos de l’organisation', () => {
@@ -13,9 +13,20 @@ describe('politiques de congé', () => {
     const allocations = [
       { employmentId: 'e1', leaveTypeId: 'cp', fromDate: '2026-01-01', toDate: '2026-12-31', allocated: 20 },
     ] as never;
-    const requests = [{ employmentId: 'e2', leaveTypeId: 'cp', totalDays: 5, status: 'APPROVED' }] as never;
+    const requests = [{ employmentId: 'e2', leaveTypeId: 'cp', fromDate: '2026-03-02', totalDays: 5, status: 'APPROVED' }] as never;
     const type = { id: 'cp', scope: 'PERSON' } as never;
     const balances = leaveBalancesAt(allocations, requests, employments, '2026-06-01', [type]);
     expect(balances.map((b) => b.remaining)).toEqual([15, 15]);
+  });
+
+  it('reporte le reste de la période précédente, plafonné, sans le recompter ensuite', () => {
+    const employments = [{ id: 'e1', personId: 'p' }] as never;
+    const type = { id: 'cp', carryForwardMax: 5 } as never;
+    const previous = { employmentId: 'e1', leaveTypeId: 'cp', fromDate: '2025-01-01', toDate: '2025-12-31', allocated: 20 };
+    const taken = { employmentId: 'e1', leaveTypeId: 'cp', fromDate: '2025-06-02', totalDays: 8, status: 'APPROVED' };
+    expect(carriedOverDays(type, 'e1', '2026-01-01', [previous] as never, [taken] as never, employments)).toBe(5);
+    const next = { ...previous, fromDate: '2026-01-01', toDate: '2026-12-31', allocated: 25 };
+    const [balance] = leaveBalancesAt([previous, next] as never, [taken] as never, employments, '2026-06-01', [type]);
+    expect(balance.remaining).toBe(25);
   });
 });

@@ -587,6 +587,7 @@ export interface CreateLeaveTypeInput {
   approvalSlaDays?: number;
   restDays?: number[];
   scope?: LeaveScope;
+  carryForwardMax?: number;
 }
 
 export interface UpdateLeaveTypeInput {
@@ -604,6 +605,7 @@ export interface UpdateLeaveTypeInput {
   active?: boolean;
   restDays?: number[];
   scope?: LeaveScope;
+  carryForwardMax?: number;
 }
 
 export interface AllocateLeaveInput {

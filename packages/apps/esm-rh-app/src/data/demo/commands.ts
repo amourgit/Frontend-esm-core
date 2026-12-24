@@ -21,6 +21,7 @@ import {
 } from '../../domain/hr';
 import {
   assertCanDecide,
+  carriedOverDays,
   checkLeaveRequest,
   resolveLeaveApprover,
   type LeaveAllocation,
@@ -1021,6 +1022,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         accrualDaysPerMonth: input.accrualDaysPerMonth,
         approvalSlaDays: input.approvalSlaDays,
         restDays: input.restDays,
+        carryForwardMax: input.carryForwardMax,
         scope: input.scope ?? 'EMPLOYMENT',
         active: true,
       };
@@ -1053,6 +1055,12 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       if (input.maxContinuousDays !== undefined) leaveType.maxContinuousDays = input.maxContinuousDays ?? undefined;
       if (input.accrualDaysPerMonth !== undefined) leaveType.accrualDaysPerMonth = input.accrualDaysPerMonth ?? undefined;
       if (input.approvalSlaDays !== undefined) leaveType.approvalSlaDays = input.approvalSlaDays ?? undefined;
+      if (input.restDays !== undefined) {
+        if (input.restDays.length > 6) throw validation('Au moins un jour de la semaine doit être travaillé');
+        leaveType.restDays = input.restDays;
+      }
+      if (input.scope !== undefined) leaveType.scope = input.scope;
+      if (input.carryForwardMax !== undefined) leaveType.carryForwardMax = input.carryForwardMax;
       if (input.active !== undefined) leaveType.active = input.active;
       audit('leave-type.update', 'leave-type', leaveType.id, `Mise à jour du type de congé ${leaveType.code}`);
       replace();
@@ -1070,16 +1078,19 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       if (!data.employments.some((item) => item.id === input.employmentId)) {
         throw notFound('Emploi', input.employmentId);
       }
-      if (!data.leaveTypes.some((item) => item.id === input.leaveTypeId)) {
-        throw notFound('Type de congé', input.leaveTypeId);
-      }
+      const leaveType = data.leaveTypes.find((item) => item.id === input.leaveTypeId);
+      if (!leaveType) throw notFound('Type de congé', input.leaveTypeId);
+      const carried =
+        input.carryForward === true
+          ? carriedOverDays(leaveType, input.employmentId, input.fromDate, data.leaveAllocations, data.leaveRequests, data.employments)
+          : 0;
       const allocation: LeaveAllocation = {
         id: nextId('leave-allocation'),
         employmentId: input.employmentId,
         leaveTypeId: input.leaveTypeId,
         fromDate: input.fromDate,
         toDate: input.toDate,
-        allocated: input.allocated,
+        allocated: input.allocated + carried,
         carryForward: input.carryForward === true,
       };
       data.leaveAllocations.push(allocation);

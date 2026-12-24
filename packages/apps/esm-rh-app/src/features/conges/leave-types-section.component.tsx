@@ -19,18 +19,46 @@ export function LeaveTypesSection({ leaveTypes }: LeaveTypesSectionProps) {
   const ports = useRhPorts();
   const { mutate } = useSWRConfig();
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({ code: '', name: '', maxLeavesAllowed: '', applicableAfterDays: '', maxContinuousDays: '', accrualDaysPerMonth: '', approvalSlaDays: '' });
+  const [form, setForm] = useState({ code: '', name: '', maxLeavesAllowed: '', applicableAfterDays: '', maxContinuousDays: '', accrualDaysPerMonth: '', approvalSlaDays: '', carryForwardMax: '' });
   const [scope, setScope] = useState<LeaveScope>('EMPLOYMENT');
   const [restDays, setRestDays] = useState<number[]>([0, 6]);
+  const [editing, setEditing] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const refresh = () => void mutate((key) => Array.isArray(key) && String(key[0]).startsWith('rh/'));
+
+  const reset = () => {
+    setEditing(null);
+    setForm({ code: '', name: '', maxLeavesAllowed: '', applicableAfterDays: '', maxContinuousDays: '', accrualDaysPerMonth: '', approvalSlaDays: '', carryForwardMax: '' });
+    setScope('EMPLOYMENT');
+    setRestDays([0, 6]);
+    setError(null);
+  };
+
+  const edit = (leaveType: LeaveType) => {
+    const text = (value?: number) => (value === undefined ? '' : String(value));
+    setEditing(leaveType.id);
+    setForm({
+      code: leaveType.code,
+      name: leaveType.name,
+      maxLeavesAllowed: text(leaveType.maxLeavesAllowed),
+      applicableAfterDays: text(leaveType.applicableAfterDays),
+      maxContinuousDays: text(leaveType.maxContinuousDays),
+      accrualDaysPerMonth: text(leaveType.accrualDaysPerMonth),
+      approvalSlaDays: text(leaveType.approvalSlaDays),
+      carryForwardMax: text(leaveType.carryForwardMax),
+    });
+    setScope(leaveType.scope ?? 'EMPLOYMENT');
+    setRestDays(leaveType.restDays ?? [0, 6]);
+    setError(null);
+    setOpen(true);
+  };
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     setError(null);
     try {
-      await ports.commands.createLeaveType({
+      const values = {
         code: form.code,
         scope,
         restDays,
@@ -40,8 +68,11 @@ export function LeaveTypesSection({ leaveTypes }: LeaveTypesSectionProps) {
         maxContinuousDays: form.maxContinuousDays ? Number(form.maxContinuousDays) : undefined,
         accrualDaysPerMonth: form.accrualDaysPerMonth ? Number(form.accrualDaysPerMonth) : undefined,
         approvalSlaDays: form.approvalSlaDays ? Number(form.approvalSlaDays) : undefined,
-      });
-      setForm({ code: '', name: '', maxLeavesAllowed: '', applicableAfterDays: '', maxContinuousDays: '', accrualDaysPerMonth: '', approvalSlaDays: '' });
+        carryForwardMax: form.carryForwardMax ? Number(form.carryForwardMax) : undefined,
+      };
+      if (editing) await ports.commands.updateLeaveType({ leaveTypeId: editing, ...values });
+      else await ports.commands.createLeaveType(values);
+      reset();
       setOpen(false);
       refresh();
     } catch (err) {
@@ -63,14 +94,14 @@ export function LeaveTypesSection({ leaveTypes }: LeaveTypesSectionProps) {
       title={t('rhLeaveTypesTitle')}
       count={leaveTypes.length}
       actions={
-        <Dialog open={open} onOpenChange={setOpen}>
+        <Dialog open={open} onOpenChange={(next) => { setOpen(next); if (!next) reset(); }}>
           <DialogTrigger asChild>
             <Button type="button" size="sm">{t('rhLeaveTypesNew')}</Button>
           </DialogTrigger>
           <DialogContent className="sm:max-w-lg">
             <form onSubmit={submit}>
               <DialogHeader>
-                <DialogTitle>{t('rhLeaveTypesNew')}</DialogTitle>
+                <DialogTitle>{editing ? t('rhLeaveTypesEdit') : t('rhLeaveTypesNew')}</DialogTitle>
                 <DialogDescription>{t('rhLeaveTypesNewDescription')}</DialogDescription>
               </DialogHeader>
               <div className="grid gap-4 py-4">
@@ -107,6 +138,9 @@ export function LeaveTypesSection({ leaveTypes }: LeaveTypesSectionProps) {
                     <NativeSelectOption value="EMPLOYMENT">{t('rhLeaveScopeEmployment')}</NativeSelectOption>
                     <NativeSelectOption value="PERSON">{t('rhLeaveScopePerson')}</NativeSelectOption>
                   </NativeSelect>
+                </RhField>
+                <RhField label={t('rhLeaveCarryMax')} htmlFor="lt-carry">
+                  <Input id="lt-carry" type="number" min="0" value={form.carryForwardMax} onChange={(e) => setForm({ ...form, carryForwardMax: e.target.value })} />
                 </RhField>
                 <fieldset className="flex flex-wrap gap-3">
                   <legend className="mb-1.5 text-sm font-medium">{t('rhLeaveRestDays')}</legend>
@@ -162,6 +196,7 @@ export function LeaveTypesSection({ leaveTypes }: LeaveTypesSectionProps) {
                 <TableCell>{leaveType.approvalSlaDays ?? '—'}</TableCell>
                 <TableCell><Badge variant={leaveType.active ? 'secondary' : 'outline'}>{leaveType.active ? t('rhCommonActive') : t('rhMetiersInactive')}</Badge></TableCell>
                 <TableCell>
+                  <Button type="button" size="sm" variant="ghost" onClick={() => edit(leaveType)}>{t('rhLeaveTypesEditAction')}</Button>
                   <Button type="button" size="sm" variant="outline" onClick={() => void toggle(leaveType)}>
                     {leaveType.active ? t('rhMetiersDeactivate') : t('rhMetiersActivate')}
                   </Button>

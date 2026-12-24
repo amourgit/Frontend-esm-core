@@ -30,7 +30,7 @@
 
 - Étape 1 faite : libellé « personne — affectation » sur les écrans, « Relation de travail » au lieu d'« Emploi » pour le contrat.
 - Étape 2 (congés) : circuits de validation configurables, étapes figées sur chaque demande, réglage sur la page Validations, étendu aux frais, présences et heures supplémentaires, étape en cours affichée. Page Validations : file unique « À traiter » (quatre demandes). Délais par étape : à faire.
-- Étape 3 (partielle) : portée du solde et jours de repos réglables à la création d’un type de congé.
+- Étape 3 (partielle) : portée du solde et jours de repos réglables à la création et à la modification d’un type. Report plafonné, attribution des droits sur la page Congés ; corrigé : un solde ne compte plus que les congés de sa période.
 
 ## Lot 5 — Performance & talents
 

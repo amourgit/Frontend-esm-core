@@ -38,6 +38,8 @@ export interface LeaveType {
   approvalSlaDays?: number;
   /** Jours de repos (0 = dimanche … 6 = samedi) ; samedi et dimanche par défaut. */
   restDays?: number[];
+  /** Jours non pris reportables sur la période suivante ; aucun report si absent. */
+  carryForwardMax?: number;
   /** `PERSON` : un solde partagé entre tous les contrats de la personne. */
   scope?: LeaveScope;
   active: boolean;
@@ -154,13 +156,15 @@ export function leaveBalancesAt(
       const concerns = (item: { employmentId: string }) =>
         personWide ? shared.has(item.employmentId) : item.employmentId === employmentId;
       const empAllocations = allocations.filter(concerns);
-      const empRequests = requests.filter(concerns);
+      let empRequests = requests.filter(concerns);
       if (![...empAllocations, ...empRequests].some((item) => item.leaveTypeId === leaveTypeId)) continue;
       const covering = empAllocations
         .filter((allocation) => allocation.leaveTypeId === leaveTypeId && allocationActiveOn(allocation, at))
         .sort((a, b) => compareDateOnly(b.fromDate, a.fromDate));
       const latest = covering[0] ?? empAllocations.filter((a) => a.leaveTypeId === leaveTypeId).sort((a, b) => compareDateOnly(b.toDate, a.toDate))[0];
       const allocated = latest?.allocated ?? 0;
+      // Un droit ne porte que les congés de sa propre période.
+      if (latest) empRequests = empRequests.filter((r) => isDateOnlyWithin(latest.fromDate, latest.toDate, r.fromDate));
 
       const used = empRequests
         .filter((request) => request.leaveTypeId === leaveTypeId && request.status === 'APPROVED')
@@ -186,6 +190,36 @@ export function leaveBalancesAt(
 function siblingEmployments(employments: Employment[], employmentId: string): Set<string> {
   const personId = employments.find((item) => item.id === employmentId)?.personId;
   return new Set([employmentId, ...employments.filter((item) => item.personId === personId).map((item) => item.id)]);
+}
+
+/**
+ * Jours à reporter sur une période commençant à `fromDate` : reste de la période
+ * précédente, plafonné par la politique du type.
+ */
+export function carriedOverDays(
+  leaveType: LeaveType,
+  employmentId: string,
+  fromDate: DateOnly,
+  allocations: LeaveAllocation[],
+  requests: LeaveRequest[],
+  employments: Employment[],
+): number {
+  if (!leaveType.carryForwardMax) return 0;
+  const owners = leaveType.scope === 'PERSON' ? siblingEmployments(employments, employmentId) : new Set([employmentId]);
+  const previous = allocations
+    .filter((a) => a.leaveTypeId === leaveType.id && owners.has(a.employmentId) && compareDateOnly(a.toDate, fromDate) < 0)
+    .sort((a, b) => compareDateOnly(b.toDate, a.toDate))[0];
+  if (!previous) return 0;
+  const taken = requests
+    .filter(
+      (r) =>
+        r.leaveTypeId === leaveType.id &&
+        owners.has(r.employmentId) &&
+        (r.status === 'APPROVED' || r.status === 'PENDING') &&
+        isDateOnlyWithin(previous.fromDate, previous.toDate, r.fromDate),
+    )
+    .reduce((sum, r) => sum + r.totalDays, 0);
+  return Math.min(leaveType.carryForwardMax, Math.max(0, previous.allocated - taken));
 }
 
 // -- Validation des demandes --------------------------------------------------

@@ -472,5 +472,14 @@
   "rhLeaveScope": "Balance follows",
   "rhLeaveScopeEmployment": "Each work relationship",
   "rhLeaveScopePerson": "The person (all contracts)",
-  "rhLeaveRestDays": "Rest days (not counted)"
+  "rhLeaveRestDays": "Rest days (not counted)",
+  "rhLeaveTypesEdit": "Edit leave type",
+  "rhLeaveTypesEditAction": "Edit",
+  "rhLeaveCarryMax": "Maximum carry-over (days)",
+  "rhAllocationTitle": "Grant leave",
+  "rhAllocationEnd": "Period end",
+  "rhAllocationDays": "Days",
+  "rhAllocationCarry": "Carry over remainder",
+  "rhAllocationSubmit": "Grant",
+  "rhAllocationDone": "{{days}} days granted, carry-over included"
 }

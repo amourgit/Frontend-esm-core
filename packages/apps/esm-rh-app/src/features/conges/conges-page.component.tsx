@@ -14,6 +14,7 @@ import { formatLeaveDays, formatLeaveRange, leaveStatusVariant } from '../../sha
 import { LeaveRequestDialog } from '../../shared/leave-request-dialog.component';
 import { RhPage } from '../../shared/rh-page.component';
 import { RhEmpty, RhError, RhForbidden, RhLoading } from '../../shared/rh-page-state';
+import { AllocationSection } from './allocation-section.component';
 import { LeaveTypesSection } from './leave-types-section.component';
 import { useEmploymentLabel } from '../../shared/use-employment-label';
 
@@ -238,6 +239,12 @@ export default function CongesPage() {
       </Section>
 
       <LeaveTypesSection leaveTypes={data.leaveTypes.items} />
+      {access.can('administer', 'conges') ? (
+        <AllocationSection
+          leaveTypes={data.leaveTypes.items.filter((type) => type.active)}
+          employmentIds={data.employments.items.filter((item) => item.status === 'ACTIVE').map((item) => item.id)}
+        />
+      ) : null}
 
       <LeaveRequestDialog open={dialogOpen} onOpenChange={setDialogOpen} />
     </RhPage>

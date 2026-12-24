@@ -472,5 +472,14 @@
   "rhLeaveScope": "Le solde suit",
   "rhLeaveScopeEmployment": "Chaque relation de travail",
   "rhLeaveScopePerson": "La personne (tous ses contrats)",
-  "rhLeaveRestDays": "Jours de repos (non décomptés)"
+  "rhLeaveRestDays": "Jours de repos (non décomptés)",
+  "rhLeaveTypesEdit": "Modifier le type de congé",
+  "rhLeaveTypesEditAction": "Modifier",
+  "rhLeaveCarryMax": "Report maximal (jours)",
+  "rhAllocationTitle": "Attribuer des droits",
+  "rhAllocationEnd": "Fin de période",
+  "rhAllocationDays": "Jours",
+  "rhAllocationCarry": "Reporter le reste précédent",
+  "rhAllocationSubmit": "Attribuer",
+  "rhAllocationDone": "{{days}} jours attribués, report compris"
 }
