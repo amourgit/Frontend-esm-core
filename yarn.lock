@@ -514,9 +514,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@egen-civitas/esm-api@npm:^4.2.0":
-  version: 4.2.0
-  resolution: "@egen-civitas/esm-api@npm:4.2.0"
+"@egen-civitas/esm-api@npm:^4.2.0, @egen-civitas/esm-api@npm:^4.3.0":
+  version: 4.3.0
+  resolution: "@egen-civitas/esm-api@npm:4.3.0"
   dependencies:
     lodash-es: "npm:^4.17.21"
   peerDependencies:
@@ -527,7 +527,7 @@ __metadata:
     "@egen-civitas/esm-runtime-config": ">=0.5.0 <1.0.0"
     "@egen-civitas/esm-state": ^1.1.0
     rxjs: 7.x
-  checksum: 10/d94d82d9edb399519511b47c235426a63ed84a61d2d8e597f51eee6f9d8ff298f6d7b6069e35af45289433fad3bba0bab54fe5ef5e4c1d9f838d6b0eb15a27ea
+  checksum: 10/9e1ad8733545d1d2cc996351bd3be7d1dd88e023b03d7702eaab1d335635999a7bcb928b09027dc7e32f60b7aae8a51887b85e9ae65ff89866ea918fbdb8ff22
   languageName: node
   linkType: hard
 
@@ -882,12 +882,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@egen-civitas/esm-theme@npm:^3.0.0":
-  version: 3.0.0
-  resolution: "@egen-civitas/esm-theme@npm:3.0.0"
+"@egen-civitas/esm-theme@npm:^3.1.0":
+  version: 3.1.0
+  resolution: "@egen-civitas/esm-theme@npm:3.1.0"
   dependencies:
     culori: "npm:4.0.1"
-  checksum: 10/156af30f14a32cf9f647cc1cabd1d6027b17a8fb005bab00ac6b2955ef11278f0ffe1ec3695794dc5d57efb52e4924b62a30422d49bb56fcb42c4b173dbafbdf
+  checksum: 10/6a6291e1b5f8a2a7977a8e22720a549bd92d7c059a867dd80a559e7bf62d5fdc5295805cacf8dfe044f63da4d35b3538327b8df81b3a38502cb416923caf0fd4
   languageName: node
   linkType: hard
 
@@ -1080,7 +1080,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@egen/esm-app-shell@workspace:packages/shell/esm-app-shell"
   dependencies:
-    "@egen-civitas/esm-api": "npm:^4.2.0"
+    "@egen-civitas/esm-api": "npm:^4.3.0"
     "@egen-civitas/esm-config": "npm:^2.0.3"
     "@egen-civitas/esm-context": "npm:^1.0.6"
     "@egen-civitas/esm-data-api": "npm:^3.0.1"
@@ -1092,7 +1092,7 @@ __metadata:
     "@egen-civitas/esm-platform": "npm:^1.3.4"
     "@egen-civitas/esm-react-utils": "npm:^3.3.0"
     "@egen-civitas/esm-state": "npm:^1.1.0"
-    "@egen-civitas/esm-theme": "npm:^3.0.0"
+    "@egen-civitas/esm-theme": "npm:^3.1.0"
     "@egen-civitas/esm-translations": "npm:^1.0.5"
     "@egen-civitas/esm-utils": "npm:^2.0.3"
     "@egen-civitas/rspack-config": "npm:^4.0.0"

@@ -1,6 +1,7 @@
 import { start } from 'single-spa';
 import './routing-events.js';
 import './events.js';
+import { getCsrfHeaders } from '@egen-civitas/esm-api';
 import { setupTheme } from '@egen-civitas/esm-theme';
 import { type CalendarIdentifier } from '@internationalized/date';
 import { type StyleguideConfigObject } from '@egen/ui-kit/internal';
@@ -80,6 +81,8 @@ export function run(configUrls: Array<string>) {
   // (Google Fonts par défaut) ne sont pas chargées ; un `resolveHref` auto-hébergé reste possible via `runtime.fonts`.
   const themeReady = setupTheme({
     runtime: { fonts: getPlatform().environment === 'web' ? {} : false },
+    // l'accusé d'application est une écriture : il porte l'en-tête anti-CSRF configuré, s'il y en a un
+    writeHeaders: () => getCsrfHeaders('POST'),
   });
 
   return Promise.all([import('@egen/ui-kit/setup'), themeReady]).then(() => {
