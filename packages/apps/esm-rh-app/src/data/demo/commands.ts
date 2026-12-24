@@ -295,15 +295,12 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
     state().auditEvents.push(event);
   };
 
-  /**
-   * Droit légal gabonais : 2 jours ouvrables de congé payé par mois de travail
-   * effectif (GABON_LABOR_RULES.paidLeaveDaysPerMonth). À l'entrée en poste, on
-   * ouvre l'allocation CP de la première année (24 j) — les acquisitions
-   * mensuelles suivantes relèvent du moteur de paie/temps (port externe).
-   */
+  /** Ouvre la première année du congé « CP » selon les règles saisies sur le type, sans valeur imposée. */
   const accrueStatutoryLeave = (data: DemoRhData, employment: Employment): void => {
     const paidType = data.leaveTypes.find((item) => item.code === 'CP' && item.active);
     if (!paidType) return;
+    const yearly = paidType.accrualDaysPerMonth ? paidType.accrualDaysPerMonth * 12 : paidType.maxLeavesAllowed;
+    if (!yearly) return;
     const already = data.leaveAllocations.some(
       (allocation) =>
         allocation.employmentId === employment.id &&
@@ -318,7 +315,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       leaveTypeId: paidType.id,
       fromDate: employment.startDate,
       toDate: addMonths(employment.startDate, 11),
-      allocated: (paidType.accrualDaysPerMonth ?? GABON_LABOR_RULES.paidLeaveDaysPerMonth) * 12,
+      allocated: yearly,
       carryForward: false,
     });
   };
@@ -1024,6 +1021,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         approvalSlaDays: input.approvalSlaDays,
         restDays: input.restDays,
         carryForwardMax: input.carryForwardMax,
+        accrualMode: input.accrualMode,
         scope: input.scope ?? 'EMPLOYMENT',
         active: true,
       };
@@ -1061,6 +1059,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         leaveType.restDays = input.restDays;
       }
       if (input.scope !== undefined) leaveType.scope = input.scope;
+      if (input.accrualMode !== undefined) leaveType.accrualMode = input.accrualMode;
       if (input.carryForwardMax !== undefined) leaveType.carryForwardMax = input.carryForwardMax ?? undefined;
       if (input.active !== undefined) leaveType.active = input.active;
       audit('leave-type.update', 'leave-type', leaveType.id, `Mise à jour du type de congé ${leaveType.code}`);
@@ -1096,6 +1095,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         toDate: input.toDate,
         allocated: input.allocated + carried,
         carryForward: input.carryForward === true,
+        carried,
       };
       data.leaveAllocations.push(allocation);
       audit('leave.allocate', 'leave-allocation', allocation.id, `Allocation de ${allocation.allocated} j (${allocation.fromDate} → ${allocation.toDate})`);

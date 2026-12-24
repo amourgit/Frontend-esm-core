@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { carriedOverDays, countLeaveDays, hasOverlappingAllocation, leaveBalancesAt } from './leave';
+import { acquiredDays, carriedOverDays, countLeaveDays, hasOverlappingAllocation, leaveBalancesAt } from './leave';
 
 describe('politiques de congé', () => {
   it('décompte selon les jours de repos de l’organisation', () => {
@@ -37,5 +37,13 @@ describe('politiques de congé', () => {
       hasOverlappingAllocation(type, { employmentId: 'e1', fromDate, toDate }, existing, []);
     expect(overlaps('2026-12-31', '2027-12-31')).toBe(true);
     expect(overlaps('2027-01-01', '2027-12-31')).toBe(false);
+  });
+
+  it('acquiert les droits mois par mois, report disponible d’emblée', () => {
+    const type = { accrualMode: 'MONTHLY', accrualDaysPerMonth: 2 } as never;
+    const allocation = { fromDate: '2026-01-01', allocated: 29, carried: 5 } as never;
+    expect(acquiredDays(type, allocation, '2026-01-30')).toBe(5);
+    expect(acquiredDays(type, allocation, '2026-01-31')).toBe(7);
+    expect(acquiredDays(type, allocation, '2026-12-31')).toBe(29);
   });
 });

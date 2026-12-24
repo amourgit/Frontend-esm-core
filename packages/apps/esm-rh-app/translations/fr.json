@@ -482,5 +482,8 @@
   "rhAllocationCarry": "Reporter le reste précédent",
   "rhAllocationSubmit": "Attribuer",
   "rhAllocationEveryone": "Toutes les relations de travail actives",
-  "rhAllocationSummary": "Droits attribués : {{granted}} sur {{total}}"
+  "rhAllocationSummary": "Droits attribués : {{granted}} sur {{total}}",
+  "rhLeaveAccrualMode": "Mise à disposition des droits",
+  "rhLeaveAccrualUpfront": "En totalité dès le début",
+  "rhLeaveAccrualMonthly": "Acquis chaque mois"
 }

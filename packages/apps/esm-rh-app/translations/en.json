@@ -482,5 +482,8 @@
   "rhAllocationCarry": "Carry over remainder",
   "rhAllocationSubmit": "Grant",
   "rhAllocationEveryone": "All active work relationships",
-  "rhAllocationSummary": "Leave granted: {{granted}} of {{total}}"
+  "rhAllocationSummary": "Leave granted: {{granted}} of {{total}}",
+  "rhLeaveAccrualMode": "When leave becomes available",
+  "rhLeaveAccrualUpfront": "All at the start",
+  "rhLeaveAccrualMonthly": "Accrued monthly"
 }

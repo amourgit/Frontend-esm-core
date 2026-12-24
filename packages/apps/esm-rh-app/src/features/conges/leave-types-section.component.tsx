@@ -4,7 +4,7 @@ import { useSWRConfig } from 'swr';
 import { Badge, Button, Input, Section, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@egen/ui-kit';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '../../shared/rh-dialog';
 import { NativeSelect, NativeSelectOption } from '@egen/ui-kit/components/ui/native-select';
-import type { LeaveScope, LeaveType } from '../../domain/leave';
+import type { AccrualMode, LeaveScope, LeaveType } from '../../domain/leave';
 import { useRhPorts } from '../../shared/rh-data.context';
 import { RhField } from '../../shared/rh-field.component';
 import { RhEmpty } from '../../shared/rh-page-state';
@@ -23,6 +23,7 @@ export function LeaveTypesSection({ leaveTypes }: LeaveTypesSectionProps) {
   const [scope, setScope] = useState<LeaveScope>('EMPLOYMENT');
   const [restDays, setRestDays] = useState<number[]>([0, 6]);
   const [editing, setEditing] = useState<string | null>(null);
+  const [accrualMode, setAccrualMode] = useState<AccrualMode>('UPFRONT');
   const [error, setError] = useState<string | null>(null);
 
   const refresh = () => void mutate((key) => Array.isArray(key) && String(key[0]).startsWith('rh/'));
@@ -32,6 +33,7 @@ export function LeaveTypesSection({ leaveTypes }: LeaveTypesSectionProps) {
     setForm({ code: '', name: '', maxLeavesAllowed: '', applicableAfterDays: '', maxContinuousDays: '', accrualDaysPerMonth: '', approvalSlaDays: '', carryForwardMax: '' });
     setScope('EMPLOYMENT');
     setRestDays([0, 6]);
+    setAccrualMode('UPFRONT');
     setError(null);
   };
 
@@ -50,6 +52,7 @@ export function LeaveTypesSection({ leaveTypes }: LeaveTypesSectionProps) {
     });
     setScope(leaveType.scope ?? 'EMPLOYMENT');
     setRestDays(leaveType.restDays ?? [0, 6]);
+    setAccrualMode(leaveType.accrualMode ?? 'UPFRONT');
     setError(null);
     setOpen(true);
   };
@@ -61,6 +64,7 @@ export function LeaveTypesSection({ leaveTypes }: LeaveTypesSectionProps) {
       const values = {
         code: form.code,
         scope,
+        accrualMode,
         restDays,
         name: form.name,
         maxLeavesAllowed: form.maxLeavesAllowed ? Number(form.maxLeavesAllowed) : undefined,
@@ -143,6 +147,12 @@ export function LeaveTypesSection({ leaveTypes }: LeaveTypesSectionProps) {
                 </RhField>
                 <RhField label={t('rhLeaveCarryMax')} htmlFor="lt-carry">
                   <Input id="lt-carry" type="number" min="0" value={form.carryForwardMax} onChange={(e) => setForm({ ...form, carryForwardMax: e.target.value })} />
+                </RhField>
+                <RhField label={t('rhLeaveAccrualMode')} htmlFor="lt-accrual-mode">
+                  <NativeSelect id="lt-accrual-mode" value={accrualMode} onChange={(e) => setAccrualMode(e.target.value as AccrualMode)}>
+                    <NativeSelectOption value="UPFRONT">{t('rhLeaveAccrualUpfront')}</NativeSelectOption>
+                    <NativeSelectOption value="MONTHLY">{t('rhLeaveAccrualMonthly')}</NativeSelectOption>
+                  </NativeSelect>
                 </RhField>
                 <fieldset className="flex flex-wrap gap-3">
                   <legend className="mb-1.5 text-sm font-medium">{t('rhLeaveRestDays')}</legend>

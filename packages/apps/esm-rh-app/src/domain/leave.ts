@@ -38,12 +38,16 @@ export interface LeaveType {
   approvalSlaDays?: number;
   /** Jours de repos (0 = dimanche … 6 = samedi) ; samedi et dimanche par défaut. */
   restDays?: number[];
+  /** `MONTHLY` : les droits s’acquièrent mois par mois au rythme `accrualDaysPerMonth`. */
+  accrualMode?: AccrualMode;
   /** Jours non pris reportables sur la période suivante ; aucun report si absent. */
   carryForwardMax?: number;
   /** `PERSON` : un solde partagé entre tous les contrats de la personne. */
   scope?: LeaveScope;
   active: boolean;
 }
+
+export type AccrualMode = 'UPFRONT' | 'MONTHLY';
 
 export type LeaveScope = 'EMPLOYMENT' | 'PERSON';
 
@@ -61,6 +65,8 @@ export interface LeaveAllocation {
   toDate: DateOnly;
   allocated: number;
   carryForward?: boolean;
+  /** Part issue du report, disponible dès le début de la période. */
+  carried?: number;
 }
 
 export interface LeaveRequest {
@@ -162,7 +168,8 @@ export function leaveBalancesAt(
         .filter((allocation) => allocation.leaveTypeId === leaveTypeId && allocationActiveOn(allocation, at))
         .sort((a, b) => compareDateOnly(b.fromDate, a.fromDate));
       const latest = covering[0] ?? empAllocations.filter((a) => a.leaveTypeId === leaveTypeId).sort((a, b) => compareDateOnly(b.toDate, a.toDate))[0];
-      const allocated = latest?.allocated ?? 0;
+      const type = leaveTypes.find((item) => item.id === leaveTypeId);
+      const allocated = latest ? acquiredDays(type, latest, at) : 0;
       // Un droit ne porte que les congés de sa propre période.
       if (latest) empRequests = empRequests.filter((r) => isDateOnlyWithin(latest.fromDate, latest.toDate, r.fromDate));
 
@@ -238,6 +245,25 @@ export function hasOverlappingAllocation(
       compareDateOnly(a.fromDate, period.toDate) <= 0 &&
       compareDateOnly(period.fromDate, a.toDate) <= 0,
   );
+}
+
+/**
+ * Droits disponibles au soir de `at`. En acquisition mensuelle, `allocated` est
+ * le plafond de la période et un mois n’est crédité qu’une fois terminé.
+ */
+export function acquiredDays(leaveType: LeaveType | undefined, allocation: LeaveAllocation, at: DateOnly): number {
+  const rate = leaveType?.accrualDaysPerMonth;
+  if (leaveType?.accrualMode !== 'MONTHLY' || !rate) return allocation.allocated;
+  const from = new Date(`${allocation.fromDate}T00:00:00Z`);
+  const next = new Date(`${at}T00:00:00Z`);
+  next.setUTCDate(next.getUTCDate() + 1);
+  const months =
+    (next.getUTCFullYear() - from.getUTCFullYear()) * 12 +
+    next.getUTCMonth() -
+    from.getUTCMonth() -
+    (next.getUTCDate() < from.getUTCDate() ? 1 : 0);
+  const carried = allocation.carried ?? 0;
+  return carried + Math.min(allocation.allocated - carried, rate * Math.max(0, months));
 }
 
 // -- Validation des demandes --------------------------------------------------

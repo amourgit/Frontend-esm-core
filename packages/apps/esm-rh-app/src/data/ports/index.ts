@@ -1,4 +1,6 @@
-import type { LeaveScope ,
+import type {
+  AccrualMode,
+  LeaveScope,
   Holiday,
   LeaveAllocation,
   LeaveRequest,
@@ -186,12 +188,21 @@ export interface LeaveTypeRepository {
 }
 
 export interface LeaveAllocationRepository {
-  list(query?: PageQuery & { employmentId?: string; leaveTypeId?: string; at?: DateOnly }): Promise<Paged<LeaveAllocation>>;
+  list(
+    query?: PageQuery & { employmentId?: string; leaveTypeId?: string; at?: DateOnly },
+  ): Promise<Paged<LeaveAllocation>>;
   listByEmployment(employmentId: string, at?: DateOnly): Promise<LeaveAllocation[]>;
 }
 
 export interface LeaveRequestRepository {
-  list(query?: PageQuery & { employmentId?: string; leaveTypeId?: string; status?: LeaveRequestStatus; approverEmploymentId?: string }): Promise<Paged<LeaveRequest>>;
+  list(
+    query?: PageQuery & {
+      employmentId?: string;
+      leaveTypeId?: string;
+      status?: LeaveRequestStatus;
+      approverEmploymentId?: string;
+    },
+  ): Promise<Paged<LeaveRequest>>;
   listByEmployment(employmentId: string): Promise<LeaveRequest[]>;
   listPendingForApprover(approverEmploymentId: string): Promise<LeaveRequest[]>;
   get(id: string): Promise<LeaveRequest>;
@@ -208,7 +219,9 @@ export interface ShiftTypeRepository {
 }
 
 export interface ShiftAssignmentRepository {
-  list(query?: PageQuery & { employmentId?: string; shiftTypeId?: string; at?: DateOnly }): Promise<Paged<ShiftAssignment>>;
+  list(
+    query?: PageQuery & { employmentId?: string; shiftTypeId?: string; at?: DateOnly },
+  ): Promise<Paged<ShiftAssignment>>;
   listByEmployment(employmentId: string, at?: DateOnly): Promise<ShiftAssignment[]>;
   get(id: string): Promise<ShiftAssignment>;
 }
@@ -224,7 +237,9 @@ export interface AttendanceRepository {
 }
 
 export interface AttendanceRequestRepository {
-  list(query?: PageQuery & { employmentId?: string; status?: AttendanceRequestStatus }): Promise<Paged<AttendanceRequest>>;
+  list(
+    query?: PageQuery & { employmentId?: string; status?: AttendanceRequestStatus },
+  ): Promise<Paged<AttendanceRequest>>;
   listByEmployment(employmentId: string): Promise<AttendanceRequest[]>;
   get(id: string): Promise<AttendanceRequest>;
 }
@@ -241,12 +256,16 @@ export interface JobOpeningRepository {
 }
 
 export interface JobApplicationRepository {
-  list(query?: PageQuery & { openingId?: string; stage?: ApplicationStage; search?: string }): Promise<Paged<JobApplication>>;
+  list(
+    query?: PageQuery & { openingId?: string; stage?: ApplicationStage; search?: string },
+  ): Promise<Paged<JobApplication>>;
   get(id: string): Promise<JobApplication>;
 }
 
 export interface JourneyTaskRepository {
-  list(query?: PageQuery & { employmentId?: string; kind?: JourneyKind; status?: JourneyTaskStatus }): Promise<Paged<JourneyTask>>;
+  list(
+    query?: PageQuery & { employmentId?: string; kind?: JourneyKind; status?: JourneyTaskStatus },
+  ): Promise<Paged<JourneyTask>>;
   listByEmployment(employmentId: string): Promise<JourneyTask[]>;
   get(id: string): Promise<JourneyTask>;
 }
@@ -257,13 +276,17 @@ export interface ReviewCycleRepository {
 }
 
 export interface ObjectiveRepository {
-  list(query?: PageQuery & { cycleId?: string; employmentId?: string; status?: ObjectiveStatus }): Promise<Paged<Objective>>;
+  list(
+    query?: PageQuery & { cycleId?: string; employmentId?: string; status?: ObjectiveStatus },
+  ): Promise<Paged<Objective>>;
   listByCycle(cycleId: string): Promise<Objective[]>;
   get(id: string): Promise<Objective>;
 }
 
 export interface EvaluationRepository {
-  list(query?: PageQuery & { cycleId?: string; employmentId?: string; status?: EvaluationStatus }): Promise<Paged<Evaluation>>;
+  list(
+    query?: PageQuery & { cycleId?: string; employmentId?: string; status?: EvaluationStatus },
+  ): Promise<Paged<Evaluation>>;
   listByCycle(cycleId: string): Promise<Evaluation[]>;
   get(id: string): Promise<Evaluation>;
 }
@@ -287,18 +310,29 @@ export interface ExpenseClaimRepository {
 }
 
 export interface HrDocumentRepository {
-  list(query?: PageQuery & { personId?: string; employmentId?: string; kind?: DocumentKind }): Promise<Paged<HrDocument>>;
+  list(
+    query?: PageQuery & { personId?: string; employmentId?: string; kind?: DocumentKind },
+  ): Promise<Paged<HrDocument>>;
   listByPerson(personId: string): Promise<HrDocument[]>;
   get(id: string): Promise<HrDocument>;
 }
 
 export interface RelationCaseRepository {
-  list(query?: PageQuery & { personId?: string; kind?: RelationCaseKind; status?: RelationCaseStatus; confidential?: boolean }): Promise<Paged<RelationCase>>;
+  list(
+    query?: PageQuery & {
+      personId?: string;
+      kind?: RelationCaseKind;
+      status?: RelationCaseStatus;
+      confidential?: boolean;
+    },
+  ): Promise<Paged<RelationCase>>;
   get(id: string): Promise<RelationCase>;
 }
 
 export interface AuditEventRepository {
-  list(query?: PageQuery & { entityType?: string; entityId?: string; actorEmploymentId?: string }): Promise<Paged<AuditEvent>>;
+  list(
+    query?: PageQuery & { entityType?: string; entityId?: string; actorEmploymentId?: string },
+  ): Promise<Paged<AuditEvent>>;
   listByEntity(entityType: string, entityId: string): Promise<AuditEvent[]>;
 }
 
@@ -308,7 +342,9 @@ export interface EmploymentAmendmentRepository {
 }
 
 export interface WorkIncidentRepository {
-  list(query?: PageQuery & { employmentId?: string; kind?: WorkIncidentKind; status?: WorkIncidentStatus }): Promise<Paged<WorkIncident>>;
+  list(
+    query?: PageQuery & { employmentId?: string; kind?: WorkIncidentKind; status?: WorkIncidentStatus },
+  ): Promise<Paged<WorkIncident>>;
   get(id: string): Promise<WorkIncident>;
 }
 
@@ -588,6 +624,7 @@ export interface CreateLeaveTypeInput {
   restDays?: number[];
   scope?: LeaveScope;
   carryForwardMax?: number;
+  accrualMode?: AccrualMode;
 }
 
 export interface UpdateLeaveTypeInput {
@@ -606,6 +643,7 @@ export interface UpdateLeaveTypeInput {
   restDays?: number[];
   scope?: LeaveScope;
   carryForwardMax?: number | null;
+  accrualMode?: AccrualMode;
 }
 
 export interface AllocateLeaveInput {
@@ -944,7 +982,9 @@ export interface RhCommands {
   createApplication(input: CreateApplicationInput): Promise<JobApplication>;
   advanceApplication(input: AdvanceApplicationInput): Promise<JobApplication>;
   addInterview(input: AddInterviewInput): Promise<JobApplication>;
-  hireApplication(input: HireApplicationInput): Promise<{ application: JobApplication; person: Person; employment: Employment }>;
+  hireApplication(
+    input: HireApplicationInput,
+  ): Promise<{ application: JobApplication; person: Person; employment: Employment }>;
   createJourneyTask(input: CreateJourneyTaskInput): Promise<JourneyTask>;
   updateJourneyTask(input: UpdateJourneyTaskInput): Promise<JourneyTask>;
   createReviewCycle(input: CreateReviewCycleInput): Promise<ReviewCycle>;
