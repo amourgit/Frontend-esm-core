@@ -25,7 +25,7 @@ export function useFicheLeaveBalances(personId: string) {
     ]);
     const employmentIds = new Set(employments.items.filter((e) => e.personId === personId).map((e) => e.id));
     return {
-      balances: leaveBalancesAt(allocations.items, requests.items, employments.items, todayDateOnly()).filter((b) =>
+      balances: leaveBalancesAt(allocations.items, requests.items, employments.items, todayDateOnly(), leaveTypes.items).filter((b) =>
         employmentIds.has(b.employmentId),
       ),
       leaveTypes: leaveTypes.items,

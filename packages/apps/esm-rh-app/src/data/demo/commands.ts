@@ -1003,6 +1003,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
     async createLeaveType(input: CreateLeaveTypeInput): Promise<LeaveType> {
       assertRequired(input.code, 'code');
       assertRequired(input.name, 'name');
+      if (input.restDays && input.restDays.length > 6) throw validation('Au moins un jour de la semaine doit être travaillé');
       const data = state();
       if (data.leaveTypes.some((item) => item.code === input.code.trim())) {
         throw conflict(`Un type de congé existe déjà avec le code ${input.code.trim()}`);
@@ -1019,6 +1020,8 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         maxContinuousDays: input.maxContinuousDays,
         accrualDaysPerMonth: input.accrualDaysPerMonth,
         approvalSlaDays: input.approvalSlaDays,
+        restDays: input.restDays,
+        scope: input.scope ?? 'EMPLOYMENT',
         active: true,
       };
       data.leaveTypes.push(leaveType);

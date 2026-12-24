@@ -468,5 +468,9 @@
   "rhCircuitAttendance": "Régularisations de présence",
   "rhCircuitOvertime": "Heures supplémentaires",
   "rhInboxKind": "Demande",
-  "rhInboxDetail": "Détail"
+  "rhInboxDetail": "Détail",
+  "rhLeaveScope": "Le solde suit",
+  "rhLeaveScopeEmployment": "Chaque relation de travail",
+  "rhLeaveScopePerson": "La personne (tous ses contrats)",
+  "rhLeaveRestDays": "Jours de repos (non décomptés)"
 }

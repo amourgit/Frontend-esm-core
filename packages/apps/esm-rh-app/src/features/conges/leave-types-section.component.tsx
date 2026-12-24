@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { useSWRConfig } from 'swr';
 import { Badge, Button, Input, Section, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@egen/ui-kit';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '../../shared/rh-dialog';
-import type { LeaveType } from '../../domain/leave';
+import { NativeSelect, NativeSelectOption } from '@egen/ui-kit/components/ui/native-select';
+import type { LeaveScope, LeaveType } from '../../domain/leave';
 import { useRhPorts } from '../../shared/rh-data.context';
 import { RhField } from '../../shared/rh-field.component';
 import { RhEmpty } from '../../shared/rh-page-state';
@@ -14,11 +15,13 @@ interface LeaveTypesSectionProps {
 
 /** Catalogue des types de congé : création et activation/désactivation. */
 export function LeaveTypesSection({ leaveTypes }: LeaveTypesSectionProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const ports = useRhPorts();
   const { mutate } = useSWRConfig();
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ code: '', name: '', maxLeavesAllowed: '', applicableAfterDays: '', maxContinuousDays: '', accrualDaysPerMonth: '', approvalSlaDays: '' });
+  const [scope, setScope] = useState<LeaveScope>('EMPLOYMENT');
+  const [restDays, setRestDays] = useState<number[]>([0, 6]);
   const [error, setError] = useState<string | null>(null);
 
   const refresh = () => void mutate((key) => Array.isArray(key) && String(key[0]).startsWith('rh/'));
@@ -29,6 +32,8 @@ export function LeaveTypesSection({ leaveTypes }: LeaveTypesSectionProps) {
     try {
       await ports.commands.createLeaveType({
         code: form.code,
+        scope,
+        restDays,
         name: form.name,
         maxLeavesAllowed: form.maxLeavesAllowed ? Number(form.maxLeavesAllowed) : undefined,
         applicableAfterDays: form.applicableAfterDays ? Number(form.applicableAfterDays) : undefined,
@@ -97,6 +102,27 @@ export function LeaveTypesSection({ leaveTypes }: LeaveTypesSectionProps) {
                   </RhField>
                 </div>
                 {error ? <p className="text-sm text-destructive">{error}</p> : null}
+                <RhField label={t('rhLeaveScope')} htmlFor="lt-scope">
+                  <NativeSelect id="lt-scope" value={scope} onChange={(e) => setScope(e.target.value as LeaveScope)}>
+                    <NativeSelectOption value="EMPLOYMENT">{t('rhLeaveScopeEmployment')}</NativeSelectOption>
+                    <NativeSelectOption value="PERSON">{t('rhLeaveScopePerson')}</NativeSelectOption>
+                  </NativeSelect>
+                </RhField>
+                <fieldset className="flex flex-wrap gap-3">
+                  <legend className="mb-1.5 text-sm font-medium">{t('rhLeaveRestDays')}</legend>
+                  {[1, 2, 3, 4, 5, 6, 0].map((day) => (
+                    <label key={day} className="flex items-center gap-1.5 text-sm">
+                      <input
+                        type="checkbox"
+                        checked={restDays.includes(day)}
+                        onChange={(e) =>
+                          setRestDays(e.target.checked ? [...restDays, day] : restDays.filter((item) => item !== day))
+                        }
+                      />
+                      {new Intl.DateTimeFormat(i18n.language, { weekday: 'short', timeZone: 'UTC' }).format(Date.UTC(2023, 0, 1 + day))}
+                    </label>
+                  ))}
+                </fieldset>
               </div>
               <DialogFooter>
                 <DialogClose asChild>

@@ -36,8 +36,14 @@ export interface LeaveType {
   accrualDaysPerMonth?: number;
   /** SLA de décision du valideur (jours calendaires) — au-delà, la demande est « en retard ». */
   approvalSlaDays?: number;
+  /** Jours de repos (0 = dimanche … 6 = samedi) ; samedi et dimanche par défaut. */
+  restDays?: number[];
+  /** `PERSON` : un solde partagé entre tous les contrats de la personne. */
+  scope?: LeaveScope;
   active: boolean;
 }
+
+export type LeaveScope = 'EMPLOYMENT' | 'PERSON';
 
 export interface Holiday {
   id: string;
@@ -86,10 +92,7 @@ export interface LeaveBalance {
 
 // -- Jours ouvrés ------------------------------------------------------------
 
-function isWeekend(date: DateOnly): boolean {
-  const day = new Date(`${date}T00:00:00Z`).getUTCDay();
-  return day === 0 || day === 6;
-}
+const DEFAULT_REST_DAYS = [0, 6];
 
 /**
  * Nombre de jours de congé entre deux dates : hors week-ends ; les jours
@@ -99,7 +102,7 @@ export function countLeaveDays(
   fromDate: DateOnly,
   toDate: DateOnly,
   holidays: Holiday[],
-  options: { includeHoliday?: boolean; halfDay?: boolean } = {},
+  options: { includeHoliday?: boolean; halfDay?: boolean; restDays?: number[] } = {},
 ): number {
   if (!isDateOnly(fromDate) || !isDateOnly(toDate)) return 0;
   if (compareDateOnly(fromDate, toDate) > 0) return 0;
@@ -109,7 +112,7 @@ export function countLeaveDays(
   const end = new Date(`${toDate}T00:00:00Z`);
   while (cursor <= end) {
     const date = cursor.toISOString().slice(0, 10);
-    const counted = !isWeekend(date) && (options.includeHoliday || !holidayDates.has(date));
+    const counted = !(options.restDays ?? DEFAULT_REST_DAYS).includes(cursor.getUTCDay()) && (options.includeHoliday || !holidayDates.has(date));
     if (counted) days += 1;
     cursor.setUTCDate(cursor.getUTCDate() + 1);
   }
@@ -136,18 +139,23 @@ export function leaveBalancesAt(
   requests: LeaveRequest[],
   employments: Employment[],
   at: DateOnly,
+  leaveTypes: LeaveType[] = [],
 ): LeaveBalance[] {
   const result = new Map<string, LeaveBalance>();
   const employmentIds = new Set(employments.map((employment) => employment.id));
 
   for (const employmentId of employmentIds) {
-    const empAllocations = allocations.filter((allocation) => allocation.employmentId === employmentId);
-    const empRequests = requests.filter((request) => request.employmentId === employmentId);
-    const typeIds = new Set([
-      ...empAllocations.map((allocation) => allocation.leaveTypeId),
-      ...empRequests.map((request) => request.leaveTypeId),
-    ]);
+    const shared = siblingEmployments(employments, employmentId);
+    const typeIds = new Set(
+      [...allocations, ...requests].filter((item) => shared.has(item.employmentId)).map((item) => item.leaveTypeId),
+    );
     for (const leaveTypeId of typeIds) {
+      const personWide = leaveTypes.find((type) => type.id === leaveTypeId)?.scope === 'PERSON';
+      const concerns = (item: { employmentId: string }) =>
+        personWide ? shared.has(item.employmentId) : item.employmentId === employmentId;
+      const empAllocations = allocations.filter(concerns);
+      const empRequests = requests.filter(concerns);
+      if (![...empAllocations, ...empRequests].some((item) => item.leaveTypeId === leaveTypeId)) continue;
       const covering = empAllocations
         .filter((allocation) => allocation.leaveTypeId === leaveTypeId && allocationActiveOn(allocation, at))
         .sort((a, b) => compareDateOnly(b.fromDate, a.fromDate));
@@ -172,6 +180,12 @@ export function leaveBalancesAt(
     }
   }
   return [...result.values()];
+}
+
+/** Tous les contrats de la même personne, celui demandé compris. */
+function siblingEmployments(employments: Employment[], employmentId: string): Set<string> {
+  const personId = employments.find((item) => item.id === employmentId)?.personId;
+  return new Set([employmentId, ...employments.filter((item) => item.personId === personId).map((item) => item.id)]);
 }
 
 // -- Validation des demandes --------------------------------------------------
@@ -217,13 +231,14 @@ export function checkLeaveRequest(
   const totalDays = countLeaveDays(input.fromDate, input.toDate, ctx.holidays, {
     includeHoliday: leaveType.includeHoliday,
     halfDay: input.halfDay === true,
+    restDays: leaveType.restDays,
   });
   if (totalDays <= 0) return { allowed: false, reason: 'NOT_FOUND' };
   if (leaveType.maxContinuousDays && totalDays > leaveType.maxContinuousDays) {
     return { allowed: false, reason: 'TOO_LONG', totalDays };
   }
 
-  const balance = leaveBalancesAt(ctx.allocations, ctx.requests, ctx.employments, input.fromDate)
+  const balance = leaveBalancesAt(ctx.allocations, ctx.requests, ctx.employments, input.fromDate, ctx.leaveTypes)
     .find((item) => item.employmentId === input.employmentId && item.leaveTypeId === input.leaveTypeId);
   const remaining = balance?.remaining ?? 0;
   const wouldBeNegative = remaining - totalDays < -1e-9;
@@ -233,7 +248,9 @@ export function checkLeaveRequest(
 
   const overlap = ctx.requests.some(
     (request) =>
-      request.employmentId === input.employmentId &&
+      (leaveType.scope === 'PERSON'
+        ? siblingEmployments(ctx.employments, input.employmentId).has(request.employmentId)
+        : request.employmentId === input.employmentId) &&
       (request.status === 'PENDING' || request.status === 'APPROVED' || request.status === 'DRAFT') &&
       requestDaysOverlap(request, input.fromDate, input.toDate),
   );

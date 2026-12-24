@@ -64,6 +64,7 @@ export default function CongesPage() {
         allRequestsPage.items,
         employments.items,
         today,
+        leaveTypes.items,
       );
       return {
         requests,

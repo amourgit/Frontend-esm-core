@@ -468,5 +468,9 @@
   "rhCircuitAttendance": "Attendance corrections",
   "rhCircuitOvertime": "Overtime",
   "rhInboxKind": "Request",
-  "rhInboxDetail": "Detail"
+  "rhInboxDetail": "Detail",
+  "rhLeaveScope": "Balance follows",
+  "rhLeaveScopeEmployment": "Each work relationship",
+  "rhLeaveScopePerson": "The person (all contracts)",
+  "rhLeaveRestDays": "Rest days (not counted)"
 }

@@ -75,7 +75,7 @@ export default function MoiPage() {
       ]);
       const allocations = allocationsPage.items.filter((allocation) => myEmploymentIds.has(allocation.employmentId));
       const leaveRequests = requestsPage.items.filter((request) => myEmploymentIds.has(request.employmentId));
-      const balances = leaveBalancesAt(allocations, leaveRequests, employments, at);
+      const balances = leaveBalancesAt(allocations, leaveRequests, employments, at, leaveTypesPage.items);
 
       return {
         person,

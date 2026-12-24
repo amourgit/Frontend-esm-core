@@ -1,3 +1,10 @@
+import type { LeaveScope ,
+  Holiday,
+  LeaveAllocation,
+  LeaveRequest,
+  LeaveRequestStatus,
+  LeaveType,
+} from '../../domain/leave';
 import type { ApprovalCircuit } from '../../domain/workflow';
 import type { DateOnly } from '../../domain/dates';
 import type { AuditEvent } from '../../domain/policies';
@@ -25,13 +32,6 @@ import type {
   DimensionTreeNode,
   OrganizationDimension,
 } from '../../domain/dimensions';
-import type {
-  Holiday,
-  LeaveAllocation,
-  LeaveRequest,
-  LeaveRequestStatus,
-  LeaveType,
-} from '../../domain/leave';
 import type {
   AttendanceRecord,
   AttendanceRequest,
@@ -585,6 +585,8 @@ export interface CreateLeaveTypeInput {
   maxContinuousDays?: number;
   accrualDaysPerMonth?: number;
   approvalSlaDays?: number;
+  restDays?: number[];
+  scope?: LeaveScope;
 }
 
 export interface UpdateLeaveTypeInput {
@@ -600,6 +602,8 @@ export interface UpdateLeaveTypeInput {
   accrualDaysPerMonth?: number | null;
   approvalSlaDays?: number | null;
   active?: boolean;
+  restDays?: number[];
+  scope?: LeaveScope;
 }
 
 export interface AllocateLeaveInput {
