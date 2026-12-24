@@ -486,5 +486,17 @@
   "rhContractTypesSave": "Save",
   "rhRefDepartureReasons": "Departure reasons",
   "rhRefDocumentKinds": "Document categories",
-  "rhRefCaseKinds": "Case categories"
+  "rhRefCaseKinds": "Case categories",
+  "rhJourneyTitle": "Journey templates",
+  "rhJourneyArrival": "Arrival",
+  "rhJourneyMobility": "Mobility",
+  "rhJourneyDeparture": "Departure",
+  "rhJourneyDate": "Reference date",
+  "rhJourneyAutomatic": "Automatic",
+  "rhJourneyApply": "Apply",
+  "rhJourneyApplied": "Tasks created: {{total}}",
+  "rhJourneyName": "Template name",
+  "rhJourneyOffset": "Days from the reference date",
+  "rhJourneyAddTask": "Add task",
+  "rhJourneyCreate": "Create template"
 }

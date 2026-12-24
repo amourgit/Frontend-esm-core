@@ -486,5 +486,17 @@
   "rhContractTypesSave": "Enregistrer",
   "rhRefDepartureReasons": "Motifs de départ",
   "rhRefDocumentKinds": "Catégories de documents",
-  "rhRefCaseKinds": "Catégories de dossiers"
+  "rhRefCaseKinds": "Catégories de dossiers",
+  "rhJourneyTitle": "Modèles de parcours",
+  "rhJourneyArrival": "Arrivée",
+  "rhJourneyMobility": "Mobilité",
+  "rhJourneyDeparture": "Départ",
+  "rhJourneyDate": "Date de référence",
+  "rhJourneyAutomatic": "Automatique",
+  "rhJourneyApply": "Appliquer",
+  "rhJourneyApplied": "Tâches créées : {{total}}",
+  "rhJourneyName": "Nom du modèle",
+  "rhJourneyOffset": "Jours par rapport à la date de référence",
+  "rhJourneyAddTask": "Ajouter une tâche",
+  "rhJourneyCreate": "Créer le modèle"
 }

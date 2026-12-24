@@ -21,6 +21,6 @@ Aujourd'hui : droits et demandes portés par la relation de travail, qui survit 
 | 2 | Circuits de validation configurables (étapes, rôles, délais) communs aux congés, frais et autres demandes ; remplace `resolveLeaveApprover` codé en dur | fait (congés, frais, présence, heures supplémentaires) ; délais par étape à faire |
 | 3 | Types et politiques de congé complets : portée, acquisition, report, calendrier | portée (personne / relation de travail) et jours de repos faits ; report et modification faits ; acquisition mensuelle faite ; portée affectation à faire |
 | 4 | Types de contrat, statuts, motifs : référentiels paramétrables | types de contrat, motifs de départ, catégories de documents et de dossiers faits ; statuts à faire |
-| 5 | Parcours d'arrivée, mutation et départ à partir de modèles | à faire |
+| 5 | Parcours d'arrivée, mutation et départ à partir de modèles | modèles faits (arrivée et départ automatiques) ; mobilité automatique à faire |
 | 6 | Avenants, essai, formations, succession (`deep-research-report.md`) | à faire |
 | 7 | Navigation par tâche (personne, demandes à traiter, réglages) | à faire |

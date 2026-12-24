@@ -1,3 +1,4 @@
+import type { JourneyTemplate } from '../../domain/journey-templates';
 import type { ReferenceItem, ReferenceList } from '../../domain/references';
 import type { ContractTypeDef } from '../../domain/contract-types';
 import type {
@@ -966,6 +967,10 @@ export interface RhCommands {
   createLeaveType(input: CreateLeaveTypeInput): Promise<LeaveType>;
   listReferences(list: ReferenceList): Promise<ReferenceItem[]>;
   saveReference(list: ReferenceList, item: ReferenceItem): Promise<ReferenceItem>;
+  listJourneyTemplates(): Promise<JourneyTemplate[]>;
+  createJourneyTemplate(input: Omit<JourneyTemplate, 'id'>): Promise<JourneyTemplate>;
+  deleteJourneyTemplate(id: string): Promise<void>;
+  applyJourneyTemplate(input: { templateId: string; employmentId: string; date: DateOnly }): Promise<number>;
   listContractTypes(): Promise<ContractTypeDef[]>;
   saveContractType(input: ContractTypeDef): Promise<ContractTypeDef>;
   listApprovalCircuits(): Promise<ApprovalCircuit[]>;

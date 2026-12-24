@@ -1,3 +1,4 @@
+import { tasksFromTemplate, type JourneyTemplate } from '../../domain/journey-templates';
 import { defaultReferences, type ReferenceItem, type ReferenceList } from '../../domain/references';
 import { DEFAULT_CONTRACT_TYPES, type ContractTypeDef } from '../../domain/contract-types';
 import { advanceStep, buildRequestSteps, selectCircuit, type ApprovalCircuit, type ApprovalScope } from '../../domain/workflow';
@@ -292,6 +293,19 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
 
   const references = (list: ReferenceList): ReferenceItem[] => state().references?.[list] ?? defaultReferences(list);
 
+  const addTasks = (template: JourneyTemplate, employmentId: string, date: DateOnly): number => {
+    const data = state();
+    const tasks = tasksFromTemplate(template, employmentId, date, data.journeyTasks);
+    data.journeyTasks.push(...tasks.map((task) => ({ ...task, id: nextId('journey-task') })));
+    return tasks.length;
+  };
+
+  const applyAutomatic = (kind: JourneyTemplate['kind'], employmentId: string, date: DateOnly): void => {
+    (state().journeyTemplates ?? [])
+      .filter((template) => template.automatic && template.kind === kind)
+      .forEach((template) => addTasks(template, employmentId, date));
+  };
+
   /** Journal d'audit « qui/quoi/quand » — tracé sur les actions sensibles. */
   const audit = (action: string, entityType: string, entityId: string, summary: string): void => {
     const event: AuditEvent = {
@@ -428,6 +442,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       };
       data.employments.push(employment);
       accrueStatutoryLeave(data, employment);
+      applyAutomatic('ONBOARDING', employment.id, employment.startDate);
       audit('employment.create', 'employment', employment.id, `Création d’un emploi ${input.contractType} pour ${input.personId}`);
       replace();
       return employment;
@@ -502,6 +517,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         }
       }
       employment.status = status;
+      applyAutomatic('OFFBOARDING', employment.id, employment.endDate ?? todayDateOnly());
       audit('employment.end', 'employment', employment.id, `Fin de contrat (${status}${input.reason ? `, motif ${input.reason}` : ''}) au ${employment.endDate ?? '—'}`);
       replace();
       return employment;
@@ -1024,6 +1040,42 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       audit('reference.save', list, saved.code, `Liste ${list} : ${saved.label}`);
       replace();
       return saved;
+    },
+
+    async listJourneyTemplates(): Promise<JourneyTemplate[]> {
+      return [...(state().journeyTemplates ?? [])];
+    },
+
+    async createJourneyTemplate(input: Omit<JourneyTemplate, 'id'>): Promise<JourneyTemplate> {
+      assertRequired(input.name, 'name');
+      if (input.tasks.length === 0 || input.tasks.some((task) => !task.title.trim() || !Number.isInteger(task.offsetDays))) {
+        throw validation('Chaque tâche a un titre et un nombre entier de jours');
+      }
+      const data = state();
+      const template = { ...input, id: nextId('journey-template') };
+      data.journeyTemplates = [...(data.journeyTemplates ?? []), template];
+      audit('journey-template.create', 'journey-template', template.id, `Modèle de parcours ${template.name}`);
+      replace();
+      return template;
+    },
+
+    async deleteJourneyTemplate(id: string): Promise<void> {
+      const data = state();
+      data.journeyTemplates = (data.journeyTemplates ?? []).filter((item) => item.id !== id);
+      audit('journey-template.delete', 'journey-template', id, 'Suppression d’un modèle de parcours');
+      replace();
+    },
+
+    async applyJourneyTemplate(input: { templateId: string; employmentId: string; date: DateOnly }): Promise<number> {
+      assertDateOnly(input.date, 'date');
+      const data = state();
+      assertEmploymentExists(data.employments, input.employmentId);
+      const template = data.journeyTemplates?.find((item) => item.id === input.templateId);
+      if (!template) throw notFound('Modèle de parcours', input.templateId);
+      const created = addTasks(template, input.employmentId, input.date);
+      audit('journey-template.apply', 'journey-template', template.id, `${created} tâche(s) créée(s)`);
+      replace();
+      return created;
     },
 
     async listContractTypes(): Promise<ContractTypeDef[]> {
@@ -1552,6 +1604,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       requireContractType(employment.contractType);
       data.employments.push(employment);
       accrueStatutoryLeave(data, employment);
+      applyAutomatic('ONBOARDING', employment.id, employment.startDate);
       application.stage = 'HIRED';
       application.decidedAt = todayDateOnly();
       application.personId = person.id;

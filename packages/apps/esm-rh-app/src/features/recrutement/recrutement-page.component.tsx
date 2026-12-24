@@ -1,3 +1,4 @@
+import { JourneyTemplatesSection } from './journey-templates-section.component';
 import { ContractTypeOptions } from '../../shared/contract-types';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -336,6 +337,9 @@ export default function RecrutementPage() {
           </form>
         </DialogContent>
       </Dialog>
+      {access.can('administer', 'rh') ? (
+        <JourneyTemplatesSection employmentIds={data.employments.filter((e) => e.status !== 'TERMINATED').map((e) => e.id)} />
+      ) : null}
     </RhPage>
   );
 }

@@ -1,3 +1,4 @@
+import type { JourneyTemplate } from '../../domain/journey-templates';
 import type { ReferenceItem, ReferenceList } from '../../domain/references';
 import type { ContractTypeDef } from '../../domain/contract-types';
 import type { ApprovalCircuit } from '../../domain/workflow';
@@ -26,6 +27,7 @@ export interface DemoRhData {
   /** Absent des anciens états enregistrés. */
   contractTypes?: ContractTypeDef[];
   references?: Partial<Record<ReferenceList, ReferenceItem[]>>;
+  journeyTemplates?: JourneyTemplate[];
   approvalCircuits?: ApprovalCircuit[];
   holidays: Holiday[];
   shiftTypes: ShiftType[];
