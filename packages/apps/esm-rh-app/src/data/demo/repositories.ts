@@ -31,17 +31,49 @@ import {
   type PositionEmployment,
 } from '../../domain/hr';
 import { isDateOnlyWithin, todayDateOnly, type DateOnly } from '../../domain/dates';
+import type { Holiday, LeaveAllocation, LeaveRequest, LeaveRequestStatus, LeaveType } from '../../domain/leave';
+import {
+  computeAttendanceAt,
+  datesInMonthRange,
+  isShiftAssignmentInEffectAt,
+  type AttendanceRecord,
+  type Checkin,
+  type ShiftAssignment,
+  type ShiftType,
+} from '../../domain/attendance';
 import type {
-  Holiday,
-  LeaveAllocation,
-  LeaveRequest,
-  LeaveRequestStatus,
-  LeaveType,
-} from '../../domain/leave';
-import { computeAttendanceAt, datesInMonthRange, isShiftAssignmentInEffectAt, type AttendanceRecord, type Checkin, type ShiftAssignment, type ShiftType } from '../../domain/attendance';
-import type { ApplicationStage, JobApplication, JobOpening, JourneyKind, JourneyTask, JourneyTaskStatus, OpeningStatus } from '../../domain/recruitment';
-import type { Certification, Evaluation, EvaluationStatus, Objective, ObjectiveStatus, ReviewCycle, ReviewCycleStatus, Skill, SuccessionPlan, SuccessionStatus } from '../../domain/performance';
-import type { DocumentKind, ExpenseClaim, ExpenseClaimStatus, HrDocument, RelationCase, RelationCaseKind, RelationCaseStatus, WorkIncident, WorkIncidentKind, WorkIncidentStatus } from '../../domain/admin';
+  ApplicationStage,
+  JobApplication,
+  JobOpening,
+  JourneyKind,
+  JourneyTask,
+  JourneyTaskStatus,
+  OpeningStatus,
+} from '../../domain/recruitment';
+import type {
+  Certification,
+  Evaluation,
+  EvaluationStatus,
+  Objective,
+  ObjectiveStatus,
+  ReviewCycle,
+  ReviewCycleStatus,
+  Skill,
+  SuccessionPlan,
+  SuccessionStatus,
+} from '../../domain/performance';
+import type {
+  DocumentKind,
+  ExpenseClaim,
+  ExpenseClaimStatus,
+  HrDocument,
+  RelationCase,
+  RelationCaseKind,
+  RelationCaseStatus,
+  WorkIncident,
+  WorkIncidentKind,
+  WorkIncidentStatus,
+} from '../../domain/admin';
 import type { AuditEvent } from '../../domain/policies';
 import { notFound } from '../../domain/errors';
 import type {
@@ -301,6 +333,10 @@ export function createDemoRepositories(store: DemoRhStore, latencyMs = 0, access
   };
 
   const positionEmployments: PositionEmploymentRepository = {
+    async list(query = {}) {
+      await delay();
+      return paginate(state().positionEmployments, query);
+    },
     async listByPosition(positionId: string) {
       await delay();
       return state().positionEmployments.filter((item) => item.positionId === positionId);
@@ -455,11 +491,7 @@ export function createDemoRepositories(store: DemoRhStore, latencyMs = 0, access
         if (query.search) {
           const employment = employmentById.get(request.employmentId);
           const person = employment ? personById.get(employment.personId) : undefined;
-          const haystack = [
-            person ? personDisplayName(person) : undefined,
-            employment?.positionTitle,
-            request.reason,
-          ];
+          const haystack = [person ? personDisplayName(person) : undefined, employment?.positionTitle, request.reason];
           const needle = query.search.trim().toLowerCase();
           if (!haystack.some((value) => value?.toLowerCase().includes(needle))) return false;
         }
@@ -647,7 +679,11 @@ export function createDemoRepositories(store: DemoRhStore, latencyMs = 0, access
       await delay();
       const items = state().openings.filter((opening) => {
         if (query.status && opening.status !== query.status) return false;
-        if (query.dimensionId && opening.dimensionId !== query.dimensionId) return false;
+        if (query.positionId && opening.positionId !== query.positionId) return false;
+        if (query.dimensionId) {
+          const position = state().positions.find((item) => item.id === opening.positionId);
+          if (position?.dimensionId !== query.dimensionId) return false;
+        }
         return matchesSearch([opening.code, opening.title], query.search);
       });
       return paginate(items, query);
@@ -666,7 +702,8 @@ export function createDemoRepositories(store: DemoRhStore, latencyMs = 0, access
       const items = state().applications.filter((application) => {
         if (query.openingId && application.openingId !== query.openingId) return false;
         if (query.stage && application.stage !== query.stage) return false;
-        if (!matchesSearch([application.firstName, application.lastName, application.email], query.search)) return false;
+        if (!matchesSearch([application.firstName, application.lastName, application.email], query.search))
+          return false;
         return true;
       });
       return paginate(items, query);
@@ -923,7 +960,9 @@ export function createDemoRepositories(store: DemoRhStore, latencyMs = 0, access
   const certifications: CertificationRepository = {
     async list(query = {}) {
       await delay();
-      const items = state().certifications.filter((certification) => !query.personId || certification.personId === query.personId);
+      const items = state().certifications.filter(
+        (certification) => !query.personId || certification.personId === query.personId,
+      );
       return paginate(items, query);
     },
     async listByPerson(personId: string) {

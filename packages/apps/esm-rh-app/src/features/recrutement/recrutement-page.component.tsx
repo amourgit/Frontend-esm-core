@@ -2,25 +2,44 @@ import { ContractTypeOptions } from '../../shared/contract-types';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import useSWR, { useSWRConfig } from 'swr';
-import { Badge, Button, Input, Section, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@egen/ui-kit';
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '../../shared/rh-dialog';
+import {
+  Badge,
+  Button,
+  Input,
+  Section,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@egen/ui-kit';
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '../../shared/rh-dialog';
 import { NativeSelect, NativeSelectOption } from '@egen/ui-kit/components/ui/native-select';
-import type { ApplicationStage, JobApplication, JobOpening, JourneyTask } from '../../domain/recruitment';
+import type { ApplicationStage, JobApplication, JobOpening } from '../../domain/recruitment';
+import type { PositionListItem } from '../../data/ports';
+import type { Employment, JobFunction, PositionEmployment } from '../../domain/hr';
 import { todayDateOnly } from '../../domain/dates';
-import type { Employment, Person } from '../../domain/hr';
-import { personDisplayName } from '../../domain/hr';
 import { useRhAccess, useRhPorts, useRhRole } from '../../shared/rh-data.context';
 import { RhField } from '../../shared/rh-field.component';
 import { formatDate } from '../../shared/format';
 import { RhPage } from '../../shared/rh-page.component';
 import { RhEmpty, RhError, RhForbidden, RhLoading } from '../../shared/rh-page-state';
-import { useEmploymentLabel } from '../../shared/use-employment-label';
 
 interface RecrutementData {
   openings: JobOpening[];
   applications: JobApplication[];
-  employments: Employment[];
-  persons: Person[];
+  positions: PositionListItem[];
+  positionFunctions: PositionEmployment[];
+  jobFunctions: JobFunction[];
   dimensions: { id: string; code: string; name: string }[];
   legalEmployers: { id: string; code: string; name: string }[];
 }
@@ -33,47 +52,61 @@ const NEXT_STAGE: Partial<Record<ApplicationStage, ApplicationStage>> = {
 
 export default function RecrutementPage() {
   const { t } = useTranslation();
-  const employmentLabel = useEmploymentLabel();
   const ports = useRhPorts();
   const access = useRhAccess();
   const role = useRhRole();
   const { mutate } = useSWRConfig();
   const [selectedOpening, setSelectedOpening] = useState('');
-  const [openingForm, setOpeningForm] = useState({ code: '', title: '', dimensionId: '', openings: '1', targetStartDate: '' });
+  const [openingForm, setOpeningForm] = useState({
+    code: '',
+    title: '',
+    positionId: '',
+    openings: '1',
+    targetStartDate: '',
+  });
   const [appForm, setAppForm] = useState({ firstName: '', lastName: '', email: '', phone: '' });
-  const [hireForm, setHireForm] = useState({ applicationId: '', legalEmployerDimensionId: '', contractType: 'CDI' as Employment['contractType'], startDate: '', weeklyHours: '40' });
+  const [hireForm, setHireForm] = useState({
+    applicationId: '',
+    legalEmployerDimensionId: '',
+    contractType: 'CDI' as Employment['contractType'],
+    startDate: '',
+    weeklyHours: '40',
+  });
   const [hireOpen, setHireOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const allowed = access.can('view', 'talents') || access.can('view', 'rh');
 
-  const { data, error: loadError, isLoading } = useSWR<RecrutementData>(
-    allowed ? ['rh/recrutement', role] : null,
-    async () => {
-      const [openings, applications, employments, persons, snapshot] = await Promise.all([
-        ports.repositories.openings.list({ page: 1, pageSize: 200 }),
-        ports.repositories.applications.list({ page: 1, pageSize: 500 }),
-        ports.repositories.employments.list({ page: 1, pageSize: 500 }),
-        ports.repositories.persons.list({ page: 1, pageSize: 500 }),
-        ports.repositories.dimensions.snapshot(),
-      ]);
-      const dimensions = snapshot.dimensions.map((dimension) => ({
-        id: dimension.id,
-        code: dimension.code,
-        name: dimension.name,
-      }));
-      const legalEmployers = dimensions.filter((dimension) =>
-        snapshot.dimensions.find((item) => item.id === dimension.id)?.isLegalEmployer,
-      );
-      return {
-        openings: openings.items,
-        applications: applications.items,
-        employments: employments.items,
-        persons: persons.items,
-        dimensions,
-        legalEmployers,
-      };
-    },
-  );
+  const {
+    data,
+    error: loadError,
+    isLoading,
+  } = useSWR<RecrutementData>(allowed ? ['rh/recrutement', role] : null, async () => {
+    const [openings, applications, positions, positionFunctions, jobFunctions, snapshot] = await Promise.all([
+      ports.repositories.openings.list({ page: 1, pageSize: 200 }),
+      ports.repositories.applications.list({ page: 1, pageSize: 500 }),
+      ports.repositories.positions.list({ page: 1, pageSize: 500 }),
+      ports.repositories.positionEmployments.list({ page: 1, pageSize: 1000 }),
+      ports.repositories.jobFunctions.list({ page: 1, pageSize: 500 }),
+      ports.repositories.dimensions.snapshot(),
+    ]);
+    const dimensions = snapshot.dimensions.map((dimension) => ({
+      id: dimension.id,
+      code: dimension.code,
+      name: dimension.name,
+    }));
+    const legalEmployers = dimensions.filter(
+      (dimension) => snapshot.dimensions.find((item) => item.id === dimension.id)?.isLegalEmployer,
+    );
+    return {
+      openings: openings.items,
+      applications: applications.items,
+      positions: positions.items,
+      positionFunctions: positionFunctions.items,
+      jobFunctions: jobFunctions.items,
+      dimensions,
+      legalEmployers,
+    };
+  });
 
   const refresh = () => void mutate((key) => Array.isArray(key) && String(key[0]).startsWith('rh/'));
 
@@ -82,6 +115,20 @@ export default function RecrutementPage() {
     return dim ? `${dim.code} — ${dim.name}` : id;
   };
 
+  const positionOf = (opening: JobOpening) => data?.positions.find((item) => item.id === opening.positionId);
+  // Emploi principal du poste (position_employment), pour affichage seul.
+  const primaryFunctionOf = (positionId: string) => {
+    const link = (data?.positionFunctions ?? []).find(
+      (item) => item.positionId === positionId && item.primary && item.validTo === null,
+    );
+    if (!link) return '';
+    const fn = data?.jobFunctions.find((item) => item.id === link.functionId);
+    return fn ? `${fn.code} — ${fn.name}` : link.functionId;
+  };
+  const positionLabel = (position: PositionListItem) => {
+    const fn = primaryFunctionOf(position.id);
+    return `${position.code} — ${position.title}${fn ? ` · ${fn}` : ''}${position.occupancy.vacant ? ` (${t('rhPostesVacant')})` : ` (${t('rhPostesOccupied')})`}`;
+  };
 
   const run = async (action: () => Promise<unknown>, close?: () => void) => {
     setError(null);
@@ -94,45 +141,114 @@ export default function RecrutementPage() {
     }
   };
 
-  const visibleApplications = data?.applications.filter(
-    (application) => !selectedOpening || application.openingId === selectedOpening,
-  ) ?? [];
-  const openingTitle = (openingId: string) =>
-    data?.openings.find((item) => item.id === openingId)?.title ?? openingId;
+  const visibleApplications =
+    data?.applications.filter((application) => !selectedOpening || application.openingId === selectedOpening) ?? [];
+  const openingTitle = (openingId: string) => data?.openings.find((item) => item.id === openingId)?.title ?? openingId;
 
-  if (!allowed) return <RhPage title={t('rhRecrutementTitle')}><RhForbidden /></RhPage>;
-  if (isLoading) return <RhPage title={t('rhRecrutementTitle')}><RhLoading /></RhPage>;
-  if (loadError) return <RhPage title={t('rhRecrutementTitle')}><RhError error={loadError} /></RhPage>;
-  if (!data) return <RhPage title={t('rhRecrutementTitle')}><RhEmpty title={t('rhCommonEmpty')} /></RhPage>;
+  if (!allowed)
+    return (
+      <RhPage title={t('rhRecrutementTitle')}>
+        <RhForbidden />
+      </RhPage>
+    );
+  if (isLoading)
+    return (
+      <RhPage title={t('rhRecrutementTitle')}>
+        <RhLoading />
+      </RhPage>
+    );
+  if (loadError)
+    return (
+      <RhPage title={t('rhRecrutementTitle')}>
+        <RhError error={loadError} />
+      </RhPage>
+    );
+  if (!data)
+    return (
+      <RhPage title={t('rhRecrutementTitle')}>
+        <RhEmpty title={t('rhCommonEmpty')} />
+      </RhPage>
+    );
 
   return (
     <RhPage title={t('rhRecrutementTitle')}>
       <Section title={t('rhRecrutementOpenings')} count={data.openings.length}>
         <div className="mb-4 flex flex-wrap items-end gap-3">
           <RhField label={t('rhRecrutementNewOpening')} htmlFor="op-code">
-            <div className="flex gap-2">
-              <Input id="op-code" placeholder={t('rhLeaveTypeCode')} value={openingForm.code} onChange={(e) => setOpeningForm({ ...openingForm, code: e.target.value })} className="w-32" />
-              <Input placeholder={t('rhRecrutementOpeningTitle')} value={openingForm.title} onChange={(e) => setOpeningForm({ ...openingForm, title: e.target.value })} className="w-64" />
-              <NativeSelect value={openingForm.dimensionId} onChange={(e) => setOpeningForm({ ...openingForm, dimensionId: e.target.value })} aria-label={t('rhEquipeDimension')} wrapperClassName="w-56">
-                <NativeSelectOption value="">{t('rhEquipeDimension')}</NativeSelectOption>
-                {data.dimensions.map((d) => <NativeSelectOption key={d.id} value={d.id}>{d.code}</NativeSelectOption>)}
+            <div className="flex flex-wrap gap-2">
+              <Input
+                id="op-code"
+                placeholder={t('rhLeaveTypeCode')}
+                value={openingForm.code}
+                onChange={(e) => setOpeningForm({ ...openingForm, code: e.target.value })}
+                className="w-32"
+              />
+              <Input
+                placeholder={t('rhRecrutementOpeningTitle')}
+                value={openingForm.title}
+                onChange={(e) => setOpeningForm({ ...openingForm, title: e.target.value })}
+                className="w-64"
+              />
+              <NativeSelect
+                value={openingForm.positionId}
+                onChange={(e) => setOpeningForm({ ...openingForm, positionId: e.target.value })}
+                aria-label={t('rhRecrutementPosition')}
+                wrapperClassName="w-72"
+                required
+              >
+                <NativeSelectOption value="">{t('rhRecrutementPosition')}</NativeSelectOption>
+                {data.positions.map((position) => (
+                  <NativeSelectOption key={position.id} value={position.id}>
+                    {positionLabel(position)}
+                  </NativeSelectOption>
+                ))}
               </NativeSelect>
-              <Input type="date" value={openingForm.targetStartDate} onChange={(e) => setOpeningForm({ ...openingForm, targetStartDate: e.target.value })} aria-label={t('rhRecrutementTargetStart')} className="w-40" />
-              <Button type="button" size="sm" onClick={() => void run(() => ports.commands.createOpening({
-                code: openingForm.code, title: openingForm.title, dimensionId: openingForm.dimensionId,
-                openings: Number(openingForm.openings) || 1,
-                targetStartDate: openingForm.targetStartDate || undefined,
-              }))}>+</Button>
+              <Input
+                type="number"
+                min={1}
+                value={openingForm.openings}
+                onChange={(e) => setOpeningForm({ ...openingForm, openings: e.target.value })}
+                aria-label={t('rhRecrutementOpeningsCount')}
+                className="w-20"
+              />
+              <Input
+                type="date"
+                value={openingForm.targetStartDate}
+                onChange={(e) => setOpeningForm({ ...openingForm, targetStartDate: e.target.value })}
+                aria-label={t('rhRecrutementTargetStart')}
+                className="w-40"
+              />
+              <Button
+                type="button"
+                size="sm"
+                onClick={() =>
+                  void run(() =>
+                    ports.commands.createOpening({
+                      code: openingForm.code,
+                      title: openingForm.title || undefined,
+                      positionId: openingForm.positionId,
+                      openings: Number(openingForm.openings) || 1,
+                      targetStartDate: openingForm.targetStartDate || undefined,
+                    }),
+                  )
+                }
+              >
+                +
+              </Button>
             </div>
           </RhField>
         </div>
-        {data.openings.length === 0 ? <RhEmpty title={t('rhCommonEmpty')} /> : (
+        {data.openings.length === 0 ? (
+          <RhEmpty title={t('rhCommonEmpty')} />
+        ) : (
           <Table>
             <TableHeader>
               <TableRow>
                 <TableHead>{t('rhLeaveTypeCode')}</TableHead>
                 <TableHead>{t('rhRecrutementOpeningTitle')}</TableHead>
-                <TableHead>{t('rhEquipeDimension')}</TableHead>
+                <TableHead>{t('rhRecrutementPosition')}</TableHead>
+                <TableHead>{t('rhPostesDimension')}</TableHead>
+                <TableHead>{t('rhRecrutementFunction')}</TableHead>
                 <TableHead>{t('rhRecrutementOpeningsCount')}</TableHead>
                 <TableHead>{t('rhRecrutementTargetStart')}</TableHead>
                 <TableHead>{t('rhCommonStatus')}</TableHead>
@@ -143,14 +259,24 @@ export default function RecrutementPage() {
                 <TableRow key={opening.id}>
                   <TableCell className="font-medium">{opening.code}</TableCell>
                   <TableCell>
-                    <button type="button" className="text-primary underline-offset-4 hover:underline" onClick={() => setSelectedOpening(selectedOpening === opening.id ? '' : opening.id)}>
+                    <button
+                      type="button"
+                      className="text-primary underline-offset-4 hover:underline"
+                      onClick={() => setSelectedOpening(selectedOpening === opening.id ? '' : opening.id)}
+                    >
                       {opening.title}
                     </button>
                   </TableCell>
-                  <TableCell>{dimensionName(opening.dimensionId)}</TableCell>
+                  <TableCell>
+                    {positionOf(opening) ? `${positionOf(opening)!.code} — ${positionOf(opening)!.title}` : '—'}
+                  </TableCell>
+                  <TableCell>{positionOf(opening) ? dimensionName(positionOf(opening)!.dimensionId) : '—'}</TableCell>
+                  <TableCell>{positionOf(opening) ? primaryFunctionOf(positionOf(opening)!.id) || '—' : '—'}</TableCell>
                   <TableCell>{opening.openings}</TableCell>
                   <TableCell>{opening.targetStartDate ? formatDate(opening.targetStartDate) : '—'}</TableCell>
-                  <TableCell><Badge variant={opening.status === 'OPEN' ? 'secondary' : 'outline'}>{opening.status}</Badge></TableCell>
+                  <TableCell>
+                    <Badge variant={opening.status === 'OPEN' ? 'secondary' : 'outline'}>{opening.status}</Badge>
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -164,20 +290,50 @@ export default function RecrutementPage() {
         actions={
           selectedOpening ? (
             <div className="flex gap-2">
-              <Input placeholder={t('rhPersonnesFirstName')} value={appForm.firstName} onChange={(e) => setAppForm({ ...appForm, firstName: e.target.value })} className="w-32" />
-              <Input placeholder={t('rhPersonnesLastName')} value={appForm.lastName} onChange={(e) => setAppForm({ ...appForm, lastName: e.target.value })} className="w-32" />
-              <Input placeholder={t('rhCommonEmail')} value={appForm.email} onChange={(e) => setAppForm({ ...appForm, email: e.target.value })} className="w-48" />
-              <Button type="button" size="sm" onClick={() => void run(() => ports.commands.createApplication({
-                openingId: selectedOpening, firstName: appForm.firstName, lastName: appForm.lastName,
-                email: appForm.email || undefined, phone: appForm.phone || undefined,
-              }), () => setAppForm({ firstName: '', lastName: '', email: '', phone: '' }))}>
+              <Input
+                placeholder={t('rhPersonnesFirstName')}
+                value={appForm.firstName}
+                onChange={(e) => setAppForm({ ...appForm, firstName: e.target.value })}
+                className="w-32"
+              />
+              <Input
+                placeholder={t('rhPersonnesLastName')}
+                value={appForm.lastName}
+                onChange={(e) => setAppForm({ ...appForm, lastName: e.target.value })}
+                className="w-32"
+              />
+              <Input
+                placeholder={t('rhCommonEmail')}
+                value={appForm.email}
+                onChange={(e) => setAppForm({ ...appForm, email: e.target.value })}
+                className="w-48"
+              />
+              <Button
+                type="button"
+                size="sm"
+                onClick={() =>
+                  void run(
+                    () =>
+                      ports.commands.createApplication({
+                        openingId: selectedOpening,
+                        firstName: appForm.firstName,
+                        lastName: appForm.lastName,
+                        email: appForm.email || undefined,
+                        phone: appForm.phone || undefined,
+                      }),
+                    () => setAppForm({ firstName: '', lastName: '', email: '', phone: '' }),
+                  )
+                }
+              >
                 {t('rhRecrutementAddCandidate')}
               </Button>
             </div>
           ) : undefined
         }
       >
-        {visibleApplications.length === 0 ? <RhEmpty title={t('rhCommonEmpty')} /> : (
+        {visibleApplications.length === 0 ? (
+          <RhEmpty title={t('rhCommonEmpty')} />
+        ) : (
           <Table>
             <TableHeader>
               <TableRow>
@@ -191,30 +347,95 @@ export default function RecrutementPage() {
             <TableBody>
               {visibleApplications.map((application) => {
                 const next = NEXT_STAGE[application.stage];
-                const terminal = application.stage === 'HIRED' || application.stage === 'REJECTED' || application.stage === 'WITHDRAWN';
+                const terminal =
+                  application.stage === 'HIRED' ||
+                  application.stage === 'REJECTED' ||
+                  application.stage === 'WITHDRAWN';
                 return (
                   <TableRow key={application.id}>
-                    <TableCell className="font-medium">{application.firstName} {application.lastName}</TableCell>
+                    <TableCell className="font-medium">
+                      {application.firstName} {application.lastName}
+                    </TableCell>
                     <TableCell>{openingTitle(application.openingId)}</TableCell>
-                    <TableCell><Badge variant={application.stage === 'HIRED' ? 'secondary' : application.stage === 'REJECTED' ? 'destructive' : 'outline'}>{application.stage}</Badge></TableCell>
+                    <TableCell>
+                      <Badge
+                        variant={
+                          application.stage === 'HIRED'
+                            ? 'secondary'
+                            : application.stage === 'REJECTED'
+                              ? 'destructive'
+                              : 'outline'
+                        }
+                      >
+                        {application.stage}
+                      </Badge>
+                    </TableCell>
                     <TableCell>{application.interviews.length}</TableCell>
                     <TableCell>
                       <div className="flex flex-wrap gap-2">
                         {next ? (
-                          <Button type="button" size="sm" variant="outline" onClick={() => void run(() => ports.commands.advanceApplication({ applicationId: application.id, stage: next }))}>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            onClick={() =>
+                              void run(() =>
+                                ports.commands.advanceApplication({ applicationId: application.id, stage: next }),
+                              )
+                            }
+                          >
                             {t('rhRecrutementAdvance')} → {next}
                           </Button>
                         ) : null}
                         {!terminal ? (
                           <>
-                            <Button type="button" size="sm" variant="ghost" onClick={() => void run(() => ports.commands.addInterview({ applicationId: application.id, at: `${todayDateOnly()}T14:00`, kind: 'entretien' }))}>
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="ghost"
+                              onClick={() =>
+                                void run(() =>
+                                  ports.commands.addInterview({
+                                    applicationId: application.id,
+                                    at: `${todayDateOnly()}T14:00`,
+                                    kind: 'entretien',
+                                  }),
+                                )
+                              }
+                            >
                               {t('rhRecrutementAddInterview')}
                             </Button>
-                            <Button type="button" size="sm" variant="ghost" onClick={() => void run(() => ports.commands.advanceApplication({ applicationId: application.id, stage: 'REJECTED', rejectionReason: 'non retenu' }))}>
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="ghost"
+                              onClick={() =>
+                                void run(() =>
+                                  ports.commands.advanceApplication({
+                                    applicationId: application.id,
+                                    stage: 'REJECTED',
+                                    rejectionReason: 'non retenu',
+                                  }),
+                                )
+                              }
+                            >
                               {t('rhValidationsReject')}
                             </Button>
                             {application.stage === 'OFFER' ? (
-                              <Button type="button" size="sm" onClick={() => { setHireForm({ applicationId: application.id, legalEmployerDimensionId: '', contractType: 'CDI', startDate: todayDateOnly(), weeklyHours: '40' }); setHireOpen(true); }}>
+                              <Button
+                                type="button"
+                                size="sm"
+                                onClick={() => {
+                                  setHireForm({
+                                    applicationId: application.id,
+                                    legalEmployerDimensionId: '',
+                                    contractType: 'CDI',
+                                    startDate: todayDateOnly(),
+                                    weeklyHours: '40',
+                                  });
+                                  setHireOpen(true);
+                                }}
+                              >
                                 {t('rhRecrutementHire')}
                               </Button>
                             ) : null}
@@ -231,44 +452,74 @@ export default function RecrutementPage() {
         {error ? <p className="mt-3 text-sm text-destructive">{error}</p> : null}
       </Section>
 
-
       <Dialog open={hireOpen} onOpenChange={setHireOpen}>
         <DialogContent className="sm:max-w-lg">
-          <form onSubmit={(event) => {
-            event.preventDefault();
-            void run(() => ports.commands.hireApplication({
-              applicationId: hireForm.applicationId,
-              legalEmployerDimensionId: hireForm.legalEmployerDimensionId,
-              contractType: hireForm.contractType,
-              startDate: hireForm.startDate,
-              weeklyHours: Number(hireForm.weeklyHours) || undefined,
-            }), () => setHireOpen(false));
-          }}>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              void run(
+                () =>
+                  ports.commands.hireApplication({
+                    applicationId: hireForm.applicationId,
+                    legalEmployerDimensionId: hireForm.legalEmployerDimensionId,
+                    contractType: hireForm.contractType,
+                    startDate: hireForm.startDate,
+                    weeklyHours: Number(hireForm.weeklyHours) || undefined,
+                  }),
+                () => setHireOpen(false),
+              );
+            }}
+          >
             <DialogHeader>
               <DialogTitle>{t('rhRecrutementHire')}</DialogTitle>
               <DialogDescription>{t('rhRecrutementHireDescription')}</DialogDescription>
             </DialogHeader>
             <div className="grid gap-4 py-4">
               <RhField label={t('rhEmploisEmployer')} htmlFor="hire-employer" required>
-                <NativeSelect id="hire-employer" value={hireForm.legalEmployerDimensionId} onChange={(e) => setHireForm({ ...hireForm, legalEmployerDimensionId: e.target.value })} required>
+                <NativeSelect
+                  id="hire-employer"
+                  value={hireForm.legalEmployerDimensionId}
+                  onChange={(e) => setHireForm({ ...hireForm, legalEmployerDimensionId: e.target.value })}
+                  required
+                >
                   <NativeSelectOption value="">{t('rhCommonChoose')}</NativeSelectOption>
-                  {data.legalEmployers.map((d) => <NativeSelectOption key={d.id} value={d.id}>{d.code} — {d.name}</NativeSelectOption>)}
+                  {data.legalEmployers.map((d) => (
+                    <NativeSelectOption key={d.id} value={d.id}>
+                      {d.code} — {d.name}
+                    </NativeSelectOption>
+                  ))}
                 </NativeSelect>
               </RhField>
               <div className="grid grid-cols-2 gap-4">
                 <RhField label={t('rhCommonContractType')} htmlFor="hire-type" required>
-                  <NativeSelect id="hire-type" value={hireForm.contractType} onChange={(e) => setHireForm({ ...hireForm, contractType: e.target.value as Employment['contractType'] })}>
+                  <NativeSelect
+                    id="hire-type"
+                    value={hireForm.contractType}
+                    onChange={(e) =>
+                      setHireForm({ ...hireForm, contractType: e.target.value as Employment['contractType'] })
+                    }
+                  >
                     <ContractTypeOptions />
                   </NativeSelect>
                 </RhField>
                 <RhField label={t('rhCommonStartDate')} htmlFor="hire-start" required>
-                  <Input id="hire-start" type="date" value={hireForm.startDate} onChange={(e) => setHireForm({ ...hireForm, startDate: e.target.value })} required />
+                  <Input
+                    id="hire-start"
+                    type="date"
+                    value={hireForm.startDate}
+                    onChange={(e) => setHireForm({ ...hireForm, startDate: e.target.value })}
+                    required
+                  />
                 </RhField>
               </div>
               {error ? <p className="text-sm text-destructive">{error}</p> : null}
             </div>
             <DialogFooter>
-              <DialogClose asChild><Button type="button" variant="outline">{t('rhCommonCancel')}</Button></DialogClose>
+              <DialogClose asChild>
+                <Button type="button" variant="outline">
+                  {t('rhCommonCancel')}
+                </Button>
+              </DialogClose>
               <Button type="submit">{t('rhCommonConfirm')}</Button>
             </DialogFooter>
           </form>

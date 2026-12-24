@@ -27,15 +27,23 @@ const RapportsPage = React.lazy(() => import('./features/rapports/rapports-page.
 // =============================================================================
 //  ROOT — Application RH
 //
-//  Toutes les routes sont sous `rh` : accueil, mon espace, organisation,
-//  personnes et postes. Les autres lots brancheront congés, temps, performance,
-//  talents, frais, documents, relations, rapports et paramétrage.
+//  Regroupement fonctionnel selon docs/rh/Structure-org.md :
+//  domaines métier (personnel, temps, recrutement, parcours, performance,
+//  administration, organisation, pilotage), espaces utilisateurs et
+//  services transversaux. Le détail est porté par les groupes de
+//  routes.json (slot topbar-nav-slot).
 // =============================================================================
 
 const Root: React.FC = () => (
   <BrowserRouter basename={window.getEgenSpaBase()}>
     <RhDataProvider>
-      <Suspense fallback={<div className="p-6"><RhLoading /></div>}>
+      <Suspense
+        fallback={
+          <div className="p-6">
+            <RhLoading />
+          </div>
+        }
+      >
         <Routes>
           <Route path="rh" element={<HomePage />} />
           <Route path="rh/moi" element={<MoiPage />} />

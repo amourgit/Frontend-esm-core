@@ -1,9 +1,29 @@
 import { tasksFromTemplate, type JourneyTemplate } from '../../domain/journey-templates';
 import { defaultReferences, type ReferenceItem, type ReferenceList } from '../../domain/references';
 import { DEFAULT_CONTRACT_TYPES, type ContractTypeDef } from '../../domain/contract-types';
-import { advanceStep, buildRequestSteps, selectCircuit, type ApprovalCircuit, type ApprovalScope } from '../../domain/workflow';
-import { addDays, addMonths, compareDateOnly, isDateOnly, isDateOnlyWithin, rangesOverlap, todayDateOnly, type DateOnly } from '../../domain/dates';
-import { canAssignDimensionAt, dimensionById, parseDimensionSnapshot, assertValidDimensionSnapshot } from '../../domain/dimensions';
+import {
+  advanceStep,
+  buildRequestSteps,
+  selectCircuit,
+  type ApprovalCircuit,
+  type ApprovalScope,
+} from '../../domain/workflow';
+import {
+  addDays,
+  addMonths,
+  compareDateOnly,
+  isDateOnly,
+  isDateOnlyWithin,
+  rangesOverlap,
+  todayDateOnly,
+  type DateOnly,
+} from '../../domain/dates';
+import {
+  canAssignDimensionAt,
+  dimensionById,
+  parseDimensionSnapshot,
+  assertValidDimensionSnapshot,
+} from '../../domain/dimensions';
 import { conflict, notFound, RhApiError, validation } from '../../domain/errors';
 import {
   assertAmendmentField,
@@ -181,11 +201,7 @@ function assertRequired(value: unknown, label: string): asserts value is string 
 }
 
 /** Invariants d'une affectation candidate vis-à-vis des autres affectations. */
-function assertAssignmentInvariants(
-  assignments: Assignment[],
-  candidate: Assignment,
-  excludeId?: string,
-): void {
+function assertAssignmentInvariants(assignments: Assignment[], candidate: Assignment, excludeId?: string): void {
   const others = assignments.filter((assignment) => assignment.id !== excludeId);
 
   const overlapping = others.filter(
@@ -279,7 +295,11 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         snapshot,
         at,
       }).approverEmploymentId;
-    const steps = buildRequestSteps(circuit?.steps ?? [{ label: 'N+1', approver: 'hierarchy' }], employmentId, superiorOf);
+    const steps = buildRequestSteps(
+      circuit?.steps ?? [{ label: 'N+1', approver: 'hierarchy' }],
+      employmentId,
+      superiorOf,
+    );
     return { configured: Boolean(circuit), steps };
   };
 
@@ -353,12 +373,16 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       throw notFound('Emploi', input.employmentId);
     }
     const at = input.at ?? nowTimestamp();
-    const { checkin } = applyCheckin(data.checkins, {
-      employmentId: input.employmentId,
-      logType,
-      at,
-      deviceId: input.deviceId,
-    }, nextId('checkin'));
+    const { checkin } = applyCheckin(
+      data.checkins,
+      {
+        employmentId: input.employmentId,
+        logType,
+        at,
+        deviceId: input.deviceId,
+      },
+      nextId('checkin'),
+    );
     data.checkins.push(checkin);
     replace();
     return checkin;
@@ -387,7 +411,12 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         gender: input.gender,
       };
       data.persons.push(person);
-      audit('person.create', 'person', person.id, `Création de ${person.fullName ?? `${person.firstName} ${person.lastName}`}`);
+      audit(
+        'person.create',
+        'person',
+        person.id,
+        `Création de ${person.fullName ?? `${person.firstName} ${person.lastName}`}`,
+      );
       replace();
       return person;
     },
@@ -443,7 +472,12 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       data.employments.push(employment);
       accrueStatutoryLeave(data, employment);
       applyAutomatic('ONBOARDING', employment.id, employment.startDate);
-      audit('employment.create', 'employment', employment.id, `Création d’un emploi ${input.contractType} pour ${input.personId}`);
+      audit(
+        'employment.create',
+        'employment',
+        employment.id,
+        `Création d’un emploi ${input.contractType} pour ${input.personId}`,
+      );
       replace();
       return employment;
     },
@@ -478,11 +512,27 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
           const person = data.persons.find((item) => item.id === employment.personId);
           const who = person ? personDisplayName(person) : employment.personId;
           const offboardingTasks: Array<[string, string, DateOnly | undefined]> = [
-            ['Entretien de sortie', `Entretien de départ de ${who} — motif : ${input.reason}. Recueillir les motifs et suggestions.`, input.noticeEndDate ?? input.endDate],
+            [
+              'Entretien de sortie',
+              `Entretien de départ de ${who} — motif : ${input.reason}. Recueillir les motifs et suggestions.`,
+              input.noticeEndDate ?? input.endDate,
+            ],
             ['Attestation de travail', `Délivrer l’attestation de travail de ${who} (document RH).`, input.endDate],
-            ['Passation et remplacement', 'Assurer la passation des dossiers et désigner le remplaçant sur les affectations en cours.', input.endDate],
-            ['Restitution du matériel et accès', 'Récupérer équipements, badge et désactiver les accès (demande au service informatique).', input.endDate],
-            ['Solde de tout compte', 'Transmettre le dossier au service paie pour le solde de tout compte.', input.endDate],
+            [
+              'Passation et remplacement',
+              'Assurer la passation des dossiers et désigner le remplaçant sur les affectations en cours.',
+              input.endDate,
+            ],
+            [
+              'Restitution du matériel et accès',
+              'Récupérer équipements, badge et désactiver les accès (demande au service informatique).',
+              input.endDate,
+            ],
+            [
+              'Solde de tout compte',
+              'Transmettre le dossier au service paie pour le solde de tout compte.',
+              input.endDate,
+            ],
           ];
           for (const [title, description, dueDate] of offboardingTasks) {
             data.journeyTasks.push({
@@ -500,7 +550,11 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         // Licenciement : dossier disciplinaire confidentiel encadré (procédure contradictoire).
         if (input.reason === 'DISMISSAL') {
           const already = data.relationCases.some(
-            (item) => item.personId === employment.personId && item.kind === 'DISCIPLINARY' && item.status !== 'CLOSED' && item.status !== 'RESOLVED',
+            (item) =>
+              item.personId === employment.personId &&
+              item.kind === 'DISCIPLINARY' &&
+              item.status !== 'CLOSED' &&
+              item.status !== 'RESOLVED',
           );
           if (!already && employment.personId) {
             data.relationCases.push({
@@ -518,7 +572,12 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       }
       employment.status = status;
       applyAutomatic('OFFBOARDING', employment.id, employment.endDate ?? todayDateOnly());
-      audit('employment.end', 'employment', employment.id, `Fin de contrat (${status}${input.reason ? `, motif ${input.reason}` : ''}) au ${employment.endDate ?? '—'}`);
+      audit(
+        'employment.end',
+        'employment',
+        employment.id,
+        `Fin de contrat (${status}${input.reason ? `, motif ${input.reason}` : ''}) au ${employment.endDate ?? '—'}`,
+      );
       replace();
       return employment;
     },
@@ -600,7 +659,11 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       const data = state();
       if (!data.jobs.some((job) => job.id === input.jobId)) throw notFound('Métier', input.jobId);
       if (!data.jobFunctions.some((fn) => fn.id === input.functionId)) throw notFound('Fonction', input.functionId);
-      if (data.jobEmployments.some((link) => link.jobId === input.jobId && link.functionId === input.functionId && link.validTo === null)) {
+      if (
+        data.jobEmployments.some(
+          (link) => link.jobId === input.jobId && link.functionId === input.functionId && link.validTo === null,
+        )
+      ) {
         throw conflict('Ce métier est déjà lié à cette fonction');
       }
       const link: JobEmployment = {
@@ -611,7 +674,12 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         validTo: input.validTo ?? null,
       };
       data.jobEmployments.push(link);
-      audit('job-function.link', 'job-employment', link.id, `Lien métier↔fonction ${input.jobId} ↔ ${input.functionId}`);
+      audit(
+        'job-function.link',
+        'job-employment',
+        link.id,
+        `Lien métier↔fonction ${input.jobId} ↔ ${input.functionId}`,
+      );
       replace();
       return link;
     },
@@ -650,11 +718,20 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         }
       }
       assertSinglePrimaryFunction(data.positionEmployments, link);
-      if (data.positionEmployments.some((item) => item.positionId === link.positionId && item.functionId === link.functionId && item.validTo === null)) {
+      if (
+        data.positionEmployments.some(
+          (item) => item.positionId === link.positionId && item.functionId === link.functionId && item.validTo === null,
+        )
+      ) {
         throw conflict('Ce poste est déjà associé à cette fonction');
       }
       data.positionEmployments.push(link);
-      audit('position-function.add', 'position-employment', link.id, `Poste ${input.positionId} ↔ fonction ${input.functionId}${link.primary ? ' (principal)' : ''}`);
+      audit(
+        'position-function.add',
+        'position-employment',
+        link.id,
+        `Poste ${input.positionId} ↔ fonction ${input.functionId}${link.primary ? ' (principal)' : ''}`,
+      );
       replace();
       return link;
     },
@@ -702,11 +779,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         validTo: input.validTo ?? null,
         status: 'ACTIVE',
       };
-      assertNoSupervisionCycle(
-        [...data.positions, position],
-        position.id,
-        position.reportsToPositionId,
-      );
+      assertNoSupervisionCycle([...data.positions, position], position.id, position.reportsToPositionId);
       data.positions.push(position);
       audit('position.create', 'position', position.id, `Création du poste ${position.code} (${position.title})`);
       replace();
@@ -739,6 +812,9 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       const data = state();
       const employment = data.employments.find((item) => item.id === input.employmentId);
       if (!employment) throw notFound('Emploi', input.employmentId);
+      if (!isEmploymentInEffectAt(employment, input.startDate)) {
+        throw validation('La relation de travail n’est pas en vigueur à la date de début de l’affectation');
+      }
       const position = data.positions.find((item) => item.id === input.positionId);
       if (!position) throw notFound('Poste', input.positionId);
       if (!isPositionInEffect(position, input.startDate)) {
@@ -777,13 +853,19 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         startDate: input.startDate,
         endDate: input.endDate ?? null,
         fte: input.fte,
-        status: 'ACTIVE',
+        // Une affectation future est planifiée, pas encore active.
+        status: compareDateOnly(input.startDate, todayDateOnly()) > 0 ? 'PLANNED' : 'ACTIVE',
         reason: input.reason,
       };
       assertAssignmentInvariants(data.assignments, candidate);
 
       data.assignments.push(candidate);
-      audit('assignment.create', 'assignment', candidate.id, `Affectation ${input.employmentId} → poste ${input.positionId} (${input.kind})`);
+      audit(
+        'assignment.create',
+        'assignment',
+        candidate.id,
+        `Affectation ${input.employmentId} → poste ${input.positionId} (${input.kind})`,
+      );
       replace();
       return candidate;
     },
@@ -798,7 +880,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       const candidate: Assignment = {
         ...assignment,
         kind: input.kind ?? assignment.kind,
-        functionId: input.functionId !== undefined ? input.functionId ?? undefined : assignment.functionId,
+        functionId: input.functionId !== undefined ? (input.functionId ?? undefined) : assignment.functionId,
         startDate: input.startDate ?? assignment.startDate,
         endDate: input.endDate !== undefined ? input.endDate : assignment.endDate,
         fte: input.fte ?? assignment.fte,
@@ -810,6 +892,11 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       const position = data.positions.find((item) => item.id === candidate.positionId);
       if (position && !isPositionInEffect(position, candidate.startDate)) {
         throw validation('Le poste n’est pas en vigueur à la date de début');
+      }
+      const employment = data.employments.find((item) => item.id === candidate.employmentId);
+      if (!employment) throw notFound('Emploi', candidate.employmentId);
+      if (!isEmploymentInEffectAt(employment, candidate.startDate)) {
+        throw validation('La relation de travail n’est pas en vigueur à la date de début de l’affectation');
       }
       if (candidate.functionId) {
         const links = data.positionEmployments.filter(
@@ -870,7 +957,12 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         status: 'ACTIVE',
       };
       data.mandates.push(mandate);
-      audit('mandate.create', 'mandate', mandate.id, `Mandat ${mandate.type} « ${mandate.title} » (${input.startDate} → ${mandate.endDate ?? '—'})`);
+      audit(
+        'mandate.create',
+        'mandate',
+        mandate.id,
+        `Mandat ${mandate.type} « ${mandate.title} » (${input.startDate} → ${mandate.endDate ?? '—'})`,
+      );
       replace();
       return mandate;
     },
@@ -954,7 +1046,12 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         createdAt: today,
       };
       data.leaveRequests.push(request);
-      audit('leave.request', 'leave-request', request.id, `Demande de congé ${request.fromDate} → ${request.toDate} (${request.totalDays} j)`);
+      audit(
+        'leave.request',
+        'leave-request',
+        request.id,
+        `Demande de congé ${request.fromDate} → ${request.toDate} (${request.totalDays} j)`,
+      );
       replace();
       return request;
     },
@@ -976,7 +1073,12 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       request.status = input.decision === 'approve' ? 'APPROVED' : 'REJECTED';
       request.decidedAt = todayDateOnly();
       request.decisionComment = input.comment;
-      audit('leave.decide', 'leave-request', request.id, `Congé ${input.decision === 'approve' ? 'approuvé' : 'rejeté'} (${request.fromDate} → ${request.toDate})`);
+      audit(
+        'leave.decide',
+        'leave-request',
+        request.id,
+        `Congé ${input.decision === 'approve' ? 'approuvé' : 'rejeté'} (${request.fromDate} → ${request.toDate})`,
+      );
       replace();
       return request;
     },
@@ -1006,7 +1108,11 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       }
       const data = state();
       const circuits = data.approvalCircuits ?? [];
-      if (circuits.some((item) => (item.scope ?? 'leave') === (input.scope ?? 'leave') && item.leaveTypeId === input.leaveTypeId)) {
+      if (
+        circuits.some(
+          (item) => (item.scope ?? 'leave') === (input.scope ?? 'leave') && item.leaveTypeId === input.leaveTypeId,
+        )
+      ) {
         throw conflict('Un circuit existe déjà pour ces demandes');
       }
       const circuit = { ...input, id: nextId('circuit') };
@@ -1036,7 +1142,10 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       assertRequired(item.label, 'label');
       const saved = { ...item, code: item.code.trim().toUpperCase(), label: item.label.trim() };
       const data = state();
-      data.references = { ...data.references, [list]: [...references(list).filter((i) => i.code !== saved.code), saved] };
+      data.references = {
+        ...data.references,
+        [list]: [...references(list).filter((i) => i.code !== saved.code), saved],
+      };
       audit('reference.save', list, saved.code, `Liste ${list} : ${saved.label}`);
       replace();
       return saved;
@@ -1048,7 +1157,10 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
 
     async createJourneyTemplate(input: Omit<JourneyTemplate, 'id'>): Promise<JourneyTemplate> {
       assertRequired(input.name, 'name');
-      if (input.tasks.length === 0 || input.tasks.some((task) => !task.title.trim() || !Number.isInteger(task.offsetDays))) {
+      if (
+        input.tasks.length === 0 ||
+        input.tasks.some((task) => !task.title.trim() || !Number.isInteger(task.offsetDays))
+      ) {
         throw validation('Chaque tâche a un titre et un nombre entier de jours');
       }
       const data = state();
@@ -1098,7 +1210,8 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
     async createLeaveType(input: CreateLeaveTypeInput): Promise<LeaveType> {
       assertRequired(input.code, 'code');
       assertRequired(input.name, 'name');
-      if (input.restDays && input.restDays.length > 6) throw validation('Au moins un jour de la semaine doit être travaillé');
+      if (input.restDays && input.restDays.length > 6)
+        throw validation('Au moins un jour de la semaine doit être travaillé');
       const data = state();
       if (data.leaveTypes.some((item) => item.code === input.code.trim())) {
         throw conflict(`Un type de congé existe déjà avec le code ${input.code.trim()}`);
@@ -1122,7 +1235,12 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         active: true,
       };
       data.leaveTypes.push(leaveType);
-      audit('leave-type.create', 'leave-type', leaveType.id, `Création du type de congé ${leaveType.code} (${leaveType.name})`);
+      audit(
+        'leave-type.create',
+        'leave-type',
+        leaveType.id,
+        `Création du type de congé ${leaveType.code} (${leaveType.name})`,
+      );
       replace();
       return leaveType;
     },
@@ -1146,9 +1264,11 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       if (input.isLwp !== undefined) leaveType.isLwp = input.isLwp;
       if (input.allowNegative !== undefined) leaveType.allowNegative = input.allowNegative;
       if (input.includeHoliday !== undefined) leaveType.includeHoliday = input.includeHoliday;
-      if (input.applicableAfterDays !== undefined) leaveType.applicableAfterDays = input.applicableAfterDays ?? undefined;
+      if (input.applicableAfterDays !== undefined)
+        leaveType.applicableAfterDays = input.applicableAfterDays ?? undefined;
       if (input.maxContinuousDays !== undefined) leaveType.maxContinuousDays = input.maxContinuousDays ?? undefined;
-      if (input.accrualDaysPerMonth !== undefined) leaveType.accrualDaysPerMonth = input.accrualDaysPerMonth ?? undefined;
+      if (input.accrualDaysPerMonth !== undefined)
+        leaveType.accrualDaysPerMonth = input.accrualDaysPerMonth ?? undefined;
       if (input.approvalSlaDays !== undefined) leaveType.approvalSlaDays = input.approvalSlaDays ?? undefined;
       if (input.restDays !== undefined) {
         if (input.restDays.length > 6) throw validation('Au moins un jour de la semaine doit être travaillé');
@@ -1181,7 +1301,14 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       }
       const carried =
         input.carryForward === true
-          ? carriedOverDays(leaveType, input.employmentId, input.fromDate, data.leaveAllocations, data.leaveRequests, data.employments)
+          ? carriedOverDays(
+              leaveType,
+              input.employmentId,
+              input.fromDate,
+              data.leaveAllocations,
+              data.leaveRequests,
+              data.employments,
+            )
           : 0;
       const allocation: LeaveAllocation = {
         id: nextId('leave-allocation'),
@@ -1194,7 +1321,12 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         carried,
       };
       data.leaveAllocations.push(allocation);
-      audit('leave.allocate', 'leave-allocation', allocation.id, `Allocation de ${allocation.allocated} j (${allocation.fromDate} → ${allocation.toDate})`);
+      audit(
+        'leave.allocate',
+        'leave-allocation',
+        allocation.id,
+        `Allocation de ${allocation.allocated} j (${allocation.fromDate} → ${allocation.toDate})`,
+      );
       replace();
       return allocation;
     },
@@ -1222,7 +1354,12 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         active: true,
       };
       data.shiftTypes.push(shiftType);
-      audit('shift-type.create', 'shift-type', shiftType.id, `Création de l’horaire ${shiftType.code} (${shiftType.name})`);
+      audit(
+        'shift-type.create',
+        'shift-type',
+        shiftType.id,
+        `Création de l’horaire ${shiftType.code} (${shiftType.name})`,
+      );
       replace();
       return shiftType;
     },
@@ -1287,7 +1424,12 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         status: 'ACTIVE',
       };
       data.shiftAssignments.push(assignment);
-      audit('shift.assign', 'shift-assignment', assignment.id, `Affectation d’horaire ${input.startDate} → ${assignment.endDate ?? '—'}`);
+      audit(
+        'shift.assign',
+        'shift-assignment',
+        assignment.id,
+        `Affectation d’horaire ${input.startDate} → ${assignment.endDate ?? '—'}`,
+      );
       replace();
       return assignment;
     },
@@ -1331,10 +1473,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         throw conflict('L’emploi n’est pas en vigueur à cette date');
       }
       const duplicate = data.attendanceRequests.find(
-        (item) =>
-          item.employmentId === input.employmentId &&
-          item.date === input.date &&
-          item.status === 'PENDING',
+        (item) => item.employmentId === input.employmentId && item.date === input.date && item.status === 'PENDING',
       );
       if (duplicate) throw conflict('Une demande est déjà en attente pour ce jour');
 
@@ -1355,7 +1494,12 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         currentStep: 0,
       };
       data.attendanceRequests.push(request);
-      audit('attendance.request', 'attendance-request', request.id, `Demande de ${input.kind === 'VALIDATION' ? 'validation' : 'correction'} de pointage le ${input.date}`);
+      audit(
+        'attendance.request',
+        'attendance-request',
+        request.id,
+        `Demande de ${input.kind === 'VALIDATION' ? 'validation' : 'correction'} de pointage le ${input.date}`,
+      );
       replace();
       return request;
     },
@@ -1382,7 +1526,12 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       request.decidedByEmploymentId = actorEmploymentId;
       request.decidedAt = todayDateOnly();
       request.decisionComment = input.comment;
-      audit('attendance.decide', 'attendance-request', request.id, `Pointage ${input.decision === 'approve' ? 'validé' : 'rejeté'} pour le ${request.date}`);
+      audit(
+        'attendance.decide',
+        'attendance-request',
+        request.id,
+        `Pointage ${input.decision === 'approve' ? 'validé' : 'rejeté'} pour le ${request.date}`,
+      );
       replace();
       return request;
     },
@@ -1398,10 +1547,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         throw conflict('L’emploi n’est pas en vigueur à cette date');
       }
       const duplicate = data.overtimeRequests.find(
-        (item) =>
-          item.employmentId === input.employmentId &&
-          item.date === input.date &&
-          item.status === 'PENDING',
+        (item) => item.employmentId === input.employmentId && item.date === input.date && item.status === 'PENDING',
       );
       if (duplicate) throw conflict('Une demande d’heures supplémentaires est déjà en attente pour ce jour');
 
@@ -1425,7 +1571,12 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         createdAt: todayDateOnly(),
       };
       data.overtimeRequests.push(request);
-      audit('overtime.request', 'overtime-request', request.id, `Demande de ${request.minutes} min d’HS ${request.period} (+${Math.round(request.rate * 100)} %) le ${request.date}`);
+      audit(
+        'overtime.request',
+        'overtime-request',
+        request.id,
+        `Demande de ${request.minutes} min d’HS ${request.period} (+${Math.round(request.rate * 100)} %) le ${request.date}`,
+      );
       replace();
       return request;
     },
@@ -1452,7 +1603,12 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       request.decidedByEmploymentId = actorEmploymentId;
       request.decidedAt = todayDateOnly();
       request.decisionComment = input.comment;
-      audit('overtime.decide', 'overtime-request', request.id, `Heures supplémentaires ${input.decision === 'approve' ? 'validées' : 'rejetées'} (${request.minutes} min, ${request.date})`);
+      audit(
+        'overtime.decide',
+        'overtime-request',
+        request.id,
+        `Heures supplémentaires ${input.decision === 'approve' ? 'validées' : 'rejetées'} (${request.minutes} min, ${request.date})`,
+      );
       replace();
       return request;
     },
@@ -1461,15 +1617,29 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
 
     async createOpening(input: CreateOpeningInput): Promise<JobOpening> {
       const data = state();
-      const opening = buildOpening(input);
-      if (data.openings.some((item) => item.code === opening.code)) {
-        throw conflict(`Une offre existe déjà avec le code ${opening.code}`);
+      const position = data.positions.find((item) => item.id === input.positionId);
+      if (!position) throw notFound('Poste', input.positionId);
+      if (data.openings.some((item) => item.code === input.code.trim())) {
+        throw conflict(`Une offre existe déjà avec le code ${input.code.trim()}`);
       }
-      if (!dimensionById(snapshot, input.dimensionId)) throw notFound('Dimension', input.dimensionId);
-      if (input.jobId && !data.jobs.some((job) => job.id === input.jobId)) throw notFound('Métier', input.jobId);
+      if (data.openings.some((item) => item.positionId === position.id && item.status === 'OPEN')) {
+        throw conflict(`Une offre ouverte existe déjà pour le poste ${position.code}`);
+      }
+      const opening = buildOpening({
+        code: input.code,
+        title: input.title?.trim() || position.title,
+        positionId: position.id,
+        openings: input.openings,
+        targetStartDate: input.targetStartDate,
+      });
       opening.id = nextId('opening');
       data.openings.push(opening);
-      audit('opening.create', 'job-opening', opening.id, `Création de l’offre ${opening.code} (${opening.title})`);
+      audit(
+        'opening.create',
+        'job-opening',
+        opening.id,
+        `Création de l’offre ${opening.code} (${opening.title}) pour le poste ${position.code}`,
+      );
       replace();
       return opening;
     },
@@ -1489,7 +1659,12 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         }
         opening.openings = Math.floor(input.openings);
       }
-      audit('opening.update', 'job-opening', opening.id, `Mise à jour de l’offre ${opening.code} (statut ${opening.status})`);
+      audit(
+        'opening.update',
+        'job-opening',
+        opening.id,
+        `Mise à jour de l’offre ${opening.code} (statut ${opening.status})`,
+      );
       replace();
       return opening;
     },
@@ -1516,7 +1691,12 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         appliedAt: todayDateOnly(),
       };
       data.applications.push(application);
-      audit('application.create', 'job-application', application.id, `Candidature de ${application.firstName} ${application.lastName}`);
+      audit(
+        'application.create',
+        'job-application',
+        application.id,
+        `Candidature de ${application.firstName} ${application.lastName}`,
+      );
       replace();
       return application;
     },
@@ -1558,12 +1738,19 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       };
       application.interviews.push(interview);
       if (application.stage === 'SCREENING') application.stage = 'INTERVIEW';
-      audit('application.interview', 'job-application', application.id, `Entretien ${input.kind} planifié le ${input.at}`);
+      audit(
+        'application.interview',
+        'job-application',
+        application.id,
+        `Entretien ${input.kind} planifié le ${input.at}`,
+      );
       replace();
       return application;
     },
 
-    async hireApplication(input: HireApplicationInput): Promise<{ application: JobApplication; person: Person; employment: Employment }> {
+    async hireApplication(
+      input: HireApplicationInput,
+    ): Promise<{ application: JobApplication; person: Person; employment: Employment }> {
       const data = state();
       const application = data.applications.find((item) => item.id === input.applicationId);
       if (!application) throw notFound('Candidature', input.applicationId);
@@ -1575,9 +1762,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       assertDateOnly(input.startDate, 'startDate');
       assertLegalEmployerDimension(snapshot, input.legalEmployerDimensionId, input.startDate);
 
-      let person = application.personId
-        ? data.persons.find((item) => item.id === application.personId)
-        : undefined;
+      let person = application.personId ? data.persons.find((item) => item.id === application.personId) : undefined;
       if (!person) {
         person = {
           id: nextId('person'),
@@ -1590,6 +1775,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         };
         data.persons.push(person);
       }
+      const openingPosition = data.positions.find((item) => item.id === opening.positionId);
       const employment: Employment = {
         id: nextId('employment'),
         personId: person.id,
@@ -1599,7 +1785,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         endDate: null,
         status: 'ACTIVE',
         weeklyHours: input.weeklyHours,
-        positionTitle: opening.title,
+        positionTitle: openingPosition?.title ?? opening.title,
       };
       requireContractType(employment.contractType);
       data.employments.push(employment);
@@ -1632,7 +1818,12 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         });
       }
 
-      audit('application.hire', 'job-application', application.id, `Embauche de ${person.firstName} ${person.lastName} (${employment.id})`);
+      audit(
+        'application.hire',
+        'job-application',
+        application.id,
+        `Embauche de ${person.firstName} ${person.lastName} (${employment.id})`,
+      );
       audit('employment.create', 'employment', employment.id, `Emploi créé à l’embauche (${input.contractType})`);
       replace();
       return { application, person, employment };
@@ -1772,7 +1963,12 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         else if (objective.progress > 0 && objective.status === 'TODO') objective.status = 'IN_PROGRESS';
       }
       if (input.status !== undefined) objective.status = input.status;
-      audit('objective.update', 'objective', objective.id, `Objectif « ${objective.title} » → ${objective.status} (${objective.progress} %)`);
+      audit(
+        'objective.update',
+        'objective',
+        objective.id,
+        `Objectif « ${objective.title} » → ${objective.status} (${objective.progress} %)`,
+      );
       replace();
       return objective;
     },
@@ -1827,7 +2023,12 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         assertEvaluationTransition(evaluation.status, input.status);
         evaluation.status = input.status;
       }
-      audit('evaluation.update', 'evaluation', evaluation.id, `Évaluation ${evaluation.id} → ${evaluation.status}${evaluation.rating ? ` (note ${evaluation.rating}/5)` : ''}`);
+      audit(
+        'evaluation.update',
+        'evaluation',
+        evaluation.id,
+        `Évaluation ${evaluation.id} → ${evaluation.status}${evaluation.rating ? ` (note ${evaluation.rating}/5)` : ''}`,
+      );
       replace();
       return evaluation;
     },
@@ -1856,7 +2057,12 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         assertEvaluationTransition('DRAFT', 'SELF_REVIEW');
         evaluation.status = 'SELF_REVIEW';
       }
-      audit('evaluation.self', 'evaluation', evaluation.id, `Auto-évaluation déposée${input.rating ? ` (note ${input.rating}/5)` : ''}`);
+      audit(
+        'evaluation.self',
+        'evaluation',
+        evaluation.id,
+        `Auto-évaluation déposée${input.rating ? ` (note ${input.rating}/5)` : ''}`,
+      );
       replace();
       return evaluation;
     },
@@ -1928,7 +2134,12 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       };
       assertExpenseClaim(claim);
       data.expenseClaims.push(claim);
-      audit('expense.create', 'expense-claim', claim.id, `Note de frais « ${claim.label} » (${claim.amount} ${claim.currency})`);
+      audit(
+        'expense.create',
+        'expense-claim',
+        claim.id,
+        `Note de frais « ${claim.label} » (${claim.amount} ${claim.currency})`,
+      );
       replace();
       return claim;
     },
@@ -1988,7 +2199,12 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       claim.decidedByEmploymentId = actorEmploymentId;
       claim.decidedAt = todayDateOnly();
       claim.decisionComment = input.comment;
-      audit('expense.decide', 'expense-claim', claim.id, `Note de frais → ${claim.status} (${claim.amount} ${claim.currency})`);
+      audit(
+        'expense.decide',
+        'expense-claim',
+        claim.id,
+        `Note de frais → ${claim.status} (${claim.amount} ${claim.currency})`,
+      );
       replace();
       return claim;
     },
@@ -2034,7 +2250,12 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         createdAt: todayDateOnly(),
       };
       data.relationCases.push(relationCase);
-      audit('relation-case.create', 'relation-case', relationCase.id, `Dossier ${relationCase.kind}${relationCase.confidential ? ' (confidentiel)' : ''} « ${relationCase.subject} » ouvert`);
+      audit(
+        'relation-case.create',
+        'relation-case',
+        relationCase.id,
+        `Dossier ${relationCase.kind}${relationCase.confidential ? ' (confidentiel)' : ''} « ${relationCase.subject} » ouvert`,
+      );
       replace();
       return relationCase;
     },
@@ -2064,13 +2285,15 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       const employment = data.employments.find((item) => item.id === input.employmentId);
       if (!employment) throw notFound('Emploi', input.employmentId);
 
-      const previousValue = input.previousValue ?? {
-        contractType: employment.contractType,
-        weeklyHours: employment.weeklyHours != null ? String(employment.weeklyHours) : undefined,
-        positionTitle: employment.positionTitle,
-        managerEmploymentId: undefined,
-        other: undefined,
-      }[input.field];
+      const previousValue =
+        input.previousValue ??
+        {
+          contractType: employment.contractType,
+          weeklyHours: employment.weeklyHours != null ? String(employment.weeklyHours) : undefined,
+          positionTitle: employment.positionTitle,
+          managerEmploymentId: undefined,
+          other: undefined,
+        }[input.field];
 
       if (input.field === 'contractType') requireContractType(input.newValue.trim());
       const amendment: EmploymentAmendment = {
@@ -2096,7 +2319,12 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         employment.positionTitle = newValue;
       }
 
-      audit('employment.amend', 'employment', employment.id, `Avenant ${input.field} : ${amendment.previousValue ?? '—'} → ${amendment.newValue}`);
+      audit(
+        'employment.amend',
+        'employment',
+        employment.id,
+        `Avenant ${input.field} : ${amendment.previousValue ?? '—'} → ${amendment.newValue}`,
+      );
       replace();
       return amendment;
     },
@@ -2125,7 +2353,12 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         cnssDeclaredAt: null,
       };
       data.workIncidents.push(incident);
-      audit('incident.declare', 'work-incident', incident.id, `Déclaration ${input.kind} du ${input.occurredAt} (délai CNSS : ${incident.declarationDueAt})`);
+      audit(
+        'incident.declare',
+        'work-incident',
+        incident.id,
+        `Déclaration ${input.kind} du ${input.occurredAt} (délai CNSS : ${incident.declarationDueAt})`,
+      );
       replace();
       return incident;
     },
@@ -2165,7 +2398,12 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         notes: input.notes?.trim() || undefined,
       };
       data.successionPlans.push(plan);
-      audit('succession.create', 'succession-plan', plan.id, `Plan de succession créé pour le poste ${input.positionId}`);
+      audit(
+        'succession.create',
+        'succession-plan',
+        plan.id,
+        `Plan de succession créé pour le poste ${input.positionId}`,
+      );
       replace();
       return plan;
     },
@@ -2189,7 +2427,12 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       if (plan.status === 'READY' && plan.successorEmploymentId) {
         // Garde-fou : un plan « prêt » exige un successeur identifié.
       }
-      audit('succession.update', 'succession-plan', plan.id, `Plan de succession → ${plan.status} (préparation ${plan.readiness}/5)`);
+      audit(
+        'succession.update',
+        'succession-plan',
+        plan.id,
+        `Plan de succession → ${plan.status} (préparation ${plan.readiness}/5)`,
+      );
       replace();
       return plan;
     },

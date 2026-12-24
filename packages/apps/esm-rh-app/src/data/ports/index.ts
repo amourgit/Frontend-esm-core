@@ -161,6 +161,7 @@ export interface JobEmploymentRepository {
 
 /** Liens Poste ↔ Emploi (position_employment). */
 export interface PositionEmploymentRepository {
+  list(query?: PageQuery): Promise<Paged<PositionEmployment>>;
   listByPosition(positionId: string): Promise<PositionEmployment[]>;
   listByFunction(functionId: string): Promise<PositionEmployment[]>;
 }
@@ -254,7 +255,9 @@ export interface OvertimeRequestRepository {
 }
 
 export interface JobOpeningRepository {
-  list(query?: PageQuery & { status?: OpeningStatus; dimensionId?: string }): Promise<Paged<JobOpening>>;
+  list(
+    query?: PageQuery & { status?: OpeningStatus; positionId?: string; dimensionId?: string },
+  ): Promise<Paged<JobOpening>>;
   get(id: string): Promise<JobOpening>;
 }
 
@@ -700,10 +703,11 @@ export interface CheckinInput {
 
 export interface CreateOpeningInput {
   code: string;
-  title: string;
-  dimensionId: string;
+  /** Intitulé de l'annonce ; à défaut, l'intitulé du poste. */
+  title?: string;
+  /** Poste à pourvoir — rattachement obligatoire de l'offre. */
+  positionId: string;
   openings?: number;
-  jobId?: string;
   targetStartDate?: DateOnly;
 }
 

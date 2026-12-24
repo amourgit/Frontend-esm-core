@@ -2,11 +2,29 @@ import type { JourneyTemplate } from '../../domain/journey-templates';
 import type { ReferenceItem, ReferenceList } from '../../domain/references';
 import type { ContractTypeDef } from '../../domain/contract-types';
 import type { ApprovalCircuit } from '../../domain/workflow';
-import type { Assignment, Employment, EmploymentAmendment, Job, JobEmployment, JobFunction, Mandate, Person, Position, PositionEmployment } from '../../domain/hr';
+import type {
+  Assignment,
+  Employment,
+  EmploymentAmendment,
+  Job,
+  JobEmployment,
+  JobFunction,
+  Mandate,
+  Person,
+  Position,
+  PositionEmployment,
+} from '../../domain/hr';
 import type { Holiday, LeaveAllocation, LeaveRequest, LeaveType } from '../../domain/leave';
 import type { AttendanceRequest, Checkin, OvertimeRequest, ShiftAssignment, ShiftType } from '../../domain/attendance';
 import type { JobApplication, JobOpening, JourneyTask } from '../../domain/recruitment';
-import type { Certification, Evaluation, Objective, ReviewCycle, Skill, SuccessionPlan } from '../../domain/performance';
+import type {
+  Certification,
+  Evaluation,
+  Objective,
+  ReviewCycle,
+  Skill,
+  SuccessionPlan,
+} from '../../domain/performance';
 import type { ExpenseClaim, HrDocument, RelationCase, WorkIncident } from '../../domain/admin';
 import type { AuditEvent } from '../../domain/policies';
 import rawSnapshot from './dimensions.snapshot.json';
@@ -53,10 +71,7 @@ export interface DemoRhData {
 }
 
 const dimensionIdByCode = new Map<string, string>(
-  (rawSnapshot.dimensions as Array<{ id: string; code: string }>).map((dimension) => [
-    dimension.code,
-    dimension.id,
-  ]),
+  (rawSnapshot.dimensions as Array<{ id: string; code: string }>).map((dimension) => [dimension.code, dimension.id]),
 );
 
 export function demoDimensionId(code: string): string {
@@ -168,32 +183,155 @@ export function createSeedData(): DemoRhData {
 
   // Référentiel professionnel (ajustement.md) : Emplois/fonctions + liens N:N.
   const jobFunctions: JobFunction[] = [
-    { id: 'fn-enseignant-chercheur', code: 'FN-ENS', name: 'Enseignant-chercheur', description: 'Activités d’enseignement et de recherche.', active: true },
-    { id: 'fn-gestionnaire-rh', code: 'FN-GES-RH', name: 'Gestionnaire RH', description: 'Administration du personnel et des dossiers RH.', active: true },
-    { id: 'fn-responsable-dept', code: 'FN-RESP-DEP', name: 'Responsable de département', description: 'Management d’une unité académique.', active: true },
-    { id: 'fn-direction', code: 'FN-DIR', name: 'Direction', description: 'Pilotage stratégique de l’organisation.', active: true },
-    { id: 'fn-administration', code: 'FN-ADM', name: 'Administration générale', description: 'Support administratif transversal.', active: true },
+    {
+      id: 'fn-enseignant-chercheur',
+      code: 'FN-ENS',
+      name: 'Enseignant-chercheur',
+      description: 'Activités d’enseignement et de recherche.',
+      active: true,
+    },
+    {
+      id: 'fn-gestionnaire-rh',
+      code: 'FN-GES-RH',
+      name: 'Gestionnaire RH',
+      description: 'Administration du personnel et des dossiers RH.',
+      active: true,
+    },
+    {
+      id: 'fn-responsable-dept',
+      code: 'FN-RESP-DEP',
+      name: 'Responsable de département',
+      description: 'Management d’une unité académique.',
+      active: true,
+    },
+    {
+      id: 'fn-direction',
+      code: 'FN-DIR',
+      name: 'Direction',
+      description: 'Pilotage stratégique de l’organisation.',
+      active: true,
+    },
+    {
+      id: 'fn-administration',
+      code: 'FN-ADM',
+      name: 'Administration générale',
+      description: 'Support administratif transversal.',
+      active: true,
+    },
   ];
 
   const jobEmployments: JobEmployment[] = [
-    { id: 'jobemp-ens', jobId: 'job-enseignant-chercheur', functionId: 'fn-enseignant-chercheur', validFrom: '2024-09-01', validTo: null },
-    { id: 'jobemp-gestion', jobId: 'job-administration', functionId: 'fn-gestionnaire-rh', validFrom: '2024-09-01', validTo: null },
-    { id: 'jobemp-gestion2', jobId: 'job-administration', functionId: 'fn-administration', validFrom: '2024-09-01', validTo: null },
-    { id: 'jobemp-respdep', jobId: 'job-responsable-departement', functionId: 'fn-responsable-dept', validFrom: '2024-09-01', validTo: null },
-    { id: 'jobemp-respdep2', jobId: 'job-responsable-departement', functionId: 'fn-enseignant-chercheur', validFrom: '2024-09-01', validTo: null },
+    {
+      id: 'jobemp-ens',
+      jobId: 'job-enseignant-chercheur',
+      functionId: 'fn-enseignant-chercheur',
+      validFrom: '2024-09-01',
+      validTo: null,
+    },
+    {
+      id: 'jobemp-gestion',
+      jobId: 'job-administration',
+      functionId: 'fn-gestionnaire-rh',
+      validFrom: '2024-09-01',
+      validTo: null,
+    },
+    {
+      id: 'jobemp-gestion2',
+      jobId: 'job-administration',
+      functionId: 'fn-administration',
+      validFrom: '2024-09-01',
+      validTo: null,
+    },
+    {
+      id: 'jobemp-respdep',
+      jobId: 'job-responsable-departement',
+      functionId: 'fn-responsable-dept',
+      validFrom: '2024-09-01',
+      validTo: null,
+    },
+    {
+      id: 'jobemp-respdep2',
+      jobId: 'job-responsable-departement',
+      functionId: 'fn-enseignant-chercheur',
+      validFrom: '2024-09-01',
+      validTo: null,
+    },
     { id: 'jobemp-dir', jobId: 'job-direction', functionId: 'fn-direction', validFrom: '2024-09-01', validTo: null },
   ];
 
   const positionEmployments: PositionEmployment[] = [
-    { id: 'posemp-dir-rh', positionId: 'position-dir-rh', functionId: 'fn-direction', primary: true, validFrom: '2024-09-01', validTo: null },
-    { id: 'posemp-dir-rh2', positionId: 'position-dir-rh', functionId: 'fn-gestionnaire-rh', primary: false, validFrom: '2024-09-01', validTo: null },
-    { id: 'posemp-gest-rh', positionId: 'position-gestionnaire-rh', functionId: 'fn-gestionnaire-rh', primary: true, validFrom: '2024-09-01', validTo: null },
-    { id: 'posemp-doyen', positionId: 'position-doyen-sciences', functionId: 'fn-direction', primary: true, validFrom: '2024-09-01', validTo: null },
-    { id: 'posemp-chef-info', positionId: 'position-chef-dep-info', functionId: 'fn-responsable-dept', primary: true, validFrom: '2024-09-01', validTo: null },
-    { id: 'posemp-chef-info2', positionId: 'position-chef-dep-info', functionId: 'fn-enseignant-chercheur', primary: false, validFrom: '2024-09-01', validTo: null },
-    { id: 'posemp-ens-info', positionId: 'position-enseignant-info', functionId: 'fn-enseignant-chercheur', primary: true, validFrom: '2024-09-01', validTo: null },
-    { id: 'posemp-chef-math', positionId: 'position-chef-dep-math', functionId: 'fn-responsable-dept', primary: true, validFrom: '2024-09-01', validTo: null },
-    { id: 'posemp-ens-fil', positionId: 'position-enseignant-fil-gl', functionId: 'fn-enseignant-chercheur', primary: true, validFrom: '2024-09-01', validTo: null },
+    {
+      id: 'posemp-dir-rh',
+      positionId: 'position-dir-rh',
+      functionId: 'fn-direction',
+      primary: true,
+      validFrom: '2024-09-01',
+      validTo: null,
+    },
+    {
+      id: 'posemp-dir-rh2',
+      positionId: 'position-dir-rh',
+      functionId: 'fn-gestionnaire-rh',
+      primary: false,
+      validFrom: '2024-09-01',
+      validTo: null,
+    },
+    {
+      id: 'posemp-gest-rh',
+      positionId: 'position-gestionnaire-rh',
+      functionId: 'fn-gestionnaire-rh',
+      primary: true,
+      validFrom: '2024-09-01',
+      validTo: null,
+    },
+    {
+      id: 'posemp-doyen',
+      positionId: 'position-doyen-sciences',
+      functionId: 'fn-direction',
+      primary: true,
+      validFrom: '2024-09-01',
+      validTo: null,
+    },
+    {
+      id: 'posemp-chef-info',
+      positionId: 'position-chef-dep-info',
+      functionId: 'fn-responsable-dept',
+      primary: true,
+      validFrom: '2024-09-01',
+      validTo: null,
+    },
+    {
+      id: 'posemp-chef-info2',
+      positionId: 'position-chef-dep-info',
+      functionId: 'fn-enseignant-chercheur',
+      primary: false,
+      validFrom: '2024-09-01',
+      validTo: null,
+    },
+    {
+      id: 'posemp-ens-info',
+      positionId: 'position-enseignant-info',
+      functionId: 'fn-enseignant-chercheur',
+      primary: true,
+      validFrom: '2024-09-01',
+      validTo: null,
+    },
+    {
+      id: 'posemp-chef-math',
+      positionId: 'position-chef-dep-math',
+      functionId: 'fn-responsable-dept',
+      primary: true,
+      validFrom: '2024-09-01',
+      validTo: null,
+    },
+    {
+      id: 'posemp-ens-fil',
+      positionId: 'position-enseignant-fil-gl',
+      functionId: 'fn-enseignant-chercheur',
+      primary: true,
+      validFrom: '2024-09-01',
+      validTo: null,
+    },
   ];
 
   const positions: Position[] = [
@@ -497,8 +635,7 @@ export function createSeedData(): DemoRhData {
       id: 'opening-ens-info',
       code: 'OFF-2025-001',
       title: 'Enseignant-chercheur — Informatique',
-      jobId: 'job-enseignant-chercheur',
-      dimensionId: depInfo,
+      positionId: 'position-enseignant-info',
       openings: 1,
       targetStartDate: '2025-09-01',
       status: 'OPEN',
@@ -507,8 +644,7 @@ export function createSeedData(): DemoRhData {
       id: 'opening-gest-rh',
       code: 'OFF-2025-002',
       title: 'Gestionnaire RH',
-      jobId: 'job-administration',
-      dimensionId: srvPers,
+      positionId: 'position-gestionnaire-rh',
       openings: 1,
       targetStartDate: '2025-10-01',
       status: 'OPEN',
@@ -523,9 +659,7 @@ export function createSeedData(): DemoRhData {
       lastName: 'Koumba',
       email: 'sara.koumba@example.invalid',
       stage: 'INTERVIEW',
-      interviews: [
-        { id: 'interview-1', at: '2025-04-10T10:00', kind: 'rh', feedback: 'Bon profil', rating: 4 },
-      ],
+      interviews: [{ id: 'interview-1', at: '2025-04-10T10:00', kind: 'rh', feedback: 'Bon profil', rating: 4 }],
       appliedAt: '2025-03-15',
     },
     {

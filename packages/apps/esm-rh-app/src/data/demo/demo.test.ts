@@ -23,6 +23,44 @@ describe('data/demo', () => {
     expect(mandates.map((mandate) => mandate.dimensionId)).toContain(demoDimensionId('COM-SCI'));
   });
 
+  it('garantit la cohérence Poste ↔ Dimension ↔ Emploi ↔ Offre', async () => {
+    const ports = createPorts();
+    const [positions, snapshot, links, functions, jobs, openings] = await Promise.all([
+      ports.repositories.positions.list({ pageSize: 100 }),
+      ports.repositories.dimensions.snapshot(),
+      ports.repositories.positionEmployments.list({ pageSize: 500 }),
+      ports.repositories.jobFunctions.list({ pageSize: 500 }),
+      ports.repositories.jobs.list({ pageSize: 500 }),
+      ports.repositories.openings.list({ pageSize: 100 }),
+    ]);
+    const dimensionIds = new Set(snapshot.dimensions.map((d) => d.id));
+    const jobIds = new Set(jobs.items.map((job) => job.id));
+    const functionIds = new Set(functions.items.map((fn) => fn.id));
+
+    for (const position of positions.items) {
+      // Tout poste est rattaché à une Dimension existante et à un Métier existant.
+      expect(dimensionIds.has(position.dimensionId), `dimension de ${position.code}`).toBe(true);
+      expect(jobIds.has(position.jobId), `métier de ${position.code}`).toBe(true);
+      // Tout poste a au moins un emploi associé actif, dont un principal.
+      const own = links.items.filter((link) => link.positionId === position.id && link.validTo === null);
+      expect(
+        own.some((link) => link.primary),
+        `emploi principal de ${position.code}`,
+      ).toBe(true);
+      for (const link of own) {
+        expect(functionIds.has(link.functionId), `fonction de ${position.code}`).toBe(true);
+      }
+    }
+
+    // Toute offre cible un poste existant.
+    for (const opening of openings.items) {
+      expect(
+        positions.items.some((position) => position.id === opening.positionId),
+        `poste de l’offre ${opening.code}`,
+      ).toBe(true);
+    }
+  });
+
   it('déduit la situation de Mme N. aux dates clés', async () => {
     const ports = createPorts();
     const atMarch = await ports.repositories.assignments.listByEmployment(DEMO_EMPLOYMENT_MME_N, '2025-03-01');
@@ -56,9 +94,10 @@ describe('data/demo', () => {
     await expect(
       ports.repositories.dimensions.canAssignAt(demoDimensionId('SRV-ANCIEN'), '2026-09-01'),
     ).resolves.toEqual({ allowed: false, reason: 'NOT_EFFECTIVE' });
-    await expect(
-      ports.repositories.dimensions.canAssignAt(demoDimensionId('ORG-CIV'), '2026-09-01'),
-    ).resolves.toEqual({ allowed: true, reason: undefined });
+    await expect(ports.repositories.dimensions.canAssignAt(demoDimensionId('ORG-CIV'), '2026-09-01')).resolves.toEqual({
+      allowed: true,
+      reason: undefined,
+    });
   });
 
   it('applique la matrice des rôles : employé restreint, auditeur en lecture seule', async () => {
@@ -109,6 +148,31 @@ describe('data/demo', () => {
         startDate: '2026-09-01',
       }),
     ).rejects.toMatchObject({ code: 'VALIDATION' });
+  });
+
+  it('exige une relation de travail en vigueur et marque les affectations futures PLANNED', async () => {
+    const ports = createPorts();
+
+    // Relation de travail pas en vigueur à la date de début → refusé.
+    await expect(
+      ports.commands.assignPosition({
+        employmentId: DEMO_EMPLOYMENT_MME_N,
+        positionId: 'position-dir-rh',
+        kind: 'secondary',
+        startDate: '2020-01-01',
+        fte: 0.1,
+      }),
+    ).rejects.toMatchObject({ code: 'VALIDATION' });
+
+    // Affectation à date future → statut PLANNED.
+    const future = await ports.commands.assignPosition({
+      employmentId: DEMO_EMPLOYMENT_MME_N,
+      positionId: 'position-enseignant-fil-gl',
+      kind: 'secondary',
+      startDate: '2099-01-01',
+      fte: 0.1,
+    });
+    expect(future.status).toBe('PLANNED');
   });
 
   it('gère le cycle de vie d’un emploi et d’un poste', async () => {
@@ -183,11 +247,15 @@ describe('data/demo', () => {
     });
     const updated = await ports.commands.updateAssignment({ assignmentId: assignment.id, fte: 0.8 });
     expect(updated.fte).toBe(0.8);
-    await expect(
-      ports.commands.updateAssignment({ assignmentId: assignment.id, fte: 1.5 }),
-    ).rejects.toMatchObject({ code: 'VALIDATION' });
+    await expect(ports.commands.updateAssignment({ assignmentId: assignment.id, fte: 1.5 })).rejects.toMatchObject({
+      code: 'VALIDATION',
+    });
 
-    const ended = await ports.commands.endEmployment({ employmentId: employment.id, endDate: '2026-11-30', reason: 'END_OF_CONTRACT' });
+    const ended = await ports.commands.endEmployment({
+      employmentId: employment.id,
+      endDate: '2026-11-30',
+      reason: 'END_OF_CONTRACT',
+    });
     expect(ended.status).toBe('TERMINATED');
     expect(ended.endDate).toBe('2026-11-30');
     expect(ended.departureReason).toBe('END_OF_CONTRACT');
@@ -227,9 +295,17 @@ describe('data/demo — congés', () => {
       fromDate: '2030-06-03',
       toDate: '2030-06-05',
     });
-    const first = await ports.commands.validateRequest({ requestId: request.id, decision: 'approve', actorEmploymentId: DEMO_EMPLOYMENT_MME_N });
+    const first = await ports.commands.validateRequest({
+      requestId: request.id,
+      decision: 'approve',
+      actorEmploymentId: DEMO_EMPLOYMENT_MME_N,
+    });
     expect(first.status).toBe('PENDING');
-    const last = await ports.commands.validateRequest({ requestId: request.id, decision: 'approve', actorEmploymentId: DEMO_EMPLOYMENT_MME_N });
+    const last = await ports.commands.validateRequest({
+      requestId: request.id,
+      decision: 'approve',
+      actorEmploymentId: DEMO_EMPLOYMENT_MME_N,
+    });
     expect(last.status).toBe('APPROVED');
   });
 
@@ -266,7 +342,11 @@ describe('data/demo — congés', () => {
       toDate: '2030-04-05',
     });
     await expect(
-      ports.commands.validateRequest({ requestId: other.id, decision: 'approve', actorEmploymentId: DEMO_EMPLOYMENT_ALI }),
+      ports.commands.validateRequest({
+        requestId: other.id,
+        decision: 'approve',
+        actorEmploymentId: DEMO_EMPLOYMENT_ALI,
+      }),
     ).rejects.toMatchObject({ code: 'CONFLICT' });
 
     // Chevauchement refusé.
@@ -444,7 +524,11 @@ describe('performance, talents, backoffice (lots 5-6)', () => {
       comment: 'Bonne année',
       actorEmploymentId: DEMO_EMPLOYMENT_MME_N,
     });
-    const submitted = await ports.commands.updateEvaluation({ evaluationId: evaluation.id, rating: 4, status: 'SUBMITTED' });
+    const submitted = await ports.commands.updateEvaluation({
+      evaluationId: evaluation.id,
+      rating: 4,
+      status: 'SUBMITTED',
+    });
     expect(submitted.status).toBe('SUBMITTED');
     await ports.commands.updateEvaluation({ evaluationId: evaluation.id, status: 'VALIDATED' });
     const approved = await ports.commands.updateEvaluation({ evaluationId: evaluation.id, status: 'APPROVED' });
@@ -548,7 +632,11 @@ describe('référentiel professionnel et durcissement (ajustement.md)', () => {
 
   it('un seul emploi principal par poste', async () => {
     const ports = createPorts();
-    await ports.commands.addPositionFunction({ positionId: 'position-enseignant-info', functionId: 'fn-gestionnaire-rh', primary: true });
+    await ports.commands.addPositionFunction({
+      positionId: 'position-enseignant-info',
+      functionId: 'fn-gestionnaire-rh',
+      primary: true,
+    });
     const links = await ports.repositories.positionEmployments.listByPosition('position-enseignant-info');
     expect(links.filter((link) => link.primary && link.validTo === null)).toHaveLength(1);
   });
@@ -630,7 +718,12 @@ describe('référentiel professionnel et durcissement (ajustement.md)', () => {
       email: 'audit@test.local',
     });
     await ports.commands.advanceApplication({ applicationId: application.id, stage: 'SCREENING' });
-    await ports.commands.addInterview({ applicationId: application.id, at: '2030-06-01T10:00', kind: 'technique', rating: 4 });
+    await ports.commands.addInterview({
+      applicationId: application.id,
+      at: '2030-06-01T10:00',
+      kind: 'technique',
+      rating: 4,
+    });
     await ports.commands.advanceApplication({ applicationId: application.id, stage: 'OFFER' });
     const { employment } = await ports.commands.hireApplication({
       applicationId: application.id,
@@ -644,6 +737,39 @@ describe('référentiel professionnel et durcissement (ajustement.md)', () => {
     const audit = await ports.repositories.auditEvents.list({ page: 1, pageSize: 50 });
     expect(audit.items.some((event) => event.action === 'application.hire')).toBe(true);
     expect(audit.items.every((event) => event.summary.length > 0)).toBe(true);
+  });
+
+  it(' rattache une offre à un poste et refuse les doublons ouverts', async () => {
+    const ports = createPorts();
+    const positions = await ports.repositories.positions.list({ pageSize: 50 });
+    const vacant = positions.items.find((item) => item.occupancy.vacant);
+    expect(vacant).toBeDefined();
+
+    const opening = await ports.commands.createOpening({
+      code: 'OFF-TEST-1',
+      positionId: vacant!.id,
+      openings: 2,
+    });
+    // Intitulé par défaut : celui du poste.
+    expect(opening.title).toBe(vacant!.title);
+    expect(opening.positionId).toBe(vacant!.id);
+
+    // Un second offre ouverte sur le même poste est refusée.
+    await expect(ports.commands.createOpening({ code: 'OFF-TEST-2', positionId: vacant!.id })).rejects.toMatchObject({
+      code: 'CONFLICT',
+    });
+
+    // Un poste inexistant est refusé.
+    await expect(
+      ports.commands.createOpening({ code: 'OFF-TEST-3', positionId: 'position-inconnu' }),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' });
+
+    // Le filtre dimensionId se résout via le poste.
+    const byDimension = await ports.repositories.openings.list({
+      pageSize: 50,
+      dimensionId: vacant!.dimensionId,
+    });
+    expect(byDimension.items.some((item) => item.id === opening.id)).toBe(true);
   });
 });
 
@@ -706,7 +832,9 @@ describe('durcissement conformité (audit B)', () => {
 
     const auditorList = await auditorPorts.repositories.relationCases.list({ page: 1, pageSize: 50 });
     expect(auditorList.items.some((item) => item.subject === 'Test confidentiel')).toBe(false);
-    await expect(auditorPorts.repositories.relationCases.get(confidential!.id)).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(auditorPorts.repositories.relationCases.get(confidential!.id)).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    });
   });
 
   it('accrédite le droit légal de congé payé à la création d’un emploi', async () => {

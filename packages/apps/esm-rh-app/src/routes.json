@@ -25,73 +25,386 @@
         "titleKey": "navRh",
         "icon": "Users",
         "order": 20,
-        "global": true
-      }
-    },
-    {
-      "name": "rh-nav-accueil",
-      "slot": "topbar-nav-slot",
-      "component": "navEntry",
-      "online": true,
-      "offline": false,
-      "order": 500,
-      "meta": {
+        "global": true,
         "section": "rh",
-        "sectionLabel": "Ressources Humaines",
-        "sectionLabelKey": "navRh",
-        "group": "general",
-        "groupLabel": "Général",
-        "groupLabelKey": "navGroupGeneral",
-        "label": "Accueil",
-        "labelKey": "navHome",
-        "description": "Vue d'ensemble RH",
-        "descriptionKey": "navHomeDesc",
-        "icon": "Home",
-        "route": "rh"
-      }
-    },
-    {
-      "name": "rh-nav-mon-espace",
-      "slot": "topbar-nav-slot",
-      "component": "navEntry",
-      "online": true,
-      "offline": false,
-      "order": 580,
-      "meta": {
-        "section": "rh",
-        "sectionLabel": "Ressources Humaines",
-        "sectionLabelKey": "navRh",
-        "group": "espace",
-        "groupLabel": "Mon espace",
-        "groupLabelKey": "navGroupMySpace",
-        "label": "Ma situation",
-        "labelKey": "navMySituation",
-        "description": "Emplois, affectations et mandats personnels",
-        "descriptionKey": "navMySituationDesc",
-        "icon": "User",
-        "route": "rh/moi"
-      }
-    },
-    {
-      "name": "rh-nav-organisation",
-      "slot": "topbar-nav-slot",
-      "component": "navEntry",
-      "online": true,
-      "offline": false,
-      "order": 505,
-      "meta": {
-        "section": "rh",
-        "sectionLabel": "Ressources Humaines",
-        "sectionLabelKey": "navRh",
-        "group": "organisation",
-        "groupLabel": "Organisation",
-        "groupLabelKey": "navGroupOrganisation",
-        "label": "Organisation",
-        "labelKey": "navOrganisation",
-        "description": "Arbre des dimensions et structures",
-        "descriptionKey": "navOrganisationDesc",
-        "icon": "TreeViewAlt",
-        "route": "rh/organisation"
+        "navTree": [
+          {
+            "key": "personnel",
+            "label": "Gestion du personnel",
+            "labelKey": "navGroupPersonnel",
+            "description": "Le cycle administratif et professionnel de la personne",
+            "descriptionKey": "navGroupPersonnelDesc",
+            "children": [
+              {
+                "key": "annuaire",
+                "label": "Annuaire & dossiers",
+                "labelKey": "navSubAnnuaireDossiers",
+                "children": [
+                  {
+                    "key": "personnes",
+                    "label": "Personnes",
+                    "labelKey": "navPeople",
+                    "route": "rh/personnes",
+                    "icon": "Contact",
+                    "description": "Annuaire RH, fiches 360° et dossiers individuels",
+                    "descriptionKey": "navPeopleDesc"
+                  }
+                ]
+              },
+              {
+                "key": "relations",
+                "label": "Relations de travail",
+                "labelKey": "navSubRelationsTravail",
+                "children": [
+                  {
+                    "key": "emplois",
+                    "label": "Relations de travail",
+                    "labelKey": "navEmployments",
+                    "route": "rh/emplois",
+                    "icon": "Layers",
+                    "description": "Contrats, avenants, suspensions et clôtures",
+                    "descriptionKey": "navEmploymentsDesc"
+                  }
+                ]
+              },
+              {
+                "key": "documents",
+                "label": "Documents RH",
+                "labelKey": "navSubDocumentsRh",
+                "children": [
+                  {
+                    "key": "documents",
+                    "label": "Documents",
+                    "labelKey": "navDocuments",
+                    "route": "rh/documents",
+                    "icon": "FileText",
+                    "description": "Dossiers documentaires, pièces et échéances",
+                    "descriptionKey": "navDocumentsDesc"
+                  }
+                ]
+              }
+            ],
+            "tone": "light-dark(oklch(0.60 0.17 30), oklch(0.73 0.14 30))"
+          },
+          {
+            "key": "temps",
+            "label": "Temps, activités & absences",
+            "labelKey": "navGroupTemps",
+            "description": "La gestion du temps de travail et des indisponibilités",
+            "descriptionKey": "navGroupTempsDesc",
+            "children": [
+              {
+                "key": "temps",
+                "label": "Temps & présences",
+                "labelKey": "navSubTempsPresences",
+                "children": [
+                  {
+                    "key": "temps",
+                    "label": "Temps",
+                    "labelKey": "navTime",
+                    "route": "rh/temps",
+                    "icon": "CalendarCheck",
+                    "description": "Pointages, présences, horaires et heures supplémentaires",
+                    "descriptionKey": "navTimeDesc"
+                  }
+                ]
+              },
+              {
+                "key": "conges",
+                "label": "Congés & absences",
+                "labelKey": "navSubCongesAbsences",
+                "children": [
+                  {
+                    "key": "conges",
+                    "label": "Congés & absences",
+                    "labelKey": "navLeaves",
+                    "route": "rh/conges",
+                    "icon": "Calendar",
+                    "description": "Demandes, instruction, soldes et allocations",
+                    "descriptionKey": "navLeavesDesc"
+                  }
+                ]
+              }
+            ],
+            "tone": "light-dark(oklch(0.60 0.17 77), oklch(0.73 0.14 77))"
+          },
+          {
+            "key": "recrutement",
+            "label": "Recrutement & acquisition",
+            "labelKey": "navGroupRecrutement",
+            "description": "L'identification et l'acquisition de nouveaux collaborateurs",
+            "descriptionKey": "navGroupRecrutementDesc",
+            "children": [
+              {
+                "key": "recrutement",
+                "label": "Recrutement",
+                "labelKey": "navRecruitment",
+                "route": "rh/recrutement",
+                "icon": "Megaphone",
+                "description": "Besoins, offres, candidatures, entretiens et embauche",
+                "descriptionKey": "navRecruitmentDesc"
+              }
+            ],
+            "tone": "light-dark(oklch(0.60 0.17 124), oklch(0.73 0.14 124))"
+          },
+          {
+            "key": "parcours",
+            "label": "Mouvements & parcours professionnels",
+            "labelKey": "navGroupParcours",
+            "description": "L'évolution de la situation professionnelle des collaborateurs",
+            "descriptionKey": "navGroupParcoursDesc",
+            "children": [
+              {
+                "key": "parcours",
+                "label": "Parcours",
+                "labelKey": "navJourneys",
+                "route": "rh/parcours",
+                "icon": "Compass",
+                "description": "Modèles et suivi : arrivées, mobilités, départs",
+                "descriptionKey": "navJourneysDesc"
+              }
+            ],
+            "tone": "light-dark(oklch(0.60 0.17 171), oklch(0.73 0.14 171))"
+          },
+          {
+            "key": "performance",
+            "label": "Performance & développement",
+            "labelKey": "navGroupPerformance",
+            "description": "L'évaluation, les compétences et la progression professionnelle",
+            "descriptionKey": "navGroupPerformanceDesc",
+            "children": [
+              {
+                "key": "performance",
+                "label": "Performance",
+                "labelKey": "navPerformance",
+                "route": "rh/performance",
+                "icon": "Star",
+                "description": "Cycles, objectifs, évaluations et talents",
+                "descriptionKey": "navPerformanceDesc"
+              }
+            ],
+            "tone": "light-dark(oklch(0.60 0.17 218), oklch(0.73 0.14 218))"
+          },
+          {
+            "key": "administration",
+            "label": "Administration sociale & conformité",
+            "labelKey": "navGroupAdministration",
+            "description": "Les obligations sociales, administratives et réglementaires",
+            "descriptionKey": "navGroupAdministrationDesc",
+            "children": [
+              {
+                "key": "frais",
+                "label": "Notes de frais",
+                "labelKey": "navSubNotesFrais",
+                "children": [
+                  {
+                    "key": "frais",
+                    "label": "Frais",
+                    "labelKey": "navExpenses",
+                    "route": "rh/frais",
+                    "icon": "FileCheck",
+                    "description": "Notes de frais : saisie, instruction, paiement",
+                    "descriptionKey": "navExpensesDesc"
+                  }
+                ]
+              },
+              {
+                "key": "discipline",
+                "label": "Discipline & SST",
+                "labelKey": "navSubDisciplineSst",
+                "children": [
+                  {
+                    "key": "relations",
+                    "label": "Relations & incidents",
+                    "labelKey": "navRelations",
+                    "route": "rh/relations",
+                    "icon": "Bell",
+                    "description": "Discipline, réclamations et santé-sécurité (CNSS)",
+                    "descriptionKey": "navRelationsDesc"
+                  }
+                ]
+              }
+            ],
+            "tone": "light-dark(oklch(0.60 0.17 265), oklch(0.73 0.14 265))"
+          },
+          {
+            "key": "organisation",
+            "label": "Organisation & référentiels",
+            "labelKey": "navGroupOrganisation",
+            "description": "La définition de la structure et des règles organisationnelles",
+            "descriptionKey": "navGroupOrganisationDesc",
+            "children": [
+              {
+                "key": "structure",
+                "label": "Structure organisationnelle",
+                "labelKey": "navSubStructure",
+                "children": [
+                  {
+                    "key": "organisation",
+                    "label": "Organisation",
+                    "labelKey": "navOrganisation",
+                    "route": "rh/organisation",
+                    "icon": "Building2",
+                    "description": "Dimensions, arbre organisationnel et structures",
+                    "descriptionKey": "navOrganisationDesc"
+                  },
+                  {
+                    "key": "postes",
+                    "label": "Postes",
+                    "labelKey": "navPositions",
+                    "route": "rh/postes",
+                    "icon": "Users",
+                    "description": "Référentiel des postes, occupants et vacants",
+                    "descriptionKey": "navPositionsDesc"
+                  }
+                ]
+              },
+              {
+                "key": "referentiels",
+                "label": "Référentiels métier",
+                "labelKey": "navSubReferentiels",
+                "children": [
+                  {
+                    "key": "metiers",
+                    "label": "Métiers & emplois",
+                    "labelKey": "navJobs",
+                    "route": "rh/metiers",
+                    "icon": "BookOpen",
+                    "description": "Catalogues des métiers, fonctions et familles",
+                    "descriptionKey": "navJobsDesc"
+                  }
+                ]
+              }
+            ],
+            "tone": "light-dark(oklch(0.60 0.17 312), oklch(0.73 0.14 312))"
+          },
+          {
+            "key": "pilotage",
+            "label": "Pilotage & analyse RH",
+            "labelKey": "navGroupPilotage",
+            "description": "La mesure, l'analyse et l'aide à la décision",
+            "descriptionKey": "navGroupPilotageDesc",
+            "children": [
+              {
+                "key": "accueil",
+                "label": "Vue d’ensemble",
+                "labelKey": "navSubVueEnsemble",
+                "children": [
+                  {
+                    "key": "accueil",
+                    "label": "Accueil",
+                    "labelKey": "navHome",
+                    "route": "rh",
+                    "icon": "House",
+                    "description": "Synthèse de l'activité RH et compteurs",
+                    "descriptionKey": "navHomeDesc"
+                  }
+                ]
+              },
+              {
+                "key": "indicateurs",
+                "label": "Indicateurs & simulation",
+                "labelKey": "navSubIndicateurs",
+                "children": [
+                  {
+                    "key": "rapports",
+                    "label": "Rapports",
+                    "labelKey": "navReports",
+                    "route": "rh/rapports",
+                    "icon": "FileText",
+                    "description": "Indicateurs, exports et simulation de réorganisation",
+                    "descriptionKey": "navReportsDesc"
+                  }
+                ]
+              }
+            ],
+            "tone": "light-dark(oklch(0.60 0.17 359), oklch(0.73 0.14 359))"
+          },
+          {
+            "key": "espaces",
+            "label": "Espaces utilisateurs",
+            "labelKey": "navGroupEspaces",
+            "description": "Les expériences adaptées aux différents acteurs",
+            "descriptionKey": "navGroupEspacesDesc",
+            "children": [
+              {
+                "key": "collaborateur",
+                "label": "Collaborateur",
+                "labelKey": "navSubCollaborateur",
+                "children": [
+                  {
+                    "key": "moi",
+                    "label": "Ma situation",
+                    "labelKey": "navMySituation",
+                    "route": "rh/moi",
+                    "icon": "Contact",
+                    "description": "Espace collaborateur : situation, soldes et demandes",
+                    "descriptionKey": "navMySituationDesc"
+                  }
+                ]
+              },
+              {
+                "key": "manager",
+                "label": "Manager",
+                "labelKey": "navSubManager",
+                "children": [
+                  {
+                    "key": "equipe",
+                    "label": "Mon équipe",
+                    "labelKey": "navMyTeam",
+                    "route": "rh/equipe",
+                    "icon": "Users",
+                    "description": "Espace manager : membres et subordonnés",
+                    "descriptionKey": "navMyTeamDesc"
+                  }
+                ]
+              }
+            ],
+            "tone": "light-dark(oklch(0.60 0.17 46), oklch(0.73 0.14 46))"
+          },
+          {
+            "key": "transversal",
+            "label": "Services transversaux",
+            "labelKey": "navGroupTransversal",
+            "description": "Les mécanismes communs aux domaines RH",
+            "descriptionKey": "navGroupTransversalDesc",
+            "children": [
+              {
+                "key": "workflows",
+                "label": "Workflows & validations",
+                "labelKey": "navSubWorkflows",
+                "children": [
+                  {
+                    "key": "validations",
+                    "label": "Validations",
+                    "labelKey": "navValidations",
+                    "route": "rh/validations",
+                    "icon": "FileCheck",
+                    "description": "File de traitement transverse : demandes à décider",
+                    "descriptionKey": "navValidationsDesc"
+                  }
+                ]
+              },
+              {
+                "key": "parametrage",
+                "label": "Paramétrage",
+                "labelKey": "navSubParametrage",
+                "children": [
+                  {
+                    "key": "reglages",
+                    "label": "Paramétrage",
+                    "labelKey": "navSettings",
+                    "route": "rh/reglages",
+                    "icon": "Settings",
+                    "description": "Paramétrage global : circuits, types de congé et de contrat",
+                    "descriptionKey": "navSettingsDesc"
+                  }
+                ]
+              }
+            ],
+            "tone": "light-dark(oklch(0.60 0.17 93), oklch(0.73 0.14 93))"
+          }
+        ]
       }
     },
     {
@@ -100,20 +413,23 @@
       "component": "navEntry",
       "online": true,
       "offline": false,
-      "order": 520,
+      "order": 100,
       "meta": {
         "section": "rh",
         "sectionLabel": "Ressources Humaines",
         "sectionLabelKey": "navRh",
-        "group": "personnes",
-        "groupLabel": "Personnes",
-        "groupLabelKey": "navGroupPeople",
+        "group": "personnel",
+        "groupLabel": "Gestion du personnel",
+        "groupLabelKey": "navGroupPersonnel",
         "label": "Personnes",
         "labelKey": "navPeople",
-        "description": "Annuaire RH et dossiers personnels",
+        "description": "Annuaire RH, fiches 360° et dossiers individuels",
         "descriptionKey": "navPeopleDesc",
-        "icon": "Group",
-        "route": "rh/personnes"
+        "icon": "Contact",
+        "route": "rh/personnes",
+        "subgroup": "annuaire",
+        "subgroupLabel": "Annuaire & dossiers",
+        "subgroupLabelKey": "navSubAnnuaireDossiers"
       }
     },
     {
@@ -122,130 +438,48 @@
       "component": "navEntry",
       "online": true,
       "offline": false,
-      "order": 525,
+      "order": 110,
       "meta": {
         "section": "rh",
         "sectionLabel": "Ressources Humaines",
         "sectionLabelKey": "navRh",
-        "group": "personnes",
-        "groupLabel": "Personnes",
-        "groupLabelKey": "navGroupPeople",
+        "group": "personnel",
+        "groupLabel": "Gestion du personnel",
+        "groupLabelKey": "navGroupPersonnel",
         "label": "Relations de travail",
         "labelKey": "navEmployments",
-        "description": "Contrats et relations employeur",
+        "description": "Contrats, avenants, suspensions et clôtures",
         "descriptionKey": "navEmploymentsDesc",
-        "icon": "Briefcase",
-        "route": "rh/emplois"
+        "icon": "Layers",
+        "route": "rh/emplois",
+        "subgroup": "relations",
+        "subgroupLabel": "Relations de travail",
+        "subgroupLabelKey": "navSubRelationsTravail"
       }
     },
     {
-      "name": "rh-nav-postes",
+      "name": "rh-nav-documents",
       "slot": "topbar-nav-slot",
       "component": "navEntry",
       "online": true,
       "offline": false,
-      "order": 510,
+      "order": 120,
       "meta": {
         "section": "rh",
         "sectionLabel": "Ressources Humaines",
         "sectionLabelKey": "navRh",
-        "group": "organisation",
-        "groupLabel": "Organisation",
-        "groupLabelKey": "navGroupOrganisation",
-        "label": "Postes",
-        "labelKey": "navPositions",
-        "description": "Postes, occupants et vacants",
-        "descriptionKey": "navPositionsDesc",
-        "icon": "Table",
-        "route": "rh/postes"
-      }
-    },
-    {
-      "name": "rh-nav-metiers",
-      "slot": "topbar-nav-slot",
-      "component": "navEntry",
-      "online": true,
-      "offline": false,
-      "order": 515,
-      "meta": {
-        "section": "rh",
-        "sectionLabel": "Ressources Humaines",
-        "sectionLabelKey": "navRh",
-        "group": "organisation",
-        "groupLabel": "Organisation",
-        "groupLabelKey": "navGroupOrganisation",
-        "label": "Métiers",
-        "labelKey": "navJobs",
-        "description": "Catalogue des métiers et familles",
-        "descriptionKey": "navJobsDesc",
-        "icon": "List",
-        "route": "rh/metiers"
-      }
-    },
-    {
-      "name": "rh-nav-conges",
-      "slot": "topbar-nav-slot",
-      "component": "navEntry",
-      "online": true,
-      "offline": false,
-      "order": 530,
-      "meta": {
-        "section": "rh",
-        "sectionLabel": "Ressources Humaines",
-        "sectionLabelKey": "navRh",
-        "group": "gestion",
-        "groupLabel": "Gestion RH",
-        "groupLabelKey": "navGroupGestion",
-        "label": "Congés",
-        "labelKey": "navLeaves",
-        "description": "Demandes, soldes et types de congé",
-        "descriptionKey": "navLeavesDesc",
-        "icon": "Calendar",
-        "route": "rh/conges"
-      }
-    },
-    {
-      "name": "rh-nav-equipe",
-      "slot": "topbar-nav-slot",
-      "component": "navEntry",
-      "online": true,
-      "offline": false,
-      "order": 540,
-      "meta": {
-        "section": "rh",
-        "sectionLabel": "Ressources Humaines",
-        "sectionLabelKey": "navRh",
-        "group": "gestion",
-        "groupLabel": "Gestion RH",
-        "groupLabelKey": "navGroupGestion",
-        "label": "Mon équipe",
-        "labelKey": "navMyTeam",
-        "description": "Membres de l'équipe et subordonnés",
-        "descriptionKey": "navMyTeamDesc",
-        "icon": "Users",
-        "route": "rh/equipe"
-      }
-    },
-    {
-      "name": "rh-nav-validations",
-      "slot": "topbar-nav-slot",
-      "component": "navEntry",
-      "online": true,
-      "offline": false,
-      "order": 535,
-      "meta": {
-        "section": "rh",
-        "sectionLabel": "Ressources Humaines",
-        "sectionLabelKey": "navRh",
-        "group": "gestion",
-        "groupLabel": "Gestion RH",
-        "groupLabelKey": "navGroupGestion",
-        "label": "Validations",
-        "labelKey": "navValidations",
-        "description": "Demandes en attente de ma décision",
-        "descriptionKey": "navValidationsDesc",
-        "icon": "FileCheck",
-        "route": "rh/validations"
+        "group": "personnel",
+        "groupLabel": "Gestion du personnel",
+        "groupLabelKey": "navGroupPersonnel",
+        "label": "Documents",
+        "labelKey": "navDocuments",
+        "description": "Dossiers documentaires, pièces et échéances",
+        "descriptionKey": "navDocumentsDesc",
+        "icon": "FileText",
+        "route": "rh/documents",
+        "subgroup": "documents",
+        "subgroupLabel": "Documents RH",
+        "subgroupLabelKey": "navSubDocumentsRh"
       }
     },
     {
@@ -254,20 +488,48 @@
       "component": "navEntry",
       "online": true,
       "offline": false,
-      "order": 545,
+      "order": 200,
       "meta": {
         "section": "rh",
         "sectionLabel": "Ressources Humaines",
         "sectionLabelKey": "navRh",
-        "group": "gestion",
-        "groupLabel": "Gestion RH",
-        "groupLabelKey": "navGroupGestion",
+        "group": "temps",
+        "groupLabel": "Temps, activités & absences",
+        "groupLabelKey": "navGroupTemps",
         "label": "Temps",
         "labelKey": "navTime",
-        "description": "Pointages, présence et horaires",
+        "description": "Pointages, présences, horaires et heures supplémentaires",
         "descriptionKey": "navTimeDesc",
         "icon": "CalendarCheck",
-        "route": "rh/temps"
+        "route": "rh/temps",
+        "subgroup": "temps",
+        "subgroupLabel": "Temps & présences",
+        "subgroupLabelKey": "navSubTempsPresences"
+      }
+    },
+    {
+      "name": "rh-nav-conges",
+      "slot": "topbar-nav-slot",
+      "component": "navEntry",
+      "online": true,
+      "offline": false,
+      "order": 210,
+      "meta": {
+        "section": "rh",
+        "sectionLabel": "Ressources Humaines",
+        "sectionLabelKey": "navRh",
+        "group": "temps",
+        "groupLabel": "Temps, activités & absences",
+        "groupLabelKey": "navGroupTemps",
+        "label": "Congés & absences",
+        "labelKey": "navLeaves",
+        "description": "Demandes, instruction, soldes et allocations",
+        "descriptionKey": "navLeavesDesc",
+        "icon": "Calendar",
+        "route": "rh/conges",
+        "subgroup": "conges",
+        "subgroupLabel": "Congés & absences",
+        "subgroupLabelKey": "navSubCongesAbsences"
       }
     },
     {
@@ -276,19 +538,19 @@
       "component": "navEntry",
       "online": true,
       "offline": false,
-      "order": 550,
+      "order": 300,
       "meta": {
         "section": "rh",
         "sectionLabel": "Ressources Humaines",
         "sectionLabelKey": "navRh",
-        "group": "gestion",
-        "groupLabel": "Gestion RH",
-        "groupLabelKey": "navGroupGestion",
+        "group": "recrutement",
+        "groupLabel": "Recrutement & acquisition",
+        "groupLabelKey": "navGroupRecrutement",
         "label": "Recrutement",
         "labelKey": "navRecruitment",
-        "description": "Offres, candidatures, parcours",
+        "description": "Besoins, offres, candidatures, entretiens et embauche",
         "descriptionKey": "navRecruitmentDesc",
-        "icon": "UserPlus",
+        "icon": "Megaphone",
         "route": "rh/recrutement"
       }
     },
@@ -298,19 +560,19 @@
       "component": "navEntry",
       "online": true,
       "offline": false,
-      "order": 551,
+      "order": 400,
       "meta": {
         "section": "rh",
         "sectionLabel": "Ressources Humaines",
         "sectionLabelKey": "navRh",
-        "group": "gestion",
-        "groupLabel": "Gestion RH",
-        "groupLabelKey": "navGroupGestion",
+        "group": "parcours",
+        "groupLabel": "Mouvements & parcours professionnels",
+        "groupLabelKey": "navGroupParcours",
         "label": "Parcours",
         "labelKey": "navJourneys",
-        "description": "Arrivées, mobilités et départs",
+        "description": "Modèles et suivi : arrivées, mobilités, départs",
         "descriptionKey": "navJourneysDesc",
-        "icon": "UserPlus",
+        "icon": "Compass",
         "route": "rh/parcours"
       }
     },
@@ -320,19 +582,19 @@
       "component": "navEntry",
       "online": true,
       "offline": false,
-      "order": 555,
+      "order": 500,
       "meta": {
         "section": "rh",
         "sectionLabel": "Ressources Humaines",
         "sectionLabelKey": "navRh",
-        "group": "gestion",
-        "groupLabel": "Gestion RH",
-        "groupLabelKey": "navGroupGestion",
+        "group": "performance",
+        "groupLabel": "Performance & développement",
+        "groupLabelKey": "navGroupPerformance",
         "label": "Performance",
         "labelKey": "navPerformance",
-        "description": "Cycles, objectifs, évaluations, talents",
+        "description": "Cycles, objectifs, évaluations et talents",
         "descriptionKey": "navPerformanceDesc",
-        "icon": "Target",
+        "icon": "Star",
         "route": "rh/performance"
       }
     },
@@ -342,42 +604,23 @@
       "component": "navEntry",
       "online": true,
       "offline": false,
-      "order": 560,
+      "order": 600,
       "meta": {
         "section": "rh",
         "sectionLabel": "Ressources Humaines",
         "sectionLabelKey": "navRh",
-        "group": "gestion",
-        "groupLabel": "Gestion RH",
-        "groupLabelKey": "navGroupGestion",
+        "group": "administration",
+        "groupLabel": "Administration sociale & conformité",
+        "groupLabelKey": "navGroupAdministration",
         "label": "Frais",
         "labelKey": "navExpenses",
-        "description": "Notes de frais",
+        "description": "Notes de frais : saisie, instruction, paiement",
         "descriptionKey": "navExpensesDesc",
-        "icon": "Wallet",
-        "route": "rh/frais"
-      }
-    },
-    {
-      "name": "rh-nav-documents",
-      "slot": "topbar-nav-slot",
-      "component": "navEntry",
-      "online": true,
-      "offline": false,
-      "order": 561,
-      "meta": {
-        "section": "rh",
-        "sectionLabel": "Ressources Humaines",
-        "sectionLabelKey": "navRh",
-        "group": "gestion",
-        "groupLabel": "Gestion RH",
-        "groupLabelKey": "navGroupGestion",
-        "label": "Documents",
-        "labelKey": "navDocuments",
-        "description": "Documents RH et échéances",
-        "descriptionKey": "navDocumentsDesc",
-        "icon": "Document",
-        "route": "rh/documents"
+        "icon": "FileCheck",
+        "route": "rh/frais",
+        "subgroup": "frais",
+        "subgroupLabel": "Notes de frais",
+        "subgroupLabelKey": "navSubNotesFrais"
       }
     },
     {
@@ -386,42 +629,123 @@
       "component": "navEntry",
       "online": true,
       "offline": false,
-      "order": 562,
+      "order": 610,
       "meta": {
         "section": "rh",
         "sectionLabel": "Ressources Humaines",
         "sectionLabelKey": "navRh",
-        "group": "gestion",
-        "groupLabel": "Gestion RH",
-        "groupLabelKey": "navGroupGestion",
-        "label": "Relations",
+        "group": "administration",
+        "groupLabel": "Administration sociale & conformité",
+        "groupLabelKey": "navGroupAdministration",
+        "label": "Relations & incidents",
         "labelKey": "navRelations",
-        "description": "Réclamations, discipline et incidents",
+        "description": "Discipline, réclamations et santé-sécurité (CNSS)",
         "descriptionKey": "navRelationsDesc",
-        "icon": "Group",
-        "route": "rh/relations"
+        "icon": "Bell",
+        "route": "rh/relations",
+        "subgroup": "discipline",
+        "subgroupLabel": "Discipline & SST",
+        "subgroupLabelKey": "navSubDisciplineSst"
       }
     },
     {
-      "name": "rh-nav-reglages",
+      "name": "rh-nav-organisation",
       "slot": "topbar-nav-slot",
       "component": "navEntry",
       "online": true,
       "offline": false,
-      "order": 575,
+      "order": 700,
       "meta": {
         "section": "rh",
         "sectionLabel": "Ressources Humaines",
         "sectionLabelKey": "navRh",
-        "group": "gestion",
-        "groupLabel": "Gestion RH",
-        "groupLabelKey": "navGroupGestion",
-        "label": "Réglages",
-        "labelKey": "navSettings",
-        "description": "Règles et listes de l’organisation",
-        "descriptionKey": "navSettingsDesc",
-        "icon": "Wallet",
-        "route": "rh/reglages"
+        "group": "organisation",
+        "groupLabel": "Organisation & référentiels",
+        "groupLabelKey": "navGroupOrganisation",
+        "label": "Organisation",
+        "labelKey": "navOrganisation",
+        "description": "Dimensions, arbre organisationnel et structures",
+        "descriptionKey": "navOrganisationDesc",
+        "icon": "Building2",
+        "route": "rh/organisation",
+        "subgroup": "structure",
+        "subgroupLabel": "Structure organisationnelle",
+        "subgroupLabelKey": "navSubStructure"
+      }
+    },
+    {
+      "name": "rh-nav-postes",
+      "slot": "topbar-nav-slot",
+      "component": "navEntry",
+      "online": true,
+      "offline": false,
+      "order": 710,
+      "meta": {
+        "section": "rh",
+        "sectionLabel": "Ressources Humaines",
+        "sectionLabelKey": "navRh",
+        "group": "organisation",
+        "groupLabel": "Organisation & référentiels",
+        "groupLabelKey": "navGroupOrganisation",
+        "label": "Postes",
+        "labelKey": "navPositions",
+        "description": "Référentiel des postes, occupants et vacants",
+        "descriptionKey": "navPositionsDesc",
+        "icon": "Users",
+        "route": "rh/postes",
+        "subgroup": "structure",
+        "subgroupLabel": "Structure organisationnelle",
+        "subgroupLabelKey": "navSubStructure"
+      }
+    },
+    {
+      "name": "rh-nav-metiers",
+      "slot": "topbar-nav-slot",
+      "component": "navEntry",
+      "online": true,
+      "offline": false,
+      "order": 720,
+      "meta": {
+        "section": "rh",
+        "sectionLabel": "Ressources Humaines",
+        "sectionLabelKey": "navRh",
+        "group": "organisation",
+        "groupLabel": "Organisation & référentiels",
+        "groupLabelKey": "navGroupOrganisation",
+        "label": "Métiers & emplois",
+        "labelKey": "navJobs",
+        "description": "Catalogues des métiers, fonctions et familles",
+        "descriptionKey": "navJobsDesc",
+        "icon": "BookOpen",
+        "route": "rh/metiers",
+        "subgroup": "referentiels",
+        "subgroupLabel": "Référentiels métier",
+        "subgroupLabelKey": "navSubReferentiels"
+      }
+    },
+    {
+      "name": "rh-nav-accueil",
+      "slot": "topbar-nav-slot",
+      "component": "navEntry",
+      "online": true,
+      "offline": false,
+      "order": 800,
+      "meta": {
+        "section": "rh",
+        "sectionLabel": "Ressources Humaines",
+        "sectionLabelKey": "navRh",
+        "group": "pilotage",
+        "groupLabel": "Pilotage & analyse RH",
+        "groupLabelKey": "navGroupPilotage",
+        "label": "Accueil",
+        "labelKey": "navHome",
+        "description": "Synthèse de l'activité RH et compteurs",
+        "descriptionKey": "navHomeDesc",
+        "icon": "House",
+        "route": "rh",
+        "subgroup": "accueil",
+        "subgroupLabel": "Vue d’ensemble",
+        "subgroupLabelKey": "navSubVueEnsemble"
       }
     },
     {
@@ -430,20 +754,123 @@
       "component": "navEntry",
       "online": true,
       "offline": false,
-      "order": 570,
+      "order": 810,
       "meta": {
         "section": "rh",
         "sectionLabel": "Ressources Humaines",
         "sectionLabelKey": "navRh",
-        "group": "direction",
-        "groupLabel": "Pilotage",
-        "groupLabelKey": "navGroupDirection",
+        "group": "pilotage",
+        "groupLabel": "Pilotage & analyse RH",
+        "groupLabelKey": "navGroupPilotage",
         "label": "Rapports",
         "labelKey": "navReports",
-        "description": "Indicateurs et simulation de réorganisation",
+        "description": "Indicateurs, exports et simulation de réorganisation",
         "descriptionKey": "navReportsDesc",
-        "icon": "BarChart3",
-        "route": "rh/rapports"
+        "icon": "FileText",
+        "route": "rh/rapports",
+        "subgroup": "indicateurs",
+        "subgroupLabel": "Indicateurs & simulation",
+        "subgroupLabelKey": "navSubIndicateurs"
+      }
+    },
+    {
+      "name": "rh-nav-mon-espace",
+      "slot": "topbar-nav-slot",
+      "component": "navEntry",
+      "online": true,
+      "offline": false,
+      "order": 900,
+      "meta": {
+        "section": "rh",
+        "sectionLabel": "Ressources Humaines",
+        "sectionLabelKey": "navRh",
+        "group": "espaces",
+        "groupLabel": "Espaces utilisateurs",
+        "groupLabelKey": "navGroupEspaces",
+        "label": "Ma situation",
+        "labelKey": "navMySituation",
+        "description": "Espace collaborateur : situation, soldes et demandes",
+        "descriptionKey": "navMySituationDesc",
+        "icon": "User",
+        "route": "rh/moi",
+        "subgroup": "collaborateur",
+        "subgroupLabel": "Collaborateur",
+        "subgroupLabelKey": "navSubCollaborateur"
+      }
+    },
+    {
+      "name": "rh-nav-equipe",
+      "slot": "topbar-nav-slot",
+      "component": "navEntry",
+      "online": true,
+      "offline": false,
+      "order": 910,
+      "meta": {
+        "section": "rh",
+        "sectionLabel": "Ressources Humaines",
+        "sectionLabelKey": "navRh",
+        "group": "espaces",
+        "groupLabel": "Espaces utilisateurs",
+        "groupLabelKey": "navGroupEspaces",
+        "label": "Mon équipe",
+        "labelKey": "navMyTeam",
+        "description": "Espace manager : membres et subordonnés",
+        "descriptionKey": "navMyTeamDesc",
+        "icon": "Users",
+        "route": "rh/equipe",
+        "subgroup": "manager",
+        "subgroupLabel": "Manager",
+        "subgroupLabelKey": "navSubManager"
+      }
+    },
+    {
+      "name": "rh-nav-validations",
+      "slot": "topbar-nav-slot",
+      "component": "navEntry",
+      "online": true,
+      "offline": false,
+      "order": 1000,
+      "meta": {
+        "section": "rh",
+        "sectionLabel": "Ressources Humaines",
+        "sectionLabelKey": "navRh",
+        "group": "transversal",
+        "groupLabel": "Services transversaux",
+        "groupLabelKey": "navGroupTransversal",
+        "label": "Validations",
+        "labelKey": "navValidations",
+        "description": "File de traitement transverse : demandes à décider",
+        "descriptionKey": "navValidationsDesc",
+        "icon": "FileCheck",
+        "route": "rh/validations",
+        "subgroup": "workflows",
+        "subgroupLabel": "Workflows & validations",
+        "subgroupLabelKey": "navSubWorkflows"
+      }
+    },
+    {
+      "name": "rh-nav-reglages",
+      "slot": "topbar-nav-slot",
+      "component": "navEntry",
+      "online": true,
+      "offline": false,
+      "order": 1010,
+      "meta": {
+        "section": "rh",
+        "sectionLabel": "Ressources Humaines",
+        "sectionLabelKey": "navRh",
+        "group": "transversal",
+        "groupLabel": "Services transversaux",
+        "groupLabelKey": "navGroupTransversal",
+        "label": "Paramétrage",
+        "labelKey": "navSettings",
+        "description": "Paramétrage global : circuits, types de congé et de contrat",
+        "descriptionKey": "navSettingsDesc",
+        "icon": "Settings",
+        "route": "rh/reglages",
+        "subgroup": "parametrage",
+        "subgroupLabel": "Paramétrage",
+        "subgroupLabelKey": "navSubParametrage"
       }
     }
   ]
