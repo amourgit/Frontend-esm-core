@@ -1,10 +1,12 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, FieldError, useForm, type SubmitHandler } from 'react-hook-form';
 import { Button, InlineLoading, PasswordInput, showSnackbar, Tile } from '@egen/ui-kit/internal';
 import { changeUserPassword } from './change-password.resource';
+import { navigate, useConfig } from '@egen-civitas/esm-framework';
+import { type ConfigSchema } from '../config-schema';
 import Logo from '../logo.component';
 import styles from './change-password.module.css';
 
@@ -153,4 +155,15 @@ const ChangePassword: React.FC = () => {
   );
 };
 
-export default ChangePassword;
+/** Si le fournisseur d’identité gère les mots de passe, la page y renvoie au lieu d’afficher le formulaire. */
+const ChangePasswordPage: React.FC = () => {
+  const externalUrl = useConfig<ConfigSchema>().provider?.changePasswordUrl;
+
+  useEffect(() => {
+    if (externalUrl) navigate({ to: externalUrl });
+  }, [externalUrl]);
+
+  return externalUrl ? null : <ChangePassword />;
+};
+
+export default ChangePasswordPage;

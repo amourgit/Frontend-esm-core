@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { render, screen } from '@testing-library/react';
 import { showModal } from '@egen/ui-kit/internal';
+import { navigate, useConfig } from '@egen-civitas/esm-framework';
 import ChangePasswordLink from './change-password-link.extension';
 
 vi.mock('@egen/ui-kit/internal', async (importOriginal) => ({
@@ -32,5 +33,17 @@ describe('ChangePasswordLink', () => {
       size: 'sm',
       closeModal: expect.any(Function),
     });
+  });
+
+  it('should open the identity provider page when configured, without showing a form', async () => {
+    const user = userEvent.setup();
+    mockShowModal.mockClear();
+    vi.mocked(useConfig).mockReturnValue({ provider: { changePasswordUrl: '/somewhere/password' } });
+
+    render(<ChangePasswordLink />);
+    await user.click(screen.getByRole('menuitem', { name: /Password/i }));
+
+    expect(navigate).toHaveBeenCalledWith({ to: '/somewhere/password' });
+    expect(mockShowModal).not.toHaveBeenCalled();
   });
 });
