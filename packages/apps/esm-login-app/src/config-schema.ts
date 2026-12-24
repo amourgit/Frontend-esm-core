@@ -47,6 +47,12 @@ export const configSchema = {
       _description:
         "OIDC only: URL the provider redirects to after ending the SSO session (RP-Initiated Logout). Must be registered in the client's 'Valid post logout redirect URIs'. Empty = derived from the current origin + SPA base + '/login'.",
     },
+    changePasswordUrl: {
+      _type: Type.String,
+      _default: '',
+      _description:
+        'When the identity provider owns passwords: URL opened instead of the built-in change-password form. Empty keeps the form.',
+    },
     loginUrl: {
       _type: Type.String,
       _default: '${egenSpaBase}/login',
@@ -207,6 +213,7 @@ export interface ConfigSchema {
     src: string;
   };
   provider: {
+    changePasswordUrl: string;
     clientId: string;
     flow: 'password' | 'redirect';
     loginUrl: string;

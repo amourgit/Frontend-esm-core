@@ -8,6 +8,7 @@ export const mockConfig: ConfigSchema = {
   },
   provider: {
     type: 'basic',
+    changePasswordUrl: '',
     clientId: '',
     flow: 'password',
     loginUrl: '',
