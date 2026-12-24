@@ -538,5 +538,8 @@
   "navGroupWorkDesc": "Pending decisions and overview",
   "navGroupSettings": "Settings",
   "rhFicheNoRelation": "No current work relationship for this person",
-  "rhFicheRequestLeave": "Request leave"
+  "rhFicheRequestLeave": "Request leave",
+  "rhContractTypesProbation": "Probation: {{months}} months",
+  "rhContractTypesProbationMax": "Probation period (months)",
+  "rhProbationUntil": "Probation until {{date}}"
 }

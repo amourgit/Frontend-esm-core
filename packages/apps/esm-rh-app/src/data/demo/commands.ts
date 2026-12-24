@@ -1199,6 +1199,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       assertRequired(input.code, 'code');
       assertRequired(input.label, 'label');
       if (input.maxMonths !== undefined && !(input.maxMonths > 0)) throw validation('maxMonths doit être positif');
+      if (input.probationMonths !== undefined && !(input.probationMonths > 0)) throw validation('probationMonths doit être positif');
       const saved = { ...input, code: input.code.trim().toUpperCase(), label: input.label.trim() };
       const data = state();
       data.contractTypes = [...contractTypes().filter((item) => item.code !== saved.code), saved];

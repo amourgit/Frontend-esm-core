@@ -1,4 +1,4 @@
-import { ContractTypeName } from '../../shared/contract-types';
+import { ContractTypeName, ProbationNotice } from '../../shared/contract-types';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import useSWR, { useSWRConfig } from 'swr';
@@ -102,7 +102,10 @@ export default function EmploisPage() {
                     </Link>
                     {employment.positionTitle ? <span className="block text-xs text-muted-foreground">{employment.positionTitle}</span> : null}
                   </TableCell>
-                  <TableCell><ContractTypeName code={employment.contractType} /></TableCell>
+                  <TableCell><ContractTypeName code={employment.contractType} />
+                    {employment.status === 'ACTIVE' ? (
+                      <ProbationNotice code={employment.contractType} startDate={employment.startDate} />
+                    ) : null}</TableCell>
                   <TableCell className="max-w-56 truncate">{dimensionName(employment.legalEmployerDimensionId)}</TableCell>
                   <TableCell>{formatDate(employment.startDate)}</TableCell>
                   <TableCell>{formatDate(employment.endDate)}</TableCell>

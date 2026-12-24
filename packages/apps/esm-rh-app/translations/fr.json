@@ -538,5 +538,8 @@
   "navGroupWorkDesc": "Ce qui attend une décision et la vue d’ensemble",
   "navGroupSettings": "Paramétrage",
   "rhFicheNoRelation": "Aucune relation de travail en cours pour cette personne",
-  "rhFicheRequestLeave": "Demander un congé"
+  "rhFicheRequestLeave": "Demander un congé",
+  "rhContractTypesProbation": "Essai : {{months}} mois",
+  "rhContractTypesProbationMax": "Période d’essai (mois)",
+  "rhProbationUntil": "Essai jusqu’au {{date}}"
 }
