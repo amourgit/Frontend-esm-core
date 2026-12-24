@@ -1,3 +1,4 @@
+import { buildRequestSteps, selectCircuit, type ApprovalCircuit } from '../../domain/workflow';
 import { addDays, addMonths, compareDateOnly, isDateOnly, isDateOnlyWithin, rangesOverlap, todayDateOnly, type DateOnly } from '../../domain/dates';
 import { canAssignDimensionAt, dimensionById, parseDimensionSnapshot, assertValidDimensionSnapshot } from '../../domain/dimensions';
 import { conflict, notFound, RhApiError, validation } from '../../domain/errors';
@@ -888,15 +889,22 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         });
       }
 
-      const approver = resolveLeaveApprover(input.employmentId, {
-        assignments: data.assignments,
-        positions: data.positions,
-        employments: data.employments,
-        persons: data.persons,
-        mandates: data.mandates,
-        snapshot,
-        at: input.fromDate,
-      });
+      const superiorOf = (employmentId: string) =>
+        resolveLeaveApprover(employmentId, {
+          assignments: data.assignments,
+          positions: data.positions,
+          employments: data.employments,
+          persons: data.persons,
+          mandates: data.mandates,
+          snapshot,
+          at: input.fromDate,
+        }).approverEmploymentId;
+      const circuit = selectCircuit(data.approvalCircuits ?? [], input.leaveTypeId);
+      const steps = buildRequestSteps(
+        circuit?.steps ?? [{ label: 'N+1', approver: 'hierarchy' }],
+        input.employmentId,
+        superiorOf,
+      );
 
       const request: LeaveRequest = {
         id: nextId('leave-request'),
@@ -909,7 +917,9 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         totalDays: check.totalDays,
         reason: input.reason,
         status: 'PENDING',
-        approverEmploymentId: approver.approverEmploymentId,
+        approverEmploymentId: steps[0].approverEmploymentId,
+        steps,
+        currentStep: 0,
         decidedAt: null,
         createdAt: today,
       };
@@ -926,6 +936,15 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       const request = data.leaveRequests.find((item) => item.id === input.requestId);
       if (!request) throw notFound('Demande de congé', input.requestId);
       assertCanDecide(request, actorEmploymentId);
+
+      const next = (request.currentStep ?? 0) + 1;
+      if (input.decision === 'approve' && request.steps && next < request.steps.length) {
+        audit('leave.step', 'leave-request', request.id, `Étape « ${request.steps[next - 1].label} » approuvée`);
+        request.currentStep = next;
+        request.approverEmploymentId = request.steps[next].approverEmploymentId;
+        replace();
+        return request;
+      }
 
       request.status = input.decision === 'approve' ? 'APPROVED' : 'REJECTED';
       request.decidedAt = todayDateOnly();
@@ -950,6 +969,35 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       audit('leave.cancel', 'leave-request', request.id, `Annulation de la demande de congé`);
       replace();
       return request;
+    },
+
+    async createApprovalCircuit(input: Omit<ApprovalCircuit, 'id'>): Promise<ApprovalCircuit> {
+      assertRequired(input.name, 'name');
+      if (input.steps.length === 0) throw validation('Un circuit a au moins une étape');
+      if (input.steps.some((step) => !step.label.trim() || (step.approver === 'specific' && !step.employmentId))) {
+        throw validation('Chaque étape a un nom et, si désignée, une personne');
+      }
+      const data = state();
+      const circuits = data.approvalCircuits ?? [];
+      if (circuits.some((item) => item.leaveTypeId === input.leaveTypeId)) {
+        throw conflict('Un circuit existe déjà pour ce type de congé');
+      }
+      const circuit = { ...input, id: nextId('circuit') };
+      data.approvalCircuits = [...circuits, circuit];
+      audit('circuit.create', 'approval-circuit', circuit.id, `Création du circuit ${circuit.name}`);
+      replace();
+      return circuit;
+    },
+
+    async deleteApprovalCircuit(id: string): Promise<void> {
+      const data = state();
+      data.approvalCircuits = (data.approvalCircuits ?? []).filter((item) => item.id !== id);
+      audit('circuit.delete', 'approval-circuit', id, 'Suppression d’un circuit de validation');
+      replace();
+    },
+
+    async listApprovalCircuits(): Promise<ApprovalCircuit[]> {
+      return [...(state().approvalCircuits ?? [])];
     },
 
     async createLeaveType(input: CreateLeaveTypeInput): Promise<LeaveType> {

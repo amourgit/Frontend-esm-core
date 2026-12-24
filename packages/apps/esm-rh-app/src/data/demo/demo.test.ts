@@ -209,6 +209,30 @@ describe('data/demo — congés', () => {
     expect(holidays.length).toBeGreaterThan(0);
   });
 
+  it('suit un circuit à deux étapes avant d’approuver', async () => {
+    const ports = createPorts();
+    // Ali Benali (gestionnaire RH) : son poste GEST-RH est vacant au-dessus
+    // (DIR-RH inoccupé) → repli sur le mandat responsible de SRV-PERS : Mme N.
+    await ports.commands.createApprovalCircuit({
+      name: 'Deux étapes',
+      leaveTypeId: null,
+      steps: [
+        { label: 'N+1', approver: 'hierarchy' },
+        { label: 'RH', approver: 'specific', employmentId: DEMO_EMPLOYMENT_MME_N },
+      ],
+    });
+    const request = await ports.commands.requestLeave({
+      employmentId: DEMO_EMPLOYMENT_ALI,
+      leaveTypeId: 'leave-type-conges-payes',
+      fromDate: '2030-06-03',
+      toDate: '2030-06-05',
+    });
+    const first = await ports.commands.validateRequest({ requestId: request.id, decision: 'approve', actorEmploymentId: DEMO_EMPLOYMENT_MME_N });
+    expect(first.status).toBe('PENDING');
+    const last = await ports.commands.validateRequest({ requestId: request.id, decision: 'approve', actorEmploymentId: DEMO_EMPLOYMENT_MME_N });
+    expect(last.status).toBe('APPROVED');
+  });
+
   it('crée une demande avec le bon valideur et la fait valider', async () => {
     const ports = createPorts();
     // Ali Benali (gestionnaire RH) : son poste GEST-RH est vacant au-dessus

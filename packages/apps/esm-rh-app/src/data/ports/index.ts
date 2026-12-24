@@ -1,3 +1,4 @@
+import type { ApprovalCircuit } from '../../domain/workflow';
 import type { DateOnly } from '../../domain/dates';
 import type { AuditEvent } from '../../domain/policies';
 import type {
@@ -917,6 +918,9 @@ export interface RhCommands {
   validateRequest(input: ValidateRequestInput): Promise<LeaveRequest>;
   cancelLeaveRequest(input: CancelLeaveRequestInput): Promise<LeaveRequest>;
   createLeaveType(input: CreateLeaveTypeInput): Promise<LeaveType>;
+  listApprovalCircuits(): Promise<ApprovalCircuit[]>;
+  createApprovalCircuit(input: Omit<ApprovalCircuit, 'id'>): Promise<ApprovalCircuit>;
+  deleteApprovalCircuit(id: string): Promise<void>;
   updateLeaveType(input: UpdateLeaveTypeInput): Promise<LeaveType>;
   allocateLeave(input: AllocateLeaveInput): Promise<LeaveAllocation>;
   createShiftType(input: CreateShiftTypeInput): Promise<ShiftType>;

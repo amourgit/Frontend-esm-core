@@ -449,5 +449,19 @@
   "rhValidationsHistory": "Historique",
   "rhValidationsPending": "En attente de ma décision",
   "rhValidationsReject": "Rejeter",
-  "rhValidationsTitle": "Validations"
+  "rhValidationsTitle": "Validations",
+  "rhCircuitTitle": "Circuits de validation",
+  "rhCircuitEmpty": "Aucun circuit : le supérieur hiérarchique valide seul",
+  "rhCircuitName": "Nom du circuit",
+  "rhCircuitScope": "Type de congé concerné",
+  "rhCircuitDefault": "Tous les autres types",
+  "rhCircuitStep": "Nom de l’étape",
+  "rhCircuitApprover": "Valideur",
+  "rhCircuitSuperior": "Supérieur hiérarchique",
+  "rhCircuitSuperiorNext": "Supérieur du supérieur",
+  "rhCircuitSpecific": "Personne désignée",
+  "rhCircuitAddStep": "Ajouter une étape",
+  "rhCircuitRemoveStep": "Retirer",
+  "rhCircuitCreate": "Créer le circuit",
+  "rhCircuitDelete": "Supprimer"
 }

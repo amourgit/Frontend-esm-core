@@ -449,5 +449,19 @@
   "rhValidationsHistory": "History",
   "rhValidationsPending": "Awaiting my decision",
   "rhValidationsReject": "Reject",
-  "rhValidationsTitle": "Approvals"
+  "rhValidationsTitle": "Approvals",
+  "rhCircuitTitle": "Approval circuits",
+  "rhCircuitEmpty": "No circuit: the line manager approves alone",
+  "rhCircuitName": "Circuit name",
+  "rhCircuitScope": "Leave type",
+  "rhCircuitDefault": "All other types",
+  "rhCircuitStep": "Step name",
+  "rhCircuitApprover": "Approver",
+  "rhCircuitSuperior": "Line manager",
+  "rhCircuitSuperiorNext": "Manager’s manager",
+  "rhCircuitSpecific": "Named person",
+  "rhCircuitAddStep": "Add step",
+  "rhCircuitRemoveStep": "Remove",
+  "rhCircuitCreate": "Create circuit",
+  "rhCircuitDelete": "Delete"
 }

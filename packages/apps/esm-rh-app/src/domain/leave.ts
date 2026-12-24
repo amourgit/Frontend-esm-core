@@ -1,3 +1,4 @@
+import type { RequestStep } from './workflow';
 import { compareDateOnly, isDateOnly, isDateOnlyWithin, type DateOnly } from './dates';
 import {
   isAssignmentInEffectAt,
@@ -66,6 +67,9 @@ export interface LeaveRequest {
   reason?: string;
   status: LeaveRequestStatus;
   approverEmploymentId?: string | null;
+  /** Étapes figées à la création, selon le circuit alors en vigueur. */
+  steps?: RequestStep[];
+  currentStep?: number;
   decidedAt?: DateOnly | null;
   decisionComment?: string;
   createdAt: DateOnly;
