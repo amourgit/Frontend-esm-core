@@ -975,6 +975,8 @@ export interface RhCommands {
   createJourneyTemplate(input: Omit<JourneyTemplate, 'id'>): Promise<JourneyTemplate>;
   deleteJourneyTemplate(id: string): Promise<void>;
   applyJourneyTemplate(input: { templateId: string; employmentId: string; date: DateOnly }): Promise<number>;
+  /** Confirme l’essai, ou le prolonge jusqu’à `newEndDate`. La rupture passe par `endEmployment`. */
+  decideProbation(input: { employmentId: string; newEndDate?: DateOnly }): Promise<void>;
   listContractTypes(): Promise<ContractTypeDef[]>;
   saveContractType(input: ContractTypeDef): Promise<ContractTypeDef>;
   listApprovalCircuits(): Promise<ApprovalCircuit[]>;

@@ -1,6 +1,6 @@
 import { tasksFromTemplate, type JourneyTemplate } from '../../domain/journey-templates';
 import { defaultReferences, type ReferenceItem, type ReferenceList } from '../../domain/references';
-import { DEFAULT_CONTRACT_TYPES, type ContractTypeDef } from '../../domain/contract-types';
+import { DEFAULT_CONTRACT_TYPES, pendingProbationEnd, type ContractTypeDef } from '../../domain/contract-types';
 import {
   advanceStep,
   buildRequestSteps,
@@ -1188,6 +1188,23 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       audit('journey-template.apply', 'journey-template', template.id, `${created} tâche(s) créée(s)`);
       replace();
       return created;
+    },
+
+    async decideProbation(input: { employmentId: string; newEndDate?: DateOnly }): Promise<void> {
+      const data = state();
+      const employment = data.employments.find((item) => item.id === input.employmentId);
+      if (!employment) throw notFound('Relation de travail', input.employmentId);
+      const end = pendingProbationEnd(employment, contractTypes());
+      if (!end) throw conflict('Aucune période d’essai à décider pour cette relation');
+      if (input.newEndDate) {
+        assertDateOnly(input.newEndDate, 'newEndDate');
+        if (input.newEndDate <= end) throw validation('La nouvelle fin doit suivre la fin actuelle');
+        employment.probationEndDate = input.newEndDate;
+      } else {
+        employment.probationConfirmedOn = todayDateOnly();
+      }
+      audit('probation.decide', 'employment', employment.id, input.newEndDate ? 'Essai prolongé' : 'Essai confirmé');
+      replace();
     },
 
     async listContractTypes(): Promise<ContractTypeDef[]> {

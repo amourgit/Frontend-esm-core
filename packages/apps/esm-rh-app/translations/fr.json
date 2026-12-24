@@ -541,5 +541,11 @@
   "rhFicheRequestLeave": "Demander un congé",
   "rhContractTypesProbation": "Essai : {{months}} mois",
   "rhContractTypesProbationMax": "Période d’essai (mois)",
-  "rhProbationUntil": "Essai jusqu’au {{date}}"
+  "rhProbationUntil": "Essai jusqu’au {{date}}",
+  "rhProbationTitle": "Périodes d’essai à décider",
+  "rhProbationReason": "Motif en cas de rupture",
+  "rhProbationConfirm": "Confirmer",
+  "rhProbationExtend": "Prolonger",
+  "rhProbationNewEnd": "Nouvelle fin d’essai",
+  "rhProbationEnd": "Rompre aujourd’hui"
 }

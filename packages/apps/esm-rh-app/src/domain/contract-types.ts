@@ -1,3 +1,4 @@
+import type { Employment } from './hr';
 import type { DateOnly } from './dates';
 // Types de contrat : référentiel propre à chaque organisation.
 
@@ -31,4 +32,32 @@ export function probationEnd(type: ContractTypeDef | undefined, startDate: DateO
   const end = new Date(Date.UTC(year, target, Math.min(day, lastDay)));
   if (day <= lastDay) end.setUTCDate(end.getUTCDate() - 1);
   return end.toISOString().slice(0, 10) as DateOnly;
+}
+
+/** Fin d’essai en tenant compte d’une prolongation ; `null` si sans objet ou déjà confirmée. */
+export function pendingProbationEnd(employment: Employment, types: ContractTypeDef[]): DateOnly | null {
+  if (employment.status !== 'ACTIVE' || employment.probationConfirmedOn) return null;
+  return (
+    employment.probationEndDate ??
+    probationEnd(
+      types.find((type) => type.code === employment.contractType),
+      employment.startDate,
+    )
+  );
+}
+
+/** Essais à décider : échéance à moins de `window` jours, passée ou à venir. */
+export function probationsDue(
+  employments: Employment[],
+  types: ContractTypeDef[],
+  today: DateOnly,
+  window = 30,
+): Array<{ employment: Employment; end: DateOnly }> {
+  const day = 86_400_000;
+  return employments
+    .flatMap((employment) => {
+      const end = pendingProbationEnd(employment, types);
+      return end && Math.abs(Date.parse(end) - Date.parse(today)) <= window * day ? [{ employment, end }] : [];
+    })
+    .sort((a, b) => a.end.localeCompare(b.end));
 }

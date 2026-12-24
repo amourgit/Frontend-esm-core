@@ -103,9 +103,7 @@ export default function EmploisPage() {
                     {employment.positionTitle ? <span className="block text-xs text-muted-foreground">{employment.positionTitle}</span> : null}
                   </TableCell>
                   <TableCell><ContractTypeName code={employment.contractType} />
-                    {employment.status === 'ACTIVE' ? (
-                      <ProbationNotice code={employment.contractType} startDate={employment.startDate} />
-                    ) : null}</TableCell>
+                    <ProbationNotice employment={employment} /></TableCell>
                   <TableCell className="max-w-56 truncate">{dimensionName(employment.legalEmployerDimensionId)}</TableCell>
                   <TableCell>{formatDate(employment.startDate)}</TableCell>
                   <TableCell>{formatDate(employment.endDate)}</TableCell>

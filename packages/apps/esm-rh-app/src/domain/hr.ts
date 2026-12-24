@@ -52,6 +52,9 @@ export interface Employment {
   managerEmploymentId?: string;
   /** Renseignés à la fin de contrat (motif + fin de préavis). */
   departureReason?: DepartureReason;
+  /** Fin d’essai prolongée ; sinon elle découle du type de contrat. */
+  probationEndDate?: DateOnly;
+  probationConfirmedOn?: DateOnly;
   noticeEndDate?: DateOnly | null;
   metadata?: Record<string, unknown>;
 }

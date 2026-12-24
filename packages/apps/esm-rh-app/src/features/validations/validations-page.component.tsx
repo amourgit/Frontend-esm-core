@@ -1,3 +1,4 @@
+import { ProbationSection } from './probation-section.component';
 import { formatDate } from '../../shared/format';
 import { buildInbox, type InboxItem, type InboxKind } from './build-inbox';
 import { StepHint } from '../../shared/step-hint.component';
@@ -217,6 +218,7 @@ export default function ValidationsPage() {
           </form>
         </DialogContent>
       </Dialog>
+      {access.can('administer', 'rh') ? <ProbationSection /> : null}
     </RhPage>
   );
 }
