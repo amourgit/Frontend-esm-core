@@ -1,3 +1,4 @@
+import { StepHint } from '../../shared/step-hint.component';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import useSWR, { useSWRConfig } from 'swr';
@@ -380,7 +381,7 @@ export default function TempsPage() {
             <TableBody>
               {data.attendanceRequests.map((request) => (
                 <TableRow key={request.id}>
-                  <TableCell className="font-medium">{employmentLabel(request.employmentId)}</TableCell>
+                  <TableCell className="font-medium">{employmentLabel(request.employmentId)}<StepHint request={request} /></TableCell>
                   <TableCell>{formatDate(request.date)}</TableCell>
                   <TableCell><Badge variant="outline">{request.kind}</Badge></TableCell>
                   <TableCell>{request.note ?? '—'}</TableCell>
@@ -434,7 +435,7 @@ export default function TempsPage() {
             <TableBody>
               {data.overtimeRequests.map((request) => (
                 <TableRow key={request.id}>
-                  <TableCell className="font-medium">{employmentLabel(request.employmentId)}</TableCell>
+                  <TableCell className="font-medium">{employmentLabel(request.employmentId)}<StepHint request={request} /></TableCell>
                   <TableCell>{formatDate(request.date)}</TableCell>
                   <TableCell>{Math.floor(request.minutes / 60)}h{String(request.minutes % 60).padStart(2, '0')}</TableCell>
                   <TableCell><Badge variant="outline">{overtimePeriodLabel(request.period)}</Badge></TableCell>

@@ -454,7 +454,7 @@
   "rhCircuitEmpty": "No circuit: the line manager approves alone",
   "rhCircuitName": "Circuit name",
   "rhCircuitScope": "Leave type",
-  "rhCircuitDefault": "All other types",
+  "rhCircuitDefault": "All other leave types",
   "rhCircuitStep": "Step name",
   "rhCircuitApprover": "Approver",
   "rhCircuitSuperior": "Line manager",
@@ -463,5 +463,8 @@
   "rhCircuitAddStep": "Add step",
   "rhCircuitRemoveStep": "Remove",
   "rhCircuitCreate": "Create circuit",
-  "rhCircuitDelete": "Delete"
+  "rhCircuitDelete": "Delete",
+  "rhCircuitSubject": "Request kind",
+  "rhCircuitAttendance": "Attendance corrections",
+  "rhCircuitOvertime": "Overtime"
 }

@@ -1,4 +1,4 @@
-import { buildRequestSteps, selectCircuit, type ApprovalCircuit } from '../../domain/workflow';
+import { advanceStep, buildRequestSteps, selectCircuit, type ApprovalCircuit, type ApprovalScope } from '../../domain/workflow';
 import { addDays, addMonths, compareDateOnly, isDateOnly, isDateOnlyWithin, rangesOverlap, todayDateOnly, type DateOnly } from '../../domain/dates';
 import { canAssignDimensionAt, dimensionById, parseDimensionSnapshot, assertValidDimensionSnapshot } from '../../domain/dimensions';
 import { conflict, notFound, RhApiError, validation } from '../../domain/errors';
@@ -259,6 +259,24 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
   assertValidDimensionSnapshot(snapshot);
   const state = () => store.getState();
   const replace = () => store.replace(state());
+
+  /** Étapes d'une nouvelle demande, selon le circuit configuré pour sa portée. */
+  const startSteps = (scope: ApprovalScope, employmentId: string, at: DateOnly, leaveTypeId: string | null = null) => {
+    const data = state();
+    const circuit = selectCircuit(data.approvalCircuits ?? [], scope, leaveTypeId);
+    const superiorOf = (id: string) =>
+      resolveLeaveApprover(id, {
+        assignments: data.assignments,
+        positions: data.positions,
+        employments: data.employments,
+        persons: data.persons,
+        mandates: data.mandates,
+        snapshot,
+        at,
+      }).approverEmploymentId;
+    const steps = buildRequestSteps(circuit?.steps ?? [{ label: 'N+1', approver: 'hierarchy' }], employmentId, superiorOf);
+    return { configured: Boolean(circuit), steps };
+  };
 
   /** Journal d'audit « qui/quoi/quand » — tracé sur les actions sensibles. */
   const audit = (action: string, entityType: string, entityId: string, summary: string): void => {
@@ -889,22 +907,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         });
       }
 
-      const superiorOf = (employmentId: string) =>
-        resolveLeaveApprover(employmentId, {
-          assignments: data.assignments,
-          positions: data.positions,
-          employments: data.employments,
-          persons: data.persons,
-          mandates: data.mandates,
-          snapshot,
-          at: input.fromDate,
-        }).approverEmploymentId;
-      const circuit = selectCircuit(data.approvalCircuits ?? [], input.leaveTypeId);
-      const steps = buildRequestSteps(
-        circuit?.steps ?? [{ label: 'N+1', approver: 'hierarchy' }],
-        input.employmentId,
-        superiorOf,
-      );
+      const { steps } = startSteps('leave', input.employmentId, input.fromDate, input.leaveTypeId);
 
       const request: LeaveRequest = {
         id: nextId('leave-request'),
@@ -937,11 +940,8 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       if (!request) throw notFound('Demande de congé', input.requestId);
       assertCanDecide(request, actorEmploymentId);
 
-      const next = (request.currentStep ?? 0) + 1;
-      if (input.decision === 'approve' && request.steps && next < request.steps.length) {
-        audit('leave.step', 'leave-request', request.id, `Étape « ${request.steps[next - 1].label} » approuvée`);
-        request.currentStep = next;
-        request.approverEmploymentId = request.steps[next].approverEmploymentId;
+      if (input.decision === 'approve' && advanceStep(request)) {
+        audit('leave.step', 'leave-request', request.id, 'Étape de validation approuvée');
         replace();
         return request;
       }
@@ -979,8 +979,8 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       }
       const data = state();
       const circuits = data.approvalCircuits ?? [];
-      if (circuits.some((item) => item.leaveTypeId === input.leaveTypeId)) {
-        throw conflict('Un circuit existe déjà pour ce type de congé');
+      if (circuits.some((item) => (item.scope ?? 'leave') === (input.scope ?? 'leave') && item.leaveTypeId === input.leaveTypeId)) {
+        throw conflict('Un circuit existe déjà pour ces demandes');
       }
       const circuit = { ...input, id: nextId('circuit') };
       data.approvalCircuits = [...circuits, circuit];
@@ -1224,16 +1224,8 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       );
       if (duplicate) throw conflict('Une demande est déjà en attente pour ce jour');
 
-      const approver = resolveLeaveApprover(input.employmentId, {
-        assignments: data.assignments,
-        positions: data.positions,
-        employments: data.employments,
-        persons: data.persons,
-        mandates: data.mandates,
-        snapshot,
-        at: input.date,
-      });
-      if (!approver.approverEmploymentId) {
+      const { configured, steps } = startSteps('attendance', input.employmentId, input.date);
+      if (!configured && !steps[0].approverEmploymentId) {
         throw conflict('Aucun valideur de pointage n’a pu être résolu pour cette date');
       }
 
@@ -1244,9 +1236,9 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         kind: input.kind,
         note: input.note?.trim() || undefined,
         status: 'PENDING',
-        approverEmploymentId: approver.approverEmploymentId,
-        approverVia: approver.via,
-        approverChain: approver.chain,
+        approverEmploymentId: steps[0].approverEmploymentId,
+        steps,
+        currentStep: 0,
       };
       data.attendanceRequests.push(request);
       audit('attendance.request', 'attendance-request', request.id, `Demande de ${input.kind === 'VALIDATION' ? 'validation' : 'correction'} de pointage le ${input.date}`);
@@ -1266,6 +1258,11 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       }
       if (request.employmentId === actorEmploymentId) {
         throw conflict('Personne ne peut valider sa propre demande');
+      }
+      if (input.decision === 'approve' && advanceStep(request)) {
+        audit('attendance-request.step', 'attendance-request', request.id, 'Étape de validation approuvée');
+        replace();
+        return request;
       }
       request.status = input.decision === 'approve' ? 'APPROVED' : 'REJECTED';
       request.decidedByEmploymentId = actorEmploymentId;
@@ -1294,16 +1291,8 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       );
       if (duplicate) throw conflict('Une demande d’heures supplémentaires est déjà en attente pour ce jour');
 
-      const approver = resolveLeaveApprover(input.employmentId, {
-        assignments: data.assignments,
-        positions: data.positions,
-        employments: data.employments,
-        persons: data.persons,
-        mandates: data.mandates,
-        snapshot,
-        at: input.date,
-      });
-      if (!approver.approverEmploymentId) {
+      const { configured, steps } = startSteps('overtime', input.employmentId, input.date);
+      if (!configured && !steps[0].approverEmploymentId) {
         throw conflict('Aucun valideur d’heures supplémentaires n’a pu être résolu pour cette date');
       }
 
@@ -1316,9 +1305,9 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         rate: overtimeRateFor(input.period),
         reason: input.reason?.trim() || undefined,
         status: 'PENDING',
-        approverEmploymentId: approver.approverEmploymentId,
-        approverVia: approver.via,
-        approverChain: approver.chain,
+        approverEmploymentId: steps[0].approverEmploymentId,
+        steps,
+        currentStep: 0,
         createdAt: todayDateOnly(),
       };
       data.overtimeRequests.push(request);
@@ -1339,6 +1328,11 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       }
       if (request.employmentId === actorEmploymentId) {
         throw conflict('Personne ne peut valider sa propre demande d’heures supplémentaires');
+      }
+      if (input.decision === 'approve' && advanceStep(request)) {
+        audit('overtime-request.step', 'overtime-request', request.id, 'Étape de validation approuvée');
+        replace();
+        return request;
       }
       request.status = input.decision === 'approve' ? 'APPROVED' : 'REJECTED';
       request.decidedByEmploymentId = actorEmploymentId;
@@ -1837,19 +1831,13 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       }
       claim.assignmentId = input.assignmentId;
       assertExpenseClaim(claim);
-      const approver = resolveLeaveApprover(claim.employmentId, {
-        assignments: data.assignments,
-        positions: data.positions,
-        employments: data.employments,
-        persons: data.persons,
-        mandates: data.mandates,
-        snapshot,
-        at: claim.incurredAt,
-      });
-      if (!approver.approverEmploymentId) {
+      const { configured, steps } = startSteps('expense', claim.employmentId, claim.incurredAt);
+      if (!configured && !steps[0].approverEmploymentId) {
         throw conflict('Aucun valideur de frais n’a pu être résolu pour cette date');
       }
-      claim.approverEmploymentId = approver.approverEmploymentId;
+      claim.approverEmploymentId = steps[0].approverEmploymentId;
+      claim.steps = steps;
+      claim.currentStep = 0;
       claim.status = 'SUBMITTED';
       audit('expense.submit', 'expense-claim', claim.id, `Note de frais soumise (${claim.amount} ${claim.currency})`);
       replace();
@@ -1873,6 +1861,11 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         }
         if (claim.employmentId === actorEmploymentId) {
           throw conflict('Personne ne peut valider sa propre note de frais');
+        }
+        if (input.decision === 'approve' && advanceStep(claim)) {
+          audit('expense-claim.step', 'expense-claim', claim.id, 'Étape de validation approuvée');
+          replace();
+          return claim;
         }
         claim.status = input.decision === 'approve' ? 'APPROVED' : 'REJECTED';
       }

@@ -1,3 +1,5 @@
+import { StepHint } from '../../shared/step-hint.component';
+import { ApprovalCircuitsSection } from './approval-circuits-section.component';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import useSWR, { useSWRConfig } from 'swr';
@@ -107,7 +109,7 @@ export default function ValidationsPage() {
           <TableRow key={request.id}>
             <TableCell>
               <Link className="font-medium text-primary underline-offset-4 hover:underline" to={`/rh/personnes/${data.employments.items.find((e) => e.id === request.employmentId)?.personId ?? ''}`}>
-                {requesterLabel(request)}
+                {requesterLabel(request)}<StepHint request={request} />
               </Link>
             </TableCell>
             <TableCell>{formatLeaveRange(request.fromDate, request.toDate)}</TableCell>
@@ -170,6 +172,7 @@ export default function ValidationsPage() {
           </form>
         </DialogContent>
       </Dialog>
+      {access.can('administer', 'conges') ? <ApprovalCircuitsSection /> : null}
     </RhPage>
   );
 }

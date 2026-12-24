@@ -1,3 +1,4 @@
+import type { RequestStep } from './workflow';
 import type { DateOnly } from './dates';
 import { isDateOnly } from './dates';
 import { conflict, validation } from './errors';
@@ -21,6 +22,8 @@ export interface ExpenseClaim {
   incurredAt: DateOnly;
   status: ExpenseClaimStatus;
   approverEmploymentId?: string | null;
+  steps?: RequestStep[];
+  currentStep?: number;
   decidedByEmploymentId?: string;
   decidedAt?: DateOnly | null;
   decisionComment?: string;

@@ -454,7 +454,7 @@
   "rhCircuitEmpty": "Aucun circuit : le supérieur hiérarchique valide seul",
   "rhCircuitName": "Nom du circuit",
   "rhCircuitScope": "Type de congé concerné",
-  "rhCircuitDefault": "Tous les autres types",
+  "rhCircuitDefault": "Tous les autres types de congé",
   "rhCircuitStep": "Nom de l’étape",
   "rhCircuitApprover": "Valideur",
   "rhCircuitSuperior": "Supérieur hiérarchique",
@@ -463,5 +463,8 @@
   "rhCircuitAddStep": "Ajouter une étape",
   "rhCircuitRemoveStep": "Retirer",
   "rhCircuitCreate": "Créer le circuit",
-  "rhCircuitDelete": "Supprimer"
+  "rhCircuitDelete": "Supprimer",
+  "rhCircuitSubject": "Demandes concernées",
+  "rhCircuitAttendance": "Régularisations de présence",
+  "rhCircuitOvertime": "Heures supplémentaires"
 }

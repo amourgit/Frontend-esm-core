@@ -23,7 +23,8 @@ describe('circuits de validation', () => {
       { id: 'd', name: 'Défaut', leaveTypeId: null, steps: [] },
       { id: 'cp', name: 'CP', leaveTypeId: 'cp', steps: [] },
     ];
-    expect(selectCircuit(circuits, 'cp')?.id).toBe('cp');
-    expect(selectCircuit(circuits, 'rtt')?.id).toBe('d');
+    expect(selectCircuit(circuits, 'leave', 'cp')?.id).toBe('cp');
+    expect(selectCircuit(circuits, 'leave', 'rtt')?.id).toBe('d');
+    expect(selectCircuit(circuits, 'expense')).toBeUndefined();
   });
 });

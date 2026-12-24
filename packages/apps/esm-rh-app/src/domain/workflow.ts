@@ -3,6 +3,8 @@
 /** `hierarchy` : supérieur ; `hierarchy_next` : son supérieur ; `specific` : une personne désignée. */
 export type ApproverRule = 'hierarchy' | 'hierarchy_next' | 'specific';
 
+export type ApprovalScope = 'leave' | 'expense' | 'attendance' | 'overtime';
+
 export interface ApprovalStep {
   label: string;
   approver: ApproverRule;
@@ -13,6 +15,8 @@ export interface ApprovalStep {
 export interface ApprovalCircuit {
   id: string;
   name: string;
+  /** Demandes concernées ; absent sur les anciens circuits, qui visent les congés. */
+  scope?: ApprovalScope;
   /** Type de congé concerné ; `null` = circuit par défaut. */
   leaveTypeId: string | null;
   steps: ApprovalStep[];
@@ -23,9 +27,29 @@ export interface RequestStep {
   approverEmploymentId: string | null;
 }
 
-/** Le circuit propre au type prime sur le circuit par défaut. */
-export function selectCircuit(circuits: ApprovalCircuit[], leaveTypeId: string): ApprovalCircuit | undefined {
-  return circuits.find((c) => c.leaveTypeId === leaveTypeId) ?? circuits.find((c) => c.leaveTypeId === null);
+/** Le circuit propre au type prime sur le circuit par défaut de la même portée. */
+export function selectCircuit(
+  circuits: ApprovalCircuit[],
+  scope: ApprovalScope,
+  leaveTypeId: string | null = null,
+): ApprovalCircuit | undefined {
+  const scoped = circuits.filter((c) => (c.scope ?? 'leave') === scope);
+  return scoped.find((c) => c.leaveTypeId === leaveTypeId) ?? scoped.find((c) => c.leaveTypeId === null);
+}
+
+export interface SteppedRequest {
+  approverEmploymentId?: string | null;
+  steps?: RequestStep[];
+  currentStep?: number;
+}
+
+/** Passe à l’étape suivante après une approbation ; `false` quand le circuit est terminé. */
+export function advanceStep(request: SteppedRequest): boolean {
+  const next = (request.currentStep ?? 0) + 1;
+  if (!request.steps || next >= request.steps.length) return false;
+  request.currentStep = next;
+  request.approverEmploymentId = request.steps[next].approverEmploymentId;
+  return true;
 }
 
 /**

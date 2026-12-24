@@ -1,3 +1,4 @@
+import type { RequestStep } from './workflow';
 import { compareDateOnly, isDateOnly, isWeekendDate, type DateOnly } from './dates';
 import { isDateOnlyWithin } from './dates';
 import { GABON_LABOR_RULES } from './policies';
@@ -299,6 +300,8 @@ export interface AttendanceRequest {
   status: AttendanceRequestStatus;
   /** Valideur résolu à la demande (même règle que les congés). */
   approverEmploymentId?: string | null;
+  steps?: RequestStep[];
+  currentStep?: number;
   approverVia?: 'supervision' | 'supervision-climb' | 'mandate' | 'none';
   approverChain?: string[];
   decidedByEmploymentId?: string;
@@ -328,6 +331,8 @@ export interface OvertimeRequest {
   status: OvertimeRequestStatus;
   /** Valideur résolu à la demande (même règle que les congés/pointages). */
   approverEmploymentId?: string | null;
+  steps?: RequestStep[];
+  currentStep?: number;
   approverVia?: 'supervision' | 'supervision-climb' | 'mandate' | 'none';
   approverChain?: string[];
   decidedByEmploymentId?: string;

@@ -1,3 +1,4 @@
+import { StepHint } from '../../shared/step-hint.component';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import useSWR, { useSWRConfig } from 'swr';
@@ -13,7 +14,6 @@ import { formatLeaveDays, formatLeaveRange, leaveStatusVariant } from '../../sha
 import { LeaveRequestDialog } from '../../shared/leave-request-dialog.component';
 import { RhPage } from '../../shared/rh-page.component';
 import { RhEmpty, RhError, RhForbidden, RhLoading } from '../../shared/rh-page-state';
-import { ApprovalCircuitsSection } from './approval-circuits-section.component';
 import { LeaveTypesSection } from './leave-types-section.component';
 import { useEmploymentLabel } from '../../shared/use-employment-label';
 
@@ -197,7 +197,7 @@ export default function CongesPage() {
                 <TableRow key={request.id}>
                   <TableCell>
                     <Link className="font-medium text-primary underline-offset-4 hover:underline" to={`/rh/personnes/${data.employments.items.find((e) => e.id === request.employmentId)?.personId ?? ''}`}>
-                      {employmentLabel(request.employmentId)}
+                      {employmentLabel(request.employmentId)}<StepHint request={request} />
                     </Link>
                   </TableCell>
                   <TableCell>{leaveTypeLabel(request.leaveTypeId)}</TableCell>
@@ -237,12 +237,6 @@ export default function CongesPage() {
       </Section>
 
       <LeaveTypesSection leaveTypes={data.leaveTypes.items} />
-      {access.can('administer', 'conges') ? (
-        <ApprovalCircuitsSection
-          leaveTypes={data.leaveTypes.items}
-          employmentIds={data.employments.items.filter((item) => item.status === 'ACTIVE').map((item) => item.id)}
-        />
-      ) : null}
 
       <LeaveRequestDialog open={dialogOpen} onOpenChange={setDialogOpen} />
     </RhPage>

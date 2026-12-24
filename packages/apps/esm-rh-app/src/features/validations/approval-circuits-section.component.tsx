@@ -3,8 +3,7 @@ import { useTranslation } from 'react-i18next';
 import useSWR from 'swr';
 import { Button, Input, Section, Table, TableBody, TableCell, TableRow } from '@egen/ui-kit';
 import { NativeSelect, NativeSelectOption } from '@egen/ui-kit/components/ui/native-select';
-import type { LeaveType } from '../../domain/leave';
-import type { ApprovalStep, ApproverRule } from '../../domain/workflow';
+import type { ApprovalScope, ApprovalStep, ApproverRule } from '../../domain/workflow';
 import { useRhPorts } from '../../shared/rh-data.context';
 import { useEmploymentLabel } from '../../shared/use-employment-label';
 import { RhEmpty } from '../../shared/rh-page-state';
@@ -14,12 +13,29 @@ const RULES: Record<ApproverRule, string> = {
   hierarchy_next: 'rhCircuitSuperiorNext',
   specific: 'rhCircuitSpecific',
 };
+const SCOPES: Record<ApprovalScope, string> = {
+  leave: 'navLeaves',
+  expense: 'rhExpensesTitle',
+  attendance: 'rhCircuitAttendance',
+  overtime: 'rhCircuitOvertime',
+};
 const emptyStep = (): ApprovalStep => ({ label: '', approver: 'hierarchy' });
 
-export function ApprovalCircuitsSection({ leaveTypes, employmentIds }: { leaveTypes: LeaveType[]; employmentIds: string[] }) {
+export function ApprovalCircuitsSection() {
   const { t } = useTranslation();
   const ports = useRhPorts();
   const employmentLabel = useEmploymentLabel();
+  const { data: choices } = useSWR('rh/approval-choices', async () => {
+    const all = { page: 1, pageSize: 10000 };
+    const [types, employments] = await Promise.all([
+      ports.repositories.leaveTypes.list(all),
+      ports.repositories.employments.list(all),
+    ]);
+    return { types: types.items, employmentIds: employments.items.filter((e) => e.status === 'ACTIVE').map((e) => e.id) };
+  });
+  const leaveTypes = choices?.types ?? [];
+  const employmentIds = choices?.employmentIds ?? [];
+  const [scope, setScope] = useState<ApprovalScope>('leave');
   const { data: circuits = [], mutate } = useSWR('rh/approval-circuits', () => ports.commands.listApprovalCircuits());
   const [name, setName] = useState('');
   const [leaveTypeId, setLeaveTypeId] = useState('');
@@ -42,7 +58,7 @@ export function ApprovalCircuitsSection({ leaveTypes, employmentIds }: { leaveTy
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
     void run(async () => {
-      await ports.commands.createApprovalCircuit({ name, leaveTypeId: leaveTypeId || null, steps });
+      await ports.commands.createApprovalCircuit({ name, scope, leaveTypeId: scope === 'leave' ? leaveTypeId || null : null, steps });
       setName('');
       setSteps([emptyStep()]);
     });
@@ -61,7 +77,9 @@ export function ApprovalCircuitsSection({ leaveTypes, employmentIds }: { leaveTy
             {circuits.map((circuit) => (
               <TableRow key={circuit.id}>
                 <TableCell className="font-medium">{circuit.name}</TableCell>
-                <TableCell>{typeName(circuit.leaveTypeId)}</TableCell>
+                <TableCell>
+                  {(circuit.scope ?? 'leave') === 'leave' ? typeName(circuit.leaveTypeId) : t(SCOPES[circuit.scope!])}
+                </TableCell>
                 <TableCell>{circuit.steps.map((step) => step.label).join(' → ')}</TableCell>
                 <TableCell className="text-right">
                   <Button type="button" size="sm" variant="outline" onClick={() => void run(() => ports.commands.deleteApprovalCircuit(circuit.id))}>
@@ -76,12 +94,19 @@ export function ApprovalCircuitsSection({ leaveTypes, employmentIds }: { leaveTy
       <form onSubmit={submit} className="mt-4 flex flex-col gap-3">
         <div className="flex flex-wrap gap-2">
           <Input className="w-56" required value={name} onChange={(e) => setName(e.target.value)} placeholder={t('rhCircuitName')} aria-label={t('rhCircuitName')} />
-          <NativeSelect value={leaveTypeId} onChange={(e) => setLeaveTypeId(e.target.value)} aria-label={t('rhCircuitScope')} wrapperClassName="w-56">
+          <NativeSelect value={scope} onChange={(e) => setScope(e.target.value as ApprovalScope)} aria-label={t('rhCircuitSubject')} wrapperClassName="w-56">
+            {Object.entries(SCOPES).map(([value, key]) => (
+              <NativeSelectOption key={value} value={value}>{t(key)}</NativeSelectOption>
+            ))}
+          </NativeSelect>
+          {scope === 'leave' ? (
+            <NativeSelect value={leaveTypeId} onChange={(e) => setLeaveTypeId(e.target.value)} aria-label={t('rhCircuitScope')} wrapperClassName="w-56">
             <NativeSelectOption value="">{t('rhCircuitDefault')}</NativeSelectOption>
             {leaveTypes.map((type) => (
               <NativeSelectOption key={type.id} value={type.id}>{type.name}</NativeSelectOption>
             ))}
           </NativeSelect>
+          ) : null}
         </div>
         {steps.map((step, index) => (
           <div key={index} className="flex flex-wrap items-center gap-2">

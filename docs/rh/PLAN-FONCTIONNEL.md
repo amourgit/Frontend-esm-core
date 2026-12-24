@@ -18,7 +18,7 @@ Aujourd'hui : droits et demandes portés par la relation de travail, qui survit 
 | # | Étape | État |
 |---|---|---|
 | 1 | Libellé unique « personne — affectation » et vocabulaire | fait |
-| 2 | Circuits de validation configurables (étapes, rôles, délais) communs aux congés, frais et autres demandes ; remplace `resolveLeaveApprover` codé en dur | congés faits ; frais, présence, heures supplémentaires à faire |
+| 2 | Circuits de validation configurables (étapes, rôles, délais) communs aux congés, frais et autres demandes ; remplace `resolveLeaveApprover` codé en dur | fait (congés, frais, présence, heures supplémentaires) ; délais par étape à faire |
 | 3 | Types et politiques de congé complets : portée, acquisition, report, calendrier | à faire |
 | 4 | Types de contrat, statuts, motifs : référentiels paramétrables | à faire |
 | 5 | Parcours d'arrivée, mutation et départ à partir de modèles | à faire |

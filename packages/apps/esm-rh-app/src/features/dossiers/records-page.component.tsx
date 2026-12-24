@@ -1,3 +1,4 @@
+import { StepHint } from '../../shared/step-hint.component';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import useSWR, { useSWRConfig } from 'swr';
@@ -153,7 +154,7 @@ export default function RecordsPage({ domain }: { domain: RecordsDomain }) {
             <TableBody>
               {data.expenseClaims.map((claim) => (
                 <TableRow key={claim.id}>
-                  <TableCell className="font-medium">{employmentLabel(claim.employmentId)}</TableCell>
+                  <TableCell className="font-medium">{employmentLabel(claim.employmentId)}<StepHint request={claim} /></TableCell>
                   <TableCell>{claim.label}<span className="block text-xs text-muted-foreground">{claim.kind}</span></TableCell>
                   <TableCell>{claim.amount.toLocaleString('fr-FR')} {claim.currency}</TableCell>
                   <TableCell>{formatDate(claim.incurredAt)}</TableCell>
