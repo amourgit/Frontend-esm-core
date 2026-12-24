@@ -1,5 +1,11 @@
 # @egen/ui-kit
 
+## 0.24.4
+
+### Patch Changes
+
+- dee22a9: Requiert `@egen-civitas/esm-api` 4.3.0 et `@egen-civitas/esm-theme` 3.1.0.
+
 ## 0.24.3
 
 ### Patch Changes
