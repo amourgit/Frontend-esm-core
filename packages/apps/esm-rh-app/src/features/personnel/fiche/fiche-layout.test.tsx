@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { configureRegionSystem, memoryRegionPersistence, RegionsProvider } from '@egen-civitas/esm-regions';
 import { describe, expect, it, vi } from 'vitest';
@@ -9,7 +9,9 @@ import type { RhFicheRecords } from './use-records';
 
 // Sections dépendant des ports RH / du son : remplacées par des marqueurs.
 vi.mock('../../personnes/person-detail-page.component', () => ({
-  default: () => <div data-testid="parcours" />,
+  default: ({ sections }: { sections?: { information?: boolean; employment?: boolean } }) => (
+    <div data-testid={sections?.employment ? 'relations' : 'informations'} />
+  ),
 }));
 vi.mock('./collaborateur-contact-info-card.component', () => ({
   CollaborateurContactInfoCard: () => <div data-testid="contact" />,
@@ -60,6 +62,7 @@ describe('FicheLayout — arbre de régions', () => {
     mount();
     // Sans i18n initialisée, `t()` renvoie la clé : les noms de régions sont ces clés.
     // L'enveloppe `data-region-id` précède ses descendants dans l'ordre du document.
+    // Les sections hors onglets sont toujours montées.
     const expected: Array<[string, string]> = [
       ['rhFicheRegionFiche', 'rh.fiche'],
       ['rhFicheRegionIdentity', 'rh.fiche.hero'],
@@ -68,26 +71,53 @@ describe('FicheLayout — arbre de régions', () => {
       ['rhFicheRegionContent', 'rh.fiche.colonnes'],
       ['rhFicheRegionSidebar', 'rh.fiche.colonne-gauche'],
       ['rhFicheRegionMain', 'rh.fiche.colonne-droite'],
-      ['rhFicheTabCareer', 'rh.fiche.parcours'],
-      ['navLeaves', 'rh.fiche.conges'],
-      ['rhFicheTabSkills', 'rh.fiche.competences'],
-      ['navDocuments', 'rh.fiche.documents'],
       ['rhFicheRegionContact', 'rh.fiche.contact'],
       ['rhFicheLeaveBalances', 'rh.fiche.soldes'],
       ['rhFicheTeam', 'rh.fiche.equipe'],
       ['rhFicheActivity', 'rh.fiche.activite'],
       ['rhFicheRegionFooter', 'rh.fiche.pied'],
     ];
+    // L'enveloppe `data-region-id` précède ses descendants dans l'ordre du document.
     for (const [name, regionId] of expected) {
       expect(screen.getAllByRole('region', { name })[0]).toHaveAttribute('data-region-id', regionId);
     }
+    // Cinq sections de la colonne principale sont des onglets ; seul l'onglet
+    // actif est monté, les autres ne le sont qu'au clic.
+    expect(screen.getAllByRole('tab')).toHaveLength(5);
+    expect(screen.getAllByRole('region', { name: 'rhPersonnesInformation' })[0]).toHaveAttribute(
+      'data-region-id',
+      'rh.fiche.informations',
+    );
+    expect(screen.queryByRole('region', { name: 'rhPersonnesEmployments' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'navLeaves' })).not.toBeInTheDocument();
   });
 
-  it('rend le contenu des sections dans leurs régions', () => {
+  it('monte le contenu de chaque section dans son onglet', () => {
     mount();
     expect(screen.getByTestId('hero')).toBeInTheDocument();
-    expect(screen.getByTestId('parcours')).toBeInTheDocument();
-    expect(screen.getByTestId('contact')).toBeInTheDocument();
-    expect(screen.getByTestId('soldes')).toBeInTheDocument();
+    expect(screen.getByTestId('informations')).toBeInTheDocument();
+    expect(screen.queryByTestId('relations')).not.toBeInTheDocument();
+
+    // « Relations de travail » : la section informations est démontée, relations montée.
+    // Radix active un onglet au `mousedown` (pas au `click`).
+    fireEvent.mouseDown(screen.getByRole('tab', { name: 'rhPersonnesEmployments' }));
+    expect(screen.getByTestId('relations')).toBeInTheDocument();
+    expect(screen.queryByTestId('informations')).not.toBeInTheDocument();
+
+    // Chaque onglet monte sa région au clic.
+    const tabs: Array<[string, string]> = [
+      ['rhPersonnesInformation', 'rh.fiche.informations'],
+      ['rhPersonnesEmployments', 'rh.fiche.relations'],
+      ['navLeaves', 'rh.fiche.conges'],
+      ['rhFicheTabSkills', 'rh.fiche.competences'],
+      ['navDocuments', 'rh.fiche.documents'],
+    ];
+    for (const [tabName] of tabs) {
+      fireEvent.mouseDown(screen.getByRole('tab', { name: tabName }));
+      expect(screen.getByRole('tabpanel')).toBeInTheDocument();
+    }
+    // Retour sur le premier onglet : son contenu est de nouveau monté.
+    fireEvent.mouseDown(screen.getByRole('tab', { name: 'rhPersonnesInformation' }));
+    expect(screen.getByTestId('informations')).toBeInTheDocument();
   });
 });

@@ -1,7 +1,9 @@
-import React from 'react';
-import { Phone, Mail, MapPin, QrCode, ExternalLink } from 'lucide-react';
-import { type DirectoryEmployee } from '../data/directory-data';
+import React, { useMemo } from 'react';
+import { ExternalLink, Mail, MapPin, MonitorSmartphone, QrCode } from 'lucide-react';
+import { TableauPreview } from '@egen/ui-kit/components/tableau/tableau-preview';
+import type { TableauPreviewItem } from '@egen/ui-kit/components/tableau/tableau-preview';
 import { playXboxSound } from '@egen/ui-kit/internal';
+import { type DirectoryEmployee } from '../data/directory-data';
 
 interface EmployeeListViewProps {
   employees: DirectoryEmployee[];
@@ -9,107 +11,152 @@ interface EmployeeListViewProps {
   onOpenQr: (emp: DirectoryEmployee, e: React.MouseEvent) => void;
 }
 
+const STATUS_DOT: Record<DirectoryEmployee['status'], string> = {
+  available: 'bg-success-500',
+  busy: 'bg-destructive',
+  meeting: 'bg-primary',
+  away: 'bg-warning-500',
+  offline: 'bg-muted-foreground',
+};
+
 export const EmployeeListView: React.FC<EmployeeListViewProps> = ({ employees, onSelect, onOpenQr }) => {
+  const employeeById = useMemo(() => new Map(employees.map((emp) => [emp.id, emp])), [employees]);
+
+  const items = useMemo<TableauPreviewItem[]>(
+    () =>
+      employees.map((emp) => ({
+        id: emp.id,
+        image: emp.avatar,
+        imageAlt: emp.fullName,
+        name: emp.fullName,
+        role: emp.role,
+        site: emp.site,
+        extension: emp.extension,
+        phone: emp.phone,
+        email: emp.email,
+      })),
+    [employees],
+  );
+
+  const openEmployee = (item: TableauPreviewItem) => {
+    const emp = employeeById.get(String(item.id));
+    if (!emp) return;
+    playXboxSound('select');
+    onSelect(emp);
+  };
+
   return (
-    <div className="w-full bg-muted-foreground/40 rounded-2xl border border-border shadow-xl overflow-hidden text-muted-foreground">
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-xs border-collapse">
-          <thead>
-            <tr className="bg-muted border-b border-border text-muted-foreground font-semibold uppercase tracking-wider text-[11px]">
-              <th className="py-3 px-4">Collaborateur</th>
-              <th className="py-3 px-4">Fonction / Titre</th>
-              <th className="py-3 px-4">Site (Location)</th>
-              <th className="py-3 px-4">Poste Fixe</th>
-              <th className="py-3 px-4">Téléphone Mobile</th>
-              <th className="py-3 px-4">Email</th>
-              <th className="py-3 px-3 text-center">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            {employees.map((emp) => (
-              <tr
-                key={emp.id}
-                onClick={() => {
-                  playXboxSound('select');
-                  onSelect(emp);
-                }}
-                className="hover:bg-accent transition-colors cursor-pointer group"
-              >
-                <td className="py-3 px-4">
-                  <div className="flex items-center gap-3">
-                    <div className="relative">
-                      <img
-                        src={emp.avatar}
-                        alt={emp.fullName}
-                        referrerPolicy="no-referrer"
-                        className="w-9 h-9 rounded-full object-cover ring-1 ring-border"
-                      />
-                      <span
-                        className={`absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border border-border ${
-                          emp.status === 'available'
-                            ? 'bg-success-500'
-                            : emp.status === 'busy'
-                              ? 'bg-destructive'
-                              : 'bg-warning-500'
-                        }`}
-                      />
-                    </div>
-                    <div>
-                      <div className="font-bold text-foreground group-hover:text-primary">{emp.fullName}</div>
-                      {emp.badge && (
-                        <span className="text-[9px] font-semibold text-warning-500 bg-warning-500/20 px-1.5 py-0.2 rounded-full border border-warning-500/25">
-                          {emp.badge}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </td>
-                <td className="py-3 px-4 text-muted-foreground font-medium">{emp.role}</td>
-                <td className="py-3 px-4 text-primary font-medium">
-                  <div className="flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-primary shrink-0" />
-                    <span>{emp.site}</span>
-                  </div>
-                </td>
-                <td className="py-3 px-4 font-mono text-muted-foreground font-semibold">{emp.extension}</td>
-                <td className="py-3 px-4 font-mono text-muted-foreground">{emp.phone}</td>
-                <td className="py-3 px-4">
-                  <a
-                    href={`mailto:${emp.email}`}
-                    onClick={(e) => e.stopPropagation()}
-                    className="text-primary hover:text-primary underline truncate max-w-[170px] inline-block"
+    <div className="w-full rounded-2xl border border-border shadow-xl overflow-hidden">
+      <TableauPreview
+        items={items}
+        layout="table"
+        onItemClick={openEmployee}
+        columns={[
+          {
+            key: 'name',
+            header: 'Collaborateur',
+            width: '22%',
+            render: (_value, item) => {
+              const emp = employeeById.get(String(item.id));
+              if (!emp) return item.name;
+              return (
+                <span className="flex items-center gap-3 normal-case">
+                  <span className="relative shrink-0">
+                    <img
+                      src={emp.avatar}
+                      alt={emp.fullName}
+                      referrerPolicy="no-referrer"
+                      className="w-8 h-8 rounded-full object-cover ring-1 ring-white/20"
+                    />
+                    <span
+                      className={`absolute bottom-0 right-0 w-2 h-2 rounded-full border border-neutral-900 ${STATUS_DOT[emp.status]}`}
+                    />
+                  </span>
+                  <span className="flex flex-col items-start gap-0.5">
+                    <span className="font-bold text-white">{emp.fullName}</span>
+                    {emp.badge && (
+                      <span className="text-[9px] font-semibold text-warning-500 bg-warning-500/20 px-1.5 py-0.5 rounded-full border border-warning-500/25">
+                        {emp.badge}
+                      </span>
+                    )}
+                  </span>
+                </span>
+              );
+            },
+          },
+          { key: 'role', header: 'Fonction / Titre', width: '20%' },
+          {
+            key: 'site',
+            header: 'Site',
+            width: '14%',
+            render: (value) => (
+              <span className="flex items-center gap-1.5 normal-case">
+                <MapPin className="w-3.5 h-3.5 shrink-0" />
+                <span>{value}</span>
+              </span>
+            ),
+          },
+          { key: 'extension', header: 'Poste fixe', width: '12%' },
+          {
+            key: 'phone',
+            header: 'Téléphone',
+            width: '14%',
+            render: (value) => (
+              <span className="flex items-center gap-1.5 normal-case">
+                <MonitorSmartphone className="w-3.5 h-3.5 shrink-0" />
+                <span>{value}</span>
+              </span>
+            ),
+          },
+          {
+            key: 'email',
+            header: 'Email',
+            width: '12%',
+            render: (value) => (
+              <span className="flex items-center gap-1.5 normal-case">
+                <Mail className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate max-w-[180px] inline-block">{value}</span>
+              </span>
+            ),
+          },
+          {
+            key: 'actions',
+            header: 'Actions',
+            width: '6%',
+            align: 'center',
+            render: (_value, item) => {
+              const emp = employeeById.get(String(item.id));
+              if (!emp) return null;
+              return (
+                <span className="flex items-center justify-center gap-1" onClick={(event) => event.stopPropagation()}>
+                  <button
+                    type="button"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      onOpenQr(emp, event);
+                    }}
+                    className="p-1 rounded text-white/60 hover:text-white hover:bg-white/10"
+                    title="vCard & QR Code"
                   >
-                    {emp.email}
-                  </a>
-                </td>
-                <td className="py-3 px-3 text-center">
-                  <div className="flex items-center justify-center gap-1">
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onOpenQr(emp, e);
-                      }}
-                      className="p-1 rounded text-muted-foreground hover:text-accent-foreground hover:bg-accent"
-                      title="vCard & QR Code"
-                    >
-                      <QrCode className="w-4 h-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onSelect(emp)}
-                      className="p-1 rounded text-muted-foreground hover:text-primary hover:bg-accent"
-                      title="Détails"
-                    >
-                      <ExternalLink className="w-4 h-4" />
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+                    <QrCode className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      onSelect(emp);
+                    }}
+                    className="p-1 rounded text-white/60 hover:text-white hover:bg-white/10"
+                    title="Détails"
+                  >
+                    <ExternalLink className="w-4 h-4" />
+                  </button>
+                </span>
+              );
+            },
+          },
+        ]}
+      />
     </div>
   );
 };

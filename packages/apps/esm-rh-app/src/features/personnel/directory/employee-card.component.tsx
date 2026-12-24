@@ -48,7 +48,7 @@ export const EmployeeCard: React.FC<EmployeeCardProps> = ({ employee, onSelect, 
         playXboxSound('select');
         onSelect(employee);
       }}
-      className="group relative flex flex-col justify-between bg-muted-foreground/45 hover:bg-muted-foreground/75 text-muted-foreground rounded-2xl border border-border hover:border-primary/25 shadow-xl hover:shadow-2xl transition-all duration-200 cursor-pointer overflow-hidden p-4"
+      className="group relative flex flex-col justify-between bg-background hover:bg-muted/50 text-muted-foreground rounded-2xl border border-current shadow-xl transition-all duration-200 cursor-pointer overflow-hidden p-4"
     >
       {/* Ligne Haute : Bouton QR Code vCard à gauche + Badge Spécial à droite */}
       <div className="flex items-start justify-between w-full mb-2">
@@ -108,7 +108,7 @@ export const EmployeeCard: React.FC<EmployeeCardProps> = ({ employee, onSelect, 
       </div>
 
       {/* Informations de contact détaillées (Poste fixe, Site/Location, Mobile, Email) */}
-      <div className="w-full space-y-1.5 text-xs text-muted-foreground mb-3 pt-2 border-t border-border">
+      <div className="w-full space-y-1.5 text-xs text-muted-foreground mb-3 pt-2 border-t border-current/15">
         {/* Poste interne fixe */}
         <div className="flex items-center justify-center gap-1.5 text-[11px]">
           <Phone className="w-3 h-3 text-muted-foreground shrink-0" />
@@ -135,7 +135,7 @@ export const EmployeeCard: React.FC<EmployeeCardProps> = ({ employee, onSelect, 
       </div>
 
       {/* Barre d'action basse : Outlook, Teams, Appel direct, Fiche */}
-      <div className="flex items-center justify-center gap-2 pt-2 border-t border-border">
+      <div className="flex items-center justify-center gap-2 pt-2 border-t border-current/15">
         {/* Bouton Outlook */}
         <button
           type="button"
@@ -147,7 +147,6 @@ export const EmployeeCard: React.FC<EmployeeCardProps> = ({ employee, onSelect, 
         </button>
 
         {/* Bouton Teams */}
-        
 
         {/* Bouton Appel direct */}
         <button

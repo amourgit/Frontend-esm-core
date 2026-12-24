@@ -1,5 +1,6 @@
-import React, { useEffect, useMemo, useSyncExternalStore } from 'react';
+import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@egen/ui-kit/components/ui/tabs';
 import { getRegionSystem, regionStyle, type RegionTreeNode } from '@egen-civitas/esm-framework/src/internal';
 import PersonDetailPage from '../../personnes/person-detail-page.component';
 import type { DirectoryEmployee } from '../data/directory-data';
@@ -119,10 +120,15 @@ function ficheRegionsDocument(t: Translate) {
         },
       },
       'rh.fiche.hero': { parent: 'rh.fiche.colonne-droite', order: 10, ...section(t('rhFicheRegionIdentity')) },
-      'rh.fiche.parcours': { parent: 'rh.fiche.colonne-droite', order: 20, ...section(t('rhFicheTabCareer')) },
-      'rh.fiche.conges': { parent: 'rh.fiche.colonne-droite', order: 30, ...section(t('navLeaves')) },
-      'rh.fiche.competences': { parent: 'rh.fiche.colonne-droite', order: 40, ...section(t('rhFicheTabSkills')) },
-      'rh.fiche.documents': { parent: 'rh.fiche.colonne-droite', order: 50, ...section(t('navDocuments')) },
+      'rh.fiche.informations': {
+        parent: 'rh.fiche.colonne-droite',
+        order: 20,
+        ...section(t('rhPersonnesInformation')),
+      },
+      'rh.fiche.relations': { parent: 'rh.fiche.colonne-droite', order: 30, ...section(t('rhPersonnesEmployments')) },
+      'rh.fiche.conges': { parent: 'rh.fiche.colonne-droite', order: 40, ...section(t('navLeaves')) },
+      'rh.fiche.competences': { parent: 'rh.fiche.colonne-droite', order: 50, ...section(t('rhFicheTabSkills')) },
+      'rh.fiche.documents': { parent: 'rh.fiche.colonne-droite', order: 60, ...section(t('navDocuments')) },
     },
   };
 }
@@ -153,12 +159,15 @@ export function FicheLayout({
   const state = useSyncExternalStore(system.store.subscribe, system.store.getState, system.store.getState);
   const tree = useMemo(() => system.resolve({}, state), [system, state]);
   const root = tree.index.get('region:rh.fiche');
+  const colonneDroiteRef = useRef<HTMLDivElement | null>(null);
+  const [activeTab, setActiveTab] = useState<string | null>(null);
 
   const content: Record<string, React.ReactNode> = {
     'rh.fiche.hero': <FicheHero employee={employee} onPrevEmployee={onPrevEmployee} onNextEmployee={onNextEmployee} />,
     'rh.fiche.synthese': <FicheSynthese employee={employee} />,
     'rh.fiche.raccourcis': <FicheRaccourcis />,
-    'rh.fiche.parcours': <PersonDetailPage embedded />,
+    'rh.fiche.informations': <PersonDetailPage embedded sections={{ information: true, employment: false }} />,
+    'rh.fiche.relations': <PersonDetailPage embedded sections={{ information: false, employment: true }} />,
     'rh.fiche.conges': <FicheCongesSection rows={records.conges} />,
     'rh.fiche.competences': <FicheCompetencesSection rows={records.competences} />,
     'rh.fiche.documents': <FicheDocumentsSection rows={records.documents} loading={records.documentsLoading} />,
@@ -172,6 +181,59 @@ export function FicheLayout({
   const renderNode = (node: RegionTreeNode): React.ReactNode => {
     const style = regionStyle(node.settings);
     const hidden = node.hidden === true;
+    // Colonne principale : le héros reste au-dessus, chaque autre section
+    // visible devient un onglet. La liste est sticky dans le panneau qui
+    // défile (`overflow: auto` sur cette région) : elle reste collée en haut
+    // pendant que le contenu de l'onglet défile en dessous.
+    if (node.id === 'rh.fiche.colonne-droite') {
+      const pinned = node.children.filter((child) => child.kind !== 'region' || child.id === 'rh.fiche.hero');
+      const tabs = node.children.filter(
+        (child) => child.kind === 'region' && child.id !== 'rh.fiche.hero' && child.hidden !== true,
+      );
+      const firstTab = tabs[0]?.id;
+      // Onglet actif contrôlé : si l'onglet choisi est masqué/réordonné dans
+      // l'éditeur de dispositions, on retombe sur le premier onglet visible.
+      const currentTab = tabs.some((tab) => tab.id === activeTab) ? (activeTab as string) : firstTab;
+      return (
+        <div
+          key={node.id}
+          ref={colonneDroiteRef}
+          data-region-id={node.id}
+          data-region-label={node.settings.name}
+          role="region"
+          aria-label={node.settings.name}
+          style={hidden ? { ...style, display: 'none' } : style}
+          aria-hidden={hidden || undefined}
+        >
+          {pinned.map((child) =>
+            child.kind === 'region' ? renderNode(child) : <div key={child.id} data-element-id={child.id} />,
+          )}
+          {firstTab ? (
+            <Tabs
+              className="rh-fiche-tabs"
+              value={currentTab}
+              onValueChange={(value) => {
+                setActiveTab(value);
+                if (colonneDroiteRef.current) colonneDroiteRef.current.scrollTop = 0;
+              }}
+            >
+              <TabsList backdrop="blur" sticky stickyOffset={0}>
+                {tabs.map((child) => (
+                  <TabsTrigger key={child.id} value={child.id}>
+                    {child.settings.name ?? child.id}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+              {tabs.map((child) => (
+                <TabsContent key={child.id} value={child.id} animation="fade">
+                  {renderNode(child)}
+                </TabsContent>
+              ))}
+            </Tabs>
+          ) : null}
+        </div>
+      );
+    }
     return (
       <div
         key={node.id}

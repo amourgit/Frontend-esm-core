@@ -6,3 +6,8 @@
 .rh-fiche-colonne-gauche::-webkit-scrollbar {
   display: none;
 }
+
+/* Panneaux d'onglets : évite le débordement horizontal dans la colonne. */
+.rh-fiche-tabs [data-slot='tabs-content'] {
+  min-width: 0;
+}
