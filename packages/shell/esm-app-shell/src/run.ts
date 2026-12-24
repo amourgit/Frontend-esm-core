@@ -1,7 +1,6 @@
 import { start } from 'single-spa';
 import './routing-events.js';
 import './events.js';
-import { getCsrfHeaders } from '@egen-civitas/esm-api';
 import { setupTheme } from '@egen-civitas/esm-theme';
 import { type CalendarIdentifier } from '@internationalized/date';
 import { type StyleguideConfigObject } from '@egen/ui-kit/internal';
@@ -16,7 +15,7 @@ import {
   setupImportMapOverrides,
   subscribePrecacheStaticDependencies,
 } from '@egen-civitas/esm-framework/src/internal';
-import { setAuthorizationProvider } from '@egen-civitas/esm-api';
+import { getCsrfHeaders, setAuthorizationProvider } from '@egen-civitas/esm-api';
 import { setupI18n } from './locale.js';
 import { firstRoutingEvent, waitForInitialInterface } from './initial-settle.js';
 import { setupCoreConfig } from './core-config.js';
