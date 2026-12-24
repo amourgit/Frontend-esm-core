@@ -3,7 +3,13 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { RuntimeConfigError, buildConfigUrls, loadRuntimeConfig, validateRuntimeConfig } from './runtime-config.mjs';
+import {
+  RuntimeConfigError,
+  buildConfigUrls,
+  loadRuntimeConfig,
+  usesBrowserOidc,
+  validateRuntimeConfig,
+} from './runtime-config.mjs';
 
 const tmp = mkdtempSync(join(tmpdir(), 'egen-rc-'));
 const write = (name, content) => {
@@ -151,4 +157,13 @@ test('serve-prod : un EGEN_CONFIG_FILE invalide empêche le démarrage (code 1, 
   });
   assert.equal(r.status, 1);
   assert.match(r.stderr, /doit être un objet/);
+});
+
+test('le script OIDC du navigateur n’est injecté que sans backend à session', () => {
+  const login = (type) => ({ '@egen/esm-login-app': { provider: { type } } });
+  assert.equal(usesBrowserOidc(null), true);
+  assert.equal(usesBrowserOidc({}), true);
+  assert.equal(usesBrowserOidc(login('oidc')), true);
+  assert.equal(usesBrowserOidc(login('oauth2')), false);
+  assert.equal(usesBrowserOidc(login('basic')), false);
 });

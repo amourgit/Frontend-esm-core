@@ -60,3 +60,12 @@ export function buildConfigUrls({ spa, hasFile, extra = '' }) {
     .filter(Boolean);
   return [...(hasFile ? [`${spa}/config.json`] : []), ...extras];
 }
+
+/**
+ * Faut-il injecter le script OIDC « côté navigateur » ? Il répond lui-même à `/session` : avec un backend à session
+ * (`provider.type: "oauth2"`), il masquerait le backend. Sans déclaration, comportement inchangé (injecté).
+ */
+export function usesBrowserOidc(config) {
+  const type = config?.['@egen/esm-login-app']?.provider?.type;
+  return type === undefined || type === 'oidc';
+}
