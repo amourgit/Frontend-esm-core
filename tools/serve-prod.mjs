@@ -29,7 +29,7 @@ import { basename, dirname, extname, join, normalize, resolve, sep } from 'node:
 import { fileURLToPath } from 'node:url';
 import { formatReport, loadExternalApps } from './external-apps.mjs';
 import { EMBED_APP_NAME, buildEmbedConfig } from './embed-apps.mjs';
-import { RuntimeConfigError, buildConfigUrls, loadRuntimeConfig } from './runtime-config.mjs';
+import { RuntimeConfigError, buildConfigUrls, loadRuntimeConfig, usesBrowserOidc } from './runtime-config.mjs';
 import { egenPath } from './egen-paths.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -219,9 +219,10 @@ process.on('SIGHUP', () => {
 // (`configUrls`). EGEN_CONFIG_URLS : URLs supplémentaires (séparées par des virgules). Sans ces variables,
 // `configUrls` reste vide, comme avant. Un fichier invalide empêche le démarrage (intégration à froid).
 let runtimeConfigJson = null;
+let runtimeConfig = null;
 if (env.EGEN_CONFIG_FILE) {
   try {
-    runtimeConfigJson = loadRuntimeConfig(resolve(ROOT, env.EGEN_CONFIG_FILE)).json;
+    ({ config: runtimeConfig, json: runtimeConfigJson } = loadRuntimeConfig(resolve(ROOT, env.EGEN_CONFIG_FILE)));
   } catch (e) {
     if (e instanceof RuntimeConfigError) {
       console.error(`[egen-prod] ${e.message}`);
@@ -241,8 +242,9 @@ const SHELL = env.EGEN_SHELL_DIR
 const BRAND = env.EGEN_BRAND_DIR ? resolve(ROOT, env.EGEN_BRAND_DIR) : null;
 // Bootstrap OIDC inline : doit s'exécuter AVANT le bundle shell pour que le
 // premier GET /session (setupApiModule → refetchCurrentUser) soit répondu
-// depuis les jetons sessionStorage au lieu de taper le backend. No-op sans
-// session OIDC persistée. Ne doit pas contenir la séquence "</script>".
+// depuis les jetons sessionStorage au lieu de taper le backend. Il intercepte
+// TOUJOURS /session : il n'est donc pas injecté quand la configuration déclare
+// un autre fournisseur (backend à session). Ne doit pas contenir "</script>".
 const oidcBootstrapJs = readFileSync(join(ROOT, 'tools', 'oidc-bootstrap.js'), 'utf8');
 // Toutes les langues déclarées (source unique, partagée avec l'app de connexion).
 const allowedLocales = JSON.parse(readFileSync(join(ROOT, 'tools', 'allowed-locales.json'), 'utf8'));
@@ -252,7 +254,7 @@ if (oidcBootstrapJs.includes('</script')) {
 }
 const indexHtml = readFileSync(join(SHELL, 'index.html'), 'utf8').replace(
   /<script>initializeSpa\([\s\S\n]*<\/script>/m,
-  `<script>window.egenAllowedLocales=${JSON.stringify(allowedLocales)};</script><script>${oidcBootstrapJs}</script><script>Object.assign(window, ${JSON.stringify(overrides)});initializeSpa({apiUrl:${JSON.stringify(API)},spaPath:${JSON.stringify(SPA)},env:"production",offline:${OFFLINE},serviceWorker:${SERVICE_WORKER && existsSync(join(SHELL, 'service-worker.js'))},configUrls:${JSON.stringify(CONFIG_URLS)}});</script>`,
+  `<script>window.egenAllowedLocales=${JSON.stringify(allowedLocales)};</script>${usesBrowserOidc(runtimeConfig) ? `<script>${oidcBootstrapJs}</script>` : ''}<script>Object.assign(window, ${JSON.stringify(overrides)});initializeSpa({apiUrl:${JSON.stringify(API)},spaPath:${JSON.stringify(SPA)},env:"production",offline:${OFFLINE},serviceWorker:${SERVICE_WORKER && existsSync(join(SHELL, 'service-worker.js'))},configUrls:${JSON.stringify(CONFIG_URLS)}});</script>`,
 );
 // ── Statique ────────────────────────────────────────────────────────────────
 const TYPES = {
