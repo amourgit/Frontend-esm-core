@@ -17,6 +17,7 @@ import { RhField } from '../../shared/rh-field.component';
 import { formatDate, formatFte } from '../../shared/format';
 import { RhPage } from '../../shared/rh-page.component';
 import { RhEmpty, RhError, RhLoading } from '../../shared/rh-page-state';
+import { useEmploymentLabel } from '../../shared/use-employment-label';
 
 interface PosteDetail {
   position: Position;
@@ -37,6 +38,7 @@ const ASSIGNMENT_KINDS = ['primary', 'secondary', 'interim'] as const;
 
 export default function PosteDetailPage() {
   const { t } = useTranslation();
+  const employmentLabel = useEmploymentLabel();
   const { id } = useParams<{ id: string }>();
   const ports = useRhPorts();
   const { mutate } = useSWRConfig();
@@ -85,11 +87,6 @@ export default function PosteDetailPage() {
 
   const refresh = () => mutate((key) => Array.isArray(key) && typeof key[0] === 'string' && key[0].startsWith('rh/'));
 
-  const employmentLabel = (employmentId: string) => {
-    const employment = data?.employments.items.find((item) => item.id === employmentId);
-    const person = employment ? data?.persons.items.find((item) => item.id === employment.personId) : undefined;
-    return person ? personDisplayName(person) : employmentId;
-  };
 
   const functionLabel = (functionId?: string) => {
     if (!functionId) return '—';

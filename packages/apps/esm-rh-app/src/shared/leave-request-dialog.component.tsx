@@ -9,6 +9,7 @@ import { personDisplayName } from '../domain/hr';
 import type { LeaveType } from '../domain/leave';
 import { useRhPorts } from './rh-data.context';
 import { RhField } from './rh-field.component';
+import { useEmploymentLabel } from './use-employment-label';
 
 interface LeaveRequestDialogProps {
   open: boolean;
@@ -26,6 +27,7 @@ interface DialogData {
 /** Dialogue « Demander un congé » — utilisé par Mon espace et Congés. */
 export function LeaveRequestDialog({ open, onOpenChange, defaultEmploymentId }: LeaveRequestDialogProps) {
   const { t } = useTranslation();
+  const employmentLabel = useEmploymentLabel();
   const ports = useRhPorts();
   const { mutate } = useSWRConfig();
   const [employmentId, setEmploymentId] = useState('');
@@ -115,7 +117,7 @@ export function LeaveRequestDialog({ open, onOpenChange, defaultEmploymentId }: 
                   <NativeSelectOption value="">{t('rhCommonChoose')}</NativeSelectOption>
                   {data?.employments.map((employment) => (
                     <NativeSelectOption key={employment.id} value={employment.id}>
-                      {personName(employment.personId)} — {employment.positionTitle ?? employment.contractType}
+                      {employmentLabel(employment.id)}
                     </NativeSelectOption>
                   ))}
                 </NativeSelect>

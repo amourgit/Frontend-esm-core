@@ -11,6 +11,7 @@ import { useRhAccess, useRhPorts, useRhRole } from '../../shared/rh-data.context
 import { formatDate } from '../../shared/format';
 import { RhPage } from '../../shared/rh-page.component';
 import { RhEmpty, RhError, RhForbidden, RhLoading } from '../../shared/rh-page-state';
+import { useEmploymentLabel } from '../../shared/use-employment-label';
 
 interface RecordsData {
   expenseClaims: ExpenseClaim[];
@@ -38,6 +39,7 @@ const TITLE_KEYS: Record<RecordsDomain, string> = {
 
 export default function RecordsPage({ domain }: { domain: RecordsDomain }) {
   const { t } = useTranslation();
+  const employmentLabel = useEmploymentLabel();
   const ports = useRhPorts();
   const access = useRhAccess();
   const role = useRhRole();
@@ -78,11 +80,6 @@ export default function RecordsPage({ domain }: { domain: RecordsDomain }) {
 
   const refresh = () => void mutate((key) => Array.isArray(key) && String(key[0]).startsWith('rh/'));
 
-  const employmentLabel = (employmentId: string) => {
-    const employment = data?.employments.find((item) => item.id === employmentId);
-    const person = employment ? data?.persons.find((p) => p.id === employment.personId) : undefined;
-    return person && employment ? personDisplayName(person) : employmentId;
-  };
   const personLabel = (personId: string) => {
     const person = data?.persons.find((item) => item.id === personId);
     return person ? personDisplayName(person) : personId;

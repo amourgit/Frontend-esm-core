@@ -13,6 +13,7 @@ import type { OvertimeRequest } from '../../domain/attendance';
 import { useRhAccess, useRhPorts, useRhRole } from '../../shared/rh-data.context';
 import { RhPage } from '../../shared/rh-page.component';
 import { RhEmpty, RhError, RhForbidden, RhLoading } from '../../shared/rh-page-state';
+import { useEmploymentLabel } from '../../shared/use-employment-label';
 
 interface RapportsData {
   employments: Employment[];
@@ -38,6 +39,7 @@ function Stat({ label, value }: { label: string; value: string | number }) {
 
 export default function RapportsPage() {
   const { t } = useTranslation();
+  const employmentLabel = useEmploymentLabel();
   const ports = useRhPorts();
   const access = useRhAccess();
   const role = useRhRole();
@@ -219,11 +221,6 @@ export default function RapportsPage() {
     setSimResult({ conflicts, occupancy });
   };
 
-  const employmentLabel = (employmentId: string) => {
-    const employment = data.employments.find((item) => item.id === employmentId);
-    const person = employment ? data.persons.find((p) => p.id === employment.personId) : undefined;
-    return person && employment ? personDisplayName(person) : employmentId;
-  };
 
   /** Export CSV de l'effectif (personnes + emplois) — téléchargement navigateur. */
   const exportEmploymentsCsv = () => {

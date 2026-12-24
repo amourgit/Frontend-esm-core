@@ -14,6 +14,7 @@ import { LeaveRequestDialog } from '../../shared/leave-request-dialog.component'
 import { RhPage } from '../../shared/rh-page.component';
 import { RhEmpty, RhError, RhForbidden, RhLoading } from '../../shared/rh-page-state';
 import { LeaveTypesSection } from './leave-types-section.component';
+import { useEmploymentLabel } from '../../shared/use-employment-label';
 
 interface CongesData {
   requests: { items: LeaveRequest[]; total: number };
@@ -29,6 +30,7 @@ const STATUSES: LeaveRequestStatus[] = ['PENDING', 'APPROVED', 'REJECTED', 'CANC
 
 export default function CongesPage() {
   const { t } = useTranslation();
+  const employmentLabel = useEmploymentLabel();
   const ports = useRhPorts();
   const access = useRhAccess();
   const role = useRhRole();
@@ -77,10 +79,6 @@ export default function CongesPage() {
   const personName = (personId: string) => {
     const person = data?.persons.items.find((item) => item.id === personId);
     return person ? personDisplayName(person) : personId;
-  };
-  const employmentLabel = (employmentId: string) => {
-    const employment = data?.employments.items.find((item) => item.id === employmentId);
-    return employment ? `${personName(employment.personId)} — ${employment.positionTitle ?? employment.contractType}` : employmentId;
   };
   const leaveTypeLabel = (leaveTypeId: string) => {
     const leaveType = data?.leaveTypes.items.find((item) => item.id === leaveTypeId);

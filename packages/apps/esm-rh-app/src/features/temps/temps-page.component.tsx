@@ -14,6 +14,7 @@ import { RhField } from '../../shared/rh-field.component';
 import { formatDate } from '../../shared/format';
 import { RhPage } from '../../shared/rh-page.component';
 import { RhEmpty, RhError, RhForbidden, RhLoading } from '../../shared/rh-page-state';
+import { useEmploymentLabel } from '../../shared/use-employment-label';
 
 interface TempsData {
   employments: Employment[];
@@ -59,6 +60,7 @@ const ATTENDANCE_VARIANT: Record<AttendanceRecord['status'], 'secondary' | 'outl
 
 export default function TempsPage() {
   const { t } = useTranslation();
+  const employmentLabel = useEmploymentLabel();
   const ports = useRhPorts();
   const access = useRhAccess();
   const role = useRhRole();
@@ -118,10 +120,6 @@ export default function TempsPage() {
   const personName = (personId: string) => {
     const person = data?.persons.find((item) => item.id === personId);
     return person ? personDisplayName(person) : personId;
-  };
-  const employmentLabel = (employmentId: string) => {
-    const employment = data?.employments.find((item) => item.id === employmentId);
-    return employment ? `${personName(employment.personId)} — ${employment.positionTitle ?? employment.contractType}` : employmentId;
   };
   const shiftName = (shiftTypeId?: string) => {
     const shift = data?.shiftTypes.find((item) => item.id === shiftTypeId);

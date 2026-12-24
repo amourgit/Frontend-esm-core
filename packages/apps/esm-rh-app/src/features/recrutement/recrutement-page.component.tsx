@@ -13,6 +13,7 @@ import { RhField } from '../../shared/rh-field.component';
 import { formatDate } from '../../shared/format';
 import { RhPage } from '../../shared/rh-page.component';
 import { RhEmpty, RhError, RhForbidden, RhLoading } from '../../shared/rh-page-state';
+import { useEmploymentLabel } from '../../shared/use-employment-label';
 
 interface RecrutementData {
   openings: JobOpening[];
@@ -32,6 +33,7 @@ const NEXT_STAGE: Partial<Record<ApplicationStage, ApplicationStage>> = {
 
 export default function RecrutementPage() {
   const { t } = useTranslation();
+  const employmentLabel = useEmploymentLabel();
   const ports = useRhPorts();
   const access = useRhAccess();
   const role = useRhRole();
@@ -83,11 +85,6 @@ export default function RecrutementPage() {
     return dim ? `${dim.code} — ${dim.name}` : id;
   };
 
-  const employmentLabel = (employmentId: string) => {
-    const employment = data?.employments.find((item) => item.id === employmentId);
-    const person = employment ? data?.persons.find((p) => p.id === employment.personId) : undefined;
-    return person && employment ? `${personDisplayName(person)} — ${employment.positionTitle ?? employment.contractType}` : employmentId;
-  };
 
   const run = async (action: () => Promise<unknown>, close?: () => void) => {
     setError(null);

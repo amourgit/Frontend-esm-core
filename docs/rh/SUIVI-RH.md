@@ -26,6 +26,10 @@
 - `esm-annuaire-app` supprimée (avec sa section de la page d'accueil du Core).
 - Non testé : rendu navigateur, mobile, lecteur d'écran.
 
+## Fonctionnel (voir `PLAN-FONCTIONNEL.md`)
+
+- Étape 1 faite : libellé « personne — affectation » sur les écrans, « Relation de travail » au lieu d'« Emploi » pour le contrat.
+
 ## Lot 5 — Performance & talents
 
 Statut : **implémenté**. §8 : évaluation et objectifs rattachés à une

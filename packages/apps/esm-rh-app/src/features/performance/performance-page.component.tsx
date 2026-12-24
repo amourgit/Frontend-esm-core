@@ -12,6 +12,7 @@ import { useRhAccess, useRhPorts, useRhRole } from '../../shared/rh-data.context
 import { RhField } from '../../shared/rh-field.component';
 import { RhPage } from '../../shared/rh-page.component';
 import { RhEmpty, RhError, RhForbidden, RhLoading } from '../../shared/rh-page-state';
+import { useEmploymentLabel } from '../../shared/use-employment-label';
 
 interface PerformanceData {
   cycles: ReviewCycle[];
@@ -25,6 +26,7 @@ interface PerformanceData {
 
 export default function PerformancePage() {
   const { t } = useTranslation();
+  const employmentLabel = useEmploymentLabel();
   const ports = useRhPorts();
   const access = useRhAccess();
   const role = useRhRole();
@@ -64,11 +66,6 @@ export default function PerformancePage() {
 
   const refresh = () => void mutate((key) => Array.isArray(key) && String(key[0]).startsWith('rh/'));
 
-  const employmentLabel = (employmentId: string) => {
-    const employment = data?.employments.find((item) => item.id === employmentId);
-    const person = employment ? data?.persons.find((p) => p.id === employment.personId) : undefined;
-    return person && employment ? `${personDisplayName(person)} — ${employment.positionTitle ?? employment.contractType}` : employmentId;
-  };
   const personLabel = (personId: string) => {
     const person = data?.persons.find((item) => item.id === personId);
     return person ? personDisplayName(person) : personId;
