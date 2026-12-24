@@ -498,5 +498,9 @@
   "rhJourneyName": "Nom du modèle",
   "rhJourneyOffset": "Jours par rapport à la date de référence",
   "rhJourneyAddTask": "Ajouter une tâche",
-  "rhJourneyCreate": "Créer le modèle"
+  "rhJourneyCreate": "Créer le modèle",
+  "navJourneys": "Parcours",
+  "navJourneysDesc": "Arrivées, mobilités et départs",
+  "navSettings": "Réglages",
+  "navSettingsDesc": "Règles et listes de l’organisation"
 }

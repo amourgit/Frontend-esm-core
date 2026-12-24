@@ -1,7 +1,6 @@
 import { formatDate } from '../../shared/format';
 import { buildInbox, type InboxItem, type InboxKind } from './build-inbox';
 import { StepHint } from '../../shared/step-hint.component';
-import { ApprovalCircuitsSection } from './approval-circuits-section.component';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import useSWR, { useSWRConfig } from 'swr';
@@ -218,7 +217,6 @@ export default function ValidationsPage() {
           </form>
         </DialogContent>
       </Dialog>
-      {access.can('administer', 'conges') ? <ApprovalCircuitsSection /> : null}
     </RhPage>
   );
 }

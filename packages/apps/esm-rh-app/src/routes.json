@@ -293,6 +293,28 @@
       }
     },
     {
+      "name": "rh-nav-parcours",
+      "slot": "topbar-nav-slot",
+      "component": "navEntry",
+      "online": true,
+      "offline": false,
+      "order": 551,
+      "meta": {
+        "section": "rh",
+        "sectionLabel": "Ressources Humaines",
+        "sectionLabelKey": "navRh",
+        "group": "gestion",
+        "groupLabel": "Gestion RH",
+        "groupLabelKey": "navGroupGestion",
+        "label": "Parcours",
+        "labelKey": "navJourneys",
+        "description": "Arrivées, mobilités et départs",
+        "descriptionKey": "navJourneysDesc",
+        "icon": "UserPlus",
+        "route": "rh/parcours"
+      }
+    },
+    {
       "name": "rh-nav-performance",
       "slot": "topbar-nav-slot",
       "component": "navEntry",
@@ -378,6 +400,28 @@
         "descriptionKey": "navRelationsDesc",
         "icon": "Group",
         "route": "rh/relations"
+      }
+    },
+    {
+      "name": "rh-nav-reglages",
+      "slot": "topbar-nav-slot",
+      "component": "navEntry",
+      "online": true,
+      "offline": false,
+      "order": 575,
+      "meta": {
+        "section": "rh",
+        "sectionLabel": "Ressources Humaines",
+        "sectionLabelKey": "navRh",
+        "group": "gestion",
+        "groupLabel": "Gestion RH",
+        "groupLabelKey": "navGroupGestion",
+        "label": "Réglages",
+        "labelKey": "navSettings",
+        "description": "Règles et listes de l’organisation",
+        "descriptionKey": "navSettingsDesc",
+        "icon": "Wallet",
+        "route": "rh/reglages"
       }
     },
     {

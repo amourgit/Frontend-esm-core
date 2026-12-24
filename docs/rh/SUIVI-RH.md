@@ -33,6 +33,7 @@
 - Étape 3 (partielle) : portée du solde et jours de repos réglables à la création et à la modification d’un type. Report plafonné, attribution des droits sur la page Congés ; corrigé : un solde ne compte plus que les congés de sa période. Périodes chevauchantes refusées, attribution groupée, champs vidés effacés. Acquisition mensuelle au choix par type ; plus de droit gabonais imposé à l’embauche.
 - Étape 4 (partielle) : types de contrat paramétrables sur la page Relations de travail ; motifs de départ, catégories de documents et de dossiers aussi ; contrôle du contrat à l’embauche et libellés affichés.
 - Étape 5 : modèles de parcours, application manuelle ou automatique (arrivée, départ).
+- Étape 7 (partielle) : pages « Réglages » et « Parcours ».
 
 ## Lot 5 — Performance & talents
 

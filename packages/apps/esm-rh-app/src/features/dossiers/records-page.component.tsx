@@ -1,5 +1,4 @@
 import { ReferenceName, ReferenceOptions } from '../../shared/references';
-import { ReferenceSection } from '../../shared/reference-section.component';
 import { StepHint } from '../../shared/step-hint.component';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -379,12 +378,6 @@ export default function RecordsPage({ domain }: { domain: RecordsDomain }) {
       ) : null}
 
       {error ? <p className="text-sm text-destructive">{error}</p> : null}
-      {access.can('administer', 'rh') && domain === 'documents' ? (
-        <ReferenceSection list="documentKind" title={t('rhRefDocumentKinds')} />
-      ) : null}
-      {access.can('administer', 'rh') && domain === 'relations' ? (
-        <ReferenceSection list="caseKind" title={t('rhRefCaseKinds')} />
-      ) : null}
     </RhPage>
   );
 }

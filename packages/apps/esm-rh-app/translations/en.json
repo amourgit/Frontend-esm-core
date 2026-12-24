@@ -498,5 +498,9 @@
   "rhJourneyName": "Template name",
   "rhJourneyOffset": "Days from the reference date",
   "rhJourneyAddTask": "Add task",
-  "rhJourneyCreate": "Create template"
+  "rhJourneyCreate": "Create template",
+  "navJourneys": "Journeys",
+  "navJourneysDesc": "Arrivals, moves and departures",
+  "navSettings": "Settings",
+  "navSettingsDesc": "Organisation rules and lists"
 }

@@ -19,6 +19,8 @@ const EquipePage = React.lazy(() => import('./features/equipe/equipe-page.compon
 const TempsPage = React.lazy(() => import('./features/temps/temps-page.component'));
 const RecrutementPage = React.lazy(() => import('./features/recrutement/recrutement-page.component'));
 const PerformancePage = React.lazy(() => import('./features/performance/performance-page.component'));
+const ParcoursPage = React.lazy(() => import('./features/parcours/parcours-page.component'));
+const ReglagesPage = React.lazy(() => import('./features/reglages/reglages-page.component'));
 const RecordsPage = React.lazy(() => import('./features/dossiers/records-page.component'));
 const RapportsPage = React.lazy(() => import('./features/rapports/rapports-page.component'));
 
@@ -52,6 +54,8 @@ const Root: React.FC = () => (
           <Route path="rh/temps" element={<TempsPage />} />
           <Route path="rh/recrutement" element={<RecrutementPage />} />
           <Route path="rh/performance" element={<PerformancePage />} />
+          <Route path="rh/parcours" element={<ParcoursPage />} />
+          <Route path="rh/reglages" element={<ReglagesPage />} />
           <Route path="rh/frais" element={<RecordsPage key="frais" domain="frais" />} />
           <Route path="rh/documents" element={<RecordsPage key="documents" domain="documents" />} />
           <Route path="rh/relations" element={<RecordsPage key="relations" domain="relations" />} />

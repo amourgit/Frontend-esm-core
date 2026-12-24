@@ -23,4 +23,4 @@ Aujourd'hui : droits et demandes portés par la relation de travail, qui survit 
 | 4 | Types de contrat, statuts, motifs : référentiels paramétrables | types de contrat, motifs de départ, catégories de documents et de dossiers faits ; statuts à faire |
 | 5 | Parcours d'arrivée, mutation et départ à partir de modèles | modèles faits (arrivée et départ automatiques) ; mobilité automatique à faire |
 | 6 | Avenants, essai, formations, succession (`deep-research-report.md`) | à faire |
-| 7 | Navigation par tâche (personne, demandes à traiter, réglages) | à faire |
+| 7 | Navigation par tâche (personne, demandes à traiter, réglages) | pages Réglages et Parcours faites ; accès à la demande depuis la personne à faire |

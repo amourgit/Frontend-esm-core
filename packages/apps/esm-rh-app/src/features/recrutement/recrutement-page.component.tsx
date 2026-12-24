@@ -1,4 +1,3 @@
-import { JourneyTemplatesSection } from './journey-templates-section.component';
 import { ContractTypeOptions } from '../../shared/contract-types';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -20,7 +19,6 @@ import { useEmploymentLabel } from '../../shared/use-employment-label';
 interface RecrutementData {
   openings: JobOpening[];
   applications: JobApplication[];
-  journeyTasks: JourneyTask[];
   employments: Employment[];
   persons: Person[];
   dimensions: { id: string; code: string; name: string }[];
@@ -45,17 +43,15 @@ export default function RecrutementPage() {
   const [appForm, setAppForm] = useState({ firstName: '', lastName: '', email: '', phone: '' });
   const [hireForm, setHireForm] = useState({ applicationId: '', legalEmployerDimensionId: '', contractType: 'CDI' as Employment['contractType'], startDate: '', weeklyHours: '40' });
   const [hireOpen, setHireOpen] = useState(false);
-  const [taskForm, setTaskForm] = useState({ employmentId: '', kind: 'ONBOARDING' as JourneyTask['kind'], title: '', dueDate: '' });
   const [error, setError] = useState<string | null>(null);
   const allowed = access.can('view', 'talents') || access.can('view', 'rh');
 
   const { data, error: loadError, isLoading } = useSWR<RecrutementData>(
     allowed ? ['rh/recrutement', role] : null,
     async () => {
-      const [openings, applications, journeyTasks, employments, persons, snapshot] = await Promise.all([
+      const [openings, applications, employments, persons, snapshot] = await Promise.all([
         ports.repositories.openings.list({ page: 1, pageSize: 200 }),
         ports.repositories.applications.list({ page: 1, pageSize: 500 }),
-        ports.repositories.journeyTasks.list({ page: 1, pageSize: 500 }),
         ports.repositories.employments.list({ page: 1, pageSize: 500 }),
         ports.repositories.persons.list({ page: 1, pageSize: 500 }),
         ports.repositories.dimensions.snapshot(),
@@ -71,7 +67,6 @@ export default function RecrutementPage() {
       return {
         openings: openings.items,
         applications: applications.items,
-        journeyTasks: journeyTasks.items,
         employments: employments.items,
         persons: persons.items,
         dimensions,
@@ -236,64 +231,6 @@ export default function RecrutementPage() {
         {error ? <p className="mt-3 text-sm text-destructive">{error}</p> : null}
       </Section>
 
-      <Section
-        title={t('rhParcoursTasks')}
-        count={data.journeyTasks.length}
-        actions={
-          <div className="flex gap-2">
-            <NativeSelect value={taskForm.employmentId} onChange={(e) => setTaskForm({ ...taskForm, employmentId: e.target.value })} aria-label={t('rhLeaveRequestEmployment')} wrapperClassName="w-64">
-              <NativeSelectOption value="">{t('rhLeaveRequestEmployment')}</NativeSelectOption>
-              {data.employments.map((employment) => (
-                <NativeSelectOption key={employment.id} value={employment.id}>{employmentLabel(employment.id)}</NativeSelectOption>
-              ))}
-            </NativeSelect>
-            <NativeSelect value={taskForm.kind} onChange={(e) => setTaskForm({ ...taskForm, kind: e.target.value as JourneyTask['kind'] })} aria-label={t('rhParcoursKind')} wrapperClassName="w-40">
-              <NativeSelectOption value="ONBOARDING">{t('rhParcoursOnboarding')}</NativeSelectOption>
-              <NativeSelectOption value="MOBILITY">{t('rhParcoursMobility')}</NativeSelectOption>
-              <NativeSelectOption value="OFFBOARDING">{t('rhParcoursOffboarding')}</NativeSelectOption>
-            </NativeSelect>
-            <Input placeholder={t('rhParcoursTaskTitle')} value={taskForm.title} onChange={(e) => setTaskForm({ ...taskForm, title: e.target.value })} className="w-56" />
-            <Input type="date" value={taskForm.dueDate} onChange={(e) => setTaskForm({ ...taskForm, dueDate: e.target.value })} aria-label={t('rhCommonEndDate')} className="w-40" />
-            <Button type="button" size="sm" onClick={() => void run(() => ports.commands.createJourneyTask({
-              employmentId: taskForm.employmentId, kind: taskForm.kind, title: taskForm.title,
-              dueDate: taskForm.dueDate || undefined,
-            }), () => setTaskForm({ ...taskForm, title: '', dueDate: '' }))}>{t('rhCommonSave')}</Button>
-          </div>
-        }
-      >
-        {data.journeyTasks.length === 0 ? <RhEmpty title={t('rhCommonEmpty')} /> : (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('rhParcoursKind')}</TableHead>
-                <TableHead>{t('rhParcoursTaskTitle')}</TableHead>
-                <TableHead>{t('rhLeaveRequestEmployment')}</TableHead>
-                <TableHead>{t('rhCommonEndDate')}</TableHead>
-                <TableHead>{t('rhCommonStatus')}</TableHead>
-                <TableHead>{t('rhCommonActions')}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {data.journeyTasks.map((task) => (
-                <TableRow key={task.id}>
-                  <TableCell><Badge variant="outline">{task.kind}</Badge></TableCell>
-                  <TableCell>{task.title}</TableCell>
-                  <TableCell>{employmentLabel(task.employmentId)}</TableCell>
-                  <TableCell>{task.dueDate ? formatDate(task.dueDate) : '—'}</TableCell>
-                  <TableCell><Badge variant={task.status === 'DONE' ? 'secondary' : 'outline'}>{task.status}</Badge></TableCell>
-                  <TableCell>
-                    {task.status === 'TODO' ? (
-                      <Button type="button" size="sm" variant="outline" onClick={() => void run(() => ports.commands.updateJourneyTask({ taskId: task.id, status: 'DONE' }))}>
-                        {t('rhParcoursDone')}
-                      </Button>
-                    ) : null}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        )}
-      </Section>
 
       <Dialog open={hireOpen} onOpenChange={setHireOpen}>
         <DialogContent className="sm:max-w-lg">
@@ -337,9 +274,6 @@ export default function RecrutementPage() {
           </form>
         </DialogContent>
       </Dialog>
-      {access.can('administer', 'rh') ? (
-        <JourneyTemplatesSection employmentIds={data.employments.filter((e) => e.status !== 'TERMINATED').map((e) => e.id)} />
-      ) : null}
     </RhPage>
   );
 }

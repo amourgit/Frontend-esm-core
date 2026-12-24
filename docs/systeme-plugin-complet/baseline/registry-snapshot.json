@@ -3,7 +3,7 @@
   "totals": {
     "apps": 28,
     "pages": 18,
-    "extensions": 99,
+    "extensions": 101,
     "modals": 3,
     "slots": 20
   },
@@ -1500,6 +1500,28 @@
           }
         },
         {
+          "name": "rh-nav-parcours",
+          "slot": "topbar-nav-slot",
+          "component": "navEntry",
+          "order": 551,
+          "online": true,
+          "offline": false,
+          "meta": {
+            "section": "rh",
+            "sectionLabel": "Ressources Humaines",
+            "sectionLabelKey": "navRh",
+            "group": "gestion",
+            "groupLabel": "Gestion RH",
+            "groupLabelKey": "navGroupGestion",
+            "label": "Parcours",
+            "labelKey": "navJourneys",
+            "description": "Arrivées, mobilités et départs",
+            "descriptionKey": "navJourneysDesc",
+            "icon": "UserPlus",
+            "route": "rh/parcours"
+          }
+        },
+        {
           "name": "rh-nav-performance",
           "slot": "topbar-nav-slot",
           "component": "navEntry",
@@ -1585,6 +1607,28 @@
             "descriptionKey": "navRelationsDesc",
             "icon": "Group",
             "route": "rh/relations"
+          }
+        },
+        {
+          "name": "rh-nav-reglages",
+          "slot": "topbar-nav-slot",
+          "component": "navEntry",
+          "order": 575,
+          "online": true,
+          "offline": false,
+          "meta": {
+            "section": "rh",
+            "sectionLabel": "Ressources Humaines",
+            "sectionLabelKey": "navRh",
+            "group": "gestion",
+            "groupLabel": "Gestion RH",
+            "groupLabelKey": "navGroupGestion",
+            "label": "Réglages",
+            "labelKey": "navSettings",
+            "description": "Règles et listes de l’organisation",
+            "descriptionKey": "navSettingsDesc",
+            "icon": "Wallet",
+            "route": "rh/reglages"
           }
         },
         {

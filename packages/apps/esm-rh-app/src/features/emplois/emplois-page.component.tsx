@@ -1,6 +1,4 @@
-import { ReferenceSection } from '../../shared/reference-section.component';
 import { ContractTypeName } from '../../shared/contract-types';
-import { ContractTypesSection } from './contract-types-section.component';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import useSWR, { useSWRConfig } from 'swr';
@@ -116,10 +114,6 @@ export default function EmploisPage() {
           </Table>
         )}
       </Section>
-      {access.can('administer', 'rh') ? <ContractTypesSection /> : null}
-      {access.can('administer', 'rh') ? (
-        <ReferenceSection list="departureReason" title={t('rhRefDepartureReasons')} />
-      ) : null}
     </RhPage>
   );
 }
