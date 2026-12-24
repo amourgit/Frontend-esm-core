@@ -34,6 +34,7 @@
 - Étape 4 (partielle) : types de contrat paramétrables sur la page Relations de travail ; motifs de départ, catégories de documents et de dossiers aussi ; contrôle du contrat à l’embauche et libellés affichés.
 - Étape 5 : modèles de parcours, application manuelle ou automatique (arrivée, départ).
 - Étape 7 (partielle) : pages « Réglages » et « Parcours ».
+- Fiche : onglet Actions (congé, droits, parcours). Navigation : « Mon travail » en tête (voir `NAVIGATION.md`).
 
 ## Lot 5 — Performance & talents
 

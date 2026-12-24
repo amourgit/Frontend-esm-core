@@ -29,6 +29,48 @@
         "section": "rh",
         "navTree": [
           {
+            "key": "travail",
+            "label": "Mon travail",
+            "labelKey": "navGroupWork",
+            "description": "Ce qui attend une décision et la vue d’ensemble",
+            "descriptionKey": "navGroupWorkDesc",
+            "tone": "light-dark(oklch(0.60 0.17 359), oklch(0.73 0.14 359))",
+            "children": [
+              {
+                "key": "accueil",
+                "label": "Vue d’ensemble",
+                "labelKey": "navSubVueEnsemble",
+                "children": [
+                  {
+                    "key": "accueil",
+                    "label": "Accueil",
+                    "labelKey": "navHome",
+                    "route": "rh",
+                    "icon": "House",
+                    "description": "Synthèse de l'activité RH et compteurs",
+                    "descriptionKey": "navHomeDesc"
+                  }
+                ]
+              },
+              {
+                "key": "workflows",
+                "label": "Workflows & validations",
+                "labelKey": "navSubWorkflows",
+                "children": [
+                  {
+                    "key": "validations",
+                    "label": "Validations",
+                    "labelKey": "navValidations",
+                    "route": "rh/validations",
+                    "icon": "FileCheck",
+                    "description": "File de traitement transverse : demandes à décider",
+                    "descriptionKey": "navValidationsDesc"
+                  }
+                ]
+              }
+            ]
+          },
+          {
             "key": "personnel",
             "label": "Gestion du personnel",
             "labelKey": "navGroupPersonnel",
@@ -286,22 +328,6 @@
             "descriptionKey": "navGroupPilotageDesc",
             "children": [
               {
-                "key": "accueil",
-                "label": "Vue d’ensemble",
-                "labelKey": "navSubVueEnsemble",
-                "children": [
-                  {
-                    "key": "accueil",
-                    "label": "Accueil",
-                    "labelKey": "navHome",
-                    "route": "rh",
-                    "icon": "House",
-                    "description": "Synthèse de l'activité RH et compteurs",
-                    "descriptionKey": "navHomeDesc"
-                  }
-                ]
-              },
-              {
                 "key": "indicateurs",
                 "label": "Indicateurs & simulation",
                 "labelKey": "navSubIndicateurs",
@@ -319,6 +345,30 @@
               }
             ],
             "tone": "light-dark(oklch(0.60 0.17 359), oklch(0.73 0.14 359))"
+          },
+          {
+            "key": "parametrage-rh",
+            "label": "Paramétrage",
+            "labelKey": "navGroupSettings",
+            "children": [
+              {
+                "key": "parametrage",
+                "label": "Paramétrage",
+                "labelKey": "navSubParametrage",
+                "children": [
+                  {
+                    "key": "reglages",
+                    "label": "Paramétrage",
+                    "labelKey": "navSettings",
+                    "route": "rh/reglages",
+                    "icon": "Settings",
+                    "description": "Paramétrage global : circuits, types de congé et de contrat",
+                    "descriptionKey": "navSettingsDesc"
+                  }
+                ]
+              }
+            ],
+            "tone": "light-dark(oklch(0.60 0.17 93), oklch(0.73 0.14 93))"
           },
           {
             "key": "espaces",
@@ -361,50 +411,58 @@
               }
             ],
             "tone": "light-dark(oklch(0.60 0.17 46), oklch(0.73 0.14 46))"
-          },
-          {
-            "key": "transversal",
-            "label": "Services transversaux",
-            "labelKey": "navGroupTransversal",
-            "description": "Les mécanismes communs aux domaines RH",
-            "descriptionKey": "navGroupTransversalDesc",
-            "children": [
-              {
-                "key": "workflows",
-                "label": "Workflows & validations",
-                "labelKey": "navSubWorkflows",
-                "children": [
-                  {
-                    "key": "validations",
-                    "label": "Validations",
-                    "labelKey": "navValidations",
-                    "route": "rh/validations",
-                    "icon": "FileCheck",
-                    "description": "File de traitement transverse : demandes à décider",
-                    "descriptionKey": "navValidationsDesc"
-                  }
-                ]
-              },
-              {
-                "key": "parametrage",
-                "label": "Paramétrage",
-                "labelKey": "navSubParametrage",
-                "children": [
-                  {
-                    "key": "reglages",
-                    "label": "Paramétrage",
-                    "labelKey": "navSettings",
-                    "route": "rh/reglages",
-                    "icon": "Settings",
-                    "description": "Paramétrage global : circuits, types de congé et de contrat",
-                    "descriptionKey": "navSettingsDesc"
-                  }
-                ]
-              }
-            ],
-            "tone": "light-dark(oklch(0.60 0.17 93), oklch(0.73 0.14 93))"
           }
         ]
+      }
+    },
+    {
+      "name": "rh-nav-accueil",
+      "slot": "topbar-nav-slot",
+      "component": "navEntry",
+      "online": true,
+      "offline": false,
+      "order": 10,
+      "meta": {
+        "section": "rh",
+        "sectionLabel": "Ressources Humaines",
+        "sectionLabelKey": "navRh",
+        "group": "travail",
+        "groupLabel": "Mon travail",
+        "groupLabelKey": "navGroupWork",
+        "label": "Accueil",
+        "labelKey": "navHome",
+        "description": "Synthèse de l'activité RH et compteurs",
+        "descriptionKey": "navHomeDesc",
+        "icon": "House",
+        "route": "rh",
+        "subgroup": "accueil",
+        "subgroupLabel": "Vue d’ensemble",
+        "subgroupLabelKey": "navSubVueEnsemble"
+      }
+    },
+    {
+      "name": "rh-nav-validations",
+      "slot": "topbar-nav-slot",
+      "component": "navEntry",
+      "online": true,
+      "offline": false,
+      "order": 20,
+      "meta": {
+        "section": "rh",
+        "sectionLabel": "Ressources Humaines",
+        "sectionLabelKey": "navRh",
+        "group": "travail",
+        "groupLabel": "Mon travail",
+        "groupLabelKey": "navGroupWork",
+        "label": "Validations",
+        "labelKey": "navValidations",
+        "description": "File de traitement transverse : demandes à décider",
+        "descriptionKey": "navValidationsDesc",
+        "icon": "FileCheck",
+        "route": "rh/validations",
+        "subgroup": "workflows",
+        "subgroupLabel": "Workflows & validations",
+        "subgroupLabelKey": "navSubWorkflows"
       }
     },
     {
@@ -724,31 +782,6 @@
       }
     },
     {
-      "name": "rh-nav-accueil",
-      "slot": "topbar-nav-slot",
-      "component": "navEntry",
-      "online": true,
-      "offline": false,
-      "order": 800,
-      "meta": {
-        "section": "rh",
-        "sectionLabel": "Ressources Humaines",
-        "sectionLabelKey": "navRh",
-        "group": "pilotage",
-        "groupLabel": "Pilotage & analyse RH",
-        "groupLabelKey": "navGroupPilotage",
-        "label": "Accueil",
-        "labelKey": "navHome",
-        "description": "Synthèse de l'activité RH et compteurs",
-        "descriptionKey": "navHomeDesc",
-        "icon": "House",
-        "route": "rh",
-        "subgroup": "accueil",
-        "subgroupLabel": "Vue d’ensemble",
-        "subgroupLabelKey": "navSubVueEnsemble"
-      }
-    },
-    {
       "name": "rh-nav-rapports",
       "slot": "topbar-nav-slot",
       "component": "navEntry",
@@ -771,6 +804,31 @@
         "subgroup": "indicateurs",
         "subgroupLabel": "Indicateurs & simulation",
         "subgroupLabelKey": "navSubIndicateurs"
+      }
+    },
+    {
+      "name": "rh-nav-reglages",
+      "slot": "topbar-nav-slot",
+      "component": "navEntry",
+      "online": true,
+      "offline": false,
+      "order": 850,
+      "meta": {
+        "section": "rh",
+        "sectionLabel": "Ressources Humaines",
+        "sectionLabelKey": "navRh",
+        "group": "parametrage-rh",
+        "groupLabel": "Paramétrage",
+        "groupLabelKey": "navGroupSettings",
+        "label": "Paramétrage",
+        "labelKey": "navSettings",
+        "description": "Paramétrage global : circuits, types de congé et de contrat",
+        "descriptionKey": "navSettingsDesc",
+        "icon": "Settings",
+        "route": "rh/reglages",
+        "subgroup": "parametrage",
+        "subgroupLabel": "Paramétrage",
+        "subgroupLabelKey": "navSubParametrage"
       }
     },
     {
@@ -821,56 +879,6 @@
         "subgroup": "manager",
         "subgroupLabel": "Manager",
         "subgroupLabelKey": "navSubManager"
-      }
-    },
-    {
-      "name": "rh-nav-validations",
-      "slot": "topbar-nav-slot",
-      "component": "navEntry",
-      "online": true,
-      "offline": false,
-      "order": 1000,
-      "meta": {
-        "section": "rh",
-        "sectionLabel": "Ressources Humaines",
-        "sectionLabelKey": "navRh",
-        "group": "transversal",
-        "groupLabel": "Services transversaux",
-        "groupLabelKey": "navGroupTransversal",
-        "label": "Validations",
-        "labelKey": "navValidations",
-        "description": "File de traitement transverse : demandes à décider",
-        "descriptionKey": "navValidationsDesc",
-        "icon": "FileCheck",
-        "route": "rh/validations",
-        "subgroup": "workflows",
-        "subgroupLabel": "Workflows & validations",
-        "subgroupLabelKey": "navSubWorkflows"
-      }
-    },
-    {
-      "name": "rh-nav-reglages",
-      "slot": "topbar-nav-slot",
-      "component": "navEntry",
-      "online": true,
-      "offline": false,
-      "order": 1010,
-      "meta": {
-        "section": "rh",
-        "sectionLabel": "Ressources Humaines",
-        "sectionLabelKey": "navRh",
-        "group": "transversal",
-        "groupLabel": "Services transversaux",
-        "groupLabelKey": "navGroupTransversal",
-        "label": "Paramétrage",
-        "labelKey": "navSettings",
-        "description": "Paramétrage global : circuits, types de congé et de contrat",
-        "descriptionKey": "navSettingsDesc",
-        "icon": "Settings",
-        "route": "rh/reglages",
-        "subgroup": "parametrage",
-        "subgroupLabel": "Paramétrage",
-        "subgroupLabelKey": "navSubParametrage"
       }
     }
   ]

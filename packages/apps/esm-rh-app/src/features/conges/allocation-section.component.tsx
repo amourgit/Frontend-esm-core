@@ -9,13 +9,18 @@ import { useEmploymentLabel } from '../../shared/use-employment-label';
 
 const EVERYONE = '*';
 
-export function AllocationSection({ leaveTypes, employmentIds }: { leaveTypes: LeaveType[]; employmentIds: string[] }) {
+export function AllocationSection({ leaveTypes, employmentIds, forEveryone = true }: {
+  leaveTypes: LeaveType[];
+  employmentIds: string[];
+  /** Propose l’attribution à toutes les relations reçues. */
+  forEveryone?: boolean;
+}) {
   const { t } = useTranslation();
   const ports = useRhPorts();
   const { mutate } = useSWRConfig();
   const employmentLabel = useEmploymentLabel();
   const year = new Date().getFullYear();
-  const [form, setForm] = useState({ employmentId: '', leaveTypeId: '', fromDate: `${year}-01-01`, toDate: `${year}-12-31`, allocated: '' });
+  const [form, setForm] = useState({ employmentId: employmentIds.length === 1 ? employmentIds[0] : '', leaveTypeId: '', fromDate: `${year}-01-01`, toDate: `${year}-12-31`, allocated: '' });
   const [carryForward, setCarryForward] = useState(true);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -42,7 +47,7 @@ export function AllocationSection({ leaveTypes, employmentIds }: { leaveTypes: L
       <form onSubmit={submit} className="flex flex-wrap items-center gap-2">
         <NativeSelect required value={form.employmentId} onChange={(e) => setForm({ ...form, employmentId: e.target.value })} aria-label={t('rhLeaveRequestEmployment')} wrapperClassName="w-64">
           <NativeSelectOption value="">{t('rhLeaveRequestEmployment')}</NativeSelectOption>
-          <NativeSelectOption value={EVERYONE}>{t('rhAllocationEveryone')}</NativeSelectOption>
+          {forEveryone ? <NativeSelectOption value={EVERYONE}>{t('rhAllocationEveryone')}</NativeSelectOption> : null}
           {employmentIds.map((id) => (
             <NativeSelectOption key={id} value={id}>{employmentLabel(id)}</NativeSelectOption>
           ))}

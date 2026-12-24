@@ -7,6 +7,7 @@ import type { DirectoryEmployee } from '../data/directory-data';
 import { CollaborateurContactInfoCard } from './collaborateur-contact-info-card.component';
 import { FicheActivite } from './fiche-activite.component';
 import { FicheCompetencesSection, FicheCongesSection, FicheDocumentsSection } from './fiche-records-sections.component';
+import { FicheActions } from './fiche-actions.component';
 import { FicheEquipe } from './fiche-equipe.component';
 import { FicheHero } from './fiche-hero.component';
 import { FichePied } from './fiche-pied.component';
@@ -129,6 +130,7 @@ function ficheRegionsDocument(t: Translate) {
       'rh.fiche.conges': { parent: 'rh.fiche.colonne-droite', order: 40, ...section(t('navLeaves')) },
       'rh.fiche.competences': { parent: 'rh.fiche.colonne-droite', order: 50, ...section(t('rhFicheTabSkills')) },
       'rh.fiche.documents': { parent: 'rh.fiche.colonne-droite', order: 60, ...section(t('navDocuments')) },
+      'rh.fiche.actions': { parent: 'rh.fiche.colonne-droite', order: 70, ...section(t('rhCommonActions')) },
     },
   };
 }
@@ -171,6 +173,7 @@ export function FicheLayout({
     'rh.fiche.conges': <FicheCongesSection rows={records.conges} />,
     'rh.fiche.competences': <FicheCompetencesSection rows={records.competences} />,
     'rh.fiche.documents': <FicheDocumentsSection rows={records.documents} loading={records.documentsLoading} />,
+    'rh.fiche.actions': <FicheActions personId={personId} />,
     'rh.fiche.contact': <CollaborateurContactInfoCard employee={employee} />,
     'rh.fiche.soldes': <FicheSoldes personId={personId} />,
     'rh.fiche.equipe': <FicheEquipe employee={employee} employees={employees} />,

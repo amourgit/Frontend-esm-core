@@ -533,5 +533,10 @@
   "navGroupOrganisationDesc": "La définition de la structure et des règles organisationnelles",
   "navGroupPilotageDesc": "La mesure, l'analyse et l'aide à la décision",
   "navGroupEspacesDesc": "Les expériences adaptées aux différents acteurs",
-  "navGroupTransversalDesc": "Les mécanismes communs aux domaines RH"
+  "navGroupTransversalDesc": "Les mécanismes communs aux domaines RH",
+  "navGroupWork": "Mon travail",
+  "navGroupWorkDesc": "Ce qui attend une décision et la vue d’ensemble",
+  "navGroupSettings": "Paramétrage",
+  "rhFicheNoRelation": "Aucune relation de travail en cours pour cette personne",
+  "rhFicheRequestLeave": "Demander un congé"
 }

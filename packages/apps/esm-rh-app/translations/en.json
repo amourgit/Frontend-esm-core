@@ -533,5 +533,10 @@
   "navGroupOrganisationDesc": "Definition of the structure and organisational rules",
   "navGroupPilotageDesc": "Measurement, analysis and decision support",
   "navGroupEspacesDesc": "Experiences tailored to the different actors",
-  "navGroupTransversalDesc": "Mechanisms shared across HR domains"
+  "navGroupTransversalDesc": "Mechanisms shared across HR domains",
+  "navGroupWork": "My work",
+  "navGroupWorkDesc": "Pending decisions and overview",
+  "navGroupSettings": "Settings",
+  "rhFicheNoRelation": "No current work relationship for this person",
+  "rhFicheRequestLeave": "Request leave"
 }

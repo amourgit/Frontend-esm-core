@@ -16,14 +16,21 @@ const KINDS: Record<JourneyTemplate['kind'], string> = {
 const emptyTask = () => ({ title: '', offsetDays: 0 });
 const emptyForm = (): Omit<JourneyTemplate, 'id'> => ({ name: '', kind: 'ONBOARDING', automatic: false, tasks: [emptyTask()] });
 
-export function JourneyTemplatesSection({ employmentIds }: { employmentIds: string[] }) {
+export function JourneyTemplatesSection({
+  employmentIds,
+  applyOnly = false,
+}: {
+  employmentIds: string[];
+  /** Depuis une fiche : appliquer seulement, sans gérer les modèles. */
+  applyOnly?: boolean;
+}) {
   const { t } = useTranslation();
   const ports = useRhPorts();
   const employmentLabel = useEmploymentLabel();
   const { mutate: mutateAll } = useSWRConfig();
   const { data: templates = [], mutate } = useSWR('rh/journey-templates', () => ports.commands.listJourneyTemplates());
   const [form, setForm] = useState(emptyForm);
-  const [target, setTarget] = useState({ employmentId: '', date: todayDateOnly() as string });
+  const [target, setTarget] = useState({ employmentId: employmentIds.length === 1 ? employmentIds[0] : '', date: todayDateOnly() as string });
   const [message, setMessage] = useState<string | null>(null);
 
   const run = async (action: () => Promise<unknown>) => {
@@ -73,12 +80,15 @@ export function JourneyTemplatesSection({ employmentIds }: { employmentIds: stri
             <Button type="button" size="sm" variant="outline" disabled={!target.employmentId || !target.date} onClick={() => void apply(template.id)}>
               {t('rhJourneyApply')}
             </Button>
+            {applyOnly ? null : (
             <Button type="button" size="sm" variant="ghost" onClick={() => void run(() => ports.commands.deleteJourneyTemplate(template.id))}>
               {t('rhCircuitDelete')}
             </Button>
+            )}
           </li>
         ))}
       </ul>
+      {applyOnly ? null : (
       <form
         className="mt-4 flex flex-col gap-2"
         onSubmit={(event) => {
@@ -114,6 +124,7 @@ export function JourneyTemplatesSection({ employmentIds }: { employmentIds: stri
           <Button type="submit" size="sm">{t('rhJourneyCreate')}</Button>
         </div>
       </form>
+      )}
     </Section>
   );
 }

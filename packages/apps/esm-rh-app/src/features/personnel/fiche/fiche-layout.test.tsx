@@ -23,6 +23,10 @@ vi.mock('./fiche-soldes.component', () => ({
   FicheSoldes: () => <div data-testid="soldes" />,
 }));
 
+vi.mock('./fiche-actions.component', () => ({
+  FicheActions: () => <div data-testid="actions" />,
+}));
+
 const employee: DirectoryEmployee = {
   id: 'p1',
   firstName: 'Awa',
@@ -83,7 +87,7 @@ describe('FicheLayout — arbre de régions', () => {
     }
     // Cinq sections de la colonne principale sont des onglets ; seul l'onglet
     // actif est monté, les autres ne le sont qu'au clic.
-    expect(screen.getAllByRole('tab')).toHaveLength(5);
+    expect(screen.getAllByRole('tab')).toHaveLength(6);
     expect(screen.getAllByRole('region', { name: 'rhPersonnesInformation' })[0]).toHaveAttribute(
       'data-region-id',
       'rh.fiche.informations',
@@ -111,6 +115,7 @@ describe('FicheLayout — arbre de régions', () => {
       ['navLeaves', 'rh.fiche.conges'],
       ['rhFicheTabSkills', 'rh.fiche.competences'],
       ['navDocuments', 'rh.fiche.documents'],
+      ['rhCommonActions', 'rh.fiche.actions'],
     ];
     for (const [tabName] of tabs) {
       fireEvent.mouseDown(screen.getByRole('tab', { name: tabName }));
