@@ -5,7 +5,7 @@ le navigateur ne détient qu'un cookie. Les chemins ci-dessous sont des exemples
 
 ```json
 {
-  "@egen-civitas/esm-login-app": {
+  "@egen/esm-login-app": {
     "provider": {
       "type": "oauth2",
       "loginUrl": "${egenBase}/oauth2/authorization/keycloak",
