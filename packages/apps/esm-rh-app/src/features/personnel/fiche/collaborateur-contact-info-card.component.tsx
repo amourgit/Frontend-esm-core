@@ -24,11 +24,10 @@ export function CollaborateurContactInfoCard({ employee, onEdit, onShowToast }: 
   };
 
   return (
-    <div className="w-full flex flex-col gap-3 p-4 sm:p-5 rounded-2xl border border-border bg-foreground/[0.03] hover:bg-foreground/[0.05] transition-all shadow-sm select-none">
+    <div className="w-full flex flex-col gap-3 p-4 sm:p-5 select-none">
       {/* Header: Title + Edit button */}
       <div className="w-full flex items-center justify-between">
         <h3 className="text-sm font-semibold text-foreground tracking-tight">Coordonnées</h3>
-        
       </div>
 
       {/* Contact pills as shown in image */}
@@ -37,7 +36,7 @@ export function CollaborateurContactInfoCard({ employee, onEdit, onShowToast }: 
         <button
           type="button"
           onClick={() => handleCopy(email, 'Email')}
-          className="group flex items-center justify-between px-3 py-2 rounded-xl bg-card shadow-sm hover:bg-accent border border-border text-xs sm:text-sm text-muted-foreground hover:text-accent-foreground transition-all text-left"
+          className="group flex items-center justify-between px-3 py-2 rounded-lg bg-transparent hover:bg-foreground/5 border border-foreground/70 text-xs sm:text-sm text-muted-foreground hover:text-accent-foreground transition-all text-left"
         >
           <div className="flex items-center gap-2 truncate">
             <Mail className="w-3.5 h-3.5 text-muted-foreground group-hover:text-primary shrink-0" />
@@ -56,7 +55,7 @@ export function CollaborateurContactInfoCard({ employee, onEdit, onShowToast }: 
         <button
           type="button"
           onClick={() => handleCopy(phone, 'Téléphone')}
-          className="group flex items-center justify-between px-3 py-2 rounded-xl bg-card shadow-sm hover:bg-accent border border-border text-xs sm:text-sm text-muted-foreground hover:text-accent-foreground transition-all text-left"
+          className="group flex items-center justify-between px-3 py-2 rounded-lg bg-transparent hover:bg-foreground/5 border border-foreground/70 text-xs sm:text-sm text-muted-foreground hover:text-accent-foreground transition-all text-left"
         >
           <div className="flex items-center gap-2 truncate">
             <Phone className="w-3.5 h-3.5 text-muted-foreground group-hover:text-primary shrink-0" />

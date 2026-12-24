@@ -187,6 +187,7 @@
     "@types/react-is": "^19",
     "cross-env": "^10.1.0",
     "dayjs": "1.x",
+    "eslint": "^8.57.0",
     "happy-dom": "^21.0.4",
     "i18next": "25.x",
     "react": "^18.3.1",

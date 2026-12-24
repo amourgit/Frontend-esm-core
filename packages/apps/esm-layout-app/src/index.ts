@@ -35,3 +35,8 @@ export const particleAgentBackground = getAsyncLifecycle(
   () => import('./backgrounds/particle-agent-background.component'),
   options('fond-particle-agent'),
 );
+
+export const imageBackground = getAsyncLifecycle(
+  () => import('./backgrounds/image-background.component'),
+  options('fond-image'),
+);

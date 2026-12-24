@@ -101,6 +101,7 @@
     "@egen-civitas/esm-matching": "^0.2.2",
     "@vitest/coverage-v8": "^5.1.2",
     "cross-env": "^10.1.0",
+    "eslint": "^8.57.0",
     "happy-dom": "^21.0.4",
     "i18next": "^25.10.10",
     "react": "^18.3.1",
@@ -109,6 +110,7 @@
     "react-router-dom": "^6.30.6",
     "rxjs": "^7.8.1",
     "swr": "2.5.1",
+    "typescript": "^5.8.3",
     "vite": "^8.4.1",
     "vitest": "^5.1.2"
   },

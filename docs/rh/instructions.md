@@ -39,7 +39,7 @@ Règles : plusieurs emplois et affectations possibles ; rien n'est écrasé, on 
 |---|---|
 | https://github.com/amourgit/Frontend-esm-core.git (`main`) | là où tu travailles |
 | https://github.com/amourgit/Frontend-esm-framework.git | framework `@egen-civitas/*`, consommé depuis npm |
-| https://github.com/amourgit/egen-core-backend.git | futur backend, lecture seule |
+| `egen-core-backend` (privé) | futur backend, lecture seule |
 
 
 Secret : jamais dans un fichier, un commit, une URL de remote ou un log. Utilise `GH_TOKEN` ou un gestionnaire d'identifiants. Il sera révoqué à la fin de la mission.

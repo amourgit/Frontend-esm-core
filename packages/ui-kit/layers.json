@@ -12,6 +12,7 @@
     [
       "buttons",
       "data",
+      "tableau",
       "forms",
       "grid",
       "layout",

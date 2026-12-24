@@ -37,5 +37,6 @@ export * from './registry/new-york-v4/media/carousel';
 export * from './registry/new-york-v4/sections';
 export * from './registry/new-york-v4/data/radial-orbital-timeline';
 export * from './registry/new-york-v4/data/sites';
+export * from './registry/new-york-v4/tableau';
 export * from './registry/new-york-v4/forms/filters';
 export { type StyleguideConfigObject } from './registry/new-york-v4/lib/config-schema';

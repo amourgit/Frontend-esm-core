@@ -3,7 +3,7 @@
   "totals": {
     "apps": 28,
     "pages": 18,
-    "extensions": 98,
+    "extensions": 99,
     "modals": 3,
     "slots": 20
   },
@@ -763,19 +763,28 @@
           }
         },
         {
-          "name": "egen-fond-mesh-gradient",
-          "component": "meshGradientBackground",
+          "name": "egen-fond-image",
+          "component": "imageBackground",
           "meta": {
             "global": true,
             "region": {
               "parent": "page.fond",
               "order": 0,
               "props": {
-                "preset": "silk",
-                "quality": 0.6,
-                "maxFps": 30
+                "imageFit": "cover",
+                "showDarkWash": false,
+                "blur": 6,
+                "veil": 0.65
               }
             }
+          }
+        },
+        {
+          "name": "egen-fond-mesh-gradient",
+          "component": "meshGradientBackground",
+          "meta": {
+            "global": true,
+            "region": {}
           }
         },
         {

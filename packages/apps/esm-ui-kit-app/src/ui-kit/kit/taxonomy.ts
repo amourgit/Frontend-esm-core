@@ -81,6 +81,12 @@ export const KIT_SECTIONS: readonly KitSection[] = [
     family: 'components',
   },
   {
+    id: 'tableau',
+    label: 'Tableaux',
+    description: 'Listes de données interactives à prévisualisation image.',
+    family: 'components',
+  },
+  {
     id: 'forms',
     label: 'Formulaires',
     description: 'Champs, sélections, dates, filtres et pagination.',

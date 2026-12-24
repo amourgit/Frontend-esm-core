@@ -1,0 +1,8 @@
+/* Colonne gauche de la fiche : scroll interne sans barre visible (tous moteurs). */
+.rh-fiche-colonne-gauche {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.rh-fiche-colonne-gauche::-webkit-scrollbar {
+  display: none;
+}

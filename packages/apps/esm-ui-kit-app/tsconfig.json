@@ -19,7 +19,8 @@
       "es2020",
       "es2022"
     ],
-    "noEmit": true
+    "noEmit": true,
+    "types": ["webpack-env", "node"]
   },
   "include": ["src/**/*"]
 }

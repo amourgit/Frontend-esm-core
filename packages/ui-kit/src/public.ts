@@ -72,6 +72,7 @@ export * from './registry/new-york-v4/layout/hero-mosaic';
 export * from './registry/new-york-v4/navigation/top-bar';
 export * from './registry/new-york-v4/data/radial-orbital-timeline';
 export * from './registry/new-york-v4/data/sites';
+export * from './registry/new-york-v4/tableau';
 export * from './registry/new-york-v4/forms/filters';
 export { Loader, type LoaderProps, showPageLoader, usePageLoading } from './registry/new-york-v4/feedback/spinner';
 export * from './ui';

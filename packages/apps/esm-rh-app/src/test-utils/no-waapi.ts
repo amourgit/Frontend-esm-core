@@ -3,3 +3,5 @@
 // n'intercepte : vitest fait échouer la suite. On rétablit le comportement des versions
 // précédentes de happy-dom pour les tests de rendu.
 Reflect.deleteProperty(Element.prototype, 'animate');
+
+import '@testing-library/jest-dom/vitest';

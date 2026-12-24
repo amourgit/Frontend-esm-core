@@ -16,7 +16,7 @@ export function RhError({ error }: { error: unknown }) {
 
 export function RhEmpty({ title, description }: { title: string; description?: string }) {
   return (
-    <div className="rounded-xl border border-dashed border-border bg-card/60 p-8 text-center">
+    <div className="p-8 text-center">
       <p className="text-base font-semibold">{title}</p>
       {description ? <p className="mt-2 text-sm text-muted-foreground">{description}</p> : null}
     </div>
