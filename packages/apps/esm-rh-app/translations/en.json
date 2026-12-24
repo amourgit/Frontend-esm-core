@@ -481,5 +481,6 @@
   "rhAllocationDays": "Days",
   "rhAllocationCarry": "Carry over remainder",
   "rhAllocationSubmit": "Grant",
-  "rhAllocationDone": "{{days}} days granted, carry-over included"
+  "rhAllocationEveryone": "All active work relationships",
+  "rhAllocationSummary": "Leave granted: {{granted}} of {{total}}"
 }

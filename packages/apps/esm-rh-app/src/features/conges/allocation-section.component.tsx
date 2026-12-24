@@ -7,6 +7,8 @@ import type { LeaveType } from '../../domain/leave';
 import { useRhPorts } from '../../shared/rh-data.context';
 import { useEmploymentLabel } from '../../shared/use-employment-label';
 
+const EVERYONE = '*';
+
 export function AllocationSection({ leaveTypes, employmentIds }: { leaveTypes: LeaveType[]; employmentIds: string[] }) {
   const { t } = useTranslation();
   const ports = useRhPorts();
@@ -19,13 +21,20 @@ export function AllocationSection({ leaveTypes, employmentIds }: { leaveTypes: L
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
-    try {
-      const result = await ports.commands.allocateLeave({ ...form, allocated: Number(form.allocated), carryForward });
-      setMessage(t('rhAllocationDone', { days: result.allocated }));
-      void mutate((key) => Array.isArray(key) && String(key[0]).startsWith('rh/'));
-    } catch (err) {
-      setMessage(err instanceof Error ? err.message : String(err));
+    const targets = form.employmentId === EVERYONE ? employmentIds : [form.employmentId];
+    let granted = 0;
+    const failures: string[] = [];
+    // Une par une : un refus (période déjà attribuée) n'arrête pas les autres.
+    for (const employmentId of targets) {
+      try {
+        await ports.commands.allocateLeave({ ...form, employmentId, allocated: Number(form.allocated), carryForward });
+        granted += 1;
+      } catch (err) {
+        failures.push(`${employmentLabel(employmentId)} : ${err instanceof Error ? err.message : String(err)}`);
+      }
     }
+    setMessage([t('rhAllocationSummary', { granted, total: targets.length }), ...failures.slice(0, 5)].join(' · '));
+    void mutate((key) => Array.isArray(key) && String(key[0]).startsWith('rh/'));
   };
 
   return (
@@ -33,6 +42,7 @@ export function AllocationSection({ leaveTypes, employmentIds }: { leaveTypes: L
       <form onSubmit={submit} className="flex flex-wrap items-center gap-2">
         <NativeSelect required value={form.employmentId} onChange={(e) => setForm({ ...form, employmentId: e.target.value })} aria-label={t('rhLeaveRequestEmployment')} wrapperClassName="w-64">
           <NativeSelectOption value="">{t('rhLeaveRequestEmployment')}</NativeSelectOption>
+          <NativeSelectOption value={EVERYONE}>{t('rhAllocationEveryone')}</NativeSelectOption>
           {employmentIds.map((id) => (
             <NativeSelectOption key={id} value={id}>{employmentLabel(id)}</NativeSelectOption>
           ))}

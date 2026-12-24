@@ -222,6 +222,24 @@ export function carriedOverDays(
   return Math.min(leaveType.carryForwardMax, Math.max(0, previous.allocated - taken));
 }
 
+/** Une période ne s’attribue qu’une fois par porteur du solde et par type. */
+export function hasOverlappingAllocation(
+  leaveType: LeaveType,
+  period: { employmentId: string; fromDate: DateOnly; toDate: DateOnly },
+  allocations: LeaveAllocation[],
+  employments: Employment[],
+): boolean {
+  const owners =
+    leaveType.scope === 'PERSON' ? siblingEmployments(employments, period.employmentId) : new Set([period.employmentId]);
+  return allocations.some(
+    (a) =>
+      a.leaveTypeId === leaveType.id &&
+      owners.has(a.employmentId) &&
+      compareDateOnly(a.fromDate, period.toDate) <= 0 &&
+      compareDateOnly(period.fromDate, a.toDate) <= 0,
+  );
+}
+
 // -- Validation des demandes --------------------------------------------------
 
 export interface LeaveRequestCheck {

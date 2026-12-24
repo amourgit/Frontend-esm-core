@@ -23,6 +23,7 @@ import {
   assertCanDecide,
   carriedOverDays,
   checkLeaveRequest,
+  hasOverlappingAllocation,
   resolveLeaveApprover,
   type LeaveAllocation,
   type LeaveRequest,
@@ -1047,7 +1048,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         assertRequired(input.name, 'name');
         leaveType.name = input.name.trim();
       }
-      if (input.maxLeavesAllowed !== undefined) leaveType.maxLeavesAllowed = input.maxLeavesAllowed;
+      if (input.maxLeavesAllowed !== undefined) leaveType.maxLeavesAllowed = input.maxLeavesAllowed ?? undefined;
       if (input.isLwp !== undefined) leaveType.isLwp = input.isLwp;
       if (input.allowNegative !== undefined) leaveType.allowNegative = input.allowNegative;
       if (input.includeHoliday !== undefined) leaveType.includeHoliday = input.includeHoliday;
@@ -1060,7 +1061,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         leaveType.restDays = input.restDays;
       }
       if (input.scope !== undefined) leaveType.scope = input.scope;
-      if (input.carryForwardMax !== undefined) leaveType.carryForwardMax = input.carryForwardMax;
+      if (input.carryForwardMax !== undefined) leaveType.carryForwardMax = input.carryForwardMax ?? undefined;
       if (input.active !== undefined) leaveType.active = input.active;
       audit('leave-type.update', 'leave-type', leaveType.id, `Mise à jour du type de congé ${leaveType.code}`);
       replace();
@@ -1080,6 +1081,9 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       }
       const leaveType = data.leaveTypes.find((item) => item.id === input.leaveTypeId);
       if (!leaveType) throw notFound('Type de congé', input.leaveTypeId);
+      if (hasOverlappingAllocation(leaveType, input, data.leaveAllocations, data.employments)) {
+        throw conflict('Des droits sont déjà attribués sur cette période');
+      }
       const carried =
         input.carryForward === true
           ? carriedOverDays(leaveType, input.employmentId, input.fromDate, data.leaveAllocations, data.leaveRequests, data.employments)

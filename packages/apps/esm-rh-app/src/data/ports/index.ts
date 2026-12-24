@@ -594,7 +594,7 @@ export interface UpdateLeaveTypeInput {
   leaveTypeId: string;
   code?: string;
   name?: string;
-  maxLeavesAllowed?: number;
+  maxLeavesAllowed?: number | null;
   isLwp?: boolean;
   allowNegative?: boolean;
   includeHoliday?: boolean;
@@ -605,7 +605,7 @@ export interface UpdateLeaveTypeInput {
   active?: boolean;
   restDays?: number[];
   scope?: LeaveScope;
-  carryForwardMax?: number;
+  carryForwardMax?: number | null;
 }
 
 export interface AllocateLeaveInput {

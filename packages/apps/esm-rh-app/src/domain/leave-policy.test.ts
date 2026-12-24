@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { carriedOverDays, countLeaveDays, leaveBalancesAt } from './leave';
+import { carriedOverDays, countLeaveDays, hasOverlappingAllocation, leaveBalancesAt } from './leave';
 
 describe('politiques de congé', () => {
   it('décompte selon les jours de repos de l’organisation', () => {
@@ -28,5 +28,14 @@ describe('politiques de congé', () => {
     const next = { ...previous, fromDate: '2026-01-01', toDate: '2026-12-31', allocated: 25 };
     const [balance] = leaveBalancesAt([previous, next] as never, [taken] as never, employments, '2026-06-01', [type]);
     expect(balance.remaining).toBe(25);
+  });
+
+  it('refuse d’attribuer deux fois une même période', () => {
+    const type = { id: 'cp' } as never;
+    const existing = [{ employmentId: 'e1', leaveTypeId: 'cp', fromDate: '2026-01-01', toDate: '2026-12-31' }] as never;
+    const overlaps = (fromDate: string, toDate: string) =>
+      hasOverlappingAllocation(type, { employmentId: 'e1', fromDate, toDate }, existing, []);
+    expect(overlaps('2026-12-31', '2027-12-31')).toBe(true);
+    expect(overlaps('2027-01-01', '2027-12-31')).toBe(false);
   });
 });

@@ -70,7 +70,9 @@ export function LeaveTypesSection({ leaveTypes }: LeaveTypesSectionProps) {
         approvalSlaDays: form.approvalSlaDays ? Number(form.approvalSlaDays) : undefined,
         carryForwardMax: form.carryForwardMax ? Number(form.carryForwardMax) : undefined,
       };
-      if (editing) await ports.commands.updateLeaveType({ leaveTypeId: editing, ...values });
+      // En modification, un champ vidé efface la règle au lieu d’être ignoré.
+      const cleared = Object.fromEntries(Object.entries(values).map(([key, value]) => [key, value ?? null]));
+      if (editing) await ports.commands.updateLeaveType({ ...cleared, leaveTypeId: editing });
       else await ports.commands.createLeaveType(values);
       reset();
       setOpen(false);

@@ -481,5 +481,6 @@
   "rhAllocationDays": "Jours",
   "rhAllocationCarry": "Reporter le reste précédent",
   "rhAllocationSubmit": "Attribuer",
-  "rhAllocationDone": "{{days}} jours attribués, report compris"
+  "rhAllocationEveryone": "Toutes les relations de travail actives",
+  "rhAllocationSummary": "Droits attribués : {{granted}} sur {{total}}"
 }
