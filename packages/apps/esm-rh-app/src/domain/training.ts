@@ -26,3 +26,30 @@ export function validUntil(course: TrainingCourse, enrollment: TrainingEnrollmen
     .toISOString()
     .slice(0, 10) as DateOnly;
 }
+
+/**
+ * Formations à renouveler : la dernière suivie, par personne et formation, expire
+ * dans `window` jours ou l’est déjà, et aucune nouvelle session n’est prévue.
+ */
+export function renewalsDue(
+  courses: TrainingCourse[],
+  enrollments: TrainingEnrollment[],
+  today: DateOnly,
+  window = 60,
+): Array<{ enrollment: TrainingEnrollment; course: TrainingCourse; until: DateOnly }> {
+  const latest = new Map<string, TrainingEnrollment>();
+  const planned = new Set<string>();
+  for (const item of enrollments) {
+    const key = `${item.personId}|${item.courseId}`;
+    if (item.status === 'PLANNED') planned.add(key);
+    if (item.status === 'COMPLETED' && (latest.get(key)?.date ?? '') < item.date) latest.set(key, item);
+  }
+  return [...latest]
+    .flatMap(([key, enrollment]) => {
+      const course = courses.find((c) => c.id === enrollment.courseId);
+      const until = course ? validUntil(course, enrollment) : null;
+      if (!course || !until || planned.has(key)) return [];
+      return Date.parse(until) - Date.parse(today) <= window * 86_400_000 ? [{ enrollment, course, until }] : [];
+    })
+    .sort((a, b) => a.until.localeCompare(b.until));
+}

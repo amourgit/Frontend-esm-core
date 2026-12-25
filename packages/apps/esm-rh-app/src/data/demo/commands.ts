@@ -1225,6 +1225,16 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       return course;
     },
 
+    async updateTrainingCourse(course: TrainingCourse): Promise<TrainingCourse> {
+      assertRequired(course.title, 'title');
+      const data = state();
+      if (!data.trainingCourses?.some((item) => item.id === course.id)) throw notFound('Formation', course.id);
+      data.trainingCourses = data.trainingCourses.map((item) => (item.id === course.id ? { ...course } : item));
+      audit('training-course.update', 'training-course', course.id, `Formation ${course.title}`);
+      replace();
+      return course;
+    },
+
     async enrollTraining(input: Omit<TrainingEnrollment, 'id' | 'status'>): Promise<TrainingEnrollment> {
       assertDateOnly(input.date, 'date');
       const data = state();

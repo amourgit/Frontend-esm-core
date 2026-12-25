@@ -981,6 +981,7 @@ export interface RhCommands {
   decideProbation(input: { employmentId: string; newEndDate?: DateOnly }): Promise<void>;
   listTraining(): Promise<{ courses: TrainingCourse[]; enrollments: TrainingEnrollment[] }>;
   createTrainingCourse(input: Omit<TrainingCourse, 'id'>): Promise<TrainingCourse>;
+  updateTrainingCourse(course: TrainingCourse): Promise<TrainingCourse>;
   enrollTraining(input: Omit<TrainingEnrollment, 'id' | 'status'>): Promise<TrainingEnrollment>;
   setTrainingStatus(id: string, status: TrainingEnrollment['status']): Promise<void>;
   listSuccessors(positionId: string): Promise<Successor[]>;

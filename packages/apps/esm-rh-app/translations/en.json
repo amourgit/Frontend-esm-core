@@ -587,5 +587,6 @@
   "rhSuccessionNow": "Ready now",
   "rhSuccessionYear": "Ready within a year",
   "rhSuccessionLater": "Later",
-  "rhSuccessionAdd": "Add successor"
+  "rhSuccessionAdd": "Add successor",
+  "rhRenewalsTitle": "Training to renew"
 }

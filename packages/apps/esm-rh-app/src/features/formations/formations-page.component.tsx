@@ -32,6 +32,7 @@ export default function FormationsPage() {
     return { ...training, persons: persons.items };
   });
   const [course, setCourse] = useState({ title: '', hours: '', validityMonths: '' });
+  const [editing, setEditing] = useState<string | null>(null);
   const [enrollment, setEnrollment] = useState({ courseId: '', personId: '', date: todayDateOnly() as string });
   const [message, setMessage] = useState<string | null>(null);
   const title = t('navTraining');
@@ -127,6 +128,19 @@ export default function FormationsPage() {
               <span className="font-medium">{item.title}</span>
               {item.hours ? ` · ${item.hours} h` : ''}
               {item.validityMonths ? ` · ${t('rhTrainingValidity', { months: item.validityMonths })}` : ''}
+              {manage ? (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => {
+                    setEditing(item.id);
+                    setCourse({ title: item.title, hours: String(item.hours ?? ''), validityMonths: String(item.validityMonths ?? '') });
+                  }}
+                >
+                  {t('rhLeaveTypesEditAction')}
+                </Button>
+              ) : null}
             </li>
           ))}
         </ul>
@@ -136,11 +150,14 @@ export default function FormationsPage() {
             onSubmit={(event) => {
               event.preventDefault();
               void run(async () => {
-                await ports.commands.createTrainingCourse({
+                const values = {
                   title: course.title,
                   hours: course.hours ? Number(course.hours) : undefined,
                   validityMonths: course.validityMonths ? Number(course.validityMonths) : undefined,
-                });
+                };
+                if (editing) await ports.commands.updateTrainingCourse({ ...values, id: editing });
+                else await ports.commands.createTrainingCourse(values);
+                setEditing(null);
                 setCourse({ title: '', hours: '', validityMonths: '' });
               });
             }}
@@ -148,7 +165,7 @@ export default function FormationsPage() {
             <Input required className="w-64" value={course.title} onChange={(e) => setCourse({ ...course, title: e.target.value })} placeholder={t('rhTrainingCourse')} aria-label={t('rhTrainingCourse')} />
             <Input type="number" min="1" className="w-28" value={course.hours} onChange={(e) => setCourse({ ...course, hours: e.target.value })} placeholder={t('rhTrainingHours')} aria-label={t('rhTrainingHours')} />
             <Input type="number" min="1" className="w-40" value={course.validityMonths} onChange={(e) => setCourse({ ...course, validityMonths: e.target.value })} placeholder={t('rhTrainingValidityMonths')} aria-label={t('rhTrainingValidityMonths')} />
-            <Button type="submit" size="sm">{t('rhTrainingAdd')}</Button>
+            <Button type="submit" size="sm">{editing ? t('rhContractTypesSave') : t('rhTrainingAdd')}</Button>
           </form>
         ) : null}
       </Section>

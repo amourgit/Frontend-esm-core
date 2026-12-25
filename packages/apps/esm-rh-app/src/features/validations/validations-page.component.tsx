@@ -1,3 +1,4 @@
+import { RenewalsSection } from './renewals-section.component';
 import { ProbationSection } from './probation-section.component';
 import { formatDate } from '../../shared/format';
 import { buildInbox, type InboxItem, type InboxKind } from './build-inbox';
@@ -219,6 +220,7 @@ export default function ValidationsPage() {
         </DialogContent>
       </Dialog>
       {access.can('administer', 'rh') ? <ProbationSection /> : null}
+      {access.can('administer', 'rh') ? <RenewalsSection /> : null}
     </RhPage>
   );
 }
