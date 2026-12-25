@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildRequestSteps, selectCircuit, type ApprovalCircuit } from './workflow';
+import { advanceStep, buildRequestSteps, openStep, selectCircuit, type RequestStep, type ApprovalCircuit } from './workflow';
 
 const superiors: Record<string, string> = { ada: 'bob', bob: 'cleo' };
 const superiorOf = (id: string) => superiors[id] ?? null;
@@ -26,5 +26,13 @@ describe('circuits de validation', () => {
     expect(selectCircuit(circuits, 'leave', 'cp')?.id).toBe('cp');
     expect(selectCircuit(circuits, 'leave', 'rtt')?.id).toBe('d');
     expect(selectCircuit(circuits, 'expense')).toBeUndefined();
+  });
+
+  it('fait courir le délai à l’ouverture de chaque étape', () => {
+    const steps: RequestStep[] = [{ label: 'A', slaDays: 2, approverEmploymentId: 'x' }, { label: 'B', slaDays: 5, approverEmploymentId: 'y' }];
+    const request = { steps: [openStep(steps[0], '2026-12-25'), steps[1]], currentStep: 0 };
+    expect(request.steps[0].dueDate).toBe('2026-12-27');
+    expect(advanceStep(request, '2026-12-31')).toBe(true);
+    expect(request.steps[1].dueDate).toBe('2027-01-05');
   });
 });

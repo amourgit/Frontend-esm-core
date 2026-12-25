@@ -597,5 +597,12 @@
   "rhSuccessionYear": "Ready within a year",
   "rhSuccessionLater": "Later",
   "rhSuccessionAdd": "Add successor",
-  "rhRenewalsTitle": "Training to renew"
+  "rhRenewalsTitle": "Training to renew",
+  "rhJourneyResponsible": "Owner",
+  "rhJourneyByManagers": "HR managers",
+  "rhJourneyByPerson": "The person",
+  "rhJourneyInboxTitle": "Journey tasks",
+  "rhJourneyDone": "Done",
+  "rhStepDue": "decide by {{date}}",
+  "rhCircuitSla": "Deadline (days)"
 }

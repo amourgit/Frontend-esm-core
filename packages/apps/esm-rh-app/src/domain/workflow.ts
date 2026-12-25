@@ -1,3 +1,4 @@
+import type { DateOnly } from './dates';
 // Circuits de validation configurables : chaque organisation définit ses étapes.
 
 /** `hierarchy` : supérieur ; `hierarchy_next` : son supérieur ; `specific` : une personne désignée. */
@@ -8,6 +9,8 @@ export type ApprovalScope = 'leave' | 'expense' | 'attendance' | 'overtime';
 export interface ApprovalStep {
   label: string;
   approver: ApproverRule;
+  /** Délai de décision en jours, à partir de l’ouverture de l’étape. */
+  slaDays?: number;
   /** Relation de travail désignée, pour `specific`. */
   employmentId?: string;
 }
@@ -24,6 +27,9 @@ export interface ApprovalCircuit {
 
 export interface RequestStep {
   label: string;
+  slaDays?: number;
+  /** Posée à l’ouverture de l’étape, si elle a un délai. */
+  dueDate?: DateOnly;
   approverEmploymentId: string | null;
 }
 
@@ -44,10 +50,11 @@ export interface SteppedRequest {
 }
 
 /** Passe à l’étape suivante après une approbation ; `false` quand le circuit est terminé. */
-export function advanceStep(request: SteppedRequest): boolean {
+export function advanceStep(request: SteppedRequest, today: DateOnly): boolean {
   const next = (request.currentStep ?? 0) + 1;
   if (!request.steps || next >= request.steps.length) return false;
   request.currentStep = next;
+  request.steps[next] = openStep(request.steps[next], today);
   request.approverEmploymentId = request.steps[next].approverEmploymentId;
   return true;
 }
@@ -67,6 +74,14 @@ export function buildRequestSteps(
       approver = superiorOf(requester);
       if (step.approver === 'hierarchy_next') approver = approver ? superiorOf(approver) : null;
     }
-    return { label: step.label, approverEmploymentId: approver === requester ? null : approver };
+    return { label: step.label, slaDays: step.slaDays, approverEmploymentId: approver === requester ? null : approver };
   });
+}
+
+/** Ouvre une étape : son échéance court à partir de ce jour. */
+export function openStep(step: RequestStep, today: DateOnly): RequestStep {
+  if (!step.slaDays) return step;
+  const due = new Date(`${today}T00:00:00Z`);
+  due.setUTCDate(due.getUTCDate() + step.slaDays);
+  return { ...step, dueDate: due.toISOString().slice(0, 10) as DateOnly };
 }

@@ -9,7 +9,8 @@ export interface JourneyTemplate {
   /** Appliqué sans intervention à l’arrivée ou au départ. */
   automatic: boolean;
   /** `offsetDays` : jours avant (négatif) ou après la date de référence. */
-  tasks: Array<{ title: string; offsetDays: number }>;
+  /** `responsible` : `person`, `manager` ou une relation désignée ; vide = gestionnaires. */
+  tasks: Array<{ title: string; offsetDays: number; responsible?: string }>;
 }
 
 export function shiftDate(date: DateOnly, days: number): DateOnly {
@@ -24,6 +25,7 @@ export function tasksFromTemplate(
   employmentId: string,
   at: DateOnly,
   existing: JourneyTask[],
+  managerOf: (employmentId: string) => string | null = () => null,
 ): Array<Omit<JourneyTask, 'id'>> {
   return template.tasks
     .map((task) => ({
@@ -32,6 +34,12 @@ export function tasksFromTemplate(
       title: task.title,
       dueDate: shiftDate(at, task.offsetDays),
       status: 'TODO' as const,
+      assigneeEmploymentId:
+        (task.responsible === 'person'
+          ? employmentId
+          : task.responsible === 'manager'
+            ? managerOf(employmentId)
+            : task.responsible) || undefined,
     }))
     .filter(
       (task) =>

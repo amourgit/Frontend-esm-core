@@ -1,3 +1,4 @@
+import { JourneyInboxSection } from './journey-inbox-section.component';
 import { RenewalsSection } from './renewals-section.component';
 import { ProbationSection } from './probation-section.component';
 import { formatDate } from '../../shared/format';
@@ -221,6 +222,7 @@ export default function ValidationsPage() {
       </Dialog>
       {access.can('administer', 'rh') ? <ProbationSection /> : null}
       {access.can('administer', 'rh') ? <RenewalsSection /> : null}
+      {subject.employmentId ? <JourneyInboxSection me={subject.employmentId} /> : null}
     </RhPage>
   );
 }

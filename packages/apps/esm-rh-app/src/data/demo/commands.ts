@@ -3,13 +3,7 @@ import type { TrainingCourse, TrainingEnrollment } from '../../domain/training';
 import { tasksFromTemplate, type JourneyTemplate } from '../../domain/journey-templates';
 import { defaultReferences, type ReferenceItem, type ReferenceList } from '../../domain/references';
 import { DEFAULT_CONTRACT_TYPES, pendingProbationEnd, type ContractTypeDef } from '../../domain/contract-types';
-import {
-  advanceStep,
-  buildRequestSteps,
-  selectCircuit,
-  type ApprovalCircuit,
-  type ApprovalScope,
-} from '../../domain/workflow';
+import { openStep, advanceStep, buildRequestSteps, selectCircuit, type ApprovalCircuit, type ApprovalScope } from '../../domain/workflow';
 import {
   addDays,
   addMonths,
@@ -302,7 +296,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       employmentId,
       superiorOf,
     );
-    return { configured: Boolean(circuit), steps };
+    return { configured: Boolean(circuit), steps: [openStep(steps[0], todayDateOnly()), ...steps.slice(1)] };
   };
 
   const contractTypes = (): ContractTypeDef[] => state().contractTypes ?? DEFAULT_CONTRACT_TYPES;
@@ -317,7 +311,17 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
 
   const addTasks = (template: JourneyTemplate, employmentId: string, date: DateOnly): number => {
     const data = state();
-    const tasks = tasksFromTemplate(template, employmentId, date, data.journeyTasks);
+    const tasks = tasksFromTemplate(template, employmentId, date, data.journeyTasks, (id) =>
+      resolveLeaveApprover(id, {
+        assignments: data.assignments,
+        positions: data.positions,
+        employments: data.employments,
+        persons: data.persons,
+        mandates: data.mandates,
+        snapshot,
+        at: date,
+      }).approverEmploymentId,
+    );
     data.journeyTasks.push(...tasks.map((task) => ({ ...task, id: nextId('journey-task') })));
     return tasks.length;
   };
@@ -861,7 +865,11 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       };
       assertAssignmentInvariants(data.assignments, candidate);
 
+      const moves =
+        candidate.kind === 'primary' &&
+        data.assignments.some((item) => item.employmentId === candidate.employmentId && item.kind === 'primary');
       data.assignments.push(candidate);
+      if (moves) applyAutomatic('MOBILITY', candidate.employmentId, candidate.startDate);
       audit(
         'assignment.create',
         'assignment',
@@ -1066,7 +1074,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       if (!request) throw notFound('Demande de congé', input.requestId);
       assertCanDecide(request, actorEmploymentId);
 
-      if (input.decision === 'approve' && advanceStep(request)) {
+      if (input.decision === 'approve' && advanceStep(request, todayDateOnly())) {
         audit('leave.step', 'leave-request', request.id, 'Étape de validation approuvée');
         replace();
         return request;
@@ -1105,6 +1113,9 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
     async createApprovalCircuit(input: Omit<ApprovalCircuit, 'id'>): Promise<ApprovalCircuit> {
       assertRequired(input.name, 'name');
       if (input.steps.length === 0) throw validation('Un circuit a au moins une étape');
+      if (input.steps.some((step) => step.slaDays !== undefined && !(step.slaDays > 0))) {
+        throw validation('Un délai est un nombre de jours positif');
+      }
       if (input.steps.some((step) => !step.label.trim() || (step.approver === 'specific' && !step.employmentId))) {
         throw validation('Chaque étape a un nom et, si désignée, une personne');
       }
@@ -1169,6 +1180,19 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       const template = { ...input, id: nextId('journey-template') };
       data.journeyTemplates = [...(data.journeyTemplates ?? []), template];
       audit('journey-template.create', 'journey-template', template.id, `Modèle de parcours ${template.name}`);
+      replace();
+      return template;
+    },
+
+    async updateJourneyTemplate(template: JourneyTemplate): Promise<JourneyTemplate> {
+      assertRequired(template.name, 'name');
+      if (template.tasks.length === 0 || template.tasks.some((t) => !t.title.trim() || !Number.isInteger(t.offsetDays))) {
+        throw validation('Chaque tâche a un titre et un nombre entier de jours');
+      }
+      const data = state();
+      if (!data.journeyTemplates?.some((item) => item.id === template.id)) throw notFound('Modèle de parcours', template.id);
+      data.journeyTemplates = data.journeyTemplates.map((item) => (item.id === template.id ? { ...template } : item));
+      audit('journey-template.update', 'journey-template', template.id, `Modèle de parcours ${template.name}`);
       replace();
       return template;
     },
@@ -1616,7 +1640,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       if (request.employmentId === actorEmploymentId) {
         throw conflict('Personne ne peut valider sa propre demande');
       }
-      if (input.decision === 'approve' && advanceStep(request)) {
+      if (input.decision === 'approve' && advanceStep(request, todayDateOnly())) {
         audit('attendance-request.step', 'attendance-request', request.id, 'Étape de validation approuvée');
         replace();
         return request;
@@ -1693,7 +1717,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       if (request.employmentId === actorEmploymentId) {
         throw conflict('Personne ne peut valider sa propre demande d’heures supplémentaires');
       }
-      if (input.decision === 'approve' && advanceStep(request)) {
+      if (input.decision === 'approve' && advanceStep(request, todayDateOnly())) {
         audit('overtime-request.step', 'overtime-request', request.id, 'Étape de validation approuvée');
         replace();
         return request;
@@ -2288,7 +2312,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         if (claim.employmentId === actorEmploymentId) {
           throw conflict('Personne ne peut valider sa propre note de frais');
         }
-        if (input.decision === 'approve' && advanceStep(claim)) {
+        if (input.decision === 'approve' && advanceStep(claim, todayDateOnly())) {
           audit('expense-claim.step', 'expense-claim', claim.id, 'Étape de validation approuvée');
           replace();
           return claim;
