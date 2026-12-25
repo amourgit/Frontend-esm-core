@@ -125,6 +125,7 @@ export function ApprovalCircuitsSection() {
                 ))}
               </NativeSelect>
             ) : null}
+            <Input className="w-32" type="number" min="1" value={step.slaDays ?? ''} onChange={(e) => patch(index, { slaDays: e.target.value ? Number(e.target.value) : undefined })} placeholder={t('rhCircuitSla')} aria-label={t('rhCircuitSla')} />
             {steps.length > 1 ? (
               <Button type="button" size="sm" variant="ghost" onClick={() => setSteps(steps.filter((_, i) => i !== index))}>
                 {t('rhCircuitRemoveStep')}

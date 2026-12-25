@@ -593,5 +593,7 @@
   "rhJourneyByManagers": "Gestionnaires RH",
   "rhJourneyByPerson": "La personne",
   "rhJourneyInboxTitle": "Tâches de parcours",
-  "rhJourneyDone": "Fait"
+  "rhJourneyDone": "Fait",
+  "rhStepDue": "à décider avant le {{date}}",
+  "rhCircuitSla": "Délai (jours)"
 }

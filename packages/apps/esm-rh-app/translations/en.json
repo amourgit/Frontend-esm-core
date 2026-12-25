@@ -593,5 +593,7 @@
   "rhJourneyByManagers": "HR managers",
   "rhJourneyByPerson": "The person",
   "rhJourneyInboxTitle": "Journey tasks",
-  "rhJourneyDone": "Done"
+  "rhJourneyDone": "Done",
+  "rhStepDue": "decide by {{date}}",
+  "rhCircuitSla": "Deadline (days)"
 }
