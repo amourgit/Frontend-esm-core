@@ -389,7 +389,7 @@
   "rhSuccessionDescription": "Plans de succession pour les postes critiques.",
   "rhSuccessionNew": "Nouveau plan",
   "rhSuccessionNotes": "Notes",
-  "rhSuccessionReadiness": "Préparation",
+  "rhSuccessionReadiness": "Disponibilité",
   "rhSuccessionSuccessor": "Successeur potentiel",
   "rhSuccessionTitle": "Succession",
   "rhTalentsCertName": "Certification",
@@ -583,5 +583,9 @@
   "rhTrainingValidity": "valable {{months}} mois",
   "rhTrainingHours": "Heures",
   "rhTrainingValidityMonths": "Validité (mois)",
-  "rhTrainingAdd": "Ajouter au catalogue"
+  "rhTrainingAdd": "Ajouter au catalogue",
+  "rhSuccessionNow": "Prêt maintenant",
+  "rhSuccessionYear": "Prêt d’ici un an",
+  "rhSuccessionLater": "Plus tard",
+  "rhSuccessionAdd": "Désigner"
 }

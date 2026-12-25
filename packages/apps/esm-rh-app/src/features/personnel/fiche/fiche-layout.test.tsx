@@ -23,6 +23,9 @@ vi.mock('./fiche-soldes.component', () => ({
   FicheSoldes: () => <div data-testid="soldes" />,
 }));
 
+vi.mock('./fiche-formations.component', () => ({
+  FicheFormations: () => <div data-testid="formations" />,
+}));
 vi.mock('./fiche-actions.component', () => ({
   FicheActions: () => <div data-testid="actions" />,
 }));
@@ -87,7 +90,7 @@ describe('FicheLayout — arbre de régions', () => {
     }
     // Cinq sections de la colonne principale sont des onglets ; seul l'onglet
     // actif est monté, les autres ne le sont qu'au clic.
-    expect(screen.getAllByRole('tab')).toHaveLength(6);
+    expect(screen.getAllByRole('tab')).toHaveLength(7);
     expect(screen.getAllByRole('region', { name: 'rhPersonnesInformation' })[0]).toHaveAttribute(
       'data-region-id',
       'rh.fiche.informations',
@@ -115,6 +118,7 @@ describe('FicheLayout — arbre de régions', () => {
       ['navLeaves', 'rh.fiche.conges'],
       ['rhFicheTabSkills', 'rh.fiche.competences'],
       ['navDocuments', 'rh.fiche.documents'],
+      ['navTraining', 'rh.fiche.formations'],
       ['rhCommonActions', 'rh.fiche.actions'],
     ];
     for (const [tabName] of tabs) {

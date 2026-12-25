@@ -583,5 +583,9 @@
   "rhTrainingValidity": "valid {{months}} months",
   "rhTrainingHours": "Hours",
   "rhTrainingValidityMonths": "Validity (months)",
-  "rhTrainingAdd": "Add to catalogue"
+  "rhTrainingAdd": "Add to catalogue",
+  "rhSuccessionNow": "Ready now",
+  "rhSuccessionYear": "Ready within a year",
+  "rhSuccessionLater": "Later",
+  "rhSuccessionAdd": "Add successor"
 }

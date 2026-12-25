@@ -1,3 +1,4 @@
+import { SuccessionSection } from './succession-section.component';
 import { ContractTypeName } from '../../shared/contract-types';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -803,6 +804,7 @@ export default function PosteDetailPage() {
           </form>
         </DialogContent>
       </Dialog>
+      {id ? <SuccessionSection positionId={id} /> : null}
     </RhPage>
   );
 }

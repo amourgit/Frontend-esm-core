@@ -36,7 +36,7 @@
 - Étape 7 (partielle) : pages « Réglages » et « Parcours ».
 - Fiche : onglet Actions (congé, droits, parcours). Navigation : « Mon travail » en tête (voir `NAVIGATION.md`).
 - Étape 6 (partielle) : période d’essai réglable par type de contrat, fin suivie sur les relations de travail ; confirmation, prolongation et rupture dans « À traiter » (30 jours avant l’échéance, puis un an en retard avec confirmation seule ; rupture en deux clics).
-- Étape 6 : page « Formations ».
+- Étape 6 : page « Formations », onglet Formations sur la fiche, successeurs désignés sur la fiche poste.
 
 ## Lot 5 — Performance & talents
 

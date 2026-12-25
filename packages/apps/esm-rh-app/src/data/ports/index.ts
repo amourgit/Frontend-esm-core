@@ -1,3 +1,4 @@
+import type { Successor } from '../../domain/succession';
 import type { TrainingCourse, TrainingEnrollment } from '../../domain/training';
 import type { JourneyTemplate } from '../../domain/journey-templates';
 import type { ReferenceItem, ReferenceList } from '../../domain/references';
@@ -982,6 +983,9 @@ export interface RhCommands {
   createTrainingCourse(input: Omit<TrainingCourse, 'id'>): Promise<TrainingCourse>;
   enrollTraining(input: Omit<TrainingEnrollment, 'id' | 'status'>): Promise<TrainingEnrollment>;
   setTrainingStatus(id: string, status: TrainingEnrollment['status']): Promise<void>;
+  listSuccessors(positionId: string): Promise<Successor[]>;
+  saveSuccessor(successor: Successor): Promise<void>;
+  removeSuccessor(positionId: string, personId: string): Promise<void>;
   listContractTypes(): Promise<ContractTypeDef[]>;
   saveContractType(input: ContractTypeDef): Promise<ContractTypeDef>;
   listApprovalCircuits(): Promise<ApprovalCircuit[]>;
