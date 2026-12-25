@@ -317,7 +317,17 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
 
   const addTasks = (template: JourneyTemplate, employmentId: string, date: DateOnly): number => {
     const data = state();
-    const tasks = tasksFromTemplate(template, employmentId, date, data.journeyTasks);
+    const tasks = tasksFromTemplate(template, employmentId, date, data.journeyTasks, (id) =>
+      resolveLeaveApprover(id, {
+        assignments: data.assignments,
+        positions: data.positions,
+        employments: data.employments,
+        persons: data.persons,
+        mandates: data.mandates,
+        snapshot,
+        at: date,
+      }).approverEmploymentId,
+    );
     data.journeyTasks.push(...tasks.map((task) => ({ ...task, id: nextId('journey-task') })));
     return tasks.length;
   };
@@ -861,7 +871,11 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       };
       assertAssignmentInvariants(data.assignments, candidate);
 
+      const moves =
+        candidate.kind === 'primary' &&
+        data.assignments.some((item) => item.employmentId === candidate.employmentId && item.kind === 'primary');
       data.assignments.push(candidate);
+      if (moves) applyAutomatic('MOBILITY', candidate.employmentId, candidate.startDate);
       audit(
         'assignment.create',
         'assignment',
@@ -1169,6 +1183,19 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       const template = { ...input, id: nextId('journey-template') };
       data.journeyTemplates = [...(data.journeyTemplates ?? []), template];
       audit('journey-template.create', 'journey-template', template.id, `Modèle de parcours ${template.name}`);
+      replace();
+      return template;
+    },
+
+    async updateJourneyTemplate(template: JourneyTemplate): Promise<JourneyTemplate> {
+      assertRequired(template.name, 'name');
+      if (template.tasks.length === 0 || template.tasks.some((t) => !t.title.trim() || !Number.isInteger(t.offsetDays))) {
+        throw validation('Chaque tâche a un titre et un nombre entier de jours');
+      }
+      const data = state();
+      if (!data.journeyTemplates?.some((item) => item.id === template.id)) throw notFound('Modèle de parcours', template.id);
+      data.journeyTemplates = data.journeyTemplates.map((item) => (item.id === template.id ? { ...template } : item));
+      audit('journey-template.update', 'journey-template', template.id, `Modèle de parcours ${template.name}`);
       replace();
       return template;
     },

@@ -30,6 +30,7 @@ export function JourneyTemplatesSection({
   const { mutate: mutateAll } = useSWRConfig();
   const { data: templates = [], mutate } = useSWR('rh/journey-templates', () => ports.commands.listJourneyTemplates());
   const [form, setForm] = useState(emptyForm);
+  const [editing, setEditing] = useState<string | null>(null);
   const [target, setTarget] = useState({ employmentId: employmentIds.length === 1 ? employmentIds[0] : '', date: todayDateOnly() as string });
   const [message, setMessage] = useState<string | null>(null);
 
@@ -81,6 +82,20 @@ export function JourneyTemplatesSection({
               {t('rhJourneyApply')}
             </Button>
             {applyOnly ? null : (
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                onClick={() => {
+                  const { id, ...values } = template;
+                  setEditing(id);
+                  setForm(values);
+                }}
+              >
+                {t('rhLeaveTypesEditAction')}
+              </Button>
+            )}
+            {applyOnly ? null : (
             <Button type="button" size="sm" variant="ghost" onClick={() => void run(() => ports.commands.deleteJourneyTemplate(template.id))}>
               {t('rhCircuitDelete')}
             </Button>
@@ -94,7 +109,9 @@ export function JourneyTemplatesSection({
         onSubmit={(event) => {
           event.preventDefault();
           void run(async () => {
-            await ports.commands.createJourneyTemplate(form);
+            if (editing) await ports.commands.updateJourneyTemplate({ ...form, id: editing });
+            else await ports.commands.createJourneyTemplate(form);
+            setEditing(null);
             setForm(emptyForm());
           });
         }}
@@ -106,22 +123,33 @@ export function JourneyTemplatesSection({
               <NativeSelectOption key={value} value={value}>{t(key)}</NativeSelectOption>
             ))}
           </NativeSelect>
-          {form.kind !== 'MOBILITY' ? (
             <label className="flex items-center gap-1.5 text-sm">
               <input type="checkbox" checked={form.automatic} onChange={(e) => setForm({ ...form, automatic: e.target.checked })} />
               {t('rhJourneyAutomatic')}
             </label>
-          ) : null}
         </div>
         {form.tasks.map((task, index) => (
           <div key={index} className="flex flex-wrap gap-2">
             <Input className="w-64" required value={task.title} onChange={(e) => patchTask(index, { title: e.target.value })} placeholder={t('rhParcoursTaskTitle')} aria-label={t('rhParcoursTaskTitle')} />
             <Input className="w-32" type="number" step="1" required value={task.offsetDays} onChange={(e) => patchTask(index, { offsetDays: Number(e.target.value) })} aria-label={t('rhJourneyOffset')} title={t('rhJourneyOffset')} />
+            <NativeSelect value={task.responsible ?? ''} onChange={(e) => patchTask(index, { responsible: e.target.value })} aria-label={t('rhJourneyResponsible')} wrapperClassName="w-56">
+              <NativeSelectOption value="">{t('rhJourneyByManagers')}</NativeSelectOption>
+              <NativeSelectOption value="person">{t('rhJourneyByPerson')}</NativeSelectOption>
+              <NativeSelectOption value="manager">{t('rhCircuitSuperior')}</NativeSelectOption>
+              {employmentIds.map((id) => (
+                <NativeSelectOption key={id} value={id}>{employmentLabel(id)}</NativeSelectOption>
+              ))}
+            </NativeSelect>
+            {form.tasks.length > 1 ? (
+              <Button type="button" size="sm" variant="ghost" onClick={() => setForm({ ...form, tasks: form.tasks.filter((_, i) => i !== index) })}>
+                {t('rhCircuitRemoveStep')}
+              </Button>
+            ) : null}
           </div>
         ))}
         <div className="flex gap-2">
           <Button type="button" size="sm" variant="outline" onClick={() => setForm({ ...form, tasks: [...form.tasks, emptyTask()] })}>{t('rhJourneyAddTask')}</Button>
-          <Button type="submit" size="sm">{t('rhJourneyCreate')}</Button>
+          <Button type="submit" size="sm">{editing ? t('rhContractTypesSave') : t('rhJourneyCreate')}</Button>
         </div>
       </form>
       )}

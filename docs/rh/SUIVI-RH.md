@@ -32,7 +32,7 @@
 - Étape 2 (congés) : circuits de validation configurables, étapes figées sur chaque demande, réglage sur la page Validations, étendu aux frais, présences et heures supplémentaires, étape en cours affichée. Page Validations : file unique « À traiter » (quatre demandes). Délais par étape : à faire.
 - Étape 3 (partielle) : portée du solde et jours de repos réglables à la création et à la modification d’un type. Report plafonné, attribution des droits sur la page Congés ; corrigé : un solde ne compte plus que les congés de sa période. Périodes chevauchantes refusées, attribution groupée, champs vidés effacés. Acquisition mensuelle au choix par type ; plus de droit gabonais imposé à l’embauche.
 - Étape 4 (partielle) : types de contrat paramétrables sur la page Relations de travail ; motifs de départ, catégories de documents et de dossiers aussi ; contrôle du contrat à l’embauche et libellés affichés.
-- Étape 5 : modèles de parcours, application manuelle ou automatique (arrivée, départ).
+- Étape 5 : modèles de parcours, application manuelle ou automatique (arrivée, mobilité, départ) ; modèles modifiables, responsable par tâche.
 - Étape 7 (partielle) : pages « Réglages » et « Parcours ».
 - Fiche : onglet Actions (congé, droits, parcours). Navigation : « Mon travail » en tête (voir `NAVIGATION.md`).
 - Étape 6 (partielle) : période d’essai réglable par type de contrat, fin suivie sur les relations de travail ; confirmation, prolongation et rupture dans « À traiter » (30 jours avant l’échéance, puis un an en retard avec confirmation seule ; rupture en deux clics).

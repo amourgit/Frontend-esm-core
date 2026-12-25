@@ -79,7 +79,10 @@ export function JourneyTasksSection({ tasks, employments }: { tasks: JourneyTask
               {tasks.map((task) => (
                 <TableRow key={task.id}>
                   <TableCell><Badge variant="outline">{t(KINDS[task.kind])}</Badge></TableCell>
-                  <TableCell>{task.title}</TableCell>
+                  <TableCell>{task.title}
+                  {task.assigneeEmploymentId ? (
+                    <span className="block text-xs text-muted-foreground">{employmentLabel(task.assigneeEmploymentId)}</span>
+                  ) : null}</TableCell>
                   <TableCell>{employmentLabel(task.employmentId)}</TableCell>
                   <TableCell>{task.dueDate ? formatDate(task.dueDate) : '—'}</TableCell>
                   <TableCell><Badge variant={task.status === 'DONE' ? 'secondary' : 'outline'}>{task.status}</Badge></TableCell>

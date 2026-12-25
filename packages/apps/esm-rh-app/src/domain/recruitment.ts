@@ -89,6 +89,7 @@ export interface JourneyTask {
   description?: string;
   dueDate?: DateOnly;
   status: JourneyTaskStatus;
+  assigneeEmploymentId?: string;
 }
 
 // -- Commandes métier pures ----------------------------------------------------

@@ -975,6 +975,7 @@ export interface RhCommands {
   saveReference(list: ReferenceList, item: ReferenceItem): Promise<ReferenceItem>;
   listJourneyTemplates(): Promise<JourneyTemplate[]>;
   createJourneyTemplate(input: Omit<JourneyTemplate, 'id'>): Promise<JourneyTemplate>;
+  updateJourneyTemplate(template: JourneyTemplate): Promise<JourneyTemplate>;
   deleteJourneyTemplate(id: string): Promise<void>;
   applyJourneyTemplate(input: { templateId: string; employmentId: string; date: DateOnly }): Promise<number>;
   /** Confirme l’essai, ou le prolonge jusqu’à `newEndDate`. La rupture passe par `endEmployment`. */

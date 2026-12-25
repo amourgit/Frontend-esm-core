@@ -588,5 +588,8 @@
   "rhSuccessionYear": "Prêt d’ici un an",
   "rhSuccessionLater": "Plus tard",
   "rhSuccessionAdd": "Désigner",
-  "rhRenewalsTitle": "Formations à renouveler"
+  "rhRenewalsTitle": "Formations à renouveler",
+  "rhJourneyResponsible": "Responsable",
+  "rhJourneyByManagers": "Gestionnaires RH",
+  "rhJourneyByPerson": "La personne"
 }
