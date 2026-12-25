@@ -9,6 +9,8 @@ import styles from './sheet.module.css';
 export interface SheetContentProps {
   children?: React.ReactNode;
   className?: string;
+  /** Cible du portal — ex. `'.egen-modals-container'` (enveloppe modale du shell). */
+  container?: HTMLElement | string;
 }
 
 /**
@@ -24,7 +26,7 @@ export interface SheetContentProps {
  *   poignée est en haut du panneau, et on le referme en glissant vers le
  *   BAS — comportement inversé, symétrique.
  */
-export const SheetContent: React.FC<SheetContentProps> = ({ children, className = '' }) => {
+export const SheetContent: React.FC<SheetContentProps> = ({ children, className = '', container }) => {
   const { isOpen, onOpenChange, contentProps } = useSheetContext();
   const { height, closeThreshold, side } = contentProps;
 
@@ -135,7 +137,7 @@ export const SheetContent: React.FC<SheetContentProps> = ({ children, className 
   const dragElastic = side === 'top' ? { top: 0.1, bottom: 0 } : { top: 0, bottom: 0.1 };
 
   return (
-    <SheetPortal>
+    <SheetPortal container={container}>
       <div className={classNames(styles.container, !isOpen && styles['container--closed'])}>
         <motion.div
           ref={overlayRef}

@@ -21,7 +21,7 @@ import { Input } from '@egen/ui-kit/components/ui/input';
 import { BlurFade } from './ui/blur-fade.component';
 import { Confetti, type ConfettiRef } from './ui/confetti.component';
 import { GlassButton } from './ui/glass-button.component';
-import { GradientBackground } from './ui/gradient-background.component';
+import { SnowBackground } from './ui/snow-background.component';
 import { LoginAnnouncements } from './login-announcements.component';
 import { LoginLogo } from './login-logo.component';
 import { LoginStatusModal, type LoginModalStatus } from './login-status-modal.component';
@@ -339,7 +339,7 @@ const Login: React.FC = () => {
           {backgroundKind === 'color' && (
             <div className="absolute inset-0" style={{ backgroundColor: 'var(--login-bg-color)' }} />
           )}
-          {backgroundKind === 'default' && <GradientBackground />}
+          {backgroundKind === 'default' && <SnowBackground />}
         </div>
 
         <LoginAnnouncements announcements={announcements} />

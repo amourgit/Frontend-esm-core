@@ -10,7 +10,7 @@ import { leaveBalancesAt, type LeaveAllocation, type LeaveBalance, type LeaveReq
 import { useRhAccess, useRhPorts, useRhRole } from '../../shared/rh-data.context';
 import { formatDate, formatFte } from '../../shared/format';
 import { formatLeaveDays, formatLeaveRange, leaveStatusVariant } from '../../shared/leave-format';
-import { LeaveRequestDialog } from '../../shared/leave-request-dialog.component';
+import { LeaveRequestSheet } from '../../shared/leave-request-sheet.component';
 import { RhPage } from '../../shared/rh-page.component';
 import { RhEmpty, RhError, RhForbidden, RhLoading } from '../../shared/rh-page-state';
 
@@ -278,7 +278,7 @@ export default function MoiPage() {
         )}
       </Section>
 
-      <LeaveRequestDialog
+      <LeaveRequestSheet
         open={leaveDialogOpen}
         onOpenChange={setLeaveDialogOpen}
         defaultEmploymentId={activeEmployments[0]?.id}

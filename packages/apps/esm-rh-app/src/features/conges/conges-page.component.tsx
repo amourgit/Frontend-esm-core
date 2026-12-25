@@ -11,7 +11,7 @@ import { leaveBalancesAt, type LeaveAllocation, type LeaveBalance, type LeaveReq
 import { addDays, compareDateOnly, todayDateOnly } from '../../domain/dates';
 import { useRhAccess, useRhPorts, useRhRole } from '../../shared/rh-data.context';
 import { formatLeaveDays, formatLeaveRange, leaveStatusVariant } from '../../shared/leave-format';
-import { LeaveRequestDialog } from '../../shared/leave-request-dialog.component';
+import { LeaveRequestSheet } from '../../shared/leave-request-sheet.component';
 import { RhPage } from '../../shared/rh-page.component';
 import { RhEmpty, RhError, RhForbidden, RhLoading } from '../../shared/rh-page-state';
 import { AllocationSection } from './allocation-section.component';
@@ -244,7 +244,7 @@ export default function CongesPage() {
         />
       ) : null}
 
-      <LeaveRequestDialog open={dialogOpen} onOpenChange={setDialogOpen} />
+      <LeaveRequestSheet open={dialogOpen} onOpenChange={setDialogOpen} />
     </RhPage>
   );
 }

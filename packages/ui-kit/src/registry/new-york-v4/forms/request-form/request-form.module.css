@@ -1,0 +1,206 @@
+/* RequestForm — moteur universel de demandes RH.
+   Toutes les couleurs, rayons, ombres et transitions passent par les tokens du
+   thème EGEN (clair/sombre réactifs, voir styles.css + base-theme.json).
+   Espacements : dérivés de --spacing (base 0.25rem du thème) avec repli.
+   Aucun hex, aucune couleur en dur. */
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing, 0.25rem) * 4);
+  width: 100%;
+  font-family: var(--font-sans);
+  color: var(--foreground);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: calc(var(--spacing, 0.25rem) * 3);
+  padding-bottom: calc(var(--spacing, 0.25rem) * 3);
+  border-bottom: 1px solid var(--divider);
+}
+
+.headerMeta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: calc(var(--spacing, 0.25rem) * 0.5);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  color: var(--muted-foreground);
+}
+
+.infoCard {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing, 0.25rem) * 3);
+  padding: calc(var(--spacing, 0.25rem) * 4);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+}
+
+.infoGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: calc(var(--spacing, 0.25rem) * 3) calc(var(--spacing, 0.25rem) * 4);
+}
+
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing, 0.25rem) * 4);
+}
+
+.sectionCard {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing, 0.25rem) * 4);
+  padding: calc(var(--spacing, 0.25rem) * 4);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: calc(var(--spacing, 0.25rem) * 3);
+}
+
+.collapseButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--spacing, 0.25rem) * 8);
+  height: calc(var(--spacing, 0.25rem) * 8);
+  border-radius: var(--radius-md);
+  color: var(--muted-foreground);
+  transition: var(--transition-colors);
+}
+
+.collapseButton:hover {
+  color: var(--foreground);
+  background: var(--accent-hover);
+}
+
+.fieldsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(var(--spacing, 0.25rem) * 4);
+}
+
+.fieldsGridSingle {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (max-width: 640px) {
+  .fieldsGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.fieldWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing, 0.25rem) * 1.5);
+  min-width: 0;
+}
+
+.span2 {
+  grid-column: 1 / -1;
+}
+
+/* Badge de niveau — tokens *-subtle / *-border du thème (par mode clair/sombre).
+   M=obligatoire, C=conditionnel, O=optionnel, A=automatique, D=dérivé,
+   R=réservé, X=non applicable. */
+.levelBadge {
+  border-width: 1px;
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  font-weight: var(--font-weight-semibold);
+}
+
+.levelBadge[data-level='M'] {
+  color: var(--destructive-subtle-foreground);
+  background: var(--destructive-subtle);
+  border-color: var(--destructive-border);
+}
+
+.levelBadge[data-level='C'] {
+  color: var(--warning-subtle-foreground);
+  background: var(--warning-subtle);
+  border-color: var(--warning-border);
+}
+
+.levelBadge[data-level='O'] {
+  color: var(--muted-foreground);
+  background: var(--muted);
+  border-color: var(--border);
+}
+
+.levelBadge[data-level='A'] {
+  color: var(--info-subtle-foreground);
+  background: var(--info-subtle);
+  border-color: var(--info-border);
+}
+
+.levelBadge[data-level='D'] {
+  color: var(--primary-subtle-foreground);
+  background: var(--primary-subtle);
+  border-color: color-mix(in oklab, var(--primary) 30%, transparent);
+}
+
+.levelBadge[data-level='R'] {
+  color: var(--secondary-foreground);
+  background: var(--secondary);
+  border-color: var(--border);
+}
+
+.levelBadge[data-level='X'] {
+  color: var(--disabled-foreground);
+  background: transparent;
+  border-color: var(--border-subtle);
+  border-style: dashed;
+}
+
+/* Valeur calculée/automatique (niveaux A et D) — pastille neutre en pointillés. */
+.autoValue {
+  display: flex;
+  align-items: center;
+  min-height: calc(var(--spacing, 0.25rem) * 9);
+  padding: 0 calc(var(--spacing, 0.25rem) * 3);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-md);
+  background: var(--muted);
+  color: var(--foreground);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+}
+
+.helperText {
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  color: var(--muted-foreground);
+}
+
+.errorText {
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  color: var(--destructive);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--spacing, 0.25rem) * 3);
+  padding-top: calc(var(--spacing, 0.25rem) * 3);
+  border-top: 1px solid var(--divider);
+}

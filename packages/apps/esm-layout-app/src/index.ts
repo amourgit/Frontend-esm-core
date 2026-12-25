@@ -40,3 +40,8 @@ export const imageBackground = getAsyncLifecycle(
   () => import('./backgrounds/image-background.component'),
   options('fond-image'),
 );
+
+export const noelLogoBackground = getAsyncLifecycle(
+  () => import('./backgrounds/noel-logo-background.component'),
+  options('fond-noel-logo'),
+);

@@ -159,7 +159,7 @@ réapparaître celui du dessous.
 
 | order | Niveau | Élément (extension d'`esm-layout-app`) | Comment le déclarer |
 |---|---|---|---|
-| 0 | système | `egen-fond-image` (illustration bundlée, `props.blur: 2`) | posé par défaut ; une couche de régions le remplace ou le masque |
+| 0 | système | `egen-fond-noel-logo` (neige animée + logo de l'entreprise enneigé) | posé par défaut ; une couche de régions le remplace ou le masque |
 | 10 | app (code) | `egen-fond-niveau-app` | `<PageBackground level="app">` à la racine de l'app |
 | 20 | page (déclaratif) | extension d'une app | `meta.region` avec une règle de route (voir ci-dessous) |
 | 30 | page (code) | `egen-fond-niveau-page` | `<PageBackground>` |
@@ -167,12 +167,13 @@ réapparaître celui du dessous.
 **`meta.global: true` est obligatoire** sur l'extension d'un fond : hors édition le moteur masque l'élément d'une app
 tant qu'elle n'est pas la page active (`visibility.requiresActiveApp`), et l'app d'ossature ne l'est jamais.
 
-Le fond du système est donc de la configuration : ses réglages sont les `props` de l'élément (`imageSrc`,
-`imageFit`, `blur`, `showGlow`… tous ceux du composant). L'image par défaut est bundlée dans
-`esm-layout-app/src/assets/` ; `props.imageSrc` permet de la remplacer par une URL. Pour un autre fond partout,
-une organisation ou un utilisateur remplace l'élément ; pour aucun fond animé, il le masque (`visibility.hidden`)
-et il reste l'aplat `--background` du thème. Trois autres fonds sont prêts à être posés dans `page.fond` :
-`egen-fond-mesh-gradient`, `egen-fond-glass-tiles` et `egen-fond-particle-agent`.
+Le fond du système est donc de la configuration : ses réglages sont les `props` de l'élément (`initial`,
+`wind`, `logoSize`… tous ceux de `SnowCappedLogo`). Le logo par défaut est `logoDefaultFull`, la source unique
+d'`esm-branding-app` (`branding/` à la racine) ; `props.src` permet de le remplacer par une URL. Pour un autre
+fond partout, une organisation ou un utilisateur remplace l'élément ; pour aucun fond animé, il le masque
+(`visibility.hidden`) et il reste l'aplat `--background` du thème. Quatre autres fonds sont prêts à être posés
+dans `page.fond` : `egen-fond-image`, `egen-fond-mesh-gradient`, `egen-fond-glass-tiles` et
+`egen-fond-particle-agent`.
 
 Fond d'une extension pour certaines routes seulement :
 
@@ -187,7 +188,7 @@ La page de connexion garde son propre réglage de fond (configuration de `esm-lo
 ## Revue complète du 18/12/2026 (framework + Core)
 
 Ossature actuelle (`esm-layout-app`, tout est `keep`) : `page` (colonne, fixée plein viewport par `styles.css`) → `page.fond`
-(5 ; éléments `egen-fond-image` (0), `egen-fond-niveau-app` (10), `egen-fond-niveau-page` (30)), `page.haut` (10), `page.corps` (20, ligne : `page.rail-gauche`, `page.zone` [colonne :
+(5 ; éléments `egen-fond-noel-logo` (0), `egen-fond-niveau-app` (10), `egen-fond-niveau-page` (30)), `page.haut` (10), `page.corps` (20, ligne : `page.rail-gauche`, `page.zone` [colonne :
 `page.zone.ligne` (`page.zone-gauche`, `page.principal`, `page.zone-droite`), `page.zone-bas`], `page.rail-droite`,
 `page.espace-travail`), `page.bas` (30, colonne, `shrink: 0`) → `page.pied` (10).
 

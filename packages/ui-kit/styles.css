@@ -1138,6 +1138,15 @@ nav.breadcrumbs-container ol li {
     transform: scale(1.04);
   }
 }
+@keyframes egen-soft-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
 @keyframes egen-float {
   0%,
   100% {
@@ -1394,6 +1403,16 @@ nav.breadcrumbs-container ol li {
 .egen-anim-float {
   animation-name: egen-float;
   animation-duration: var(--egen-anim-duration, 3s);
+  animation-timing-function: var(--egen-anim-easing, ease-in-out);
+  animation-delay: var(--egen-anim-delay, 0ms);
+  animation-fill-mode: both;
+  animation-iteration-count: var(--egen-anim-iterations, 1);
+  --egen-anim-iterations: infinite;
+}
+
+.egen-anim-soft-pulse {
+  animation-name: egen-soft-pulse;
+  animation-duration: var(--egen-anim-duration, 1.6s);
   animation-timing-function: var(--egen-anim-easing, ease-in-out);
   animation-delay: var(--egen-anim-delay, 0ms);
   animation-fill-mode: both;

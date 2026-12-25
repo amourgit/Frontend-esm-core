@@ -7,6 +7,10 @@
   font: inherit;
 }
 
+.portalHost {
+  visibility: visible;
+}
+
 .container {
   position: fixed;
   inset: 0;

@@ -5,6 +5,7 @@ import GlassTilesBackground from './glass-tiles-background.component';
 import ImageBackground from './image-background.component';
 import ParticleAgentBackground from './particle-agent-background.component';
 import MeshGradientBackground from './mesh-gradient-background.component';
+import NoelLogoBackground from './noel-logo-background.component';
 
 // Le moteur de régions passe aussi les props single-spa : elles ne doivent pas atteindre le DOM.
 const singleSpa = { name: 'egen-fond', mountParcel: () => null } as object;
@@ -22,6 +23,27 @@ describe.each([
     // eslint-disable-next-line testing-library/no-node-access
     expect(root.firstElementChild).not.toHaveAttribute('name');
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
+  });
+});
+
+describe('fond de Noël du système', () => {
+  it('rend la neige plein cadre avec le logo de l’entreprise et son bouton « secouer »', () => {
+    render(<NoelLogoBackground {...singleSpa} />);
+    // eslint-disable-next-line testing-library/no-node-access
+    const root = document.querySelector('[data-page-background]')!;
+    expect(root).toHaveStyle({ position: 'fixed' });
+    // Le canvas de la neige et le bouton invisible du logo.
+    expect(screen.getByRole('img')).toBeInTheDocument();
+    expect(screen.getByRole('button')).toBeInTheDocument();
+  });
+
+  it('ignore le reste de l’état single-spa et accepte un logo externe via props.src', () => {
+    render(<NoelLogoBackground {...singleSpa} src="https://example.com/logo.png" interactive={false} />);
+    // eslint-disable-next-line testing-library/no-node-access
+    const root = document.querySelector('[data-page-background]')!;
+    // eslint-disable-next-line testing-library/no-node-access
+    expect(root.firstElementChild).not.toHaveAttribute('name');
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 });
 

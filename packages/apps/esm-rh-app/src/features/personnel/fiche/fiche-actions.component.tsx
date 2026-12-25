@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import useSWR from 'swr';
 import { Button } from '@egen/ui-kit';
-import { LeaveRequestDialog } from '../../../shared/leave-request-dialog.component';
+import { LeaveRequestSheet } from '../../../shared/leave-request-sheet.component';
 import { useRhAccess, useRhPorts, useRhRole } from '../../../shared/rh-data.context';
 import { RhEmpty, RhLoading } from '../../../shared/rh-page-state';
 import { AllocationSection } from '../../conges/allocation-section.component';
@@ -38,7 +38,7 @@ export function FicheActions({ personId }: { personId: string }) {
         <Button type="button" onClick={() => setLeaveOpen(true)}>
           {t('rhFicheRequestLeave')}
         </Button>
-        <LeaveRequestDialog open={leaveOpen} onOpenChange={setLeaveOpen} defaultEmploymentId={data.employmentIds[0]} />
+        <LeaveRequestSheet open={leaveOpen} onOpenChange={setLeaveOpen} defaultEmploymentId={data.employmentIds[0]} />
       </div>
       {access.can('administer', 'conges') ? (
         <AllocationSection

@@ -99,15 +99,15 @@ describe('fonds de la page : la région page.fond', () => {
   it('reçoit, par la configuration seule, le fond du système puis les niveaux app et page, du plus bas au plus haut', () => {
     const orders = Object.fromEntries(inBackground.map((extension) => [extension.name, extension.meta!.region!.order]));
     expect(orders).toEqual({
-      'egen-fond-image': 0,
+      'egen-fond-noel-logo': 0,
       'egen-fond-niveau-app': 10,
       'egen-fond-niveau-page': 30,
     });
   });
 
-  it('pose le fond du système avec des réglages venus de la configuration (props), non du code', () => {
-    const system = inBackground.find((extension) => extension.name === 'egen-fond-image')!;
-    expect(system.meta!.region!.props).toMatchObject({ blur: 6, veil: 0.65 });
+  it('pose le fond de neige avec des réglages venus de la configuration (props), non du code', () => {
+    const system = inBackground.find((extension) => extension.name === 'egen-fond-noel-logo')!;
+    expect(system.meta!.region!.props).toMatchObject({ initial: 0.2, wind: 16 });
   });
 
   it('chaque fond est global : sans cela le moteur le masque tant que l’app d’ossature n’est pas la page active', () => {
@@ -116,6 +116,11 @@ describe('fonds de la page : la région page.fond', () => {
 
   it('propose aussi des fonds prêts à poser, non placés d’office', () => {
     const spare = extensions.filter((extension) => !extension.meta?.region?.parent).map((extension) => extension.name);
-    expect(spare.sort()).toEqual(['egen-fond-glass-tiles', 'egen-fond-mesh-gradient', 'egen-fond-particle-agent']);
+    expect(spare.sort()).toEqual([
+      'egen-fond-glass-tiles',
+      'egen-fond-image',
+      'egen-fond-mesh-gradient',
+      'egen-fond-particle-agent',
+    ]);
   });
 });

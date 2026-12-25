@@ -9,7 +9,9 @@
  *  - `logoDefaultFull` : logo + « EGEN » écrit (connexion, en-têtes)
  *  - `civitasLogoFull` : logo CIVITAS complet (tête + nom + signature), tel que fourni (pied de page : « créé par »)
  *  - `civitasWebsite` : site de CIVITAS, cible du lien du logo CIVITAS
+ *  - `noelBackdropSrc` : image d'environnement du fond de Noël (page de connexion)
  */
 export { civitasLogoFull, logoDefaultFull } from '../../esm-branding-app/src/default-logo';
+export { noelBackdropSrc } from '../../esm-branding-app/src/noel-backdrop';
 
 export const civitasWebsite = 'https://civitas-africa.vercel.app/';

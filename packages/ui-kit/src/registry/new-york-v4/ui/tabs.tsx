@@ -378,8 +378,10 @@ const LIQUID_TABS_CSS = `
 /** Animations d'entrée du contenu (TabsContent `animation`). */
 const TABS_CONTENT_CSS = `
 [data-slot="tabs-list"][data-sticky="true"]{position:sticky;top:var(--egen-lq-sticky-top,0px);z-index:var(--egen-lq-sticky-z,10);align-self:flex-start}
-[data-slot="tabs-list"][data-backdrop="blur"]{background:color-mix(in srgb,var(--background) 72%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-[data-slot="tabs-list"][data-backdrop="solid"]{background:var(--background)}
+/* Le backdrop ne se peint que lorsque la liste est réellement collée
+   (data-stuck) : au repos la liste reste transparente. */
+[data-slot="tabs-list"][data-backdrop="blur"][data-stuck="true"]{background:color-mix(in srgb,var(--background) 72%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+[data-slot="tabs-list"][data-backdrop="solid"][data-stuck="true"]{background:var(--background)}
 [data-slot="tabs-content"][data-animation]{animation-duration:var(--egen-tc-dur,320ms);animation-timing-function:var(--egen-tc-ease,cubic-bezier(.22,1,.36,1));animation-fill-mode:both}
 [data-slot="tabs-content"][data-animation="fade"]{animation-name:egenTcFade}
 [data-slot="tabs-content"][data-animation="rise"]{animation-name:egenTcRise}
@@ -658,7 +660,59 @@ function stickyProps(sticky: boolean, offset: number | string | undefined, backd
   };
 }
 
-function TabsList({ className, variant = 'default', ...props }: TabsListProps) {
+/**
+ * `true` quand la liste sticky est réellement collée : son bord haut atteint
+ * `stickyOffset` sans que le bas de son parent soit déjà dépassé. Pilote
+ * `data-stuck`, qui conditionne le rendu du `backdrop`.
+ */
+function useTabsListStuck(
+  ref: { current: HTMLElement | null } | null,
+  sticky: boolean,
+  stickyOffset: number | string | undefined,
+): boolean {
+  const [stuck, setStuck] = React.useState(false);
+  React.useEffect(() => {
+    if (!sticky || !ref) {
+      setStuck(false);
+      return;
+    }
+    const update = () => {
+      const el = ref.current;
+      if (!el) {
+        setStuck(false);
+        return;
+      }
+      const top = typeof stickyOffset === 'number' ? stickyOffset : parseFloat(String(stickyOffset ?? '')) || 0;
+      const rect = el.getBoundingClientRect();
+      const parentBottom = el.parentElement?.getBoundingClientRect().bottom ?? Number.POSITIVE_INFINITY;
+      setStuck(rect.top <= top + 1 && parentBottom > rect.bottom + 1);
+    };
+    update();
+    // `capture` sur window attrape aussi le scroll des conteneurs imbriqués.
+    window.addEventListener('scroll', update, true);
+    window.addEventListener('resize', update);
+    const ro = new ResizeObserver(update);
+    if (ref.current) ro.observe(ref.current);
+    return () => {
+      window.removeEventListener('scroll', update, true);
+      window.removeEventListener('resize', update);
+      ro.disconnect();
+    };
+  }, [ref, sticky, stickyOffset]);
+  return stuck;
+}
+
+function TabsList({
+  className,
+  variant = 'default',
+  sticky = true,
+  stickyOffset,
+  backdrop = 'none',
+  style,
+  ...props
+}: TabsListProps) {
+  const lineRef = React.useRef<HTMLDivElement | null>(null);
+  const lineStuck = useTabsListStuck(variant === 'line' ? lineRef : null, sticky, stickyOffset);
   if (variant === 'line') {
     // Variante `line` : liste shadcn d'origine, sans eau — les props liquides sont ignorées.
     const {
@@ -681,25 +735,32 @@ function TabsList({ className, variant = 'default', ...props }: TabsListProps) {
       triggerAlign: _triggerAlign,
       gap: _gap,
       inset: _inset,
-      sticky = true,
-      stickyOffset,
-      backdrop = 'none',
-      style: lineStyle,
       ...rest
     } = props;
     const sp = stickyProps(sticky, stickyOffset, backdrop);
     return (
       <TabsPrimitive.List
+        ref={lineRef}
         data-slot="tabs-list"
         data-variant={variant}
+        data-stuck={lineStuck ? 'true' : undefined}
         {...sp.attrs}
         className={cn(tabsListVariants({ variant }), className)}
-        style={{ ...sp.vars, ...lineStyle } as React.CSSProperties}
+        style={{ ...sp.vars, ...style } as React.CSSProperties}
         {...rest}
       />
     );
   }
-  return <LiquidTabsList className={cn(tabsListVariants({ variant }), className)} {...props} />;
+  return (
+    <LiquidTabsList
+      className={cn(tabsListVariants({ variant }), className)}
+      {...props}
+      sticky={sticky}
+      stickyOffset={stickyOffset}
+      backdrop={backdrop}
+      style={style}
+    />
+  );
 }
 
 function LiquidTabsList({
@@ -736,6 +797,7 @@ function LiquidTabsList({
   const orientation = React.useContext(TabsOrientationContext);
   const vertical = orientation === 'vertical';
   const listRef = React.useRef<HTMLDivElement>(null);
+  const stuck = useTabsListStuck(listRef, sticky, stickyOffset);
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
   const dropRef = React.useRef<HTMLSpanElement>(null);
   const audio = React.useRef<AudioContext | null>(null);
@@ -1248,6 +1310,7 @@ function LiquidTabsList({
       data-align={triggerAlign}
       {...sp.attrs}
       data-motion={reducedMotion === 'always' ? 'reduce' : reducedMotion === 'never' ? 'full' : undefined}
+      data-stuck={stuck ? 'true' : undefined}
       data-compact={compact === undefined ? undefined : String(compact)}
       className={className}
       style={{ ...cssVars, ...style } as React.CSSProperties}

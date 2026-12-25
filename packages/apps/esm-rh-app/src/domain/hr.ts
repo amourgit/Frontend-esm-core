@@ -33,6 +33,7 @@ export interface Person {
   email?: string;
   phone?: string;
   gender?: PersonGender;
+  photoUrl?: string;
   status: PersonStatus;
   birthDate?: DateOnly;
   hireDate?: DateOnly;

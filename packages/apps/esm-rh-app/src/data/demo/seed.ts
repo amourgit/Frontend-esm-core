@@ -29,6 +29,7 @@ import type {
 } from '../../domain/performance';
 import type { ExpenseClaim, HrDocument, RelationCase, WorkIncident } from '../../domain/admin';
 import type { AuditEvent } from '../../domain/policies';
+import type { DateOnly } from '../../domain/dates';
 import rawSnapshot from './dimensions.snapshot.json';
 
 export interface DemoRhData {
@@ -112,6 +113,7 @@ export function createSeedData(): DemoRhData {
       firstName: 'Nadia',
       lastName: 'Mensah',
       gender: 'F',
+      photoUrl: 'https://randomuser.me/api/portraits/women/0.jpg',
       matricule: 'RH-0001',
       email: 'nadia.mensah@example.invalid',
       phone: '+000 000 000 001',
@@ -123,6 +125,7 @@ export function createSeedData(): DemoRhData {
       firstName: 'Ali',
       lastName: 'Benali',
       gender: 'M',
+      photoUrl: 'https://randomuser.me/api/portraits/men/0.jpg',
       matricule: 'RH-0002',
       email: 'ali.benali@example.invalid',
       phone: '+000 000 000 002',
@@ -780,12 +783,8 @@ export function createSeedData(): DemoRhData {
     { id: 'checkin-ali-1-out', employmentId: DEMO_EMPLOYMENT_ALI, logType: 'OUT', at: '2025-03-03T17:05' },
     { id: 'checkin-ali-2-in', employmentId: DEMO_EMPLOYMENT_ALI, logType: 'IN', at: '2025-03-04T09:10' },
     { id: 'checkin-ali-2-out', employmentId: DEMO_EMPLOYMENT_ALI, logType: 'OUT', at: '2025-03-04T16:40' },
-    { id: 'checkin-serge-1-in', employmentId: 'employment-serge-nkoghe', logType: 'IN', at: '2026-12-23T08:15' },
-    { id: 'checkin-serge-1-out', employmentId: 'employment-serge-nkoghe', logType: 'OUT', at: '2026-12-23T17:02' },
-    { id: 'checkin-landry-1-in', employmentId: 'employment-landry-ondo', logType: 'IN', at: '2026-12-23T08:40' },
-    { id: 'checkin-landry-1-out', employmentId: 'employment-landry-ondo', logType: 'OUT', at: '2026-12-23T17:10' },
-    { id: 'checkin-gael-1-in', employmentId: 'employment-gael-nziengui', logType: 'IN', at: '2026-12-23T09:05' },
-    { id: 'checkin-gael-1-out', employmentId: 'employment-gael-nziengui', logType: 'OUT', at: '2026-12-23T18:30' },
+    // Les pointages récents sont générés par buildAttendanceCheckins (bas de
+    // fichier) : couverture de tous les actifs sur les ~4 derniers mois.
   ];
 
   const openings: JobOpening[] = [
@@ -1469,6 +1468,7 @@ export function createSeedData(): DemoRhData {
     firstName: string;
     lastName: string;
     gender: 'F' | 'M';
+    photoUrl: string;
     hireDate: string;
     endDate?: string | null;
     weeklyHours?: number;
@@ -1482,6 +1482,7 @@ export function createSeedData(): DemoRhData {
       firstName: 'Serge',
       lastName: 'Nkoghe',
       gender: 'M',
+      photoUrl: 'https://randomuser.me/api/portraits/men/1.jpg',
       hireDate: '2021-09-01',
       positionId: 'position-ens-info-2',
       contractType: 'CDI',
@@ -1492,6 +1493,7 @@ export function createSeedData(): DemoRhData {
       firstName: 'Clarisse',
       lastName: 'Mayouba',
       gender: 'F',
+      photoUrl: 'https://randomuser.me/api/portraits/women/2.jpg',
       hireDate: '2022-01-10',
       positionId: 'position-ens-info-3',
       contractType: 'CDI',
@@ -1502,6 +1504,7 @@ export function createSeedData(): DemoRhData {
       firstName: 'Junior',
       lastName: 'Obiang',
       gender: 'M',
+      photoUrl: 'https://randomuser.me/api/portraits/men/2.jpg',
       hireDate: '2020-09-01',
       positionId: 'position-ens-math-1',
       contractType: 'CDI',
@@ -1512,6 +1515,7 @@ export function createSeedData(): DemoRhData {
       firstName: 'Prisca',
       lastName: 'Ndong',
       gender: 'F',
+      photoUrl: 'https://randomuser.me/api/portraits/women/3.jpg',
       hireDate: '2023-02-01',
       positionId: 'position-ens-math-2',
       contractType: 'CDI',
@@ -1522,6 +1526,7 @@ export function createSeedData(): DemoRhData {
       firstName: 'Sandra',
       lastName: 'Obame',
       gender: 'F',
+      photoUrl: 'https://randomuser.me/api/portraits/women/4.jpg',
       hireDate: '2024-09-01',
       positionId: 'position-ens-math-3',
       contractType: 'CDI',
@@ -1532,6 +1537,7 @@ export function createSeedData(): DemoRhData {
       firstName: 'Rodrigue',
       lastName: 'Mouity',
       gender: 'M',
+      photoUrl: 'https://randomuser.me/api/portraits/men/3.jpg',
       hireDate: '2022-09-01',
       positionId: 'position-ens-fil-1',
       contractType: 'CDI',
@@ -1542,6 +1548,7 @@ export function createSeedData(): DemoRhData {
       firstName: 'Grâce',
       lastName: 'Atsame',
       gender: 'F',
+      photoUrl: 'https://randomuser.me/api/portraits/women/5.jpg',
       hireDate: '2021-01-15',
       positionId: 'position-ens-droit-1',
       contractType: 'CDI',
@@ -1552,6 +1559,7 @@ export function createSeedData(): DemoRhData {
       firstName: 'Ulrich',
       lastName: 'Bikoro',
       gender: 'M',
+      photoUrl: 'https://randomuser.me/api/portraits/men/4.jpg',
       hireDate: '2023-09-01',
       positionId: 'position-ens-droit-2',
       contractType: 'CDI',
@@ -1562,6 +1570,7 @@ export function createSeedData(): DemoRhData {
       firstName: 'Esther',
       lastName: 'Mba',
       gender: 'F',
+      photoUrl: 'https://randomuser.me/api/portraits/women/6.jpg',
       hireDate: '2020-01-10',
       positionId: 'position-ens-sci-1',
       contractType: 'CDI',
@@ -1572,6 +1581,7 @@ export function createSeedData(): DemoRhData {
       firstName: 'Sylvie',
       lastName: 'Ombouet',
       gender: 'F',
+      photoUrl: 'https://randomuser.me/api/portraits/women/7.jpg',
       hireDate: '2022-09-01',
       positionId: 'position-ens-sci-2',
       contractType: 'CDI',
@@ -1583,6 +1593,7 @@ export function createSeedData(): DemoRhData {
       firstName: 'Paul',
       lastName: 'Ekoue',
       gender: 'M',
+      photoUrl: 'https://randomuser.me/api/portraits/men/5.jpg',
       hireDate: '2018-01-15',
       positionId: 'position-dir-rh',
       contractType: 'CDI',
@@ -1592,6 +1603,7 @@ export function createSeedData(): DemoRhData {
       firstName: 'Madeleine',
       lastName: 'Renombo',
       gender: 'F',
+      photoUrl: 'https://randomuser.me/api/portraits/women/8.jpg',
       hireDate: '2015-09-01',
       positionId: 'position-doyen-sciences',
       contractType: 'CDI',
@@ -1601,6 +1613,7 @@ export function createSeedData(): DemoRhData {
       firstName: 'Solange',
       lastName: 'Mboumba',
       gender: 'F',
+      photoUrl: 'https://randomuser.me/api/portraits/women/9.jpg',
       hireDate: '2017-09-01',
       positionId: 'position-doyen-droit',
       contractType: 'CDI',
@@ -1610,6 +1623,7 @@ export function createSeedData(): DemoRhData {
       firstName: 'Landry',
       lastName: 'Ondo',
       gender: 'M',
+      photoUrl: 'https://randomuser.me/api/portraits/men/6.jpg',
       hireDate: '2021-03-01',
       positionId: 'position-charge-etudes-rh',
       contractType: 'CDI',
@@ -1620,6 +1634,7 @@ export function createSeedData(): DemoRhData {
       firstName: 'Hyacinthe',
       lastName: 'Mouele',
       gender: 'M',
+      photoUrl: 'https://randomuser.me/api/portraits/men/7.jpg',
       hireDate: '2019-09-01',
       positionId: 'position-chef-dep-info',
       contractType: 'CDI',
@@ -1630,6 +1645,7 @@ export function createSeedData(): DemoRhData {
       firstName: 'Bertrand',
       lastName: 'Avega',
       gender: 'M',
+      photoUrl: 'https://randomuser.me/api/portraits/men/8.jpg',
       hireDate: '2020-09-01',
       positionId: 'position-chef-pole-droit',
       contractType: 'CDI',
@@ -1641,6 +1657,7 @@ export function createSeedData(): DemoRhData {
       firstName: 'Nadège',
       lastName: 'Essono',
       gender: 'F',
+      photoUrl: 'https://randomuser.me/api/portraits/women/10.jpg',
       hireDate: '2022-06-01',
       positionId: 'position-gest-rh-2',
       contractType: 'CDI',
@@ -1651,6 +1668,7 @@ export function createSeedData(): DemoRhData {
       firstName: 'Brice',
       lastName: 'Minko',
       gender: 'M',
+      photoUrl: 'https://randomuser.me/api/portraits/men/9.jpg',
       hireDate: '2023-01-10',
       positionId: 'position-agent-personnel-1',
       contractType: 'CDI',
@@ -1661,6 +1679,7 @@ export function createSeedData(): DemoRhData {
       firstName: 'Ornella',
       lastName: 'Biyoghe',
       gender: 'F',
+      photoUrl: 'https://randomuser.me/api/portraits/women/11.jpg',
       hireDate: '2024-02-01',
       endDate: '2026-01-31',
       weeklyHours: 35,
@@ -1673,6 +1692,7 @@ export function createSeedData(): DemoRhData {
       firstName: 'Cédric',
       lastName: 'Mayack',
       gender: 'M',
+      photoUrl: 'https://randomuser.me/api/portraits/men/10.jpg',
       hireDate: '2019-09-01',
       positionId: 'position-archiviste',
       contractType: 'CDI',
@@ -1683,6 +1703,7 @@ export function createSeedData(): DemoRhData {
       firstName: 'Yannick',
       lastName: 'Moubelet',
       gender: 'M',
+      photoUrl: 'https://randomuser.me/api/portraits/men/11.jpg',
       hireDate: '2022-09-01',
       positionId: 'position-assistant-dir-rh',
       contractType: 'CDI',
@@ -1693,6 +1714,7 @@ export function createSeedData(): DemoRhData {
       firstName: 'Naomi',
       lastName: 'Ebot',
       gender: 'F',
+      photoUrl: 'https://randomuser.me/api/portraits/women/12.jpg',
       hireDate: '2025-09-01',
       endDate: '2027-08-31',
       weeklyHours: 30,
@@ -1706,6 +1728,7 @@ export function createSeedData(): DemoRhData {
       firstName: 'Gaël',
       lastName: 'Nziengui',
       gender: 'M',
+      photoUrl: 'https://randomuser.me/api/portraits/men/12.jpg',
       hireDate: '2021-09-01',
       positionId: 'position-dev-fullstack',
       contractType: 'CDI',
@@ -1715,6 +1738,7 @@ export function createSeedData(): DemoRhData {
       firstName: 'Marcel',
       lastName: 'Tsiba',
       gender: 'M',
+      photoUrl: 'https://randomuser.me/api/portraits/men/13.jpg',
       hireDate: '2019-01-15',
       positionId: 'position-admin-systeme',
       contractType: 'CDI',
@@ -1757,6 +1781,7 @@ export function createSeedData(): DemoRhData {
     firstName: hire.firstName,
     lastName: hire.lastName,
     gender: hire.gender,
+    photoUrl: hire.photoUrl,
     matricule: `RH-${String(index + 3).padStart(4, '0')}`,
     email: `${emailSlug(hire.firstName)}.${emailSlug(hire.lastName)}@example.invalid`,
     phone: `+000 000 000 ${String(index + 3).padStart(3, '0')}`,
@@ -1810,7 +1835,7 @@ export function createSeedData(): DemoRhData {
   });
 
   const extraShiftAssignments: ShiftAssignment[] = extraEmployments
-    .filter((_, index) => index % 3 === 0)
+    .filter((employment) => employment.status === 'ACTIVE')
     .map((employment, index) => ({
       id: `shift-assign-extra-${index + 1}`,
       employmentId: employment.id,
@@ -1819,6 +1844,23 @@ export function createSeedData(): DemoRhData {
       endDate: null,
       status: 'ACTIVE',
     }));
+
+  // -- Présence de démonstration -------------------------------------------
+  // Fenêtre glissante de ~4 mois qui se termine à « aujourd'hui » : les dates
+  // futures ne sont jamais seedées, la plus récente est toujours le jour J.
+  const attendanceTo = seedToDateOnly(new Date());
+  const attendanceFrom = addDaysToDateOnly(attendanceTo, -120);
+  const holidayDates = new Set(holidays.map((holiday) => holiday.date));
+  const generatedHolidays = buildSundayHolidays(attendanceFrom, attendanceTo);
+  for (const holiday of generatedHolidays) holidayDates.add(holiday.date);
+  const generatedCheckins = buildAttendanceCheckins({
+    employments: [...employments, ...extraEmployments],
+    shiftAssignments: [...shiftAssignments, ...extraShiftAssignments],
+    shiftTypes,
+    holidayDates,
+    from: attendanceFrom,
+    to: attendanceTo,
+  });
 
   return {
     persons: [...persons, ...extraPersons],
@@ -1833,10 +1875,10 @@ export function createSeedData(): DemoRhData {
     leaveTypes,
     leaveAllocations: [...leaveAllocations, ...extraLeaveAllocations],
     leaveRequests,
-    holidays,
+    holidays: [...holidays, ...generatedHolidays],
     shiftTypes,
     shiftAssignments: [...shiftAssignments, ...extraShiftAssignments],
-    checkins,
+    checkins: [...checkins, ...generatedCheckins],
     openings,
     applications,
     journeyTasks,
@@ -1855,4 +1897,146 @@ export function createSeedData(): DemoRhData {
     successionPlans,
     auditEvents,
   };
+}
+
+// -----------------------------------------------------------------------------
+// Générateur déterministe de pointages (jeu de démonstration)
+//   Produit des présences réalistes — très majoritairement des PRESENT, peu
+//   d'ABSENT, horaires et retards/sorties variables — sur une fenêtre glissante
+//   qui se termine toujours à « aujourd'hui ». Les dimanches sont couverts par
+//   des jours fériés « Dimanche » pour éviter des absences de masse le jour de
+//   repos. Déterministe : mêmes données d'entrée → mêmes pointages.
+// -----------------------------------------------------------------------------
+
+function seedToDateOnly(date: Date): DateOnly {
+  const pad = (value: number) => String(value).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+function addDaysToDateOnly(date: DateOnly, days: number): DateOnly {
+  const [year, month, day] = date.split('-').map(Number);
+  const value = new Date(year, month - 1, day);
+  value.setDate(value.getDate() + days);
+  return seedToDateOnly(value);
+}
+
+function isSundayDateOnly(date: DateOnly): boolean {
+  const [year, month, day] = date.split('-').map(Number);
+  return new Date(year, month - 1, day).getDay() === 0;
+}
+
+function wallMinutesOf(time: string): number {
+  const [hours, minutes] = time.split(':').map(Number);
+  return hours * 60 + minutes;
+}
+
+function wallTimeOf(minutes: number): string {
+  const pad = (value: number) => String(value).padStart(2, '0');
+  return `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`;
+}
+
+/** PRNG déterministe (FNV-1a puis mulberry32) indexé sur une graine texte. */
+function seededRandom(seedText: string): () => number {
+  let hash = 2166136261;
+  for (const char of seedText) {
+    hash ^= char.codePointAt(0) ?? 0;
+    hash = Math.imul(hash, 16777619);
+  }
+  let state = hash >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+interface AttendanceSeedInput {
+  employments: Employment[];
+  shiftAssignments: ShiftAssignment[];
+  shiftTypes: ShiftType[];
+  holidayDates: ReadonlySet<string>;
+  from: DateOnly;
+  to: DateOnly;
+}
+
+/**
+ * Génère les pointages IN/OUT d'une fenêtre `[from, to]` (aujourd'hui inclus,
+ * jamais au-delà) pour chaque emploi actif ayant un horaire actif.
+ * Répartition visée : ~6 % d'absences, ~11 % de demi-journées parmi les
+ * présents, horaires d'entrée/sortie légèrement variables avec retards et
+ * sorties anticipées occasionnels.
+ */
+function buildAttendanceCheckins(input: AttendanceSeedInput): Checkin[] {
+  const checkins: Checkin[] = [];
+  const shiftById = new Map(input.shiftTypes.map((shift) => [shift.id, shift]));
+
+  for (const employment of input.employments) {
+    if (employment.status !== 'ACTIVE') continue;
+    const from = employment.startDate > input.from ? employment.startDate : input.from;
+    const to = employment.endDate !== null && employment.endDate < input.to ? employment.endDate : input.to;
+    if (from > to) continue;
+
+    for (let date = from; date <= to; date = addDaysToDateOnly(date, 1)) {
+      if (isSundayDateOnly(date) || input.holidayDates.has(date)) continue;
+
+      const assignment = input.shiftAssignments.find(
+        (item) =>
+          item.employmentId === employment.id &&
+          item.status === 'ACTIVE' &&
+          item.startDate <= date &&
+          (item.endDate === null || item.endDate >= date),
+      );
+      const shift = assignment ? shiftById.get(assignment.shiftTypeId) : undefined;
+      if (!shift || !shift.active) continue;
+
+      const startMin = wallMinutesOf(shift.startTime);
+      const endMin = wallMinutesOf(shift.endTime);
+      if (endMin <= startMin) continue; // poste de nuit : non couvert par le générateur
+
+      const rand = seededRandom(`${employment.id}|${date}`);
+      if (rand() < 0.06) continue; // absence : aucun pointage
+
+      const halfDay = rand() < 0.12;
+      // Journée non clôturée : aujourd'hui, la majorité est encore au travail
+      // (IN sans OUT — la journée « tourne ») ; les jours passés, ~4 % ont
+      // oublié de pointer la sortie (alerte « journée non clôturée »).
+      const stillOpen = !halfDay && (date === input.to ? rand() >= 0.3 : rand() < 0.04);
+      const inMin = halfDay
+        ? startMin - Math.floor(rand() * 9)
+        : startMin - Math.floor(rand() * 11) + (rand() < 0.14 ? 20 + Math.floor(rand() * 26) : 0);
+      const outMin = halfDay
+        ? startMin + 150 + Math.floor(rand() * 51)
+        : endMin - Math.floor(rand() * 13) - (rand() < 0.12 ? 20 + Math.floor(rand() * 31) : 0);
+      if (!stillOpen && outMin <= inMin + 30) continue; // garde-fou : journée incohérente
+
+      const inAt = `${date}T${wallTimeOf(Math.max(0, inMin))}`;
+      checkins.push({
+        id: `checkin-gen-${employment.id}-${date}-in`,
+        employmentId: employment.id,
+        logType: 'IN',
+        at: inAt,
+      });
+      if (!stillOpen) {
+        checkins.push({
+          id: `checkin-gen-${employment.id}-${date}-out`,
+          employmentId: employment.id,
+          logType: 'OUT',
+          at: `${date}T${wallTimeOf(outMin)}`,
+        });
+      }
+    }
+  }
+  return checkins;
+}
+
+/** Couvre chaque dimanche de la fenêtre comme jour férié (« Dimanche »). */
+function buildSundayHolidays(from: DateOnly, to: DateOnly): Holiday[] {
+  const holidays: Holiday[] = [];
+  for (let date = from; date <= to; date = addDaysToDateOnly(date, 1)) {
+    if (isSundayDateOnly(date)) {
+      holidays.push({ id: `holiday-sunday-${date}`, date, name: 'Dimanche' });
+    }
+  }
+  return holidays;
 }

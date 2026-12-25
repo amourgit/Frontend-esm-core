@@ -223,7 +223,7 @@ export function FicheLayout({
                 if (colonneDroiteRef.current) colonneDroiteRef.current.scrollTop = 0;
               }}
             >
-              <TabsList backdrop="blur" sticky stickyOffset={0}>
+              <TabsList sticky stickyOffset={0}>
                 {tabs.map((child) => (
                   <TabsTrigger key={child.id} value={child.id}>
                     {child.settings.name ?? child.id}

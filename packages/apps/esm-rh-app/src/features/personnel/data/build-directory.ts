@@ -66,7 +66,7 @@ export function buildDirectory(sources: DirectorySources, at: DateOnly, labels: 
       extension: person.matricule ?? '—',
       phone: person.phone ?? '',
       email: person.email ?? '',
-      avatar: initialsAvatar(fullName),
+      avatar: person.photoUrl ?? initialsAvatar(fullName),
       status,
       statusLabel: labels[status],
       skills: skills.filter((s) => s.personId === person.id).map((s) => s.name),

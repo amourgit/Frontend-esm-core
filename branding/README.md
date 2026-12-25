@@ -48,7 +48,9 @@ branding/
 ├── generate-derivatives.py       Régénère les 5 dérivés depuis les masters
 └── shell/                        Surcouche fournie à l'app-shell du framework
     ├── favicon.ico                   16/32/48/64 px — LOGO SEUL
-    └── icon-512.png                  icône PWA 512 px — LOGO SEUL
+    ├── icon-512.png                  icône PWA 512 px — LOGO SEUL
+    └── arriere-plan-noel.png         image d'environnement du fond de Noël
+                                      (consommée via esm-branding-app/src/noel-backdrop.ts)
 ```
 
 Les masters sont volumineux (1,2 Mo pour le logo EGEN complet) : ils sont conservés pour

@@ -99,6 +99,12 @@ export const KIT_SECTIONS: readonly KitSection[] = [
     description: 'Conteneurs, cartes, en-têtes de page et sections de contenu.',
     family: 'components',
   },
+  {
+    id: 'background',
+    label: 'Arrière-plans',
+    description: 'Fonds animés et décoratifs (neige de Noël, dégradés…).',
+    family: 'components',
+  },
   { id: 'loading', label: 'Chargement', description: 'Écrans et indicateurs de chargement.', family: 'components' },
   {
     id: 'navigation',

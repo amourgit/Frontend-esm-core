@@ -26,6 +26,7 @@ export const EGEN_ANIMATIONS = [
   'wipe-in-top',
   'wipe-out-left',
   'pulse',
+  'soft-pulse',
   'float',
   'shake',
   'spin',
