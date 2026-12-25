@@ -591,5 +591,7 @@
   "rhRenewalsTitle": "Formations à renouveler",
   "rhJourneyResponsible": "Responsable",
   "rhJourneyByManagers": "Gestionnaires RH",
-  "rhJourneyByPerson": "La personne"
+  "rhJourneyByPerson": "La personne",
+  "rhJourneyInboxTitle": "Tâches de parcours",
+  "rhJourneyDone": "Fait"
 }
