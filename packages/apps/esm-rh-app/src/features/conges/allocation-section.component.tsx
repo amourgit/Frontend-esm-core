@@ -1,3 +1,4 @@
+import { AssignmentSelect } from './assignment-select.component';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSWRConfig } from 'swr';
@@ -21,6 +22,10 @@ export function AllocationSection({ leaveTypes, employmentIds, forEveryone = tru
   const employmentLabel = useEmploymentLabel();
   const year = new Date().getFullYear();
   const [form, setForm] = useState({ employmentId: employmentIds.length === 1 ? employmentIds[0] : '', leaveTypeId: '', fromDate: `${year}-01-01`, toDate: `${year}-12-31`, allocated: '' });
+  const [assignmentId, setAssignmentId] = useState('');
+  // Le choix n'a de sens que pour une seule personne et un type qui suit l'affectation.
+  const bySeat =
+    leaveTypes.find((type) => type.id === form.leaveTypeId)?.scope === 'ASSIGNMENT' && form.employmentId !== EVERYONE;
   const [carryForward, setCarryForward] = useState(true);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -32,7 +37,7 @@ export function AllocationSection({ leaveTypes, employmentIds, forEveryone = tru
     // Une par une : un refus (période déjà attribuée) n'arrête pas les autres.
     for (const employmentId of targets) {
       try {
-        await ports.commands.allocateLeave({ ...form, employmentId, allocated: Number(form.allocated), carryForward });
+        await ports.commands.allocateLeave({ ...form, assignmentId: bySeat ? assignmentId || undefined : undefined, employmentId, allocated: Number(form.allocated), carryForward });
         granted += 1;
       } catch (err) {
         failures.push(`${employmentLabel(employmentId)} : ${err instanceof Error ? err.message : String(err)}`);
@@ -58,6 +63,9 @@ export function AllocationSection({ leaveTypes, employmentIds, forEveryone = tru
             <NativeSelectOption key={type.id} value={type.id}>{type.name}</NativeSelectOption>
           ))}
         </NativeSelect>
+        {bySeat && form.employmentId ? (
+          <AssignmentSelect employmentId={form.employmentId} value={assignmentId} onChange={setAssignmentId} />
+        ) : null}
         <Input type="date" className="w-40" required value={form.fromDate} onChange={(e) => setForm({ ...form, fromDate: e.target.value })} aria-label={t('rhCommonStartDate')} />
         <Input type="date" className="w-40" required value={form.toDate} onChange={(e) => setForm({ ...form, toDate: e.target.value })} aria-label={t('rhAllocationEnd')} />
         <Input type="number" min="0" step="0.5" className="w-28" required value={form.allocated} onChange={(e) => setForm({ ...form, allocated: e.target.value })} placeholder={t('rhAllocationDays')} aria-label={t('rhAllocationDays')} />

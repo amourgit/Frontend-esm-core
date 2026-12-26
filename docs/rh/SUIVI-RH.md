@@ -37,7 +37,8 @@
 - Fiche : onglet Actions (congé, droits, parcours). Navigation : « Mon travail » en tête (voir `NAVIGATION.md`).
 - Étape 6 (partielle) : période d’essai réglable par type de contrat, fin suivie sur les relations de travail ; confirmation, prolongation et rupture dans « À traiter » (30 jours avant l’échéance, puis un an en retard avec confirmation seule ; rupture en deux clics).
 - Statuts et étapes traduits à l’écran (les codes enregistrés ne changent pas).
-- Congés : le solde peut aussi suivre chaque affectation.
+- Congés : le solde peut aussi suivre chaque affectation. Droits d’embauche rattachés à la première affectation, choix à l’attribution.
+- Test de montage des écrans RH (`pages.smoke.test.tsx`).
 - Fiche de poste complète (`FICHE-POSTE.md`) et historique de démonstration pluriannuel.
 - Fiche de poste : métier et emplois affichés, validation par circuit, règle hors Dimension, date d’effet, pièces jointes.
 - Étape 6 : page « Formations », onglet Formations sur la fiche, successeurs désignés sur la fiche poste.

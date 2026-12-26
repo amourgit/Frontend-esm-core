@@ -921,6 +921,17 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         candidate.kind === 'primary' &&
         data.assignments.some((item) => item.employmentId === candidate.employmentId && item.kind === 'primary');
       data.assignments.push(candidate);
+      // Droits ouverts à l'embauche, avant toute affectation : la première les reçoit.
+      if (candidate.kind === 'primary') {
+        data.leaveAllocations
+          .filter(
+            (item) =>
+              item.employmentId === candidate.employmentId &&
+              !item.assignmentId &&
+              data.leaveTypes.find((type) => type.id === item.leaveTypeId)?.scope === 'ASSIGNMENT',
+          )
+          .forEach((item) => (item.assignmentId = candidate.id));
+      }
       if (moves) applyAutomatic('MOBILITY', candidate.employmentId, candidate.startDate);
       audit(
         'assignment.create',
