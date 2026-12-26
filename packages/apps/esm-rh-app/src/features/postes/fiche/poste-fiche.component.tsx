@@ -128,6 +128,21 @@ export function PosteFiche({ positionId }: { positionId: string }) {
         <p key={`${change.section}-${change.effectiveOn}`} className="text-sm text-muted-foreground">
           {t('rhPosteScheduled', { date: formatDate(change.effectiveOn) })}
           {change.note ? ` — ${change.note}` : ''}
+          {canEdit ? (
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              onClick={() =>
+                void ports.commands
+                  .cancelPosteScheduled({ positionId, section: change.section, effectiveOn: change.effectiveOn })
+                  .then(() => mutate())
+                  .catch((err: unknown) => setError(err instanceof Error ? err.message : String(err)))
+              }
+            >
+              {t('rhCommonCancel')}
+            </Button>
+          ) : null}
         </p>
       ))}
       {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
@@ -154,7 +169,7 @@ export function PosteFiche({ positionId }: { positionId: string }) {
               section={section}
               records={profile.sections[section.id] ?? []}
               onSave={
-                canEdit
+                canEdit && profile.lifecycle !== 'IN_REVIEW'
                   ? async (records, changeNote, effectiveOn) => {
                       await ports.commands.savePosteSection({ positionId, sectionId: section.id, records, note: changeNote, effectiveOn: effectiveOn as DateOnly | undefined });
                       await mutate();

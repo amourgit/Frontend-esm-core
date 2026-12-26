@@ -24,6 +24,9 @@ describe('validation d’un poste et règle hors Dimension', () => {
     expect((await ports.commands.getPosteProfile(position.id)).lifecycle).toBe('DRAFT');
     await move('IN_REVIEW', DEMO_EMPLOYMENT_ALI);
     await expect(move('APPROVED', DEMO_EMPLOYMENT_ALI)).rejects.toThrow('valideur');
+    await expect(
+      ports.commands.savePosteSection({ positionId: position.id, sectionId: 'conditions', records: [{}], note: '' }),
+    ).rejects.toThrow('verrouillée');
     expect(await ports.commands.listPosteApprovals(DEMO_EMPLOYMENT_MME_N)).toHaveLength(1);
     await move('APPROVED', DEMO_EMPLOYMENT_MME_N);
     expect((await move('ACTIVE', DEMO_EMPLOYMENT_ALI)).lifecycle).toBe('ACTIVE');

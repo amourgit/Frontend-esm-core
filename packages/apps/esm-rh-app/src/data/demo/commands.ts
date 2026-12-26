@@ -1364,6 +1364,8 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       const errors = sectionErrors(section, input.records);
       if (errors.length) throw validation(`Bloc incomplet ou incohérent (${errors.join(', ')})`);
       const profile = profileOf(input.positionId);
+      // Le valideur doit approuver ce qu'il a lu.
+      if (profile.lifecycle === 'IN_REVIEW') throw conflict('La fiche est verrouillée pendant sa validation');
       if (input.effectiveOn && input.effectiveOn > todayDateOnly()) {
         assertDateOnly(input.effectiveOn, 'effectiveOn');
         const change = { section: section.id, records: input.records, effectiveOn: input.effectiveOn, note: input.note };
@@ -1408,6 +1410,14 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         { lifecycle: input.lifecycle },
       );
       return storeProfile({ ...next, approval }, 'poste.lifecycle');
+    },
+
+    async cancelPosteScheduled(input: { positionId: string; section: string; effectiveOn: DateOnly }): Promise<PosteProfile> {
+      const profile = profileOf(input.positionId);
+      const scheduled = profile.scheduled ?? [];
+      const kept = scheduled.filter((c) => c.section !== input.section || c.effectiveOn !== input.effectiveOn);
+      if (kept.length === scheduled.length) throw notFound('Modification prévue', input.section);
+      return storeProfile({ ...profile, scheduled: kept }, 'poste.scheduled.cancel');
     },
 
     async listPosteApprovals(actorEmploymentId: string): Promise<PosteProfile[]> {

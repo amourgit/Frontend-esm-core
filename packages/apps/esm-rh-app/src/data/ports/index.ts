@@ -993,6 +993,7 @@ export interface RhCommands {
   removeSuccessor(positionId: string, personId: string): Promise<void>;
   getPosteProfile(positionId: string): Promise<PosteProfile>;
   savePosteSection(input: { positionId: string; sectionId: string; records: SectionRecord[]; note: string; effectiveOn?: DateOnly }): Promise<PosteProfile>;
+  cancelPosteScheduled(input: { positionId: string; section: string; effectiveOn: DateOnly }): Promise<PosteProfile>;
   /** Postes dont la validation attend cette personne. */
   listPosteApprovals(actorEmploymentId: string): Promise<PosteProfile[]>;
   setPosteLifecycle(input: { positionId: string; lifecycle: PosteLifecycle; note: string; actorEmploymentId?: string }): Promise<PosteProfile>;

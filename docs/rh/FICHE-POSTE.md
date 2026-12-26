@@ -11,10 +11,8 @@ Code : `packages/apps/esm-rh-app/src/domain/poste/` (règles) et `features/poste
 
 - **Validation** : avec un circuit « Validation des postes », un poste neuf naît en brouillon et seul le valideur de l’étape, jamais le demandeur, peut l’approuver.
 - **Hors Dimension** : interdite, libre ou soumise à une référence de décision, selon la règle du poste.
-- **Date d’effet** : un bloc peut être modifié pour plus tard ; la version naît à cette date.
+- **Date d’effet** : un bloc peut être modifié pour plus tard ; la version naît à cette date, et le changement peut être annulé avant. La fiche est verrouillée pendant sa validation.
 
 ## Pas encore fait
-- Une modification prévue ne peut pas être annulée à l’écran.
 - Les pièces jointes sont limitées à 300 Ko, faute de serveur.
-- Les blocs restent modifiables pendant la validation.
 - Données de démonstration seulement, sans backend.
