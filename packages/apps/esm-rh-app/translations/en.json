@@ -604,5 +604,13 @@
   "rhJourneyInboxTitle": "Journey tasks",
   "rhJourneyDone": "Done",
   "rhStepDue": "decide by {{date}}",
-  "rhCircuitSla": "Deadline (days)"
+  "rhCircuitSla": "Deadline (days)",
+  "rhRequestSectionRequest": "Request",
+  "rhRequestSectionPeriod": "Period",
+  "rhRequestSectionDeclaration": "Declaration",
+  "rhRequestFieldJobTitle": "Job title",
+  "rhRequestReasonPlaceholder": "Describe the reason for this request",
+  "rhRequestEndBeforeStart": "The end date cannot be before the start date",
+  "rhRequestDaysEstimate": "Calendar days (indicative)",
+  "rhRequestDeclarationAccuracy": "I confirm this information is accurate"
 }

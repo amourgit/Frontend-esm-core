@@ -3,7 +3,7 @@
   "totals": {
     "apps": 28,
     "pages": 18,
-    "extensions": 103,
+    "extensions": 104,
     "modals": 3,
     "slots": 20
   },
@@ -763,20 +763,26 @@
           }
         },
         {
-          "name": "egen-fond-image",
-          "component": "imageBackground",
+          "name": "egen-fond-noel-logo",
+          "component": "noelLogoBackground",
           "meta": {
             "global": true,
             "region": {
               "parent": "page.fond",
               "order": 0,
               "props": {
-                "imageFit": "cover",
-                "showDarkWash": false,
-                "blur": 6,
-                "veil": 0.65
+                "initial": 0.2,
+                "wind": 16
               }
             }
+          }
+        },
+        {
+          "name": "egen-fond-image",
+          "component": "imageBackground",
+          "meta": {
+            "global": true,
+            "region": {}
           }
         },
         {

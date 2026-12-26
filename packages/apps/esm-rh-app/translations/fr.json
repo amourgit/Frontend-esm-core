@@ -604,5 +604,13 @@
   "rhJourneyInboxTitle": "Tâches de parcours",
   "rhJourneyDone": "Fait",
   "rhStepDue": "à décider avant le {{date}}",
-  "rhCircuitSla": "Délai (jours)"
+  "rhCircuitSla": "Délai (jours)",
+  "rhRequestSectionRequest": "Demande",
+  "rhRequestSectionPeriod": "Période",
+  "rhRequestSectionDeclaration": "Déclaration",
+  "rhRequestFieldJobTitle": "Poste",
+  "rhRequestReasonPlaceholder": "Précisez le motif de la demande",
+  "rhRequestEndBeforeStart": "La fin ne peut pas précéder le début",
+  "rhRequestDaysEstimate": "Durée en jours calendaires (indicative)",
+  "rhRequestDeclarationAccuracy": "J’atteste que ces informations sont exactes"
 }
