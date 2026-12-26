@@ -676,5 +676,16 @@
   "rhPosteState_ARCHIVED": "Archived",
   "rhPosteOccupancy_VACANT": "Vacant",
   "rhPosteOccupancy_PARTIAL": "Partly filled",
-  "rhPosteOccupancy_OCCUPIED": "Filled"
+  "rhPosteOccupancy_OCCUPIED": "Filled",
+  "rhPosteJob": "Trade",
+  "rhPosteFunctions": "Position functions",
+  "rhPosteFileLimit": "300 KB maximum",
+  "rhPosteEffectiveOn": "Effective date (empty: now)",
+  "rhPosteAwaiting": "Awaiting step “{{step}}”",
+  "rhPosteScheduled": "Change planned on {{date}}",
+  "rhCircuitPosition": "Position approval",
+  "rhPosteApprovalsTitle": "Positions to approve",
+  "rhPosteExerciseDimension": "Working dimension",
+  "rhPosteExerciseSame": "Same as position",
+  "rhPosteDerogation": "Decision reference"
 }

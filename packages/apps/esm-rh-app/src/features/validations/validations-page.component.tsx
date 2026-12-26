@@ -1,3 +1,4 @@
+import { PosteApprovalsSection } from './poste-approvals-section.component';
 import { StatusName } from '../../shared/status-name';
 import { JourneyInboxSection } from './journey-inbox-section.component';
 import { RenewalsSection } from './renewals-section.component';
@@ -224,6 +225,7 @@ export default function ValidationsPage() {
       {access.can('administer', 'rh') ? <ProbationSection /> : null}
       {access.can('administer', 'rh') ? <RenewalsSection /> : null}
       {subject.employmentId ? <JourneyInboxSection me={subject.employmentId} /> : null}
+      {subject.employmentId ? <PosteApprovalsSection me={subject.employmentId} /> : null}
     </RhPage>
   );
 }

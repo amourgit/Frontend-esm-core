@@ -4,7 +4,7 @@ import useSWR from 'swr';
 import { Badge, Button, Input, Section } from '@egen/ui-kit';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@egen/ui-kit/components/ui/tabs';
 import { isAssignmentInEffectAt, personDisplayName } from '../../../domain/hr';
-import { todayDateOnly } from '../../../domain/dates';
+import { todayDateOnly, type DateOnly } from '../../../domain/dates';
 import { capacityOf, completeness, LIFECYCLE_NEXT, occupancyState, type PosteLifecycle } from '../../../domain/poste/profile';
 import { POSTE_SECTIONS } from '../../../domain/poste/schema';
 import { formatDate } from '../../../shared/format';
@@ -18,6 +18,7 @@ export function PosteFiche({ positionId }: { positionId: string }) {
   const { t } = useTranslation();
   const label = useLabel();
   const access = useRhAccess();
+  const subject = access.subject();
   const ports = useRhPorts();
   const [note, setNote] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -25,13 +26,16 @@ export function PosteFiche({ positionId }: { positionId: string }) {
   const { data, error: loadError, mutate } = useSWR(['rh/poste-fiche', positionId], async () => {
     const all = { page: 1, pageSize: 10000 };
     const r = ports.repositories;
-    const [profile, positions, assignments, employments, persons, dimensions] = await Promise.all([
+    const [profile, positions, assignments, employments, persons, dimensions, jobs, functions, positionFunctions] = await Promise.all([
       ports.commands.getPosteProfile(positionId),
       r.positions.list(all),
       r.assignments.list(all),
       r.employments.list(all),
       r.persons.list(all),
       r.dimensions.dimensions(all),
+      r.jobs.list(all),
+      r.jobFunctions.list(all),
+      r.positionEmployments.list(all),
     ]);
     return {
       profile,
@@ -40,6 +44,9 @@ export function PosteFiche({ positionId }: { positionId: string }) {
       employments: employments.items,
       persons: persons.items,
       dimensions: dimensions.items,
+      jobs: jobs.items,
+      functions: functions.items,
+      positionFunctions: positionFunctions.items,
     };
   });
 
@@ -64,6 +71,16 @@ export function PosteFiche({ positionId }: { positionId: string }) {
       [t('rhPosteTitle'), position.title],
       [t('rhCommonStartDate'), formatDate(position.validFrom)],
     ],
+    profession: [
+      [t('rhPosteJob'), data.jobs.find((j) => j.id === position.jobId)?.name ?? '—'],
+      [
+        t('rhPosteFunctions'),
+        data.positionFunctions
+          .filter((link) => link.positionId === positionId && (!link.validTo || link.validTo >= todayDateOnly()))
+          .map((link) => data.functions.find((f) => f.id === link.functionId)?.name ?? link.functionId)
+          .join(', ') || '—',
+      ],
+    ],
     attachment: [[t('rhPosteDimension'), data.dimensions.find((d) => d.id === position.dimensionId)?.name ?? '—']],
     responsibilities: [
       [t('rhPosteSuperior'), positions.find((p) => p.id === position.reportsToPositionId)?.title ?? '—'],
@@ -75,7 +92,7 @@ export function PosteFiche({ positionId }: { positionId: string }) {
   const transition = async (lifecycle: PosteLifecycle) => {
     setError(null);
     try {
-      await ports.commands.setPosteLifecycle({ positionId, lifecycle, note });
+      await ports.commands.setPosteLifecycle({ positionId, lifecycle, note, actorEmploymentId: subject.employmentId ?? undefined });
       setNote('');
       await mutate();
     } catch (err) {
@@ -102,6 +119,17 @@ export function PosteFiche({ positionId }: { positionId: string }) {
           </span>
         ) : null}
       </div>
+      {profile.approval ? (
+        <p className="mb-2 text-sm text-muted-foreground">
+          {t('rhPosteAwaiting', { step: profile.approval.steps[profile.approval.currentStep]?.label })}
+        </p>
+      ) : null}
+      {(profile.scheduled ?? []).map((change) => (
+        <p key={`${change.section}-${change.effectiveOn}`} className="text-sm text-muted-foreground">
+          {t('rhPosteScheduled', { date: formatDate(change.effectiveOn) })}
+          {change.note ? ` — ${change.note}` : ''}
+        </p>
+      ))}
       {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
       <Tabs defaultValue={POSTE_SECTIONS[0].id}>
         <TabsList className="h-auto flex-wrap">
@@ -127,8 +155,8 @@ export function PosteFiche({ positionId }: { positionId: string }) {
               records={profile.sections[section.id] ?? []}
               onSave={
                 canEdit
-                  ? async (records, changeNote) => {
-                      await ports.commands.savePosteSection({ positionId, sectionId: section.id, records, note: changeNote });
+                  ? async (records, changeNote, effectiveOn) => {
+                      await ports.commands.savePosteSection({ positionId, sectionId: section.id, records, note: changeNote, effectiveOn: effectiveOn as DateOnly | undefined });
                       await mutate();
                     }
                   : undefined

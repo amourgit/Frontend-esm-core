@@ -9,9 +9,12 @@ Code : `packages/apps/esm-rh-app/src/domain/poste/` (règles) et `features/poste
 - **Cycle de vie** : brouillon → validation → approuvé → actif ; suspendu, gelé, à supprimer, supprimé, archivé.
 - **Règles appliquées** : une affectation est refusée si le poste n'est pas actif ou si sa capacité est atteinte (l'intérim est hors capacité).
 
+- **Validation** : avec un circuit « Validation des postes », un poste neuf naît en brouillon et seul le valideur de l’étape, jamais le demandeur, peut l’approuver.
+- **Hors Dimension** : interdite, libre ou soumise à une référence de décision, selon la règle du poste.
+- **Date d’effet** : un bloc peut être modifié pour plus tard ; la version naît à cette date.
+
 ## Pas encore fait
-- Le métier et l'emploi du référentiel ne sont pas affichés dans le bloc « Référentiel professionnel ».
-- La validation d'un poste n'utilise pas les circuits configurables ni des rôles distincts.
-- « Affectation hors Dimension » est enregistrée mais pas contrôlée.
-- Pas de versions avec date d'effet future, ni de pièces jointes.
-- Données de démonstration seulement (`data/demo/history.ts`), sans backend.
+- Une modification prévue ne peut pas être annulée à l’écran.
+- Les pièces jointes sont limitées à 300 Ko, faute de serveur.
+- Les blocs restent modifiables pendant la validation.
+- Données de démonstration seulement, sans backend.

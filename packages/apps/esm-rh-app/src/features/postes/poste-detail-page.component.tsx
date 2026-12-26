@@ -1,3 +1,4 @@
+import { ExerciseDimensionFields } from './fiche/exercise-dimension.component';
 import { PosteFiche } from './fiche/poste-fiche.component';
 import { StatusName } from '../../shared/status-name';
 import { SuccessionSection } from './succession-section.component';
@@ -84,6 +85,7 @@ export default function PosteDetailPage() {
     endDate: '',
     fte: '1',
   });
+  const [exercise, setExercise] = useState({ dimensionId: '', derogation: '' });
   const [posFnForm, setPosFnForm] = useState({ functionId: '', primary: false });
   const [posFnOpen, setPosFnOpen] = useState(false);
   const [closingId, setClosingId] = useState<string | null>(null);
@@ -177,6 +179,8 @@ export default function PosteDetailPage() {
         startDate: form.startDate,
         endDate: form.endDate || null,
         fte: Number(form.fte),
+        dimensionId: exercise.dimensionId || undefined,
+        derogation: exercise.derogation || undefined,
       });
       setForm({ ...form, employmentId: '', functionId: '', endDate: '' });
       refresh();
@@ -507,6 +511,7 @@ export default function PosteDetailPage() {
                   </RhField>
                   {error ? <p className="text-sm text-destructive">{error}</p> : null}
                 </div>
+                  <ExerciseDimensionFields value={exercise} onChange={setExercise} />
                 <DialogFooter>
                   <DialogTrigger asChild>
                     <Button type="button" variant="outline">

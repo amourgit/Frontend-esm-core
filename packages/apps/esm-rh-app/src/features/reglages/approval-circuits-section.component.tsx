@@ -18,6 +18,7 @@ const SCOPES: Record<ApprovalScope, string> = {
   expense: 'rhExpensesTitle',
   attendance: 'rhCircuitAttendance',
   overtime: 'rhCircuitOvertime',
+  position: 'rhCircuitPosition',
 };
 const emptyStep = (): ApprovalStep => ({ label: '', approver: 'hierarchy' });
 

@@ -2,7 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Badge, Button, Input } from '@egen/ui-kit';
 import { NativeSelect, NativeSelectOption } from '@egen/ui-kit/components/ui/native-select';
-import type { FieldValue, Rated } from '../../../domain/poste/profile';
+import type { FieldValue, FileRef, Rated } from '../../../domain/poste/profile';
 import type { FieldDef } from '../../../domain/poste/schema';
 import { useReferences } from '../../../shared/references';
 import { useLabel } from './use-label';
@@ -25,6 +25,7 @@ export function PosteField({ sectionId, field, value, onChange }: Props) {
   const name = label(field.label);
   const nameOf = (code: string) => items.find((item) => item.code === code)?.label ?? code;
   const options = items.filter((item) => item.active);
+  const file = field.type === 'file' && value ? (value as FileRef) : undefined;
   const list = Array.isArray(value) ? (value as string[]) : [];
   const rated = Array.isArray(value) ? (value as Rated[]) : [];
 
@@ -39,6 +40,13 @@ export function PosteField({ sectionId, field, value, onChange }: Props) {
     if (field.type === 'rated' && rated.length) {
       shown = <ul>{rated.map((item) => <li key={item.name}>{item.name} <Badge variant="secondary">{nameOf(item.level)}</Badge></li>)}</ul>;
     }
+    if (file) {
+      shown = (
+        <a className="underline" href={file.url} download={file.name}>
+          {file.name}
+        </a>
+      );
+    }
     return (
       <div>
         <dt className="text-xs text-muted-foreground">{name}</dt>
@@ -48,7 +56,29 @@ export function PosteField({ sectionId, field, value, onChange }: Props) {
   }
 
   let control: React.ReactNode;
-  if (field.type === 'long' || field.type === 'list') {
+  if (field.type === 'file') {
+    control = (
+      <>
+        <input
+          type="file"
+          aria-label={name}
+          className="text-sm"
+          onChange={(e) => {
+            const chosen = e.target.files?.[0];
+            // Le stockage de démonstration est petit : les gros fichiers attendront le serveur.
+            if (!chosen || chosen.size > 300_000) {
+              e.target.value = '';
+              return;
+            }
+            const reader = new FileReader();
+            reader.onload = () => onChange({ name: chosen.name, url: String(reader.result) });
+            reader.readAsDataURL(chosen);
+          }}
+        />
+        <span className="text-xs text-muted-foreground">{file?.name ?? t('rhPosteFileLimit')}</span>
+      </>
+    );
+  } else if (field.type === 'long' || field.type === 'list') {
     control = (
       <textarea
         aria-label={name}

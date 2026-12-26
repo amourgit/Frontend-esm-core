@@ -676,5 +676,16 @@
   "rhPosteState_ARCHIVED": "Archivé",
   "rhPosteOccupancy_VACANT": "Vacant",
   "rhPosteOccupancy_PARTIAL": "Partiellement occupé",
-  "rhPosteOccupancy_OCCUPIED": "Occupé"
+  "rhPosteOccupancy_OCCUPIED": "Occupé",
+  "rhPosteJob": "Métier",
+  "rhPosteFunctions": "Emplois du poste",
+  "rhPosteFileLimit": "300 Ko maximum",
+  "rhPosteEffectiveOn": "Date d’effet (vide : immédiat)",
+  "rhPosteAwaiting": "En attente de l’étape « {{step}} »",
+  "rhPosteScheduled": "Modification prévue le {{date}}",
+  "rhCircuitPosition": "Validation des postes",
+  "rhPosteApprovalsTitle": "Postes à valider",
+  "rhPosteExerciseDimension": "Dimension d’exercice",
+  "rhPosteExerciseSame": "Celle du poste",
+  "rhPosteDerogation": "Référence de la décision"
 }

@@ -1,3 +1,4 @@
+import type { RequestStep } from '../workflow';
 import type { DateOnly } from '../dates';
 import { POSTE_SECTIONS, type SectionDef } from './schema';
 
@@ -5,7 +6,12 @@ export interface Rated {
   name: string;
   level: string;
 }
-export type FieldValue = string | number | boolean | string[] | Rated[];
+/** Pièce jointe conservée dans la fiche (démonstration : contenu intégré). */
+export interface FileRef {
+  name: string;
+  url: string;
+}
+export type FieldValue = string | number | boolean | string[] | Rated[] | FileRef;
 export type SectionRecord = Record<string, FieldValue>;
 
 export type PosteLifecycle =
@@ -26,6 +32,23 @@ export interface PosteProfile {
   version: number;
   sections: Record<string, SectionRecord[]>;
   revisions: PosteRevision[];
+  /** Validation en cours, quand un circuit « poste » est configuré. */
+  approval?: PosteApproval;
+  /** Modifications de blocs qui prendront effet plus tard. */
+  scheduled?: ScheduledChange[];
+}
+
+export interface PosteApproval {
+  requestedBy: string;
+  steps: RequestStep[];
+  currentStep: number;
+}
+
+export interface ScheduledChange {
+  section: string;
+  records: SectionRecord[];
+  effectiveOn: DateOnly;
+  note: string;
 }
 
 /** Changements d'état permis ; la publication passe toujours par une validation. */
@@ -104,3 +127,25 @@ export function revise(
   const version = profile.version + 1;
   return { ...profile, ...patch, version, revisions: [...profile.revisions, { ...change, version }] };
 }
+
+/** Applique les modifications arrivées à leur date d'effet, dans l'ordre. */
+export function applyScheduled(profile: PosteProfile, today: DateOnly): PosteProfile {
+  const due = (profile.scheduled ?? [])
+    .filter((change) => change.effectiveOn <= today)
+    .sort((a, b) => a.effectiveOn.localeCompare(b.effectiveOn));
+  return due.reduce<PosteProfile>(
+    (current, change) =>
+      revise(
+        current,
+        { section: change.section, note: change.note, date: change.effectiveOn },
+        { sections: { ...current.sections, [change.section]: change.records } },
+      ),
+    { ...profile, scheduled: (profile.scheduled ?? []).filter((change) => change.effectiveOn > today) },
+  );
+}
+
+/** Un valideur ne valide jamais sa propre demande ; une étape sans valideur est ouverte aux autres. */
+export const canDecideApproval = (approval: PosteApproval, actor: string): boolean => {
+  const approver = approval.steps[approval.currentStep]?.approverEmploymentId;
+  return actor !== approval.requestedBy && (!approver || approver === actor);
+};

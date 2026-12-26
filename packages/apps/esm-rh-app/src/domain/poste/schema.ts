@@ -7,7 +7,7 @@ export interface Label {
   en: string;
 }
 
-export type FieldType = 'text' | 'long' | 'date' | 'number' | 'boolean' | 'choice' | 'multi' | 'list' | 'rated';
+export type FieldType = 'text' | 'long' | 'date' | 'number' | 'boolean' | 'choice' | 'multi' | 'list' | 'rated' | 'file';
 
 export interface FieldDef {
   key: string;
@@ -119,5 +119,6 @@ export const POSTE_SECTIONS: SectionDef[] = [
     f('reference', 'text', 'Référence', 'Reference', undefined, true),
     f('date', 'date', 'Date', 'Date'),
     f('signedBy', 'text', 'Signataire', 'Signed by'),
+    f('file', 'file', 'Pièce jointe', 'Attachment'),
   ] },
 ];

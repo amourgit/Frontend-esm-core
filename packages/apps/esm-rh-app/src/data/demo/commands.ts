@@ -1,4 +1,4 @@
-import { acceptsAssignment, capacityOf, emptyProfile, LIFECYCLE_NEXT, revise, sectionErrors, type PosteLifecycle, type PosteProfile, type SectionRecord } from '../../domain/poste/profile';
+import { acceptsAssignment, applyScheduled, canDecideApproval, capacityOf, emptyProfile, LIFECYCLE_NEXT, revise, sectionErrors, type PosteLifecycle, type PosteProfile, type SectionRecord } from '../../domain/poste/profile';
 import { POSTE_SECTIONS } from '../../domain/poste/schema';
 import type { Successor } from '../../domain/succession';
 import type { TrainingCourse, TrainingEnrollment } from '../../domain/training';
@@ -338,7 +338,8 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
   const profileOf = (positionId: string): PosteProfile => {
     const data = state();
     if (!data.positions.some((item) => item.id === positionId)) throw notFound('Poste', positionId);
-    return data.posteProfiles?.find((item) => item.positionId === positionId) ?? emptyProfile(positionId);
+    const stored = data.posteProfiles?.find((item) => item.positionId === positionId) ?? emptyProfile(positionId);
+    return applyScheduled(stored, todayDateOnly());
   };
 
   const storeProfile = (profile: PosteProfile, action: string): PosteProfile => {
@@ -804,6 +805,9 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       };
       assertNoSupervisionCycle([...data.positions, position], position.id, position.reportsToPositionId);
       data.positions.push(position);
+      if (selectCircuit(data.approvalCircuits ?? [], 'position')) {
+        data.posteProfiles = [...(data.posteProfiles ?? []), emptyProfile(position.id, 'DRAFT')];
+      }
       audit('position.create', 'position', position.id, `Création du poste ${position.code} (${position.title})`);
       replace();
       return position;
@@ -867,6 +871,16 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         throw validation('Ce poste a plusieurs emplois associés : précisez l’emploi exercé (functionId)');
       }
 
+      const assigned = data.positions.find((item) => item.id === input.positionId);
+      const elsewhere = Boolean(input.dimensionId && assigned && input.dimensionId !== assigned.dimensionId);
+      if (elsewhere) {
+        const rule = data.posteProfiles?.find((p) => p.positionId === input.positionId)?.sections.occupancy?.[0]?.outsideDimension;
+        if (rule === 'FORBIDDEN') throw conflict('Ce poste ne s’exerce que dans sa Dimension de référence');
+        if (rule === 'APPROVAL' && !input.derogation?.trim()) {
+          throw validation('La référence de la décision est requise pour exercer hors de la Dimension du poste');
+        }
+      }
+
       const candidate: Assignment = {
         id: nextId('assignment'),
         employmentId: input.employmentId,
@@ -876,6 +890,8 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         startDate: input.startDate,
         endDate: input.endDate ?? null,
         fte: input.fte,
+        dimensionId: elsewhere ? input.dimensionId : undefined,
+        derogation: elsewhere ? input.derogation?.trim() : undefined,
         // Une affectation future est planifiée, pas encore active.
         status: compareDateOnly(input.startDate, todayDateOnly()) > 0 ? 'PLANNED' : 'ACTIVE',
         reason: input.reason,
@@ -1342,12 +1358,17 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       return profileOf(positionId);
     },
 
-    async savePosteSection(input: { positionId: string; sectionId: string; records: SectionRecord[]; note: string }): Promise<PosteProfile> {
+    async savePosteSection(input: { positionId: string; sectionId: string; records: SectionRecord[]; note: string; effectiveOn?: DateOnly }): Promise<PosteProfile> {
       const section = POSTE_SECTIONS.find((item) => item.id === input.sectionId);
       if (!section) throw notFound('Bloc de fiche', input.sectionId);
       const errors = sectionErrors(section, input.records);
       if (errors.length) throw validation(`Bloc incomplet ou incohérent (${errors.join(', ')})`);
       const profile = profileOf(input.positionId);
+      if (input.effectiveOn && input.effectiveOn > todayDateOnly()) {
+        assertDateOnly(input.effectiveOn, 'effectiveOn');
+        const change = { section: section.id, records: input.records, effectiveOn: input.effectiveOn, note: input.note };
+        return storeProfile({ ...profile, scheduled: [...(profile.scheduled ?? []), change] }, 'poste.scheduled');
+      }
       const next = revise(
         profile,
         { section: section.id, note: input.note, date: todayDateOnly() },
@@ -1356,17 +1377,43 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       return storeProfile(next, 'poste.section');
     },
 
-    async setPosteLifecycle(input: { positionId: string; lifecycle: PosteLifecycle; note: string }): Promise<PosteProfile> {
+    async setPosteLifecycle(input: { positionId: string; lifecycle: PosteLifecycle; note: string; actorEmploymentId?: string }): Promise<PosteProfile> {
       const profile = profileOf(input.positionId);
       if (!LIFECYCLE_NEXT[profile.lifecycle].includes(input.lifecycle)) {
         throw conflict('Ce changement d’état n’est pas permis');
+      }
+      const actor = input.actorEmploymentId;
+      let approval = profile.approval;
+      if (input.lifecycle === 'IN_REVIEW') {
+        const { configured, steps } = startSteps('position', actor ?? '', todayDateOnly());
+        if (configured && !actor) throw conflict('La demande de validation doit être portée par une personne');
+        approval = configured && actor ? { requestedBy: actor, steps, currentStep: 0 } : undefined;
+      } else if (profile.lifecycle === 'IN_REVIEW' && approval) {
+        const withdraws = input.lifecycle === 'DRAFT' && actor === approval.requestedBy;
+        if (!withdraws && !(actor && canDecideApproval(approval, actor))) {
+          throw conflict('Vous n’êtes pas le valideur désigné de ce poste');
+        }
+        if (input.lifecycle === 'APPROVED') {
+          const pending = { ...approval, steps: [...approval.steps] };
+          if (advanceStep(pending, todayDateOnly())) {
+            const step = revise(profile, { section: 'lifecycle', note: `STEP — ${input.note}`, date: todayDateOnly() }, {});
+            return storeProfile({ ...step, approval: pending }, 'poste.step');
+          }
+        }
+        approval = undefined;
       }
       const next = revise(
         profile,
         { section: 'lifecycle', note: `${input.lifecycle} — ${input.note}`, date: todayDateOnly() },
         { lifecycle: input.lifecycle },
       );
-      return storeProfile(next, 'poste.lifecycle');
+      return storeProfile({ ...next, approval }, 'poste.lifecycle');
+    },
+
+    async listPosteApprovals(actorEmploymentId: string): Promise<PosteProfile[]> {
+      return (state().posteProfiles ?? []).filter(
+        (p) => p.lifecycle === 'IN_REVIEW' && p.approval && canDecideApproval(p.approval, actorEmploymentId),
+      );
     },
 
     async listContractTypes(): Promise<ContractTypeDef[]> {

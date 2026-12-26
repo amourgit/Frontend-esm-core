@@ -4,7 +4,7 @@ import type { DateOnly } from './dates';
 /** `hierarchy` : supérieur ; `hierarchy_next` : son supérieur ; `specific` : une personne désignée. */
 export type ApproverRule = 'hierarchy' | 'hierarchy_next' | 'specific';
 
-export type ApprovalScope = 'leave' | 'expense' | 'attendance' | 'overtime';
+export type ApprovalScope = 'leave' | 'expense' | 'attendance' | 'overtime' | 'position';
 
 export interface ApprovalStep {
   label: string;

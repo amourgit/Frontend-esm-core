@@ -547,6 +547,8 @@ export interface AssignPositionInput {
   endDate?: DateOnly | null;
   fte: number;
   reason?: string;
+  dimensionId?: string;
+  derogation?: string;
 }
 
 export interface CloseAssignmentInput {
@@ -990,8 +992,10 @@ export interface RhCommands {
   saveSuccessor(successor: Successor): Promise<void>;
   removeSuccessor(positionId: string, personId: string): Promise<void>;
   getPosteProfile(positionId: string): Promise<PosteProfile>;
-  savePosteSection(input: { positionId: string; sectionId: string; records: SectionRecord[]; note: string }): Promise<PosteProfile>;
-  setPosteLifecycle(input: { positionId: string; lifecycle: PosteLifecycle; note: string }): Promise<PosteProfile>;
+  savePosteSection(input: { positionId: string; sectionId: string; records: SectionRecord[]; note: string; effectiveOn?: DateOnly }): Promise<PosteProfile>;
+  /** Postes dont la validation attend cette personne. */
+  listPosteApprovals(actorEmploymentId: string): Promise<PosteProfile[]>;
+  setPosteLifecycle(input: { positionId: string; lifecycle: PosteLifecycle; note: string; actorEmploymentId?: string }): Promise<PosteProfile>;
   listContractTypes(): Promise<ContractTypeDef[]>;
   saveContractType(input: ContractTypeDef): Promise<ContractTypeDef>;
   listApprovalCircuits(): Promise<ApprovalCircuit[]>;

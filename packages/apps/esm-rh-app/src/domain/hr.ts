@@ -145,6 +145,10 @@ export interface Assignment {
   startDate: DateOnly;
   endDate: DateOnly | null;
   fte: number;
+  /** Dimension d’exercice effectif, si elle diffère de celle du poste. */
+  dimensionId?: string;
+  /** Référence de la décision autorisant cette dérogation. */
+  derogation?: string;
   status: AssignmentStatus;
   reason?: string;
   metadata?: Record<string, unknown>;

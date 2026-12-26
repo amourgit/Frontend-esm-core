@@ -9,7 +9,7 @@ interface Props {
   section: SectionDef;
   records: SectionRecord[];
   /** Absent si la personne n'a pas le droit de modifier. */
-  onSave?: (records: SectionRecord[], note: string) => Promise<void>;
+  onSave?: (records: SectionRecord[], note: string, effectiveOn?: string) => Promise<void>;
 }
 
 /** Un bloc de la fiche : consultation, puis saisie avec motif de modification. */
@@ -17,13 +17,15 @@ export function PosteBlock({ section, records, onSave }: Props) {
   const { t } = useTranslation();
   const [draft, setDraft] = useState<SectionRecord[] | null>(null);
   const [note, setNote] = useState('');
+  const [effectiveOn, setEffectiveOn] = useState('');
   const [error, setError] = useState<string | null>(null);
   const shown = draft ?? (records.length || section.repeatable ? records : [{}]);
 
   const save = async () => {
     setError(null);
     try {
-      await onSave?.(draft ?? [], note);
+      await onSave?.(draft ?? [], note, effectiveOn || undefined);
+      setEffectiveOn('');
       setDraft(null);
       setNote('');
     } catch (err) {
@@ -65,6 +67,7 @@ export function PosteBlock({ section, records, onSave }: Props) {
             <Button type="button" size="sm" variant="outline" onClick={() => setDraft([...draft, {}])}>{t('rhPosteAdd')}</Button>
           ) : null}
           <Input className="w-72" value={note} onChange={(e) => setNote(e.target.value)} placeholder={t('rhPosteChangeNote')} aria-label={t('rhPosteChangeNote')} />
+          <Input type="date" className="w-44" value={effectiveOn} onChange={(e) => setEffectiveOn(e.target.value)} aria-label={t('rhPosteEffectiveOn')} title={t('rhPosteEffectiveOn')} />
           <Button type="button" size="sm" onClick={() => void save()}>{t('rhContractTypesSave')}</Button>
           <Button type="button" size="sm" variant="ghost" onClick={() => setDraft(null)}>{t('rhCommonCancel')}</Button>
         </div>
