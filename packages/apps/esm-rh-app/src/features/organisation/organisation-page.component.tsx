@@ -1,3 +1,4 @@
+import { StatusName } from '../../shared/status-name';
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import useSWR from 'swr';
@@ -59,7 +60,7 @@ function TreeNode({
             {node.dimension.name} <span className="text-muted-foreground">({node.dimension.code})</span>
           </p>
           <p className="text-xs text-muted-foreground">
-            {node.template.name} · {node.dimension.isLegalEmployer ? t('rhOrgLegalEmployer') : t('rhOrgUnit')} · {node.dimension.status}
+            {node.template.name} · {node.dimension.isLegalEmployer ? t('rhOrgLegalEmployer') : t('rhOrgUnit')} · <StatusName code={node.dimension.status} />
           </p>
         </button>
         {node.dimension.isLegalEmployer ? <Badge variant="secondary">{t('rhOrgEmployerBadge')}</Badge> : null}
@@ -141,7 +142,7 @@ export default function OrganisationPage() {
               <div className="space-y-3 text-sm">
                 <div>
                   <p className="text-base font-semibold">{detail.data.dimension.name}</p>
-                  <p className="text-muted-foreground">{detail.data.dimension.code} · {detail.data.dimension.status}</p>
+                  <p className="text-muted-foreground">{detail.data.dimension.code} · <StatusName code={detail.data.dimension.status} /></p>
                 </div>
                 <div>
                   <p className="text-xs font-semibold uppercase text-muted-foreground">{t('rhOrgPath')}</p>

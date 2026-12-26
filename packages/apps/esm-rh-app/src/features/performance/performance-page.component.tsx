@@ -1,3 +1,4 @@
+import { StatusName } from '../../shared/status-name';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import useSWR, { useSWRConfig } from 'swr';
@@ -129,7 +130,7 @@ export default function PerformancePage() {
                   <TableCell>{cycle.name}</TableCell>
                   <TableCell>{cycle.startDate}</TableCell>
                   <TableCell>{cycle.endDate}</TableCell>
-                  <TableCell><Badge variant={cycle.status === 'OPEN' ? 'secondary' : 'outline'}>{cycle.status}</Badge></TableCell>
+                  <TableCell><Badge variant={cycle.status === 'OPEN' ? 'secondary' : 'outline'}><StatusName code={cycle.status} /></Badge></TableCell>
                   <TableCell>
                     {cycle.status === 'DRAFT' ? (
                       <Button type="button" size="sm" variant="outline" onClick={() => void run(() => ports.commands.transitionReviewCycle({ cycleId: cycle.id, status: 'OPEN' }))}>{t('rhPerformanceOpen')}</Button>
@@ -195,7 +196,7 @@ export default function PerformancePage() {
                       <span className="text-xs text-muted-foreground">%</span>
                     </div>
                   </TableCell>
-                  <TableCell><Badge variant={objective.status === 'DONE' ? 'secondary' : 'outline'}>{objective.status}</Badge></TableCell>
+                  <TableCell><Badge variant={objective.status === 'DONE' ? 'secondary' : 'outline'}><StatusName code={objective.status} /></Badge></TableCell>
                   <TableCell>
                     {objective.status !== 'DONE' && objective.status !== 'CANCELLED' ? (
                       <Button type="button" size="sm" variant="ghost" onClick={() => void run(() => ports.commands.updateObjective({ objectiveId: objective.id, status: 'CANCELLED' }))}>{t('rhPerformanceCancel')}</Button>
@@ -258,7 +259,7 @@ export default function PerformancePage() {
                       evaluation.rating ?? '—'
                     )}
                   </TableCell>
-                  <TableCell><Badge variant={evaluation.status === 'APPROVED' ? 'secondary' : evaluation.status === 'VALIDATED' ? 'default' : 'outline'}>{evaluation.status}</Badge></TableCell>
+                  <TableCell><Badge variant={evaluation.status === 'APPROVED' ? 'secondary' : evaluation.status === 'VALIDATED' ? 'default' : 'outline'}><StatusName code={evaluation.status} /></Badge></TableCell>
                   <TableCell>
                     <div className="flex flex-wrap gap-2">
                       {canSelfEvaluate ? (

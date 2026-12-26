@@ -1,3 +1,4 @@
+import { StatusName } from '../../shared/status-name';
 import { ReferenceName, ReferenceOptions } from '../../shared/references';
 import { ContractTypeName, ContractTypeOptions } from '../../shared/contract-types';
 import React, { useMemo, useState } from 'react';
@@ -377,7 +378,7 @@ export default function PersonDetailPage({
             </div>
             <div>
               <span className="text-muted-foreground">{t('rhCommonStatus')} :</span>{' '}
-              <Badge variant="secondary">{data.person.status}</Badge>
+              <Badge variant="secondary"><StatusName code={data.person.status} /></Badge>
             </div>
           </div>
         </Section>
@@ -432,7 +433,7 @@ export default function PersonDetailPage({
                       <Badge>
                         <ContractTypeName code={employment.contractType} />
                       </Badge>
-                      <Badge variant="outline">{employment.status}</Badge>
+                      <Badge variant="outline"><StatusName code={employment.status} /></Badge>
                       <span className="text-sm text-muted-foreground">
                         {data.dimensionNames[employment.legalEmployerDimensionId] ??
                           employment.legalEmployerDimensionId}

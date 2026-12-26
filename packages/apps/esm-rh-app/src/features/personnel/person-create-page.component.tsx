@@ -1,3 +1,4 @@
+import { StatusName } from '../../shared/status-name';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import useSWR, { useSWRConfig } from 'swr';
@@ -142,7 +143,7 @@ export default function PersonnesPage() {
                   </TableCell>
                   <TableCell>{person.matricule ?? '—'}</TableCell>
                   <TableCell>{person.email ?? '—'}</TableCell>
-                  <TableCell><Badge variant={person.status === 'ACTIVE' ? 'secondary' : 'outline'}>{person.status}</Badge></TableCell>
+                  <TableCell><Badge variant={person.status === 'ACTIVE' ? 'secondary' : 'outline'}><StatusName code={person.status} /></Badge></TableCell>
                 </TableRow>
               ))}
             </TableBody>

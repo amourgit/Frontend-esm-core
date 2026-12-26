@@ -1,3 +1,4 @@
+import { StatusName } from '../../shared/status-name';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSWRConfig } from 'swr';
@@ -85,7 +86,7 @@ export function JourneyTasksSection({ tasks, employments }: { tasks: JourneyTask
                   ) : null}</TableCell>
                   <TableCell>{employmentLabel(task.employmentId)}</TableCell>
                   <TableCell>{task.dueDate ? formatDate(task.dueDate) : '—'}</TableCell>
-                  <TableCell><Badge variant={task.status === 'DONE' ? 'secondary' : 'outline'}>{task.status}</Badge></TableCell>
+                  <TableCell><Badge variant={task.status === 'DONE' ? 'secondary' : 'outline'}><StatusName code={task.status} /></Badge></TableCell>
                   <TableCell>
                     {task.status === 'TODO' ? (
                       <Button type="button" size="sm" variant="outline" onClick={() => void run(() => ports.commands.updateJourneyTask({ taskId: task.id, status: 'DONE' }))}>

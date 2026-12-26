@@ -1,3 +1,4 @@
+import { StatusName } from '../../shared/status-name';
 import { ContractTypeName } from '../../shared/contract-types';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -107,7 +108,7 @@ export default function MoiPage() {
     <RhPage title={t('rhMoiTitle')}>
       <Section title={personDisplayName(data.person)} description={data.person.matricule}>
         <div className="flex flex-wrap gap-2">
-          <Badge variant="secondary">{data.person.status}</Badge>
+          <Badge variant="secondary"><StatusName code={data.person.status} /></Badge>
           <Badge variant="outline">{data.person.email}</Badge>
         </div>
       </Section>
@@ -131,7 +132,7 @@ export default function MoiPage() {
                   <TableCell><ContractTypeName code={employment.contractType} /></TableCell>
                   <TableCell>{formatDate(employment.startDate)}</TableCell>
                   <TableCell>{formatDate(employment.endDate)}</TableCell>
-                  <TableCell>{employment.status}</TableCell>
+                  <TableCell><StatusName code={employment.status} /></TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -247,7 +248,7 @@ export default function MoiPage() {
                     <TableCell>{formatLeaveRange(request.fromDate, request.toDate)}</TableCell>
                     <TableCell>{formatLeaveDays(request.totalDays)}</TableCell>
                     <TableCell className="max-w-48 truncate">{request.reason ?? '—'}</TableCell>
-                    <TableCell><Badge variant={leaveStatusVariant(request.status)}>{request.status}</Badge></TableCell>
+                    <TableCell><Badge variant={leaveStatusVariant(request.status)}><StatusName code={request.status} /></Badge></TableCell>
                   </TableRow>
                 );
               })}

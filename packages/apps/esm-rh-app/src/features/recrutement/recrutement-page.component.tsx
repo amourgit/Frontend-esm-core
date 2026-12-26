@@ -1,3 +1,4 @@
+import { StatusName } from '../../shared/status-name';
 import { ContractTypeOptions } from '../../shared/contract-types';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -275,7 +276,7 @@ export default function RecrutementPage() {
                   <TableCell>{opening.openings}</TableCell>
                   <TableCell>{opening.targetStartDate ? formatDate(opening.targetStartDate) : '—'}</TableCell>
                   <TableCell>
-                    <Badge variant={opening.status === 'OPEN' ? 'secondary' : 'outline'}>{opening.status}</Badge>
+                    <Badge variant={opening.status === 'OPEN' ? 'secondary' : 'outline'}><StatusName code={opening.status} /></Badge>
                   </TableCell>
                 </TableRow>
               ))}
@@ -367,7 +368,7 @@ export default function RecrutementPage() {
                               : 'outline'
                         }
                       >
-                        {application.stage}
+                        <StatusName code={application.stage} />
                       </Badge>
                     </TableCell>
                     <TableCell>{application.interviews.length}</TableCell>
@@ -384,7 +385,7 @@ export default function RecrutementPage() {
                               )
                             }
                           >
-                            {t('rhRecrutementAdvance')} → {next}
+                            {t('rhRecrutementAdvance')} → <StatusName code={next} />
                           </Button>
                         ) : null}
                         {!terminal ? (

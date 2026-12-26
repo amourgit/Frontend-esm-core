@@ -1,3 +1,4 @@
+import { StatusName } from '../../shared/status-name';
 import { ContractTypeName, ProbationNotice } from '../../shared/contract-types';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -107,7 +108,7 @@ export default function EmploisPage() {
                   <TableCell className="max-w-56 truncate">{dimensionName(employment.legalEmployerDimensionId)}</TableCell>
                   <TableCell>{formatDate(employment.startDate)}</TableCell>
                   <TableCell>{formatDate(employment.endDate)}</TableCell>
-                  <TableCell><Badge variant={employment.status === 'ACTIVE' ? 'secondary' : 'outline'}>{employment.status}</Badge></TableCell>
+                  <TableCell><Badge variant={employment.status === 'ACTIVE' ? 'secondary' : 'outline'}><StatusName code={employment.status} /></Badge></TableCell>
                   <TableCell>{employment.weeklyHours ?? '—'}</TableCell>
                 </TableRow>
               ))}

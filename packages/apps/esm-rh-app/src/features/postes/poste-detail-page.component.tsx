@@ -1,3 +1,4 @@
+import { StatusName } from '../../shared/status-name';
 import { SuccessionSection } from './succession-section.component';
 import { ContractTypeName } from '../../shared/contract-types';
 import React, { useState } from 'react';
@@ -547,7 +548,7 @@ export default function PosteDetailPage() {
                     <TableCell>{formatFte(assignment.fte)}</TableCell>
                     <TableCell>
                       <Badge variant={inEffect ? 'secondary' : 'outline'}>
-                        {inEffect ? t('rhCommonActive') : assignment.status}
+                        {inEffect ? t('rhCommonActive') : <StatusName code={assignment.status} />}
                       </Badge>
                     </TableCell>
                     <TableCell>
@@ -613,7 +614,7 @@ export default function PosteDetailPage() {
                   </TableCell>
                   <TableCell>{plan.readiness}/5</TableCell>
                   <TableCell>
-                    <Badge variant="outline">{plan.status}</Badge>
+                    <Badge variant="outline"><StatusName code={plan.status} /></Badge>
                   </TableCell>
                   <TableCell className="max-w-48 truncate">{plan.notes ?? '—'}</TableCell>
                   <TableCell>
@@ -742,7 +743,7 @@ export default function PosteDetailPage() {
                   >
                     {(['IDENTIFIED', 'PREPARING', 'READY', 'CLOSED'] as const).map((status) => (
                       <NativeSelectOption key={status} value={status}>
-                        {status}
+                        <StatusName code={status} />
                       </NativeSelectOption>
                     ))}
                   </NativeSelect>

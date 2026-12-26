@@ -1,3 +1,4 @@
+import { StatusName } from '../../shared/status-name';
 import { StepHint } from '../../shared/step-hint.component';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -206,7 +207,7 @@ export default function CongesPage() {
                   <TableCell>{formatLeaveDays(request.totalDays)}{request.halfDay ? ` (${t('rhLeaveRequestHalfDay')})` : ''}</TableCell>
                   <TableCell className="max-w-48 truncate">{request.reason ?? '—'}</TableCell>
                   <TableCell>
-                    <Badge variant={leaveStatusVariant(request.status)}>{request.status}</Badge>
+                    <Badge variant={leaveStatusVariant(request.status)}><StatusName code={request.status} /></Badge>
                     {request.status === 'PENDING' && slaOverdue(request) ? (
                       <Badge variant="destructive" className="ml-1">{t('rhLeaveSlaOverdue')}</Badge>
                     ) : null}

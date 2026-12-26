@@ -1,3 +1,4 @@
+import { StatusName } from '../../shared/status-name';
 import { ReferenceName, ReferenceOptions } from '../../shared/references';
 import { StepHint } from '../../shared/step-hint.component';
 import React, { useState } from 'react';
@@ -159,7 +160,7 @@ export default function RecordsPage({ domain }: { domain: RecordsDomain }) {
                   <TableCell>{claim.label}<span className="block text-xs text-muted-foreground">{claim.kind}</span></TableCell>
                   <TableCell>{claim.amount.toLocaleString('fr-FR')} {claim.currency}</TableCell>
                   <TableCell>{formatDate(claim.incurredAt)}</TableCell>
-                  <TableCell><Badge variant={claim.status === 'PAID' ? 'secondary' : claim.status === 'REJECTED' ? 'destructive' : 'outline'}>{claim.status}</Badge></TableCell>
+                  <TableCell><Badge variant={claim.status === 'PAID' ? 'secondary' : claim.status === 'REJECTED' ? 'destructive' : 'outline'}><StatusName code={claim.status} /></Badge></TableCell>
                   <TableCell>
                     <div className="flex flex-wrap items-center gap-2">
                       {claim.status === 'DRAFT' ? (
@@ -284,12 +285,12 @@ export default function RecordsPage({ domain }: { domain: RecordsDomain }) {
                     <TableCell className="font-medium">{personLabel(relationCase.personId)}</TableCell>
                     <TableCell>{relationCase.subject}</TableCell>
                     <TableCell><Badge variant="outline"><ReferenceName list="caseKind" code={relationCase.kind} /></Badge></TableCell>
-                    <TableCell><Badge variant={relationCase.status === 'CLOSED' ? 'secondary' : 'outline'}>{relationCase.status}</Badge></TableCell>
+                    <TableCell><Badge variant={relationCase.status === 'CLOSED' ? 'secondary' : 'outline'}><StatusName code={relationCase.status} /></Badge></TableCell>
                     <TableCell>{relationCase.confidential ? t('rhCommonYes') : '—'}</TableCell>
                     <TableCell>
                       {next ? (
                         <Button type="button" size="sm" variant="outline" onClick={() => void run(() => ports.commands.transitionRelationCase({ caseId: relationCase.id, status: next as typeof relationCase.status }))}>
-                          {next}
+                          <StatusName code={next} />
                         </Button>
                       ) : null}
                     </TableCell>
@@ -356,7 +357,7 @@ export default function RecordsPage({ domain }: { domain: RecordsDomain }) {
                       wrapperClassName="w-44"
                     >
                       {(['DECLARED', 'UNDER_INVESTIGATION', 'CLOSED'] as const).map((status) => (
-                        <NativeSelectOption key={status} value={status}>{status}</NativeSelectOption>
+                        <NativeSelectOption key={status} value={status}><StatusName code={status} /></NativeSelectOption>
                       ))}
                     </NativeSelect>
                   </TableCell>

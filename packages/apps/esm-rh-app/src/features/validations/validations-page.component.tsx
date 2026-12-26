@@ -1,3 +1,4 @@
+import { StatusName } from '../../shared/status-name';
 import { JourneyInboxSection } from './journey-inbox-section.component';
 import { RenewalsSection } from './renewals-section.component';
 import { ProbationSection } from './probation-section.component';
@@ -136,7 +137,7 @@ export default function ValidationsPage() {
             <TableCell>{formatLeaveRange(request.fromDate, request.toDate)}</TableCell>
             <TableCell>{request.totalDays}</TableCell>
             <TableCell className="max-w-48 truncate">{request.reason ?? '—'}</TableCell>
-            <TableCell>{request.status}{request.decisionComment ? ` — ${request.decisionComment}` : ''}</TableCell>
+            <TableCell><StatusName code={request.status} />{request.decisionComment ? ` — ${request.decisionComment}` : ''}</TableCell>
           </TableRow>
         ))}
       </TableBody>

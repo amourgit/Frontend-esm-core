@@ -1,3 +1,4 @@
+import { StatusName } from '../../shared/status-name';
 import { StepHint } from '../../shared/step-hint.component';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -727,7 +728,7 @@ export default function TempsPage() {
                   <TableCell>{formatDate(request.date)}</TableCell>
                   <TableCell><Badge variant="outline">{request.kind}</Badge></TableCell>
                   <TableCell>{request.note ?? '—'}</TableCell>
-                  <TableCell><Badge variant={request.status === 'APPROVED' ? 'secondary' : request.status === 'REJECTED' ? 'destructive' : 'outline'}>{request.status}</Badge></TableCell>
+                  <TableCell><Badge variant={request.status === 'APPROVED' ? 'secondary' : request.status === 'REJECTED' ? 'destructive' : 'outline'}><StatusName code={request.status} /></Badge></TableCell>
                   <TableCell>
                     {request.status === 'PENDING' ? (
                       <div className="flex gap-2">
@@ -783,7 +784,7 @@ export default function TempsPage() {
                   <TableCell><Badge variant="outline">{overtimePeriodLabel(request.period)}</Badge></TableCell>
                   <TableCell>+{Math.round(request.rate * 100)} %</TableCell>
                   <TableCell>{request.reason ?? '—'}</TableCell>
-                  <TableCell><Badge variant={request.status === 'APPROVED' ? 'secondary' : request.status === 'REJECTED' ? 'destructive' : 'outline'}>{request.status}</Badge></TableCell>
+                  <TableCell><Badge variant={request.status === 'APPROVED' ? 'secondary' : request.status === 'REJECTED' ? 'destructive' : 'outline'}><StatusName code={request.status} /></Badge></TableCell>
                   <TableCell>
                     {request.status === 'PENDING' ? (
                       <div className="flex gap-2">
@@ -950,7 +951,7 @@ export default function TempsPage() {
                   <TableCell>{shiftName(assignment.shiftTypeId)}</TableCell>
                   <TableCell>{formatDate(assignment.startDate)}</TableCell>
                   <TableCell>{formatDate(assignment.endDate)}</TableCell>
-                  <TableCell><Badge variant={assignment.status === 'ACTIVE' ? 'secondary' : 'outline'}>{assignment.status}</Badge></TableCell>
+                  <TableCell><Badge variant={assignment.status === 'ACTIVE' ? 'secondary' : 'outline'}><StatusName code={assignment.status} /></Badge></TableCell>
                   <TableCell>
                     {assignment.status === 'ACTIVE' ? (
                       <Button type="button" size="sm" variant="outline" onClick={() => void endAssignment(assignment)}>

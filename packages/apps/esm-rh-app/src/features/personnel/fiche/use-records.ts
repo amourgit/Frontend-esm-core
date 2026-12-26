@@ -1,3 +1,4 @@
+import { useStatusLabel } from '../../../shared/status-name';
 import useSWR from 'swr';
 import { useRhPorts, useRhRole } from '../../../shared/rh-data.context';
 import type { useDirectory } from '../data/use-directory';
@@ -22,6 +23,7 @@ export function useRhFicheRecords(
   personId: string,
   sources: ReturnType<typeof useDirectory>['sources'],
 ): RhFicheRecords {
+  const statusLabel = useStatusLabel();
   const ports = useRhPorts();
   const role = useRhRole();
   const documents = useSWR(personId ? ['rh/personnel-documents', role, personId] : null, () =>
@@ -33,7 +35,7 @@ export function useRhFicheRecords(
   const conges =
     sources?.leaveRequests
       .filter((r) => employmentIds.has(r.employmentId))
-      .map((r) => ({ id: r.id, label: `${r.totalDays} j`, date: r.fromDate, value: r.status })) ?? [];
+      .map((r) => ({ id: r.id, label: `${r.totalDays} j`, date: r.fromDate, value: statusLabel(r.status) })) ?? [];
 
   const competences =
     sources?.skills
