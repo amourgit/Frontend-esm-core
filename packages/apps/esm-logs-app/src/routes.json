@@ -5,10 +5,7 @@
       "component": "root",
       "routeRegex": "^(?!(?:login|logout|change-password)/?)",
       "online": true,
-      "region": {
-        "parent": "page.principal",
-        "name": "logs"
-      },
+      "region": false,
       "offline": true
     }
   ],

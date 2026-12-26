@@ -5,10 +5,7 @@
       "component": "root",
       "routeRegex": "^(?!(?:login|logout|change-password)/?)",
       "online": true,
-      "region": {
-        "parent": "page.principal",
-        "name": "notifications"
-      },
+      "region": false,
       "offline": true
     }
   ],

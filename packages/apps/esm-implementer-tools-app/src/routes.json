@@ -4,10 +4,7 @@
     {
       "component": "implementerTools",
       "route": true,
-      "region": {
-        "parent": "page.principal",
-        "name": "implementer-tools"
-      }
+      "region": false
     }
   ],
   "extensions": [

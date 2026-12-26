@@ -5,20 +5,14 @@
       "component": "sessionGuard",
       "routeRegex": "^(?!(?:login|logout|change-password)/?)",
       "online": true,
-      "region": {
-        "parent": "page.principal",
-        "name": "session-guard"
-      },
+      "region": false,
       "offline": true
     },
     {
       "component": "rootRedirect",
       "routeRegex": "^$",
       "online": true,
-      "region": {
-        "parent": "page.principal",
-        "name": "root-redirect"
-      },
+      "region": false,
       "offline": true
     }
   ],

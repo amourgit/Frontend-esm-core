@@ -249,3 +249,12 @@ Rendu de N `Badge` (jsdom, attente de 50 ms comprise) : 10 → 63 ms sans `regio
 par instance ; 50 → 62 / 119 / 227 ms ; 150 → 81 / 248 / 531 ms. Lecture : un fournisseur par instance coûte environ **2×** un
 fournisseur partagé, et reste négligeable sous ~30 instances. **Règle** : au-delà d'une trentaine d'instances `regionId` dans une même
 page, poser UN `RegionCardsProvider` au-dessus (les instances s'y rangent sans créer le leur).
+
+## Une seule app montée dans `page.principal`
+
+- `page.principal` monte une page à la fois (arbitrage dans le framework, `esm-routes`) ; `lifecycle: "kept"` y est ignoré.
+- Une page sans contenu déclare `"region": false` : logs, notifications, barre, garde de session, redirection racine,
+  outils d'implémentation. Toute nouvelle app de service doit faire de même.
+- La 404 déclare `"fallback": true` : montée seulement si aucune autre page ne répond.
+- Actif à partir de `@egen-civitas/esm-routes` 1.10.0 et `esm-regions` 0.14.0 (framework 9.12.6) ;
+  avec les versions antérieures, ces clés sont sans effet.

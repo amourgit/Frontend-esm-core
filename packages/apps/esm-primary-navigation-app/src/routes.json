@@ -8,10 +8,7 @@
       "component": "root",
       "routeRegex": "^(?!(?:login|logout|change-password)/?)",
       "online": true,
-      "region": {
-        "parent": "page.principal",
-        "name": "primary-navigation"
-      },
+      "region": false,
       "offline": true
     }
   ],

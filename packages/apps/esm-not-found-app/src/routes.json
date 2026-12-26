@@ -5,6 +5,7 @@
       "component": "root",
       "routeRegex": "^(?!$)",
       "online": true,
+      "fallback": true,
       "region": {
         "parent": "page.principal",
         "name": "not-found"
