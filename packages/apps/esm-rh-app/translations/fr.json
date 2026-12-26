@@ -611,6 +611,6 @@
   "rhRequestFieldJobTitle": "Poste",
   "rhRequestReasonPlaceholder": "Précisez le motif de la demande",
   "rhRequestEndBeforeStart": "La fin ne peut pas précéder le début",
-  "rhRequestDaysEstimate": "Durée en jours calendaires (indicative)",
+  "rhRequestDaysEstimate": "Jours décomptés (estimation)",
   "rhRequestDeclarationAccuracy": "J’atteste que ces informations sont exactes"
 }

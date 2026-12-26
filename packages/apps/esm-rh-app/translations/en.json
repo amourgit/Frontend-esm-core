@@ -611,6 +611,6 @@
   "rhRequestFieldJobTitle": "Job title",
   "rhRequestReasonPlaceholder": "Describe the reason for this request",
   "rhRequestEndBeforeStart": "The end date cannot be before the start date",
-  "rhRequestDaysEstimate": "Calendar days (indicative)",
+  "rhRequestDaysEstimate": "Days counted (estimate)",
   "rhRequestDeclarationAccuracy": "I confirm this information is accurate"
 }

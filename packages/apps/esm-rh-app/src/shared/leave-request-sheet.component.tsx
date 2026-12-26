@@ -1,3 +1,4 @@
+import type { DateOnly } from '../domain/dates';
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import useSWR, { useSWRConfig } from 'swr';
@@ -10,7 +11,7 @@ import {
 import { Sheet, SheetContent } from '@egen/ui-kit';
 import type { Employment, Person } from '../domain/hr';
 import { personDisplayName } from '../domain/hr';
-import type { LeaveType } from '../domain/leave';
+import { countLeaveDays, type Holiday, type LeaveType } from '../domain/leave';
 import { useRhAccess, useRhPorts } from './rh-data.context';
 import { useEmploymentLabel } from './use-employment-label';
 import { RhLoading } from './rh-page-state';
@@ -26,6 +27,7 @@ interface SheetData {
   employments: Employment[];
   persons: Person[];
   leaveTypes: LeaveType[];
+  holidays: Holiday[];
 }
 
 const SHEET_CONTAINER = '.egen-modals-container';
@@ -44,12 +46,13 @@ export function LeaveRequestSheet({ open, onOpenChange, defaultEmploymentId }: L
   const [values, setValues] = useState<RequestFormValues>({});
 
   const { data, isLoading } = useSWR<SheetData>(open ? 'rh/leave-sheet' : null, async () => {
-    const [employments, persons, leaveTypes] = await Promise.all([
+    const [employments, persons, leaveTypes, holidays] = await Promise.all([
       ports.repositories.employments.list({ page: 1, pageSize: 500 }),
       ports.repositories.persons.list({ page: 1, pageSize: 500 }),
       ports.repositories.leaveTypes.list({ page: 1, pageSize: 100, active: true }),
+      ports.repositories.holidays.list({ page: 1, pageSize: 1000 }),
     ]);
-    return { employments: employments.items, persons: persons.items, leaveTypes: leaveTypes.items };
+    return { employments: employments.items, persons: persons.items, leaveTypes: leaveTypes.items, holidays: holidays.items };
   });
 
   const subject = access.subject();
@@ -162,8 +165,15 @@ export function LeaveRequestSheet({ open, onOpenChange, defaultEmploymentId }: L
                 const s = c.values.fromDate;
                 const e = c.values.toDate;
                 if (typeof s !== 'string' || typeof e !== 'string' || !s || !e) return '—';
-                const diff = Math.round((Date.parse(e) - Date.parse(s)) / 86_400_000) + 1;
-                return diff > 0 ? `${diff} j` : '—';
+                // Même décompte que la validation : repos et fériés du type choisi.
+                const type = data.leaveTypes.find((item) => item.id === c.values.leaveTypeId);
+                if (!type || e < s) return '—';
+                const days = countLeaveDays(s as DateOnly, e as DateOnly, data.holidays, {
+                  includeHoliday: type.includeHoliday,
+                  halfDay: c.values.halfDay === true,
+                  restDays: type.restDays,
+                });
+                return `${days} j`;
               },
             },
             {
