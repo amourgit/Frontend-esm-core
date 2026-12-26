@@ -7,6 +7,7 @@ import { RhPage } from '../../shared/rh-page.component';
 import { RhError, RhForbidden, RhLoading } from '../../shared/rh-page-state';
 import { ApprovalCircuitsSection } from './approval-circuits-section.component';
 import { ContractTypesSection } from './contract-types-section.component';
+import { PosteListsSection } from './poste-lists-section.component';
 import { LeaveTypesSection } from './leave-types-section.component';
 
 /** Toutes les règles que l’organisation définit elle-même, au même endroit. */
@@ -36,6 +37,7 @@ export default function ReglagesPage() {
           <ReferenceSection list="departureReason" title={t('rhRefDepartureReasons')} />
           <ReferenceSection list="documentKind" title={t('rhRefDocumentKinds')} />
           <ReferenceSection list="caseKind" title={t('rhRefCaseKinds')} />
+          <PosteListsSection />
         </>
       ) : null}
     </RhPage>

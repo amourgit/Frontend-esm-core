@@ -12,7 +12,7 @@ describe('data/demo', () => {
   it('expose les portefeuilles RH derrière les ports', async () => {
     const ports = createPorts();
     const persons = await ports.repositories.persons.list({ pageSize: 10 });
-    expect(persons.total).toBe(26);
+    expect(persons.total).toBe(34);
     const person = await ports.repositories.persons.get(DEMO_PERSON_MME_N);
     expect(person.firstName).toBe('Nadia');
 
@@ -271,7 +271,7 @@ describe('data/demo — congés', () => {
     const types = await ports.repositories.leaveTypes.list({ pageSize: 10 });
     expect(types.items.map((item) => item.code)).toContain('CP');
     const requests = await ports.repositories.leaveRequests.list({ pageSize: 10 });
-    expect(requests.items).toHaveLength(6);
+    expect(requests.total).toBeGreaterThan(6);
     expect(requests.items[0]?.status).toBe('PENDING');
     const holidays = await ports.repositories.holidays.listBetween('2025-01-01', '2025-12-31');
     expect(holidays.length).toBeGreaterThan(0);

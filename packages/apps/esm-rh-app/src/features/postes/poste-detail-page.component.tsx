@@ -1,3 +1,4 @@
+import { PosteFiche } from './fiche/poste-fiche.component';
 import { StatusName } from '../../shared/status-name';
 import { SuccessionSection } from './succession-section.component';
 import { ContractTypeName } from '../../shared/contract-types';
@@ -293,6 +294,8 @@ export default function PosteDetailPage() {
           </Button>
         ) : null}
       </div>
+
+      {id ? <PosteFiche positionId={id} /> : null}
 
       <Section title={t('rhPostesInformation')}>
         <div className="grid gap-3 text-sm md:grid-cols-3">

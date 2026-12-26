@@ -4,8 +4,8 @@ import { createSeedData } from './seed';
 // La clé est versionnée : quand le schéma ou la graine évolue, l'état
 // persisté par une version antérieure est ignoré (sinon les anciennes données
 // — ex. un effectif réduit — masqueraient silencieusement la nouvelle graine).
-const STORAGE_KEY = '@egen/esm-rh-app/demo-state:v4';
-const LEGACY_STORAGE_KEYS = ['@egen/esm-rh-app/demo-state', '@egen/esm-rh-app/demo-state:v2', '@egen/esm-rh-app/demo-state:v3'];
+const STORAGE_KEY = '@egen/esm-rh-app/demo-state:v5';
+const LEGACY_STORAGE_KEYS = ['@egen/esm-rh-app/demo-state', '@egen/esm-rh-app/demo-state:v2', '@egen/esm-rh-app/demo-state:v3', '@egen/esm-rh-app/demo-state:v4'];
 
 export class DemoRhStore {
   private state: DemoRhData;

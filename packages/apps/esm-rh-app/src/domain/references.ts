@@ -1,6 +1,9 @@
+import { POSTE_SECTIONS } from './poste/schema';
 // Listes de valeurs propres à chaque organisation.
 
-export type ReferenceList = 'departureReason' | 'documentKind' | 'caseKind';
+export type FixedList = 'departureReason' | 'documentKind' | 'caseKind';
+/** `poste.<bloc>.<champ>` : valeurs d’un champ de la fiche de poste. */
+export type ReferenceList = FixedList | `poste.${string}`;
 
 export interface ReferenceItem {
   /** Valeur enregistrée sur les dossiers. */
@@ -9,7 +12,7 @@ export interface ReferenceItem {
   active: boolean;
 }
 
-const defaults: Record<ReferenceList, Array<{ code: string; label: string }>> = {
+const defaults: Record<FixedList, Array<{ code: string; label: string }>> = {
   departureReason: [
     { code: 'RESIGNATION', label: 'Démission' },
     { code: 'DISMISSAL', label: 'Licenciement' },
@@ -32,6 +35,20 @@ const defaults: Record<ReferenceList, Array<{ code: string; label: string }>> = 
   ],
 };
 
+/** Listes de la fiche de poste, tirées de son schéma. */
+export const POSTE_LISTS = POSTE_SECTIONS.flatMap((section) =>
+  section.fields
+    .filter((field) => field.options)
+    .map((field) => ({ id: `poste.${section.id}.${field.key}` as const, section, field })),
+);
+
 /** Valeurs de départ, toutes modifiables. */
-export const defaultReferences = (list: ReferenceList): ReferenceItem[] =>
-  defaults[list].map((item) => ({ ...item, active: true }));
+export const defaultReferences = (list: ReferenceList): ReferenceItem[] => {
+  const pairs = list.startsWith('poste.')
+    ? (POSTE_LISTS.find((item) => item.id === list)?.field.options ?? []).map((option) => {
+        const [code, label] = option.split(':');
+        return { code, label };
+      })
+    : defaults[list as FixedList];
+  return pairs.map((item) => ({ ...item, active: true }));
+};

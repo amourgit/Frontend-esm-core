@@ -1,3 +1,4 @@
+import type { PosteLifecycle, PosteProfile, SectionRecord } from '../../domain/poste/profile';
 import type { Successor } from '../../domain/succession';
 import type { TrainingCourse, TrainingEnrollment } from '../../domain/training';
 import type { JourneyTemplate } from '../../domain/journey-templates';
@@ -988,6 +989,9 @@ export interface RhCommands {
   listSuccessors(positionId: string): Promise<Successor[]>;
   saveSuccessor(successor: Successor): Promise<void>;
   removeSuccessor(positionId: string, personId: string): Promise<void>;
+  getPosteProfile(positionId: string): Promise<PosteProfile>;
+  savePosteSection(input: { positionId: string; sectionId: string; records: SectionRecord[]; note: string }): Promise<PosteProfile>;
+  setPosteLifecycle(input: { positionId: string; lifecycle: PosteLifecycle; note: string }): Promise<PosteProfile>;
   listContractTypes(): Promise<ContractTypeDef[]>;
   saveContractType(input: ContractTypeDef): Promise<ContractTypeDef>;
   listApprovalCircuits(): Promise<ApprovalCircuit[]>;

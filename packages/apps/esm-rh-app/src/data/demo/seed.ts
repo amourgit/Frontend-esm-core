@@ -1,3 +1,5 @@
+import { withHistory } from './history';
+import type { PosteProfile } from '../../domain/poste/profile';
 import type { Successor } from '../../domain/succession';
 import type { TrainingCourse, TrainingEnrollment } from '../../domain/training';
 import type { JourneyTemplate } from '../../domain/journey-templates';
@@ -52,6 +54,7 @@ export interface DemoRhData {
   trainingCourses?: TrainingCourse[];
   trainingEnrollments?: TrainingEnrollment[];
   successors?: Successor[];
+  posteProfiles?: PosteProfile[];
   approvalCircuits?: ApprovalCircuit[];
   holidays: Holiday[];
   shiftTypes: ShiftType[];
@@ -1862,7 +1865,7 @@ export function createSeedData(): DemoRhData {
     to: attendanceTo,
   });
 
-  return {
+  const base: DemoRhData = {
     persons: [...persons, ...extraPersons],
     employments: [...employments, ...extraEmployments],
     jobs,
@@ -1897,6 +1900,7 @@ export function createSeedData(): DemoRhData {
     successionPlans,
     auditEvents,
   };
+  return withHistory(base, seedToDateOnly(new Date()));
 }
 
 // -----------------------------------------------------------------------------

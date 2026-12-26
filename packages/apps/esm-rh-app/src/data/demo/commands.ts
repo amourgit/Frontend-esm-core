@@ -1,3 +1,5 @@
+import { acceptsAssignment, capacityOf, emptyProfile, LIFECYCLE_NEXT, revise, sectionErrors, type PosteLifecycle, type PosteProfile, type SectionRecord } from '../../domain/poste/profile';
+import { POSTE_SECTIONS } from '../../domain/poste/schema';
 import type { Successor } from '../../domain/succession';
 import type { TrainingCourse, TrainingEnrollment } from '../../domain/training';
 import { tasksFromTemplate, type JourneyTemplate } from '../../domain/journey-templates';
@@ -37,6 +39,7 @@ import {
   type Position,
   type PositionEmployment,
   personDisplayName,
+  isAssignmentInEffectAt,
 } from '../../domain/hr';
 import {
   assertCanDecide,
@@ -330,6 +333,20 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
     (state().journeyTemplates ?? [])
       .filter((template) => template.automatic && template.kind === kind)
       .forEach((template) => addTasks(template, employmentId, date));
+  };
+
+  const profileOf = (positionId: string): PosteProfile => {
+    const data = state();
+    if (!data.positions.some((item) => item.id === positionId)) throw notFound('Poste', positionId);
+    return data.posteProfiles?.find((item) => item.positionId === positionId) ?? emptyProfile(positionId);
+  };
+
+  const storeProfile = (profile: PosteProfile, action: string): PosteProfile => {
+    const data = state();
+    data.posteProfiles = [...(data.posteProfiles ?? []).filter((p) => p.positionId !== profile.positionId), profile];
+    audit(action, 'position', profile.positionId, `Fiche de poste, version ${profile.version}`);
+    replace();
+    return profile;
   };
 
   /** Journal d'audit « qui/quoi/quand » — tracé sur les actions sensibles. */
@@ -865,6 +882,15 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       };
       assertAssignmentInvariants(data.assignments, candidate);
 
+      const posteProfile = state().posteProfiles?.find((item) => item.positionId === candidate.positionId);
+      if (!acceptsAssignment(posteProfile)) throw conflict('Ce poste n’est pas ouvert à de nouvelles affectations');
+      const capacity = capacityOf(posteProfile);
+      const holders = data.assignments.filter(
+        (item) => item.positionId === candidate.positionId && isAssignmentInEffectAt(item, candidate.startDate),
+      ).length;
+      if (capacity !== null && candidate.kind !== 'interim' && holders >= capacity) {
+        throw conflict('La capacité du poste est atteinte');
+      }
       const moves =
         candidate.kind === 'primary' &&
         data.assignments.some((item) => item.employmentId === candidate.employmentId && item.kind === 'primary');
@@ -1310,6 +1336,37 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       );
       audit('successor.remove', 'position', positionId, 'Successeur retiré');
       replace();
+    },
+
+    async getPosteProfile(positionId: string): Promise<PosteProfile> {
+      return profileOf(positionId);
+    },
+
+    async savePosteSection(input: { positionId: string; sectionId: string; records: SectionRecord[]; note: string }): Promise<PosteProfile> {
+      const section = POSTE_SECTIONS.find((item) => item.id === input.sectionId);
+      if (!section) throw notFound('Bloc de fiche', input.sectionId);
+      const errors = sectionErrors(section, input.records);
+      if (errors.length) throw validation(`Bloc incomplet ou incohérent (${errors.join(', ')})`);
+      const profile = profileOf(input.positionId);
+      const next = revise(
+        profile,
+        { section: section.id, note: input.note, date: todayDateOnly() },
+        { sections: { ...profile.sections, [section.id]: input.records } },
+      );
+      return storeProfile(next, 'poste.section');
+    },
+
+    async setPosteLifecycle(input: { positionId: string; lifecycle: PosteLifecycle; note: string }): Promise<PosteProfile> {
+      const profile = profileOf(input.positionId);
+      if (!LIFECYCLE_NEXT[profile.lifecycle].includes(input.lifecycle)) {
+        throw conflict('Ce changement d’état n’est pas permis');
+      }
+      const next = revise(
+        profile,
+        { section: 'lifecycle', note: `${input.lifecycle} — ${input.note}`, date: todayDateOnly() },
+        { lifecycle: input.lifecycle },
+      );
+      return storeProfile(next, 'poste.lifecycle');
     },
 
     async listContractTypes(): Promise<ContractTypeDef[]> {
