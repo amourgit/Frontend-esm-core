@@ -350,6 +350,16 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
     return profile;
   };
 
+  /** Affectation portant le congé, seulement pour les types qui la suivent. */
+  const leaveAssignment = (employmentId: string, leaveTypeId: string, at: DateOnly, chosen?: string): string | undefined => {
+    const data = state();
+    if (data.leaveTypes.find((item) => item.id === leaveTypeId)?.scope !== 'ASSIGNMENT') return undefined;
+    const current = data.assignments.filter((a) => a.employmentId === employmentId && isAssignmentInEffectAt(a, at));
+    const found = chosen ? current.find((a) => a.id === chosen) : (current.find((a) => a.kind === 'primary') ?? current[0]);
+    if (!found) throw conflict('Aucune affectation en cours ne correspond à ce congé');
+    return found.id;
+  };
+
   /** Journal d'audit « qui/quoi/quand » — tracé sur les actions sensibles. */
   const audit = (action: string, entityType: string, entityId: string, summary: string): void => {
     const event: AuditEvent = {
@@ -1044,9 +1054,11 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       assertOptionalDate(input.halfDayDate, 'halfDayDate');
       const data = state();
       const today = todayDateOnly();
+      const assignmentId = leaveAssignment(input.employmentId, input.leaveTypeId, input.fromDate, input.assignmentId);
       const check = checkLeaveRequest(
         {
           employmentId: input.employmentId,
+          assignmentId,
           leaveTypeId: input.leaveTypeId,
           fromDate: input.fromDate,
           toDate: input.toDate,
@@ -1083,6 +1095,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       const request: LeaveRequest = {
         id: nextId('leave-request'),
         employmentId: input.employmentId,
+        assignmentId,
         leaveTypeId: input.leaveTypeId,
         fromDate: input.fromDate,
         toDate: input.toDate,
@@ -1533,7 +1546,8 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       }
       const leaveType = data.leaveTypes.find((item) => item.id === input.leaveTypeId);
       if (!leaveType) throw notFound('Type de congé', input.leaveTypeId);
-      if (hasOverlappingAllocation(leaveType, input, data.leaveAllocations, data.employments)) {
+      const assignmentId = leaveAssignment(input.employmentId, input.leaveTypeId, input.fromDate, input.assignmentId);
+      if (hasOverlappingAllocation(leaveType, { ...input, assignmentId }, data.leaveAllocations, data.employments)) {
         throw conflict('Des droits sont déjà attribués sur cette période');
       }
       const carried =
@@ -1545,11 +1559,13 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
               data.leaveAllocations,
               data.leaveRequests,
               data.employments,
+              assignmentId,
             )
           : 0;
       const allocation: LeaveAllocation = {
         id: nextId('leave-allocation'),
         employmentId: input.employmentId,
+        assignmentId,
         leaveTypeId: input.leaveTypeId,
         fromDate: input.fromDate,
         toDate: input.toDate,

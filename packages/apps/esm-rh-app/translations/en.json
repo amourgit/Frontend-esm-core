@@ -687,5 +687,7 @@
   "rhPosteApprovalsTitle": "Positions to approve",
   "rhPosteExerciseDimension": "Working dimension",
   "rhPosteExerciseSame": "Same as position",
-  "rhPosteDerogation": "Decision reference"
+  "rhPosteDerogation": "Decision reference",
+  "rhLeaveScopeAssignment": "Each assignment",
+  "rhLeaveAssignment": "Assignment (primary by default)"
 }

@@ -143,6 +143,7 @@ export function LeaveTypesSection({ leaveTypes }: LeaveTypesSectionProps) {
                   <NativeSelect id="lt-scope" value={scope} onChange={(e) => setScope(e.target.value as LeaveScope)}>
                     <NativeSelectOption value="EMPLOYMENT">{t('rhLeaveScopeEmployment')}</NativeSelectOption>
                     <NativeSelectOption value="PERSON">{t('rhLeaveScopePerson')}</NativeSelectOption>
+                    <NativeSelectOption value="ASSIGNMENT">{t('rhLeaveScopeAssignment')}</NativeSelectOption>
                   </NativeSelect>
                 </RhField>
                 <RhField label={t('rhLeaveCarryMax')} htmlFor="lt-carry">

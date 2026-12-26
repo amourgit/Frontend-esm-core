@@ -1,3 +1,4 @@
+import { AssignmentHint } from '../../../shared/assignment-hint.component';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import useSWR from 'swr';
@@ -52,7 +53,7 @@ export function FicheSoldes({ personId }: { personId: string }) {
                 key={`${balance.employmentId}:${balance.leaveTypeId}`}
                 className="flex items-center justify-between gap-3 px-3 py-2"
               >
-                <span className="truncate text-sm text-foreground">{type?.name ?? balance.leaveTypeId}</span>
+                <span className="truncate text-sm text-foreground">{type?.name ?? balance.leaveTypeId}<AssignmentHint assignmentId={balance.assignmentId} /></span>
                 <span className="shrink-0 text-sm font-semibold text-foreground">
                   {balance.remaining}
                   <span className="ml-1 text-xs font-normal text-muted-foreground">j</span>

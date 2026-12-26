@@ -20,6 +20,7 @@ const lines = (text: string) => text.split('\n').filter((line) => line.trim() !=
 /** Un champ de la fiche, en lecture ou en saisie, selon son type. */
 export function PosteField({ sectionId, field, value, onChange }: Props) {
   const { t } = useTranslation();
+  const [tooBig, setTooBig] = React.useState(false);
   const label = useLabel();
   const { items } = useReferences(`poste.${sectionId}.${field.key}`);
   const name = label(field.label);
@@ -66,16 +67,21 @@ export function PosteField({ sectionId, field, value, onChange }: Props) {
           onChange={(e) => {
             const chosen = e.target.files?.[0];
             // Le stockage de démonstration est petit : les gros fichiers attendront le serveur.
-            if (!chosen || chosen.size > 300_000) {
+            if (!chosen) return;
+            if (chosen.size > 300_000) {
               e.target.value = '';
+              setTooBig(true);
               return;
             }
+            setTooBig(false);
             const reader = new FileReader();
             reader.onload = () => onChange({ name: chosen.name, url: String(reader.result) });
             reader.readAsDataURL(chosen);
           }}
         />
-        <span className="text-xs text-muted-foreground">{file?.name ?? t('rhPosteFileLimit')}</span>
+        <span className={`text-xs ${tooBig ? 'text-destructive' : 'text-muted-foreground'}`} role={tooBig ? 'alert' : undefined}>
+          {tooBig ? t('rhPosteFileLimit') : (file?.name ?? t('rhPosteFileLimit'))}
+        </span>
       </>
     );
   } else if (field.type === 'long' || field.type === 'list') {

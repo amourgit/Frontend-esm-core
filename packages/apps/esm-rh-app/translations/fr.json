@@ -687,5 +687,7 @@
   "rhPosteApprovalsTitle": "Postes à valider",
   "rhPosteExerciseDimension": "Dimension d’exercice",
   "rhPosteExerciseSame": "Celle du poste",
-  "rhPosteDerogation": "Référence de la décision"
+  "rhPosteDerogation": "Référence de la décision",
+  "rhLeaveScopeAssignment": "Chaque affectation",
+  "rhLeaveAssignment": "Affectation concernée (principale par défaut)"
 }

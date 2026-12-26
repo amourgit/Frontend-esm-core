@@ -46,4 +46,12 @@ describe('politiques de congé', () => {
     expect(acquiredDays(type, allocation, '2026-01-31')).toBe(7);
     expect(acquiredDays(type, allocation, '2026-12-31')).toBe(29);
   });
+
+  it('tient un solde par affectation quand le type la suit', () => {
+    const employments = [{ id: 'e1', personId: 'p' }] as never;
+    const allocation = (assignmentId: string, allocated: number) => ({ employmentId: 'e1', assignmentId, leaveTypeId: 't', fromDate: '2026-01-01', toDate: '2026-12-31', allocated });
+    const taken = { employmentId: 'e1', assignmentId: 'a2', leaveTypeId: 't', fromDate: '2026-03-02', totalDays: 2, status: 'APPROVED' };
+    const balances = leaveBalancesAt([allocation('a1', 10), allocation('a2', 5)] as never, [taken] as never, employments, '2026-06-01', [{ id: 't', scope: 'ASSIGNMENT' } as never]);
+    expect(balances.map((b) => [b.assignmentId, b.remaining])).toEqual([['a1', 10], ['a2', 3]]);
+  });
 });

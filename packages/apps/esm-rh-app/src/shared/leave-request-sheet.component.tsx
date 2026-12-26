@@ -1,3 +1,5 @@
+import { todayDateOnly } from '../domain/dates';
+import { isAssignmentInEffectAt , personDisplayName } from '../domain/hr';
 import type { DateOnly } from '../domain/dates';
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -10,7 +12,6 @@ import {
 } from '@egen/ui-kit/components/forms/request-form';
 import { Sheet, SheetContent } from '@egen/ui-kit';
 import type { Employment, Person } from '../domain/hr';
-import { personDisplayName } from '../domain/hr';
 import { countLeaveDays, type Holiday, type LeaveType } from '../domain/leave';
 import { useRhAccess, useRhPorts } from './rh-data.context';
 import { useEmploymentLabel } from './use-employment-label';
@@ -28,6 +29,8 @@ interface SheetData {
   persons: Person[];
   leaveTypes: LeaveType[];
   holidays: Holiday[];
+  /** Affectations en cours, proposées si un type de congé les suit. */
+  seats: Array<{ id: string; employmentId: string; title: string }>;
 }
 
 const SHEET_CONTAINER = '.egen-modals-container';
@@ -46,13 +49,19 @@ export function LeaveRequestSheet({ open, onOpenChange, defaultEmploymentId }: L
   const [values, setValues] = useState<RequestFormValues>({});
 
   const { data, isLoading } = useSWR<SheetData>(open ? 'rh/leave-sheet' : null, async () => {
-    const [employments, persons, leaveTypes, holidays] = await Promise.all([
+    const [employments, persons, leaveTypes, holidays, assignments, positions] = await Promise.all([
       ports.repositories.employments.list({ page: 1, pageSize: 500 }),
       ports.repositories.persons.list({ page: 1, pageSize: 500 }),
       ports.repositories.leaveTypes.list({ page: 1, pageSize: 100, active: true }),
       ports.repositories.holidays.list({ page: 1, pageSize: 1000 }),
+      ports.repositories.assignments.list({ page: 1, pageSize: 10000 }),
+      ports.repositories.positions.list({ page: 1, pageSize: 10000 }),
     ]);
-    return { employments: employments.items, persons: persons.items, leaveTypes: leaveTypes.items, holidays: holidays.items };
+    return { employments: employments.items, persons: persons.items, leaveTypes: leaveTypes.items, holidays: holidays.items,
+      seats: assignments.items
+        .filter((a) => isAssignmentInEffectAt(a, todayDateOnly()))
+        .map((a) => ({ id: a.id, employmentId: a.employmentId, title: positions.items.find((p) => p.id === a.positionId)?.title ?? a.id })),
+    };
   });
 
   const subject = access.subject();
@@ -142,6 +151,19 @@ export function LeaveRequestSheet({ open, onOpenChange, defaultEmploymentId }: L
                   },
                 ]
               : []),
+            ...(data.leaveTypes.some((type) => type.scope === 'ASSIGNMENT')
+              ? [
+                  {
+                    key: 'assignmentId',
+                    label: t('rhLeaveAssignment'),
+                    type: 'select' as const,
+                    level: 'O' as const,
+                    options: data.seats
+                      .filter((seat) => seat.employmentId === selectedEmploymentId)
+                      .map((seat) => ({ value: seat.id, label: seat.title })),
+                  },
+                ]
+              : []),
             { key: 'fromDate', label: t('rhCommonStartDate'), type: 'date', level: 'M' },
             {
               key: 'toDate',
@@ -206,11 +228,12 @@ export function LeaveRequestSheet({ open, onOpenChange, defaultEmploymentId }: L
         },
       ],
     };
-  }, [data, defaultEmploymentId, employmentLabel, t]);
+  }, [data, defaultEmploymentId, employmentLabel, selectedEmploymentId, t]);
 
   const submit = async () => {
     await ports.commands.requestLeave({
       employmentId: selectedEmploymentId,
+      assignmentId: (values.assignmentId as string) || undefined,
       leaveTypeId: String(values.leaveTypeId ?? ''),
       fromDate: String(values.fromDate ?? ''),
       toDate: String(values.toDate ?? ''),

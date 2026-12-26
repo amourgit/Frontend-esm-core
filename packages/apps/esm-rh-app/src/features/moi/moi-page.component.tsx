@@ -1,3 +1,4 @@
+import { AssignmentHint } from '../../shared/assignment-hint.component';
 import { StatusName } from '../../shared/status-name';
 import { ContractTypeName } from '../../shared/contract-types';
 import React, { useState } from 'react';
@@ -211,8 +212,8 @@ export default function MoiPage() {
               {data.balances.map((balance) => {
                 const leaveType = data.leaveTypes.find((item) => item.id === balance.leaveTypeId);
                 return (
-                  <TableRow key={balance.leaveTypeId}>
-                    <TableCell>{leaveType ? `${leaveType.code} — ${leaveType.name}` : balance.leaveTypeId}</TableCell>
+                  <TableRow key={`${balance.leaveTypeId}:${balance.assignmentId ?? ''}`}>
+                    <TableCell>{leaveType ? `${leaveType.code} — ${leaveType.name}<AssignmentHint assignmentId={balance.assignmentId} />` : balance.leaveTypeId}</TableCell>
                     <TableCell>{formatLeaveDays(balance.allocated)}</TableCell>
                     <TableCell>{formatLeaveDays(balance.used)}</TableCell>
                     <TableCell>{formatLeaveDays(balance.pending)}</TableCell>

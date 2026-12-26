@@ -1,3 +1,4 @@
+import { AssignmentHint } from '../../shared/assignment-hint.component';
 import { StatusName } from '../../shared/status-name';
 import { StepHint } from '../../shared/step-hint.component';
 import React, { useState } from 'react';
@@ -146,9 +147,12 @@ export default function CongesPage() {
             </TableHeader>
             <TableBody>
               {data.balances.map((balance) => (
-                <TableRow key={`${balance.employmentId}:${balance.leaveTypeId}`}>
+                <TableRow key={`${balance.employmentId}:${balance.leaveTypeId}:${balance.assignmentId ?? ''}`}>
                   <TableCell>{employmentLabel(balance.employmentId)}</TableCell>
-                  <TableCell>{leaveTypeLabel(balance.leaveTypeId)}</TableCell>
+                  <TableCell>
+                    {leaveTypeLabel(balance.leaveTypeId)}
+                    <AssignmentHint assignmentId={balance.assignmentId} />
+                  </TableCell>
                   <TableCell>{formatLeaveDays(balance.allocated)}</TableCell>
                   <TableCell>{formatLeaveDays(balance.used)}</TableCell>
                   <TableCell>{formatLeaveDays(balance.pending)}</TableCell>

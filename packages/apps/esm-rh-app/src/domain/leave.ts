@@ -49,7 +49,7 @@ export interface LeaveType {
 
 export type AccrualMode = 'UPFRONT' | 'MONTHLY';
 
-export type LeaveScope = 'EMPLOYMENT' | 'PERSON';
+export type LeaveScope = 'EMPLOYMENT' | 'PERSON' | 'ASSIGNMENT';
 
 export interface Holiday {
   id: string;
@@ -60,6 +60,8 @@ export interface Holiday {
 export interface LeaveAllocation {
   id: string;
   employmentId: string;
+  /** Renseignée quand le type de congé suit l’affectation. */
+  assignmentId?: string;
   leaveTypeId: string;
   fromDate: DateOnly;
   toDate: DateOnly;
@@ -72,6 +74,8 @@ export interface LeaveAllocation {
 export interface LeaveRequest {
   id: string;
   employmentId: string;
+  /** Renseignée quand le type de congé suit l’affectation. */
+  assignmentId?: string;
   leaveTypeId: string;
   fromDate: DateOnly;
   toDate: DateOnly;
@@ -91,6 +95,8 @@ export interface LeaveRequest {
 
 export interface LeaveBalance {
   employmentId: string;
+  /** Renseignée quand le type de congé suit l’affectation. */
+  assignmentId?: string;
   leaveTypeId: string;
   allocated: number;
   used: number;
@@ -158,9 +164,21 @@ export function leaveBalancesAt(
       [...allocations, ...requests].filter((item) => shared.has(item.employmentId)).map((item) => item.leaveTypeId),
     );
     for (const leaveTypeId of typeIds) {
-      const personWide = leaveTypes.find((type) => type.id === leaveTypeId)?.scope === 'PERSON';
-      const concerns = (item: { employmentId: string }) =>
-        personWide ? shared.has(item.employmentId) : item.employmentId === employmentId;
+      const scope = leaveTypes.find((type) => type.id === leaveTypeId)?.scope;
+      // Un solde par affectation quand le type la suit, un seul sinon.
+      const assignmentIds =
+        scope === 'ASSIGNMENT'
+          ? new Set(
+              [...allocations, ...requests]
+                .filter((item) => item.employmentId === employmentId && item.leaveTypeId === leaveTypeId)
+                .map((item) => item.assignmentId),
+            )
+          : new Set([undefined]);
+      for (const assignmentId of assignmentIds) {
+      const concerns = (item: { employmentId: string; assignmentId?: string }) =>
+        scope === 'PERSON'
+          ? shared.has(item.employmentId)
+          : item.employmentId === employmentId && (scope !== 'ASSIGNMENT' || item.assignmentId === assignmentId);
       const empAllocations = allocations.filter(concerns);
       let empRequests = requests.filter(concerns);
       if (![...empAllocations, ...empRequests].some((item) => item.leaveTypeId === leaveTypeId)) continue;
@@ -180,14 +198,16 @@ export function leaveBalancesAt(
         .filter((request) => request.leaveTypeId === leaveTypeId && request.status === 'PENDING')
         .reduce((sum, request) => sum + request.totalDays, 0);
 
-      result.set(`${employmentId}:${leaveTypeId}`, {
+      result.set(`${employmentId}:${leaveTypeId}:${assignmentId ?? ''}`, {
         employmentId,
+        assignmentId,
         leaveTypeId,
         allocated,
         used,
         pending,
         remaining: allocated - used - pending,
       });
+      }
     }
   }
   return [...result.values()];
@@ -210,11 +230,13 @@ export function carriedOverDays(
   allocations: LeaveAllocation[],
   requests: LeaveRequest[],
   employments: Employment[],
+  assignmentId?: string,
 ): number {
+  const sameSeat = (item: { assignmentId?: string }) => leaveType.scope !== 'ASSIGNMENT' || item.assignmentId === assignmentId;
   if (!leaveType.carryForwardMax) return 0;
   const owners = leaveType.scope === 'PERSON' ? siblingEmployments(employments, employmentId) : new Set([employmentId]);
   const previous = allocations
-    .filter((a) => a.leaveTypeId === leaveType.id && owners.has(a.employmentId) && compareDateOnly(a.toDate, fromDate) < 0)
+    .filter((a) => a.leaveTypeId === leaveType.id && owners.has(a.employmentId) && sameSeat(a) && compareDateOnly(a.toDate, fromDate) < 0)
     .sort((a, b) => compareDateOnly(b.toDate, a.toDate))[0];
   if (!previous) return 0;
   const taken = requests
@@ -222,6 +244,7 @@ export function carriedOverDays(
       (r) =>
         r.leaveTypeId === leaveType.id &&
         owners.has(r.employmentId) &&
+        sameSeat(r) &&
         (r.status === 'APPROVED' || r.status === 'PENDING') &&
         isDateOnlyWithin(previous.fromDate, previous.toDate, r.fromDate),
     )
@@ -232,7 +255,7 @@ export function carriedOverDays(
 /** Une période ne s’attribue qu’une fois par porteur du solde et par type. */
 export function hasOverlappingAllocation(
   leaveType: LeaveType,
-  period: { employmentId: string; fromDate: DateOnly; toDate: DateOnly },
+  period: { employmentId: string; assignmentId?: string; fromDate: DateOnly; toDate: DateOnly },
   allocations: LeaveAllocation[],
   employments: Employment[],
 ): boolean {
@@ -242,6 +265,7 @@ export function hasOverlappingAllocation(
     (a) =>
       a.leaveTypeId === leaveType.id &&
       owners.has(a.employmentId) &&
+      (leaveType.scope !== 'ASSIGNMENT' || a.assignmentId === period.assignmentId) &&
       compareDateOnly(a.fromDate, period.toDate) <= 0 &&
       compareDateOnly(period.fromDate, a.toDate) <= 0,
   );
@@ -279,7 +303,7 @@ export interface LeaveRequestCheck {
  * chevauchement avec une autre demande de même emploi.
  */
 export function checkLeaveRequest(
-  input: { employmentId: string; leaveTypeId: string; fromDate: DateOnly; toDate: DateOnly; halfDay?: boolean; halfDayDate?: DateOnly | null },
+  input: { employmentId: string; assignmentId?: string; leaveTypeId: string; fromDate: DateOnly; toDate: DateOnly; halfDay?: boolean; halfDayDate?: DateOnly | null },
   ctx: {
     employments: Employment[];
     leaveTypes: LeaveType[];
@@ -317,7 +341,12 @@ export function checkLeaveRequest(
   }
 
   const balance = leaveBalancesAt(ctx.allocations, ctx.requests, ctx.employments, input.fromDate, ctx.leaveTypes)
-    .find((item) => item.employmentId === input.employmentId && item.leaveTypeId === input.leaveTypeId);
+    .find(
+      (item) =>
+        item.employmentId === input.employmentId &&
+        item.leaveTypeId === input.leaveTypeId &&
+        (leaveType.scope !== 'ASSIGNMENT' || item.assignmentId === input.assignmentId),
+    );
   const remaining = balance?.remaining ?? 0;
   const wouldBeNegative = remaining - totalDays < -1e-9;
   if (wouldBeNegative && !leaveType.allowNegative) {

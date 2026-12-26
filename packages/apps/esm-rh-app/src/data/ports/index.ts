@@ -599,6 +599,8 @@ export interface EndMandateInput {
 
 export interface LeaveRequestInput {
   employmentId: string;
+  /** Pour un type qui suit l’affectation ; la principale en cours sinon. */
+  assignmentId?: string;
   leaveTypeId: string;
   fromDate: DateOnly;
   toDate: DateOnly;
@@ -659,6 +661,7 @@ export interface UpdateLeaveTypeInput {
 
 export interface AllocateLeaveInput {
   employmentId: string;
+  assignmentId?: string;
   leaveTypeId: string;
   fromDate: DateOnly;
   toDate: DateOnly;
