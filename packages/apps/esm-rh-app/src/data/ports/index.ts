@@ -1,5 +1,4 @@
 import type { PosteLifecycle, PosteProfile, SectionRecord } from '../../domain/poste/profile';
-import type { Successor } from '../../domain/succession';
 import type { TrainingCourse, TrainingEnrollment } from '../../domain/training';
 import type { JourneyTemplate } from '../../domain/journey-templates';
 import type { ReferenceItem, ReferenceList } from '../../domain/references';
@@ -993,9 +992,6 @@ export interface RhCommands {
   updateTrainingCourse(course: TrainingCourse): Promise<TrainingCourse>;
   enrollTraining(input: Omit<TrainingEnrollment, 'id' | 'status'>): Promise<TrainingEnrollment>;
   setTrainingStatus(id: string, status: TrainingEnrollment['status']): Promise<void>;
-  listSuccessors(positionId: string): Promise<Successor[]>;
-  saveSuccessor(successor: Successor): Promise<void>;
-  removeSuccessor(positionId: string, personId: string): Promise<void>;
   getPosteProfile(positionId: string): Promise<PosteProfile>;
   savePosteSection(input: { positionId: string; sectionId: string; records: SectionRecord[]; note: string; effectiveOn?: DateOnly }): Promise<PosteProfile>;
   cancelPosteScheduled(input: { positionId: string; section: string; effectiveOn: DateOnly }): Promise<PosteProfile>;

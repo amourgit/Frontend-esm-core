@@ -1,6 +1,5 @@
 import { acceptsAssignment, applyScheduled, canDecideApproval, capacityOf, emptyProfile, LIFECYCLE_NEXT, revise, sectionErrors, type PosteLifecycle, type PosteProfile, type SectionRecord } from '../../domain/poste/profile';
 import { POSTE_SECTIONS } from '../../domain/poste/schema';
-import type { Successor } from '../../domain/succession';
 import type { TrainingCourse, TrainingEnrollment } from '../../domain/training';
 import { tasksFromTemplate, type JourneyTemplate } from '../../domain/journey-templates';
 import { defaultReferences, type ReferenceItem, type ReferenceList } from '../../domain/references';
@@ -1369,34 +1368,6 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       if (!enrollment) throw notFound('Inscription', id);
       enrollment.status = status;
       audit('training.status', 'training', id, `Formation : ${status}`);
-      replace();
-    },
-
-    async listSuccessors(positionId: string): Promise<Successor[]> {
-      return (state().successors ?? []).filter((item) => item.positionId === positionId);
-    },
-
-    /** Ajoute un successeur ou met à jour sa disponibilité. */
-    async saveSuccessor(successor: Successor): Promise<void> {
-      const data = state();
-      if (!data.positions.some((item) => item.id === successor.positionId)) throw notFound('Poste', successor.positionId);
-      if (!data.persons.some((item) => item.id === successor.personId)) throw notFound('Personne', successor.personId);
-      data.successors = [
-        ...(data.successors ?? []).filter(
-          (item) => item.positionId !== successor.positionId || item.personId !== successor.personId,
-        ),
-        successor,
-      ];
-      audit('successor.save', 'position', successor.positionId, 'Successeur désigné');
-      replace();
-    },
-
-    async removeSuccessor(positionId: string, personId: string): Promise<void> {
-      const data = state();
-      data.successors = (data.successors ?? []).filter(
-        (item) => item.positionId !== positionId || item.personId !== personId,
-      );
-      audit('successor.remove', 'position', positionId, 'Successeur retiré');
       replace();
     },
 

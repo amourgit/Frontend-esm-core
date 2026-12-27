@@ -182,10 +182,18 @@ export function withHistory(data: DemoRhData, today: DateOnly): DemoRhData {
     trainingCourses: COURSES,
     trainingEnrollments: enrollments,
     journeyTemplates: TEMPLATES,
-    successors: data.positions.slice(0, 6).map((position, i) => ({
-      positionId: position.id,
-      personId: data.employments[(i * 3 + 2) % data.employments.length].personId,
-      readiness: (['NOW', 'WITHIN_YEAR', 'LATER'] as const)[i % 3],
-    })),
+    successionPlans: [
+      ...data.successionPlans,
+      ...data.positions
+        .filter((position) => !data.successionPlans.some((plan) => plan.positionId === position.id))
+        .slice(0, 6)
+        .map((position, i) => ({
+          id: `succession-hist-${i}`,
+          positionId: position.id,
+          successorEmploymentId: data.employments[(i * 3 + 2) % data.employments.length].id,
+          readiness: 2 + (i % 3),
+          status: 'IDENTIFIED' as const,
+        })),
+    ],
   };
 }
