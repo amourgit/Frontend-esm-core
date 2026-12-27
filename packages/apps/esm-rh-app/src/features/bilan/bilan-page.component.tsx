@@ -1,11 +1,12 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import useSWR from 'swr';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Badge, Button, Input, Section, animationClass } from '@egen/ui-kit';
+import { InteractiveCard } from '@egen/ui-kit/components/layout/interactive-card';
 import type { AttendanceRecord, AttendanceStatus, Checkin, OvertimeRequest } from '../../domain/attendance';
-import { addDays, type DateOnly } from '../../domain/dates';
+import { addDays, isDateOnly, type DateOnly } from '../../domain/dates';
 import type { Employment, Person } from '../../domain/hr';
 import type { TimeData } from '../../domain/temps/model';
 import { useRhAccess, useRhPorts } from '../../shared/rh-data.context';
@@ -39,7 +40,16 @@ export default function BilanPage() {
   const ports = useRhPorts();
   const access = useRhAccess();
   const navigate = useNavigate();
-  const [date, setDate] = useState<DateOnly>(todayDateOnly);
+  // Le jour courant est porté par l'URL (?date=YYYY-MM-DD) : la page est
+  // partageable et le sélecteur reste synchronisé avec le paramètre.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const dateParam = searchParams.get('date');
+  const date: DateOnly = isDateOnly(dateParam) ? dateParam : todayDateOnly();
+  const setDate = (next: DateOnly) => {
+    const params = new URLSearchParams(searchParams);
+    params.set('date', next);
+    setSearchParams(params);
+  };
   const today = todayDateOnly();
   const isToday = date === today;
   const nowMinutes = (() => {
@@ -285,6 +295,7 @@ export default function BilanPage() {
                 name,
                 photoUrl,
                 initials,
+                positionTitle,
                 workSegments,
                 punches,
                 ranges: dayRanges,
@@ -294,27 +305,13 @@ export default function BilanPage() {
               } = row;
               const absenceRanges = dayRanges.filter((range) => range.kind === 'ABSENCE');
               const detailUrl = `/rh/bilan/${record.employmentId}?date=${date}`;
+              // Fiche de la personne (prioritaire sur la carte profil) ;
+              // le déroulé du jour reste la cible de la zone horaire.
+              const personId = lookups.employmentOf(record.employmentId)?.personId;
+              const profileUrl = personId ? `/rh/personnes/${personId}` : detailUrl;
               // Timeline dès qu'il existe une plage typée : une journée sans
               // aucun pointage affiche sa plage d'absence sur les fenêtres planifiées.
               const hasTimeline = dayRanges.length > 0;
-
-              const personCell = (
-                <div className="flex w-52 shrink-0 items-center gap-2.5">
-                  {photoUrl ? (
-                    <img src={photoUrl} alt="" className="h-8 w-8 rounded-full object-cover" />
-                  ) : (
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-muted text-xs font-semibold text-muted-foreground">
-                      {initials}
-                    </span>
-                  )}
-                  <span className="min-w-0">
-                    <span className="block truncate text-sm font-medium">{name}</span>
-                    <Badge variant={statusBadgeVariant(record.status)} className="mt-0.5">
-                      {statusLabel(record.status)}
-                    </Badge>
-                  </span>
-                </div>
-              );
 
               const bilanCell = (
                 <div className="flex w-48 shrink-0 flex-col items-end gap-1">
@@ -346,94 +343,127 @@ export default function BilanPage() {
               );
 
               return (
-                <div
-                  key={record.employmentId}
-                  className="flex cursor-pointer items-center gap-4 py-3 hover:bg-muted/40"
-                  onClick={() => navigate(detailUrl)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter' || event.key === ' ') {
-                      event.preventDefault();
-                      navigate(detailUrl);
+                <div key={record.employmentId} className="flex items-center gap-4 py-3">
+                  {/* Profil : InteractiveCard — photo, nom, affectation, statut.
+                      Clic gauche ET clic droit → fiche de la personne.
+                      Prioritaire : la zone horaire garde le déroulé du jour. */}
+                  <InteractiveCard
+                    className="w-52 shrink-0 border-t-0"
+                    align="start"
+                    media={
+                      photoUrl ? (
+                        <img src={photoUrl} alt="" className="h-10 w-10 rounded-full object-cover" />
+                      ) : (
+                        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-muted text-sm font-semibold text-muted-foreground">
+                          {initials}
+                        </span>
+                      )
                     }
-                  }}
-                >
-                  {personCell}
-                  <div className="relative h-10 min-w-0 flex-1 bg-card">
-                    {hasTimeline ? (
-                      <>
-                        {plannedBandSegments(workSegments).map((segment, segmentIndex) => (
-                          <div
-                            key={segmentIndex}
-                            className="absolute inset-y-0.5 rounded-sm bg-primary/10"
-                            style={{ left: `${segment.left}%`, width: `${segment.width}%` }}
-                          />
-                        ))}
-                        {punches.map((punch, index) => {
-                          const inMin = punch.inMin;
-                          const outMin = punch.outMin ?? (isToday ? nowMinutes : dayEndMin);
-                          const left = pctOf(inMin);
-                          const width = Math.max(0.8, pctOf(outMin) - left);
-                          const isOpen = !punch.outTime;
-                          const duration = Math.max(0, outMin - inMin);
-                          // Plage ouverte : pulsing always ; destructive seulement
-                          // si la journée est réellement non clôturée (créneau dépassé).
-                          const barUnclosed = isOpen && dayUnclosed;
-                          const showLabel = width >= 9 && (punch.outTime !== undefined || isToday);
-                          return (
+                    onNavigate={() => navigate(profileUrl)}
+                    onContextMenu={(event) => {
+                      event.preventDefault();
+                      navigate(profileUrl);
+                    }}
+                  >
+                    <div className="min-w-0">
+                      <div className="truncate text-sm font-medium">{name}</div>
+                      {positionTitle ? (
+                        <div className="truncate text-xs text-muted-foreground">{positionTitle}</div>
+                      ) : null}
+                      <Badge variant={statusBadgeVariant(record.status)} className="mt-0.5">
+                        {statusLabel(record.status)}
+                      </Badge>
+                    </div>
+                  </InteractiveCard>
+
+                  {/* Zone horaire + bilan : clic → même fiche du jour. */}
+                  <div
+                    className="flex min-w-0 flex-1 cursor-pointer items-center gap-4"
+                    onClick={() => navigate(detailUrl)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        navigate(detailUrl);
+                      }
+                    }}
+                  >
+                    <div className="relative h-10 min-w-0 flex-1 bg-card">
+                      {hasTimeline ? (
+                        <>
+                          {plannedBandSegments(workSegments).map((segment, segmentIndex) => (
                             <div
-                              key={index}
-                              className={`absolute top-1/2 h-6 -translate-y-1/2 cursor-pointer rounded-sm ${isOpen ? animationClass('soft-pulse') : ''}`}
-                              style={{
-                                left: `${left}%`,
-                                width: `${width}%`,
-                                background: barUnclosed
-                                  ? 'color-mix(in oklab, var(--destructive) 70%, transparent)'
-                                  : 'var(--primary)',
-                              }}
-                              title={`${punch.inTime.slice(11)} → ${punch.outTime ? punch.outTime.slice(11) : '…'}${showLabel ? ` (${formatMinutes(duration)})` : ''}`}
-                              onClick={(event) => {
-                                event.stopPropagation();
-                                navigate(detailUrl);
-                              }}
-                            >
-                              {showLabel ? (
-                                <span className="flex h-full items-center justify-center text-[10px] font-semibold text-primary-foreground">
-                                  {formatMinutes(duration)}
-                                </span>
-                              ) : null}
-                            </div>
-                          );
-                        })}
-                        {absenceRanges.map((gap, gapIndex) => {
-                          const left = pctOf(gap.startMin);
-                          const width = Math.max(0.8, pctOf(gap.endMin ?? gap.startMin) - left);
-                          return (
-                            <div
-                              key={`gap-${gapIndex}`}
-                              className="absolute top-1/2 h-6 -translate-y-1/2 cursor-pointer rounded-sm"
-                              style={{
-                                left: `${left}%`,
-                                width: `${width}%`,
-                                background: 'color-mix(in oklab, var(--destructive) 45%, transparent)',
-                              }}
-                              title={`${gap.startTime} → ${gap.endTime ?? '…'} · ${t('rhBilanAbsenceRange')}`}
-                              onClick={(event) => {
-                                event.stopPropagation();
-                                navigate(detailUrl);
-                              }}
+                              key={segmentIndex}
+                              className="absolute inset-y-0.5 rounded-sm bg-primary/10"
+                              style={{ left: `${segment.left}%`, width: `${segment.width}%` }}
                             />
-                          );
-                        })}
-                      </>
-                    ) : (
-                      <div className="flex h-full items-center justify-center">
-                        <Badge variant={statusBadgeVariant(record.status)}>{statusLabel(record.status)}</Badge>
-                      </div>
-                    )}
+                          ))}
+                          {punches.map((punch, index) => {
+                            const inMin = punch.inMin;
+                            const outMin = punch.outMin ?? (isToday ? nowMinutes : dayEndMin);
+                            const left = pctOf(inMin);
+                            const width = Math.max(0.8, pctOf(outMin) - left);
+                            const isOpen = !punch.outTime;
+                            const duration = Math.max(0, outMin - inMin);
+                            // Plage ouverte : pulsing always ; destructive seulement
+                            // si la journée est réellement non clôturée (créneau dépassé).
+                            const barUnclosed = isOpen && dayUnclosed;
+                            const showLabel = width >= 9 && (punch.outTime !== undefined || isToday);
+                            return (
+                              <div
+                                key={index}
+                                className={`absolute top-1/2 h-6 -translate-y-1/2 cursor-pointer rounded-sm ${isOpen ? animationClass('soft-pulse') : ''}`}
+                                style={{
+                                  left: `${left}%`,
+                                  width: `${width}%`,
+                                  background: barUnclosed
+                                    ? 'color-mix(in oklab, var(--destructive) 70%, transparent)'
+                                    : 'var(--primary)',
+                                }}
+                                title={`${punch.inTime.slice(11)} → ${punch.outTime ? punch.outTime.slice(11) : '…'}${showLabel ? ` (${formatMinutes(duration)})` : ''}`}
+                                onClick={(event) => {
+                                  event.stopPropagation();
+                                  navigate(detailUrl);
+                                }}
+                              >
+                                {showLabel ? (
+                                  <span className="flex h-full items-center justify-center text-[10px] font-semibold text-primary-foreground">
+                                    {formatMinutes(duration)}
+                                  </span>
+                                ) : null}
+                              </div>
+                            );
+                          })}
+                          {absenceRanges.map((gap, gapIndex) => {
+                            const left = pctOf(gap.startMin);
+                            const width = Math.max(0.8, pctOf(gap.endMin ?? gap.startMin) - left);
+                            return (
+                              <div
+                                key={`gap-${gapIndex}`}
+                                className="absolute top-1/2 h-6 -translate-y-1/2 cursor-pointer rounded-sm"
+                                style={{
+                                  left: `${left}%`,
+                                  width: `${width}%`,
+                                  background: 'color-mix(in oklab, var(--destructive) 45%, transparent)',
+                                }}
+                                title={`${gap.startTime} → ${gap.endTime ?? '…'} · ${t('rhBilanAbsenceRange')}`}
+                                onClick={(event) => {
+                                  event.stopPropagation();
+                                  navigate(detailUrl);
+                                }}
+                              />
+                            );
+                          })}
+                        </>
+                      ) : (
+                        <div className="flex h-full items-center justify-center">
+                          <Badge variant={statusBadgeVariant(record.status)}>{statusLabel(record.status)}</Badge>
+                        </div>
+                      )}
+                    </div>
+                    {bilanCell}
                   </div>
-                  {bilanCell}
                 </div>
               );
             })}
