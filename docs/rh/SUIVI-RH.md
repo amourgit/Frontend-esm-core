@@ -39,7 +39,7 @@
 - Statuts et étapes traduits à l’écran (les codes enregistrés ne changent pas).
 - Congés : le solde peut aussi suivre chaque affectation. Droits d’embauche rattachés à la première affectation, choix à l’attribution.
 - Portée par affectation : transfert du solde à la mutation, réglable par type.
-- Test de montage des écrans RH (`pages.smoke.test.tsx`).
+- Test de montage des 23 écrans RH, sans erreur console (`pages.smoke.test.tsx`).
 - Fiche de poste complète (`FICHE-POSTE.md`) et historique de démonstration pluriannuel.
 - Fiche de poste : métier et emplois affichés, validation par circuit, règle hors Dimension, date d’effet, pièces jointes.
 - Étape 6 : page « Formations », onglet Formations sur la fiche. La succession reste sur les « plans de succession » existants (section en double retirée).
