@@ -1,0 +1,290 @@
+/*
+ * Valeurs reprises à l'identique de la section « AI Future-Proofing » d'origine. La palette est volontairement
+ * propre à la carte (voir ResourceCard) : chaque couleur reste surchargeable par sa variable.
+ * Aeonik est une police sous licence : elle est utilisée si l'application hôte la fournit, jamais embarquée ici.
+ */
+
+.root {
+  container-type: inline-size;
+  width: 100%;
+  max-width: 1536px;
+  margin: 0 auto;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  border: 1px solid var(--resource-card-line, #ffffff54);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--resource-card-surface, #20003a);
+}
+
+.grid > * {
+  min-width: 0;
+  border-right: 1px solid var(--resource-card-line, #ffffff54);
+  /* Filet entre les rangées : la grille d'origine n'en avait qu'une. */
+  box-shadow: 0 1px 0 var(--resource-card-line, #ffffff54);
+}
+
+.card {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 24 / 31;
+  overflow: hidden;
+  background: var(--resource-card-surface, #20003a);
+  color: var(--resource-card-foreground, #fff);
+  font-family: var(--resource-card-font, Aeonik, var(--font-sans, sans-serif));
+  -webkit-font-smoothing: antialiased;
+}
+
+.card * {
+  box-sizing: border-box;
+}
+
+.thumbnail {
+  position: absolute;
+  inset: 0;
+  padding: 32px;
+}
+
+.thumbnail img {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  border: 1px solid var(--resource-card-line, #ffffff54);
+  object-fit: contain;
+  object-position: left top;
+}
+
+.overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 100%;
+  max-height: 198px;
+  z-index: 2;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 32px;
+  background: var(--resource-card-veil, rgba(0, 0, 0, 0.05));
+  backdrop-filter: blur(25px);
+  transition:
+    max-height 0.6s ease-in-out,
+    background 0.6s ease-in-out;
+}
+
+.card:hover .overlay,
+.card:has(:focus-visible) .overlay {
+  max-height: 100%;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  flex-shrink: 0;
+}
+
+.type {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 20px;
+}
+
+.type span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--resource-card-mono, 'Aeonik Mono', var(--font-mono, monospace));
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 1.5px;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.type svg {
+  flex-shrink: 0;
+}
+
+.title {
+  margin: 0;
+  font-family: inherit;
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 400;
+  color: inherit;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-rendering: geometricPrecision;
+}
+
+.reveal {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: 24px;
+  opacity: 0;
+  transition: opacity 0.25s 0.2s;
+}
+
+.card:hover .reveal,
+.card:has(:focus-visible) .reveal {
+  opacity: 1;
+}
+
+.description {
+  font-size: 16px;
+  line-height: 22px;
+  letter-spacing: 0.2px;
+  color: var(--resource-card-muted, #e5e5e5);
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 6;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  text-rendering: geometricPrecision;
+}
+
+.cta {
+  margin-top: auto;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 18px;
+  line-height: 25px;
+  letter-spacing: 0.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-rendering: geometricPrecision;
+}
+
+.cta span {
+  text-decoration: underline;
+}
+
+.cta svg {
+  flex-shrink: 0;
+}
+
+.hit {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hit:focus-visible {
+  outline: none;
+  box-shadow:
+    inset 0 0 0 2px #fff,
+    inset 0 0 0 4px #005fcc;
+}
+
+.badges,
+.actions {
+  position: absolute;
+  top: 8px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.badges {
+  left: 8px;
+  max-width: 55%;
+  flex-wrap: wrap;
+  pointer-events: none;
+}
+
+.actions {
+  right: 8px;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.card:hover .actions,
+.card:focus-within .actions {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .actions {
+    opacity: 1;
+  }
+}
+
+/* 2 colonnes */
+@container (max-width: 927px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .thumbnail,
+  .overlay {
+    padding: 28px;
+  }
+
+  .type {
+    height: 18px;
+  }
+
+  .type span {
+    font-size: 12px;
+    line-height: 18px;
+    letter-spacing: 1px;
+  }
+}
+
+/* 1 colonne : cartes détachées, chacune avec son cadre */
+@container (max-width: 671px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    border: 0;
+    overflow: visible;
+    background: transparent;
+  }
+
+  .grid > * {
+    border: 1px solid var(--resource-card-line, #ffffff4d);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: none;
+  }
+
+  .thumbnail,
+  .overlay {
+    padding: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay,
+  .reveal,
+  .actions {
+    transition: none;
+  }
+}
