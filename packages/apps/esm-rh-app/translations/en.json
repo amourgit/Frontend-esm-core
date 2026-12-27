@@ -689,5 +689,6 @@
   "rhPosteExerciseSame": "Same as position",
   "rhPosteDerogation": "Decision reference",
   "rhLeaveScopeAssignment": "Each assignment",
-  "rhLeaveAssignment": "Assignment (primary by default)"
+  "rhLeaveAssignment": "Assignment (primary by default)",
+  "rhLeaveTransfer": "Move the balance to the new assignment on a transfer"
 }

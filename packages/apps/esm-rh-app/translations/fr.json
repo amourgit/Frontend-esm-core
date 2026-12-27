@@ -689,5 +689,6 @@
   "rhPosteExerciseSame": "Celle du poste",
   "rhPosteDerogation": "Référence de la décision",
   "rhLeaveScopeAssignment": "Chaque affectation",
-  "rhLeaveAssignment": "Affectation concernée (principale par défaut)"
+  "rhLeaveAssignment": "Affectation concernée (principale par défaut)",
+  "rhLeaveTransfer": "Transférer le solde à la nouvelle affectation lors d’une mutation"
 }

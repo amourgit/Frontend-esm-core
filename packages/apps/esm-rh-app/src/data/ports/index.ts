@@ -638,6 +638,7 @@ export interface CreateLeaveTypeInput {
   scope?: LeaveScope;
   carryForwardMax?: number;
   accrualMode?: AccrualMode;
+  transferOnMove?: boolean;
 }
 
 export interface UpdateLeaveTypeInput {
@@ -657,6 +658,7 @@ export interface UpdateLeaveTypeInput {
   scope?: LeaveScope;
   carryForwardMax?: number | null;
   accrualMode?: AccrualMode;
+  transferOnMove?: boolean;
 }
 
 export interface AllocateLeaveInput {

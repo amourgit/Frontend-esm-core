@@ -24,6 +24,7 @@ export function LeaveTypesSection({ leaveTypes }: LeaveTypesSectionProps) {
   const [restDays, setRestDays] = useState<number[]>([0, 6]);
   const [editing, setEditing] = useState<string | null>(null);
   const [accrualMode, setAccrualMode] = useState<AccrualMode>('UPFRONT');
+  const [transferOnMove, setTransferOnMove] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const refresh = () => void mutate((key) => Array.isArray(key) && String(key[0]).startsWith('rh/'));
@@ -34,6 +35,7 @@ export function LeaveTypesSection({ leaveTypes }: LeaveTypesSectionProps) {
     setScope('EMPLOYMENT');
     setRestDays([0, 6]);
     setAccrualMode('UPFRONT');
+    setTransferOnMove(false);
     setError(null);
   };
 
@@ -53,6 +55,7 @@ export function LeaveTypesSection({ leaveTypes }: LeaveTypesSectionProps) {
     setScope(leaveType.scope ?? 'EMPLOYMENT');
     setRestDays(leaveType.restDays ?? [0, 6]);
     setAccrualMode(leaveType.accrualMode ?? 'UPFRONT');
+    setTransferOnMove(leaveType.transferOnMove === true);
     setError(null);
     setOpen(true);
   };
@@ -65,6 +68,7 @@ export function LeaveTypesSection({ leaveTypes }: LeaveTypesSectionProps) {
         code: form.code,
         scope,
         accrualMode,
+        transferOnMove: scope === 'ASSIGNMENT' && transferOnMove,
         restDays,
         name: form.name,
         maxLeavesAllowed: form.maxLeavesAllowed ? Number(form.maxLeavesAllowed) : undefined,
@@ -155,6 +159,12 @@ export function LeaveTypesSection({ leaveTypes }: LeaveTypesSectionProps) {
                     <NativeSelectOption value="MONTHLY">{t('rhLeaveAccrualMonthly')}</NativeSelectOption>
                   </NativeSelect>
                 </RhField>
+                {scope === 'ASSIGNMENT' ? (
+                  <label className="flex items-center gap-2 text-sm">
+                    <input type="checkbox" checked={transferOnMove} onChange={(e) => setTransferOnMove(e.target.checked)} />
+                    {t('rhLeaveTransfer')}
+                  </label>
+                ) : null}
                 <fieldset className="flex flex-wrap gap-3">
                   <legend className="mb-1.5 text-sm font-medium">{t('rhLeaveRestDays')}</legend>
                   {[1, 2, 3, 4, 5, 6, 0].map((day) => (

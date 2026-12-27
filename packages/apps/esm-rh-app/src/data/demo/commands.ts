@@ -50,6 +50,7 @@ import {
   type LeaveAllocation,
   type LeaveRequest,
   type LeaveType,
+  seatAt,
 } from '../../domain/leave';
 import {
   applyCheckin,
@@ -917,10 +918,28 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       if (capacity !== null && candidate.kind !== 'interim' && holders >= capacity) {
         throw conflict('La capacité du poste est atteinte');
       }
+      const previousSeat = data.assignments.find(
+        (item) =>
+          item.employmentId === candidate.employmentId &&
+          item.kind === 'primary' &&
+          isAssignmentInEffectAt(item, candidate.startDate),
+      );
       const moves =
         candidate.kind === 'primary' &&
         data.assignments.some((item) => item.employmentId === candidate.employmentId && item.kind === 'primary');
       data.assignments.push(candidate);
+      // Les soldes marqués « transférables » suivent la mutation, à sa date.
+      if (candidate.kind === 'primary' && previousSeat) {
+        [...data.leaveAllocations, ...data.leaveRequests]
+          .filter(
+            (item) =>
+              seatAt(item, candidate.startDate) === previousSeat.id &&
+              data.leaveTypes.find((type) => type.id === item.leaveTypeId)?.transferOnMove,
+          )
+          .forEach((item) => {
+            item.transfers = [...(item.transfers ?? []), { assignmentId: candidate.id, on: candidate.startDate }];
+          });
+      }
       // Droits ouverts à l'embauche, avant toute affectation : la première les reçoit.
       if (candidate.kind === 'primary') {
         data.leaveAllocations
@@ -1492,6 +1511,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         restDays: input.restDays,
         carryForwardMax: input.carryForwardMax,
         accrualMode: input.accrualMode,
+        transferOnMove: input.transferOnMove,
         scope: input.scope ?? 'EMPLOYMENT',
         active: true,
       };
@@ -1537,6 +1557,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       }
       if (input.scope !== undefined) leaveType.scope = input.scope;
       if (input.accrualMode !== undefined) leaveType.accrualMode = input.accrualMode;
+      if (input.transferOnMove !== undefined) leaveType.transferOnMove = input.transferOnMove;
       if (input.carryForwardMax !== undefined) leaveType.carryForwardMax = input.carryForwardMax ?? undefined;
       if (input.active !== undefined) leaveType.active = input.active;
       audit('leave-type.update', 'leave-type', leaveType.id, `Mise à jour du type de congé ${leaveType.code}`);
