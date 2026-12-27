@@ -21,3 +21,4 @@ export * from './theme/boot';
 export * from './theme/base-theme';
 export * from './theme/override';
 export * from './theme/override-live';
+export * from './registry/new-york-v4/layout/region-layout';

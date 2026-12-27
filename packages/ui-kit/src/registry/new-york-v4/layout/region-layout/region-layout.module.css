@@ -1,0 +1,9 @@
+.layout {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Une zone vide ne prend pas de place, sauf en édition où elle doit rester une cible de dépôt. */
+.layout > [data-region-id] > [data-region-id]:empty:not([data-region-empty]) {
+  display: none !important;
+}
