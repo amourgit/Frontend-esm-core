@@ -908,5 +908,6 @@
   "rhStudyCumulative": "Day cumulative",
   "rhStudyCumulativeHint": "Cumulative actual presence vs planned coverage through the day",
   "rhStudyTheoretical": "Theoretical",
-  "rhStudyActual": "Actual"
+  "rhStudyActual": "Actual",
+  "rhTableSearch": "Search the table"
 }

@@ -41,6 +41,7 @@
 - Portée par affectation : transfert du solde à la mutation, réglable par type.
 - Test de montage des 23 écrans RH, sans erreur console (`pages.smoke.test.tsx`).
 - Corrigé : plusieurs écrans ne chargeaient qu’une partie des listes (100 demandes de congé sur 105).
+- Recherche et pagination sur les soldes, demandes, historique de validation et relations de travail (`shared/use-paged-rows.tsx`).
 - Fiche de poste complète (`FICHE-POSTE.md`) et historique de démonstration pluriannuel.
 - Fiche de poste : métier et emplois affichés, validation par circuit, règle hors Dimension, date d’effet, pièces jointes.
 - Étape 6 : page « Formations », onglet Formations sur la fiche. La succession reste sur les « plans de succession » existants (section en double retirée).

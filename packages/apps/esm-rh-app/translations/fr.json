@@ -908,5 +908,6 @@
   "rhStudyCumulative": "Cumuls de la journée",
   "rhStudyCumulativeHint": "Présence réelle cumulée vs couverture planifiée au fil de la journée",
   "rhStudyTheoretical": "Théorique",
-  "rhStudyActual": "Réel"
+  "rhStudyActual": "Réel",
+  "rhTableSearch": "Rechercher dans le tableau"
 }

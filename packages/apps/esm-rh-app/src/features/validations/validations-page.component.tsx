@@ -1,3 +1,5 @@
+import { useEmploymentLabel } from '../../shared/use-employment-label';
+import { usePagedRows } from '../../shared/use-paged-rows';
 import { listAll } from '../../shared/list-all';
 import { PosteApprovalsSection } from './poste-approvals-section.component';
 import { StatusName } from '../../shared/status-name';
@@ -44,6 +46,7 @@ interface DecisionState {
 /** File unique des demandes à décider ; l’historique reste celui des congés. */
 export default function ValidationsPage() {
   const { t } = useTranslation();
+  const employmentLabel = useEmploymentLabel();
   const ports = useRhPorts();
   const access = useRhAccess();
   const role = useRhRole();
@@ -82,6 +85,8 @@ export default function ValidationsPage() {
     },
   );
 
+  const historyRows = usePagedRows(data?.history ?? [], (request) => `${employmentLabel(request.employmentId)} ${request.fromDate} ${request.reason ?? ''}`);
+
   const refresh = () => void mutate((key) => Array.isArray(key) && String(key[0]).startsWith('rh/'));
 
   const personName = (personId: string) => {
@@ -118,7 +123,9 @@ export default function ValidationsPage() {
   if (!data) return <RhPage title={t('rhValidationsTitle')}><RhEmpty title={t('rhCommonEmpty')} /></RhPage>;
 
   const renderHistory = (requests: LeaveRequest[]) => (
-    <Table>
+    <>
+          {historyRows.search}
+          <Table>
       <TableHeader>
         <TableRow>
           <TableHead>{t('rhLeaveRequestRequester')}</TableHead>
@@ -129,7 +136,7 @@ export default function ValidationsPage() {
         </TableRow>
       </TableHeader>
       <TableBody>
-        {requests.map((request) => (
+        {historyRows.rows.map((request) => (
           <TableRow key={request.id}>
             <TableCell>
               <Link className="font-medium text-primary underline-offset-4 hover:underline" to={`/rh/personnes/${data.employments.items.find((e) => e.id === request.employmentId)?.personId ?? ''}`}>
@@ -144,6 +151,8 @@ export default function ValidationsPage() {
         ))}
       </TableBody>
     </Table>
+          {historyRows.pager}
+          </>
   );
 
   const open = (request: InboxItem, choice: 'approve' | 'reject') => {
