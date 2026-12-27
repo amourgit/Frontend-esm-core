@@ -935,6 +935,7 @@
   "rhEventsSourceFilter": "Source",
   "rhFicheSphere": "Sphère des personnels",
   "rhOutOfService": "Hors service",
+  "rhViewProfile": "Voir la fiche",
   "rhStudyTitle": "Étude de la journée",
   "rhStudyAssiduity": "Assiduité",
   "rhStudyAssiduityHint": "Part du temps planifié réellement couvert par la présence",
@@ -963,5 +964,7 @@
   "rhEventsFirstPointage": "1er pointage",
   "rhEventsLastPointage": "Dernier pointage",
   "rhEventsNoExit": "Sans sortie",
-  "rhTableSearch": "Rechercher dans le tableau"
+  "rhTableSearch": "Rechercher dans le tableau",
+  "rhFilterType": "Tous les types de congé",
+  "rhFilterContract": "Tous les contrats"
 }

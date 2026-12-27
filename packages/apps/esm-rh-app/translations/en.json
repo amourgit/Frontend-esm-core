@@ -907,6 +907,7 @@
   "rhEventsSourceFilter": "Source",
   "rhFicheSphere": "Personnel sphere",
   "rhOutOfService": "Off duty",
+  "rhViewProfile": "View profile",
   "rhStudyTitle": "Day study",
   "rhStudyAssiduity": "Attendance",
   "rhStudyAssiduityHint": "Share of planned time actually covered by presence",
@@ -963,5 +964,7 @@
   "rhEventsHeatViewCalendar": "Calendar",
   "rhEventsHeatViewMonths": "Months",
   "rhEventsHeatViewWeekdays": "Weekdays",
-  "rhTableSearch": "Search the table"
+  "rhTableSearch": "Search the table",
+  "rhFilterType": "All leave types",
+  "rhFilterContract": "All contracts"
 }

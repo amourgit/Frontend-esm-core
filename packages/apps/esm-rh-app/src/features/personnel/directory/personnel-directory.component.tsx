@@ -39,6 +39,7 @@ import {
   type ClickExpandTone,
 } from '../components/ui/click-expand-gallery.component';
 import { type DirectoryDimension, type DirectoryEmployee, getEmployeeUuid } from '../data/directory-data';
+import { ResourceCardGrid } from '@egen/ui-kit/components/layout/resource-card';
 import { EmployeeCard } from '../directory/employee-card.component';
 import { EmployeeListView } from '../directory/employee-list-view.component';
 import { EmployeeDetailModal } from '../directory/employee-detail-modal.component';
@@ -1360,25 +1361,18 @@ export function PersonnelDirectory({ onShowNotification, employees, dimensions, 
                   </button>
                 </motion.div>
               ) : viewMode === 'grid' ? (
-                <motion.div
-                  key="grid"
-                  {...viewAnim}
-                  className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] border-t border-l border-foreground/60 pb-8 pt-0"
-                >
-                  {filteredEmployees.map((emp, i) => (
-                    <motion.div
-                      key={emp.id}
-                      className="min-w-0 border-r border-b border-foreground/60"
-                      {...cardAnim(i)}
-                    >
-                      <EmployeeCard
-                        employee={emp}
-                        onSelect={(selected) => openEmployee(selected, false)}
-                        onOpenQr={(selected) => openEmployee(selected, true)}
-                        onShowNotification={onShowNotification}
-                      />
-                    </motion.div>
-                  ))}
+                <motion.div key="grid" {...viewAnim} className="pb-8">
+                  <ResourceCardGrid>
+                    {filteredEmployees.map((emp, i) => (
+                      <motion.div key={emp.id} {...cardAnim(i)}>
+                        <EmployeeCard
+                          employee={emp}
+                          onSelect={(selected) => openEmployee(selected, false)}
+                          onOpenQr={(selected) => openEmployee(selected, true)}
+                        />
+                      </motion.div>
+                    ))}
+                  </ResourceCardGrid>
                 </motion.div>
               ) : viewMode === 'list' ? (
                 <motion.div key="list" {...viewAnim} className="pb-8 pt-1.5 min-w-0">

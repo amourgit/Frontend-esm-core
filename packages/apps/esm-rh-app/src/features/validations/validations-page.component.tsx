@@ -2,7 +2,7 @@ import { useEmploymentLabel } from '../../shared/use-employment-label';
 import { usePagedRows } from '../../shared/use-paged-rows';
 import { listAll } from '../../shared/list-all';
 import { PosteApprovalsSection } from './poste-approvals-section.component';
-import { StatusName } from '../../shared/status-name';
+import { StatusName, useStatusLabel } from '../../shared/status-name';
 import { JourneyInboxSection } from './journey-inbox-section.component';
 import { RenewalsSection } from './renewals-section.component';
 import { ProbationSection } from './probation-section.component';
@@ -55,6 +55,7 @@ interface DecisionState {
 export default function ValidationsPage() {
   const { t } = useTranslation();
   const employmentLabel = useEmploymentLabel();
+  const statusLabel = useStatusLabel();
   const ports = useRhPorts();
   const access = useRhAccess();
   const role = useRhRole();
@@ -97,6 +98,7 @@ export default function ValidationsPage() {
   const historyRows = usePagedRows(
     data?.history ?? [],
     (request) => `${employmentLabel(request.employmentId)} ${request.fromDate} ${request.reason ?? ''}`,
+    [{ label: t('rhCommonStatus'), valueOf: (request) => request.status, nameOf: statusLabel }],
   );
 
   const refresh = () => void mutate((key) => Array.isArray(key) && String(key[0]).startsWith('rh/'));

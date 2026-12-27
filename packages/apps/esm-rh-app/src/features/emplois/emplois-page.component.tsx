@@ -1,7 +1,7 @@
 import { useEmploymentLabel } from '../../shared/use-employment-label';
 import { usePagedRows } from '../../shared/use-paged-rows';
 import { listAll } from '../../shared/list-all';
-import { StatusName } from '../../shared/status-name';
+import { StatusName, useStatusLabel } from '../../shared/status-name';
 import { ContractTypeName, ProbationNotice } from '../../shared/contract-types';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -31,6 +31,7 @@ const EMPLOYMENT_STATUSES = ['ACTIVE', 'SUSPENDED', 'TERMINATED', 'SCHEDULED'] a
 export default function EmploisPage() {
   const { t } = useTranslation();
   const employmentLabel = useEmploymentLabel();
+  const statusLabel = useStatusLabel();
   const access = useRhAccess();
   const ports = useRhPorts();
   const { mutate } = useSWRConfig();
@@ -54,8 +55,10 @@ export default function EmploisPage() {
 
   const employmentRows = usePagedRows(
     data?.employments.items ?? [],
-    (employment) => `${employmentLabel(employment.id)} ${employment.contractType} ${employment.positionTitle ?? ''}`,
-  );
+    (employment) => `${employmentLabel(employment.id)} ${employment.contractType} ${employment.positionTitle ?? ''}`, [
+    { label: t('rhCommonStatus'), valueOf: (employment) => employment.status, nameOf: statusLabel },
+    { label: t('rhFilterContract'), valueOf: (employment) => employment.contractType },
+  ]);
 
   const personName = (personId: string) => {
     const person = data?.persons.items.find((item) => item.id === personId);
