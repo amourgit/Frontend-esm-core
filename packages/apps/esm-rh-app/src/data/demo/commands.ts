@@ -918,12 +918,15 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       if (capacity !== null && candidate.kind !== 'interim' && holders >= capacity) {
         throw conflict('La capacité du poste est atteinte');
       }
-      const previousSeat = data.assignments.find(
-        (item) =>
-          item.employmentId === candidate.employmentId &&
-          item.kind === 'primary' &&
-          isAssignmentInEffectAt(item, candidate.startDate),
-      );
+      // La précédente principale, même déjà clôturée : c'est le cas courant d'une mutation.
+      const previousSeat = data.assignments
+        .filter(
+          (item) =>
+            item.employmentId === candidate.employmentId &&
+            item.kind === 'primary' &&
+            item.startDate < candidate.startDate,
+        )
+        .sort((a, b) => b.startDate.localeCompare(a.startDate))[0];
       const moves =
         candidate.kind === 'primary' &&
         data.assignments.some((item) => item.employmentId === candidate.employmentId && item.kind === 'primary');
