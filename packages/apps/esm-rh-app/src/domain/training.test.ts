@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { renewalsDue, validUntil } from './training';
+import { certificationsDue, renewalsDue, validUntil } from './training';
 
 describe('validité des formations', () => {
   it('ne court que pour une formation suivie et limitée dans le temps', () => {
@@ -17,5 +17,14 @@ describe('validité des formations', () => {
     expect(renewalsDue([course], [done], '2026-06-01')).toHaveLength(0);
     const next = { ...done, id: 'f', date: '2027-01-05', status: 'PLANNED' } as const;
     expect(renewalsDue([course], [done, next], '2026-12-01')).toHaveLength(0);
+  });
+
+  it('signale les certifications proches de leur terme, pas les permanentes', () => {
+    const list = [
+      { id: 'a', personId: 'p', name: 'A', expiresAt: '2027-01-10' },
+      { id: 'b', personId: 'p', name: 'B', expiresAt: null },
+      { id: 'c', personId: 'p', name: 'C', expiresAt: '2028-01-01' },
+    ] as never;
+    expect(certificationsDue(list, '2026-12-27').map((c) => c.id)).toEqual(['a']);
   });
 });

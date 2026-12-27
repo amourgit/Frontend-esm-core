@@ -43,7 +43,7 @@
 - Fiche de poste complète (`FICHE-POSTE.md`) et historique de démonstration pluriannuel.
 - Fiche de poste : métier et emplois affichés, validation par circuit, règle hors Dimension, date d’effet, pièces jointes.
 - Étape 6 : page « Formations », onglet Formations sur la fiche. La succession reste sur les « plans de succession » existants (section en double retirée).
-- Formations : catalogue modifiable ; renouvellements (60 jours) signalés dans « À traiter ».
+- Formations : catalogue modifiable ; renouvellements (60 jours) signalés dans « À traiter », certifications comprises ; certifications visibles sur la fiche.
 
 ## Lot 5 — Performance & talents
 

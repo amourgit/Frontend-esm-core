@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import useSWR from 'swr';
 import { Button, Section, Table, TableBody, TableCell, TableRow } from '@egen/ui-kit';
 import { useNavigate } from 'react-router-dom';
-import { renewalsDue } from '../../domain/training';
+import { certificationsDue, renewalsDue } from '../../domain/training';
 import { todayDateOnly } from '../../domain/dates';
 import { personDisplayName } from '../../domain/hr';
 import { formatDate } from '../../shared/format';
@@ -16,25 +16,41 @@ export function RenewalsSection() {
   const role = useRhRole();
   const navigate = useNavigate();
   const { data } = useSWR(['rh/renewals', role], async () => {
-    const [training, persons] = await Promise.all([
+    const [training, persons, certifications] = await Promise.all([
       ports.commands.listTraining(),
       ports.repositories.persons.list({ page: 1, pageSize: 10000 }),
+      ports.repositories.certifications.list({ page: 1, pageSize: 10000 }),
     ]);
-    return { ...training, persons: persons.items };
+    return { ...training, persons: persons.items, certifications: certifications.items };
   });
   const due = data ? renewalsDue(data.courses, data.enrollments, todayDateOnly()) : [];
 
-  if (!data || due.length === 0) return null;
+  const expiring = data ? certificationsDue(data.certifications, todayDateOnly()) : [];
+
+  if (!data || due.length + expiring.length === 0) return null;
+  const nameOf = (personId: string) => {
+    const person = data.persons.find((p) => p.id === personId);
+    return person ? personDisplayName(person) : personId;
+  };
 
   return (
-    <Section title={t('rhRenewalsTitle')} count={due.length}>
+    <Section title={t('rhRenewalsTitle')} count={due.length + expiring.length}>
       <Table>
         <TableBody>
+          {expiring.map((certification) => (
+            <TableRow key={certification.id}>
+              <TableCell className="font-medium">{nameOf(certification.personId)}</TableCell>
+              <TableCell>{certification.name}</TableCell>
+              <TableCell className={certification.expiresAt! < todayDateOnly() ? 'text-destructive' : ''}>
+                {t('rhTrainingValidUntil', { date: formatDate(certification.expiresAt!) })}
+              </TableCell>
+              <TableCell />
+            </TableRow>
+          ))}
           {due.map(({ enrollment, course, until }) => {
-            const person = data.persons.find((p) => p.id === enrollment.personId);
             return (
               <TableRow key={enrollment.id}>
-                <TableCell className="font-medium">{person ? personDisplayName(person) : enrollment.personId}</TableCell>
+                <TableCell className="font-medium">{nameOf(enrollment.personId)}</TableCell>
                 <TableCell>{course.title}</TableCell>
                 <TableCell className={until < todayDateOnly() ? 'text-destructive' : ''}>
                   {t('rhTrainingValidUntil', { date: formatDate(until) })}

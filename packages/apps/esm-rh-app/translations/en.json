@@ -593,7 +593,7 @@
   "rhTrainingHours": "Hours",
   "rhTrainingValidityMonths": "Validity (months)",
   "rhTrainingAdd": "Add to catalogue",
-  "rhRenewalsTitle": "Training to renew",
+  "rhRenewalsTitle": "Training and certifications to renew",
   "rhJourneyResponsible": "Owner",
   "rhJourneyByManagers": "HR managers",
   "rhJourneyByPerson": "The person",
@@ -686,5 +686,6 @@
   "rhPosteDerogation": "Decision reference",
   "rhLeaveScopeAssignment": "Each assignment",
   "rhLeaveAssignment": "Assignment (primary by default)",
-  "rhLeaveTransfer": "Move the balance to the new assignment on a transfer"
+  "rhLeaveTransfer": "Move the balance to the new assignment on a transfer",
+  "rhCertification": "Certification"
 }

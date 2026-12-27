@@ -1,5 +1,6 @@
 // Formations : catalogue propre à l'organisation, et suivi par personne.
 import type { DateOnly } from './dates';
+import type { Certification } from './performance';
 
 export interface TrainingCourse {
   id: string;
@@ -52,4 +53,11 @@ export function renewalsDue(
       return Date.parse(until) - Date.parse(today) <= window * 86_400_000 ? [{ enrollment, course, until }] : [];
     })
     .sort((a, b) => a.until.localeCompare(b.until));
+}
+
+/** Certifications expirées ou expirant dans `window` jours. */
+export function certificationsDue(certifications: Certification[], today: DateOnly, window = 60): Certification[] {
+  return certifications
+    .filter((c) => c.expiresAt && Date.parse(c.expiresAt) - Date.parse(today) <= window * 86_400_000)
+    .sort((a, b) => (a.expiresAt ?? '').localeCompare(b.expiresAt ?? ''));
 }
