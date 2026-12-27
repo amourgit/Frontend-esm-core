@@ -1,3 +1,4 @@
+import { listAll } from '../../shared/list-all';
 import { AssignmentHint } from '../../shared/assignment-hint.component';
 import { StatusName } from '../../shared/status-name';
 import { StepHint } from '../../shared/step-hint.component';
@@ -49,17 +50,13 @@ export default function CongesPage() {
     async () => {
       const today = todayDateOnly();
       const [requests, allAllocationsPage, allRequestsPage, employments, persons, leaveTypes] = await Promise.all([
-        ports.repositories.leaveRequests.list({
-          page: 1,
-          pageSize: 100,
-          search: search || undefined,
-          status: (status || undefined) as LeaveRequestStatus | undefined,
-        }),
-        ports.repositories.leaveAllocations.list({ page: 1, pageSize: 500 }),
-        ports.repositories.leaveRequests.list({ page: 1, pageSize: 500 }),
-        ports.repositories.employments.list({ page: 1, pageSize: 500 }),
-        ports.repositories.persons.list({ page: 1, pageSize: 500 }),
-        ports.repositories.leaveTypes.list({ page: 1, pageSize: 100 }),
+        listAll((page) => ports.repositories.leaveRequests.list({ ...page, search: search || undefined,
+          status: (status || undefined) as LeaveRequestStatus | undefined })),
+        listAll((page) => ports.repositories.leaveAllocations.list(page)),
+        listAll((page) => ports.repositories.leaveRequests.list(page)),
+        listAll((page) => ports.repositories.employments.list(page)),
+        listAll((page) => ports.repositories.persons.list(page)),
+        listAll((page) => ports.repositories.leaveTypes.list(page)),
       ]);
       const balances = leaveBalancesAt(
         allAllocationsPage.items,

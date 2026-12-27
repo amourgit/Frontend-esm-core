@@ -109,5 +109,5 @@ Droit attendu : administer rh.
 
 ## À trancher avant de coder
 - Les droits fins par commande (les lignes « Droit attendu » sont des propositions).
-- La pagination réelle : plusieurs écrans chargent aujourd’hui jusqu’à 10 000 lignes.
+- La pagination : les écrans lisent désormais toutes les pages (`shared/list-all.ts`) ; à remplacer par une vraie pagination et des vues calculées côté serveur quand les volumes grossiront.
 - Les vues composées (file « À traiter », soldes, annuaire) : calculées par le serveur plutôt qu’à l’écran.

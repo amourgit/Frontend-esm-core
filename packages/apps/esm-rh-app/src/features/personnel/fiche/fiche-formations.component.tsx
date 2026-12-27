@@ -1,3 +1,4 @@
+import { listAll } from '../../../shared/list-all';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import useSWR from 'swr';
@@ -15,7 +16,7 @@ export function FicheFormations({ personId }: { personId: string }) {
   const { data } = useSWR(['rh/fiche-formations', role], async () => {
     const [training, certifications] = await Promise.all([
       ports.commands.listTraining(),
-      ports.repositories.certifications.list({ page: 1, pageSize: 10000 }),
+      listAll((page) => ports.repositories.certifications.list(page)),
     ]);
     return { ...training, certifications: certifications.items };
   });

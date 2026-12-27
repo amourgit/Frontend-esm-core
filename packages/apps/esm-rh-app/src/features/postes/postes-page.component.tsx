@@ -1,3 +1,4 @@
+import { listAll } from '../../shared/list-all';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import useSWR from 'swr';
@@ -47,16 +48,12 @@ export default function PostesPage() {
     allowed ? ['rh/postes', search, vacantOnly, effectiveAt, role] : null,
     async () => {
       const [positions, snapshot, positionFunctions, jobFunctions] = await Promise.all([
-        ports.repositories.positions.list({
-          page: 1,
-          pageSize: 100,
-          search: search || undefined,
+        listAll((page) => ports.repositories.positions.list({ ...page, search: search || undefined,
           vacantOnly,
-          at: effectiveAt,
-        }),
+          at: effectiveAt })),
         ports.repositories.dimensions.snapshot(),
-        ports.repositories.positionEmployments.list({ page: 1, pageSize: 1000 }),
-        ports.repositories.jobFunctions.list({ page: 1, pageSize: 500 }),
+        listAll((page) => ports.repositories.positionEmployments.list(page)),
+        listAll((page) => ports.repositories.jobFunctions.list(page)),
       ]);
       return { positions, snapshot, positionFunctions: positionFunctions.items, jobFunctions: jobFunctions.items };
     },

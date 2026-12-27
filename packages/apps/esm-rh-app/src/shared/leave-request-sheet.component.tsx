@@ -1,3 +1,4 @@
+import { listAll } from './list-all';
 import { todayDateOnly } from '../domain/dates';
 import { isAssignmentInEffectAt , personDisplayName } from '../domain/hr';
 import type { DateOnly } from '../domain/dates';
@@ -50,12 +51,12 @@ export function LeaveRequestSheet({ open, onOpenChange, defaultEmploymentId }: L
 
   const { data, isLoading } = useSWR<SheetData>(open ? 'rh/leave-sheet' : null, async () => {
     const [employments, persons, leaveTypes, holidays, assignments, positions] = await Promise.all([
-      ports.repositories.employments.list({ page: 1, pageSize: 500 }),
-      ports.repositories.persons.list({ page: 1, pageSize: 500 }),
-      ports.repositories.leaveTypes.list({ page: 1, pageSize: 100, active: true }),
-      ports.repositories.holidays.list({ page: 1, pageSize: 1000 }),
-      ports.repositories.assignments.list({ page: 1, pageSize: 10000 }),
-      ports.repositories.positions.list({ page: 1, pageSize: 10000 }),
+      listAll((page) => ports.repositories.employments.list(page)),
+      listAll((page) => ports.repositories.persons.list(page)),
+      listAll((page) => ports.repositories.leaveTypes.list({ ...page, active: true })),
+      listAll((page) => ports.repositories.holidays.list(page)),
+      listAll((page) => ports.repositories.assignments.list(page)),
+      listAll((page) => ports.repositories.positions.list(page)),
     ]);
     return { employments: employments.items, persons: persons.items, leaveTypes: leaveTypes.items, holidays: holidays.items,
       seats: assignments.items

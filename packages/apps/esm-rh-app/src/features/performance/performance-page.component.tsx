@@ -1,3 +1,4 @@
+import { listAll } from '../../shared/list-all';
 import { StatusName } from '../../shared/status-name';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -45,13 +46,13 @@ export default function PerformancePage() {
     allowed ? ['rh/performance', role] : null,
     async () => {
       const [cycles, objectives, evaluations, skills, certifications, employments, persons] = await Promise.all([
-        ports.repositories.reviewCycles.list({ page: 1, pageSize: 100 }),
-        ports.repositories.objectives.list({ page: 1, pageSize: 500 }),
-        ports.repositories.evaluations.list({ page: 1, pageSize: 500 }),
-        ports.repositories.skills.list({ page: 1, pageSize: 500 }),
-        ports.repositories.certifications.list({ page: 1, pageSize: 500 }),
-        ports.repositories.employments.list({ page: 1, pageSize: 500 }),
-        ports.repositories.persons.list({ page: 1, pageSize: 500 }),
+        listAll((page) => ports.repositories.reviewCycles.list(page)),
+        listAll((page) => ports.repositories.objectives.list(page)),
+        listAll((page) => ports.repositories.evaluations.list(page)),
+        listAll((page) => ports.repositories.skills.list(page)),
+        listAll((page) => ports.repositories.certifications.list(page)),
+        listAll((page) => ports.repositories.employments.list(page)),
+        listAll((page) => ports.repositories.persons.list(page)),
       ]);
       return {
         cycles: cycles.items,

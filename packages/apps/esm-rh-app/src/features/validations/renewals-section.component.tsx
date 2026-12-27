@@ -1,3 +1,4 @@
+import { listAll } from '../../shared/list-all';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import useSWR from 'swr';
@@ -18,8 +19,8 @@ export function RenewalsSection() {
   const { data } = useSWR(['rh/renewals', role], async () => {
     const [training, persons, certifications] = await Promise.all([
       ports.commands.listTraining(),
-      ports.repositories.persons.list({ page: 1, pageSize: 10000 }),
-      ports.repositories.certifications.list({ page: 1, pageSize: 10000 }),
+      listAll((page) => ports.repositories.persons.list(page)),
+      listAll((page) => ports.repositories.certifications.list(page)),
     ]);
     return { ...training, persons: persons.items, certifications: certifications.items };
   });

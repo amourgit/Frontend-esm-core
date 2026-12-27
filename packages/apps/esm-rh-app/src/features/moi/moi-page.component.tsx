@@ -1,3 +1,4 @@
+import { listAll } from '../../shared/list-all';
 import { AssignmentHint } from '../../shared/assignment-hint.component';
 import { StatusName } from '../../shared/status-name';
 import { ContractTypeName } from '../../shared/contract-types';
@@ -72,9 +73,9 @@ export default function MoiPage() {
 
       const myEmploymentIds = new Set(employments.map((employment) => employment.id));
       const [allocationsPage, requestsPage, leaveTypesPage] = await Promise.all([
-        ports.repositories.leaveAllocations.list({ page: 1, pageSize: 500 }),
-        ports.repositories.leaveRequests.list({ page: 1, pageSize: 500 }),
-        ports.repositories.leaveTypes.list({ page: 1, pageSize: 100 }),
+        listAll((page) => ports.repositories.leaveAllocations.list(page)),
+        listAll((page) => ports.repositories.leaveRequests.list(page)),
+        listAll((page) => ports.repositories.leaveTypes.list(page)),
       ]);
       const allocations = allocationsPage.items.filter((allocation) => myEmploymentIds.has(allocation.employmentId));
       const leaveRequests = requestsPage.items.filter((request) => myEmploymentIds.has(request.employmentId));

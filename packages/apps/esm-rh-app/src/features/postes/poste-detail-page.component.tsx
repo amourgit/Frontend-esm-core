@@ -1,3 +1,4 @@
+import { listAll } from '../../shared/list-all';
 import { ExerciseDimensionFields } from './fiche/exercise-dimension.component';
 import { PosteFiche } from './fiche/poste-fiche.component';
 import { StatusName } from '../../shared/status-name';
@@ -122,11 +123,11 @@ export default function PosteDetailPage() {
       ports.repositories.dimensions.path(position.dimensionId, at),
       ports.repositories.positions.occupancy(position.id, at),
       ports.repositories.assignments.listByPosition(position.id),
-      ports.repositories.employments.list({ page: 1, pageSize: 500 }),
-      ports.repositories.persons.list({ page: 1, pageSize: 500 }),
+      listAll((page) => ports.repositories.employments.list(page)),
+      listAll((page) => ports.repositories.persons.list(page)),
       ports.repositories.successionPlans.listByPosition(position.id),
       ports.repositories.positionEmployments.listByPosition(position.id),
-      ports.repositories.jobFunctions.list({ page: 1, pageSize: 500 }).then((paged) => paged.items),
+      listAll((page) => ports.repositories.jobFunctions.list(page)).then((paged) => paged.items),
     ]);
 
     // Chaîne de supervision : on remonte reportsToPositionId.

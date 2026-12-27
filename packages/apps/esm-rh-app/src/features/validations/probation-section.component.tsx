@@ -1,3 +1,4 @@
+import { listAll } from '../../shared/list-all';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import useSWR, { useSWRConfig } from 'swr';
@@ -20,7 +21,7 @@ export function ProbationSection() {
   const employmentLabel = useEmploymentLabel();
   const { contractTypes } = useContractTypes();
   const { data: employments = [] } = useSWR(['rh/probations', role], async () =>
-    (await ports.repositories.employments.list({ page: 1, pageSize: 10000 })).items,
+    (await listAll((page) => ports.repositories.employments.list(page))).items,
   );
   const [dates, setDates] = useState<Record<string, string>>({});
   const [reason, setReason] = useState('');

@@ -1,3 +1,4 @@
+import { listAll } from '../../shared/list-all';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -13,7 +14,7 @@ export function PosteApprovalsSection({ me }: { me: string }) {
   const { data } = useSWR(['rh/poste-approvals', me], async () => {
     const [profiles, positions] = await Promise.all([
       ports.commands.listPosteApprovals(me),
-      ports.repositories.positions.list({ page: 1, pageSize: 10000 }),
+      listAll((page) => ports.repositories.positions.list(page)),
     ]);
     return { profiles, positions: positions.items };
   });

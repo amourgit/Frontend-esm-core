@@ -1,3 +1,4 @@
+import { listAll } from '../../shared/list-all';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import useSWR from 'swr';
@@ -19,7 +20,7 @@ export default function ReglagesPage() {
   const rh = access.can('administer', 'rh');
   const leaves = access.can('administer', 'conges');
   const { data: leaveTypes, error } = useSWR(leaves ? ['rh/leave-type-settings', role] : null, async () =>
-    (await ports.repositories.leaveTypes.list({ page: 1, pageSize: 500 })).items,
+    (await listAll((page) => ports.repositories.leaveTypes.list(page))).items,
   );
   const title = t('navSettings');
 

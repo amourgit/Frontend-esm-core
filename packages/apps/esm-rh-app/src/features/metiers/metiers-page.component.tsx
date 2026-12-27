@@ -1,3 +1,4 @@
+import { listAll } from '../../shared/list-all';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import useSWR, { useSWRConfig } from 'swr';
@@ -24,7 +25,7 @@ export default function MetiersPage() {
 
   const { data, error: loadError, isLoading } = useSWR<Paged<Job>>(
     ['rh/metiers', search, showInactive],
-    () => ports.repositories.jobs.list({ page: 1, pageSize: 200, search: search || undefined, active: showInactive ? undefined : true }),
+    () => listAll((page) => ports.repositories.jobs.list({ ...page, search: search || undefined, active: showInactive ? undefined : true })),
   );
 
   const refresh = () => mutate((key) => Array.isArray(key) && typeof key[0] === 'string' && key[0].startsWith('rh/'));
@@ -39,8 +40,8 @@ export default function MetiersPage() {
     ['rh/metiers-functions'],
     async () => {
       const [functions, jobs] = await Promise.all([
-        ports.repositories.jobFunctions.list({ page: 1, pageSize: 200 }),
-        ports.repositories.jobs.list({ page: 1, pageSize: 500 }),
+        listAll((page) => ports.repositories.jobFunctions.list(page)),
+        listAll((page) => ports.repositories.jobs.list(page)),
       ]);
       const links = Object.fromEntries(
         await Promise.all(

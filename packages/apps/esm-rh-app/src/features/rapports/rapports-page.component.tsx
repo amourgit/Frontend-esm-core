@@ -1,3 +1,4 @@
+import { listAll } from '../../shared/list-all';
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import useSWR from 'swr';
@@ -52,16 +53,16 @@ export default function RapportsPage() {
     allowed ? ['rh/rapports', role] : null,
     async () => {
       const [employments, persons, positions, assignments, leaveRequests, holidays, auditEvents, workIncidents, applications, overtimeRequests] = await Promise.all([
-        ports.repositories.employments.list({ page: 1, pageSize: 2000 }),
-        ports.repositories.persons.list({ page: 1, pageSize: 2000 }),
-        ports.repositories.positions.list({ page: 1, pageSize: 2000 }),
-        ports.repositories.assignments.list({ page: 1, pageSize: 5000 }),
-        ports.repositories.leaveRequests.list({ page: 1, pageSize: 2000 }),
-        ports.repositories.holidays.list({ page: 1, pageSize: 500 }),
+        listAll((page) => ports.repositories.employments.list(page)),
+        listAll((page) => ports.repositories.persons.list(page)),
+        listAll((page) => ports.repositories.positions.list(page)),
+        listAll((page) => ports.repositories.assignments.list(page)),
+        listAll((page) => ports.repositories.leaveRequests.list(page)),
+        listAll((page) => ports.repositories.holidays.list(page)),
         ports.repositories.auditEvents.list({ page: 1, pageSize: 100 }),
-        ports.repositories.workIncidents.list({ page: 1, pageSize: 500 }),
-        ports.repositories.applications.list({ page: 1, pageSize: 1000 }),
-        ports.repositories.overtimeRequests.list({ page: 1, pageSize: 1000 }),
+        listAll((page) => ports.repositories.workIncidents.list(page)),
+        listAll((page) => ports.repositories.applications.list(page)),
+        listAll((page) => ports.repositories.overtimeRequests.list(page)),
       ]);
       return {
         employments: employments.items,

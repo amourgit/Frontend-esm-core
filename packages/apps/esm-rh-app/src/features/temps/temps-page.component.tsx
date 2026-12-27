@@ -1,3 +1,4 @@
+import { listAll } from '../../shared/list-all';
 import { StatusName } from '../../shared/status-name';
 import { StepHint } from '../../shared/step-hint.component';
 import React, { useState } from 'react';
@@ -114,23 +115,19 @@ export default function TempsPage() {
     allowed ? ['rh/temps', month, employmentFilter, role] : null,
     async () => {
       const [employments, persons, shiftTypes, shiftAssignments, attendances, todayCheckins, attendanceRequests, overtimeRequests] = await Promise.all([
-        ports.repositories.employments.list({ page: 1, pageSize: 500 }),
-        ports.repositories.persons.list({ page: 1, pageSize: 500 }),
-        ports.repositories.shiftTypes.list({ page: 1, pageSize: 100 }),
-        ports.repositories.shiftAssignments.list({ page: 1, pageSize: 500 }),
+        listAll((page) => ports.repositories.employments.list(page)),
+        listAll((page) => ports.repositories.persons.list(page)),
+        listAll((page) => ports.repositories.shiftTypes.list(page)),
+        listAll((page) => ports.repositories.shiftAssignments.list(page)),
         ports.repositories.attendances.list({
           from: range.from,
           to: range.to,
           employmentId: employmentFilter || undefined,
         }),
-        ports.repositories.checkins.list({
-          page: 1,
-          pageSize: 200,
-          from: `${today}T00:00`,
-          to: `${today}T23:59`,
-        }),
-        ports.repositories.attendanceRequests.list({ page: 1, pageSize: 200 }),
-        ports.repositories.overtimeRequests.list({ page: 1, pageSize: 200 }),
+        listAll((page) => ports.repositories.checkins.list({ ...page, from: `${today}T00:00`,
+          to: `${today}T23:59` })),
+        listAll((page) => ports.repositories.attendanceRequests.list(page)),
+        listAll((page) => ports.repositories.overtimeRequests.list(page)),
       ]);
       return {
         employments: employments.items,

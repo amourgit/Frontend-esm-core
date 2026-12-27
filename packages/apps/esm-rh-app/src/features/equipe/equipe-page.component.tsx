@@ -1,3 +1,4 @@
+import { listAll } from '../../shared/list-all';
 import { StatusName } from '../../shared/status-name';
 import { ContractTypeName } from '../../shared/contract-types';
 import React from 'react';
@@ -33,10 +34,10 @@ export default function EquipePage() {
     async () => {
       const at = todayDateOnly();
       const [assignments, positions, employments, persons, snapshot] = await Promise.all([
-        ports.repositories.assignments.list({ page: 1, pageSize: 500 }),
-        ports.repositories.positions.list({ page: 1, pageSize: 500, at }),
-        ports.repositories.employments.list({ page: 1, pageSize: 500 }),
-        ports.repositories.persons.list({ page: 1, pageSize: 500 }),
+        listAll((page) => ports.repositories.assignments.list(page)),
+        listAll((page) => ports.repositories.positions.list({ ...page, at })),
+        listAll((page) => ports.repositories.employments.list(page)),
+        listAll((page) => ports.repositories.persons.list(page)),
         ports.repositories.dimensions.snapshot(),
       ]);
       // `positions.list` ne retourne que les postes en vigueur ; on recharge tout
