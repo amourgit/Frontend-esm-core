@@ -14,7 +14,15 @@ import { useTranslation } from 'react-i18next';
 import useSWR, { useSWRConfig } from 'swr';
 import { Link } from 'react-router-dom';
 import { Button, Input, Section, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@egen/ui-kit';
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '../../shared/rh-dialog';
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '../../shared/rh-dialog';
 import { Textarea } from '@egen/ui-kit/components/ui/textarea';
 import type { Employment, Person } from '../../domain/hr';
 import { personDisplayName } from '../../domain/hr';
@@ -57,35 +65,39 @@ export default function ValidationsPage() {
   const subject = access.subject();
   const allowed = access.can('view', 'validations') && Boolean(subject.employmentId);
 
-  const { data, error: loadError, isLoading } = useSWR<ValidationsData>(
-    allowed ? ['rh/validations', subject.employmentId, role] : null,
-    async () => {
-      const approverId = subject.employmentId!;
-      const all = { page: 1, pageSize: 10000 };
-      const [leave, expenses, attendance, overtime, allRequests, employments, persons] = await Promise.all([
-        ports.repositories.leaveRequests.list(all),
-        ports.repositories.expenseClaims.list(all),
-        ports.repositories.attendanceRequests.list(all),
-        ports.repositories.overtimeRequests.list(all),
-        listAll((page) => ports.repositories.leaveRequests.list({ ...page, approverEmploymentId: approverId })),
-        listAll((page) => ports.repositories.employments.list(page)),
-        listAll((page) => ports.repositories.persons.list(page)),
-      ]);
-      const pending = buildInbox(
-        { leave: leave.items, expenses: expenses.items, attendance: attendance.items, overtime: overtime.items },
-        approverId,
-        access.can('administer', 'conges'),
-      );
-      return {
-        pending,
-        history: allRequests.items.filter((request) => request.status !== 'PENDING'),
-        employments,
-        persons,
-      };
-    },
-  );
+  const {
+    data,
+    error: loadError,
+    isLoading,
+  } = useSWR<ValidationsData>(allowed ? ['rh/validations', subject.employmentId, role] : null, async () => {
+    const approverId = subject.employmentId!;
+    const all = { page: 1, pageSize: 10000 };
+    const [leave, expenses, attendance, overtime, allRequests, employments, persons] = await Promise.all([
+      ports.repositories.leaveRequests.list(all),
+      ports.repositories.expenseClaims.list(all),
+      ports.repositories.attendanceRequests.list(all),
+      ports.repositories.overtimeRequests.list(all),
+      listAll((page) => ports.repositories.leaveRequests.list({ ...page, approverEmploymentId: approverId })),
+      listAll((page) => ports.repositories.employments.list(page)),
+      listAll((page) => ports.repositories.persons.list(page)),
+    ]);
+    const pending = buildInbox(
+      { leave: leave.items, expenses: expenses.items, attendance: attendance.items, overtime: overtime.items },
+      approverId,
+      access.can('administer', 'conges'),
+    );
+    return {
+      pending,
+      history: allRequests.items.filter((request) => request.status !== 'PENDING'),
+      employments,
+      persons,
+    };
+  });
 
-  const historyRows = usePagedRows(data?.history ?? [], (request) => `${employmentLabel(request.employmentId)} ${request.fromDate} ${request.reason ?? ''}`);
+  const historyRows = usePagedRows(
+    data?.history ?? [],
+    (request) => `${employmentLabel(request.employmentId)} ${request.fromDate} ${request.reason ?? ''}`,
+  );
 
   const refresh = () => void mutate((key) => Array.isArray(key) && String(key[0]).startsWith('rh/'));
 
@@ -117,42 +129,69 @@ export default function ValidationsPage() {
     }
   };
 
-  if (!allowed) return <RhPage title={t('rhValidationsTitle')}><RhForbidden /></RhPage>;
-  if (isLoading) return <RhPage title={t('rhValidationsTitle')}><RhLoading /></RhPage>;
-  if (loadError) return <RhPage title={t('rhValidationsTitle')}><RhError error={loadError} /></RhPage>;
-  if (!data) return <RhPage title={t('rhValidationsTitle')}><RhEmpty title={t('rhCommonEmpty')} /></RhPage>;
+  if (!allowed)
+    return (
+      <RhPage title={t('rhValidationsTitle')}>
+        <RhForbidden />
+      </RhPage>
+    );
+  if (isLoading)
+    return (
+      <RhPage title={t('rhValidationsTitle')}>
+        <RhLoading />
+      </RhPage>
+    );
+  if (loadError)
+    return (
+      <RhPage title={t('rhValidationsTitle')}>
+        <RhError error={loadError} />
+      </RhPage>
+    );
+  if (!data)
+    return (
+      <RhPage title={t('rhValidationsTitle')}>
+        <RhEmpty title={t('rhCommonEmpty')} />
+      </RhPage>
+    );
 
-  const renderHistory = (requests: LeaveRequest[]) => (
+  const renderHistory = () => (
     <>
-          {historyRows.search}
-          <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>{t('rhLeaveRequestRequester')}</TableHead>
-          <TableHead>{t('rhCommonStartDate')}</TableHead>
-          <TableHead>{t('rhLeaveRequestDays')}</TableHead>
-          <TableHead>{t('rhLeaveRequestReason')}</TableHead>
-          <TableHead>{t('rhCommonStatus')}</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {historyRows.rows.map((request) => (
-          <TableRow key={request.id}>
-            <TableCell>
-              <Link className="font-medium text-primary underline-offset-4 hover:underline" to={`/rh/personnes/${data.employments.items.find((e) => e.id === request.employmentId)?.personId ?? ''}`}>
-                {requesterLabel(request)}<StepHint request={request} />
-              </Link>
-            </TableCell>
-            <TableCell>{formatLeaveRange(request.fromDate, request.toDate)}</TableCell>
-            <TableCell>{request.totalDays}</TableCell>
-            <TableCell className="max-w-48 truncate">{request.reason ?? '—'}</TableCell>
-            <TableCell><StatusName code={request.status} />{request.decisionComment ? ` — ${request.decisionComment}` : ''}</TableCell>
+      {historyRows.search}
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>{t('rhLeaveRequestRequester')}</TableHead>
+            <TableHead>{t('rhCommonStartDate')}</TableHead>
+            <TableHead>{t('rhLeaveRequestDays')}</TableHead>
+            <TableHead>{t('rhLeaveRequestReason')}</TableHead>
+            <TableHead>{t('rhCommonStatus')}</TableHead>
           </TableRow>
-        ))}
-      </TableBody>
-    </Table>
-          {historyRows.pager}
-          </>
+        </TableHeader>
+        <TableBody>
+          {historyRows.rows.map((request) => (
+            <TableRow key={request.id}>
+              <TableCell>
+                <Link
+                  className="font-medium text-primary underline-offset-4 hover:underline"
+                  to={`/rh/personnes/${data.employments.items.find((e) => e.id === request.employmentId)?.personId ?? ''}`}
+                >
+                  {requesterLabel(request)}
+                  <StepHint request={request} />
+                </Link>
+              </TableCell>
+              <TableCell>{formatLeaveRange(request.fromDate, request.toDate)}</TableCell>
+              <TableCell>{request.totalDays}</TableCell>
+              <TableCell className="max-w-48 truncate">{request.reason ?? '—'}</TableCell>
+              <TableCell>
+                <StatusName code={request.status} />
+                {request.decisionComment ? ` — ${request.decisionComment}` : ''}
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+      {historyRows.pager}
+    </>
   );
 
   const open = (request: InboxItem, choice: 'approve' | 'reject') => {
@@ -185,8 +224,12 @@ export default function ValidationsPage() {
             <TableCell className="max-w-48 truncate">{item.reason ?? '—'}</TableCell>
             <TableCell>
               <div className="flex gap-2">
-                <Button type="button" size="sm" onClick={() => open(item, 'approve')}>{t('rhValidationsApprove')}</Button>
-                <Button type="button" size="sm" variant="outline" onClick={() => open(item, 'reject')}>{t('rhValidationsReject')}</Button>
+                <Button type="button" size="sm" onClick={() => open(item, 'approve')}>
+                  {t('rhValidationsApprove')}
+                </Button>
+                <Button type="button" size="sm" variant="outline" onClick={() => open(item, 'reject')}>
+                  {t('rhValidationsReject')}
+                </Button>
               </div>
             </TableCell>
           </TableRow>
@@ -202,10 +245,15 @@ export default function ValidationsPage() {
       </Section>
 
       <Section title={t('rhValidationsHistory')} count={data.history.length}>
-        {data.history.length === 0 ? <RhEmpty title={t('rhCommonEmpty')} /> : renderHistory(data.history)}
+        {data.history.length === 0 ? <RhEmpty title={t('rhCommonEmpty')} /> : renderHistory()}
       </Section>
 
-      <Dialog open={decision !== null} onOpenChange={(open) => { if (!open) setDecision(null); }}>
+      <Dialog
+        open={decision !== null}
+        onOpenChange={(open) => {
+          if (!open) setDecision(null);
+        }}
+      >
         <DialogContent className="sm:max-w-md">
           <form onSubmit={submitDecision}>
             <DialogHeader>
@@ -213,19 +261,28 @@ export default function ValidationsPage() {
                 {decision?.decision === 'approve' ? t('rhValidationsApprove') : t('rhValidationsReject')}
               </DialogTitle>
               <DialogDescription>
-                {decision ? `${requesterLabel(decision.request)} — ${t(KINDS[decision.request.kind])} ${formatDate(decision.request.date)}` : ''}
+                {decision
+                  ? `${requesterLabel(decision.request)} — ${t(KINDS[decision.request.kind])} ${formatDate(decision.request.date)}`
+                  : ''}
               </DialogDescription>
             </DialogHeader>
             <div className="py-4">
               <label className="mb-1.5 block text-sm font-medium" htmlFor="decision-comment">
                 {t('rhValidationsComment')}
               </label>
-              <Textarea id="decision-comment" value={comment} onChange={(event) => setComment(event.target.value)} rows={3} />
+              <Textarea
+                id="decision-comment"
+                value={comment}
+                onChange={(event) => setComment(event.target.value)}
+                rows={3}
+              />
               {error ? <p className="mt-2 text-sm text-destructive">{error}</p> : null}
             </div>
             <DialogFooter>
               <DialogClose asChild>
-                <Button type="button" variant="outline">{t('rhCommonCancel')}</Button>
+                <Button type="button" variant="outline">
+                  {t('rhCommonCancel')}
+                </Button>
               </DialogClose>
               <Button type="submit">{t('rhCommonConfirm')}</Button>
             </DialogFooter>
