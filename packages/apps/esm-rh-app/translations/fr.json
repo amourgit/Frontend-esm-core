@@ -909,5 +909,7 @@
   "rhStudyCumulativeHint": "Présence réelle cumulée vs couverture planifiée au fil de la journée",
   "rhStudyTheoretical": "Théorique",
   "rhStudyActual": "Réel",
-  "rhTableSearch": "Rechercher dans le tableau"
+  "rhTableSearch": "Rechercher dans le tableau",
+  "rhFilterType": "Tous les types de congé",
+  "rhFilterContract": "Tous les contrats"
 }

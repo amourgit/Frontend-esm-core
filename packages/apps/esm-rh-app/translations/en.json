@@ -909,5 +909,7 @@
   "rhStudyCumulativeHint": "Cumulative actual presence vs planned coverage through the day",
   "rhStudyTheoretical": "Theoretical",
   "rhStudyActual": "Actual",
-  "rhTableSearch": "Search the table"
+  "rhTableSearch": "Search the table",
+  "rhFilterType": "All leave types",
+  "rhFilterContract": "All contracts"
 }

@@ -1,7 +1,7 @@
 import { usePagedRows } from '../../shared/use-paged-rows';
 import { listAll } from '../../shared/list-all';
 import { AssignmentHint } from '../../shared/assignment-hint.component';
-import { StatusName } from '../../shared/status-name';
+import { StatusName, useStatusLabel } from '../../shared/status-name';
 import { StepHint } from '../../shared/step-hint.component';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -36,6 +36,7 @@ const STATUSES: LeaveRequestStatus[] = ['PENDING', 'APPROVED', 'REJECTED', 'CANC
 export default function CongesPage() {
   const { t } = useTranslation();
   const employmentLabel = useEmploymentLabel();
+  const statusLabel = useStatusLabel();
   const ports = useRhPorts();
   const access = useRhAccess();
   const role = useRhRole();
@@ -78,11 +79,15 @@ export default function CongesPage() {
     },
   );
 
-  const balanceRows = usePagedRows(data?.balances ?? [], (balance) => employmentLabel(balance.employmentId));
+  const balanceRows = usePagedRows(data?.balances ?? [], (balance) => employmentLabel(balance.employmentId), [
+    { label: t('rhFilterType'), valueOf: (balance) => balance.leaveTypeId, nameOf: (id) => data?.leaveTypes.items.find((type) => type.id === id)?.name ?? id },
+  ]);
   const requestRows = usePagedRows(
     data?.requests.items ?? [],
-    (request) => `${employmentLabel(request.employmentId)} ${request.reason ?? ''} ${request.fromDate}`,
-  );
+    (request) => `${employmentLabel(request.employmentId)} ${request.reason ?? ''} ${request.fromDate}`, [
+    { label: t('rhCommonStatus'), valueOf: (request) => request.status, nameOf: statusLabel },
+    { label: t('rhFilterType'), valueOf: (request) => request.leaveTypeId, nameOf: (id) => data?.leaveTypes.items.find((type) => type.id === id)?.name ?? id },
+  ]);
 
   const personName = (personId: string) => {
     const person = data?.persons.items.find((item) => item.id === personId);
