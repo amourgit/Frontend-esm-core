@@ -1,5 +1,11 @@
 # @egen/ui-kit
 
+## 0.25.0
+
+### Minor Changes
+
+- 083d6fc: Ajout de `ResourceCard` et `ResourceCardGrid` (registry `layout/cards`) : carte 24/31 à voile dépoli dépliable, en grille filetée 4/2/1 colonnes.
+
 ## 0.24.4
 
 ### Patch Changes
