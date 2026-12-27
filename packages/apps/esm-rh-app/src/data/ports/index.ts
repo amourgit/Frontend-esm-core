@@ -54,6 +54,13 @@ import type {
   ShiftType,
 } from '../../domain/attendance';
 import type {
+  PresenceEvent,
+  PresenceEventKind,
+  PresenceEventStatus,
+  PresenceSource,
+  PresenceSourceKind,
+} from '../../domain/presence';
+import type {
   ApplicationStage,
   Interview,
   JobApplication,
@@ -243,6 +250,30 @@ export interface AttendanceRepository {
   get(employmentId: string, date: DateOnly): Promise<AttendanceRecord | null>;
 }
 
+/** Sources de capture des événements de présence (réception, badgeuse, mobile…). */
+export interface PresenceSourceRepository {
+  list(query?: PageQuery & { kind?: PresenceSourceKind; active?: boolean }): Promise<Paged<PresenceSource>>;
+  get(id: string): Promise<PresenceSource>;
+}
+
+/** Journal des événements de présence (arrivées/départs), avant consolidation en pointages. */
+export interface PresenceEventRepository {
+  list(
+    query?: PageQuery & {
+      employmentId?: string;
+      sourceId?: string;
+      kind?: PresenceEventKind;
+      status?: PresenceEventStatus;
+      recordedByEmploymentId?: string;
+      /** Bornes sur `occurredAt` (`YYYY-MM-DDTHH:MM`, incluses). */
+      from?: string;
+      to?: string;
+    },
+  ): Promise<Paged<PresenceEvent>>;
+  listByEmployment(employmentId: string, from?: string, to?: string): Promise<PresenceEvent[]>;
+  get(id: string): Promise<PresenceEvent>;
+}
+
 export interface AttendanceRequestRepository {
   list(
     query?: PageQuery & { employmentId?: string; status?: AttendanceRequestStatus },
@@ -381,6 +412,8 @@ export interface RhRepositories {
   shiftTypes: ShiftTypeRepository;
   shiftAssignments: ShiftAssignmentRepository;
   checkins: CheckinRepository;
+  presenceSources: PresenceSourceRepository;
+  presenceEvents: PresenceEventRepository;
   attendances: AttendanceRepository;
   attendanceRequests: AttendanceRequestRepository;
   overtimeRequests: OvertimeRequestRepository;
@@ -709,6 +742,23 @@ export interface CheckinInput {
   deviceId?: string;
 }
 
+/** Déclaration d'un événement de présence (ex. saisie à la réception). */
+export interface RecordPresenceEventInput {
+  employmentId: string;
+  kind: PresenceEventKind;
+  /** Horodatage métier `YYYY-MM-DDTHH:MM`. */
+  occurredAt: string;
+  sourceId: string;
+  recordedByEmploymentId?: string;
+  note?: string;
+}
+
+export interface CancelPresenceEventInput {
+  eventId: string;
+  /** Motif obligatoire. */
+  note: string;
+}
+
 export interface CreateOpeningInput {
   code: string;
   /** Intitulé de l'annonce ; à défaut, l'intitulé du poste. */
@@ -995,11 +1045,22 @@ export interface RhCommands {
   saveSuccessor(successor: Successor): Promise<void>;
   removeSuccessor(positionId: string, personId: string): Promise<void>;
   getPosteProfile(positionId: string): Promise<PosteProfile>;
-  savePosteSection(input: { positionId: string; sectionId: string; records: SectionRecord[]; note: string; effectiveOn?: DateOnly }): Promise<PosteProfile>;
+  savePosteSection(input: {
+    positionId: string;
+    sectionId: string;
+    records: SectionRecord[];
+    note: string;
+    effectiveOn?: DateOnly;
+  }): Promise<PosteProfile>;
   cancelPosteScheduled(input: { positionId: string; section: string; effectiveOn: DateOnly }): Promise<PosteProfile>;
   /** Postes dont la validation attend cette personne. */
   listPosteApprovals(actorEmploymentId: string): Promise<PosteProfile[]>;
-  setPosteLifecycle(input: { positionId: string; lifecycle: PosteLifecycle; note: string; actorEmploymentId?: string }): Promise<PosteProfile>;
+  setPosteLifecycle(input: {
+    positionId: string;
+    lifecycle: PosteLifecycle;
+    note: string;
+    actorEmploymentId?: string;
+  }): Promise<PosteProfile>;
   listContractTypes(): Promise<ContractTypeDef[]>;
   saveContractType(input: ContractTypeDef): Promise<ContractTypeDef>;
   listApprovalCircuits(): Promise<ApprovalCircuit[]>;
@@ -1013,6 +1074,8 @@ export interface RhCommands {
   endShiftAssignment(input: EndShiftAssignmentInput): Promise<ShiftAssignment>;
   checkIn(input: CheckinInput): Promise<Checkin>;
   checkOut(input: CheckinInput): Promise<Checkin>;
+  recordPresenceEvent(input: RecordPresenceEventInput): Promise<PresenceEvent>;
+  cancelPresenceEvent(input: CancelPresenceEventInput): Promise<PresenceEvent>;
   requestAttendance(input: CreateAttendanceRequestInput): Promise<AttendanceRequest>;
   decideAttendanceRequest(input: DecideAttendanceRequestInput): Promise<AttendanceRequest>;
   requestOvertime(input: CreateOvertimeRequestInput): Promise<OvertimeRequest>;

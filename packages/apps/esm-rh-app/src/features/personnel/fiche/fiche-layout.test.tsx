@@ -29,6 +29,9 @@ vi.mock('./fiche-formations.component', () => ({
 vi.mock('./fiche-actions.component', () => ({
   FicheActions: () => <div data-testid="actions" />,
 }));
+vi.mock('./fiche-sphere.component', () => ({
+  FicheSphere: () => <div data-testid="sphere" />,
+}));
 
 const employee: DirectoryEmployee = {
   id: 'p1',
@@ -44,6 +47,7 @@ const employee: DirectoryEmployee = {
   avatar: '',
   status: 'available',
   statusLabel: 'Disponible',
+  outOfService: false,
   skills: [],
   group: 'Production',
 };
@@ -81,6 +85,7 @@ describe('FicheLayout — arbre de régions', () => {
       ['rhFicheRegionContact', 'rh.fiche.contact'],
       ['rhFicheLeaveBalances', 'rh.fiche.soldes'],
       ['rhFicheTeam', 'rh.fiche.equipe'],
+      ['rhFicheSphere', 'rh.fiche.sphere'],
       ['rhFicheActivity', 'rh.fiche.activite'],
       ['rhFicheRegionFooter', 'rh.fiche.pied'],
     ];

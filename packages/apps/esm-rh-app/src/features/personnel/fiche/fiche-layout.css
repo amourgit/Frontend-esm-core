@@ -11,3 +11,20 @@
 .rh-fiche-tabs [data-slot='tabs-content'] {
   min-width: 0;
 }
+
+/* Filigrane « hors service » de la fiche : grande archive centrée en
+   arrière-plan de toute la page, teintee a 60 % de la couleur d'erreur. */
+.rh-fiche-colonnes {
+  position: relative;
+  isolation: isolate;
+}
+.rh-fiche-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  pointer-events: none;
+}

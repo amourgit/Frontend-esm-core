@@ -14,6 +14,8 @@ export interface DirectoryEmployee {
   coverImage?: string;
   status: 'available' | 'busy' | 'meeting' | 'away' | 'offline';
   statusLabel: string;
+  /** Aucune affectation en cours : la personne n'est plus en service. */
+  outOfService: boolean;
   badge?: 'MVP' | 'Business Lead' | 'Admin' | 'HR' | 'Tech Lead' | 'Expert';
   skills: string[];
   group: string;

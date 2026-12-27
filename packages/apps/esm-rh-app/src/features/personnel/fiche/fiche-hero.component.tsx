@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Mail } from 'lucide-react';
 import { type DirectoryEmployee } from '../data/directory-data';
+import { ServiceStatusIcon } from '../service-status-icon.component';
 import { playXboxSound } from '@egen/ui-kit/internal';
 
 interface FicheHeroProps {
@@ -53,6 +54,12 @@ export function FicheHero({ employee, onPrevEmployee, onNextEmployee }: FicheHer
             <h1 className="font-serif text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
               {employee.fullName}
             </h1>
+            {employee.outOfService ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-destructive/30 bg-destructive/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-destructive">
+                <ServiceStatusIcon state="out-of-service" className="h-3.5 w-3.5" />
+                {t('rhOutOfService')}
+              </span>
+            ) : null}
             {employee.badge ? (
               <span className="px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-foreground">
                 {employee.badge}

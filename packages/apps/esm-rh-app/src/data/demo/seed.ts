@@ -19,7 +19,8 @@ import type {
   PositionEmployment,
 } from '../../domain/hr';
 import type { Holiday, LeaveAllocation, LeaveRequest, LeaveType } from '../../domain/leave';
-import type { AttendanceRequest, Checkin, OvertimeRequest, ShiftAssignment, ShiftType } from '../../domain/attendance';
+import type { AttendanceRequest, OvertimeRequest, ShiftAssignment, ShiftType } from '../../domain/attendance';
+import type { PresenceEvent, PresenceSource } from '../../domain/presence';
 import type { JobApplication, JobOpening, JourneyTask } from '../../domain/recruitment';
 import type {
   Certification,
@@ -59,7 +60,8 @@ export interface DemoRhData {
   holidays: Holiday[];
   shiftTypes: ShiftType[];
   shiftAssignments: ShiftAssignment[];
-  checkins: Checkin[];
+  presenceSources: PresenceSource[];
+  presenceEvents: PresenceEvent[];
   openings: JobOpening[];
   applications: JobApplication[];
   journeyTasks: JourneyTask[];
@@ -93,6 +95,44 @@ export const DEMO_PERSON_MME_N = 'person-mme-n';
 export const DEMO_EMPLOYMENT_MME_N = 'employment-mme-n';
 export const DEMO_PERSON_ALI = 'person-ali-benali';
 export const DEMO_EMPLOYMENT_ALI = 'employment-ali-benali';
+
+// -- Sources de capture des événements de présence ------------------------------
+// La réception enregistre les événements en premier ; badgeuses, portail mobile
+// et kiosques alimentent le même journal. `deviceId` des pointages est rapproché
+// du `code` de la source par `presenceSourceIdForDevice`.
+const PRESENCE_SOURCES: PresenceSource[] = [
+  {
+    id: 'source-reception',
+    code: 'RECEPTION',
+    name: 'Réception',
+    kind: 'RECEPTION',
+    location: 'Accueil — guichet unique',
+    active: true,
+  },
+  {
+    id: 'source-badgeuse',
+    code: 'BADGEUSE',
+    name: 'Badgeuse principale',
+    kind: 'BADGE_READER',
+    location: 'Hall d’entrée',
+    active: true,
+  },
+  {
+    id: 'source-mobile',
+    code: 'MOBILE',
+    name: 'Portail mobile',
+    kind: 'MOBILE',
+    active: true,
+  },
+  {
+    id: 'source-kiosque',
+    code: 'KIOSQUE',
+    name: 'Kiosque self-service',
+    kind: 'KIOSK',
+    location: 'Restaurant universitaire',
+    active: true,
+  },
+];
 
 export function createSeedData(): DemoRhData {
   const univ = demoDimensionId('UNIV');
@@ -743,7 +783,7 @@ export function createSeedData(): DemoRhData {
     {
       id: 'shift-type-standard',
       code: 'STD',
-      name: 'Horaires standards',
+      name: 'Créneau standard',
       startTime: '08:30',
       endTime: '17:00',
       lateGraceMinutes: 15,
@@ -781,13 +821,51 @@ export function createSeedData(): DemoRhData {
     },
   ];
 
-  const checkins: Checkin[] = [
-    { id: 'checkin-ali-1-in', employmentId: DEMO_EMPLOYMENT_ALI, logType: 'IN', at: '2025-03-03T08:32' },
-    { id: 'checkin-ali-1-out', employmentId: DEMO_EMPLOYMENT_ALI, logType: 'OUT', at: '2025-03-03T17:05' },
-    { id: 'checkin-ali-2-in', employmentId: DEMO_EMPLOYMENT_ALI, logType: 'IN', at: '2025-03-04T09:10' },
-    { id: 'checkin-ali-2-out', employmentId: DEMO_EMPLOYMENT_ALI, logType: 'OUT', at: '2025-03-04T16:40' },
-    // Les pointages récents sont générés par buildAttendanceCheckins (bas de
-    // fichier) : couverture de tous les actifs sur les ~4 derniers mois.
+  const receptionEvents: PresenceEvent[] = [
+    {
+      id: 'presence-ali-1-in',
+      employmentId: DEMO_EMPLOYMENT_ALI,
+      kind: 'IN',
+      occurredAt: '2025-03-03T08:32',
+      recordedAt: '2025-03-03T08:32',
+      sourceId: 'source-reception',
+      status: 'CONFIRMED',
+      recordedByEmploymentId: DEMO_EMPLOYMENT_MME_N,
+      checkinId: 'checkin-ali-1-in',
+    },
+    {
+      id: 'presence-ali-1-out',
+      employmentId: DEMO_EMPLOYMENT_ALI,
+      kind: 'OUT',
+      occurredAt: '2025-03-03T17:05',
+      recordedAt: '2025-03-03T17:05',
+      sourceId: 'source-badgeuse',
+      status: 'CONFIRMED',
+      checkinId: 'checkin-ali-1-out',
+    },
+    {
+      id: 'presence-ali-2-in',
+      employmentId: DEMO_EMPLOYMENT_ALI,
+      kind: 'IN',
+      occurredAt: '2025-03-04T09:10',
+      recordedAt: '2025-03-04T09:10',
+      sourceId: 'source-mobile',
+      status: 'CONFIRMED',
+      checkinId: 'checkin-ali-2-in',
+    },
+    {
+      id: 'presence-ali-2-out',
+      employmentId: DEMO_EMPLOYMENT_ALI,
+      kind: 'OUT',
+      occurredAt: '2025-03-04T16:40',
+      recordedAt: '2025-03-04T16:40',
+      sourceId: 'source-reception',
+      status: 'CONFIRMED',
+      recordedByEmploymentId: DEMO_EMPLOYMENT_MME_N,
+      checkinId: 'checkin-ali-2-out',
+    },
+    // Les événements récents sont générés par buildAttendancePresenceEvents
+    // (bas de fichier) : couverture de tous les actifs sur les ~4 derniers mois.
   ];
 
   const openings: JobOpening[] = [
@@ -1856,7 +1934,7 @@ export function createSeedData(): DemoRhData {
   const holidayDates = new Set(holidays.map((holiday) => holiday.date));
   const generatedHolidays = buildSundayHolidays(attendanceFrom, attendanceTo);
   for (const holiday of generatedHolidays) holidayDates.add(holiday.date);
-  const generatedCheckins = buildAttendanceCheckins({
+  const generatedPresenceEvents = buildAttendancePresenceEvents({
     employments: [...employments, ...extraEmployments],
     shiftAssignments: [...shiftAssignments, ...extraShiftAssignments],
     shiftTypes,
@@ -1881,7 +1959,8 @@ export function createSeedData(): DemoRhData {
     holidays: [...holidays, ...generatedHolidays],
     shiftTypes,
     shiftAssignments: [...shiftAssignments, ...extraShiftAssignments],
-    checkins: [...checkins, ...generatedCheckins],
+    presenceSources: PRESENCE_SOURCES,
+    presenceEvents: [...receptionEvents, ...generatedPresenceEvents],
     openings,
     applications,
     journeyTasks,
@@ -1965,15 +2044,19 @@ interface AttendanceSeedInput {
 }
 
 /**
- * Génère les pointages IN/OUT d'une fenêtre `[from, to]` (aujourd'hui inclus,
- * jamais au-delà) pour chaque emploi actif ayant un horaire actif.
+ * Génère les événements de présence IN/OUT d'une fenêtre `[from, to]`
+ * (aujourd'hui inclus, jamais au-delà) pour chaque emploi actif ayant un
+ * horaire actif — les pointages en sont la projection consolidée.
  * Répartition visée : ~6 % d'absences, ~11 % de demi-journées parmi les
  * présents, horaires d'entrée/sortie légèrement variables avec retards et
  * sorties anticipées occasionnels.
  */
-function buildAttendanceCheckins(input: AttendanceSeedInput): Checkin[] {
-  const checkins: Checkin[] = [];
+function buildAttendancePresenceEvents(input: AttendanceSeedInput): PresenceEvent[] {
+  const events: PresenceEvent[] = [];
   const shiftById = new Map(input.shiftTypes.map((shift) => [shift.id, shift]));
+  // Sources de capture : la réception enregistre en premier, la badgeuse et
+  // le portail mobile alimentent le même journal d'événements.
+  const EVENT_SOURCES = ['source-reception', 'source-badgeuse', 'source-mobile'];
 
   for (const employment of input.employments) {
     if (employment.status !== 'ACTIVE') continue;
@@ -1999,39 +2082,65 @@ function buildAttendanceCheckins(input: AttendanceSeedInput): Checkin[] {
       if (endMin <= startMin) continue; // poste de nuit : non couvert par le générateur
 
       const rand = seededRandom(`${employment.id}|${date}`);
-      if (rand() < 0.06) continue; // absence : aucun pointage
+      if (rand() < 0.06) continue; // absence : aucun événement
 
       const halfDay = rand() < 0.12;
       // Journée non clôturée : aujourd'hui, la majorité est encore au travail
       // (IN sans OUT — la journée « tourne ») ; les jours passés, ~4 % ont
       // oublié de pointer la sortie (alerte « journée non clôturée »).
       const stillOpen = !halfDay && (date === input.to ? rand() >= 0.3 : rand() < 0.04);
-      const inMin = halfDay
-        ? startMin - Math.floor(rand() * 9)
-        : startMin - Math.floor(rand() * 11) + (rand() < 0.14 ? 20 + Math.floor(rand() * 26) : 0);
-      const outMin = halfDay
-        ? startMin + 150 + Math.floor(rand() * 51)
-        : endMin - Math.floor(rand() * 13) - (rand() < 0.12 ? 20 + Math.floor(rand() * 31) : 0);
-      if (!stillOpen && outMin <= inMin + 30) continue; // garde-fou : journée incohérente
+      // Journée en deux temps : une sortie puis un retour dans la même journée
+      // (course, rendez-vous…) — pointages IN/OUT appariés en plusieurs plages.
+      const splitDay = !halfDay && !stillOpen && rand() < 0.12;
 
-      const inAt = `${date}T${wallTimeOf(Math.max(0, inMin))}`;
-      checkins.push({
-        id: `checkin-gen-${employment.id}-${date}-in`,
-        employmentId: employment.id,
-        logType: 'IN',
-        at: inAt,
-      });
-      if (!stillOpen) {
-        checkins.push({
-          id: `checkin-gen-${employment.id}-${date}-out`,
-          employmentId: employment.id,
-          logType: 'OUT',
-          at: `${date}T${wallTimeOf(outMin)}`,
+      // Plages [IN, OUT] de la journée ; `outMin` absent = journée encore ouverte.
+      const ranges: Array<{ inMin: number; outMin?: number }> = [];
+      if (halfDay) {
+        ranges.push({
+          inMin: startMin - Math.floor(rand() * 9),
+          outMin: startMin + 150 + Math.floor(rand() * 51),
         });
+      } else if (splitDay) {
+        ranges.push(
+          {
+            inMin: startMin - Math.floor(rand() * 11) + (rand() < 0.14 ? 20 + Math.floor(rand() * 26) : 0),
+            outMin: startMin + 240 + Math.floor(rand() * 30),
+          },
+          {
+            inMin: startMin + 330 + Math.floor(rand() * 40),
+            outMin: endMin - Math.floor(rand() * 13) - (rand() < 0.12 ? 20 + Math.floor(rand() * 31) : 0),
+          },
+        );
+      } else {
+        const inMin = startMin - Math.floor(rand() * 11) + (rand() < 0.14 ? 20 + Math.floor(rand() * 26) : 0);
+        const outMin = endMin - Math.floor(rand() * 13) - (rand() < 0.12 ? 20 + Math.floor(rand() * 31) : 0);
+        if (!stillOpen && outMin <= inMin + 30) continue; // garde-fou : journée incohérente
+        ranges.push({ inMin, ...(stillOpen ? {} : { outMin }) });
       }
+
+      const pushEvent = (kind: 'IN' | 'OUT', at: string, tag: string) => {
+        const sourceId = EVENT_SOURCES[Math.floor(rand() * EVENT_SOURCES.length)];
+        events.push({
+          id: `presence-gen-${employment.id}-${date}-${tag}`,
+          employmentId: employment.id,
+          kind,
+          occurredAt: at,
+          recordedAt: at,
+          sourceId,
+          status: 'CONFIRMED',
+          recordedByEmploymentId: sourceId === 'source-reception' ? DEMO_EMPLOYMENT_MME_N : undefined,
+          checkinId: `checkin-gen-${employment.id}-${date}-${tag}`,
+        });
+      };
+      ranges.forEach((range, rangeIndex) => {
+        pushEvent('IN', `${date}T${wallTimeOf(Math.max(0, range.inMin))}`, `in${rangeIndex}`);
+        if (range.outMin !== undefined && range.outMin > range.inMin + 30) {
+          pushEvent('OUT', `${date}T${wallTimeOf(range.outMin)}`, `out${rangeIndex}`);
+        }
+      });
     }
   }
-  return checkins;
+  return events;
 }
 
 /** Couvre chaque dimanche de la fenêtre comme jour férié (« Dimanche »). */

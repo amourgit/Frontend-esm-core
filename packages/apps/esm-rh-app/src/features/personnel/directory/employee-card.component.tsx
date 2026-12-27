@@ -1,8 +1,10 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Phone, Mail, MapPin, QrCode, PhoneCall, ExternalLink } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { type DirectoryEmployee, getEmployeeUuid } from '../data/directory-data';
+import { ServiceStatusIcon } from '../service-status-icon.component';
 import { playXboxSound } from '@egen/ui-kit/internal';
 
 interface EmployeeCardProps {
@@ -14,6 +16,7 @@ interface EmployeeCardProps {
 
 export const EmployeeCard: React.FC<EmployeeCardProps> = ({ employee, onSelect, onOpenQr, onShowNotification }) => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const getStatusColor = () => {
     switch (employee.status) {
       case 'available':
@@ -48,10 +51,23 @@ export const EmployeeCard: React.FC<EmployeeCardProps> = ({ employee, onSelect, 
         playXboxSound('select');
         onSelect(employee);
       }}
-      className="group relative flex h-full flex-col justify-between bg-transparent text-muted-foreground transition-colors duration-200 cursor-pointer p-4 hover:bg-muted/40"
+      className={`group relative flex h-full flex-col justify-between overflow-hidden transition-colors duration-200 cursor-pointer p-4 ${
+        employee.outOfService
+          ? 'border border-destructive/25 bg-destructive/15 hover:bg-destructive/20'
+          : 'bg-transparent hover:bg-muted/40'
+      } text-muted-foreground`}
     >
+      {/* Filigrane « hors service » : grande archive entièrement visible en
+          arrière-plan — la carte prend la couleur d'erreur du thème diluée. */}
+      {employee.outOfService ? (
+        <ServiceStatusIcon
+          state="out-of-service"
+          className="pointer-events-none absolute left-1/2 top-1/2 h-[62%] w-auto -translate-x-1/2 -translate-y-1/2 text-destructive/50"
+        />
+      ) : null}
+
       {/* Ligne Haute : Bouton QR Code vCard à gauche + Badge Spécial à droite */}
-      <div className="flex items-start justify-between w-full mb-2">
+      <div className="relative flex items-start justify-between w-full mb-2">
         <button
           type="button"
           onClick={(e) => {
@@ -66,7 +82,13 @@ export const EmployeeCard: React.FC<EmployeeCardProps> = ({ employee, onSelect, 
         </button>
 
         {/* Badge distinction (MVP, Admin, Business Lead, etc.) */}
-        <div className="flex items-center gap-1.5">
+        <div className="relative z-10 flex items-center gap-1.5">
+          {employee.outOfService ? (
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold rounded-full uppercase tracking-wider bg-destructive/15 text-destructive border border-destructive/30">
+              <ServiceStatusIcon state="out-of-service" className="w-3 h-3" />
+              {t('rhOutOfService')}
+            </span>
+          ) : null}
           {employee.badge && (
             <span
               className={`px-2 py-0.5 text-[10px] font-bold rounded-full uppercase tracking-wider ${
@@ -86,7 +108,7 @@ export const EmployeeCard: React.FC<EmployeeCardProps> = ({ employee, onSelect, 
       </div>
 
       {/* Centre : Avatar rond avec indicateur d'état + Nom + Titre */}
-      <div className="flex flex-col items-center text-center mb-3">
+      <div className="relative flex flex-col items-center text-center mb-3">
         <div className="relative mb-2.5">
           <img
             src={employee.avatar}
@@ -108,7 +130,7 @@ export const EmployeeCard: React.FC<EmployeeCardProps> = ({ employee, onSelect, 
       </div>
 
       {/* Informations de contact détaillées (Poste fixe, Dimension, Mobile, Email) */}
-      <div className="w-full space-y-1.5 text-xs text-muted-foreground mb-3 pt-2 border-t border-current/15">
+      <div className="relative w-full space-y-1.5 text-xs text-muted-foreground mb-3 pt-2 border-t border-current/15">
         {/* Poste interne fixe */}
         <div className="flex items-center justify-center gap-1.5 text-[11px]">
           <Phone className="w-3 h-3 text-muted-foreground shrink-0" />
@@ -135,7 +157,7 @@ export const EmployeeCard: React.FC<EmployeeCardProps> = ({ employee, onSelect, 
       </div>
 
       {/* Barre d'action basse : Outlook, Teams, Appel direct, Fiche */}
-      <div className="flex items-center justify-center gap-2 pt-2 border-t border-current/15">
+      <div className="relative flex items-center justify-center gap-2 pt-2 border-t border-current/15">
         {/* Bouton Outlook */}
         <button
           type="button"

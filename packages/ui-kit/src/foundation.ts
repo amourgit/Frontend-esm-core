@@ -36,6 +36,7 @@ export * from './registry/new-york-v4/overlays/dialogs';
 export * from './registry/new-york-v4/forms/selections';
 export * from './registry/new-york-v4/media/carousel';
 export * from './registry/new-york-v4/media/user-avatars';
+export * from './registry/new-york-v4/media/sphere-image-grid';
 export * from './registry/new-york-v4/sections';
 export * from './registry/new-york-v4/data/radial-orbital-timeline';
 export * from './registry/new-york-v4/data/sites';

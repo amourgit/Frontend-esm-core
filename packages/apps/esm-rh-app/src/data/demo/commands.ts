@@ -1,11 +1,30 @@
-import { acceptsAssignment, applyScheduled, canDecideApproval, capacityOf, emptyProfile, LIFECYCLE_NEXT, revise, sectionErrors, type PosteLifecycle, type PosteProfile, type SectionRecord } from '../../domain/poste/profile';
+import {
+  acceptsAssignment,
+  applyScheduled,
+  canDecideApproval,
+  capacityOf,
+  emptyProfile,
+  LIFECYCLE_NEXT,
+  revise,
+  sectionErrors,
+  type PosteLifecycle,
+  type PosteProfile,
+  type SectionRecord,
+} from '../../domain/poste/profile';
 import { POSTE_SECTIONS } from '../../domain/poste/schema';
 import type { Successor } from '../../domain/succession';
 import type { TrainingCourse, TrainingEnrollment } from '../../domain/training';
 import { tasksFromTemplate, type JourneyTemplate } from '../../domain/journey-templates';
 import { defaultReferences, type ReferenceItem, type ReferenceList } from '../../domain/references';
 import { DEFAULT_CONTRACT_TYPES, pendingProbationEnd, type ContractTypeDef } from '../../domain/contract-types';
-import { openStep, advanceStep, buildRequestSteps, selectCircuit, type ApprovalCircuit, type ApprovalScope } from '../../domain/workflow';
+import {
+  openStep,
+  advanceStep,
+  buildRequestSteps,
+  selectCircuit,
+  type ApprovalCircuit,
+  type ApprovalScope,
+} from '../../domain/workflow';
 import {
   addDays,
   addMonths,
@@ -63,6 +82,13 @@ import {
   type ShiftType,
 } from '../../domain/attendance';
 import {
+  buildPresenceEvent,
+  cancelPresenceEvent as cancelPresenceEventEntries,
+  presenceCheckins,
+  presenceSourceIdForDevice,
+  type PresenceEvent,
+} from '../../domain/presence';
+import {
   APPLICATION_STAGES,
   assertEmploymentExists,
   assertPersonExists,
@@ -107,6 +133,7 @@ import type {
   AssignShiftInput,
   CancelLeaveRequestInput,
   CheckinInput,
+  CancelPresenceEventInput,
   CloseAssignmentInput,
   ClosePositionInput,
   CreateEmploymentInput,
@@ -125,6 +152,7 @@ import type {
   DecideOvertimeRequestInput,
   CreateJourneyTaskInput,
   CreateOpeningInput,
+  RecordPresenceEventInput,
   HireApplicationInput,
   UpdateJourneyTaskInput,
   UpdateOpeningInput,
@@ -314,16 +342,21 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
 
   const addTasks = (template: JourneyTemplate, employmentId: string, date: DateOnly): number => {
     const data = state();
-    const tasks = tasksFromTemplate(template, employmentId, date, data.journeyTasks, (id) =>
-      resolveLeaveApprover(id, {
-        assignments: data.assignments,
-        positions: data.positions,
-        employments: data.employments,
-        persons: data.persons,
-        mandates: data.mandates,
-        snapshot,
-        at: date,
-      }).approverEmploymentId,
+    const tasks = tasksFromTemplate(
+      template,
+      employmentId,
+      date,
+      data.journeyTasks,
+      (id) =>
+        resolveLeaveApprover(id, {
+          assignments: data.assignments,
+          positions: data.positions,
+          employments: data.employments,
+          persons: data.persons,
+          mandates: data.mandates,
+          snapshot,
+          at: date,
+        }).approverEmploymentId,
     );
     data.journeyTasks.push(...tasks.map((task) => ({ ...task, id: nextId('journey-task') })));
     return tasks.length;
@@ -351,11 +384,18 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
   };
 
   /** Affectation portant le congé, seulement pour les types qui la suivent. */
-  const leaveAssignment = (employmentId: string, leaveTypeId: string, at: DateOnly, chosen?: string): string | undefined => {
+  const leaveAssignment = (
+    employmentId: string,
+    leaveTypeId: string,
+    at: DateOnly,
+    chosen?: string,
+  ): string | undefined => {
     const data = state();
     if (data.leaveTypes.find((item) => item.id === leaveTypeId)?.scope !== 'ASSIGNMENT') return undefined;
     const current = data.assignments.filter((a) => a.employmentId === employmentId && isAssignmentInEffectAt(a, at));
-    const found = chosen ? current.find((a) => a.id === chosen) : (current.find((a) => a.kind === 'primary') ?? current[0]);
+    const found = chosen
+      ? current.find((a) => a.id === chosen)
+      : (current.find((a) => a.kind === 'primary') ?? current[0]);
     if (!found) throw conflict('Aucune affectation en cours ne correspond à ce congé');
     return found.id;
   };
@@ -407,17 +447,32 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       throw notFound('Emploi', input.employmentId);
     }
     const at = input.at ?? nowTimestamp();
+    // Les pointages sont une projection des événements : on valide l'alternance
+    // IN/OUT sur la projection, puis on journalise l'événement consolidé.
+    const eventId = nextId('presence-event');
+    const checkinId = `checkin-${eventId}`;
     const { checkin } = applyCheckin(
-      data.checkins,
+      presenceCheckins(data.presenceEvents, data.presenceSources),
       {
         employmentId: input.employmentId,
         logType,
         at,
         deviceId: input.deviceId,
       },
-      nextId('checkin'),
+      checkinId,
     );
-    data.checkins.push(checkin);
+    const sourceId = presenceSourceIdForDevice(data.presenceSources, input.deviceId);
+    data.presenceEvents.push({
+      id: eventId,
+      employmentId: input.employmentId,
+      kind: logType,
+      occurredAt: at,
+      recordedAt: nowTimestamp(),
+      sourceId,
+      status: 'CONFIRMED',
+      checkinId,
+    });
+    audit('presence.checkin', 'checkin', checkin.id, `Pointage ${logType} consolidé (${sourceId})`);
     replace();
     return checkin;
   };
@@ -470,6 +525,11 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       if (input.hireDate !== undefined) person.hireDate = input.hireDate ?? undefined;
       if (input.gender !== undefined) person.gender = input.gender ?? undefined;
       if (!person.firstName || !person.lastName) throw validation('firstName et lastName sont obligatoires');
+      // `fullName` est un dénormalisé d'affichage : sans saisie explicite, il
+      // suit firstName/lastName pour ne pas afficher un nom périmé.
+      if (input.fullName === undefined && (input.firstName !== undefined || input.lastName !== undefined)) {
+        person.fullName = `${person.firstName} ${person.lastName}`.trim() || undefined;
+      }
       audit('person.update', 'person', person.id, `Mise à jour de ${person.firstName} ${person.lastName}`);
       replace();
       return person;
@@ -504,6 +564,9 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         positionTitle: input.positionTitle,
       };
       data.employments.push(employment);
+      // Un nouvel emploi actif réactive la personne (réembauche après LEFT).
+      const hiredPerson = data.persons.find((person) => person.id === input.personId);
+      if (hiredPerson && hiredPerson.status !== 'ACTIVE') hiredPerson.status = 'ACTIVE';
       accrueStatutoryLeave(data, employment);
       applyAutomatic('ONBOARDING', employment.id, employment.startDate);
       audit(
@@ -605,6 +668,39 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         }
       }
       employment.status = status;
+
+      // Fin de contrat : les liens ouverts sont clôturés à la date de fin —
+      // sinon l'affectation reste « en vigueur » sans borne, le poste occupé
+      // et la personne ACTIVE alors qu'elle est partie.
+      if (status === 'TERMINATED' && employment.endDate) {
+        const end = employment.endDate;
+        const closeLinks = <
+          T extends { employmentId: string; startDate: DateOnly; endDate: DateOnly | null; status: string },
+        >(
+          links: T[],
+        ) => {
+          for (const link of links) {
+            if (link.employmentId !== employment.id) continue;
+            if (link.status === 'CANCELLED' || link.status === 'ENDED') continue;
+            if (compareDateOnly(link.startDate, end) > 0) {
+              link.status = 'CANCELLED';
+              continue;
+            }
+            if (!link.endDate || compareDateOnly(link.endDate, end) > 0) link.endDate = end;
+            link.status = 'ENDED';
+          }
+        };
+        closeLinks(data.assignments);
+        closeLinks(data.mandates);
+        closeLinks(data.shiftAssignments);
+
+        const person = data.persons.find((item) => item.id === employment.personId);
+        const stillEmployed = data.employments.some(
+          (item) => item.personId === employment.personId && item.id !== employment.id && item.status !== 'TERMINATED',
+        );
+        if (person && !stillEmployed) person.status = 'LEFT';
+      }
+
       applyAutomatic('OFFBOARDING', employment.id, employment.endDate ?? todayDateOnly());
       audit(
         'employment.end',
@@ -884,7 +980,8 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       const assigned = data.positions.find((item) => item.id === input.positionId);
       const elsewhere = Boolean(input.dimensionId && assigned && input.dimensionId !== assigned.dimensionId);
       if (elsewhere) {
-        const rule = data.posteProfiles?.find((p) => p.positionId === input.positionId)?.sections.occupancy?.[0]?.outsideDimension;
+        const rule = data.posteProfiles?.find((p) => p.positionId === input.positionId)?.sections.occupancy?.[0]
+          ?.outsideDimension;
         if (rule === 'FORBIDDEN') throw conflict('Ce poste ne s’exerce que dans sa Dimension de référence');
         if (rule === 'APPROVAL' && !input.derogation?.trim()) {
           throw validation('La référence de la décision est requise pour exercer hors de la Dimension du poste');
@@ -1252,11 +1349,15 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
 
     async updateJourneyTemplate(template: JourneyTemplate): Promise<JourneyTemplate> {
       assertRequired(template.name, 'name');
-      if (template.tasks.length === 0 || template.tasks.some((t) => !t.title.trim() || !Number.isInteger(t.offsetDays))) {
+      if (
+        template.tasks.length === 0 ||
+        template.tasks.some((t) => !t.title.trim() || !Number.isInteger(t.offsetDays))
+      ) {
         throw validation('Chaque tâche a un titre et un nombre entier de jours');
       }
       const data = state();
-      if (!data.journeyTemplates?.some((item) => item.id === template.id)) throw notFound('Modèle de parcours', template.id);
+      if (!data.journeyTemplates?.some((item) => item.id === template.id))
+        throw notFound('Modèle de parcours', template.id);
       data.journeyTemplates = data.journeyTemplates.map((item) => (item.id === template.id ? { ...template } : item));
       audit('journey-template.update', 'journey-template', template.id, `Modèle de parcours ${template.name}`);
       replace();
@@ -1328,10 +1429,15 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
     async enrollTraining(input: Omit<TrainingEnrollment, 'id' | 'status'>): Promise<TrainingEnrollment> {
       assertDateOnly(input.date, 'date');
       const data = state();
-      if (!data.trainingCourses?.some((item) => item.id === input.courseId)) throw notFound('Formation', input.courseId);
+      if (!data.trainingCourses?.some((item) => item.id === input.courseId))
+        throw notFound('Formation', input.courseId);
       if (!data.persons.some((item) => item.id === input.personId)) throw notFound('Personne', input.personId);
       const enrollments = data.trainingEnrollments ?? [];
-      if (enrollments.some((e) => e.courseId === input.courseId && e.personId === input.personId && e.status === 'PLANNED')) {
+      if (
+        enrollments.some(
+          (e) => e.courseId === input.courseId && e.personId === input.personId && e.status === 'PLANNED',
+        )
+      ) {
         throw conflict('Cette personne est déjà inscrite à cette formation');
       }
       const enrollment = { ...input, id: nextId('training'), status: 'PLANNED' as const };
@@ -1357,7 +1463,8 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
     /** Ajoute un successeur ou met à jour sa disponibilité. */
     async saveSuccessor(successor: Successor): Promise<void> {
       const data = state();
-      if (!data.positions.some((item) => item.id === successor.positionId)) throw notFound('Poste', successor.positionId);
+      if (!data.positions.some((item) => item.id === successor.positionId))
+        throw notFound('Poste', successor.positionId);
       if (!data.persons.some((item) => item.id === successor.personId)) throw notFound('Personne', successor.personId);
       data.successors = [
         ...(data.successors ?? []).filter(
@@ -1382,7 +1489,13 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       return profileOf(positionId);
     },
 
-    async savePosteSection(input: { positionId: string; sectionId: string; records: SectionRecord[]; note: string; effectiveOn?: DateOnly }): Promise<PosteProfile> {
+    async savePosteSection(input: {
+      positionId: string;
+      sectionId: string;
+      records: SectionRecord[];
+      note: string;
+      effectiveOn?: DateOnly;
+    }): Promise<PosteProfile> {
       const section = POSTE_SECTIONS.find((item) => item.id === input.sectionId);
       if (!section) throw notFound('Bloc de fiche', input.sectionId);
       const errors = sectionErrors(section, input.records);
@@ -1392,7 +1505,12 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       if (profile.lifecycle === 'IN_REVIEW') throw conflict('La fiche est verrouillée pendant sa validation');
       if (input.effectiveOn && input.effectiveOn > todayDateOnly()) {
         assertDateOnly(input.effectiveOn, 'effectiveOn');
-        const change = { section: section.id, records: input.records, effectiveOn: input.effectiveOn, note: input.note };
+        const change = {
+          section: section.id,
+          records: input.records,
+          effectiveOn: input.effectiveOn,
+          note: input.note,
+        };
         return storeProfile({ ...profile, scheduled: [...(profile.scheduled ?? []), change] }, 'poste.scheduled');
       }
       const next = revise(
@@ -1403,7 +1521,12 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       return storeProfile(next, 'poste.section');
     },
 
-    async setPosteLifecycle(input: { positionId: string; lifecycle: PosteLifecycle; note: string; actorEmploymentId?: string }): Promise<PosteProfile> {
+    async setPosteLifecycle(input: {
+      positionId: string;
+      lifecycle: PosteLifecycle;
+      note: string;
+      actorEmploymentId?: string;
+    }): Promise<PosteProfile> {
       const profile = profileOf(input.positionId);
       if (!LIFECYCLE_NEXT[profile.lifecycle].includes(input.lifecycle)) {
         throw conflict('Ce changement d’état n’est pas permis');
@@ -1422,7 +1545,11 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         if (input.lifecycle === 'APPROVED') {
           const pending = { ...approval, steps: [...approval.steps] };
           if (advanceStep(pending, todayDateOnly())) {
-            const step = revise(profile, { section: 'lifecycle', note: `STEP — ${input.note}`, date: todayDateOnly() }, {});
+            const step = revise(
+              profile,
+              { section: 'lifecycle', note: `STEP — ${input.note}`, date: todayDateOnly() },
+              {},
+            );
             return storeProfile({ ...step, approval: pending }, 'poste.step');
           }
         }
@@ -1436,7 +1563,11 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       return storeProfile({ ...next, approval }, 'poste.lifecycle');
     },
 
-    async cancelPosteScheduled(input: { positionId: string; section: string; effectiveOn: DateOnly }): Promise<PosteProfile> {
+    async cancelPosteScheduled(input: {
+      positionId: string;
+      section: string;
+      effectiveOn: DateOnly;
+    }): Promise<PosteProfile> {
       const profile = profileOf(input.positionId);
       const scheduled = profile.scheduled ?? [];
       const kept = scheduled.filter((c) => c.section !== input.section || c.effectiveOn !== input.effectiveOn);
@@ -1459,7 +1590,8 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       assertRequired(input.code, 'code');
       assertRequired(input.label, 'label');
       if (input.maxMonths !== undefined && !(input.maxMonths > 0)) throw validation('maxMonths doit être positif');
-      if (input.probationMonths !== undefined && !(input.probationMonths > 0)) throw validation('probationMonths doit être positif');
+      if (input.probationMonths !== undefined && !(input.probationMonths > 0))
+        throw validation('probationMonths doit être positif');
       const saved = { ...input, code: input.code.trim().toUpperCase(), label: input.label.trim() };
       const data = state();
       data.contractTypes = [...contractTypes().filter((item) => item.code !== saved.code), saved];
@@ -1605,7 +1737,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       }
       const data = state();
       if (data.shiftTypes.some((item) => item.code === input.code.trim())) {
-        throw conflict(`Un type d’horaire existe déjà avec le code ${input.code.trim()}`);
+        throw conflict(`Un créneau horaire existe déjà avec le code ${input.code.trim()}`);
       }
       const shiftType: ShiftType = {
         id: nextId('shift-type'),
@@ -1622,7 +1754,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         'shift-type.create',
         'shift-type',
         shiftType.id,
-        `Création de l’horaire ${shiftType.code} (${shiftType.name})`,
+        `Création du créneau ${shiftType.code} (${shiftType.name})`,
       );
       replace();
       return shiftType;
@@ -1631,11 +1763,11 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
     async updateShiftType(input: UpdateShiftTypeInput): Promise<ShiftType> {
       const data = state();
       const shiftType = data.shiftTypes.find((item) => item.id === input.shiftTypeId);
-      if (!shiftType) throw notFound('Type d’horaire', input.shiftTypeId);
+      if (!shiftType) throw notFound('Créneau horaire', input.shiftTypeId);
       if (input.code !== undefined) {
         assertRequired(input.code, 'code');
         if (data.shiftTypes.some((item) => item.id !== shiftType.id && item.code === input.code!.trim())) {
-          throw conflict(`Un type d’horaire existe déjà avec le code ${input.code.trim()}`);
+          throw conflict(`Un créneau horaire existe déjà avec le code ${input.code.trim()}`);
         }
         shiftType.code = input.code.trim();
       }
@@ -1654,7 +1786,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       if (input.lateGraceMinutes !== undefined) shiftType.lateGraceMinutes = input.lateGraceMinutes;
       if (input.earlyGraceMinutes !== undefined) shiftType.earlyGraceMinutes = input.earlyGraceMinutes;
       if (input.active !== undefined) shiftType.active = input.active;
-      audit('shift-type.update', 'shift-type', shiftType.id, `Mise à jour de l’horaire ${shiftType.code}`);
+      audit('shift-type.update', 'shift-type', shiftType.id, `Mise à jour du créneau ${shiftType.code}`);
       replace();
       return shiftType;
     },
@@ -1668,7 +1800,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         throw notFound('Emploi', input.employmentId);
       }
       if (!data.shiftTypes.some((item) => item.id === input.shiftTypeId && item.active)) {
-        throw notFound('Type d’horaire', input.shiftTypeId);
+        throw notFound('Créneau horaire', input.shiftTypeId);
       }
       const overlapping = data.shiftAssignments.some(
         (item) =>
@@ -1719,6 +1851,49 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
 
     async checkOut(input: CheckinInput): Promise<Checkin> {
       return recordCheckin(input, 'OUT');
+    },
+
+    async recordPresenceEvent(input: RecordPresenceEventInput): Promise<PresenceEvent> {
+      assertRequired(input.employmentId, 'employmentId');
+      assertRequired(input.occurredAt, 'occurredAt');
+      assertRequired(input.sourceId, 'sourceId');
+      const data = state();
+      if (!data.employments.some((item) => item.id === input.employmentId)) {
+        throw notFound('Emploi', input.employmentId);
+      }
+      const source = data.presenceSources.find((item) => item.id === input.sourceId && item.active);
+      if (!source) throw notFound('Source de présence', input.sourceId);
+      if (input.recordedByEmploymentId && !data.employments.some((item) => item.id === input.recordedByEmploymentId)) {
+        throw notFound('Emploi déclarant', input.recordedByEmploymentId);
+      }
+      const event = buildPresenceEvent(
+        {
+          employmentId: input.employmentId,
+          kind: input.kind,
+          occurredAt: input.occurredAt,
+          recordedAt: nowTimestamp(),
+          sourceId: input.sourceId,
+          status: 'RECORDED',
+          recordedByEmploymentId: input.recordedByEmploymentId,
+          note: input.note,
+        },
+        nextId('presence-event'),
+      );
+      data.presenceEvents.push(event);
+      audit('presence.record', 'presence-event', event.id, `Événement ${event.kind} enregistré via ${source.name}`);
+      replace();
+      return event;
+    },
+
+    async cancelPresenceEvent(input: CancelPresenceEventInput): Promise<PresenceEvent> {
+      const data = state();
+      const before = data.presenceEvents.find((item) => item.id === input.eventId);
+      if (!before) throw notFound('Événement de présence', input.eventId);
+      data.presenceEvents = cancelPresenceEventEntries(data.presenceEvents, input.eventId, input.note);
+      const event = data.presenceEvents.find((item) => item.id === input.eventId);
+      audit('presence.cancel', 'presence-event', input.eventId, `Annulation : ${input.note}`);
+      replace();
+      return event as PresenceEvent;
     },
 
     async requestAttendance(input: CreateAttendanceRequestInput): Promise<AttendanceRequest> {
@@ -2053,6 +2228,8 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       };
       requireContractType(employment.contractType);
       data.employments.push(employment);
+      // Un nouvel emploi actif réactive la personne (réembauche après LEFT).
+      if (person.status !== 'ACTIVE') person.status = 'ACTIVE';
       accrueStatutoryLeave(data, employment);
       applyAutomatic('ONBOARDING', employment.id, employment.startDate);
       application.stage = 'HIRED';
@@ -2555,7 +2732,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
           contractType: employment.contractType,
           weeklyHours: employment.weeklyHours != null ? String(employment.weeklyHours) : undefined,
           positionTitle: employment.positionTitle,
-          managerEmploymentId: undefined,
+          managerEmploymentId: employment.managerEmploymentId,
           other: undefined,
         }[input.field];
 
@@ -2581,6 +2758,11 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         employment.weeklyHours = hours;
       } else if (input.field === 'positionTitle') {
         employment.positionTitle = newValue;
+      } else if (input.field === 'managerEmploymentId') {
+        if (newValue && !data.employments.some((item) => item.id === newValue)) {
+          throw notFound('Emploi manager', newValue);
+        }
+        employment.managerEmploymentId = newValue || undefined;
       }
 
       audit(

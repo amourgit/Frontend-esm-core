@@ -56,6 +56,7 @@ export default function FichePage() {
       records={records}
       onPrevEmployee={previous ? () => goTo(previous.id) : undefined}
       onNextEmployee={following ? () => goTo(following.id) : undefined}
+      onSelectEmployee={goTo}
     />
   );
 }

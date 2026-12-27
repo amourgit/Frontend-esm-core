@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ChevronDown } from 'lucide-react';
 import { RandomLetterSwap } from '../ui/random-letter-swap';
@@ -202,6 +202,25 @@ export function DropdownNavigation({ navItems }: Props) {
     }, 180);
   };
 
+  // Bascule verticale : si le menu déborde sous le bord bas du viewport, on
+  // l'ouvre au-dessus du déclencheur ; s'il est plus grand que l'écran, on le
+  // plaque en haut avec hauteur plafonnée (scroll interne).
+  useLayoutEffect(() => {
+    if (!openMenu || !menuCoords) return;
+    const el = dropdownRef.current;
+    const trigger = buttonRefs.current[openMenu];
+    if (!el || !trigger) return;
+    const margin = 16;
+    const rect = el.getBoundingClientRect();
+    if (rect.bottom <= window.innerHeight - margin) return;
+    const triggerRect = trigger.getBoundingClientRect();
+    const aboveTop = triggerRect.top - rect.height - 4;
+    const nextTop = aboveTop >= margin ? aboveTop : Math.max(margin, window.innerHeight - rect.height - margin);
+    if (Math.abs(nextTop - menuCoords.top) > 1) {
+      setMenuCoords((current) => (current ? { ...current, top: nextTop } : current));
+    }
+  }, [openMenu, menuCoords]);
+
   // Outside click listener to dismiss dropdown
   useEffect(() => {
     const handlePointerDownOutside = (e: MouseEvent) => {
@@ -326,6 +345,8 @@ export function DropdownNavigation({ navItems }: Props) {
               position: 'fixed',
               top: `${menuCoords.top}px`,
               left: `${menuCoords.left}px`,
+              maxHeight: 'calc(100vh - 32px)',
+              overflowY: 'auto',
             }}
             onMouseEnter={handleMenuMouseEnter}
             onMouseLeave={handleMenuMouseLeave}

@@ -41,6 +41,15 @@ import {
   type ShiftAssignment,
   type ShiftType,
 } from '../../domain/attendance';
+import {
+  comparePresenceEvents,
+  presenceCheckins,
+  type PresenceEvent,
+  type PresenceEventKind,
+  type PresenceEventStatus,
+  type PresenceSource,
+  type PresenceSourceKind,
+} from '../../domain/presence';
 import type {
   ApplicationStage,
   JobApplication,
@@ -98,6 +107,8 @@ import type {
   PositionListItem,
   PositionQuery,
   PositionRepository,
+  PresenceEventRepository,
+  PresenceSourceRepository,
   RhRepositories,
   ShiftAssignmentRepository,
   ShiftTypeRepository,
@@ -545,7 +556,7 @@ export function createDemoRepositories(store: DemoRhStore, latencyMs = 0, access
     async get(id: string) {
       await delay();
       const shiftType = state().shiftTypes.find((item) => item.id === id);
-      if (!shiftType) throw notFound('Type d’horaire', id);
+      if (!shiftType) throw notFound('Créneau horaire', id);
       return shiftType;
     },
   };
@@ -577,7 +588,9 @@ export function createDemoRepositories(store: DemoRhStore, latencyMs = 0, access
   const checkins: CheckinRepository = {
     async list(query = {}) {
       await delay();
-      const items = state().checkins.filter((checkin) => {
+      // Les pointages sont une projection des événements de présence
+      // consolidés — jamais stockés à part.
+      const items = presenceCheckins(state().presenceEvents, state().presenceSources).filter((checkin) => {
         if (query.employmentId && checkin.employmentId !== query.employmentId) return false;
         if (query.from && checkin.at < query.from) return false;
         if (query.to && checkin.at > query.to) return false;
@@ -587,7 +600,65 @@ export function createDemoRepositories(store: DemoRhStore, latencyMs = 0, access
     },
     async listByEmployment(employmentId: string) {
       await delay();
-      return state().checkins.filter((checkin) => checkin.employmentId === employmentId);
+      return presenceCheckins(state().presenceEvents, state().presenceSources).filter(
+        (checkin) => checkin.employmentId === employmentId,
+      );
+    },
+  };
+
+  const presenceSources: PresenceSourceRepository = {
+    async list(query = {}) {
+      await delay();
+      const items = state().presenceSources.filter((source) => {
+        if (query.kind && source.kind !== query.kind) return false;
+        if (query.active !== undefined && source.active !== query.active) return false;
+        return matchesSearch([source.name, source.code, source.location ?? ''], query.search);
+      });
+      return paginate(items, query);
+    },
+    async get(id: string) {
+      await delay();
+      const source = state().presenceSources.find((item) => item.id === id);
+      if (!source) throw notFound('Source de présence', id);
+      return source;
+    },
+  };
+
+  const presenceEvents: PresenceEventRepository = {
+    async list(query = {}) {
+      await delay();
+      const items = state()
+        .presenceEvents.filter((event) => {
+          if (query.employmentId && event.employmentId !== query.employmentId) return false;
+          if (query.sourceId && event.sourceId !== query.sourceId) return false;
+          if (query.kind && event.kind !== (query.kind as PresenceEventKind)) return false;
+          if (query.status && event.status !== (query.status as PresenceEventStatus)) return false;
+          if (query.recordedByEmploymentId && event.recordedByEmploymentId !== query.recordedByEmploymentId) {
+            return false;
+          }
+          if (query.from && event.occurredAt < query.from) return false;
+          if (query.to && event.occurredAt > query.to) return false;
+          return true;
+        })
+        .sort(comparePresenceEvents);
+      return paginate(items, query);
+    },
+    async listByEmployment(employmentId: string, from?: string, to?: string) {
+      await delay();
+      return state()
+        .presenceEvents.filter(
+          (event) =>
+            event.employmentId === employmentId &&
+            (!from || event.occurredAt >= from) &&
+            (!to || event.occurredAt <= to),
+        )
+        .sort(comparePresenceEvents);
+    },
+    async get(id: string) {
+      await delay();
+      const event = state().presenceEvents.find((item) => item.id === id);
+      if (!event) throw notFound('Événement de présence', id);
+      return event;
     },
   };
 
@@ -602,7 +673,7 @@ export function createDemoRepositories(store: DemoRhStore, latencyMs = 0, access
       const ctx = {
         shiftTypes: current.shiftTypes,
         shiftAssignments: current.shiftAssignments,
-        checkins: current.checkins,
+        checkins: presenceCheckins(current.presenceEvents, current.presenceSources),
         leaveRequests: current.leaveRequests,
         holidays: current.holidays,
         employments: current.employments,
@@ -622,7 +693,7 @@ export function createDemoRepositories(store: DemoRhStore, latencyMs = 0, access
       return computeAttendanceAt(employmentId, date, {
         shiftTypes: current.shiftTypes,
         shiftAssignments: current.shiftAssignments,
-        checkins: current.checkins,
+        checkins: presenceCheckins(current.presenceEvents, current.presenceSources),
         leaveRequests: current.leaveRequests,
         holidays: current.holidays,
         employments: current.employments,
@@ -995,6 +1066,8 @@ export function createDemoRepositories(store: DemoRhStore, latencyMs = 0, access
     shiftTypes,
     shiftAssignments,
     checkins,
+    presenceSources,
+    presenceEvents,
     attendances,
     openings,
     applications,

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Mail,
   Phone,
@@ -17,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { type DirectoryEmployee, getEmployeeUuid } from '../data/directory-data';
+import { ServiceStatusIcon } from '../service-status-icon.component';
 import { CardModal, playXboxSound } from '@egen/ui-kit/internal';
 
 interface EmployeeDetailModalProps {
@@ -33,6 +35,7 @@ export const EmployeeDetailModal: React.FC<EmployeeDetailModalProps> = ({
   onShowNotification,
 }) => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [showQrCode, setShowQrCode] = useState(initialShowQr);
   const [copiedField, setCopiedField] = useState<string | null>(null);
 
@@ -117,6 +120,12 @@ END:VCARD`;
             {employee.badge && (
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-warning-500/20 border border-warning-500/25 text-warning-500">
                 {employee.badge}
+              </span>
+            )}
+            {employee.outOfService && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-destructive/15 border border-destructive/30 text-destructive">
+                <ServiceStatusIcon state="out-of-service" className="w-3 h-3" />
+                {t('rhOutOfService')}
               </span>
             )}
           </div>

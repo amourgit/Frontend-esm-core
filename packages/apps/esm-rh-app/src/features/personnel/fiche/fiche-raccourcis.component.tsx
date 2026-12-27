@@ -14,7 +14,7 @@ interface Shortcut {
 const SHORTCUTS: Shortcut[] = [
   { to: '/rh/conges', icon: Calendar, labelKey: 'navLeaves' },
   { to: '/rh/documents', icon: FileText, labelKey: 'navDocuments' },
-  { to: '/rh/temps', icon: Clock, labelKey: 'navTime' },
+  { to: '/rh/temps', icon: Clock, labelKey: 'navPresenceDays' },
   { to: '/rh/equipe', icon: Users, labelKey: 'navMyTeam' },
   { to: '/rh/validations', icon: FileCheck, labelKey: 'navValidations' },
   { to: '/rh/moi', icon: User, labelKey: 'navMySituation' },
@@ -27,12 +27,12 @@ export function FicheRaccourcis() {
 
   return (
     <FicheSection title={t('rhFicheShortcuts')}>
-      <div className="grid grid-cols-4 gap-2 sm:grid-cols-8">
+      <div className="grid gap-1" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(4rem, 1fr))' }}>
         {SHORTCUTS.map(({ to, icon: Icon, labelKey }) => (
           <Link
             key={to}
             to={to}
-            className="group flex flex-col items-center gap-2 rounded-lg border border-foreground/70 bg-transparent px-2 py-3 text-center transition-colors hover:bg-foreground/5"
+            className="group flex flex-col items-center gap-1.5 rounded-md border border-foreground/70 bg-transparent px-1 py-2.5 text-center transition-colors hover:bg-foreground/5"
           >
             <Icon className="h-6 w-6 text-muted-foreground transition-colors group-hover:text-foreground" />
             <span className="w-full truncate text-[11px] font-medium leading-tight text-muted-foreground group-hover:text-foreground">

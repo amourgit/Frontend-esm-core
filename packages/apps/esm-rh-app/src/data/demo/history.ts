@@ -23,12 +23,69 @@ function familyOf(title: string): Family {
   return 'support';
 }
 
-const PROFILES: Record<Family, { functional: string; grade: string; family: string; education: string; years: number; missions: string[]; technical: string[]; soft: string[] }> = {
-  direction: { functional: 'MANAGEMENT', grade: 'EXECUTIVE', family: 'Direction et encadrement', education: 'Bac+5', years: 8, missions: ['Fixer les objectifs de la structure', 'Encadrer les équipes', 'Rendre compte à la direction'], technical: ['Pilotage stratégique', 'Gestion budgétaire'], soft: ['Leadership', 'Capacité décisionnelle'] },
-  teaching: { functional: 'EXPERT', grade: 'MANAGER', family: 'Enseignement et recherche', education: 'Doctorat', years: 3, missions: ['Assurer les enseignements', 'Encadrer les étudiants', 'Conduire des travaux de recherche'], technical: ['Pédagogie universitaire', 'Méthodologie de recherche'], soft: ['Communication', 'Rigueur'] },
-  finance: { functional: 'SUPPORT', grade: 'MANAGER', family: 'Filière financière', education: 'Bac+3', years: 5, missions: ['Tenir la comptabilité', 'Suivre l’exécution du budget', 'Préparer les clôtures'], technical: ['Comptabilité générale', 'Fiscalité'], soft: ['Rigueur', 'Organisation'] },
-  it: { functional: 'EXPERT', grade: 'SUPERVISOR', family: 'Systèmes d’information', education: 'Bac+3', years: 3, missions: ['Maintenir les services numériques', 'Assister les utilisateurs', 'Sécuriser les accès'], technical: ['Administration système', 'Réseaux'], soft: ['Travail en équipe', 'Réactivité'] },
-  support: { functional: 'SUPPORT', grade: 'STAFF', family: 'Administration', education: 'Bac+2', years: 2, missions: ['Traiter les dossiers', 'Accueillir et orienter', 'Tenir les registres à jour'], technical: ['Bureautique', 'Classement et archivage'], soft: ['Organisation', 'Sens du service'] },
+const PROFILES: Record<
+  Family,
+  {
+    functional: string;
+    grade: string;
+    family: string;
+    education: string;
+    years: number;
+    missions: string[];
+    technical: string[];
+    soft: string[];
+  }
+> = {
+  direction: {
+    functional: 'MANAGEMENT',
+    grade: 'EXECUTIVE',
+    family: 'Direction et encadrement',
+    education: 'Bac+5',
+    years: 8,
+    missions: ['Fixer les objectifs de la structure', 'Encadrer les équipes', 'Rendre compte à la direction'],
+    technical: ['Pilotage stratégique', 'Gestion budgétaire'],
+    soft: ['Leadership', 'Capacité décisionnelle'],
+  },
+  teaching: {
+    functional: 'EXPERT',
+    grade: 'MANAGER',
+    family: 'Enseignement et recherche',
+    education: 'Doctorat',
+    years: 3,
+    missions: ['Assurer les enseignements', 'Encadrer les étudiants', 'Conduire des travaux de recherche'],
+    technical: ['Pédagogie universitaire', 'Méthodologie de recherche'],
+    soft: ['Communication', 'Rigueur'],
+  },
+  finance: {
+    functional: 'SUPPORT',
+    grade: 'MANAGER',
+    family: 'Filière financière',
+    education: 'Bac+3',
+    years: 5,
+    missions: ['Tenir la comptabilité', 'Suivre l’exécution du budget', 'Préparer les clôtures'],
+    technical: ['Comptabilité générale', 'Fiscalité'],
+    soft: ['Rigueur', 'Organisation'],
+  },
+  it: {
+    functional: 'EXPERT',
+    grade: 'SUPERVISOR',
+    family: 'Systèmes d’information',
+    education: 'Bac+3',
+    years: 3,
+    missions: ['Maintenir les services numériques', 'Assister les utilisateurs', 'Sécuriser les accès'],
+    technical: ['Administration système', 'Réseaux'],
+    soft: ['Travail en équipe', 'Réactivité'],
+  },
+  support: {
+    functional: 'SUPPORT',
+    grade: 'STAFF',
+    family: 'Administration',
+    education: 'Bac+2',
+    years: 2,
+    missions: ['Traiter les dossiers', 'Accueillir et orienter', 'Tenir les registres à jour'],
+    technical: ['Bureautique', 'Classement et archivage'],
+    soft: ['Organisation', 'Sens du service'],
+  },
 };
 
 function buildPosteProfile(position: Position, positions: Position[], holders: number): PosteProfile {
@@ -41,18 +98,79 @@ function buildPosteProfile(position: Position, positions: Position[], holders: n
   const rated = (names: string[]) => names.map((name, i) => ({ name, level: i === 0 ? 'ADVANCED' : 'INTERMEDIATE' }));
 
   const sections: PosteProfile['sections'] = {
-    identification: one({ shortTitle: position.title.slice(0, 24), internalCode: `${position.code}-${since}`, purpose: model.missions[0], description: `${position.title} : ${model.missions.join(', ').toLowerCase()}.` }),
-    classification: one({ organisational: ['ORGANIC', 'STRUCTURAL'], budgetary: 'BUDGETED', funding: seed % 7 === 0 ? 'PARTIAL' : 'AVAILABLE', functional: model.functional, temporal: 'PERMANENT' }),
-    attachment: one({ establishment: 'Université', site: seed % 3 === 0 ? 'Campus Sciences' : 'Campus principal', attachedOn: day(since, 1, 7) }),
-    profession: one({ family: model.family, grade: model.grade, category: model.grade === 'STAFF' ? 'B' : 'A', framework: 'Statut du personnel de l’établissement' }),
+    identification: one({
+      shortTitle: position.title.slice(0, 24),
+      internalCode: `${position.code}-${since}`,
+      purpose: model.missions[0],
+      description: `${position.title} : ${model.missions.join(', ').toLowerCase()}.`,
+    }),
+    classification: one({
+      organisational: ['ORGANIC', 'STRUCTURAL'],
+      budgetary: 'BUDGETED',
+      funding: seed % 7 === 0 ? 'PARTIAL' : 'AVAILABLE',
+      functional: model.functional,
+      temporal: 'PERMANENT',
+    }),
+    attachment: one({
+      establishment: 'Université',
+      site: seed % 3 === 0 ? 'Campus Sciences' : 'Campus principal',
+      attachedOn: day(since, 1, 7),
+    }),
+    profession: one({
+      family: model.family,
+      grade: model.grade,
+      category: model.grade === 'STAFF' ? 'B' : 'A',
+      framework: 'Statut du personnel de l’établissement',
+    }),
     responsibilities: one({ missions: model.missions, authority: reports > 0, plannedReports: reports }),
-    conditions: one({ workplace: 'Libreville', mode: seed % 5 === 0 ? 'HYBRID' : 'ONSITE', regime: 'FULL_TIME', weeklyHours: 40, nightWork: false, travel: model.functional === 'MANAGEMENT' ? 'OCCASIONAL' : 'NONE', equipment: ['Ordinateur'] }),
-    skills: one({ education: model.education, experienceYears: model.years, technical: rated(model.technical), behavioural: rated(model.soft) }),
-    budget: [2025, 2026].map((year) => ({ reference: `AUT-${year}-${position.code}`, year, authorised: capacity, funded: capacity, amount: (model.years + 4) * 1_200_000 * capacity, source: 'OWN', line: `64-${100 + (seed % 800)}`, approvedOn: day(year - 1, 12, 15), approvedBy: 'Conseil d’administration' })),
-    occupancy: one({ mode: capacity > 1 ? 'MULTIPLE' : 'INDIVIDUAL', capacity, outsideDimension: 'APPROVAL', replacement: true, mobility: true, cumulation: false, approver: 'Direction des ressources humaines' }),
+    conditions: one({
+      workplace: 'Libreville',
+      mode: seed % 5 === 0 ? 'HYBRID' : 'ONSITE',
+      regime: 'FULL_TIME',
+      weeklyHours: 40,
+      nightWork: false,
+      travel: model.functional === 'MANAGEMENT' ? 'OCCASIONAL' : 'NONE',
+      equipment: ['Ordinateur'],
+    }),
+    skills: one({
+      education: model.education,
+      experienceYears: model.years,
+      technical: rated(model.technical),
+      behavioural: rated(model.soft),
+    }),
+    budget: [2025, 2026].map((year) => ({
+      reference: `AUT-${year}-${position.code}`,
+      year,
+      authorised: capacity,
+      funded: capacity,
+      amount: (model.years + 4) * 1_200_000 * capacity,
+      source: 'OWN',
+      line: `64-${100 + (seed % 800)}`,
+      approvedOn: day(year - 1, 12, 15),
+      approvedBy: 'Conseil d’administration',
+    })),
+    occupancy: one({
+      mode: capacity > 1 ? 'MULTIPLE' : 'INDIVIDUAL',
+      capacity,
+      outsideDimension: 'APPROVAL',
+      replacement: true,
+      mobility: true,
+      cumulation: false,
+      approver: 'Direction des ressources humaines',
+    }),
     documents: [
-      { kind: 'CREATION', reference: `DEC-${since}-${100 + (seed % 900)}`, date: day(since, 1, 7), signedBy: 'Recteur' },
-      { kind: 'DESCRIPTION', reference: `FDP-${position.code}`, date: day(since, 2, 3), signedBy: 'Directeur des ressources humaines' },
+      {
+        kind: 'CREATION',
+        reference: `DEC-${since}-${100 + (seed % 900)}`,
+        date: day(since, 1, 7),
+        signedBy: 'Recteur',
+      },
+      {
+        kind: 'DESCRIPTION',
+        reference: `FDP-${position.code}`,
+        date: day(since, 2, 3),
+        signedBy: 'Directeur des ressources humaines',
+      },
     ],
   };
 
@@ -84,23 +202,46 @@ const COURSES: TrainingCourse[] = [
 ];
 
 const TEMPLATES: JourneyTemplate[] = [
-  { id: 'template-arrivee', name: 'Arrivée d’un agent', kind: 'ONBOARDING', automatic: false, tasks: [{ title: 'Préparer le poste de travail', offsetDays: -5 }, { title: 'Remettre le règlement intérieur', offsetDays: 0, responsible: 'manager' }, { title: 'Point d’étape à un mois', offsetDays: 30, responsible: 'manager' }] },
-  { id: 'template-depart', name: 'Départ d’un agent', kind: 'OFFBOARDING', automatic: false, tasks: [{ title: 'Récupérer le matériel', offsetDays: 0 }, { title: 'Fermer les accès', offsetDays: 0 }, { title: 'Établir le certificat de travail', offsetDays: 7 }] },
+  {
+    id: 'template-arrivee',
+    name: 'Arrivée d’un agent',
+    kind: 'ONBOARDING',
+    automatic: false,
+    tasks: [
+      { title: 'Préparer le poste de travail', offsetDays: -5 },
+      { title: 'Remettre le règlement intérieur', offsetDays: 0, responsible: 'manager' },
+      { title: 'Point d’étape à un mois', offsetDays: 30, responsible: 'manager' },
+    ],
+  },
+  {
+    id: 'template-depart',
+    name: 'Départ d’un agent',
+    kind: 'OFFBOARDING',
+    automatic: false,
+    tasks: [
+      { title: 'Récupérer le matériel', offsetDays: 0 },
+      { title: 'Fermer les accès', offsetDays: 0 },
+      { title: 'Établir le certificat de travail', offsetDays: 7 },
+    ],
+  },
 ];
 
-const FORMER: Array<[string, string, number, number, string]> = [
-  ['Brigitte', 'Moussavou', 2019, 2022, 'RETIREMENT'],
-  ['Serge', 'Ndong', 2019, 2023, 'RESIGNATION'],
-  ['Clarisse', 'Obame', 2020, 2023, 'END_OF_CONTRACT'],
-  ['Patrick', 'Mba', 2020, 2024, 'MUTUAL_AGREEMENT'],
-  ['Estelle', 'Nguema', 2021, 2024, 'RESIGNATION'],
-  ['Hervé', 'Koumba', 2019, 2025, 'RETIREMENT'],
-  ['Nadine', 'Ella', 2022, 2025, 'END_OF_CONTRACT'],
-  ['Fabrice', 'Ovono', 2021, 2026, 'RESIGNATION'],
+// [prénom, nom, arrivée, départ, motif, genre, portrait randomuser.me]
+const FORMER: Array<[string, string, number, number, string, 'F' | 'M', number]> = [
+  ['Brigitte', 'Moussavou', 2019, 2022, 'RETIREMENT', 'F', 20],
+  ['Serge', 'Ndong', 2019, 2023, 'RESIGNATION', 'M', 20],
+  ['Clarisse', 'Obame', 2020, 2023, 'END_OF_CONTRACT', 'F', 21],
+  ['Patrick', 'Mba', 2020, 2024, 'MUTUAL_AGREEMENT', 'M', 21],
+  ['Estelle', 'Nguema', 2021, 2024, 'RESIGNATION', 'F', 22],
+  ['Hervé', 'Koumba', 2019, 2025, 'RETIREMENT', 'M', 22],
+  ['Nadine', 'Ella', 2022, 2025, 'END_OF_CONTRACT', 'F', 23],
+  ['Fabrice', 'Ovono', 2021, 2026, 'RESIGNATION', 'M', 23],
 ];
 
 export function withHistory(data: DemoRhData, today: DateOnly): DemoRhData {
-  const open = data.assignments.filter((a) => a.startDate <= today && (!a.endDate || a.endDate >= today) && a.kind !== 'interim');
+  const open = data.assignments.filter(
+    (a) => a.startDate <= today && (!a.endDate || a.endDate >= today) && a.kind !== 'interim',
+  );
   const posteProfiles = data.positions.map((position) =>
     buildPosteProfile(position, data.positions, open.filter((a) => a.positionId === position.id).length),
   );
@@ -110,13 +251,41 @@ export function withHistory(data: DemoRhData, today: DateOnly): DemoRhData {
   const persons: Person[] = [];
   const employments: Employment[] = [];
   const assignments: Assignment[] = [];
-  FORMER.forEach(([firstName, lastName, from, to, departureReason], i) => {
+  FORMER.forEach(([firstName, lastName, from, to, departureReason, gender, portrait], i) => {
     const personId = `person-former-${i + 1}`;
     const employmentId = `employment-former-${i + 1}`;
     const position = data.positions[(i * 5 + 3) % data.positions.length];
-    persons.push({ id: personId, firstName, lastName, matricule: `ANC-${from}-${String(i + 1).padStart(3, '0')}`, status: 'LEFT' as Person['status'], hireDate: day(from, 2, 1) });
-    employments.push({ id: employmentId, personId, legalEmployerDimensionId: employer, contractType: 'CDI', startDate: day(from, 2, 1), endDate: day(to, 6, 30), status: 'TERMINATED', departureReason, positionTitle: position.title });
-    assignments.push({ id: `assignment-former-${i + 1}`, employmentId, positionId: position.id, kind: 'primary', startDate: day(from, 2, 1), endDate: day(to, 6, 30), fte: 1, status: 'ENDED' as Assignment['status'] });
+    persons.push({
+      id: personId,
+      firstName,
+      lastName,
+      gender,
+      photoUrl: `https://randomuser.me/api/portraits/${gender === 'F' ? 'women' : 'men'}/${portrait}.jpg`,
+      matricule: `ANC-${from}-${String(i + 1).padStart(3, '0')}`,
+      status: 'LEFT' as Person['status'],
+      hireDate: day(from, 2, 1),
+    });
+    employments.push({
+      id: employmentId,
+      personId,
+      legalEmployerDimensionId: employer,
+      contractType: 'CDI',
+      startDate: day(from, 2, 1),
+      endDate: day(to, 6, 30),
+      status: 'TERMINATED',
+      departureReason,
+      positionTitle: position.title,
+    });
+    assignments.push({
+      id: `assignment-former-${i + 1}`,
+      employmentId,
+      positionId: position.id,
+      kind: 'primary',
+      startDate: day(from, 2, 1),
+      endDate: day(to, 6, 30),
+      fte: 1,
+      status: 'ENDED' as Assignment['status'],
+    });
   });
 
   // Congés et frais des années passées, pour les relations qui ont un droit sur l'année en cours.
@@ -127,7 +296,9 @@ export function withHistory(data: DemoRhData, today: DateOnly): DemoRhData {
     const from = Math.max(2021, Number(employment?.startDate.slice(0, 4) ?? year));
     return Array.from({ length: Math.max(0, year - from) }, (_, i) => ({ allocation, year: from + i }));
   });
-  const known = new Set(data.leaveAllocations.map((a) => `${a.employmentId}|${a.leaveTypeId}|${a.fromDate.slice(0, 4)}`));
+  const known = new Set(
+    data.leaveAllocations.map((a) => `${a.employmentId}|${a.leaveTypeId}|${a.fromDate.slice(0, 4)}`),
+  );
   const history = past.filter((p) => !known.has(`${p.allocation.employmentId}|${p.allocation.leaveTypeId}|${p.year}`));
 
   const enrollments: TrainingEnrollment[] = data.employments.flatMap((employment, i) =>
@@ -147,7 +318,13 @@ export function withHistory(data: DemoRhData, today: DateOnly): DemoRhData {
     assignments: [...data.assignments, ...assignments],
     leaveAllocations: [
       ...data.leaveAllocations,
-      ...history.map(({ allocation, year: y }, i) => ({ ...allocation, id: `allocation-hist-${i}`, fromDate: day(y, 1, 1), toDate: day(y, 12, 31), carried: 0 })),
+      ...history.map(({ allocation, year: y }, i) => ({
+        ...allocation,
+        id: `allocation-hist-${i}`,
+        fromDate: day(y, 1, 1),
+        toDate: day(y, 12, 31),
+        carried: 0,
+      })),
     ],
     leaveRequests: [
       ...data.leaveRequests,

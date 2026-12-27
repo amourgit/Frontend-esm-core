@@ -2692,6 +2692,7 @@ __metadata:
     react-dom: "npm:^18.3.1"
     react-i18next: "npm:^16.6.6"
     react-router-dom: "npm:^6.30.6"
+    recharts: "npm:3.11.3"
     single-spa: "npm:^6.0.0"
     swr: "npm:2.5.1"
     typescript: "npm:^5.8.3"

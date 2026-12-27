@@ -4,6 +4,8 @@ import { TableauPreview } from '@egen/ui-kit/components/tableau/tableau-preview'
 import type { TableauPreviewItem } from '@egen/ui-kit/components/tableau/tableau-preview';
 import { playXboxSound } from '@egen/ui-kit/internal';
 import { type DirectoryEmployee } from '../data/directory-data';
+import { ServiceStatusIcon } from '../service-status-icon.component';
+import { useTranslation } from 'react-i18next';
 
 interface EmployeeListViewProps {
   employees: DirectoryEmployee[];
@@ -20,6 +22,7 @@ const STATUS_DOT: Record<DirectoryEmployee['status'], string> = {
 };
 
 export const EmployeeListView: React.FC<EmployeeListViewProps> = ({ employees, onSelect, onOpenQr }) => {
+  const { t } = useTranslation();
   const employeeById = useMemo(() => new Map(employees.map((emp) => [emp.id, emp])), [employees]);
 
   const items = useMemo<TableauPreviewItem[]>(
@@ -77,6 +80,12 @@ export const EmployeeListView: React.FC<EmployeeListViewProps> = ({ employees, o
                     {emp.badge && (
                       <span className="text-[9px] font-semibold text-warning-500 bg-warning-500/20 px-1.5 py-0.5 rounded-full border border-warning-500/25">
                         {emp.badge}
+                      </span>
+                    )}
+                    {emp.outOfService && (
+                      <span className="inline-flex items-center gap-1 text-[9px] font-semibold text-destructive bg-destructive/15 px-1.5 py-0.5 rounded-full border border-destructive/30">
+                        <ServiceStatusIcon state="out-of-service" className="w-2.5 h-2.5" />
+                        {t('rhOutOfService')}
                       </span>
                     )}
                   </span>

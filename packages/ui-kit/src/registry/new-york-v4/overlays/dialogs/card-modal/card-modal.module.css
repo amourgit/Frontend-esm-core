@@ -90,11 +90,21 @@
   align-items: center;
   justify-content: center;
   padding: 1.5rem;
+  overflow-y: auto;
   pointer-events: none;
 }
 
 .panel {
   position: relative;
+  /* margin:auto dans un conteneur flex : centrage tant que le contenu tient,
+     et scroll jusqu'au sommet quand il dépasse la hauteur du viewport. */
+  margin: auto;
+  /* Le panneau ne sort jamais du cadre visible : borné au viewport moins la
+     marge du centreLayer (1.5rem de chaque côté), scroll interne en dernier
+     recours si le contenu est réellement plus grand que l'écran. */
+  max-width: calc(100vw - 3rem);
+  max-height: calc(100vh - 3rem);
+  overflow: auto;
   pointer-events: auto;
 }
 

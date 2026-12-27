@@ -17,6 +17,11 @@ const CongesPage = React.lazy(() => import('./features/conges/conges-page.compon
 const ValidationsPage = React.lazy(() => import('./features/validations/validations-page.component'));
 const EquipePage = React.lazy(() => import('./features/equipe/equipe-page.component'));
 const TempsPage = React.lazy(() => import('./features/temps/temps-page.component'));
+const EvenementsPresencePage = React.lazy(
+  () => import('./features/evenements-presence/evenements-presence-page.component'),
+);
+const BilanPage = React.lazy(() => import('./features/bilan/bilan-page.component'));
+const BilanDayDetailPage = React.lazy(() => import('./features/bilan/day-detail-page.component'));
 const RecrutementPage = React.lazy(() => import('./features/recrutement/recrutement-page.component'));
 const PerformancePage = React.lazy(() => import('./features/performance/performance-page.component'));
 const ParcoursPage = React.lazy(() => import('./features/parcours/parcours-page.component'));
@@ -61,6 +66,9 @@ const Root: React.FC = () => (
           <Route path="rh/validations" element={<ValidationsPage />} />
           <Route path="rh/equipe" element={<EquipePage />} />
           <Route path="rh/temps" element={<TempsPage />} />
+          <Route path="rh/evenements-presence" element={<EvenementsPresencePage />} />
+          <Route path="rh/bilan" element={<BilanPage />} />
+          <Route path="rh/bilan/:employmentId" element={<BilanDayDetailPage />} />
           <Route path="rh/recrutement" element={<RecrutementPage />} />
           <Route path="rh/performance" element={<PerformancePage />} />
           <Route path="rh/parcours" element={<ParcoursPage />} />

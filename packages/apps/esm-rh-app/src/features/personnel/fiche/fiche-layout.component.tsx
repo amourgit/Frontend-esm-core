@@ -14,9 +14,11 @@ import { FicheHero } from './fiche-hero.component';
 import { FichePied } from './fiche-pied.component';
 import { FicheRaccourcis } from './fiche-raccourcis.component';
 import { FicheSoldes } from './fiche-soldes.component';
+import { FicheSphere } from './fiche-sphere.component';
+import { ServiceStatusIcon } from '../service-status-icon.component';
 import { FicheSynthese } from './fiche-synthese.component';
 import type { RhFicheRecords } from './use-records';
-import './fiche-layout.css';
+import styles from './fiche-layout.css';
 
 export interface FicheLayoutProps {
   employee: DirectoryEmployee;
@@ -25,6 +27,8 @@ export interface FicheLayoutProps {
   records: RhFicheRecords;
   onPrevEmployee?: () => void;
   onNextEmployee?: () => void;
+  /** Appelé quand une personne est choisie dans la sphère de la colonne latérale. */
+  onSelectEmployee?: (personId: string) => void;
 }
 
 type Translate = (key: string) => string;
@@ -104,6 +108,7 @@ function ficheRegionsDocument(t: Translate) {
       'rh.fiche.contact': { parent: 'rh.fiche.colonne-gauche', order: 30, ...section(t('rhFicheRegionContact')) },
       'rh.fiche.soldes': { parent: 'rh.fiche.colonne-gauche', order: 40, ...section(t('rhFicheLeaveBalances')) },
       'rh.fiche.equipe': { parent: 'rh.fiche.colonne-gauche', order: 50, ...section(t('rhFicheTeam')) },
+      'rh.fiche.sphere': { parent: 'rh.fiche.colonne-gauche', order: 15, ...section(t('rhFicheSphere')) },
       'rh.fiche.activite': { parent: 'rh.fiche.colonne-gauche', order: 60, ...section(t('rhFicheActivity')) },
       'rh.fiche.pied': { parent: 'rh.fiche.colonne-gauche', order: 70, ...section(t('rhFicheRegionFooter')) },
       // Colonne de droite : colonne principale, toute la largeur restante.
@@ -153,6 +158,7 @@ export function FicheLayout({
   records,
   onPrevEmployee,
   onNextEmployee,
+  onSelectEmployee,
 }: FicheLayoutProps) {
   const { t } = useTranslation();
   const system = getRegionSystem();
@@ -180,6 +186,7 @@ export function FicheLayout({
     'rh.fiche.contact': <CollaborateurContactInfoCard employee={employee} />,
     'rh.fiche.soldes': <FicheSoldes personId={personId} />,
     'rh.fiche.equipe': <FicheEquipe employee={employee} employees={employees} />,
+    'rh.fiche.sphere': <FicheSphere employees={employees} onSelectEmployee={onSelectEmployee} />,
     'rh.fiche.activite': <FicheActivite conges={records.conges} documents={records.documents} />,
     'rh.fiche.pied': <FichePied />,
   };
@@ -216,14 +223,14 @@ export function FicheLayout({
           )}
           {firstTab ? (
             <Tabs
-              className="rh-fiche-tabs"
+              className={styles['rh-fiche-tabs']}
               value={currentTab}
               onValueChange={(value) => {
                 setActiveTab(value);
                 if (colonneDroiteRef.current) colonneDroiteRef.current.scrollTop = 0;
               }}
             >
-              <TabsList sticky stickyOffset={0}>
+              <TabsList backdrop="blur" sticky stickyOffset={0}>
                 {tabs.map((child) => (
                   <TabsTrigger key={child.id} value={child.id}>
                     {child.settings.name ?? child.id}
@@ -240,10 +247,16 @@ export function FicheLayout({
         </div>
       );
     }
+    const containerClassName =
+      node.id === 'rh.fiche.colonne-gauche'
+        ? styles['rh-fiche-colonne-gauche']
+        : node.id === 'rh.fiche.colonnes'
+          ? styles['rh-fiche-colonnes']
+          : undefined;
     return (
       <div
         key={node.id}
-        className={node.id === 'rh.fiche.colonne-gauche' ? 'rh-fiche-colonne-gauche' : undefined}
+        className={containerClassName}
         data-region-id={node.id}
         data-region-label={node.settings.name}
         role="region"
@@ -251,6 +264,14 @@ export function FicheLayout({
         style={hidden ? { ...style, display: 'none' } : style}
         aria-hidden={hidden || undefined}
       >
+        {node.id === 'rh.fiche.colonnes' && employee.outOfService ? (
+          <div className={styles['rh-fiche-backdrop']} aria-hidden="true">
+            <ServiceStatusIcon
+              state="out-of-service"
+              className="h-[min(68%,30rem)] w-[min(68%,30rem)] max-w-[80%] max-h-[80%] text-destructive/60"
+            />
+          </div>
+        ) : null}
         {node.children.map((child) =>
           child.kind === 'region' ? renderNode(child) : <div key={child.id} data-element-id={child.id} />,
         )}

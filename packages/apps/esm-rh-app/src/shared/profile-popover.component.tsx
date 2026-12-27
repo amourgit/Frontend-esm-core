@@ -127,20 +127,58 @@ interface PopoverContentProps {
   className?: string;
 }
 
+const VIEWPORT_MARGIN = 8;
+
 const PopoverContent = React.forwardRef<HTMLDivElement, PopoverContentProps>(({ children, className }, ref) => {
   const { isOpen, closePopover, uniqueId, triggerRef } = usePopover();
   const contentRef = React.useRef<HTMLDivElement>(null);
-  const [position, setPosition] = React.useState<{ top: number; left: number } | null>(null);
+  const [position, setPosition] = React.useState<{ top: number; left: number; maxHeight: number } | null>(null);
 
   // Le panneau est portalé dans l'enveloppe modale du shell (z-index élevé) :
-  // on mesure le déclencheur pour le repositionner en `fixed` sous lui.
+  // on mesure le déclencheur pour le repositionner en `fixed` sous lui, puis on
+  // l'ajuste au viewport — bascule au-dessus du déclencheur si la place manque,
+  // recentrage horizontal et hauteur plafonnée (scroll interne si besoin).
   // La position n'est jamais réinitialisée à la fermeture : elle sert encore
   // à l'animation de sortie (le panneau reste monté le temps de l'exit).
+  const updatePosition = React.useCallback(() => {
+    const triggerRect = triggerRef.current?.getBoundingClientRect();
+    const contentEl = contentRef.current;
+    if (!triggerRect || !contentEl) return;
+    const { innerWidth, innerHeight } = window;
+    const maxHeight = innerHeight - VIEWPORT_MARGIN * 2;
+    const width = contentEl.offsetWidth;
+    const height = Math.min(contentEl.offsetHeight, maxHeight);
+
+    const belowTop = triggerRect.bottom + VIEWPORT_MARGIN;
+    const fitsBelow = belowTop + height <= innerHeight - VIEWPORT_MARGIN;
+    const aboveTop = triggerRect.top - VIEWPORT_MARGIN - height;
+    let top: number;
+    if (fitsBelow) {
+      top = belowTop;
+    } else if (aboveTop >= VIEWPORT_MARGIN) {
+      top = aboveTop;
+    } else {
+      // Ni dessous ni dessus : on plaque en haut du viewport, hauteur plafonnée.
+      top = VIEWPORT_MARGIN;
+    }
+
+    let left = triggerRect.left;
+    if (left + width > innerWidth - VIEWPORT_MARGIN) left = innerWidth - width - VIEWPORT_MARGIN;
+    left = Math.max(VIEWPORT_MARGIN, left);
+
+    setPosition({ top, left, maxHeight });
+  }, [triggerRef]);
+
   React.useLayoutEffect(() => {
     if (!isOpen) return;
-    const rect = triggerRef.current?.getBoundingClientRect();
-    if (rect) setPosition({ top: rect.bottom + 8, left: rect.left });
-  }, [isOpen, triggerRef]);
+    updatePosition();
+    window.addEventListener('resize', updatePosition);
+    window.addEventListener('scroll', updatePosition, true);
+    return () => {
+      window.removeEventListener('resize', updatePosition);
+      window.removeEventListener('scroll', updatePosition, true);
+    };
+  }, [isOpen, updatePosition]);
 
   React.useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -168,10 +206,14 @@ const PopoverContent = React.forwardRef<HTMLDivElement, PopoverContentProps>(({ 
             ref={contentRef}
             layoutId={`popover-${uniqueId}`}
             className={cx(
-              'fixed z-50 min-w-[200px] overflow-hidden rounded-md border border-border/60 bg-transparent text-foreground shadow-lg outline-none backdrop-blur-xl',
+              'fixed z-50 min-w-[200px] overflow-y-auto rounded-md border border-border/60 bg-transparent text-foreground shadow-lg outline-none backdrop-blur-xl',
               className,
             )}
-            style={position ? { top: position.top, left: position.left } : { top: 0, left: 0, visibility: 'hidden' }}
+            style={
+              position
+                ? { top: position.top, left: position.left, maxHeight: position.maxHeight }
+                : { top: 0, left: 0, maxHeight: '100vh', visibility: 'hidden' }
+            }
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.9 }}
@@ -220,7 +262,11 @@ interface PopoverFooterProps {
 
 const PopoverFooter = React.forwardRef<HTMLDivElement, PopoverFooterProps>(({ children, className }, ref) => {
   return (
-    <div ref={ref} key="close" className={cx('flex items-center justify-between border-t bg-muted/50 px-4 py-3', className)}>
+    <div
+      ref={ref}
+      key="close"
+      className={cx('flex items-center justify-between border-t bg-muted/50 px-4 py-3', className)}
+    >
       {children}
     </div>
   );
@@ -275,18 +321,20 @@ interface PopoverButtonProps {
   className?: string;
 }
 
-const PopoverButton = React.forwardRef<HTMLButtonElement, PopoverButtonProps>(({ children, onClick, className }, ref) => {
-  return (
-    <Button
-      ref={ref}
-      variant="ghost"
-      className={cx('w-full justify-start gap-2 px-4 py-2 font-normal', className)}
-      onClick={onClick}
-    >
-      {children}
-    </Button>
-  );
-});
+const PopoverButton = React.forwardRef<HTMLButtonElement, PopoverButtonProps>(
+  ({ children, onClick, className }, ref) => {
+    return (
+      <Button
+        ref={ref}
+        variant="ghost"
+        className={cx('w-full justify-start gap-2 px-4 py-2 font-normal', className)}
+        onClick={onClick}
+      >
+        {children}
+      </Button>
+    );
+  },
+);
 PopoverButton.displayName = 'PopoverButton';
 
 export {

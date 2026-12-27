@@ -1,14 +1,7 @@
 import { compareDateOnly, isDateOnlyWithin, rangesOverlap, type DateOnly } from './dates';
 import { validation } from './errors';
 
-export type RhRole =
-  | 'employee'
-  | 'manager'
-  | 'hr-manager'
-  | 'hr-responsible'
-  | 'recruiter'
-  | 'trainer'
-  | 'auditor';
+export type RhRole = 'employee' | 'manager' | 'hr-manager' | 'hr-responsible' | 'recruiter' | 'trainer' | 'auditor';
 
 export type PersonStatus = 'ACTIVE' | 'INACTIVE' | 'LEFT';
 export type EmploymentStatus = 'ACTIVE' | 'SUSPENDED' | 'TERMINATED' | 'SCHEDULED';
@@ -182,12 +175,7 @@ export interface PositionOccupancy {
 }
 
 export interface AssignmentConflict {
-  code:
-    | 'DUPLICATE_PRIMARY'
-    | 'FTE_EXCEEDED'
-    | 'POSITION_DATE_OVERLAP'
-    | 'SELF_REPORT'
-    | 'SUPERVISION_CYCLE';
+  code: 'DUPLICATE_PRIMARY' | 'FTE_EXCEEDED' | 'POSITION_DATE_OVERLAP' | 'SELF_REPORT' | 'SUPERVISION_CYCLE';
   message: string;
   assignmentIds?: string[];
   employmentId?: string;
@@ -244,6 +232,21 @@ export function totalFteAt(assignments: Assignment[], employmentId: string, at: 
   );
 }
 
+/**
+ * Vrai si la personne a au moins une affectation en cours rattachée à un
+ * emploi en cours — sinon elle est « hors service » (partie, en attente
+ * d'affectation, contrat terminé) et ne doit plus être comptée comme
+ * personnel actif.
+ */
+export function hasActiveAssignmentAt(employments: Employment[], assignments: Assignment[], at: DateOnly): boolean {
+  const activeEmploymentIds = new Set(
+    employments.filter((employment) => isEmploymentInEffectAt(employment, at)).map((employment) => employment.id),
+  );
+  return assignments.some(
+    (assignment) => activeEmploymentIds.has(assignment.employmentId) && isAssignmentInEffectAt(assignment, at),
+  );
+}
+
 export function exceedsFullTime(totalFte: number): boolean {
   return totalFte > 1 + 1e-9;
 }
@@ -280,10 +283,7 @@ export function occupancyAt(
   };
 }
 
-export function detectAssignmentConflicts(
-  assignments: Assignment[],
-  at: DateOnly,
-): AssignmentConflict[] {
+export function detectAssignmentConflicts(assignments: Assignment[], at: DateOnly): AssignmentConflict[] {
   const conflicts: AssignmentConflict[] = [];
   const active = activeAssignmentsAt(assignments, at);
 
@@ -324,14 +324,7 @@ export function detectAssignmentConflicts(
   for (const [positionId, list] of byPosition) {
     for (let i = 0; i < list.length; i += 1) {
       for (let j = i + 1; j < list.length; j += 1) {
-        if (
-          rangesOverlap(
-            list[i].startDate,
-            list[i].endDate,
-            list[j].startDate,
-            list[j].endDate,
-          )
-        ) {
+        if (rangesOverlap(list[i].startDate, list[i].endDate, list[j].startDate, list[j].endDate)) {
           conflicts.push({
             code: 'POSITION_DATE_OVERLAP',
             message: 'Deux affectations se chevauchent sur le même poste',
@@ -355,12 +348,7 @@ export function hasSinglePrimaryAssignment(assignments: Assignment[], employment
 // -----------------------------------------------------------------------------
 
 export type TimelineEntryKind =
-  | 'employment-start'
-  | 'employment-end'
-  | 'assignment-start'
-  | 'assignment-end'
-  | 'mandate-start'
-  | 'mandate-end';
+  'employment-start' | 'employment-end' | 'assignment-start' | 'assignment-end' | 'mandate-start' | 'mandate-end';
 
 export interface TimelineEntry {
   id: string;
@@ -441,12 +429,7 @@ export function buildPersonTimeline(
 // ses avenants sont historisés)
 // -----------------------------------------------------------------------------
 
-export type AmendmentField =
-  | 'contractType'
-  | 'weeklyHours'
-  | 'positionTitle'
-  | 'managerEmploymentId'
-  | 'other';
+export type AmendmentField = 'contractType' | 'weeklyHours' | 'positionTitle' | 'managerEmploymentId' | 'other';
 
 export interface EmploymentAmendment {
   id: string;

@@ -1,4 +1,9 @@
-import { isAssignmentInEffectAt, isEmploymentInEffectAt, personDisplayName } from '../../../domain/hr';
+import {
+  hasActiveAssignmentAt,
+  isAssignmentInEffectAt,
+  isEmploymentInEffectAt,
+  personDisplayName,
+} from '../../../domain/hr';
 import type { Assignment, Employment, Person, Position } from '../../../domain/hr';
 import type { DateOnly } from '../../../domain/dates';
 import type { LeaveRequest } from '../../../domain/leave';
@@ -36,11 +41,21 @@ export function buildDirectory(sources: DirectorySources, at: DateOnly, labels: 
   const { persons, employments, assignments, positions, dimensions: sourceDimensions, leaveRequests, skills } = sources;
 
   const employees: DirectoryEmployee[] = persons.map((person) => {
-    const current = employments.filter((e) => e.personId === person.id && isEmploymentInEffectAt(e, at));
+    const allEmployments = employments.filter((e) => e.personId === person.id);
+    const current = allEmployments.filter((e) => isEmploymentInEffectAt(e, at));
     const ids = new Set(current.map((e) => e.id));
     const active = assignments.filter((a) => ids.has(a.employmentId) && isAssignmentInEffectAt(a, at));
     const main = active.find((a) => a.kind === 'primary') ?? active[0];
-    const position = positions.find((p) => p.id === main?.positionId);
+    // Repli sur la dernière affectation (éventuellement terminée) : un agent
+    // parti ou entre deux contrats garde son dernier poste et sa dimension
+    // visibles au lieu de « — ».
+    const allIds = new Set(allEmployments.map((e) => e.id));
+    const last = assignments
+      .filter((a) => allIds.has(a.employmentId))
+      .sort((a, b) => (b.endDate ?? b.startDate).localeCompare(a.endDate ?? a.startDate))[0];
+    const display = main ?? last;
+    const position = positions.find((p) => p.id === display?.positionId);
+    const latestEmployment = [...allEmployments].sort((a, b) => b.startDate.localeCompare(a.startDate))[0];
     const unit = sourceDimensions.find((d) => d.id === position?.dimensionId)?.name ?? '—';
     const onLeave = leaveRequests.some(
       (r) => ids.has(r.employmentId) && r.status === 'APPROVED' && r.fromDate <= at && r.toDate >= at,
@@ -59,7 +74,7 @@ export function buildDirectory(sources: DirectorySources, at: DateOnly, labels: 
       firstName: person.firstName,
       lastName: person.lastName,
       fullName,
-      role: position?.title ?? current[0]?.positionTitle ?? '—',
+      role: position?.title ?? current[0]?.positionTitle ?? latestEmployment?.positionTitle ?? '—',
       department: unit,
       dimension: unit,
       group: unit,
@@ -69,6 +84,7 @@ export function buildDirectory(sources: DirectorySources, at: DateOnly, labels: 
       avatar: person.photoUrl ?? initialsAvatar(fullName),
       status,
       statusLabel: labels[status],
+      outOfService: !hasActiveAssignmentAt(allEmployments, assignments, at),
       skills: skills.filter((s) => s.personId === person.id).map((s) => s.name),
       manager: superior ? personDisplayName(superior) : undefined,
     };

@@ -8,7 +8,7 @@ import { conflict, validation } from './errors';
 import type { Holiday, LeaveRequest } from './leave';
 
 // -----------------------------------------------------------------------------
-// Temps — types d'horaire, affectations d'horaire, pointages, présence
+// Temps — créneaux horaires, affectations d'horaire, pointages, présence
 // -----------------------------------------------------------------------------
 
 /** Heure murale `HH:MM` (24 h). */
@@ -52,9 +52,18 @@ export type AttendanceStatus =
   | 'PRESENT'
   | 'ABSENT'
   | 'HALF_DAY'
+  /** Présent puis dernière plage = absence : sorti anticipé ou absence en cours. */
+  | 'DEPARTED'
   | 'ON_LEAVE'
   | 'HOLIDAY'
   | 'NOT_SCHEDULED';
+
+/** Une plage de pointage IN→OUT à l'intérieur d'une même journée. */
+export interface AttendancePunch {
+  inTime: string;
+  /** Absente tant que la sortie n'est pas pointée (journée en cours). */
+  outTime?: string;
+}
 
 export interface AttendanceRecord {
   employmentId: string;
@@ -63,6 +72,8 @@ export interface AttendanceRecord {
   shiftTypeId?: string;
   inTime?: string;
   outTime?: string;
+  /** Toutes les plages IN→OUT de la journée, dans l'ordre chronologique. */
+  punches?: AttendancePunch[];
   workedMinutes?: number;
   lateEntry: boolean;
   earlyExit: boolean;
@@ -156,10 +167,7 @@ export function shiftAssignmentAt(
   at: DateOnly,
 ): ShiftAssignment | undefined {
   return assignments
-    .filter(
-      (assignment) =>
-        assignment.employmentId === employmentId && isShiftAssignmentInEffectAt(assignment, at),
-    )
+    .filter((assignment) => assignment.employmentId === employmentId && isShiftAssignmentInEffectAt(assignment, at))
     .sort((a, b) => compareDateOnly(b.startDate, a.startDate))[0];
 }
 
@@ -228,13 +236,28 @@ export function computeAttendanceAt(
   const lastOut = outs[outs.length - 1];
   const inTime = firstIn?.at;
   const outTime = lastOut?.at;
+
+  // Plages IN→OUT appariées dans l'ordre chronologique : une personne peut
+  // pointer plusieurs fois dans la même journée (sortie anticipée, retour…).
+  const punches: AttendancePunch[] = [];
+  for (const checkin of day) {
+    if (checkin.logType === 'IN') {
+      punches.push({ inTime: checkin.at });
+    } else {
+      const open = punches[punches.length - 1];
+      if (open && !open.outTime) open.outTime = checkin.at;
+    }
+  }
   const workedMinutes =
     inTime && outTime
-      ? Math.max(0, (() => {
-          const inMin = timestampToMinutes(inTime);
-          const outMin = timestampToMinutes(outTime);
-          return outMin >= inMin ? outMin - inMin : outMin + 24 * 60 - inMin;
-        })())
+      ? Math.max(
+          0,
+          (() => {
+            const inMin = timestampToMinutes(inTime);
+            const outMin = timestampToMinutes(outTime);
+            return outMin >= inMin ? outMin - inMin : outMin + 24 * 60 - inMin;
+          })(),
+        )
       : undefined;
 
   const nominal = shiftDurationMinutes(shift);
@@ -246,20 +269,157 @@ export function computeAttendanceAt(
     wallTimeToMinutes(shift.endTime) - timestampToMinutes(lastOut.at) > shift.earlyGraceMinutes;
 
   const halfThreshold = nominal / 2;
-  const status: AttendanceStatus =
-    workedMinutes !== undefined && workedMinutes < halfThreshold - 30 ? 'HALF_DAY' : 'PRESENT';
-
-  return {
+  // Le statut reflète la position finale de la journée : il découle de la
+  // dernière plage typée. Une dernière plage d'absence après une présence
+  // signifie que la personne n'est plus là (sortie anticipée, pause non
+  // reprise, absence en cours) → DEPARTED, et non PRESENT.
+  const provisional: AttendanceRecord = {
     employmentId,
     date,
-    status,
+    status: 'PRESENT',
     shiftTypeId: shift.id,
     inTime,
     outTime,
+    punches,
     workedMinutes,
     lateEntry,
     earlyExit,
   };
+  const ranges = attendanceRangesAt(provisional, shift);
+  const lastKind = ranges[ranges.length - 1]?.kind;
+  const status: AttendanceStatus =
+    workedMinutes !== undefined && workedMinutes < halfThreshold - 30
+      ? 'HALF_DAY'
+      : lastKind === 'ABSENCE'
+        ? 'DEPARTED'
+        : 'PRESENT';
+
+  return {
+    ...provisional,
+    status,
+  };
+}
+
+// -- Plages typées de la journée ------------------------------------------------
+//
+// La journée d'un agent est une succession de plages typées :
+//   - PRESENCE : chaque intervalle IN→OUT pointé ;
+//   - ABSENCE  : tout le reste du temps « à soi » — dès que l'horaire démarre
+//     sans pointage d'entrée, jusqu'au retour, et symétriquement en fin de
+//     journée. Sans horaire (ou horaire de nuit), seules les interruptions
+//     entre deux pointages sont des absences.
+// Le modèle est générique : de nouveaux types de plage pourront s'y ajouter.
+// -----------------------------------------------------------------------------
+
+export type AttendanceRangeKind = 'PRESENCE' | 'ABSENCE';
+
+export interface AttendanceRange {
+  kind: AttendanceRangeKind;
+  /** HH:MM. */
+  startTime: string;
+  /** HH:MM — absent pour une plage de présence encore ouverte. */
+  endTime?: string;
+  startMin: number;
+  endMin?: number;
+  /** Index de la plage de pointage correspondante (kind = PRESENCE). */
+  punchIndex?: number;
+}
+
+/** Statuts pour lesquels le temps « à soi » peut générer des plages d'absence. */
+const ABSENCE_RANGE_STATUSES: ReadonlySet<AttendanceStatus> = new Set<AttendanceStatus>([
+  'PRESENT',
+  'HALF_DAY',
+  'DEPARTED',
+  'ABSENT',
+]);
+
+function hhmmOf(minutes: number): string {
+  const hours = Math.floor(minutes / 60) % 24;
+  const mins = minutes % 60;
+  return `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
+}
+
+function absenceRange(startMin: number, endMin: number): AttendanceRange {
+  return { kind: 'ABSENCE', startTime: hhmmOf(startMin), endTime: hhmmOf(endMin), startMin, endMin };
+}
+
+/**
+ * Reconstruit toutes les plages typées de la journée pour un enregistrement :
+ * les plages de présence viennent des pointages IN→OUT ; les plages d'absence
+ * sont le complément dans la fenêtre de l'horaire (arrivée tardive, pauses,
+ * départ anticipé), ou les interruptions entre pointages sans horaire exploitable.
+ */
+export function attendanceRangesAt(record: AttendanceRecord, shift?: ShiftType): AttendanceRange[] {
+  const punches = record.punches ?? [];
+  const ranges: AttendanceRange[] = punches.map((punch, index) => ({
+    kind: 'PRESENCE' as const,
+    startTime: punch.inTime.slice(11),
+    endTime: punch.outTime?.slice(11),
+    startMin: timestampToMinutes(punch.inTime),
+    endMin: punch.outTime ? timestampToMinutes(punch.outTime) : undefined,
+    punchIndex: index,
+  }));
+
+  if (ABSENCE_RANGE_STATUSES.has(record.status)) {
+    const overnight = shift ? wallTimeToMinutes(shift.endTime) <= wallTimeToMinutes(shift.startTime) : true;
+    if (shift && !overnight) {
+      const windowStart = wallTimeToMinutes(shift.startTime);
+      const windowEnd = wallTimeToMinutes(shift.endTime);
+      // Intervalles de présence ramenés dans la fenêtre de l'horaire : une plage
+      // ouverte couvre jusqu'à la fin de l'horaire (la personne est encore là).
+      const covered = punches
+        .map((punch) => {
+          const start = Math.max(timestampToMinutes(punch.inTime), windowStart);
+          const end = Math.min(punch.outTime ? timestampToMinutes(punch.outTime) : windowEnd, windowEnd);
+          return { start, end };
+        })
+        .filter((interval) => interval.end > interval.start)
+        .sort((a, b) => a.start - b.start);
+      let cursor = windowStart;
+      for (const interval of covered) {
+        if (interval.start > cursor) ranges.push(absenceRange(cursor, interval.start));
+        cursor = Math.max(cursor, interval.end);
+      }
+      if (cursor < windowEnd) ranges.push(absenceRange(cursor, windowEnd));
+    } else {
+      // Sans horaire (ou horaire de nuit non ramené sur la journée) : seules
+      // les interruptions entre deux pointages forment des plages d'absence.
+      for (let index = 0; index < punches.length - 1; index += 1) {
+        const outTime = punches[index].outTime;
+        const nextInTime = punches[index + 1].inTime;
+        if (!outTime) continue;
+        const startMin = timestampToMinutes(outTime);
+        const endMin = timestampToMinutes(nextInTime);
+        if (endMin > startMin) ranges.push(absenceRange(startMin, endMin));
+      }
+    }
+  }
+
+  return ranges.sort((a, b) => a.startMin - b.startMin);
+}
+
+/**
+ * « Journée non clôturée » : un pointage est resté ouvert (pas de OUT) alors que
+ * le créneau de la personne est dépassé — jour passé, ou aujourd'hui après la
+ * fin de son propre horaire. En cours de journée, une plage ouverte n'est
+ * qu'une présence en cours : ce n'est pas encore une alerte.
+ */
+export function isUnclosedDay(
+  record: AttendanceRecord,
+  shift: ShiftType | undefined,
+  date: DateOnly,
+  nowMinutes: number,
+  today: DateOnly,
+): boolean {
+  const hasOpenPunch =
+    (record.punches ?? []).some((punch) => !punch.outTime) || Boolean(record.inTime && !record.outTime);
+  if (!hasOpenPunch) return false;
+  if (date < today) return true;
+  if (date > today) return false;
+  if (!shift) return nowMinutes >= 23 * 60;
+  let end = wallTimeToMinutes(shift.endTime);
+  if (end <= wallTimeToMinutes(shift.startTime)) end += 24 * 60;
+  return nowMinutes >= end;
 }
 
 /** Liste les dates de `from` à `to` inclus (plafond 62 jours). */
@@ -278,8 +438,9 @@ export function datesInMonthRange(from: DateOnly, to: DateOnly): DateOnly[] {
 export function datesInMonth(month: string): DateOnly[] {
   const [year, monthIndex] = month.split('-').map(Number);
   const count = new Date(Date.UTC(year, monthIndex, 0)).getUTCDate();
-  return Array.from({ length: count }, (_, index) =>
-    `${year}-${String(monthIndex).padStart(2, '0')}-${String(index + 1).padStart(2, '0')}`,
+  return Array.from(
+    { length: count },
+    (_, index) => `${year}-${String(monthIndex).padStart(2, '0')}-${String(index + 1).padStart(2, '0')}`,
   );
 }
 

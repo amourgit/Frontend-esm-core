@@ -68,9 +68,11 @@
                     "description": "File de traitement transverse : demandes à décider",
                     "descriptionKey": "navValidationsDesc"
                   }
-                ]
+                ],
+                "icon": "ListTree"
               }
-            ]
+            ],
+            "icon": "FileCheck"
           },
           {
             "key": "personnel",
@@ -93,7 +95,8 @@
                     "description": "Annuaire RH, fiches 360° et dossiers individuels",
                     "descriptionKey": "navPeopleDesc"
                   }
-                ]
+                ],
+                "icon": "Contact"
               },
               {
                 "key": "relations",
@@ -109,7 +112,8 @@
                     "description": "Contrats, avenants, suspensions et clôtures",
                     "descriptionKey": "navEmploymentsDesc"
                   }
-                ]
+                ],
+                "icon": "Layers"
               },
               {
                 "key": "documents",
@@ -125,10 +129,12 @@
                     "description": "Dossiers documentaires, pièces et échéances",
                     "descriptionKey": "navDocumentsDesc"
                   }
-                ]
+                ],
+                "icon": "Folder"
               }
             ],
-            "tone": "light-dark(oklch(0.60 0.17 30), oklch(0.73 0.14 30))"
+            "tone": "light-dark(oklch(0.60 0.17 30), oklch(0.73 0.14 30))",
+            "icon": "Users"
           },
           {
             "key": "temps",
@@ -143,15 +149,61 @@
                 "labelKey": "navSubTempsPresences",
                 "children": [
                   {
-                    "key": "temps",
-                    "label": "Temps",
-                    "labelKey": "navTime",
+                    "key": "evenements",
+                    "label": "Événements de présence",
+                    "labelKey": "navPresenceEvents",
+                    "route": "rh/evenements-presence",
+                    "icon": "Radio",
+                    "description": "Flux des pointages IN/OUT de la journée",
+                    "descriptionKey": "navPresenceEventsDesc"
+                  },
+                  {
+                    "key": "jours-presence",
+                    "label": "Journées de présence",
+                    "labelKey": "navPresenceDays",
                     "route": "rh/temps",
+                    "icon": "CalendarDays",
+                    "description": "Plages de pointage et bilan de chaque journée",
+                    "descriptionKey": "navPresenceDaysDesc"
+                  },
+                  {
+                    "key": "temps-travail",
+                    "label": "Temps de travail",
+                    "labelKey": "navWorkTime",
+                    "route": "rh/bilan",
                     "icon": "CalendarCheck",
-                    "description": "Pointages, présences, horaires et heures supplémentaires",
-                    "descriptionKey": "navTimeDesc"
+                    "description": "Pointages, présences, horaires et demandes de pointage",
+                    "descriptionKey": "navWorkTimeDesc"
+                  },
+                  {
+                    "key": "retards",
+                    "label": "Retards",
+                    "labelKey": "navLateArrivals",
+                    "route": "rh/retards",
+                    "icon": "Bell",
+                    "description": "Arrivées et sorties hors tolérance",
+                    "descriptionKey": "navLateArrivalsDesc"
+                  },
+                  {
+                    "key": "heures-supp",
+                    "label": "Heures supplémentaires",
+                    "labelKey": "navOvertime",
+                    "route": "rh/heures-supplementaires",
+                    "icon": "Zap",
+                    "description": "Demandes et suivi des heures supplémentaires",
+                    "descriptionKey": "navOvertimeDesc"
+                  },
+                  {
+                    "key": "absences",
+                    "label": "Absences",
+                    "labelKey": "navAbsences",
+                    "route": "rh/absences",
+                    "icon": "CircleHelp",
+                    "description": "Absences injustifiées et suivi des justificatifs",
+                    "descriptionKey": "navAbsencesDesc"
                   }
-                ]
+                ],
+                "icon": "CalendarCheck"
               },
               {
                 "key": "conges",
@@ -167,10 +219,12 @@
                     "description": "Demandes, instruction, soldes et allocations",
                     "descriptionKey": "navLeavesDesc"
                   }
-                ]
+                ],
+                "icon": "Calendar"
               }
             ],
-            "tone": "light-dark(oklch(0.60 0.17 77), oklch(0.73 0.14 77))"
+            "tone": "light-dark(oklch(0.60 0.17 77), oklch(0.73 0.14 77))",
+            "icon": "CalendarDays"
           },
           {
             "key": "recrutement",
@@ -189,7 +243,8 @@
                 "descriptionKey": "navRecruitmentDesc"
               }
             ],
-            "tone": "light-dark(oklch(0.60 0.17 124), oklch(0.73 0.14 124))"
+            "tone": "light-dark(oklch(0.60 0.17 124), oklch(0.73 0.14 124))",
+            "icon": "Megaphone"
           },
           {
             "key": "parcours",
@@ -208,7 +263,8 @@
                 "descriptionKey": "navJourneysDesc"
               }
             ],
-            "tone": "light-dark(oklch(0.60 0.17 171), oklch(0.73 0.14 171))"
+            "tone": "light-dark(oklch(0.60 0.17 171), oklch(0.73 0.14 171))",
+            "icon": "Compass"
           },
           {
             "key": "performance",
@@ -232,11 +288,12 @@
                 "labelKey": "navTraining",
                 "description": "Catalogue, inscriptions et validités",
                 "descriptionKey": "navTrainingDesc",
-                "icon": "Star",
+                "icon": "BookOpen",
                 "route": "rh/formations"
               }
             ],
-            "tone": "light-dark(oklch(0.60 0.17 218), oklch(0.73 0.14 218))"
+            "tone": "light-dark(oklch(0.60 0.17 218), oklch(0.73 0.14 218))",
+            "icon": "Star"
           },
           {
             "key": "administration",
@@ -259,7 +316,8 @@
                     "description": "Notes de frais : saisie, instruction, paiement",
                     "descriptionKey": "navExpensesDesc"
                   }
-                ]
+                ],
+                "icon": "FileCheck"
               },
               {
                 "key": "discipline",
@@ -275,10 +333,12 @@
                     "description": "Discipline, réclamations et santé-sécurité (CNSS)",
                     "descriptionKey": "navRelationsDesc"
                   }
-                ]
+                ],
+                "icon": "Bell"
               }
             ],
-            "tone": "light-dark(oklch(0.60 0.17 265), oklch(0.73 0.14 265))"
+            "tone": "light-dark(oklch(0.60 0.17 265), oklch(0.73 0.14 265))",
+            "icon": "Bell"
           },
           {
             "key": "organisation",
@@ -310,7 +370,8 @@
                     "description": "Référentiel des postes, occupants et vacants",
                     "descriptionKey": "navPositionsDesc"
                   }
-                ]
+                ],
+                "icon": "Building2"
               },
               {
                 "key": "referentiels",
@@ -322,14 +383,16 @@
                     "label": "Métiers & emplois",
                     "labelKey": "navJobs",
                     "route": "rh/metiers",
-                    "icon": "BookOpen",
+                    "icon": "ListTree",
                     "description": "Catalogues des métiers, fonctions et familles",
                     "descriptionKey": "navJobsDesc"
                   }
-                ]
+                ],
+                "icon": "BookOpen"
               }
             ],
-            "tone": "light-dark(oklch(0.60 0.17 312), oklch(0.73 0.14 312))"
+            "tone": "light-dark(oklch(0.60 0.17 312), oklch(0.73 0.14 312))",
+            "icon": "Building2"
           },
           {
             "key": "pilotage",
@@ -352,10 +415,12 @@
                     "description": "Indicateurs, exports et simulation de réorganisation",
                     "descriptionKey": "navReportsDesc"
                   }
-                ]
+                ],
+                "icon": "FileText"
               }
             ],
-            "tone": "light-dark(oklch(0.60 0.17 359), oklch(0.73 0.14 359))"
+            "tone": "light-dark(oklch(0.60 0.17 359), oklch(0.73 0.14 359))",
+            "icon": "FileText"
           },
           {
             "key": "parametrage-rh",
@@ -376,10 +441,12 @@
                     "description": "Paramétrage global : circuits, types de congé et de contrat",
                     "descriptionKey": "navSettingsDesc"
                   }
-                ]
+                ],
+                "icon": "Settings"
               }
             ],
-            "tone": "light-dark(oklch(0.60 0.17 93), oklch(0.73 0.14 93))"
+            "tone": "light-dark(oklch(0.60 0.17 93), oklch(0.73 0.14 93))",
+            "icon": "Settings"
           },
           {
             "key": "espaces",
@@ -402,7 +469,8 @@
                     "description": "Espace collaborateur : situation, soldes et demandes",
                     "descriptionKey": "navMySituationDesc"
                   }
-                ]
+                ],
+                "icon": "Contact"
               },
               {
                 "key": "manager",
@@ -418,10 +486,12 @@
                     "description": "Espace manager : membres et subordonnés",
                     "descriptionKey": "navMyTeamDesc"
                   }
-                ]
+                ],
+                "icon": "Users"
               }
             ],
-            "tone": "light-dark(oklch(0.60 0.17 46), oklch(0.73 0.14 46))"
+            "tone": "light-dark(oklch(0.60 0.17 46), oklch(0.73 0.14 46))",
+            "icon": "House"
           }
         ]
       }
@@ -565,12 +635,12 @@
       }
     },
     {
-      "name": "rh-nav-temps",
+      "name": "rh-nav-bilan",
       "slot": "topbar-nav-slot",
       "component": "navEntry",
       "online": true,
       "offline": false,
-      "order": 200,
+      "order": 204,
       "meta": {
         "section": "rh",
         "sectionLabel": "Ressources Humaines",
@@ -578,11 +648,36 @@
         "group": "temps",
         "groupLabel": "Temps, activités & absences",
         "groupLabelKey": "navGroupTemps",
-        "label": "Temps",
-        "labelKey": "navTime",
-        "description": "Pointages, présences, horaires et heures supplémentaires",
-        "descriptionKey": "navTimeDesc",
+        "label": "Temps de travail",
+        "labelKey": "navWorkTime",
+        "description": "Pointages, présences, horaires et demandes de pointage",
+        "descriptionKey": "navWorkTimeDesc",
         "icon": "CalendarCheck",
+        "route": "rh/bilan",
+        "subgroup": "temps",
+        "subgroupLabel": "Temps & présences",
+        "subgroupLabelKey": "navSubTempsPresences"
+      }
+    },
+    {
+      "name": "rh-nav-temps",
+      "slot": "topbar-nav-slot",
+      "component": "navEntry",
+      "online": true,
+      "offline": false,
+      "order": 202,
+      "meta": {
+        "section": "rh",
+        "sectionLabel": "Ressources Humaines",
+        "sectionLabelKey": "navRh",
+        "group": "temps",
+        "groupLabel": "Temps, activités & absences",
+        "groupLabelKey": "navGroupTemps",
+        "label": "Journées de présence",
+        "labelKey": "navPresenceDays",
+        "description": "Plages de pointage et bilan de chaque journée",
+        "descriptionKey": "navPresenceDaysDesc",
+        "icon": "CalendarDays",
         "route": "rh/temps",
         "subgroup": "temps",
         "subgroupLabel": "Temps & présences",
@@ -698,7 +793,7 @@
         "labelKey": "navTraining",
         "description": "Catalogue, inscriptions et validités",
         "descriptionKey": "navTrainingDesc",
-        "icon": "Star",
+        "icon": "BookOpen",
         "route": "rh/formations"
       }
     },
@@ -820,7 +915,7 @@
         "labelKey": "navJobs",
         "description": "Catalogues des métiers, fonctions et familles",
         "descriptionKey": "navJobsDesc",
-        "icon": "BookOpen",
+        "icon": "ListTree",
         "route": "rh/metiers",
         "subgroup": "referentiels",
         "subgroupLabel": "Référentiels métier",
@@ -895,7 +990,7 @@
         "labelKey": "navMySituation",
         "description": "Espace collaborateur : situation, soldes et demandes",
         "descriptionKey": "navMySituationDesc",
-        "icon": "User",
+        "icon": "Contact",
         "route": "rh/moi",
         "subgroup": "collaborateur",
         "subgroupLabel": "Collaborateur",
@@ -925,6 +1020,106 @@
         "subgroup": "manager",
         "subgroupLabel": "Manager",
         "subgroupLabelKey": "navSubManager"
+      }
+    },
+    {
+      "name": "rh-nav-evenements",
+      "slot": "topbar-nav-slot",
+      "component": "navEntry",
+      "online": true,
+      "offline": false,
+      "order": 200,
+      "meta": {
+        "section": "rh",
+        "sectionLabel": "Ressources Humaines",
+        "sectionLabelKey": "navRh",
+        "group": "temps",
+        "groupLabel": "Temps, activités & absences",
+        "groupLabelKey": "navGroupTemps",
+        "label": "Événements de présence",
+        "labelKey": "navPresenceEvents",
+        "description": "Flux des pointages IN/OUT de la journée",
+        "descriptionKey": "navPresenceEventsDesc",
+        "icon": "Radio",
+        "route": "rh/evenements-presence",
+        "subgroup": "temps",
+        "subgroupLabel": "Temps & présences",
+        "subgroupLabelKey": "navSubTempsPresences"
+      }
+    },
+    {
+      "name": "rh-nav-retards",
+      "slot": "topbar-nav-slot",
+      "component": "navEntry",
+      "online": true,
+      "offline": false,
+      "order": 206,
+      "meta": {
+        "section": "rh",
+        "sectionLabel": "Ressources Humaines",
+        "sectionLabelKey": "navRh",
+        "group": "temps",
+        "groupLabel": "Temps, activités & absences",
+        "groupLabelKey": "navGroupTemps",
+        "label": "Retards",
+        "labelKey": "navLateArrivals",
+        "description": "Arrivées et sorties hors tolérance",
+        "descriptionKey": "navLateArrivalsDesc",
+        "icon": "Bell",
+        "route": "rh/retards",
+        "subgroup": "temps",
+        "subgroupLabel": "Temps & présences",
+        "subgroupLabelKey": "navSubTempsPresences"
+      }
+    },
+    {
+      "name": "rh-nav-heures-supp",
+      "slot": "topbar-nav-slot",
+      "component": "navEntry",
+      "online": true,
+      "offline": false,
+      "order": 208,
+      "meta": {
+        "section": "rh",
+        "sectionLabel": "Ressources Humaines",
+        "sectionLabelKey": "navRh",
+        "group": "temps",
+        "groupLabel": "Temps, activités & absences",
+        "groupLabelKey": "navGroupTemps",
+        "label": "Heures supplémentaires",
+        "labelKey": "navOvertime",
+        "description": "Demandes et suivi des heures supplémentaires",
+        "descriptionKey": "navOvertimeDesc",
+        "icon": "Zap",
+        "route": "rh/heures-supplementaires",
+        "subgroup": "temps",
+        "subgroupLabel": "Temps & présences",
+        "subgroupLabelKey": "navSubTempsPresences"
+      }
+    },
+    {
+      "name": "rh-nav-absences",
+      "slot": "topbar-nav-slot",
+      "component": "navEntry",
+      "online": true,
+      "offline": false,
+      "order": 209,
+      "meta": {
+        "section": "rh",
+        "sectionLabel": "Ressources Humaines",
+        "sectionLabelKey": "navRh",
+        "group": "temps",
+        "groupLabel": "Temps, activités & absences",
+        "groupLabelKey": "navGroupTemps",
+        "label": "Absences",
+        "labelKey": "navAbsences",
+        "description": "Absences injustifiées et suivi des justificatifs",
+        "descriptionKey": "navAbsencesDesc",
+        "icon": "CircleHelp",
+        "route": "rh/absences",
+        "subgroup": "temps",
+        "subgroupLabel": "Temps & présences",
+        "subgroupLabelKey": "navSubTempsPresences"
       }
     }
   ]

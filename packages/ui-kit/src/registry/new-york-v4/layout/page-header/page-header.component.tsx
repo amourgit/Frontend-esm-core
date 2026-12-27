@@ -8,6 +8,7 @@ import { type CoreTranslationKey, getCoreTranslation } from '@egen-civitas/esm-t
 
 export interface PageHeaderContentProps {
   title: string | JSX.Element;
+  subtitle?: string;
   illustration: React.ReactElement;
   className?: string;
 }
@@ -63,10 +64,10 @@ export const PageHeader: React.FC<PageHeaderProps> = (props) => {
       </div>
     );
   } else {
-    const { title, illustration, className, ...rest } = props;
+    const { title, subtitle, illustration, className, ...rest } = props;
     return (
       <div className={classNames(styles.pageHeader, className)} {...rest}>
-        <PageHeaderContent title={title} illustration={illustration} />
+        <PageHeaderContent title={title} subtitle={subtitle} illustration={illustration} />
       </div>
     );
   }
@@ -86,7 +87,7 @@ export const PageHeader: React.FC<PageHeaderProps> = (props) => {
  *   </PageHeader>
  * ```
  */
-export const PageHeaderContent: React.FC<PageHeaderContentProps> = ({ title, illustration, className }) => {
+export const PageHeaderContent: React.FC<PageHeaderContentProps> = ({ title, subtitle, illustration, className }) => {
   const [config, setConfig] = useState<StyleguideConfigObject | null>(null);
 
   useEffect(() => {
@@ -101,6 +102,7 @@ export const PageHeaderContent: React.FC<PageHeaderContentProps> = ({ title, ill
       <div className={styles.pageLabels}>
         {config?.implementationName && <p>{getCoreTranslation(config.implementationName as CoreTranslationKey)}</p>}
         <p className={styles.pageName}>{title}</p>
+        {subtitle ? <p className={styles.pageSubtitle}>{subtitle}</p> : null}
       </div>
     </div>
   );
