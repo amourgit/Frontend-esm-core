@@ -29,7 +29,7 @@ export const Timeline = ({ data }: { data: TimelineEntry[] }) => {
   const opacityTransform = useTransform(scrollYProgress, [0, 0.1], [0, 1]);
 
   return (
-    <div className="bg-background font-sans w-full md:px-10" ref={containerRef}>
+    <div className="font-sans w-full md:px-10" ref={containerRef}>
       <div className="relative max-w-7xl mx-auto pb-20" ref={ref}>
         {data.map((item, index) => (
           <div key={index} className="flex justify-start pt-10 md:pt-40 md:gap-10">
