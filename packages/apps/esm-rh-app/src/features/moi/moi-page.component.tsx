@@ -14,6 +14,7 @@ import { useRhAccess, useRhPorts, useRhRole } from '../../shared/rh-data.context
 import { formatDate, formatFte } from '../../shared/format';
 import { formatLeaveDays, formatLeaveRange, leaveStatusVariant } from '../../shared/leave-format';
 import { LeaveRequestSheet } from '../../shared/leave-request-sheet.component';
+import { UpcomingSchedule } from '../../shared/upcoming-schedule.component';
 import { RhPage } from '../../shared/rh-page.component';
 import { RhEmpty, RhError, RhForbidden, RhLoading } from '../../shared/rh-page-state';
 
@@ -141,6 +142,8 @@ export default function MoiPage() {
           </Table>
         )}
       </Section>
+
+      <UpcomingSchedule employmentIds={activeEmployments.map((employment) => employment.id)} />
 
       <Section title={t('rhMoiAssignments')}>
         {activeEmployments.length === 0 ? (

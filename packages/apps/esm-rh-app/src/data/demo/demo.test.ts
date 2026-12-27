@@ -897,3 +897,51 @@ describe('durcissement conformité (audit B)', () => {
     expect(dismissal!.subject).toContain('Licenciement');
   });
 });
+
+describe('data/demo — planification du temps', () => {
+  const nextMonday = () => {
+    const date = new Date();
+    date.setUTCDate(date.getUTCDate() + ((8 - date.getUTCDay()) % 7 || 7) + 70);
+    return date.toISOString().slice(0, 10);
+  };
+
+  it('publie un motif, l’affecte et bloque une nuit illégale', async () => {
+    const ports = createPorts();
+    const template = await ports.commands.publishDayTemplate({
+      code: 'N12',
+      name: 'Nuit 12 h',
+      effectiveFrom: '2024-01-01',
+      definition: { mode: 'FIXED', segments: [{ start: 1080, end: 1800, nature: 'WORK' }], tolerance: { lateMinutes: 5, earlyMinutes: 5 } },
+    });
+    const pattern = await ports.commands.publishWorkPattern({
+      code: 'N12-HEB',
+      name: 'Nuits',
+      effectiveFrom: '2024-01-01',
+      definition: { kind: 'CYCLE', positions: [template.id, null, null], holidays: 'WORK' },
+    });
+    await expect(
+      ports.commands.assignSchedule({ target: { type: 'EMPLOYMENT', id: DEMO_EMPLOYMENT_ALI }, patternId: pattern.id, startDate: nextMonday() }),
+    ).rejects.toThrow('nuit');
+    const time = await ports.repositories.time.get();
+    expect(time.schedules.some((s) => s.patternId === pattern.id)).toBe(false);
+  });
+
+  it('clôture une période une seule fois et la verrouille', async () => {
+    const ports = createPorts();
+    const month = '2025-02';
+    await ports.commands.closeTimePeriod({ month });
+    await expect(ports.commands.closeTimePeriod({ month })).rejects.toThrow();
+    await expect(
+      ports.commands.checkIn({ employmentId: DEMO_EMPLOYMENT_ALI, logType: 'IN', at: '2025-02-10T08:00' }),
+    ).rejects.toThrow('clôturée');
+    const time = await ports.repositories.time.get();
+    expect(time.closures.map((c) => c.month)).toEqual([month]);
+  });
+
+  it('interdit de s’accorder une dérogation', async () => {
+    const ports = createPorts();
+    await expect(
+      ports.commands.grantRuleWaiver({ ruleId: 'rule-daily-rest', employmentId: DEMO_EMPLOYMENT_MME_N, from: '2027-01-01', to: '2027-01-31', reason: 'x' }),
+    ).rejects.toThrow();
+  });
+});

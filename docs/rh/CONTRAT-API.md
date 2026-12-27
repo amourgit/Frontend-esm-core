@@ -40,8 +40,7 @@ Aujourd’hui ces règles vivent dans la démonstration, et les droits sont surt
 | `LeaveAllocation` | `list`, `listByEmployment` |
 | `LeaveRequest` | `list`, `listByEmployment`, `listPendingForApprover`, `get` |
 | `Holiday` | `list`, `listBetween` |
-| `ShiftType` | `list`, `get` |
-| `ShiftAssignment` | `list`, `listByEmployment`, `get` |
+| `Time` | `get`, `context` |
 | `Checkin` | `list`, `listByEmployment` |
 | `Attendance` | `list`, `get` |
 | `AttendanceRequest` | `list`, `listByEmployment`, `get` |
@@ -72,7 +71,7 @@ Droit attendu : administer rh.
 ### Organisation et postes
 Droit attendu : administer rh.
 
-`createJob`, `updateJob`, `createPosition`, `closePosition`, `assignPosition`, `createJobFunction`, `linkJobFunction`, `unlinkJobFunction`, `addPositionFunction`, `removePositionFunction`, `updateAssignment`, `closeAssignment`, `getPosteProfile`, `savePosteSection`, `cancelPosteScheduled`, `listPosteApprovals`, `setPosteLifecycle`, `endShiftAssignment`
+`createJob`, `updateJob`, `createPosition`, `closePosition`, `assignPosition`, `createJobFunction`, `linkJobFunction`, `unlinkJobFunction`, `addPositionFunction`, `removePositionFunction`, `updateAssignment`, `closeAssignment`, `getPosteProfile`, `savePosteSection`, `cancelPosteScheduled`, `listPosteApprovals`, `setPosteLifecycle`, `endSchedule`
 
 ### Congés
 Droit attendu : demander : soi ; décider : valideur désigné ; régler : administer conges.
@@ -80,9 +79,10 @@ Droit attendu : demander : soi ; décider : valideur désigné ; régler : admin
 `requestLeave`, `cancelLeaveRequest`, `createLeaveType`, `listApprovalCircuits`, `createApprovalCircuit`, `deleteApprovalCircuit`, `updateLeaveType`, `allocateLeave`
 
 ### Temps
+Règles de résolution, de contrôle et de clôture : voir `TEMPS.md`.
 Droit attendu : pointer : soi ; décider : valideur désigné ; planifier : administer temps.
 
-`createShiftType`, `updateShiftType`, `assignShift`, `checkIn`, `checkOut`, `requestAttendance`, `decideAttendanceRequest`, `requestOvertime`, `decideOvertimeRequest`
+`saveTimeNature`, `publishDayTemplate`, `publishWorkPattern`, `simulateSchedule`, `assignSchedule`, `setScheduleException`, `cancelScheduleException`, `swapShifts`, `saveWorkRule`, `grantRuleWaiver`, `saveTimePolicy`, `saveCoverageRequirement`, `saveHoliday`, `closeTimePeriod`, `checkIn`, `checkOut`, `requestAttendance`, `decideAttendanceRequest`, `requestOvertime`, `decideOvertimeRequest`
 
 ### Recrutement et parcours
 Droit attendu : administer talents ou rh.

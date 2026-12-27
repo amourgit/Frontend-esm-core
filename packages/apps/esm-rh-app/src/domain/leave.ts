@@ -38,6 +38,8 @@ export interface LeaveType {
   approvalSlaDays?: number;
   /** Jours de repos (0 = dimanche … 6 = samedi) ; samedi et dimanche par défaut. */
   restDays?: number[];
+  /** Le décompte suit les jours travaillés de l'horaire de la personne. */
+  followSchedule?: boolean;
   /** `MONTHLY` : les droits s’acquièrent mois par mois au rythme `accrualDaysPerMonth`. */
   accrualMode?: AccrualMode;
   /** Portée par affectation : le solde suit la nouvelle affectation principale. */
@@ -65,6 +67,12 @@ export type AccrualMode = 'UPFRONT' | 'MONTHLY';
 export type LeaveScope = 'EMPLOYMENT' | 'PERSON' | 'ASSIGNMENT';
 
 export interface Holiday {
+  /** Calendrier propre à une Dimension ; absent = tout le monde. */
+  dimensionId?: string;
+  /** Chômé mais à récupérer. */
+  recoverable?: boolean;
+  /** Date à confirmer (observation lunaire). */
+  provisional?: boolean;
   id: string;
   date: DateOnly;
   name: string;
@@ -133,7 +141,13 @@ export function countLeaveDays(
   fromDate: DateOnly,
   toDate: DateOnly,
   holidays: Holiday[],
-  options: { includeHoliday?: boolean; halfDay?: boolean; restDays?: number[] } = {},
+  options: {
+    includeHoliday?: boolean;
+    halfDay?: boolean;
+    restDays?: number[];
+    /** Jour travaillé selon l'horaire ; `undefined` = sans horaire, on retient les jours de repos. */
+    workDay?: (date: DateOnly) => boolean | undefined;
+  } = {},
 ): number {
   if (!isDateOnly(fromDate) || !isDateOnly(toDate)) return 0;
   if (compareDateOnly(fromDate, toDate) > 0) return 0;
@@ -143,7 +157,8 @@ export function countLeaveDays(
   const end = new Date(`${toDate}T00:00:00Z`);
   while (cursor <= end) {
     const date = cursor.toISOString().slice(0, 10);
-    const counted = !(options.restDays ?? DEFAULT_REST_DAYS).includes(cursor.getUTCDay()) && (options.includeHoliday || !holidayDates.has(date));
+    const worked = options.workDay?.(date) ?? !(options.restDays ?? DEFAULT_REST_DAYS).includes(cursor.getUTCDay());
+    const counted = worked && (options.includeHoliday || !holidayDates.has(date));
     if (counted) days += 1;
     cursor.setUTCDate(cursor.getUTCDate() + 1);
   }
@@ -329,6 +344,7 @@ export function checkLeaveRequest(
     requests: LeaveRequest[];
     holidays: Holiday[];
     today: DateOnly;
+    workDay?: (date: DateOnly) => boolean | undefined;
   },
 ): LeaveRequestCheck {
   if (!isDateOnly(input.fromDate) || !isDateOnly(input.toDate)) {
@@ -352,6 +368,7 @@ export function checkLeaveRequest(
     includeHoliday: leaveType.includeHoliday,
     halfDay: input.halfDay === true,
     restDays: leaveType.restDays,
+    workDay: leaveType.followSchedule ? ctx.workDay : undefined,
   });
   if (totalDays <= 0) return { allowed: false, reason: 'NOT_FOUND' };
   if (leaveType.maxContinuousDays && totalDays > leaveType.maxContinuousDays) {

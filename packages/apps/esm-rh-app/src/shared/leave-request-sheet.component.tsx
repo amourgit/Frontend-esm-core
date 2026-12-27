@@ -13,6 +13,7 @@ import {
 } from '@egen/ui-kit/components/forms/request-form';
 import { Sheet, SheetContent } from '@egen/ui-kit';
 import type { Employment, Person } from '../domain/hr';
+import { scheduledWorkDay, type ResolveContext } from '../domain/temps/resolve';
 import { countLeaveDays, type Holiday, type LeaveType } from '../domain/leave';
 import { useRhAccess, useRhPorts } from './rh-data.context';
 import { useEmploymentLabel } from './use-employment-label';
@@ -26,6 +27,7 @@ interface LeaveRequestSheetProps {
 }
 
 interface SheetData {
+  planning: ResolveContext;
   employments: Employment[];
   persons: Person[];
   leaveTypes: LeaveType[];
@@ -58,7 +60,8 @@ export function LeaveRequestSheet({ open, onOpenChange, defaultEmploymentId }: L
       listAll((page) => ports.repositories.assignments.list(page)),
       listAll((page) => ports.repositories.positions.list(page)),
     ]);
-    return { employments: employments.items, persons: persons.items, leaveTypes: leaveTypes.items, holidays: holidays.items,
+    const planning = await ports.repositories.time.context();
+    return { employments: employments.items, persons: persons.items, leaveTypes: leaveTypes.items, holidays: holidays.items, planning,
       seats: assignments.items
         .filter((a) => isAssignmentInEffectAt(a, todayDateOnly()))
         .map((a) => ({ id: a.id, employmentId: a.employmentId, title: positions.items.find((p) => p.id === a.positionId)?.title ?? a.id })),
@@ -195,6 +198,10 @@ export function LeaveRequestSheet({ open, onOpenChange, defaultEmploymentId }: L
                   includeHoliday: type.includeHoliday,
                   halfDay: c.values.halfDay === true,
                   restDays: type.restDays,
+                  workDay:
+                    type.followSchedule && typeof c.values.employmentId === 'string'
+                      ? scheduledWorkDay(c.values.employmentId || selectedEmploymentId, data.planning)
+                      : undefined,
                 });
                 return `${days} j`;
               },

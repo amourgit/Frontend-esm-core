@@ -11,6 +11,7 @@ import { personDisplayName } from '../../domain/hr';
 import { teamMembersAt, type TeamMember } from '../../domain/team';
 import { todayDateOnly } from '../../domain/dates';
 import { useRhAccess, useRhPorts, useRhRole } from '../../shared/rh-data.context';
+import { UpcomingSchedule } from '../../shared/upcoming-schedule.component';
 import { RhPage } from '../../shared/rh-page.component';
 import { RhEmpty, RhError, RhForbidden, RhLoading } from '../../shared/rh-page-state';
 
@@ -98,6 +99,7 @@ export default function EquipePage() {
           </Table>
         )}
       </Section>
+      <UpcomingSchedule employmentIds={[...new Set(data.members.map((member) => member.employment.id))]} />
     </RhPage>
   );
 }

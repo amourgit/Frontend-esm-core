@@ -1,41 +1,15 @@
 import type { RequestStep } from './workflow';
-import { compareDateOnly, isDateOnly, isWeekendDate, type DateOnly } from './dates';
-import { isDateOnlyWithin } from './dates';
-import { GABON_LABOR_RULES } from './policies';
-import type { Employment } from './hr';
-import { isEmploymentInEffectAt } from './hr';
+import { isWeekendDate, type DateOnly } from './dates';
 import { conflict, validation } from './errors';
-import type { Holiday, LeaveRequest } from './leave';
+import type { TimePolicy } from './temps/model';
+import type { PlannedDay } from './temps/resolve';
 
 // -----------------------------------------------------------------------------
-// Temps — types d'horaire, affectations d'horaire, pointages, présence
+// Temps — pointages, présence et demandes (planification : ./temps)
 // -----------------------------------------------------------------------------
 
 /** Heure murale `HH:MM` (24 h). */
 export type WallTime = string;
-
-export interface ShiftType {
-  id: string;
-  code: string;
-  name: string;
-  /** Début et fin au format HH:MM ; `endTime` peut être ≤ `startTime` (nuit). */
-  startTime: WallTime;
-  endTime: WallTime;
-  /** Tolérance d'entrée en minutes. */
-  lateGraceMinutes: number;
-  /** Tolérance de sortie en minutes. */
-  earlyGraceMinutes: number;
-  active: boolean;
-}
-
-export interface ShiftAssignment {
-  id: string;
-  employmentId: string;
-  shiftTypeId: string;
-  startDate: DateOnly;
-  endDate: DateOnly | null;
-  status: 'ACTIVE' | 'ENDED' | 'CANCELLED';
-}
 
 export type CheckinLogType = 'IN' | 'OUT';
 
@@ -54,13 +28,15 @@ export type AttendanceStatus =
   | 'HALF_DAY'
   | 'ON_LEAVE'
   | 'HOLIDAY'
+  | 'REST'
   | 'NOT_SCHEDULED';
 
 export interface AttendanceRecord {
   employmentId: string;
   date: DateOnly;
   status: AttendanceStatus;
-  shiftTypeId?: string;
+  /** Journée attendue qui a servi au calcul (provenance comprise). */
+  planned?: PlannedDay;
   inTime?: string;
   outTime?: string;
   workedMinutes?: number;
@@ -78,21 +54,31 @@ export function isCheckinTimestamp(value: unknown): value is string {
   return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T([01]\d|2[0-3]):[0-5]\d$/.test(value);
 }
 
-function wallTimeToMinutes(time: WallTime): number {
-  const [hours, minutes] = time.split(':').map(Number);
-  return hours * 60 + minutes;
+/** Durée au-delà de laquelle une entrée sans sortie n'est plus appariée. */
+const MAX_OPEN_MINUTES = 20 * 60;
+
+const absoluteMinutes = (at: string) => Date.parse(`${at}:00Z`) / 60_000;
+
+export interface PunchPair {
+  in: Checkin;
+  out?: Checkin;
 }
 
-/** Durée nominale du poste en minutes (gère le travail de nuit). */
-export function shiftDurationMinutes(shift: Pick<ShiftType, 'startTime' | 'endTime'>): number {
-  let duration = wallTimeToMinutes(shift.endTime) - wallTimeToMinutes(shift.startTime);
-  if (duration <= 0) duration += 24 * 60;
-  return duration;
-}
-
-function timestampToMinutes(at: string): number {
-  const time = at.slice(11, 16);
-  return wallTimeToMinutes(time);
+/** Apparie les entrées et sorties d'un emploi, y compris à cheval sur minuit. */
+export function pairPunches(checkins: Checkin[], employmentId: string): PunchPair[] {
+  const pairs: PunchPair[] = [];
+  const own = checkins.filter((c) => c.employmentId === employmentId).sort((a, b) => a.at.localeCompare(b.at));
+  for (const punch of own) {
+    if (punch.logType === 'IN') {
+      pairs.push({ in: punch });
+    } else {
+      const open = pairs[pairs.length - 1];
+      if (open && !open.out && absoluteMinutes(punch.at) - absoluteMinutes(open.in.at) <= MAX_OPEN_MINUTES) {
+        open.out = punch;
+      }
+    }
+  }
+  return pairs;
 }
 
 // -- Pointages -----------------------------------------------------------------
@@ -115,22 +101,12 @@ export function applyCheckin(
   if (!isCheckinTimestamp(input.at)) {
     throw validation('at doit être un horodatage AAAA-MM-JJTHH:MM');
   }
-  const date = input.at.slice(0, 10);
-  const dayCheckins = checkins
-    .filter((item) => item.employmentId === input.employmentId && item.at.slice(0, 10) === date)
-    .sort((a, b) => a.at.localeCompare(b.at));
-
-  const openIn = dayCheckins.filter((item) => item.logType === 'IN');
-  const openOut = dayCheckins.filter((item) => item.logType === 'OUT');
-  const paired = Math.min(openIn.length, openOut.length);
-  const hasOpen = openIn.length > paired;
-
-  if (input.logType === 'IN' && hasOpen) {
-    throw conflict('Une entrée est déjà ouverte pour cette journée');
-  }
-  if (input.logType === 'OUT' && !hasOpen) {
-    throw conflict('Aucune entrée ouverte à clôturer pour cette journée');
-  }
+  const last = pairPunches(checkins, input.employmentId).pop();
+  const hasOpen = Boolean(
+    last && !last.out && absoluteMinutes(input.at) - absoluteMinutes(last.in.at) <= MAX_OPEN_MINUTES && input.at >= last.in.at,
+  );
+  if (input.logType === 'IN' && hasOpen) throw conflict('Une entrée est déjà ouverte');
+  if (input.logType === 'OUT' && !hasOpen) throw conflict('Aucune entrée ouverte à clôturer');
 
   const checkin: Checkin = {
     id,
@@ -140,126 +116,6 @@ export function applyCheckin(
     deviceId: input.deviceId,
   };
   return { checkin, paired: input.logType === 'OUT' };
-}
-
-// -- Affectation d'horaire ------------------------------------------------------
-
-export function isShiftAssignmentInEffectAt(assignment: ShiftAssignment, at: DateOnly): boolean {
-  if (assignment.status === 'CANCELLED') return false;
-  if (assignment.status === 'ENDED' && assignment.endDate === null) return false;
-  return isDateOnlyWithin(assignment.startDate, assignment.endDate, at);
-}
-
-export function shiftAssignmentAt(
-  assignments: ShiftAssignment[],
-  employmentId: string,
-  at: DateOnly,
-): ShiftAssignment | undefined {
-  return assignments
-    .filter(
-      (assignment) =>
-        assignment.employmentId === employmentId && isShiftAssignmentInEffectAt(assignment, at),
-    )
-    .sort((a, b) => compareDateOnly(b.startDate, a.startDate))[0];
-}
-
-// -- Présence calculée -----------------------------------------------------------
-
-export interface AttendanceComputationContext {
-  shiftTypes: ShiftType[];
-  shiftAssignments: ShiftAssignment[];
-  checkins: Checkin[];
-  leaveRequests: LeaveRequest[];
-  holidays: Holiday[];
-  employments: Employment[];
-}
-
-function dayCheckins(checkins: Checkin[], employmentId: string, date: DateOnly): Checkin[] {
-  return checkins
-    .filter((item) => item.employmentId === employmentId && item.at.slice(0, 10) === date)
-    .sort((a, b) => a.at.localeCompare(b.at));
-}
-
-/**
- * Calcule la présence d'un emploi à une date :
- * congé approuvé → ON_LEAVE ; férié → HOLIDAY ; pas d'horaire → NOT_SCHEDULED ;
- * sinon pointages appariés → PRESENT (+ late/early vs tolérances), IN sans OUT
- * → PRESENT partiel, rien → ABSENT.
- */
-export function computeAttendanceAt(
-  employmentId: string,
-  date: DateOnly,
-  ctx: AttendanceComputationContext,
-): AttendanceRecord | null {
-  const employment = ctx.employments.find((item) => item.id === employmentId);
-  if (!employment || !isEmploymentInEffectAt(employment, date)) return null;
-
-  const onLeave = ctx.leaveRequests.some(
-    (request) =>
-      request.employmentId === employmentId &&
-      request.status === 'APPROVED' &&
-      isDateOnlyWithin(request.fromDate, request.toDate, date),
-  );
-  if (onLeave) {
-    return { employmentId, date, status: 'ON_LEAVE', lateEntry: false, earlyExit: false };
-  }
-  if (ctx.holidays.some((holiday) => holiday.date === date)) {
-    return { employmentId, date, status: 'HOLIDAY', lateEntry: false, earlyExit: false };
-  }
-
-  const shiftAssignment = shiftAssignmentAt(ctx.shiftAssignments, employmentId, date);
-  const shift = shiftAssignment
-    ? ctx.shiftTypes.find((item) => item.id === shiftAssignment.shiftTypeId && item.active)
-    : undefined;
-  if (!shift) {
-    return { employmentId, date, status: 'NOT_SCHEDULED', lateEntry: false, earlyExit: false };
-  }
-
-  const day = dayCheckins(ctx.checkins, employmentId, date);
-  const ins = day.filter((item) => item.logType === 'IN');
-  const outs = day.filter((item) => item.logType === 'OUT');
-  const pairs = Math.min(ins.length, outs.length);
-
-  if (pairs === 0 && ins.length === 0) {
-    return { employmentId, date, status: 'ABSENT', shiftTypeId: shift.id, lateEntry: false, earlyExit: false };
-  }
-
-  const firstIn = ins[0];
-  const lastOut = outs[outs.length - 1];
-  const inTime = firstIn?.at;
-  const outTime = lastOut?.at;
-  const workedMinutes =
-    inTime && outTime
-      ? Math.max(0, (() => {
-          const inMin = timestampToMinutes(inTime);
-          const outMin = timestampToMinutes(outTime);
-          return outMin >= inMin ? outMin - inMin : outMin + 24 * 60 - inMin;
-        })())
-      : undefined;
-
-  const nominal = shiftDurationMinutes(shift);
-  const lateEntry =
-    firstIn !== undefined &&
-    timestampToMinutes(firstIn.at) - wallTimeToMinutes(shift.startTime) > shift.lateGraceMinutes;
-  const earlyExit =
-    lastOut !== undefined &&
-    wallTimeToMinutes(shift.endTime) - timestampToMinutes(lastOut.at) > shift.earlyGraceMinutes;
-
-  const halfThreshold = nominal / 2;
-  const status: AttendanceStatus =
-    workedMinutes !== undefined && workedMinutes < halfThreshold - 30 ? 'HALF_DAY' : 'PRESENT';
-
-  return {
-    employmentId,
-    date,
-    status,
-    shiftTypeId: shift.id,
-    inTime,
-    outTime,
-    workedMinutes,
-    lateEntry,
-    earlyExit,
-  };
 }
 
 /** Liste les dates de `from` à `to` inclus (plafond 62 jours). */
@@ -311,8 +167,8 @@ export interface AttendanceRequest {
 
 // -----------------------------------------------------------------------------
 // Heures supplémentaires — demande, majoration et circuit de validation
-//   Majorations gabonaises (GABON_LABOR_RULES) : +25 % jour, +50 % nuit
-//   (21h–6h) et week-end. Le taux est figé sur la demande à sa création.
+//   Les taux viennent de la politique de temps (convention applicable) et sont
+//   figés sur la demande à sa création.
 // -----------------------------------------------------------------------------
 
 export type OvertimePeriod = 'DAY' | 'NIGHT' | 'WEEKEND';
@@ -325,7 +181,7 @@ export interface OvertimeRequest {
   /** Durée demandée en minutes. */
   minutes: number;
   period: OvertimePeriod;
-  /** Taux de majoration figé à la création (0.25 ou 0.5). */
+  /** Taux de majoration figé à la création. */
   rate: number;
   reason?: string;
   status: OvertimeRequestStatus;
@@ -341,9 +197,8 @@ export interface OvertimeRequest {
   createdAt: DateOnly;
 }
 
-/** Majoration applicable selon la période : jour +25 %, nuit/week-end +50 %. */
-export function overtimeRateFor(period: OvertimePeriod): number {
-  return period === 'DAY' ? GABON_LABOR_RULES.overtimeDayRate : GABON_LABOR_RULES.overtimeNightWeekendRate;
+export function overtimeRateFor(period: OvertimePeriod, policy: TimePolicy): number {
+  return policy.overtimeRates[period];
 }
 
 /** Suggère la période de majoration la plus favorable à la date (week-end prioritaire). */

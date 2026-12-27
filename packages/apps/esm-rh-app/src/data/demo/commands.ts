@@ -59,8 +59,6 @@ import {
   type AttendanceRequest,
   type Checkin,
   type OvertimeRequest,
-  type ShiftAssignment,
-  type ShiftType,
 } from '../../domain/attendance';
 import {
   APPLICATION_STAGES,
@@ -104,7 +102,6 @@ import type {
   AccessPolicy,
   AllocateLeaveInput,
   AssignPositionInput,
-  AssignShiftInput,
   CancelLeaveRequestInput,
   CheckinInput,
   CloseAssignmentInput,
@@ -115,7 +112,6 @@ import type {
   CreateMandateInput,
   CreatePersonInput,
   CreatePositionInput,
-  CreateShiftTypeInput,
   AddInterviewInput,
   AdvanceApplicationInput,
   CreateApplicationInput,
@@ -154,17 +150,18 @@ import type {
   UpdateSuccessionPlanInput,
   EndEmploymentInput,
   EndMandateInput,
-  EndShiftAssignmentInput,
   LeaveRequestInput,
   RhCommands,
   UpdateAssignmentInput,
   UpdateJobInput,
   UpdateLeaveTypeInput,
   UpdatePersonInput,
-  UpdateShiftTypeInput,
   ValidateRequestInput,
 } from '../ports';
 import rawSnapshot from './dimensions.snapshot.json';
+import { scheduledWorkDay } from '../../domain/temps/resolve';
+import { assertPeriodOpen, createTimeCommands } from './time-commands';
+import { timeContext } from './time-context';
 import type { DemoRhData } from './seed';
 import type { DemoRhStore } from './store';
 
@@ -407,6 +404,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       throw notFound('Emploi', input.employmentId);
     }
     const at = input.at ?? nowTimestamp();
+    assertPeriodOpen(data.time, at.slice(0, 10));
     const { checkin } = applyCheckin(
       data.checkins,
       {
@@ -1104,6 +1102,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
           requests: data.leaveRequests,
           holidays: data.holidays,
           today,
+          workDay: scheduledWorkDay(input.employmentId, timeContext(data, snapshot)),
         },
       );
       if (!check.allowed || check.totalDays === undefined) {
@@ -1483,6 +1482,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         accrualDaysPerMonth: input.accrualDaysPerMonth,
         approvalSlaDays: input.approvalSlaDays,
         restDays: input.restDays,
+        followSchedule: input.followSchedule ?? false,
         carryForwardMax: input.carryForwardMax,
         accrualMode: input.accrualMode,
         transferOnMove: input.transferOnMove,
@@ -1525,6 +1525,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       if (input.accrualDaysPerMonth !== undefined)
         leaveType.accrualDaysPerMonth = input.accrualDaysPerMonth ?? undefined;
       if (input.approvalSlaDays !== undefined) leaveType.approvalSlaDays = input.approvalSlaDays ?? undefined;
+      if (input.followSchedule !== undefined) leaveType.followSchedule = input.followSchedule;
       if (input.restDays !== undefined) {
         if (input.restDays.length > 6) throw validation('Au moins un jour de la semaine doit être travaillé');
         leaveType.restDays = input.restDays;
@@ -1592,121 +1593,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
 
     // -- Temps / pointages -------------------------------------------------
 
-    async createShiftType(input: CreateShiftTypeInput): Promise<ShiftType> {
-      assertRequired(input.code, 'code');
-      assertRequired(input.name, 'name');
-      if (!isWallTime(input.startTime) || !isWallTime(input.endTime)) {
-        throw validation('startTime et endTime doivent être au format HH:MM');
-      }
-      const data = state();
-      if (data.shiftTypes.some((item) => item.code === input.code.trim())) {
-        throw conflict(`Un type d’horaire existe déjà avec le code ${input.code.trim()}`);
-      }
-      const shiftType: ShiftType = {
-        id: nextId('shift-type'),
-        code: input.code.trim(),
-        name: input.name.trim(),
-        startTime: input.startTime,
-        endTime: input.endTime,
-        lateGraceMinutes: input.lateGraceMinutes ?? 0,
-        earlyGraceMinutes: input.earlyGraceMinutes ?? 0,
-        active: true,
-      };
-      data.shiftTypes.push(shiftType);
-      audit(
-        'shift-type.create',
-        'shift-type',
-        shiftType.id,
-        `Création de l’horaire ${shiftType.code} (${shiftType.name})`,
-      );
-      replace();
-      return shiftType;
-    },
-
-    async updateShiftType(input: UpdateShiftTypeInput): Promise<ShiftType> {
-      const data = state();
-      const shiftType = data.shiftTypes.find((item) => item.id === input.shiftTypeId);
-      if (!shiftType) throw notFound('Type d’horaire', input.shiftTypeId);
-      if (input.code !== undefined) {
-        assertRequired(input.code, 'code');
-        if (data.shiftTypes.some((item) => item.id !== shiftType.id && item.code === input.code!.trim())) {
-          throw conflict(`Un type d’horaire existe déjà avec le code ${input.code.trim()}`);
-        }
-        shiftType.code = input.code.trim();
-      }
-      if (input.name !== undefined) {
-        assertRequired(input.name, 'name');
-        shiftType.name = input.name.trim();
-      }
-      if (input.startTime !== undefined) {
-        if (!isWallTime(input.startTime)) throw validation('startTime doit être au format HH:MM');
-        shiftType.startTime = input.startTime;
-      }
-      if (input.endTime !== undefined) {
-        if (!isWallTime(input.endTime)) throw validation('endTime doit être au format HH:MM');
-        shiftType.endTime = input.endTime;
-      }
-      if (input.lateGraceMinutes !== undefined) shiftType.lateGraceMinutes = input.lateGraceMinutes;
-      if (input.earlyGraceMinutes !== undefined) shiftType.earlyGraceMinutes = input.earlyGraceMinutes;
-      if (input.active !== undefined) shiftType.active = input.active;
-      audit('shift-type.update', 'shift-type', shiftType.id, `Mise à jour de l’horaire ${shiftType.code}`);
-      replace();
-      return shiftType;
-    },
-
-    async assignShift(input: AssignShiftInput): Promise<ShiftAssignment> {
-      assertDateOnly(input.startDate, 'startDate');
-      assertOptionalDate(input.endDate, 'endDate');
-      assertDateOrder(input.startDate, input.endDate);
-      const data = state();
-      if (!data.employments.some((item) => item.id === input.employmentId)) {
-        throw notFound('Emploi', input.employmentId);
-      }
-      if (!data.shiftTypes.some((item) => item.id === input.shiftTypeId && item.active)) {
-        throw notFound('Type d’horaire', input.shiftTypeId);
-      }
-      const overlapping = data.shiftAssignments.some(
-        (item) =>
-          item.employmentId === input.employmentId &&
-          item.status === 'ACTIVE' &&
-          rangesOverlap(item.startDate, item.endDate, input.startDate, input.endDate ?? null),
-      );
-      if (overlapping) {
-        throw conflict('Un horaire actif chevauche déjà cette période');
-      }
-      const assignment: ShiftAssignment = {
-        id: nextId('shift-assignment'),
-        employmentId: input.employmentId,
-        shiftTypeId: input.shiftTypeId,
-        startDate: input.startDate,
-        endDate: input.endDate ?? null,
-        status: 'ACTIVE',
-      };
-      data.shiftAssignments.push(assignment);
-      audit(
-        'shift.assign',
-        'shift-assignment',
-        assignment.id,
-        `Affectation d’horaire ${input.startDate} → ${assignment.endDate ?? '—'}`,
-      );
-      replace();
-      return assignment;
-    },
-
-    async endShiftAssignment(input: EndShiftAssignmentInput): Promise<ShiftAssignment> {
-      assertDateOnly(input.endDate, 'endDate');
-      const data = state();
-      const assignment = data.shiftAssignments.find((item) => item.id === input.shiftAssignmentId);
-      if (!assignment) throw notFound('Affectation d’horaire', input.shiftAssignmentId);
-      if (compareDateOnly(input.endDate, assignment.startDate) < 0) {
-        throw validation('endDate doit être postérieure ou égale à startDate');
-      }
-      assignment.endDate = input.endDate;
-      assignment.status = 'ENDED';
-      audit('shift.end', 'shift-assignment', assignment.id, `Fin d’horaire au ${input.endDate}`);
-      replace();
-      return assignment;
-    },
+    ...createTimeCommands({ store, snapshot, access, nextId, audit: (...args) => audit(...args) }),
 
     async checkIn(input: CheckinInput): Promise<Checkin> {
       return recordCheckin(input, 'IN');
@@ -1726,6 +1613,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         throw validation('Un motif est obligatoire pour une correction de pointage');
       }
       const data = state();
+      assertPeriodOpen(data.time, input.date);
       assertEmploymentExists(data.employments, input.employmentId);
       const employment = data.employments.find((item) => item.id === input.employmentId);
       if (!employment || !isEmploymentInEffectAt(employment, input.date)) {
@@ -1800,6 +1688,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       assertDateOnly(input.date, 'date');
       assertOvertimeRequest({ minutes: input.minutes, period: input.period });
       const data = state();
+      assertPeriodOpen(data.time, input.date);
       assertEmploymentExists(data.employments, input.employmentId);
       const employment = data.employments.find((item) => item.id === input.employmentId);
       if (!employment || !isEmploymentInEffectAt(employment, input.date)) {
@@ -1821,7 +1710,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         date: input.date,
         minutes: Math.round(input.minutes),
         period: input.period,
-        rate: overtimeRateFor(input.period),
+        rate: overtimeRateFor(input.period, data.time.policy),
         reason: input.reason?.trim() || undefined,
         status: 'PENDING',
         approverEmploymentId: steps[0].approverEmploymentId,

@@ -22,6 +22,7 @@ export function LeaveTypesSection({ leaveTypes }: LeaveTypesSectionProps) {
   const [form, setForm] = useState({ code: '', name: '', maxLeavesAllowed: '', applicableAfterDays: '', maxContinuousDays: '', accrualDaysPerMonth: '', approvalSlaDays: '', carryForwardMax: '' });
   const [scope, setScope] = useState<LeaveScope>('EMPLOYMENT');
   const [restDays, setRestDays] = useState<number[]>([0, 6]);
+  const [followSchedule, setFollowSchedule] = useState(true);
   const [editing, setEditing] = useState<string | null>(null);
   const [accrualMode, setAccrualMode] = useState<AccrualMode>('UPFRONT');
   const [transferOnMove, setTransferOnMove] = useState(false);
@@ -34,6 +35,7 @@ export function LeaveTypesSection({ leaveTypes }: LeaveTypesSectionProps) {
     setForm({ code: '', name: '', maxLeavesAllowed: '', applicableAfterDays: '', maxContinuousDays: '', accrualDaysPerMonth: '', approvalSlaDays: '', carryForwardMax: '' });
     setScope('EMPLOYMENT');
     setRestDays([0, 6]);
+    setFollowSchedule(true);
     setAccrualMode('UPFRONT');
     setTransferOnMove(false);
     setError(null);
@@ -54,6 +56,7 @@ export function LeaveTypesSection({ leaveTypes }: LeaveTypesSectionProps) {
     });
     setScope(leaveType.scope ?? 'EMPLOYMENT');
     setRestDays(leaveType.restDays ?? [0, 6]);
+    setFollowSchedule(leaveType.followSchedule ?? false);
     setAccrualMode(leaveType.accrualMode ?? 'UPFRONT');
     setTransferOnMove(leaveType.transferOnMove === true);
     setError(null);
@@ -70,6 +73,7 @@ export function LeaveTypesSection({ leaveTypes }: LeaveTypesSectionProps) {
         accrualMode,
         transferOnMove: scope === 'ASSIGNMENT' && transferOnMove,
         restDays,
+        followSchedule,
         name: form.name,
         maxLeavesAllowed: form.maxLeavesAllowed ? Number(form.maxLeavesAllowed) : undefined,
         applicableAfterDays: form.applicableAfterDays ? Number(form.applicableAfterDays) : undefined,
@@ -165,6 +169,10 @@ export function LeaveTypesSection({ leaveTypes }: LeaveTypesSectionProps) {
                     {t('rhLeaveTransfer')}
                   </label>
                 ) : null}
+                <label className="flex items-center gap-2 text-sm">
+                  <input type="checkbox" checked={followSchedule} onChange={(e) => setFollowSchedule(e.target.checked)} />
+                  {t('rhTimeLeaveFollowSchedule')}
+                </label>
                 <fieldset className="flex flex-wrap gap-3">
                   <legend className="mb-1.5 text-sm font-medium">{t('rhLeaveRestDays')}</legend>
                   {[1, 2, 3, 4, 5, 6, 0].map((day) => (

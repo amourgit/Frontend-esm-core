@@ -8,15 +8,19 @@ import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown, TriangleAlert } from 'lucide-react';
 import { Badge, Button, Input, Section, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, UserAvatars, animationClass } from '@egen/ui-kit';
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '../../shared/rh-dialog';
 import { NativeSelect, NativeSelectOption } from '@egen/ui-kit/components/ui/native-select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@egen/ui-kit/components/ui/tabs';
-import { datesInMonth, datesInMonthRange, type AttendanceRecord, type AttendanceRequest, type AttendanceRequestKind, type AttendanceStatus, type OvertimePeriod, type OvertimeRequest, type ShiftAssignment, type ShiftType } from '../../domain/attendance';
+import { datesInMonth, datesInMonthRange, type AttendanceRecord, type AttendanceRequest, type AttendanceRequestKind, type AttendanceStatus, type OvertimePeriod, type OvertimeRequest, } from '../../domain/attendance';
 import type { DateOnly } from '../../domain/dates';
+import { resolveDay } from '../../domain/temps/resolve';
+import PlanningTab from './planning/planning-tab.component';
+import ConfigurationTab from './planning/configuration-tab.component';
+import RulesTab from './planning/rules-tab.component';
+import CoverageTab from './planning/coverage-tab.component';
+import CountersTab from './planning/counters-tab.component';
 import type { Employment, Person } from '../../domain/hr';
 import { personDisplayName } from '../../domain/hr';
 import { useRhAccess, useRhPorts, useRhRole } from '../../shared/rh-data.context';
-import { RhField } from '../../shared/rh-field.component';
 import { formatDate } from '../../shared/format';
 import { RhPage } from '../../shared/rh-page.component';
 import { RhEmpty, RhError, RhForbidden, RhLoading } from '../../shared/rh-page-state';
@@ -38,8 +42,8 @@ import {
 interface TempsData {
   employments: Employment[];
   persons: Person[];
-  shiftTypes: ShiftType[];
-  shiftAssignments: ShiftAssignment[];
+  /** Fin de la dernière journée attendue aujourd'hui, en minutes. */
+  dayEndMinutes: number;
   attendances: AttendanceRecord[];
   attendanceRequests: AttendanceRequest[];
   overtimeRequests: OvertimeRequest[];
@@ -83,11 +87,6 @@ function personInitials(name: string): string {
     .join('');
 }
 
-function wallMinutesOf(time: string): number {
-  const [hours, minutes] = time.split(':').map(Number);
-  return hours * 60 + minutes;
-}
-
 export default function TempsPage() {
   const { t } = useTranslation();
   const employmentLabel = useEmploymentLabel();
@@ -99,9 +98,6 @@ export default function TempsPage() {
   const subject = access.subject();
   const [month, setMonth] = useState(currentMonth());
   const [employmentFilter, setEmploymentFilter] = useState('');
-  const [assignOpen, setAssignOpen] = useState(false);
-  const [shiftForm, setShiftForm] = useState({ code: '', name: '', startTime: '08:30', endTime: '17:00', lateGraceMinutes: '15', earlyGraceMinutes: '15' });
-  const [assignForm, setAssignForm] = useState({ employmentId: '', shiftTypeId: '', startDate: '', endDate: '' });
   const [requestForm, setRequestForm] = useState({ employmentId: '', date: '', kind: 'VALIDATION' as AttendanceRequestKind, note: '' });
   const [overtimeForm, setOvertimeForm] = useState({ date: '', minutes: '60', period: 'DAY' as OvertimePeriod, reason: '' });
   const [expandedDates, setExpandedDates] = useState<ReadonlySet<DateOnly>>(() => new Set());
@@ -114,11 +110,10 @@ export default function TempsPage() {
   const { data, error: loadError, isLoading } = useSWR<TempsData>(
     allowed ? ['rh/temps', month, employmentFilter, role] : null,
     async () => {
-      const [employments, persons, shiftTypes, shiftAssignments, attendances, todayCheckins, attendanceRequests, overtimeRequests] = await Promise.all([
+      const [employments, persons, planning, attendances, todayCheckins, attendanceRequests, overtimeRequests] = await Promise.all([
         listAll((page) => ports.repositories.employments.list(page)),
         listAll((page) => ports.repositories.persons.list(page)),
-        listAll((page) => ports.repositories.shiftTypes.list(page)),
-        listAll((page) => ports.repositories.shiftAssignments.list(page)),
+        ports.repositories.time.context(),
         ports.repositories.attendances.list({
           from: range.from,
           to: range.to,
@@ -132,8 +127,13 @@ export default function TempsPage() {
       return {
         employments: employments.items,
         persons: persons.items,
-        shiftTypes: shiftTypes.items,
-        shiftAssignments: shiftAssignments.items,
+        dayEndMinutes: Math.max(
+          17 * 60,
+          ...employments.items.map((e) => {
+            const segments = resolveDay(e.id, today, planning).segments;
+            return Math.min(24 * 60 - 1, segments[segments.length - 1]?.end ?? 0);
+          }),
+        ),
         attendances,
         attendanceRequests: attendanceRequests.items,
         overtimeRequests: overtimeRequests.items,
@@ -149,11 +149,6 @@ export default function TempsPage() {
     const person = data?.persons.find((item) => item.id === personId);
     return person ? personDisplayName(person) : personId;
   };
-  const shiftName = (shiftTypeId?: string) => {
-    const shift = data?.shiftTypes.find((item) => item.id === shiftTypeId);
-    return shift ? `${shift.code} (${shift.startTime}–${shift.endTime})` : '—';
-  };
-
   const employmentOf = (employmentId: string) => data?.employments.find((item) => item.id === employmentId);
   const personOf = (employmentId: string) => {
     const personId = employmentOf(employmentId)?.personId;
@@ -213,11 +208,7 @@ export default function TempsPage() {
     const now = new Date();
     return now.getHours() * 60 + now.getMinutes();
   })();
-  const dayEndMinutes = Math.max(
-    17 * 60,
-    ...(data?.shiftTypes.filter((shift) => shift.active).map((shift) => wallMinutesOf(shift.endTime)) ?? []),
-  );
-  const closingTimePassed = (date: DateOnly) => date < today || nowMinutes >= dayEndMinutes;
+  const closingTimePassed = (date: DateOnly) => date < today || nowMinutes >= (data?.dayEndMinutes ?? 17 * 60);
   const openDayAlert = (date: DateOnly) => presentOf(date).some((record) => !record.outTime);
 
   const punch = async (logType: 'IN' | 'OUT') => {
@@ -231,52 +222,6 @@ export default function TempsPage() {
       } else {
         await ports.commands.checkOut({ employmentId, logType, at });
       }
-      refresh();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
-    }
-  };
-
-  const submitShiftType = async (event: React.FormEvent) => {
-    event.preventDefault();
-    setError(null);
-    try {
-      await ports.commands.createShiftType({
-        code: shiftForm.code,
-        name: shiftForm.name,
-        startTime: shiftForm.startTime,
-        endTime: shiftForm.endTime,
-        lateGraceMinutes: Number(shiftForm.lateGraceMinutes) || 0,
-        earlyGraceMinutes: Number(shiftForm.earlyGraceMinutes) || 0,
-      });
-      setShiftForm({ code: '', name: '', startTime: '08:30', endTime: '17:00', lateGraceMinutes: '15', earlyGraceMinutes: '15' });
-      refresh();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
-    }
-  };
-
-  const submitAssign = async (event: React.FormEvent) => {
-    event.preventDefault();
-    setError(null);
-    try {
-      await ports.commands.assignShift({
-        employmentId: assignForm.employmentId,
-        shiftTypeId: assignForm.shiftTypeId,
-        startDate: assignForm.startDate,
-        endDate: assignForm.endDate || null,
-      });
-      setAssignForm({ employmentId: '', shiftTypeId: '', startDate: '', endDate: '' });
-      setAssignOpen(false);
-      refresh();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
-    }
-  };
-
-  const endAssignment = async (assignment: ShiftAssignment) => {
-    try {
-      await ports.commands.endShiftAssignment({ shiftAssignmentId: assignment.id, endDate: today });
       refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -365,7 +310,11 @@ export default function TempsPage() {
         <TabsList>
           <TabsTrigger value="attendance">{t('rhTempsAttendance')}</TabsTrigger>
           <TabsTrigger value="requests">{t('rhTempsRequests')}</TabsTrigger>
-          <TabsTrigger value="schedules">{t('rhTempsSchedules')}</TabsTrigger>
+          <TabsTrigger value="planning">{t('rhTimePlanning')}</TabsTrigger>
+          <TabsTrigger value="configuration">{t('rhTimeConfiguration')}</TabsTrigger>
+          <TabsTrigger value="rules">{t('rhTimeRules')}</TabsTrigger>
+          <TabsTrigger value="coverage">{t('rhTimeCoverage')}</TabsTrigger>
+          <TabsTrigger value="counters">{t('rhTimeCounters')}</TabsTrigger>
         </TabsList>
         <TabsContent value="attendance" className="space-y-6">
       <Section
@@ -478,7 +427,7 @@ export default function TempsPage() {
                       </TableCell>
                       <TableCell>
                         <span className="font-medium">{present.length}</span>
-                        <span className="text-muted-foreground"> / {records.length}</span>
+                        <span className="text-muted-foreground"> / {records.filter((record) => record.status !== 'REST').length}</span>
                       </TableCell>
                       <TableCell>
                         <Badge variant={lateCount > 0 ? 'destructive' : 'outline'}>{lateCount}</Badge>
@@ -798,170 +747,20 @@ export default function TempsPage() {
       </Section>
 
         </TabsContent>
-        <TabsContent value="schedules" className="space-y-6">
-      <Section
-        title={t('rhTempsShifts')}
-        count={data.shiftTypes.length}
-        actions={
-          <Dialog>
-            <DialogTrigger asChild>
-              <Button type="button" size="sm">{t('rhTempsShiftNew')}</Button>
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-lg">
-              <form onSubmit={submitShiftType}>
-                <DialogHeader>
-                  <DialogTitle>{t('rhTempsShiftNew')}</DialogTitle>
-                  <DialogDescription>{t('rhTempsShiftNewDescription')}</DialogDescription>
-                </DialogHeader>
-                <div className="grid gap-4 py-4">
-                  <div className="grid grid-cols-2 gap-4">
-                    <RhField label={t('rhLeaveTypeCode')} htmlFor="st-code" required>
-                      <Input id="st-code" value={shiftForm.code} onChange={(e) => setShiftForm({ ...shiftForm, code: e.target.value })} required />
-                    </RhField>
-                    <RhField label={t('rhLeaveTypeName')} htmlFor="st-name" required>
-                      <Input id="st-name" value={shiftForm.name} onChange={(e) => setShiftForm({ ...shiftForm, name: e.target.value })} required />
-                    </RhField>
-                  </div>
-                  <div className="grid grid-cols-2 gap-4">
-                    <RhField label={t('rhTempsStartTime')} htmlFor="st-start" required>
-                      <Input id="st-start" type="time" value={shiftForm.startTime} onChange={(e) => setShiftForm({ ...shiftForm, startTime: e.target.value })} required />
-                    </RhField>
-                    <RhField label={t('rhTempsEndTime')} htmlFor="st-end" required>
-                      <Input id="st-end" type="time" value={shiftForm.endTime} onChange={(e) => setShiftForm({ ...shiftForm, endTime: e.target.value })} required />
-                    </RhField>
-                  </div>
-                  <div className="grid grid-cols-2 gap-4">
-                    <RhField label={t('rhTempsLateGrace')} htmlFor="st-late">
-                      <Input id="st-late" type="number" min="0" value={shiftForm.lateGraceMinutes} onChange={(e) => setShiftForm({ ...shiftForm, lateGraceMinutes: e.target.value })} />
-                    </RhField>
-                    <RhField label={t('rhTempsEarlyGrace')} htmlFor="st-early">
-                      <Input id="st-early" type="number" min="0" value={shiftForm.earlyGraceMinutes} onChange={(e) => setShiftForm({ ...shiftForm, earlyGraceMinutes: e.target.value })} />
-                    </RhField>
-                  </div>
-                  {error ? <p className="text-sm text-destructive">{error}</p> : null}
-                </div>
-                <DialogFooter>
-                  <DialogClose asChild>
-                    <Button type="button" variant="outline">{t('rhCommonCancel')}</Button>
-                  </DialogClose>
-                  <Button type="submit">{t('rhCommonSave')}</Button>
-                </DialogFooter>
-              </form>
-            </DialogContent>
-          </Dialog>
-        }
-      >
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>{t('rhLeaveTypeCode')}</TableHead>
-              <TableHead>{t('rhLeaveTypeName')}</TableHead>
-              <TableHead>{t('rhTempsStartTime')}</TableHead>
-              <TableHead>{t('rhTempsEndTime')}</TableHead>
-              <TableHead>{t('rhCommonStatus')}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {data.shiftTypes.map((shiftType) => (
-              <TableRow key={shiftType.id}>
-                <TableCell className="font-medium">{shiftType.code}</TableCell>
-                <TableCell>{shiftType.name}</TableCell>
-                <TableCell>{shiftType.startTime}</TableCell>
-                <TableCell>{shiftType.endTime}</TableCell>
-                <TableCell><Badge variant={shiftType.active ? 'secondary' : 'outline'}>{shiftType.active ? t('rhCommonActive') : t('rhMetiersInactive')}</Badge></TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </Section>
-
-      <Section
-        title={t('rhTempsAssignments')}
-        count={data.shiftAssignments.length}
-        actions={
-          <Dialog open={assignOpen} onOpenChange={setAssignOpen}>
-            <DialogTrigger asChild>
-              <Button type="button" size="sm">{t('rhTempsAssign')}</Button>
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-lg">
-              <form onSubmit={submitAssign}>
-                <DialogHeader>
-                  <DialogTitle>{t('rhTempsAssign')}</DialogTitle>
-                  <DialogDescription>{t('rhTempsAssignDescription')}</DialogDescription>
-                </DialogHeader>
-                <div className="grid gap-4 py-4">
-                  <RhField label={t('rhLeaveRequestEmployment')} htmlFor="sa-employment" required>
-                    <NativeSelect id="sa-employment" value={assignForm.employmentId} onChange={(e) => setAssignForm({ ...assignForm, employmentId: e.target.value })} required>
-                      <NativeSelectOption value="">{t('rhCommonChoose')}</NativeSelectOption>
-                      {data.employments.map((employment) => (
-                        <NativeSelectOption key={employment.id} value={employment.id}>{employmentLabel(employment.id)}</NativeSelectOption>
-                      ))}
-                    </NativeSelect>
-                  </RhField>
-                  <RhField label={t('rhTempsShift')} htmlFor="sa-shift" required>
-                    <NativeSelect id="sa-shift" value={assignForm.shiftTypeId} onChange={(e) => setAssignForm({ ...assignForm, shiftTypeId: e.target.value })} required>
-                      <NativeSelectOption value="">{t('rhCommonChoose')}</NativeSelectOption>
-                      {data.shiftTypes.filter((s) => s.active).map((shiftType) => (
-                        <NativeSelectOption key={shiftType.id} value={shiftType.id}>{shiftType.code} — {shiftType.name}</NativeSelectOption>
-                      ))}
-                    </NativeSelect>
-                  </RhField>
-                  <div className="grid grid-cols-2 gap-4">
-                    <RhField label={t('rhCommonStartDate')} htmlFor="sa-start" required>
-                      <Input id="sa-start" type="date" value={assignForm.startDate} onChange={(e) => setAssignForm({ ...assignForm, startDate: e.target.value })} required />
-                    </RhField>
-                    <RhField label={t('rhCommonEndDate')} htmlFor="sa-end">
-                      <Input id="sa-end" type="date" value={assignForm.endDate} onChange={(e) => setAssignForm({ ...assignForm, endDate: e.target.value })} />
-                    </RhField>
-                  </div>
-                  {error ? <p className="text-sm text-destructive">{error}</p> : null}
-                </div>
-                <DialogFooter>
-                  <DialogClose asChild>
-                    <Button type="button" variant="outline">{t('rhCommonCancel')}</Button>
-                  </DialogClose>
-                  <Button type="submit">{t('rhCommonSave')}</Button>
-                </DialogFooter>
-              </form>
-            </DialogContent>
-          </Dialog>
-        }
-      >
-        {data.shiftAssignments.length === 0 ? (
-          <RhEmpty title={t('rhCommonEmpty')} />
-        ) : (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('rhLeaveRequestEmployment')}</TableHead>
-                <TableHead>{t('rhTempsShift')}</TableHead>
-                <TableHead>{t('rhCommonStartDate')}</TableHead>
-                <TableHead>{t('rhCommonEndDate')}</TableHead>
-                <TableHead>{t('rhCommonStatus')}</TableHead>
-                <TableHead>{t('rhCommonActions')}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {data.shiftAssignments.map((assignment) => (
-                <TableRow key={assignment.id}>
-                  <TableCell>{employmentLabel(assignment.employmentId)}</TableCell>
-                  <TableCell>{shiftName(assignment.shiftTypeId)}</TableCell>
-                  <TableCell>{formatDate(assignment.startDate)}</TableCell>
-                  <TableCell>{formatDate(assignment.endDate)}</TableCell>
-                  <TableCell><Badge variant={assignment.status === 'ACTIVE' ? 'secondary' : 'outline'}><StatusName code={assignment.status} /></Badge></TableCell>
-                  <TableCell>
-                    {assignment.status === 'ACTIVE' ? (
-                      <Button type="button" size="sm" variant="outline" onClick={() => void endAssignment(assignment)}>
-                        {t('rhTempsEndAssignment')}
-                      </Button>
-                    ) : null}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        )}
-      </Section>
+        <TabsContent value="planning" className="space-y-6">
+          <PlanningTab />
+        </TabsContent>
+        <TabsContent value="configuration" className="space-y-6">
+          <ConfigurationTab />
+        </TabsContent>
+        <TabsContent value="rules" className="space-y-6">
+          <RulesTab />
+        </TabsContent>
+        <TabsContent value="coverage" className="space-y-6">
+          <CoverageTab />
+        </TabsContent>
+        <TabsContent value="counters" className="space-y-6">
+          <CountersTab />
         </TabsContent>
       </Tabs>
     </RhPage>

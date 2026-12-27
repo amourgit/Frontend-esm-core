@@ -1,3 +1,4 @@
+import type { TimeCommands, TimeRepository } from './time';
 import type { PosteLifecycle, PosteProfile, SectionRecord } from '../../domain/poste/profile';
 import type { TrainingCourse, TrainingEnrollment } from '../../domain/training';
 import type { JourneyTemplate } from '../../domain/journey-templates';
@@ -49,8 +50,6 @@ import type {
   OvertimePeriod,
   OvertimeRequest,
   OvertimeRequestStatus,
-  ShiftAssignment,
-  ShiftType,
 } from '../../domain/attendance';
 import type {
   ApplicationStage,
@@ -219,19 +218,6 @@ export interface HolidayRepository {
   listBetween(fromDate: DateOnly, toDate: DateOnly): Promise<Holiday[]>;
 }
 
-export interface ShiftTypeRepository {
-  list(query?: PageQuery & { active?: boolean }): Promise<Paged<ShiftType>>;
-  get(id: string): Promise<ShiftType>;
-}
-
-export interface ShiftAssignmentRepository {
-  list(
-    query?: PageQuery & { employmentId?: string; shiftTypeId?: string; at?: DateOnly },
-  ): Promise<Paged<ShiftAssignment>>;
-  listByEmployment(employmentId: string, at?: DateOnly): Promise<ShiftAssignment[]>;
-  get(id: string): Promise<ShiftAssignment>;
-}
-
 export interface CheckinRepository {
   list(query?: PageQuery & { employmentId?: string; from?: string; to?: string }): Promise<Paged<Checkin>>;
   listByEmployment(employmentId: string): Promise<Checkin[]>;
@@ -377,8 +363,7 @@ export interface RhRepositories {
   leaveAllocations: LeaveAllocationRepository;
   leaveRequests: LeaveRequestRepository;
   holidays: HolidayRepository;
-  shiftTypes: ShiftTypeRepository;
-  shiftAssignments: ShiftAssignmentRepository;
+  time: TimeRepository;
   checkins: CheckinRepository;
   attendances: AttendanceRepository;
   attendanceRequests: AttendanceRequestRepository;
@@ -634,6 +619,7 @@ export interface CreateLeaveTypeInput {
   accrualDaysPerMonth?: number;
   approvalSlaDays?: number;
   restDays?: number[];
+  followSchedule?: boolean;
   scope?: LeaveScope;
   carryForwardMax?: number;
   accrualMode?: AccrualMode;
@@ -654,6 +640,7 @@ export interface UpdateLeaveTypeInput {
   approvalSlaDays?: number | null;
   active?: boolean;
   restDays?: number[];
+  followSchedule?: boolean;
   scope?: LeaveScope;
   carryForwardMax?: number | null;
   accrualMode?: AccrualMode;
@@ -668,38 +655,6 @@ export interface AllocateLeaveInput {
   toDate: DateOnly;
   allocated: number;
   carryForward?: boolean;
-}
-
-export interface CreateShiftTypeInput {
-  code: string;
-  name: string;
-  startTime: string;
-  endTime: string;
-  lateGraceMinutes?: number;
-  earlyGraceMinutes?: number;
-}
-
-export interface UpdateShiftTypeInput {
-  shiftTypeId: string;
-  code?: string;
-  name?: string;
-  startTime?: string;
-  endTime?: string;
-  lateGraceMinutes?: number;
-  earlyGraceMinutes?: number;
-  active?: boolean;
-}
-
-export interface AssignShiftInput {
-  employmentId: string;
-  shiftTypeId: string;
-  startDate: DateOnly;
-  endDate?: DateOnly | null;
-}
-
-export interface EndShiftAssignmentInput {
-  shiftAssignmentId: string;
-  endDate: DateOnly;
 }
 
 export interface CheckinInput {
@@ -955,7 +910,7 @@ export interface UpdateSuccessionPlanInput {
   notes?: string;
 }
 
-export interface RhCommands {
+export interface RhCommands extends TimeCommands {
   createPerson(input: CreatePersonInput): Promise<Person>;
   updatePerson(input: UpdatePersonInput): Promise<Person>;
   createEmployment(input: CreateEmploymentInput): Promise<Employment>;
@@ -1005,10 +960,6 @@ export interface RhCommands {
   deleteApprovalCircuit(id: string): Promise<void>;
   updateLeaveType(input: UpdateLeaveTypeInput): Promise<LeaveType>;
   allocateLeave(input: AllocateLeaveInput): Promise<LeaveAllocation>;
-  createShiftType(input: CreateShiftTypeInput): Promise<ShiftType>;
-  updateShiftType(input: UpdateShiftTypeInput): Promise<ShiftType>;
-  assignShift(input: AssignShiftInput): Promise<ShiftAssignment>;
-  endShiftAssignment(input: EndShiftAssignmentInput): Promise<ShiftAssignment>;
   checkIn(input: CheckinInput): Promise<Checkin>;
   checkOut(input: CheckinInput): Promise<Checkin>;
   requestAttendance(input: CreateAttendanceRequestInput): Promise<AttendanceRequest>;
@@ -1059,3 +1010,5 @@ export interface RhPorts {
   commands: RhCommands;
   meta: RhMeta;
 }
+
+export * from './time';
