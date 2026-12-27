@@ -9,19 +9,19 @@ import {
   Briefcase,
   CalendarRange,
   Check,
-  ChevronLeft,
-  ChevronRight,
   Clock,
   Copy,
-  LogIn,
-  LogOut,
   MonitorSmartphone,
-  Search,
   TriangleAlert,
   UserRound,
 } from 'lucide-react';
-import { Badge, Button, HomePictogram, Input, PageHeader, PageHeaderContent } from '@egen/ui-kit';
+import { Badge, HomePictogram, PageHeader, PageHeaderContent } from '@egen/ui-kit';
 import { InteractiveCard } from '@egen/ui-kit/components/layout/interactive-card';
+import {
+  ActivityHeatmap,
+  type ActivityDatum,
+  type ActivityHeatmapLabels,
+} from '@egen/ui-kit/components/stats/activity-heatmap';
 import {
   FilterBar,
   createFilterPredicate,
@@ -34,20 +34,14 @@ import { RhRoleSwitcher } from '../../shared/role-switcher.component';
 import { EvenementsLayout } from './evenements-layout.component';
 import type { AttendanceRecord } from '../../domain/attendance';
 import type { PresenceEvent, PresenceSource, PresenceSourceKind } from '../../domain/presence';
-import { todayDateOnly, type DateOnly } from '../../domain/dates';
+import { addDays, todayDateOnly, type DateOnly } from '../../domain/dates';
 import type { Employment, Person } from '../../domain/hr';
 import type { TimeData } from '../../domain/temps/model';
 import { useRhAccess, useRhPorts } from '../../shared/rh-data.context';
 import { formatDate } from '../../shared/format';
 import { RhPage } from '../../shared/rh-page.component';
 import { RhEmpty, RhError, RhForbidden, RhLoading } from '../../shared/rh-page-state';
-import {
-  buildPresenceFeed,
-  buildRhLookups,
-  filterPresenceFeed,
-  presenceFeedStats,
-  type PresenceFeedItem,
-} from '../../read-models';
+import { buildPresenceFeed, buildRhLookups, filterPresenceFeed, type PresenceFeedItem } from '../../read-models';
 import { Timeline } from './timeline.component';
 
 interface EventsData {
@@ -67,6 +61,9 @@ const SOURCE_ICONS: Record<PresenceSourceKind, React.ComponentType<{ className?:
   IMPORT: MonitorSmartphone,
 };
 
+/** Fenêtre de la heatmap présence/absences — calée sur le seed glissant (~4 mois). */
+const HEATMAP_DAYS = 121;
+
 function monthRange(month: string): { from: DateOnly; to: DateOnly } {
   const [year, mon] = month.split('-').map(Number);
   const lastDay = new Date(year, mon, 0).getDate();
@@ -75,12 +72,6 @@ function monthRange(month: string): { from: DateOnly; to: DateOnly } {
     from: `${year}-${pad(mon)}-01`,
     to: `${year}-${pad(mon)}-${pad(lastDay)}`,
   };
-}
-
-function shiftMonth(month: string, delta: number): string {
-  const [year, mon] = month.split('-').map(Number);
-  const value = new Date(year, mon - 1 + delta, 1);
-  return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}`;
 }
 
 /** Heure `HH` d'un item du flux (`time` = `HH:MM`), pour les rails horaires. */
@@ -288,17 +279,18 @@ function PresenceEventCard({
 }
 
 export default function EvenementsPresencePage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const ports = useRhPorts();
   const access = useRhAccess();
   const allowed = access.can('view', 'temps');
-  const [month, setMonth] = useState<string>(() => todayDateOnly().slice(0, 7));
-  const [query, setQuery] = useState('');
+  // Mois affiché : le mois courant — la navigation entre mois n'est plus
+  // exposée (la heatmap couvre la vue long terme).
+  const month = todayDateOnly().slice(0, 7);
   // Filtre horaire centralisé : rail ChapterScrubber (comme l'annuaire),
   // 'all' = toute la journée, sinon l'heure `HH` sélectionnée.
   const [hourSel, setHourSel] = useState('all');
-  // Filtre avancé (FilterBar) : critère métier supplémentaires, combinés en
-  // ET avec la recherche rapide et le rail horaire sur le même flux.
+  // Filtre avancé (FilterBar) : critères métier combinés en ET avec le rail
+  // horaire sur le même flux.
   const [filters, setFilters] = useState<Filter[]>([]);
   // Conteneur scrollable de la colonne principale : la progression de la
   // timeline suit ce scroll (scroll interne), avec repli sur la fenêtre.
@@ -367,16 +359,14 @@ export default function EvenementsPresencePage() {
   const filterSchema = useMemo(() => buildEventsFilterSchema(t, data?.sources ?? []), [t, data?.sources]);
   const { fields: filterFields, onChange: onFiltersChange } = useFilterSchema(filterSchema, filters, setFilters);
 
-  // Filtrage combiné : recherche rapide + heure choisie (tous jours confondus)
-  // + critères du filtre avancé — un seul ensemble filtré pour stats et timeline.
+  // Filtrage combiné : heure choisie (tous jours confondus) + critères du
+  // filtre avancé — un seul ensemble filtré pour la timeline.
   const filtered = useMemo(() => {
     const matchesAdvanced = createFilterPredicate(filters, filterSchema, getPresenceEventFieldValue);
-    return filterPresenceFeed(feed, { query }).filter(
+    return filterPresenceFeed(feed, {}).filter(
       (item) => (hourSel === 'all' || hourOf(item) === Number(hourSel)) && matchesAdvanced(item),
     );
-  }, [feed, query, hourSel, filters, filterSchema]);
-
-  const stats = useMemo(() => presenceFeedStats(filtered), [filtered]);
+  }, [feed, hourSel, filters, filterSchema]);
 
   const today = todayDateOnly();
   const nowMinutes = (() => {
@@ -447,6 +437,70 @@ export default function EvenementsPresencePage() {
       });
   }, [filtered, data, lookups, today, nowMinutes]);
 
+  // Heatmap présence/absences : fenêtre longue indépendante du mois navigué
+  // ni des filtres — une valeur = personnes distinctes ayant pointé dans la
+  // journée (les jours sans pointage restent à 0 = absence).
+  const { data: heatEvents } = useSWR<PresenceEvent[]>(allowed ? ['rh/evenements-heatmap'] : null, async () => {
+    const to = todayDateOnly();
+    const from = addDays(to, -(HEATMAP_DAYS - 1));
+    const result = await ports.repositories.presenceEvents.list({
+      page: 1,
+      pageSize: 20000,
+      from: `${from}T00:00`,
+      to: `${to}T23:59`,
+    });
+    return result.items;
+  });
+
+  const heatmapData = useMemo<ActivityDatum[]>(() => {
+    if (!heatEvents) return [];
+    const byDay = new Map<string, Set<string>>();
+    for (const event of heatEvents) {
+      if (event.status === 'CANCELLED') continue;
+      const day = event.occurredAt.slice(0, 10);
+      const people = byDay.get(day) ?? new Set<string>();
+      people.add(event.employmentId);
+      byDay.set(day, people);
+    }
+    return [...byDay.entries()]
+      .map(([date, people]) => ({ date, value: people.size }))
+      .sort((a, b) => a.date.localeCompare(b.date));
+  }, [heatEvents]);
+
+  const heatLabels = useMemo<ActivityHeatmapLabels>(
+    () => ({
+      total: t('rhEventsHeatTotal'),
+      activeDays: t('rhEventsHeatActiveDays'),
+      longestStreak: t('rhEventsHeatLongestStreak'),
+      currentStreak: t('rhEventsHeatCurrentStreak'),
+      daysUnit: t('rhEventsHeatDaysUnit'),
+      viewCalendar: t('rhEventsHeatViewCalendar'),
+      viewWeekdays: t('rhEventsHeatViewWeekdays'),
+      viewMonths: t('rhEventsHeatViewMonths'),
+      legendLess: t('rhEventsHeatLegendLess'),
+      legendMore: t('rhEventsHeatLegendMore'),
+      legendAria: t('rhEventsHeatLegendAria'),
+      caption: t('rhEventsHeatCaption'),
+      preparingRange: t('rhEventsHeatPreparing'),
+      rangeNoticeTruncated: t('rhEventsHeatRangeTruncated'),
+      rangeNoticeFull: t('rhEventsHeatRangeFull'),
+      rangeHint: t('rhEventsHeatRangeHint'),
+      noActivity: t('rhEventsHeatNoActivity'),
+      layoutAria: t('rhEventsHeatLayoutAria'),
+      viewActivityAria: t('rhEventsHeatViewAria'),
+      autoplayResumeAria: t('rhEventsHeatAutoplayResume'),
+      autoplayPauseAria: t('rhEventsHeatAutoplayPause'),
+      insightEmpty: t('rhEventsHeatInsightEmpty'),
+      insightLead: t('rhEventsHeatInsightLead'),
+      insightFallback: t('rhEventsHeatInsightFallback'),
+      dayValueAria: t('rhEventsHeatDayAria'),
+      weekdays: i18n.language?.startsWith('en')
+        ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+        : ['dim', 'lun', 'mar', 'mer', 'jeu', 'ven', 'sam'],
+    }),
+    [t, i18n.language],
+  );
+
   if (!allowed)
     return (
       <RhPage title={t('navPresenceEvents')} subtitle={t('navPresenceEventsDesc')}>
@@ -465,9 +519,6 @@ export default function EvenementsPresencePage() {
         <RhLoading />
       </RhPage>
     );
-
-  const currentMonth = todayDateOnly().slice(0, 7);
-  const isCurrentMonth = month === currentMonth;
 
   return (
     <EvenementsLayout
@@ -493,134 +544,77 @@ export default function EvenementsPresencePage() {
           </div>
         </PageHeader>
       }
+      left={
+        heatEvents ? (
+          <section className="w-80" aria-label={t('rhEventsHeatTitle')}>
+            <h2 className="text-sm font-semibold">{t('rhEventsHeatTitle')}</h2>
+            <p className="mt-0.5 text-xs text-muted-foreground">{t('rhEventsHeatSubtitle')}</p>
+            <div className="mt-3">
+              <ActivityHeatmap
+                data={heatmapData}
+                days={HEATMAP_DAYS}
+                endDate={today}
+                locale={i18n.language || 'fr'}
+                labels={heatLabels}
+                unit={t('rhEventsHeatUnit')}
+              />
+            </div>
+          </section>
+        ) : undefined
+      }
       main={
-        <>
-          {/* Barre de contrôle : navigation mois, recherche */}
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-1 rounded-lg border border-foreground/15 bg-card p-1">
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                aria-label={t('rhEventsPrevDay')}
-                onClick={() => setMonth(shiftMonth(month, -1))}
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </Button>
-              <input
-                type="month"
-                value={month}
-                onChange={(e) => e.target.value && setMonth(e.target.value)}
-                className="bg-transparent px-2 py-1 text-sm font-medium outline-none"
-                aria-label={t('rhEventsPickDay')}
-              />
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                aria-label={t('rhEventsNextDay')}
-                onClick={() => setMonth(shiftMonth(month, 1))}
-                disabled={isCurrentMonth}
-              >
-                <ChevronRight className="h-4 w-4" />
-              </Button>
-              {!isCurrentMonth && (
-                <Button type="button" variant="outline" size="sm" onClick={() => setMonth(currentMonth)}>
-                  {t('rhEventsToday')}
-                </Button>
-              )}
-            </div>
-
-            <div className="relative min-w-52 flex-1">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={t('rhEventsSearch')}
-                className="pl-9"
-                aria-label={t('rhEventsSearch')}
-              />
-            </div>
-          </div>
-
-          {/* Statistiques de la période filtrée */}
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {[
-              { label: t('rhEventsArrivals'), value: stats.arrivals, icon: LogIn, tone: 'text-success-500' },
-              { label: t('rhEventsDepartures'), value: stats.departures, icon: LogOut, tone: 'text-info-500' },
-              { label: t('rhEventsPeople'), value: stats.people, icon: UserRound, tone: 'text-foreground' },
-              { label: t('rhEventsSources'), value: stats.sources, icon: MonitorSmartphone, tone: 'text-foreground' },
-            ].map(({ label, value, icon: Icon, tone }) => (
-              <div
-                key={label}
-                className="flex items-center gap-3 rounded-xl border border-foreground/10 bg-card px-4 py-3 text-card-foreground"
-              >
-                <Icon className={`h-5 w-5 ${tone}`} />
-                <div>
-                  <div className="text-xl font-semibold leading-none">{value}</div>
-                  <div className="mt-1 text-xs text-muted-foreground">{label}</div>
+        // Timeline : une étape par jour (colonne principale, scroll interne)
+        days.length === 0 ? (
+          <RhEmpty title={t('rhEventsEmpty')} />
+        ) : (
+          <Timeline
+            scrollContainer={scrollRef}
+            data={days.map(({ day, events, bilan, tones }) => ({
+              title: `${formatDate(day)} · ${events.length}`,
+              titleHref: `/rh/bilan?date=${day}`,
+              titleLinkLabel: t('rhEventsOpenDayBilan', { date: formatDate(day) }),
+              aside: (
+                <div className="mt-6 grid grid-cols-2 gap-x-5 gap-y-2">
+                  <BilanItem label={t('rhEventsBilanPeople')} value={String(bilan.people)} />
+                  <BilanItem label={t('rhEventsArrivals')} value={String(bilan.arrivals)} />
+                  <BilanItem label={t('rhEventsDepartures')} value={String(bilan.departures)} />
+                  <BilanItem
+                    label={t('rhEventsFirstPointage')}
+                    value={bilan.first ? `${bilan.first.time} · ${bilan.first.name}` : '—'}
+                  />
+                  <BilanItem
+                    label={t('rhEventsLastPointage')}
+                    value={bilan.last ? `${bilan.last.time} · ${bilan.last.name}` : '—'}
+                  />
+                  <BilanItem
+                    label={t('rhEventsNoExit')}
+                    value={String(bilan.noExitCount)}
+                    danger={bilan.noExitCount > 0}
+                    title={bilan.noExitNames.join(', ') || undefined}
+                  />
                 </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Timeline : une étape par jour (colonne principale, scroll interne) */}
-          {days.length === 0 ? (
-            <RhEmpty title={t('rhEventsEmpty')} />
-          ) : (
-            <Timeline
-              scrollContainer={scrollRef}
-              data={days.map(({ day, events, bilan, tones }) => ({
-                title: `${formatDate(day)} · ${events.length}`,
-                titleHref: `/rh/bilan?date=${day}`,
-                titleLinkLabel: t('rhEventsOpenDayBilan', { date: formatDate(day) }),
-                aside: (
-                  <div className="mt-6 grid grid-cols-2 gap-x-5 gap-y-2">
-                    <BilanItem label={t('rhEventsBilanPeople')} value={String(bilan.people)} />
-                    <BilanItem label={t('rhEventsArrivals')} value={String(bilan.arrivals)} />
-                    <BilanItem label={t('rhEventsDepartures')} value={String(bilan.departures)} />
-                    <BilanItem
-                      label={t('rhEventsFirstPointage')}
-                      value={bilan.first ? `${bilan.first.time} · ${bilan.first.name}` : '—'}
-                    />
-                    <BilanItem
-                      label={t('rhEventsLastPointage')}
-                      value={bilan.last ? `${bilan.last.time} · ${bilan.last.name}` : '—'}
-                    />
-                    <BilanItem
-                      label={t('rhEventsNoExit')}
-                      value={String(bilan.noExitCount)}
-                      danger={bilan.noExitCount > 0}
-                      title={bilan.noExitNames.join(', ') || undefined}
-                    />
-                  </div>
-                ),
-                content: (
-                  <ol className="space-y-3">
-                    <AnimatePresence initial={false}>
-                      {events.map((event, index) => (
-                        <motion.li
-                          key={event.id}
-                          layout
-                          initial={{ opacity: 0, y: 12 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, scale: 0.96 }}
-                          transition={{ delay: Math.min(index * 0.015, 0.3), duration: 0.25 }}
-                        >
-                          <PresenceEventCard
-                            event={event}
-                            day={day}
-                            tone={tones.get(event.employmentId) ?? 'success'}
-                          />
-                        </motion.li>
-                      ))}
-                    </AnimatePresence>
-                  </ol>
-                ),
-              }))}
-            />
-          )}
-        </>
+              ),
+              content: (
+                <ol className="space-y-3">
+                  <AnimatePresence initial={false}>
+                    {events.map((event, index) => (
+                      <motion.li
+                        key={event.id}
+                        layout
+                        initial={{ opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, scale: 0.96 }}
+                        transition={{ delay: Math.min(index * 0.015, 0.3), duration: 0.25 }}
+                      >
+                        <PresenceEventCard event={event} day={day} tone={tones.get(event.employmentId) ?? 'success'} />
+                      </motion.li>
+                    ))}
+                  </AnimatePresence>
+                </ol>
+              ),
+            }))}
+          />
+        )
       }
       filter={
         <ChapterScrubber

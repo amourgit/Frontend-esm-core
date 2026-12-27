@@ -5,6 +5,8 @@ import { getRegionSystem, regionStyle, type RegionTreeNode } from '@egen-civitas
 export interface EvenementsLayoutProps {
   /** En-tête de page (titre, sous-titre, actions). */
   header: React.ReactNode;
+  /** Contenu de la colonne de gauche : visualisation d'activité. */
+  left?: React.ReactNode;
   /** Contenu de la colonne principale : contrôles, stats et timeline. */
   main: React.ReactNode;
   /** Contenu de la colonne de droite : rail de filtres. */
@@ -23,7 +25,7 @@ type Translate = (key: string) => string;
 
 /**
  * Arbre `rh.evenements` proposé au moteur de régions du shell : trois colonnes
- * à états distincts — gauche réservée (vide, ne prend aucune place), principale
+ * à états distincts — gauche (activité, fit-content), principale
  * (timeline, scroll interne) et droite (filtres, fit-content). Chaque région
  * est déplaçable, masquable et réordonnable depuis l'éditeur de dispositions.
  */
@@ -60,8 +62,8 @@ function evenementsRegionsDocument(t: Translate) {
           },
         },
       },
-      // Colonne gauche : réservée pour un futur contenu — vide, fit-content,
-      // donc sans prise sur la largeur.
+      // Colonne gauche : visualisation d'activité (fit-content, sa largeur
+      // vient de son contenu — ex. la heatmap presence/absences).
       'rh.evenements.colonne-gauche': {
         parent: 'rh.evenements.colonnes',
         order: 10,
@@ -103,7 +105,7 @@ function evenementsRegionsDocument(t: Translate) {
  * réglages viennent de l'arbre — les actions de l'éditeur de dispositions
  * s'appliquent donc telles quelles à la page.
  */
-export function EvenementsLayout({ header, main, filter, mainScrollRef }: EvenementsLayoutProps) {
+export function EvenementsLayout({ header, left, main, filter, mainScrollRef }: EvenementsLayoutProps) {
   const { t } = useTranslation();
   const system = getRegionSystem();
   const regionsDoc = useMemo(() => evenementsRegionsDocument((key) => t(key)), [t]);
@@ -116,6 +118,7 @@ export function EvenementsLayout({ header, main, filter, mainScrollRef }: Evenem
 
   const content: Record<string, React.ReactNode> = {
     'rh.evenements.entete': header,
+    'rh.evenements.colonne-gauche': left,
     'rh.evenements.colonne-principale': main,
     // Hauteur = colonne étirée : le rail de filtres reste centré en hauteur,
     // sans scroll propre (overflow visible pour laisser passer l'aperçu).

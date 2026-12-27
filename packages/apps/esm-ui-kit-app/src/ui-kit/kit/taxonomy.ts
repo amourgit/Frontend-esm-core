@@ -114,6 +114,12 @@ export const KIT_SECTIONS: readonly KitSection[] = [
   },
   { id: 'sections', label: 'Sections', description: 'Système composable de sections de page.', family: 'components' },
   { id: 'timeline', label: 'Chronologies', description: 'Frises et parcours dans le temps.', family: 'components' },
+  {
+    id: 'stats',
+    label: 'Statistiques',
+    description: 'Visualisations de données et d’activité dans le temps.',
+    family: 'components',
+  },
   // — Composants : couche 3
   {
     id: 'feedback',
