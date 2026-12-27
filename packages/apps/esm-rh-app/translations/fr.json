@@ -941,5 +941,6 @@
   "rhEventsBilanPeople": "Présences",
   "rhEventsFirstPointage": "1er pointage",
   "rhEventsLastPointage": "Dernier pointage",
-  "rhEventsNoExit": "Sans sortie"
+  "rhEventsNoExit": "Sans sortie",
+  "rhTableSearch": "Rechercher dans le tableau"
 }

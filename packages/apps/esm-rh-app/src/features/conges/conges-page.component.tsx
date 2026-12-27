@@ -1,3 +1,4 @@
+import { usePagedRows } from '../../shared/use-paged-rows';
 import { listAll } from '../../shared/list-all';
 import { AssignmentHint } from '../../shared/assignment-hint.component';
 import { StatusName } from '../../shared/status-name';
@@ -77,6 +78,12 @@ export default function CongesPage() {
     },
   );
 
+  const balanceRows = usePagedRows(data?.balances ?? [], (balance) => employmentLabel(balance.employmentId));
+  const requestRows = usePagedRows(
+    data?.requests.items ?? [],
+    (request) => `${employmentLabel(request.employmentId)} ${request.reason ?? ''} ${request.fromDate}`,
+  );
+
   const personName = (personId: string) => {
     const person = data?.persons.items.find((item) => item.id === personId);
     return person ? personDisplayName(person) : personId;
@@ -131,6 +138,8 @@ export default function CongesPage() {
         {data.balances.length === 0 ? (
           <RhEmpty title={t('rhCommonEmpty')} />
         ) : (
+          <>
+          {balanceRows.search}
           <Table>
             <TableHeader>
               <TableRow>
@@ -143,7 +152,7 @@ export default function CongesPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {data.balances.map((balance) => (
+              {balanceRows.rows.map((balance) => (
                 <TableRow key={`${balance.employmentId}:${balance.leaveTypeId}:${balance.assignmentId ?? ''}`}>
                   <TableCell>{employmentLabel(balance.employmentId)}</TableCell>
                   <TableCell>
@@ -162,6 +171,8 @@ export default function CongesPage() {
               ))}
             </TableBody>
           </Table>
+          {balanceRows.pager}
+          </>
         )}
       </Section>
 
@@ -182,6 +193,8 @@ export default function CongesPage() {
         {data.requests.items.length === 0 ? (
           <RhEmpty title={t('rhCommonEmpty')} />
         ) : (
+          <>
+          {requestRows.search}
           <Table>
             <TableHeader>
               <TableRow>
@@ -196,7 +209,7 @@ export default function CongesPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {data.requests.items.map((request) => (
+              {requestRows.rows.map((request) => (
                 <TableRow key={request.id}>
                   <TableCell>
                     <Link className="font-medium text-primary underline-offset-4 hover:underline" to={`/rh/personnes/${data.employments.items.find((e) => e.id === request.employmentId)?.personId ?? ''}`}>
@@ -236,6 +249,8 @@ export default function CongesPage() {
               ))}
             </TableBody>
           </Table>
+          {requestRows.pager}
+          </>
         )}
       </Section>
 

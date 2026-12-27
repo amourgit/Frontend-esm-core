@@ -941,5 +941,6 @@
   "rhEventsBilanPeople": "Attendance",
   "rhEventsFirstPointage": "First check-in",
   "rhEventsLastPointage": "Last check-out",
-  "rhEventsNoExit": "No check-out"
+  "rhEventsNoExit": "No check-out",
+  "rhTableSearch": "Search the table"
 }

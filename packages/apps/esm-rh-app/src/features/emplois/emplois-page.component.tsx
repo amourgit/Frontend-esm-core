@@ -1,3 +1,5 @@
+import { useEmploymentLabel } from '../../shared/use-employment-label';
+import { usePagedRows } from '../../shared/use-paged-rows';
 import { listAll } from '../../shared/list-all';
 import { StatusName } from '../../shared/status-name';
 import { ContractTypeName, ProbationNotice } from '../../shared/contract-types';
@@ -28,6 +30,7 @@ const EMPLOYMENT_STATUSES = ['ACTIVE', 'SUSPENDED', 'TERMINATED', 'SCHEDULED'] a
 
 export default function EmploisPage() {
   const { t } = useTranslation();
+  const employmentLabel = useEmploymentLabel();
   const access = useRhAccess();
   const ports = useRhPorts();
   const { mutate } = useSWRConfig();
@@ -47,6 +50,11 @@ export default function EmploisPage() {
       ]);
       return { employments, persons, snapshot };
     },
+  );
+
+  const employmentRows = usePagedRows(
+    data?.employments.items ?? [],
+    (employment) => `${employmentLabel(employment.id)} ${employment.contractType} ${employment.positionTitle ?? ''}`,
   );
 
   const personName = (personId: string) => {
@@ -79,6 +87,8 @@ export default function EmploisPage() {
         {isLoading ? <RhLoading /> : error ? <RhError error={error} /> : !data || data.employments.items.length === 0 ? (
           <RhEmpty title={t('rhCommonEmpty')} />
         ) : (
+          <>
+          {employmentRows.search}
           <Table>
             <TableHeader>
               <TableRow>
@@ -92,7 +102,7 @@ export default function EmploisPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {data.employments.items.map((employment) => (
+              {employmentRows.rows.map((employment) => (
                 <TableRow key={employment.id}>
                   <TableCell>
                     <Link className="font-medium text-primary underline-offset-4 hover:underline" to={`/rh/personnes/${employment.personId}`}>
@@ -111,6 +121,8 @@ export default function EmploisPage() {
               ))}
             </TableBody>
           </Table>
+          {employmentRows.pager}
+          </>
         )}
       </Section>
     </RhPage>
