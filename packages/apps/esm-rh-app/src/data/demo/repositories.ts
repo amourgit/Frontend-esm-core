@@ -32,15 +32,7 @@ import {
 } from '../../domain/hr';
 import { isDateOnlyWithin, todayDateOnly, type DateOnly } from '../../domain/dates';
 import type { Holiday, LeaveAllocation, LeaveRequest, LeaveRequestStatus, LeaveType } from '../../domain/leave';
-import {
-  computeAttendanceAt,
-  datesInMonthRange,
-  isShiftAssignmentInEffectAt,
-  type AttendanceRecord,
-  type Checkin,
-  type ShiftAssignment,
-  type ShiftType,
-} from '../../domain/attendance';
+import { datesInMonthRange, type AttendanceRecord, type Checkin } from '../../domain/attendance';
 import {
   comparePresenceEvents,
   presenceCheckins,
@@ -93,6 +85,7 @@ import type {
   DimensionRepository,
   EmploymentRepository,
   HolidayRepository,
+  TimeRepository,
   JobEmploymentRepository,
   JobFunctionRepository,
   JobRepository,
@@ -110,8 +103,6 @@ import type {
   PresenceEventRepository,
   PresenceSourceRepository,
   RhRepositories,
-  ShiftAssignmentRepository,
-  ShiftTypeRepository,
   AttendanceRequestRepository,
   OvertimeRequestRepository,
   CertificationRepository,
@@ -133,6 +124,8 @@ import type {
 } from '../ports';
 import rawSnapshot from './dimensions.snapshot.json';
 import type { DemoRhStore } from './store';
+import { computeAttendanceAt } from '../../domain/temps/qualify';
+import { timeContext } from './time-context';
 
 const DEFAULT_PAGE = 1;
 const DEFAULT_PAGE_SIZE = 20;
@@ -544,44 +537,14 @@ export function createDemoRepositories(store: DemoRhStore, latencyMs = 0, access
     },
   };
 
-  const shiftTypes: ShiftTypeRepository = {
-    async list(query = {}) {
+  const time: TimeRepository = {
+    async get() {
       await delay();
-      const items = state().shiftTypes.filter((shiftType) => {
-        if (query.active !== undefined && shiftType.active !== query.active) return false;
-        return matchesSearch([shiftType.code, shiftType.name], query.search);
-      });
-      return paginate(items, query);
+      return structuredClone(state().time);
     },
-    async get(id: string) {
+    async context() {
       await delay();
-      const shiftType = state().shiftTypes.find((item) => item.id === id);
-      if (!shiftType) throw notFound('Créneau horaire', id);
-      return shiftType;
-    },
-  };
-
-  const shiftAssignments: ShiftAssignmentRepository = {
-    async list(query = {}) {
-      await delay();
-      const items = state().shiftAssignments.filter((assignment) => {
-        if (query.employmentId && assignment.employmentId !== query.employmentId) return false;
-        if (query.shiftTypeId && assignment.shiftTypeId !== query.shiftTypeId) return false;
-        if (query.at && !isShiftAssignmentInEffectAt(assignment, query.at)) return false;
-        return true;
-      });
-      return paginate(items, query);
-    },
-    async listByEmployment(employmentId: string, at?: DateOnly) {
-      await delay();
-      const items = state().shiftAssignments.filter((assignment) => assignment.employmentId === employmentId);
-      return at ? items.filter((assignment) => isShiftAssignmentInEffectAt(assignment, at)) : items;
-    },
-    async get(id: string) {
-      await delay();
-      const assignment = state().shiftAssignments.find((item) => item.id === id);
-      if (!assignment) throw notFound('Affectation d’horaire', id);
-      return assignment;
+      return timeContext(state(), snapshot);
     },
   };
 
@@ -665,19 +628,9 @@ export function createDemoRepositories(store: DemoRhStore, latencyMs = 0, access
   const attendances: AttendanceRepository = {
     async list(query) {
       await delay();
-      const current = state();
+      const ctx = timeContext(state(), snapshot);
       const dates = datesInMonthRange(query.from, query.to);
-      const employmentIds = query.employmentId
-        ? [query.employmentId]
-        : current.employments.map((employment) => employment.id);
-      const ctx = {
-        shiftTypes: current.shiftTypes,
-        shiftAssignments: current.shiftAssignments,
-        checkins: presenceCheckins(current.presenceEvents, current.presenceSources),
-        leaveRequests: current.leaveRequests,
-        holidays: current.holidays,
-        employments: current.employments,
-      };
+      const employmentIds = query.employmentId ? [query.employmentId] : state().employments.map((e) => e.id);
       const records: AttendanceRecord[] = [];
       for (const employmentId of employmentIds) {
         for (const date of dates) {
@@ -689,15 +642,7 @@ export function createDemoRepositories(store: DemoRhStore, latencyMs = 0, access
     },
     async get(employmentId: string, date: DateOnly) {
       await delay();
-      const current = state();
-      return computeAttendanceAt(employmentId, date, {
-        shiftTypes: current.shiftTypes,
-        shiftAssignments: current.shiftAssignments,
-        checkins: presenceCheckins(current.presenceEvents, current.presenceSources),
-        leaveRequests: current.leaveRequests,
-        holidays: current.holidays,
-        employments: current.employments,
-      });
+      return computeAttendanceAt(employmentId, date, timeContext(state(), snapshot));
     },
   };
 
@@ -1063,8 +1008,7 @@ export function createDemoRepositories(store: DemoRhStore, latencyMs = 0, access
     leaveAllocations,
     leaveRequests,
     holidays,
-    shiftTypes,
-    shiftAssignments,
+    time,
     checkins,
     presenceSources,
     presenceEvents,

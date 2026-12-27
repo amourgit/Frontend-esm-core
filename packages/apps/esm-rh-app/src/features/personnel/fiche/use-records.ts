@@ -1,3 +1,4 @@
+import { listAll } from '../../../shared/list-all';
 import { useStatusLabel } from '../../../shared/status-name';
 import useSWR from 'swr';
 import { useRhPorts, useRhRole } from '../../../shared/rh-data.context';
@@ -27,7 +28,7 @@ export function useRhFicheRecords(
   const ports = useRhPorts();
   const role = useRhRole();
   const documents = useSWR(personId ? ['rh/personnel-documents', role, personId] : null, () =>
-    ports.repositories.hrDocuments.list({ page: 1, pageSize: 1000, personId }),
+    listAll((page) => ports.repositories.hrDocuments.list({ ...page, personId })),
   );
 
   const employmentIds = new Set(sources?.employments.filter((e) => e.personId === personId).map((e) => e.id) ?? []);

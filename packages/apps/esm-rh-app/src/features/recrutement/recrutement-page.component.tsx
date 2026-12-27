@@ -1,3 +1,4 @@
+import { listAll } from '../../shared/list-all';
 import { StatusName } from '../../shared/status-name';
 import { ContractTypeOptions } from '../../shared/contract-types';
 import React, { useState } from 'react';
@@ -83,11 +84,11 @@ export default function RecrutementPage() {
     isLoading,
   } = useSWR<RecrutementData>(allowed ? ['rh/recrutement', role] : null, async () => {
     const [openings, applications, positions, positionFunctions, jobFunctions, snapshot] = await Promise.all([
-      ports.repositories.openings.list({ page: 1, pageSize: 200 }),
-      ports.repositories.applications.list({ page: 1, pageSize: 500 }),
-      ports.repositories.positions.list({ page: 1, pageSize: 500 }),
-      ports.repositories.positionEmployments.list({ page: 1, pageSize: 1000 }),
-      ports.repositories.jobFunctions.list({ page: 1, pageSize: 500 }),
+      listAll((page) => ports.repositories.openings.list(page)),
+      listAll((page) => ports.repositories.applications.list(page)),
+      listAll((page) => ports.repositories.positions.list(page)),
+      listAll((page) => ports.repositories.positionEmployments.list(page)),
+      listAll((page) => ports.repositories.jobFunctions.list(page)),
       ports.repositories.dimensions.snapshot(),
     ]);
     const dimensions = snapshot.dimensions.map((dimension) => ({

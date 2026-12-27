@@ -1,6 +1,5 @@
 import { withHistory } from './history';
 import type { PosteProfile } from '../../domain/poste/profile';
-import type { Successor } from '../../domain/succession';
 import type { TrainingCourse, TrainingEnrollment } from '../../domain/training';
 import type { JourneyTemplate } from '../../domain/journey-templates';
 import type { ReferenceItem, ReferenceList } from '../../domain/references';
@@ -19,8 +18,13 @@ import type {
   PositionEmployment,
 } from '../../domain/hr';
 import type { Holiday, LeaveAllocation, LeaveRequest, LeaveType } from '../../domain/leave';
-import type { AttendanceRequest, OvertimeRequest, ShiftAssignment, ShiftType } from '../../domain/attendance';
+import type { AttendanceRequest, OvertimeRequest } from '../../domain/attendance';
 import type { PresenceEvent, PresenceSource } from '../../domain/presence';
+import { resolveDay, type ResolveContext } from '../../domain/temps/resolve';
+import type { TimeData } from '../../domain/temps/model';
+import { parseDimensionSnapshot, dimensionByCode } from '../../domain/dimensions';
+import rawSnapshot from './dimensions.snapshot.json';
+import { seedHolidays, seedTime } from './time-seed';
 import type { JobApplication, JobOpening, JourneyTask } from '../../domain/recruitment';
 import type {
   Certification,
@@ -33,7 +37,6 @@ import type {
 import type { ExpenseClaim, HrDocument, RelationCase, WorkIncident } from '../../domain/admin';
 import type { AuditEvent } from '../../domain/policies';
 import type { DateOnly } from '../../domain/dates';
-import rawSnapshot from './dimensions.snapshot.json';
 
 export interface DemoRhData {
   persons: Person[];
@@ -54,12 +57,11 @@ export interface DemoRhData {
   journeyTemplates?: JourneyTemplate[];
   trainingCourses?: TrainingCourse[];
   trainingEnrollments?: TrainingEnrollment[];
-  successors?: Successor[];
   posteProfiles?: PosteProfile[];
   approvalCircuits?: ApprovalCircuit[];
   holidays: Holiday[];
-  shiftTypes: ShiftType[];
-  shiftAssignments: ShiftAssignment[];
+  time: TimeData;
+  /** Sources de capture et journal des événements — les pointages en sont la projection. */
   presenceSources: PresenceSource[];
   presenceEvents: PresenceEvent[];
   openings: JobOpening[];
@@ -96,7 +98,6 @@ export const DEMO_EMPLOYMENT_MME_N = 'employment-mme-n';
 export const DEMO_PERSON_ALI = 'person-ali-benali';
 export const DEMO_EMPLOYMENT_ALI = 'employment-ali-benali';
 
-// -- Sources de capture des événements de présence ------------------------------
 // La réception enregistre les événements en premier ; badgeuses, portail mobile
 // et kiosques alimentent le même journal. `deviceId` des pointages est rapproché
 // du `code` de la source par `presenceSourceIdForDevice`.
@@ -627,6 +628,7 @@ export function createSeedData(): DemoRhData {
       isLwp: false,
       allowNegative: false,
       includeHoliday: false,
+      followSchedule: true,
       applicableAfterDays: 15,
       active: true,
     },
@@ -671,28 +673,7 @@ export function createSeedData(): DemoRhData {
     },
   ];
 
-  // Catalogue des jours fériés — 16 jours/an conformément aux règles gabonaises
-  // (GABON_LABOR_RULES.publicHolidaysPerYear). Liste configurable, non exhaustive
-  // du droit local : à valider avec le service RH pour les jours à caractère local.
-  const holidays: Holiday[] = [
-    { id: 'holiday-2025-01-01', date: '2025-01-01', name: 'Jour de l’an' },
-    { id: 'holiday-2025-04-18', date: '2025-04-18', name: 'Jeudi saint' },
-    { id: 'holiday-2025-04-19', date: '2025-04-19', name: 'Vendredi saint' },
-    { id: 'holiday-2025-04-21', date: '2025-04-21', name: 'Lundi de Pâques' },
-    { id: 'holiday-2025-04-22', date: '2025-04-22', name: 'Mardi de Pâques' },
-    { id: 'holiday-2025-05-01', date: '2025-05-01', name: 'Fête du travail' },
-    { id: 'holiday-2025-05-29', date: '2025-05-29', name: 'Ascension' },
-    { id: 'holiday-2025-06-09', date: '2025-06-09', name: 'Lundi de Pentecôte' },
-    { id: 'holiday-2025-06-19', date: '2025-06-19', name: 'Fête-Dieu' },
-    { id: 'holiday-2025-08-15', date: '2025-08-15', name: 'Assomption' },
-    { id: 'holiday-2025-08-17', date: '2025-08-17', name: 'Fête nationale' },
-    { id: 'holiday-2025-11-01', date: '2025-11-01', name: 'Toussaint' },
-    { id: 'holiday-2025-11-11', date: '2025-11-11', name: 'Armistice' },
-    { id: 'holiday-2025-12-08', date: '2025-12-08', name: 'Immaculée Conception' },
-    { id: 'holiday-2025-12-25', date: '2025-12-25', name: 'Noël' },
-    { id: 'holiday-2025-12-26', date: '2025-12-26', name: 'Lendemain de Noël' },
-    { id: 'holiday-2026-01-01', date: '2026-01-01', name: 'Jour de l’an' },
-  ];
+  const holidays = seedHolidays();
 
   const leaveRequests: LeaveRequest[] = [
     {
@@ -776,48 +757,6 @@ export function createSeedData(): DemoRhData {
       status: 'PENDING',
       approverEmploymentId: DEMO_EMPLOYMENT_ALI,
       createdAt: '2026-12-15',
-    },
-  ];
-
-  const shiftTypes: ShiftType[] = [
-    {
-      id: 'shift-type-standard',
-      code: 'STD',
-      name: 'Créneau standard',
-      startTime: '08:30',
-      endTime: '17:00',
-      lateGraceMinutes: 15,
-      earlyGraceMinutes: 15,
-      active: true,
-    },
-    {
-      id: 'shift-type-matin',
-      code: 'MAT',
-      name: 'Équipe matin',
-      startTime: '06:00',
-      endTime: '14:00',
-      lateGraceMinutes: 10,
-      earlyGraceMinutes: 10,
-      active: true,
-    },
-  ];
-
-  const shiftAssignments: ShiftAssignment[] = [
-    {
-      id: 'shift-assign-mme-n',
-      employmentId: DEMO_EMPLOYMENT_MME_N,
-      shiftTypeId: 'shift-type-standard',
-      startDate: '2024-09-01',
-      endDate: null,
-      status: 'ACTIVE',
-    },
-    {
-      id: 'shift-assign-ali',
-      employmentId: DEMO_EMPLOYMENT_ALI,
-      shiftTypeId: 'shift-type-standard',
-      startDate: '2024-09-01',
-      endDate: null,
-      status: 'ACTIVE',
     },
   ];
 
@@ -1915,34 +1854,35 @@ export function createSeedData(): DemoRhData {
     }));
   });
 
-  const extraShiftAssignments: ShiftAssignment[] = extraEmployments
+  // Horaires : quatre personnes en rotation continue, une sur deux des autres le matin.
+  const snapshot = parseDimensionSnapshot(rawSnapshot);
+  const activeExtras = extraEmployments
     .filter((employment) => employment.status === 'ACTIVE')
-    .map((employment, index) => ({
-      id: `shift-assign-extra-${index + 1}`,
-      employmentId: employment.id,
-      shiftTypeId: index % 2 === 0 ? 'shift-type-standard' : 'shift-type-matin',
-      startDate: employment.startDate,
-      endDate: null,
-      status: 'ACTIVE',
-    }));
+    .map((employment) => employment.id);
+  const rotationEmploymentIds = activeExtras.slice(0, 4);
+  const time = seedTime({
+    rotationEmploymentIds,
+    morningEmploymentIds: activeExtras.slice(4).filter((_, index) => index % 2 === 1),
+    rootDimensionId: dimensionByCode(snapshot, 'UNIV')!.id,
+  });
 
   // -- Présence de démonstration -------------------------------------------
   // Fenêtre glissante de ~4 mois qui se termine à « aujourd'hui » : les dates
   // futures ne sont jamais seedées, la plus récente est toujours le jour J.
   const attendanceTo = seedToDateOnly(new Date());
   const attendanceFrom = addDaysToDateOnly(attendanceTo, -120);
-  const holidayDates = new Set(holidays.map((holiday) => holiday.date));
-  const generatedHolidays = buildSundayHolidays(attendanceFrom, attendanceTo);
-  for (const holiday of generatedHolidays) holidayDates.add(holiday.date);
-  const generatedPresenceEvents = buildAttendancePresenceEvents({
-    employments: [...employments, ...extraEmployments],
-    shiftAssignments: [...shiftAssignments, ...extraShiftAssignments],
-    shiftTypes,
-    holidayDates,
-    from: attendanceFrom,
-    to: attendanceTo,
-  });
-
+  const generatedPresenceEvents = buildAttendancePresenceEvents(
+    {
+      time,
+      employments: [...employments, ...extraEmployments],
+      assignments: [...assignments, ...extraAssignments],
+      positions: [...positions, ...extraPositions],
+      holidays,
+      snapshot,
+    },
+    attendanceFrom,
+    attendanceTo,
+  );
   const base: DemoRhData = {
     persons: [...persons, ...extraPersons],
     employments: [...employments, ...extraEmployments],
@@ -1956,9 +1896,8 @@ export function createSeedData(): DemoRhData {
     leaveTypes,
     leaveAllocations: [...leaveAllocations, ...extraLeaveAllocations],
     leaveRequests,
-    holidays: [...holidays, ...generatedHolidays],
-    shiftTypes,
-    shiftAssignments: [...shiftAssignments, ...extraShiftAssignments],
+    holidays,
+    time,
     presenceSources: PRESENCE_SOURCES,
     presenceEvents: [...receptionEvents, ...generatedPresenceEvents],
     openings,
@@ -2003,18 +1942,9 @@ function addDaysToDateOnly(date: DateOnly, days: number): DateOnly {
   return seedToDateOnly(value);
 }
 
-function isSundayDateOnly(date: DateOnly): boolean {
-  const [year, month, day] = date.split('-').map(Number);
-  return new Date(year, month - 1, day).getDay() === 0;
-}
-
-function wallMinutesOf(time: string): number {
-  const [hours, minutes] = time.split(':').map(Number);
-  return hours * 60 + minutes;
-}
-
-function wallTimeOf(minutes: number): string {
-  const pad = (value: number) => String(value).padStart(2, '0');
+function wallTimeOf(value: number): string {
+  const minutes = value % 1440;
+  const pad = (part: number) => String(part).padStart(2, '0');
   return `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`;
 }
 
@@ -2034,122 +1964,63 @@ function seededRandom(seedText: string): () => number {
   };
 }
 
-interface AttendanceSeedInput {
-  employments: Employment[];
-  shiftAssignments: ShiftAssignment[];
-  shiftTypes: ShiftType[];
-  holidayDates: ReadonlySet<string>;
-  from: DateOnly;
-  to: DateOnly;
-}
-
 /**
- * Génère les événements de présence IN/OUT d'une fenêtre `[from, to]`
- * (aujourd'hui inclus, jamais au-delà) pour chaque emploi actif ayant un
- * horaire actif — les pointages en sont la projection consolidée.
- * Répartition visée : ~6 % d'absences, ~11 % de demi-journées parmi les
- * présents, horaires d'entrée/sortie légèrement variables avec retards et
- * sorties anticipées occasionnels.
+ * Événements de présence IN/OUT d'une fenêtre qui se termine aujourd'hui,
+ * à partir des journées attendues (résolution du moteur de temps). Quelques
+ * retards, sorties anticipées et absences, déterministes. Les pointages en
+ * sont la projection consolidée — jamais stockés à part.
  */
-function buildAttendancePresenceEvents(input: AttendanceSeedInput): PresenceEvent[] {
+function buildAttendancePresenceEvents(ctx: ResolveContext, windowFrom: DateOnly, windowTo: DateOnly): PresenceEvent[] {
   const events: PresenceEvent[] = [];
-  const shiftById = new Map(input.shiftTypes.map((shift) => [shift.id, shift]));
-  // Sources de capture : la réception enregistre en premier, la badgeuse et
-  // le portail mobile alimentent le même journal d'événements.
-  const EVENT_SOURCES = ['source-reception', 'source-badgeuse', 'source-mobile'];
+  const now = new Date();
+  const nowStamp = `${seedToDateOnly(now)}T${wallTimeOf(now.getHours() * 60 + now.getMinutes())}`;
+  // Sources de capture : la réception enregistre en premier, la badgeuse, le
+  // portail mobile et le kiosque alimentent le même journal d'événements.
+  const EVENT_SOURCES = ['source-reception', 'source-badgeuse', 'source-mobile', 'source-kiosque'];
 
-  for (const employment of input.employments) {
+  const pushEvent = (employmentId: string, kind: 'IN' | 'OUT', at: string, tag: string, rand: () => number) => {
+    const sourceId = EVENT_SOURCES[Math.floor(rand() * EVENT_SOURCES.length)];
+    // Quelques déclarations récentes restent « en attente de consolidation ».
+    const pending = at.slice(0, 10) >= addDaysToDateOnly(windowTo, -3) && rand() < 0.04;
+    events.push({
+      id: `presence-gen-${employmentId}-${at.slice(0, 10)}-${tag}`,
+      employmentId,
+      kind,
+      occurredAt: at,
+      recordedAt: at,
+      sourceId,
+      status: pending ? 'RECORDED' : 'CONFIRMED',
+      recordedByEmploymentId: sourceId === 'source-reception' ? DEMO_EMPLOYMENT_MME_N : undefined,
+      checkinId: pending ? undefined : `checkin-gen-${employmentId}-${at.slice(0, 10)}-${tag}`,
+    });
+  };
+
+  for (const employment of ctx.employments) {
     if (employment.status !== 'ACTIVE') continue;
-    const from = employment.startDate > input.from ? employment.startDate : input.from;
-    const to = employment.endDate !== null && employment.endDate < input.to ? employment.endDate : input.to;
-    if (from > to) continue;
-
-    for (let date = from; date <= to; date = addDaysToDateOnly(date, 1)) {
-      if (isSundayDateOnly(date) || input.holidayDates.has(date)) continue;
-
-      const assignment = input.shiftAssignments.find(
-        (item) =>
-          item.employmentId === employment.id &&
-          item.status === 'ACTIVE' &&
-          item.startDate <= date &&
-          (item.endDate === null || item.endDate >= date),
-      );
-      const shift = assignment ? shiftById.get(assignment.shiftTypeId) : undefined;
-      if (!shift || !shift.active) continue;
-
-      const startMin = wallMinutesOf(shift.startTime);
-      const endMin = wallMinutesOf(shift.endTime);
-      if (endMin <= startMin) continue; // poste de nuit : non couvert par le générateur
+    for (let date = windowFrom; date <= windowTo; date = addDaysToDateOnly(date, 1)) {
+      const planned = resolveDay(employment.id, date, ctx);
+      if (!planned.segments.length) continue;
+      const startMin = planned.segments[0].start;
+      const endMin = planned.segments[planned.segments.length - 1].end;
 
       const rand = seededRandom(`${employment.id}|${date}`);
       if (rand() < 0.06) continue; // absence : aucun événement
+      const halfDay = rand() < 0.08;
+      const late = rand() < 0.14 ? 20 + Math.floor(rand() * 26) : 0;
+      const early = rand() < 0.12 ? 20 + Math.floor(rand() * 31) : 0;
+      const inMin = startMin - Math.floor(rand() * 9) + (halfDay ? 0 : late);
+      const outMin = halfDay ? startMin + 150 + Math.floor(rand() * 51) : endMin - Math.floor(rand() * 9) - early;
 
-      const halfDay = rand() < 0.12;
-      // Journée non clôturée : aujourd'hui, la majorité est encore au travail
-      // (IN sans OUT — la journée « tourne ») ; les jours passés, ~4 % ont
-      // oublié de pointer la sortie (alerte « journée non clôturée »).
-      const stillOpen = !halfDay && (date === input.to ? rand() >= 0.3 : rand() < 0.04);
-      // Journée en deux temps : une sortie puis un retour dans la même journée
-      // (course, rendez-vous…) — pointages IN/OUT appariés en plusieurs plages.
-      const splitDay = !halfDay && !stillOpen && rand() < 0.12;
-
-      // Plages [IN, OUT] de la journée ; `outMin` absent = journée encore ouverte.
-      const ranges: Array<{ inMin: number; outMin?: number }> = [];
-      if (halfDay) {
-        ranges.push({
-          inMin: startMin - Math.floor(rand() * 9),
-          outMin: startMin + 150 + Math.floor(rand() * 51),
-        });
-      } else if (splitDay) {
-        ranges.push(
-          {
-            inMin: startMin - Math.floor(rand() * 11) + (rand() < 0.14 ? 20 + Math.floor(rand() * 26) : 0),
-            outMin: startMin + 240 + Math.floor(rand() * 30),
-          },
-          {
-            inMin: startMin + 330 + Math.floor(rand() * 40),
-            outMin: endMin - Math.floor(rand() * 13) - (rand() < 0.12 ? 20 + Math.floor(rand() * 31) : 0),
-          },
-        );
-      } else {
-        const inMin = startMin - Math.floor(rand() * 11) + (rand() < 0.14 ? 20 + Math.floor(rand() * 26) : 0);
-        const outMin = endMin - Math.floor(rand() * 13) - (rand() < 0.12 ? 20 + Math.floor(rand() * 31) : 0);
-        if (!stillOpen && outMin <= inMin + 30) continue; // garde-fou : journée incohérente
-        ranges.push({ inMin, ...(stillOpen ? {} : { outMin }) });
+      const inAt = `${date}T${wallTimeOf(Math.max(0, inMin))}`;
+      const outAt = `${outMin >= 1440 ? addDaysToDateOnly(date, 1) : date}T${wallTimeOf(outMin)}`;
+      if (inAt > nowStamp) continue; // pas d'événement dans le futur
+      pushEvent(employment.id, 'IN', inAt, 'in', rand);
+      // Journée en cours, ou rare oubli de sortie sur les derniers jours.
+      const forgotten = date > addDaysToDateOnly(windowTo, -10) && rand() < 0.04;
+      if (outAt <= nowStamp && !forgotten) {
+        pushEvent(employment.id, 'OUT', outAt, 'out', rand);
       }
-
-      const pushEvent = (kind: 'IN' | 'OUT', at: string, tag: string) => {
-        const sourceId = EVENT_SOURCES[Math.floor(rand() * EVENT_SOURCES.length)];
-        events.push({
-          id: `presence-gen-${employment.id}-${date}-${tag}`,
-          employmentId: employment.id,
-          kind,
-          occurredAt: at,
-          recordedAt: at,
-          sourceId,
-          status: 'CONFIRMED',
-          recordedByEmploymentId: sourceId === 'source-reception' ? DEMO_EMPLOYMENT_MME_N : undefined,
-          checkinId: `checkin-gen-${employment.id}-${date}-${tag}`,
-        });
-      };
-      ranges.forEach((range, rangeIndex) => {
-        pushEvent('IN', `${date}T${wallTimeOf(Math.max(0, range.inMin))}`, `in${rangeIndex}`);
-        if (range.outMin !== undefined && range.outMin > range.inMin + 30) {
-          pushEvent('OUT', `${date}T${wallTimeOf(range.outMin)}`, `out${rangeIndex}`);
-        }
-      });
     }
   }
   return events;
-}
-
-/** Couvre chaque dimanche de la fenêtre comme jour férié (« Dimanche »). */
-function buildSundayHolidays(from: DateOnly, to: DateOnly): Holiday[] {
-  const holidays: Holiday[] = [];
-  for (let date = from; date <= to; date = addDaysToDateOnly(date, 1)) {
-    if (isSundayDateOnly(date)) {
-      holidays.push({ id: `holiday-sunday-${date}`, date, name: 'Dimanche' });
-    }
-  }
-  return holidays;
 }

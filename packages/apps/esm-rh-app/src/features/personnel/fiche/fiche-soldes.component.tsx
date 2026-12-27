@@ -1,3 +1,4 @@
+import { listAll } from '../../../shared/list-all';
 import { AssignmentHint } from '../../../shared/assignment-hint.component';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
@@ -19,10 +20,10 @@ export function useFicheLeaveBalances(personId: string) {
   const role = useRhRole();
   return useSWR<SoldesData>(['rh/fiche-soldes', role, personId], async () => {
     const [allocations, requests, employments, leaveTypes] = await Promise.all([
-      ports.repositories.leaveAllocations.list({ page: 1, pageSize: 500 }),
-      ports.repositories.leaveRequests.list({ page: 1, pageSize: 500 }),
-      ports.repositories.employments.list({ page: 1, pageSize: 500 }),
-      ports.repositories.leaveTypes.list({ page: 1, pageSize: 100 }),
+      listAll((page) => ports.repositories.leaveAllocations.list(page)),
+      listAll((page) => ports.repositories.leaveRequests.list(page)),
+      listAll((page) => ports.repositories.employments.list(page)),
+      listAll((page) => ports.repositories.leaveTypes.list(page)),
     ]);
     const employmentIds = new Set(employments.items.filter((e) => e.personId === personId).map((e) => e.id));
     return {

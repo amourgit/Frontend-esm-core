@@ -24,15 +24,19 @@ import {
   type ChartConfig,
 } from '@egen/ui-kit/components/ui/chart';
 import { RhEmpty } from '../../shared/rh-page-state';
-import type { AttendanceRange, AttendanceRecord, AttendanceRequest, ShiftType } from '../../domain/attendance';
-import { formatMinutes, openRangeEndMin, wallMinutesOf } from './day-shared';
+import type { AttendanceRecord, AttendanceRequest } from '../../domain/attendance';
+import type { PlannedDay } from '../../domain/temps/resolve';
+import type { AttendanceDayRange, AttendanceWorkSegment } from '../../read-models';
+import { formatMinutes } from './day-shared';
 
 export interface DayStudyData {
   record: AttendanceRecord;
-  shift: ShiftType | undefined;
-  ranges: AttendanceRange[];
-  gaps: AttendanceRange[];
-  presenceRanges: AttendanceRange[];
+  planned: PlannedDay | undefined;
+  /** Segments « travail » de la journée planifiée (minutes depuis 00:00). */
+  workSegments: AttendanceWorkSegment[];
+  ranges: AttendanceDayRange[];
+  gaps: AttendanceDayRange[];
+  presenceRanges: AttendanceDayRange[];
   dayRequests: AttendanceRequest[];
   leaveCover: { typeName: string; halfDay: boolean } | null;
   overtimeMinutes: number;
@@ -59,30 +63,35 @@ function hhmm(minutes: number): string {
 
 /**
  * Section « Étude » : cinq lectures analytiques de la journée en temps réel,
- * pensées pour une décision rapide du responsable RH.
+ * pensées pour une décision rapide du responsable RH. La « fenêtre d'étude »
+ * est la journée planifiée (segments « travail » du moteur `domain/temps`) :
+ * les pauses et inter-pauses ne comptent ni comme présence ni comme absence.
  */
 export function DayStudySection({ data }: { data: DayStudyData }) {
   const { t } = useTranslation();
-  const { shift, gaps, presenceRanges, dayRequests, leaveCover, overtimeMinutes, isToday, nowMinutes } = data;
+  const { planned, workSegments, gaps, presenceRanges, dayRequests, leaveCover, overtimeMinutes } = data;
 
   const study = useMemo(() => {
-    if (!shift) return null;
-    const windowStart = wallMinutesOf(shift.startTime);
-    const windowEnd = wallMinutesOf(shift.endTime);
-    if (windowEnd <= windowStart) return null; // horaire de nuit : étude non applicable
+    if (workSegments.length === 0) return null;
+    const windows = [...workSegments].sort((a, b) => a.start - b.start);
+    const windowStart = windows[0].start;
+    const windowEnd = Math.max(...windows.map((w) => w.end));
+    if (windowEnd <= windowStart) return null;
 
-    // Intervalles de présence bornés à la fenêtre de l'horaire ; une plage
-    // ouverte s'arrête à « maintenant » aujourd'hui, sinon à la fin du créneau.
-    const presence: Interval[] = presenceRanges
-      .map((range) => {
-        const rawEnd = range.endMin ?? openRangeEndMin(shift, isToday, nowMinutes);
-        return clipInterval(range.startMin, rawEnd, windowStart, windowEnd);
-      })
-      .filter((interval): interval is Interval => interval !== null);
-
-    const absences: Interval[] = gaps
-      .map((gap) => clipInterval(gap.startMin, gap.endMin ?? windowEnd, windowStart, windowEnd))
-      .filter((interval): interval is Interval => interval !== null);
+    // Présence et absences ramenées à l'intérieur des fenêtres « travail »
+    // (une pause ou un inter-plage ne gonfle ni l'un ni l'autre).
+    const presence: Interval[] = [];
+    const absences: Interval[] = [];
+    for (const window of windows) {
+      for (const range of presenceRanges) {
+        const clipped = clipInterval(range.startMin, range.endMin ?? window.end, window.start, window.end);
+        if (clipped) presence.push(clipped);
+      }
+      for (const gap of gaps) {
+        const clipped = clipInterval(gap.startMin, gap.endMin ?? window.end, window.start, window.end);
+        if (clipped) absences.push(clipped);
+      }
+    }
 
     const sum = (intervals: Interval[]) => intervals.reduce((total, i) => total + (i.end - i.start), 0);
     const presenceMinutes = sum(presence);
@@ -92,16 +101,19 @@ export function DayStudySection({ data }: { data: DayStudyData }) {
     const totalOwnTime = presenceMinutes + absenceMinutes;
     const presencePct = totalOwnTime > 0 ? Math.round((presenceMinutes / totalOwnTime) * 100) : null;
 
-    // ---- 2. Ponctualité : écart vs heure théorique, coloré si > tolérance ----
+    // ---- 2. Ponctualité : écart vs bornes planifiées, coloré si > tolérance ----
+    const tolerance = planned?.tolerance ?? { lateMinutes: 0, earlyMinutes: 0 };
+    const firstWindowStart = windowStart;
+    const lastWindowEnd = windowEnd;
     const firstPresence = presence[0];
     const lastPresence = presence[presence.length - 1];
-    const arrivalDelta = firstPresence ? firstPresence.start - windowStart : null;
-    const departureDelta = lastPresence ? windowEnd - lastPresence.end : null;
+    const arrivalDelta = firstPresence ? firstPresence.start - firstWindowStart : null;
+    const departureDelta = lastPresence ? lastWindowEnd - lastPresence.end : null;
     const punctuality = [
       {
         name: t('rhStudyPunctualityArrival'),
         minutes: arrivalDelta !== null ? Math.max(0, arrivalDelta) : 0,
-        over: arrivalDelta !== null && arrivalDelta > shift.lateGraceMinutes,
+        over: arrivalDelta !== null && arrivalDelta > tolerance.lateMinutes,
         detail:
           arrivalDelta !== null && arrivalDelta < 0
             ? t('rhStudyEarlyBy', { time: formatMinutes(-arrivalDelta) })
@@ -110,7 +122,7 @@ export function DayStudySection({ data }: { data: DayStudyData }) {
       {
         name: t('rhStudyPunctualityDeparture'),
         minutes: departureDelta !== null ? Math.max(0, departureDelta) : 0,
-        over: departureDelta !== null && departureDelta > shift.earlyGraceMinutes,
+        over: departureDelta !== null && departureDelta > tolerance.earlyMinutes,
         detail:
           departureDelta !== null && departureDelta < 0
             ? t('rhStudyLateBy', { time: formatMinutes(-departureDelta) })
@@ -129,7 +141,7 @@ export function DayStudySection({ data }: { data: DayStudyData }) {
     }
 
     // ---- 4. Charge : temps prévu vs temps de présence vs heures sup. ----
-    const plannedMinutes = windowEnd - windowStart;
+    const plannedMinutes = planned?.workMinutes ?? sum(windows);
     const workload = [
       { name: t('rhStudyPlanned'), minutes: plannedMinutes, kind: 'planned' },
       { name: t('rhStudyPresence'), minutes: presenceMinutes, kind: 'presence' },
@@ -137,15 +149,20 @@ export function DayStudySection({ data }: { data: DayStudyData }) {
     ];
 
     // ---- 5. Cumul : présence réelle vs théorique au fil de la journée ----
+    // Théorique = couverture planifiée cumulée (les fenêtres « travail ») ;
+    // réelle = présence cumulée à l'intérieur de ces fenêtres.
     const step = 30;
     const ticks: { time: string; theoretical: number; actual: number }[] = [];
-    const cumulativeAt = (limit: number) =>
-      presence.reduce((total, interval) => total + Math.max(0, Math.min(interval.end, limit) - interval.start), 0);
+    const cumulativeAt = (limit: number, intervals: Interval[]) =>
+      intervals.reduce(
+        (total, interval) => total + Math.max(0, Math.min(interval.end, limit) - Math.max(interval.start, windowStart)),
+        0,
+      );
     for (let minute = windowStart; minute <= windowEnd; minute += step) {
       ticks.push({
         time: hhmm(minute),
-        theoretical: Math.min(minute - windowStart, plannedMinutes),
-        actual: cumulativeAt(minute),
+        theoretical: cumulativeAt(minute, windows),
+        actual: cumulativeAt(minute, presence),
       });
     }
 
@@ -161,7 +178,7 @@ export function DayStudySection({ data }: { data: DayStudyData }) {
       ticks,
       plannedMinutes,
     };
-  }, [shift, presenceRanges, gaps, dayRequests, leaveCover, overtimeMinutes, isToday, nowMinutes, t]);
+  }, [planned, workSegments, presenceRanges, gaps, dayRequests, leaveCover, overtimeMinutes, t]);
 
   const donutConfig = {
     presence: { label: t('rhBilanKindPresence'), color: 'var(--primary)' },

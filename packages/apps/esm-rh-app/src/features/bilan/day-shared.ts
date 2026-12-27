@@ -1,13 +1,11 @@
-import type { AttendanceStatus, ShiftType } from '../../domain/attendance';
 import type { DateOnly } from '../../domain/dates';
+import type { AttendanceWorkSegment } from '../../read-models';
 
 // Fenêtre d'affichage de la timeline : journée complète 00:00 → 23:59.
 export const WINDOW_START_MIN = 0;
 export const WINDOW_END_MIN = 24 * 60;
 export const WINDOW_SPAN = WINDOW_END_MIN - WINDOW_START_MIN;
 export const TICK_STEP_MIN = 30;
-
-export const PRESENT_STATUSES: ReadonlySet<AttendanceStatus> = new Set<AttendanceStatus>(['PRESENT', 'HALF_DAY']);
 
 export function todayDateOnly(): DateOnly {
   const now = new Date();
@@ -39,34 +37,27 @@ export function pctOf(minutes: number): number {
   return Math.min(100, Math.max(0, ((minutes - WINDOW_START_MIN) / WINDOW_SPAN) * 100));
 }
 
-/** Segments [left%, width%] d'un horaire, gérés aussi pour les shifts de nuit (fin ≤ début). */
-export function shiftBandSegments(shift: ShiftType): { left: number; width: number }[] {
-  let start = wallMinutesOf(shift.startTime);
-  let end = wallMinutesOf(shift.endTime);
-  if (end <= start) end += WINDOW_SPAN;
-  const segments: { left: number; width: number }[] = [];
-  if (start < WINDOW_END_MIN && end > WINDOW_START_MIN) {
-    const left = Math.max(start, WINDOW_START_MIN);
-    const right = Math.min(end, WINDOW_END_MIN);
-    segments.push({ left: pctOf(left), width: Math.max(0.3, pctOf(right) - pctOf(left)) });
-  }
-  if (end > WINDOW_END_MIN) {
-    segments.push({ left: 0, width: pctOf(end - WINDOW_SPAN) });
-  }
-  return segments;
-}
-
 /**
- * Fin d'une plage de présence encore ouverte, pour l'affichage :
- * maintenant si c'est aujourd'hui, sinon la fin du créneau assigné
- * (bornée à 23:59 pour les horaires de nuit).
+ * Segments [left%, width%] des fenêtres « travail » planifiées, ramenés dans
+ * la fenêtre 00:00–23:59. Les minutes après minuit (> 1440) sont projetées au
+ * début de la règle, comme pour les postes de nuit.
  */
-export function openRangeEndMin(shift: ShiftType | undefined, isToday: boolean, nowMinutes: number): number {
-  if (isToday) return nowMinutes;
-  if (!shift) return WINDOW_END_MIN;
-  let end = wallMinutesOf(shift.endTime);
-  if (end <= wallMinutesOf(shift.startTime)) end += WINDOW_SPAN;
-  return Math.min(end, WINDOW_END_MIN);
+export function plannedBandSegments(segments: AttendanceWorkSegment[]): { left: number; width: number }[] {
+  const bands: { left: number; width: number }[] = [];
+  for (const segment of segments) {
+    const parts: Array<{ start: number; end: number }> = [];
+    const clippedStart = Math.max(segment.start, WINDOW_START_MIN);
+    const clippedEnd = Math.min(segment.end, WINDOW_END_MIN);
+    if (clippedEnd > clippedStart) parts.push({ start: clippedStart, end: clippedEnd });
+    if (segment.end > WINDOW_END_MIN) {
+      const tailEnd = Math.min(segment.end - WINDOW_SPAN, WINDOW_END_MIN);
+      if (tailEnd > 0) parts.push({ start: 0, end: tailEnd });
+    }
+    for (const part of parts) {
+      bands.push({ left: pctOf(part.start), width: Math.max(0.3, pctOf(part.end) - pctOf(part.start)) });
+    }
+  }
+  return bands;
 }
 
 /** Graduations de la règle : un tick toutes les 30 min, un label par heure. */

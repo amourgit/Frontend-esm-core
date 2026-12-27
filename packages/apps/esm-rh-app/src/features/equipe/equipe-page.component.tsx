@@ -1,3 +1,4 @@
+import { listAll } from '../../shared/list-all';
 import { StatusName } from '../../shared/status-name';
 import { ContractTypeName } from '../../shared/contract-types';
 import React from 'react';
@@ -10,6 +11,7 @@ import { personDisplayName } from '../../domain/hr';
 import { teamMembersAt, type TeamMember } from '../../domain/team';
 import { todayDateOnly } from '../../domain/dates';
 import { useRhAccess, useRhPorts, useRhRole } from '../../shared/rh-data.context';
+import { UpcomingSchedule } from '../../shared/upcoming-schedule.component';
 import { RhPage } from '../../shared/rh-page.component';
 import { RhEmpty, RhError, RhForbidden, RhLoading } from '../../shared/rh-page-state';
 
@@ -33,10 +35,10 @@ export default function EquipePage() {
     async () => {
       const at = todayDateOnly();
       const [assignments, positions, employments, persons, snapshot] = await Promise.all([
-        ports.repositories.assignments.list({ page: 1, pageSize: 500 }),
-        ports.repositories.positions.list({ page: 1, pageSize: 500, at }),
-        ports.repositories.employments.list({ page: 1, pageSize: 500 }),
-        ports.repositories.persons.list({ page: 1, pageSize: 500 }),
+        listAll((page) => ports.repositories.assignments.list(page)),
+        listAll((page) => ports.repositories.positions.list({ ...page, at })),
+        listAll((page) => ports.repositories.employments.list(page)),
+        listAll((page) => ports.repositories.persons.list(page)),
         ports.repositories.dimensions.snapshot(),
       ]);
       // `positions.list` ne retourne que les postes en vigueur ; on recharge tout
@@ -97,6 +99,7 @@ export default function EquipePage() {
           </Table>
         )}
       </Section>
+      <UpcomingSchedule employmentIds={[...new Set(data.members.map((member) => member.employment.id))]} />
     </RhPage>
   );
 }

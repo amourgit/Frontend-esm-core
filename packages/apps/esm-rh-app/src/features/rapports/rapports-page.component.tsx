@@ -1,3 +1,4 @@
+import { listAll } from '../../shared/list-all';
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import useSWR from 'swr';
@@ -5,6 +6,7 @@ import { Badge, Button, Input, Section, Table, TableBody, TableCell, TableHead, 
 import { NativeSelect, NativeSelectOption } from '@egen/ui-kit/components/ui/native-select';
 import { addDays, compareDateOnly, todayDateOnly, type DateOnly } from '../../domain/dates';
 import { detectAssignmentConflicts, occupancyAt, personDisplayName, type Assignment, type Employment, type Person, type Position } from '../../domain/hr';
+import { scheduledWorkDay, type ResolveContext } from '../../domain/temps/resolve';
 import { countLeaveDays, type Holiday, type LeaveRequest } from '../../domain/leave';
 import type { AuditEvent } from '../../domain/policies';
 import type { WorkIncident } from '../../domain/admin';
@@ -22,6 +24,7 @@ interface RapportsData {
   assignments: Assignment[];
   leaveRequests: LeaveRequest[];
   holidays: Holiday[];
+  planning: ResolveContext;
   auditEvents: AuditEvent[];
   workIncidents: WorkIncident[];
   applications: JobApplication[];
@@ -52,17 +55,18 @@ export default function RapportsPage() {
     allowed ? ['rh/rapports', role] : null,
     async () => {
       const [employments, persons, positions, assignments, leaveRequests, holidays, auditEvents, workIncidents, applications, overtimeRequests] = await Promise.all([
-        ports.repositories.employments.list({ page: 1, pageSize: 2000 }),
-        ports.repositories.persons.list({ page: 1, pageSize: 2000 }),
-        ports.repositories.positions.list({ page: 1, pageSize: 2000 }),
-        ports.repositories.assignments.list({ page: 1, pageSize: 5000 }),
-        ports.repositories.leaveRequests.list({ page: 1, pageSize: 2000 }),
-        ports.repositories.holidays.list({ page: 1, pageSize: 500 }),
+        listAll((page) => ports.repositories.employments.list(page)),
+        listAll((page) => ports.repositories.persons.list(page)),
+        listAll((page) => ports.repositories.positions.list(page)),
+        listAll((page) => ports.repositories.assignments.list(page)),
+        listAll((page) => ports.repositories.leaveRequests.list(page)),
+        listAll((page) => ports.repositories.holidays.list(page)),
         ports.repositories.auditEvents.list({ page: 1, pageSize: 100 }),
-        ports.repositories.workIncidents.list({ page: 1, pageSize: 500 }),
-        ports.repositories.applications.list({ page: 1, pageSize: 1000 }),
-        ports.repositories.overtimeRequests.list({ page: 1, pageSize: 1000 }),
+        listAll((page) => ports.repositories.workIncidents.list(page)),
+        listAll((page) => ports.repositories.applications.list(page)),
+        listAll((page) => ports.repositories.overtimeRequests.list(page)),
       ]);
+      const planning = await ports.repositories.time.context();
       return {
         employments: employments.items,
         persons: persons.items,
@@ -70,6 +74,7 @@ export default function RapportsPage() {
         assignments: assignments.items,
         leaveRequests: leaveRequests.items,
         holidays: holidays.items,
+        planning,
         auditEvents: auditEvents.items,
         workIncidents: workIncidents.items,
         applications: applications.items,
@@ -124,14 +129,17 @@ export default function RapportsPage() {
           compareDateOnly(request.fromDate, monthAgo) < 0 ? monthAgo : request.fromDate,
           request.toDate,
           data.holidays,
+          { workDay: scheduledWorkDay(request.employmentId, data.planning) },
         ),
       0,
     );
-    const windowDays = countLeaveDays(monthAgo, today, data.holidays);
-    const absenteeismRate =
-      activeEmployments.length && windowDays > 0
-        ? Math.round((absentDays / (activeEmployments.length * windowDays)) * 1000) / 10
-        : 0;
+    // Jours attendus : chacun selon son propre horaire.
+    const expectedDays = activeEmployments.reduce(
+      (sum, employment) =>
+        sum + countLeaveDays(monthAgo, today, data.holidays, { workDay: scheduledWorkDay(employment.id, data.planning) }),
+      0,
+    );
+    const absenteeismRate = expectedDays > 0 ? Math.round((absentDays / expectedDays) * 1000) / 10 : 0;
 
     // Équité H/F sur les personnes actives (champs renseignés uniquement).
     const activePersonIds = new Set(activeEmployments.map((employment) => employment.personId));
@@ -167,8 +175,13 @@ export default function RapportsPage() {
     // Heures supplémentaires : minutes approuvées, ventilées par taux de majoration.
     const approvedOvertime = data.overtimeRequests.filter((request) => request.status === 'APPROVED');
     const overtimeMinutes = approvedOvertime.reduce((sum, request) => sum + request.minutes, 0);
-    const overtimeMajoration25 = approvedOvertime.filter((request) => request.rate === 0.25).reduce((sum, request) => sum + request.minutes, 0);
-    const overtimeMajoration50 = approvedOvertime.filter((request) => request.rate === 0.5).reduce((sum, request) => sum + request.minutes, 0);
+    // Les taux viennent de la politique de temps : on ventile par taux réellement figé.
+    const overtimeByRate = [...new Set(approvedOvertime.map((request) => request.rate))]
+      .sort((a, b) => a - b)
+      .map((rate) => ({
+        rate,
+        minutes: approvedOvertime.filter((request) => request.rate === rate).reduce((sum, request) => sum + request.minutes, 0),
+      }));
 
     return {
       employments: activeEmployments.length,
@@ -188,8 +201,7 @@ export default function RapportsPage() {
       incidentsPendingCnss,
       recruitmentDelayDays,
       overtimeMinutes,
-      overtimeMajoration25,
-      overtimeMajoration50,
+      overtimeByRate,
     };
   }, [data, today]);
 
@@ -297,10 +309,9 @@ export default function RapportsPage() {
             total: stats.genderCounts.total,
           })}
           {' · '}
-          {t('rhReportsOvertimeDetail', {
-            rate25: Math.floor(stats.overtimeMajoration25 / 60),
-            rate50: Math.floor(stats.overtimeMajoration50 / 60),
-          })}
+          {stats.overtimeByRate
+            .map((item) => `+${Math.round(item.rate * 100)} % : ${Math.floor(item.minutes / 60)} h`)
+            .join(' · ') || '—'}
         </p>
       </Section>
 

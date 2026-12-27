@@ -38,11 +38,13 @@
 - Étape 6 (partielle) : période d’essai réglable par type de contrat, fin suivie sur les relations de travail ; confirmation, prolongation et rupture dans « À traiter » (30 jours avant l’échéance, puis un an en retard avec confirmation seule ; rupture en deux clics).
 - Statuts et étapes traduits à l’écran (les codes enregistrés ne changent pas).
 - Congés : le solde peut aussi suivre chaque affectation. Droits d’embauche rattachés à la première affectation, choix à l’attribution.
-- Test de montage des écrans RH (`pages.smoke.test.tsx`).
+- Portée par affectation : transfert du solde à la mutation, réglable par type.
+- Test de montage des 23 écrans RH, sans erreur console (`pages.smoke.test.tsx`).
+- Corrigé : plusieurs écrans ne chargeaient qu’une partie des listes (100 demandes de congé sur 105).
 - Fiche de poste complète (`FICHE-POSTE.md`) et historique de démonstration pluriannuel.
 - Fiche de poste : métier et emplois affichés, validation par circuit, règle hors Dimension, date d’effet, pièces jointes.
-- Étape 6 : page « Formations », onglet Formations sur la fiche, successeurs désignés sur la fiche poste.
-- Formations : catalogue modifiable ; renouvellements (60 jours) signalés dans « À traiter ».
+- Étape 6 : page « Formations », onglet Formations sur la fiche. La succession reste sur les « plans de succession » existants (section en double retirée).
+- Formations : catalogue modifiable ; renouvellements (60 jours) signalés dans « À traiter », certifications comprises ; certifications visibles sur la fiche.
 
 ## Lot 5 — Performance & talents
 
@@ -398,3 +400,11 @@ Suite au bilan de conformité complet, les écarts corrigeables côté frontend 
   auto-évaluation interdite à autrui, cloisonnement confidentiel par rôle,
   acquisition CP légale, motif de départ + offboarding auto, dossier
   disciplinaire licenciement).
+
+## Gestion du temps (`TEMPS.md`)
+
+- Remplace les « types d'horaire » et « affectations d'horaire » par le moteur `domain/temps` ; page Temps : Planning, Configuration, Règles, Couverture, Compteurs.
+- Données de démonstration reconstruites (état local `v6`) : fériés 2025 à 2027, plus de « Dimanche » déclaré férié, rotation continue à quatre équipes.
+- Corrigé : un pointage de sortie après minuit se rattache à la veille.
+- Non testé : rendu navigateur, mobile, lecteur d'écran. Reste à faire : voir `TEMPS.md`.
+

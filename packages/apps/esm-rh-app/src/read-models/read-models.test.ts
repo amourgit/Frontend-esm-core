@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import type { AttendanceRecord, OvertimeRequest, ShiftType } from '../domain/attendance';
+import type { AttendanceRecord, Checkin, OvertimeRequest } from '../domain/attendance';
 import type { Employment, Person } from '../domain/hr';
+import type { PlannedDay } from '../domain/temps/resolve';
 import type { PresenceEvent, PresenceSource } from '../domain/presence';
 import { buildRhLookups } from './lookups';
-import { buildAttendanceDay, buildAttendanceMonth } from './attendance';
+import { buildAttendanceDay, buildAttendanceRow, dayMinutesOf, hhmmOf } from './attendance';
 import { buildPresenceFeed, filterPresenceFeed, presenceFeedSources, presenceFeedStats } from './presence';
 
 // ---------------------------------------------------------------------------
@@ -53,6 +54,26 @@ const SOURCES: PresenceSource[] = [
 ];
 
 const DAY = '2025-03-03';
+const WORK_NATURES: ReadonlySet<string> = new Set(['WORK']);
+
+function plannedDay(partial: Partial<PlannedDay> = {}): PlannedDay {
+  return {
+    employmentId: 'emp-1',
+    date: DAY,
+    scheduled: true,
+    mode: 'FIXED',
+    segments: [
+      { start: 8 * 60, end: 12 * 60, nature: 'WORK' },
+      { start: 14 * 60, end: 17 * 60, nature: 'WORK' },
+    ],
+    workMinutes: 7 * 60,
+    tolerance: { lateMinutes: 15, earlyMinutes: 15 },
+    provenance: [],
+    exceptionIds: [],
+    conflicts: [],
+    ...partial,
+  };
+}
 
 function presenceEvent(partial: Partial<PresenceEvent>): PresenceEvent {
   return {
@@ -78,16 +99,9 @@ function attendance(partial: Partial<AttendanceRecord>): AttendanceRecord {
   };
 }
 
-const SHIFT: ShiftType = {
-  id: 'shift-1',
-  code: 'J',
-  name: 'Journée',
-  startTime: '08:00',
-  endTime: '17:00',
-  lateGraceMinutes: 15,
-  earlyGraceMinutes: 15,
-  active: true,
-};
+function checkin(partial: Partial<Checkin>): Checkin {
+  return { id: 'c1', employmentId: 'emp-1', logType: 'IN', at: `${DAY}T08:30`, ...partial };
+}
 
 // ---------------------------------------------------------------------------
 // buildRhLookups
@@ -133,9 +147,7 @@ describe('buildPresenceFeed', () => {
       sourceId: 'src-badge',
     }),
   ];
-  const attendances = [
-    attendance({ lateEntry: true, earlyExit: true, punches: [{ inTime: `${DAY}T08:45`, outTime: `${DAY}T17:05` }] }),
-  ];
+  const attendances = [attendance({ lateEntry: true, earlyExit: true })];
 
   const feed = buildPresenceFeed({ events, sources: SOURCES, attendances, lookups: LOOKUPS });
 
@@ -186,8 +198,82 @@ describe('filterPresenceFeed / stats / sources', () => {
 });
 
 // ---------------------------------------------------------------------------
-// buildAttendanceDay
+// buildAttendanceDay / buildAttendanceRow (nouveau modèle temps)
 // ---------------------------------------------------------------------------
+
+describe('dayMinutesOf / hhmmOf', () => {
+  it('convertit les horodatages en minutes du jour, y compris après minuit', () => {
+    expect(dayMinutesOf(DAY, `${DAY}T08:30`)).toBe(8 * 60 + 30);
+    expect(dayMinutesOf(DAY, '2025-03-04T06:00')).toBe(24 * 60 + 6 * 60);
+    expect(hhmmOf(8 * 60 + 30)).toBe('08:30');
+    expect(hhmmOf(24 * 60 + 6 * 60)).toBe('06:00');
+  });
+});
+
+describe('buildAttendanceRow', () => {
+  const checkins: Checkin[] = [
+    checkin({ id: 'in', at: `${DAY}T08:45` }),
+    checkin({ id: 'out', logType: 'OUT', at: `${DAY}T12:00` }),
+    checkin({ id: 'in2', at: `${DAY}T14:05` }),
+    checkin({ id: 'out2', logType: 'OUT', at: `${DAY}T17:00` }),
+  ];
+
+  const record = attendance({
+    planned: plannedDay(),
+    inTime: `${DAY}T08:45`,
+    outTime: `${DAY}T17:00`,
+    workedMinutes: 360,
+    lateEntry: true,
+  });
+
+  const row = buildAttendanceRow(record, {
+    checkins,
+    workNatures: WORK_NATURES,
+    lookups: LOOKUPS,
+    date: DAY,
+    nowMinutes: 18 * 60,
+    today: DAY,
+  });
+
+  it('apparie les pointages et croise nom, photo, poste et journée planifiée', () => {
+    expect(row.name).toBe('Awa Diallo');
+    expect(row.photoUrl).toBe('https://img/awa.png');
+    expect(row.positionTitle).toBe('Caissier');
+    expect(row.planned?.workMinutes).toBe(7 * 60);
+    expect(row.workSegments).toEqual([
+      { start: 8 * 60, end: 12 * 60 },
+      { start: 14 * 60, end: 17 * 60 },
+    ]);
+    expect(row.punches).toHaveLength(2);
+    expect(row.punches[0]).toMatchObject({ inMin: 8 * 60 + 45, outMin: 12 * 60 });
+  });
+
+  it('calcule les plages présence et absence sur les fenêtres de travail', () => {
+    const kinds = row.ranges.map((range) => range.kind);
+    // 08:45→12:00 présence, 14:05→17:00 présence ; absence : 08:00→08:45
+    // (avant arrivée) et 14:00→14:05. La pause 12:00→14:00 est hors fenêtres.
+    expect(kinds).toEqual(['ABSENCE', 'PRESENCE', 'ABSENCE', 'PRESENCE']);
+    const absences = row.ranges.filter((range) => range.kind === 'ABSENCE');
+    expect(absences).toHaveLength(2);
+    expect(absences[0].startMin).toBe(8 * 60);
+    expect(absences[0].endMin).toBe(8 * 60 + 45);
+    expect(absences[1].startMin).toBe(14 * 60);
+    expect(absences[1].endMin).toBe(14 * 60 + 5);
+  });
+
+  it('détecte une journée non clôturée sur un jour passé', () => {
+    const open = buildAttendanceRow(attendance({ planned: plannedDay(), inTime: `${DAY}T08:45` }), {
+      checkins: [checkin({ id: 'in', at: `${DAY}T08:45` })],
+      workNatures: WORK_NATURES,
+      lookups: LOOKUPS,
+      date: DAY,
+      nowMinutes: 18 * 60,
+      today: '2025-03-04',
+    });
+    expect(open.unclosed).toBe(true);
+    expect(open.ranges.find((range) => range.kind === 'PRESENCE')?.endMin).toBe(17 * 60);
+  });
+});
 
 describe('buildAttendanceDay', () => {
   const overtime: OvertimeRequest[] = [
@@ -217,32 +303,27 @@ describe('buildAttendanceDay', () => {
     attendances: [
       attendance({ employmentId: 'emp-2', status: 'ABSENT' }),
       attendance({
-        shiftTypeId: 'shift-1',
+        planned: plannedDay(),
         inTime: `${DAY}T08:45`,
-        outTime: `${DAY}T17:05`,
+        outTime: `${DAY}T17:00`,
         workedMinutes: 500,
         lateEntry: true,
-        earlyExit: true,
-        punches: [{ inTime: `${DAY}T08:45`, outTime: `${DAY}T17:05` }],
       }),
     ],
+    checkins: [checkin({ id: 'in', at: `${DAY}T08:45` }), checkin({ id: 'out', logType: 'OUT', at: `${DAY}T17:00` })],
+    workNatures: WORK_NATURES,
     overtimeRequests: overtime,
-    shiftTypes: [SHIFT],
     lookups: LOOKUPS,
     date: DAY,
     nowMinutes: 18 * 60,
     today: DAY,
   });
 
-  it('construit les lignes croisées (nom, photo, horaire, plages, HS)', () => {
+  it('construit les lignes croisées (nom, photo, plages, HS)', () => {
     const row = day.rows[0];
     expect(row.record.employmentId).toBe('emp-1');
     expect(row.name).toBe('Awa Diallo');
     expect(row.initials).toBe('AD');
-    expect(row.photoUrl).toBe('https://img/awa.png');
-    expect(row.shift?.code).toBe('J');
-    // Plages triées par heure : absence résiduelle (08:00 → 08:45) puis présence.
-    expect(row.ranges.map((range) => range.kind)).toEqual(['ABSENCE', 'PRESENCE']);
     expect(row.overtimeMinutes).toBe(60);
     expect(row.unclosed).toBe(false);
   });
@@ -254,63 +335,5 @@ describe('buildAttendanceDay', () => {
     expect(day.summary.workedMinutes).toBe(500);
     expect(day.summary.overtimeMinutes).toBe(60);
     expect(day.summary.unclosedDays).toBe(0);
-  });
-
-  it('détecte une journée non clôturée (pointage ouvert sur jour passé)', () => {
-    const unclosed = buildAttendanceDay({
-      attendances: [attendance({ inTime: `${DAY}T08:45`, punches: [{ inTime: `${DAY}T08:45` }] })],
-      shiftTypes: [SHIFT],
-      lookups: LOOKUPS,
-      date: DAY,
-      nowMinutes: 18 * 60,
-      today: '2025-03-04',
-    });
-    expect(unclosed.rows[0].unclosed).toBe(true);
-    expect(unclosed.summary.unclosedDays).toBe(1);
-  });
-});
-
-// ---------------------------------------------------------------------------
-// buildAttendanceMonth
-// ---------------------------------------------------------------------------
-
-describe('buildAttendanceMonth', () => {
-  const month = buildAttendanceMonth({
-    attendances: [
-      attendance({
-        employmentId: 'emp-1',
-        inTime: `${DAY}T09:00`,
-        outTime: `${DAY}T17:00`,
-        punches: [{ inTime: `${DAY}T09:00`, outTime: `${DAY}T17:00` }],
-      }),
-      attendance({ employmentId: 'emp-2', date: DAY, status: 'ABSENT' }),
-      attendance({
-        employmentId: 'emp-1',
-        date: '2025-03-02',
-        inTime: '2025-03-02T08:00',
-        punches: [{ inTime: '2025-03-02T08:00' }],
-      }),
-    ],
-    shiftTypes: [SHIFT],
-    lookups: LOOKUPS,
-    dates: ['2025-03-04', DAY, '2025-03-02'],
-    nowMinutes: 12 * 60,
-    today: '2025-03-04',
-  });
-
-  it("produit une ligne par date demandée, dans l'ordre", () => {
-    expect(month.map((day) => day.date)).toEqual(['2025-03-04', DAY, '2025-03-02']);
-    expect(month[0].rows).toHaveLength(0);
-    expect(month[1].rows).toHaveLength(2);
-    expect(month[2].rows).toHaveLength(1);
-  });
-
-  it('croise présents, retards et alertes de journée non clôturée', () => {
-    const day = month[1];
-    expect(day.present.map((row) => row.record.employmentId)).toEqual(['emp-1']);
-    expect(day.lates).toBe(0);
-    expect(day.openAlert).toBe(false);
-    // 2025-03-02 : pointage ouvert sur jour passé → alerte.
-    expect(month[2].openAlert).toBe(true);
   });
 });

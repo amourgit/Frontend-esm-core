@@ -38,11 +38,6 @@ export const GABON_LABOR_RULES = {
   dailyHours: 8,
   /** CDD : 2 ans renouvellement inclus, sauf dérogation. */
   cddMaxMonths: 24,
-  /** Heures supplémentaires : +25 % jour, +50 % nuit (21h–6h) et week-end. */
-  overtimeDayRate: 0.25,
-  overtimeNightWeekendRate: 0.5,
-  nightStartHour: 21,
-  nightEndHour: 6,
   /** Congés payés : 2 jours ouvrables par mois de travail effectif. */
   paidLeaveDaysPerMonth: 2,
   /** Congé maternité : 14 semaines (6 avant + 8 après). */

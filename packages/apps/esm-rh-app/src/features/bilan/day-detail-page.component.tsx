@@ -5,55 +5,47 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Badge, Button, Section, animationClass } from '@egen/ui-kit';
 import { Textarea } from '@egen/ui-kit/components/ui/textarea';
-import { attendanceRangesAt, isUnclosedDay } from '../../domain/attendance';
 import type {
-  AttendanceRange,
   AttendanceRecord,
   AttendanceRequest,
   AttendanceStatus,
+  Checkin,
   OvertimeRequest,
-  ShiftType,
 } from '../../domain/attendance';
-import type { LeaveRequest, LeaveType } from '../../domain/leave';
-import type { DateOnly } from '../../domain/dates';
+import { addDays, type DateOnly } from '../../domain/dates';
 import type { Employment, Person } from '../../domain/hr';
 import { personDisplayName } from '../../domain/hr';
+import type { LeaveRequest, LeaveType } from '../../domain/leave';
+import type { TimeData } from '../../domain/temps/model';
 import { useRhAccess, useRhPorts } from '../../shared/rh-data.context';
+import { buildAttendanceRow, buildRhLookups, type AttendanceDayRow } from '../../read-models';
 import { RhPage } from '../../shared/rh-page.component';
 import { RhEmpty, RhError, RhForbidden, RhLoading } from '../../shared/rh-page-state';
 import { formatDate } from '../../shared/format';
 import { DayStudySection } from './day-study-section.component';
 import {
-  PRESENT_STATUSES,
   WINDOW_END_MIN,
   formatMinutes,
-  openRangeEndMin,
   pctOf,
+  plannedBandSegments,
   rulerTicks,
-  shiftBandSegments,
   shiftDateOnly,
   todayDateOnly,
-  wallMinutesOf,
 } from './day-shared';
 
 interface DayDetailData {
   record: AttendanceRecord;
   employment: Employment | undefined;
   person: Person | undefined;
-  shift: ShiftType | undefined;
   leaveTypes: LeaveType[];
   leaveRequests: LeaveRequest[];
   attendanceRequests: AttendanceRequest[];
   overtimeRequests: OvertimeRequest[];
+  checkins: Checkin[];
+  time: TimeData;
 }
 
-/** Durée d'un horaire en minutes (gère les shifts de nuit). */
-function shiftDurationMinutes(shift: ShiftType): number {
-  let end = wallMinutesOf(shift.endTime);
-  const start = wallMinutesOf(shift.startTime);
-  if (end <= start) end += 24 * 60;
-  return end - start;
-}
+const PRESENT_STATUSES: ReadonlySet<AttendanceStatus> = new Set<AttendanceStatus>(['PRESENT', 'HALF_DAY']);
 
 /** Congé approuvé couvrant la date (journée entière ou demi-journée ce jour-là). */
 function approvedLeaveCovering(
@@ -101,7 +93,8 @@ export default function BilanDayDetailPage() {
         attendances,
         employments,
         persons,
-        shiftTypes,
+        checkins,
+        time,
         leaveTypes,
         leaveRequests,
         attendanceRequests,
@@ -110,7 +103,14 @@ export default function BilanDayDetailPage() {
         ports.repositories.attendances.list({ from: date, to: date }),
         ports.repositories.employments.list({ page: 1, pageSize: 500 }),
         ports.repositories.persons.list({ page: 1, pageSize: 500 }),
-        ports.repositories.shiftTypes.list({ page: 1, pageSize: 100 }),
+        // Fenêtre jour J → J+1 : les pointages de nuit restent appariés.
+        ports.repositories.checkins.list({
+          page: 1,
+          pageSize: 10000,
+          from: `${date}T00:00`,
+          to: `${addDays(date, 1)}T23:59`,
+        }),
+        ports.repositories.time.get(),
         ports.repositories.leaveTypes.list({ page: 1, pageSize: 100 }),
         ports.repositories.leaveRequests.listByEmployment(employmentId),
         ports.repositories.attendanceRequests.listByEmployment(employmentId),
@@ -124,41 +124,63 @@ export default function BilanDayDetailPage() {
         record,
         employment,
         person,
-        shift: record.shiftTypeId ? shiftTypes.items.find((item) => item.id === record.shiftTypeId) : undefined,
         leaveTypes: leaveTypes.items,
         leaveRequests,
         attendanceRequests: attendanceRequests.filter((item) => item.date === date),
         overtimeRequests: overtimeRequests.items,
+        checkins: checkins.items,
+        time,
       };
     },
   );
 
   const name = data?.person ? personDisplayName(data.person) : employmentId;
 
-  const derived = useMemo(() => {
+  // Ligne consolidée du jour : pointages appariés, fenêtres « travail » de la
+  // journée planifiée, plages présence/absence, fin théorique du jour.
+  const row = useMemo<AttendanceDayRow | null>(() => {
     if (!data) return null;
-    const { record, shift } = data;
-    const punches = record.punches ?? [];
-    const ranges = attendanceRangesAt(record, shift);
-    const gaps = ranges.filter((range) => range.kind === 'ABSENCE');
-    const presenceRanges = ranges.filter((range) => range.kind === 'PRESENCE');
+    const workNatures = new Set(data.time.natures.filter((nature) => nature.work).map((nature) => nature.code));
+    const lookups = buildRhLookups({
+      employments: data.employment ? [data.employment] : [],
+      persons: data.person ? [data.person] : [],
+    });
+    const overtimeMinutes = data.overtimeRequests
+      .filter((item) => item.status === 'APPROVED')
+      .reduce((sum, item) => sum + item.minutes, 0);
+    return buildAttendanceRow(data.record, {
+      checkins: data.checkins,
+      workNatures,
+      lookups,
+      date,
+      nowMinutes,
+      today,
+      overtimeMinutes,
+    });
+  }, [data, date, nowMinutes, today]);
+
+  const derived = useMemo(() => {
+    if (!data || !row) return null;
+    const gaps = row.ranges.filter((range) => range.kind === 'ABSENCE');
+    const presenceRanges = row.ranges.filter((range) => range.kind === 'PRESENCE');
     const leaveCover = approvedLeaveCovering(data.leaveRequests, data.leaveTypes, date);
     const overtimeApproved = data.overtimeRequests.filter((item) => item.status === 'APPROVED');
     const overtimeMinutes = overtimeApproved.reduce((sum, item) => sum + item.minutes, 0);
-    const overnight = shift ? wallMinutesOf(shift.endTime) <= wallMinutesOf(shift.startTime) : false;
     return {
-      record,
-      shift,
-      punches,
-      ranges,
+      record: row.record,
+      planned: row.planned,
+      workSegments: row.workSegments,
+      punches: row.punches,
+      ranges: row.ranges,
       gaps,
       presenceRanges,
       leaveCover,
       dayRequests: data.attendanceRequests,
       overtimeMinutes,
-      overnight,
+      unclosed: row.unclosed,
+      dayEndMin: row.dayEndMin,
     };
-  }, [data, date]);
+  }, [data, row, date]);
 
   const goToDate = (next: DateOnly) => {
     const params = new URLSearchParams(searchParams);
@@ -183,7 +205,7 @@ export default function BilanDayDetailPage() {
   };
 
   /** Motif d'une plage d'absence, déduit de sa position par rapport aux présences. */
-  const absenceReason = (gap: AttendanceRange): string => {
+  const absenceReason = (gap: { startMin: number; endMin?: number }): string => {
     const presence = derived?.presenceRanges ?? [];
     if (presence.length === 0) return t('rhBilanAbsenceFullDay');
     const gapEnd = gap.endMin ?? WINDOW_END_MIN;
@@ -201,14 +223,14 @@ export default function BilanDayDetailPage() {
         return t('rhBilanStatusPresent');
       case 'HALF_DAY':
         return t('rhLeaveRequestHalfDay');
-      case 'DEPARTED':
-        return t('rhBilanStatusDeparted');
       case 'ABSENT':
         return t('rhBilanStatusAbsent');
       case 'ON_LEAVE':
         return t('rhBilanStatusOnLeave');
       case 'HOLIDAY':
         return t('rhBilanStatusHoliday');
+      case 'REST':
+        return t('rhTimeRest');
       case 'NOT_SCHEDULED':
         return t('rhBilanStatusNotScheduled');
     }
@@ -244,8 +266,8 @@ export default function BilanDayDetailPage() {
   }
 
   const record = data.record;
-  const dayUnclosed = derived ? isUnclosedDay(record, derived.shift, date, nowMinutes, today) : false;
-  const hasTimeline = PRESENT_STATUSES.has(record.status) && (record.punches?.length ?? 0) > 0;
+  const dayUnclosed = derived?.unclosed ?? false;
+  const hasTimeline = PRESENT_STATUSES.has(record.status) && (derived?.punches.length ?? 0) > 0;
 
   return (
     <RhPage
@@ -281,24 +303,21 @@ export default function BilanDayDetailPage() {
         {/* ---------- Déroulé de la journée ---------- */}
         <Section title={t('rhBilanDayTimeline')} count={derived?.punches.length ?? 0}>
           <div className="relative h-14 bg-card">
-            {derived?.shift
-              ? shiftBandSegments(derived.shift).map((segment, index) => (
+            {derived && derived.workSegments.length > 0
+              ? plannedBandSegments(derived.workSegments).map((segment, index) => (
                   <div
                     key={index}
                     className="absolute inset-y-1 rounded-sm bg-primary/10"
                     style={{ left: `${segment.left}%`, width: `${segment.width}%` }}
-                    title={`${derived.shift!.name} · ${derived.shift!.startTime} → ${derived.shift!.endTime}`}
                   />
                 ))
               : null}
             {derived?.punches.map((punch, index) => {
-              const inMin = wallMinutesOf(punch.inTime.slice(11));
-              const outMin = punch.outTime
-                ? wallMinutesOf(punch.outTime.slice(11))
-                : openRangeEndMin(derived?.shift, isToday, nowMinutes);
+              const inMin = punch.inMin;
+              const outMin = punch.outMin ?? (isToday ? nowMinutes : (derived?.dayEndMin ?? WINDOW_END_MIN));
               const left = pctOf(inMin);
               const width = Math.max(0.8, pctOf(outMin) - left);
-              const isOpen = !punch.outTime;
+              const isOpen = punch.outTime === undefined;
               return (
                 <div
                   key={index}
@@ -346,23 +365,27 @@ export default function BilanDayDetailPage() {
           ) : (
             <div className="space-y-3">
               {derived.punches.map((punch, index) => {
-                const inMin = wallMinutesOf(punch.inTime.slice(11));
-                const outMin = punch.outTime ? wallMinutesOf(punch.outTime.slice(11)) : null;
+                const inMin = punch.inMin;
+                const outMin = punch.outMin ?? null;
                 const duration = outMin !== null ? Math.max(0, outMin - inMin) : null;
-                const isOpen = !punch.outTime;
+                const isOpen = punch.outTime === undefined;
                 const isFirst = index === 0;
                 const isLast = index === derived.punches.length - 1;
+                // Fenêtre de référence : premier/dernier segment « travail » de
+                // la journée planifiée, avec ses tolérances.
+                const planned = derived.planned;
+                const windows = derived.workSegments;
+                const firstWindowStart = windows.length ? Math.min(...windows.map((w) => w.start)) : null;
+                const lastWindowEnd = windows.length ? Math.max(...windows.map((w) => w.end)) : null;
                 let deltaLabel: string | null = null;
                 let deltaVariant: 'destructive' | 'secondary' | 'outline' = 'outline';
                 let deltaStyle: React.CSSProperties | undefined;
-                if (derived.shift && !derived.overnight && outMin !== null) {
-                  const startMin = wallMinutesOf(derived.shift.startTime);
-                  const endMin = wallMinutesOf(derived.shift.endTime);
-                  if (isFirst && inMin > startMin + derived.shift.lateGraceMinutes) {
-                    deltaLabel = `${t('rhBilanLateBy')} ${formatMinutes(inMin - startMin)}`;
+                if (planned && firstWindowStart !== null && lastWindowEnd !== null && outMin !== null) {
+                  if (isFirst && inMin > firstWindowStart + planned.tolerance.lateMinutes) {
+                    deltaLabel = `${t('rhBilanLateBy')} ${formatMinutes(inMin - firstWindowStart)}`;
                     deltaVariant = 'destructive';
-                  } else if (isLast && outMin < endMin - derived.shift.earlyGraceMinutes) {
-                    deltaLabel = `${t('rhBilanEarlyBy')} ${formatMinutes(endMin - outMin)}`;
+                  } else if (isLast && outMin < lastWindowEnd - planned.tolerance.earlyMinutes) {
+                    deltaLabel = `${t('rhBilanEarlyBy')} ${formatMinutes(lastWindowEnd - outMin)}`;
                     deltaStyle = {
                       background: 'var(--info-subtle)',
                       color: 'var(--info-subtle-foreground)',
@@ -513,7 +536,8 @@ export default function BilanDayDetailPage() {
             <DayStudySection
               data={{
                 record,
-                shift: derived.shift,
+                planned: derived.planned,
+                workSegments: derived.workSegments,
                 ranges: derived.ranges,
                 gaps: derived.gaps,
                 presenceRanges: derived.presenceRanges,
@@ -534,7 +558,7 @@ export default function BilanDayDetailPage() {
               <DebriefStat label={t('rhCommonStatus')} value={statusLabel(record.status)} />
               <DebriefStat
                 label={t('rhBilanPlanned')}
-                value={derived.shift ? formatMinutes(shiftDurationMinutes(derived.shift)) : '—'}
+                value={derived.planned ? formatMinutes(derived.planned.workMinutes) : '—'}
               />
               <DebriefStat
                 label={t('rhBilanPresenceTotal')}

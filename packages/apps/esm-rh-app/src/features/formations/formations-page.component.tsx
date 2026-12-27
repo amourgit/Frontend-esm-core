@@ -1,3 +1,4 @@
+import { listAll } from '../../shared/list-all';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import useSWR from 'swr';
@@ -27,7 +28,7 @@ export default function FormationsPage() {
   const { data, error, mutate } = useSWR(allowed ? ['rh/formations', role] : null, async () => {
     const [training, persons] = await Promise.all([
       ports.commands.listTraining(),
-      ports.repositories.persons.list({ page: 1, pageSize: 10000 }),
+      listAll((page) => ports.repositories.persons.list(page)),
     ]);
     return { ...training, persons: persons.items };
   });

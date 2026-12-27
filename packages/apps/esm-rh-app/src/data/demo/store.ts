@@ -4,7 +4,7 @@ import { createSeedData } from './seed';
 // La clé est versionnée : quand le schéma ou la graine évolue, l'état
 // persisté par une version antérieure est ignoré (sinon les anciennes données
 // — ex. un effectif réduit — masqueraient silencieusement la nouvelle graine).
-const STORAGE_KEY = '@egen/esm-rh-app/demo-state:v9';
+const STORAGE_KEY = '@egen/esm-rh-app/demo-state:v10';
 const LEGACY_STORAGE_KEYS = [
   '@egen/esm-rh-app/demo-state',
   '@egen/esm-rh-app/demo-state:v2',
@@ -14,6 +14,7 @@ const LEGACY_STORAGE_KEYS = [
   '@egen/esm-rh-app/demo-state:v6',
   '@egen/esm-rh-app/demo-state:v7',
   '@egen/esm-rh-app/demo-state:v8',
+  '@egen/esm-rh-app/demo-state:v9',
 ];
 
 export class DemoRhStore {
@@ -57,8 +58,8 @@ export class DemoRhStore {
         Array.isArray(parsed.leaveAllocations) &&
         Array.isArray(parsed.leaveRequests) &&
         Array.isArray(parsed.holidays) &&
-        Array.isArray(parsed.shiftTypes) &&
-        Array.isArray(parsed.shiftAssignments) &&
+        Array.isArray(parsed.time?.schedules) &&
+        Array.isArray(parsed.time?.ledger) &&
         Array.isArray(parsed.presenceSources) &&
         Array.isArray(parsed.presenceEvents) &&
         Array.isArray(parsed.openings) &&

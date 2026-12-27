@@ -1,7 +1,8 @@
 import React from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { DEMO_PERSON_MME_N } from './data/demo/seed';
 import { RhDataProvider } from './shared/rh-data.context';
 
 // Monte chaque écran avec les données de démonstration : il attrape les plantages
@@ -16,10 +17,39 @@ const PAGES: Array<[string, string, () => Promise<{ default: React.ComponentType
   ['rh/postes/:id', 'rh/postes/position-gestionnaire-rh', () => import('./features/postes/poste-detail-page.component')],
   ['rh/recrutement', 'rh/recrutement', () => import('./features/recrutement/recrutement-page.component')],
   ['rh/temps', 'rh/temps', () => import('./features/temps/temps-page.component')],
+  ['rh/temps/planning', 'rh/temps/planning', () => import('./features/temps/planning/planning-tab.component')],
+  ['rh/temps/configuration', 'rh/temps/configuration', () => import('./features/temps/planning/configuration-tab.component')],
+  ['rh/temps/rules', 'rh/temps/rules', () => import('./features/temps/planning/rules-tab.component')],
+  ['rh/temps/coverage', 'rh/temps/coverage', () => import('./features/temps/planning/coverage-tab.component')],
+  ['rh/temps/counters', 'rh/temps/counters', () => import('./features/temps/planning/counters-tab.component')],
+  ['rh', 'rh', () => import('./features/home/home-page.component')],
+  ['rh/moi', 'rh/moi', () => import('./features/moi/moi-page.component')],
+  ['rh/organisation', 'rh/organisation', () => import('./features/organisation/organisation-page.component')],
+  ['rh/personnes', 'rh/personnes', () => import('./features/personnel/personnel-page.component')],
+  ['rh/personnes/gestion', 'rh/personnes/gestion', () => import('./features/personnel/person-create-page.component')],
+  ['rh/personnes/:id', `rh/personnes/${DEMO_PERSON_MME_N}`, () => import('./features/personnel/fiche/fiche-page.component')],
+  ['rh/postes', 'rh/postes', () => import('./features/postes/postes-page.component')],
+  ['rh/metiers', 'rh/metiers', () => import('./features/metiers/metiers-page.component')],
+  ['rh/equipe', 'rh/equipe', () => import('./features/equipe/equipe-page.component')],
+  ['rh/performance', 'rh/performance', () => import('./features/performance/performance-page.component')],
+  ['rh/rapports', 'rh/rapports', () => import('./features/rapports/rapports-page.component')],
+  ['rh/frais', 'rh/frais', async () => {
+    const Page = (await import('./features/dossiers/records-page.component')).default;
+    return { default: () => <Page domain="frais" /> };
+  }],
+  ['rh/documents', 'rh/documents', async () => {
+    const Page = (await import('./features/dossiers/records-page.component')).default;
+    return { default: () => <Page domain="documents" /> };
+  }],
+  ['rh/relations', 'rh/relations', async () => {
+    const Page = (await import('./features/dossiers/records-page.component')).default;
+    return { default: () => <Page domain="relations" /> };
+  }],
 ];
 
 describe('écrans RH', () => {
   it.each(PAGES)('%s se monte sans erreur', async (pattern, path, load) => {
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const Page = (await load()).default;
     render(
       <RhDataProvider>

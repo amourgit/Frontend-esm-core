@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { acquiredDays, carriedOverDays, countLeaveDays, hasOverlappingAllocation, leaveBalancesAt } from './leave';
+import { acquiredDays, carriedOverDays, countLeaveDays, hasOverlappingAllocation, leaveBalancesAt, seatAt } from './leave';
 
 describe('politiques de congé', () => {
   it('décompte selon les jours de repos de l’organisation', () => {
@@ -53,5 +53,10 @@ describe('politiques de congé', () => {
     const taken = { employmentId: 'e1', assignmentId: 'a2', leaveTypeId: 't', fromDate: '2026-03-02', totalDays: 2, status: 'APPROVED' };
     const balances = leaveBalancesAt([allocation('a1', 10), allocation('a2', 5)] as never, [taken] as never, employments, '2026-06-01', [{ id: 't', scope: 'ASSIGNMENT' } as never]);
     expect(balances.map((b) => [b.assignmentId, b.remaining])).toEqual([['a1', 10], ['a2', 3]]);
+  });
+
+  it('déplace le solde à la date de la mutation, pas avant', () => {
+    const item = { assignmentId: 'a1', transfers: [{ assignmentId: 'a2', on: '2027-01-01' }] };
+    expect([seatAt(item, '2026-12-31'), seatAt(item, '2027-01-01')]).toEqual(['a1', 'a2']);
   });
 });

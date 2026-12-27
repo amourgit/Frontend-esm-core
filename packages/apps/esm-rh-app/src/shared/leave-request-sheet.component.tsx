@@ -1,3 +1,4 @@
+import { listAll } from './list-all';
 import { todayDateOnly } from '../domain/dates';
 import { isAssignmentInEffectAt , personDisplayName } from '../domain/hr';
 import type { DateOnly } from '../domain/dates';
@@ -12,6 +13,7 @@ import {
 } from '@egen/ui-kit/components/forms/request-form';
 import { Sheet, SheetContent } from '@egen/ui-kit';
 import type { Employment, Person } from '../domain/hr';
+import { scheduledWorkDay, type ResolveContext } from '../domain/temps/resolve';
 import { countLeaveDays, type Holiday, type LeaveType } from '../domain/leave';
 import { useRhAccess, useRhPorts } from './rh-data.context';
 import { useEmploymentLabel } from './use-employment-label';
@@ -25,6 +27,7 @@ interface LeaveRequestSheetProps {
 }
 
 interface SheetData {
+  planning: ResolveContext;
   employments: Employment[];
   persons: Person[];
   leaveTypes: LeaveType[];
@@ -50,14 +53,15 @@ export function LeaveRequestSheet({ open, onOpenChange, defaultEmploymentId }: L
 
   const { data, isLoading } = useSWR<SheetData>(open ? 'rh/leave-sheet' : null, async () => {
     const [employments, persons, leaveTypes, holidays, assignments, positions] = await Promise.all([
-      ports.repositories.employments.list({ page: 1, pageSize: 500 }),
-      ports.repositories.persons.list({ page: 1, pageSize: 500 }),
-      ports.repositories.leaveTypes.list({ page: 1, pageSize: 100, active: true }),
-      ports.repositories.holidays.list({ page: 1, pageSize: 1000 }),
-      ports.repositories.assignments.list({ page: 1, pageSize: 10000 }),
-      ports.repositories.positions.list({ page: 1, pageSize: 10000 }),
+      listAll((page) => ports.repositories.employments.list(page)),
+      listAll((page) => ports.repositories.persons.list(page)),
+      listAll((page) => ports.repositories.leaveTypes.list({ ...page, active: true })),
+      listAll((page) => ports.repositories.holidays.list(page)),
+      listAll((page) => ports.repositories.assignments.list(page)),
+      listAll((page) => ports.repositories.positions.list(page)),
     ]);
-    return { employments: employments.items, persons: persons.items, leaveTypes: leaveTypes.items, holidays: holidays.items,
+    const planning = await ports.repositories.time.context();
+    return { employments: employments.items, persons: persons.items, leaveTypes: leaveTypes.items, holidays: holidays.items, planning,
       seats: assignments.items
         .filter((a) => isAssignmentInEffectAt(a, todayDateOnly()))
         .map((a) => ({ id: a.id, employmentId: a.employmentId, title: positions.items.find((p) => p.id === a.positionId)?.title ?? a.id })),
@@ -194,6 +198,10 @@ export function LeaveRequestSheet({ open, onOpenChange, defaultEmploymentId }: L
                   includeHoliday: type.includeHoliday,
                   halfDay: c.values.halfDay === true,
                   restDays: type.restDays,
+                  workDay:
+                    type.followSchedule && typeof c.values.employmentId === 'string'
+                      ? scheduledWorkDay(c.values.employmentId || selectedEmploymentId, data.planning)
+                      : undefined,
                 });
                 return `${days} j`;
               },

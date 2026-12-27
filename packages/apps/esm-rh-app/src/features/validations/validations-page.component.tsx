@@ -1,3 +1,4 @@
+import { listAll } from '../../shared/list-all';
 import { PosteApprovalsSection } from './poste-approvals-section.component';
 import { StatusName } from '../../shared/status-name';
 import { JourneyInboxSection } from './journey-inbox-section.component';
@@ -63,9 +64,9 @@ export default function ValidationsPage() {
         ports.repositories.expenseClaims.list(all),
         ports.repositories.attendanceRequests.list(all),
         ports.repositories.overtimeRequests.list(all),
-        ports.repositories.leaveRequests.list({ page: 1, pageSize: 200, approverEmploymentId: approverId }),
-        ports.repositories.employments.list({ page: 1, pageSize: 500 }),
-        ports.repositories.persons.list({ page: 1, pageSize: 500 }),
+        listAll((page) => ports.repositories.leaveRequests.list({ ...page, approverEmploymentId: approverId })),
+        listAll((page) => ports.repositories.employments.list(page)),
+        listAll((page) => ports.repositories.persons.list(page)),
       ]);
       const pending = buildInbox(
         { leave: leave.items, expenses: expenses.items, attendance: attendance.items, overtime: overtime.items },

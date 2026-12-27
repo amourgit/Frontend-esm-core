@@ -1,3 +1,4 @@
+import { listAll } from '../../shared/list-all';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import useSWR from 'swr';
@@ -16,7 +17,7 @@ export function JourneyInboxSection({ me }: { me: string }) {
   const role = useRhRole();
   const employmentLabel = useEmploymentLabel();
   const { data = [], mutate } = useSWR(['rh/journey-inbox', role], async () =>
-    (await ports.repositories.journeyTasks.list({ page: 1, pageSize: 10000 })).items,
+    (await listAll((page) => ports.repositories.journeyTasks.list(page))).items,
   );
   const [error, setError] = useState<string | null>(null);
   const due = tasksDue(data, me, access.can('administer', 'rh'), todayDateOnly());

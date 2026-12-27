@@ -4,32 +4,35 @@ import useSWR from 'swr';
 import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Badge, Button, Input, Section, animationClass } from '@egen/ui-kit';
-import type { AttendanceRecord, AttendanceStatus, OvertimeRequest, ShiftType } from '../../domain/attendance';
-import type { DateOnly } from '../../domain/dates';
+import type { AttendanceRecord, AttendanceStatus, Checkin, OvertimeRequest } from '../../domain/attendance';
+import { addDays, type DateOnly } from '../../domain/dates';
 import type { Employment, Person } from '../../domain/hr';
+import type { TimeData } from '../../domain/temps/model';
 import { useRhAccess, useRhPorts } from '../../shared/rh-data.context';
 import { buildAttendanceDay, buildRhLookups } from '../../read-models';
 import { RhPage } from '../../shared/rh-page.component';
 import { RhEmpty, RhError, RhForbidden, RhLoading } from '../../shared/rh-page-state';
 import { formatDate } from '../../shared/format';
-import {
-  formatMinutes,
-  openRangeEndMin,
-  pctOf,
-  rulerTicks,
-  shiftBandSegments,
-  shiftDateOnly,
-  todayDateOnly,
-  wallMinutesOf,
-} from './day-shared';
+import { formatMinutes, pctOf, plannedBandSegments, rulerTicks, shiftDateOnly, todayDateOnly } from './day-shared';
 
 interface BilanData {
   attendances: AttendanceRecord[];
   employments: Employment[];
   persons: Person[];
-  shiftTypes: ShiftType[];
+  checkins: Checkin[];
+  time: TimeData;
   overtimeRequests: OvertimeRequest[];
 }
+
+const EMPTY_COUNTS: Record<AttendanceStatus, number> = {
+  PRESENT: 0,
+  HALF_DAY: 0,
+  ABSENT: 0,
+  ON_LEAVE: 0,
+  HOLIDAY: 0,
+  REST: 0,
+  NOT_SCHEDULED: 0,
+};
 
 export default function BilanPage() {
   const { t } = useTranslation();
@@ -49,46 +52,54 @@ export default function BilanPage() {
     error: loadError,
     isLoading,
   } = useSWR<BilanData>(access.can('view', 'temps') ? ['rh/bilan', date] : null, async () => {
-    const [attendances, employments, persons, shiftTypes, overtimeRequests] = await Promise.all([
+    const [attendances, employments, persons, checkins, time, overtimeRequests] = await Promise.all([
       ports.repositories.attendances.list({ from: date, to: date }),
       ports.repositories.employments.list({ page: 1, pageSize: 500 }),
       ports.repositories.persons.list({ page: 1, pageSize: 500 }),
-      ports.repositories.shiftTypes.list({ page: 1, pageSize: 100 }),
+      // Fenêtre jour J → J+1 : les pointages de nuit (sortie après minuit)
+      // restent appariés correctement.
+      ports.repositories.checkins.list({
+        page: 1,
+        pageSize: 10000,
+        from: `${date}T00:00`,
+        to: `${addDays(date, 1)}T23:59`,
+      }),
+      ports.repositories.time.get(),
       ports.repositories.overtimeRequests.list({ page: 1, pageSize: 500 }),
     ]);
     return {
       attendances,
       employments: employments.items,
       persons: persons.items,
-      shiftTypes: shiftTypes.items,
+      checkins: checkins.items,
+      time,
       overtimeRequests: overtimeRequests.items,
     };
   });
 
-  // Consolidation : le read model croise assiduité → horaire → emploi →
-  // personne → plage non clôturée → HS une seule fois ; la page affiche.
+  // Consolidation : le read model croise assiduité → journée planifiée →
+  // pointages → plages → emploi → personne → HS une seule fois ; la page affiche.
   const lookups = useMemo(
     () => buildRhLookups({ employments: data?.employments ?? [], persons: data?.persons ?? [] }),
     [data],
   );
-  const day = useMemo(
-    () =>
-      data
-        ? buildAttendanceDay({
-            attendances: data.attendances,
-            overtimeRequests: data.overtimeRequests,
-            shiftTypes: data.shiftTypes,
-            lookups,
-            date,
-            nowMinutes,
-            today,
-          })
-        : null,
-    [data, lookups, date, nowMinutes, today],
-  );
+  const day = useMemo(() => {
+    if (!data) return null;
+    const workNatures = new Set(data.time.natures.filter((nature) => nature.work).map((nature) => nature.code));
+    return buildAttendanceDay({
+      attendances: data.attendances,
+      checkins: data.checkins,
+      workNatures,
+      overtimeRequests: data.overtimeRequests,
+      lookups,
+      date,
+      nowMinutes,
+      today,
+    });
+  }, [data, lookups, date, nowMinutes, today]);
   const records = day?.rows ?? [];
   const summary = day?.summary ?? {
-    counts: { PRESENT: 0, HALF_DAY: 0, DEPARTED: 0, ABSENT: 0, ON_LEAVE: 0, HOLIDAY: 0, NOT_SCHEDULED: 0 },
+    counts: EMPTY_COUNTS,
     workedMinutes: 0,
     unclosedDays: 0,
     overtimeMinutes: 0,
@@ -100,25 +111,21 @@ export default function BilanPage() {
         return t('rhBilanStatusPresent');
       case 'HALF_DAY':
         return t('rhLeaveRequestHalfDay');
-      case 'DEPARTED':
-        return t('rhBilanStatusDeparted');
       case 'ABSENT':
         return t('rhBilanStatusAbsent');
       case 'ON_LEAVE':
         return t('rhBilanStatusOnLeave');
       case 'HOLIDAY':
         return t('rhBilanStatusHoliday');
+      case 'REST':
+        return t('rhTimeRest');
       case 'NOT_SCHEDULED':
         return t('rhBilanStatusNotScheduled');
     }
   };
 
   const statusBadgeVariant = (status: AttendanceStatus) =>
-    status === 'PRESENT' || status === 'HALF_DAY'
-      ? 'secondary'
-      : status === 'ABSENT' || status === 'DEPARTED'
-        ? 'destructive'
-        : 'outline';
+    status === 'PRESENT' || status === 'HALF_DAY' ? 'secondary' : status === 'ABSENT' ? 'destructive' : 'outline';
 
   if (!access.can('view', 'temps')) {
     return (
@@ -200,6 +207,11 @@ export default function BilanPage() {
           <Badge variant="outline">
             {t('rhBilanOnLeave')}: {summary.counts.ON_LEAVE}
           </Badge>
+          {summary.counts.REST > 0 ? (
+            <Badge variant="outline">
+              {t('rhTimeRest')}: {summary.counts.REST}
+            </Badge>
+          ) : null}
           {summary.unclosedDays > 0 ? (
             <Badge variant="destructive">
               {t('rhBilanUnclosedDays')}: {summary.unclosedDays}
@@ -273,15 +285,17 @@ export default function BilanPage() {
                 name,
                 photoUrl,
                 initials,
-                shift,
+                workSegments,
+                punches,
                 ranges: dayRanges,
                 unclosed: dayUnclosed,
+                dayEndMin,
                 overtimeMinutes,
               } = row;
               const absenceRanges = dayRanges.filter((range) => range.kind === 'ABSENCE');
               const detailUrl = `/rh/bilan/${record.employmentId}?date=${date}`;
               // Timeline dès qu'il existe une plage typée : une journée sans
-              // aucun pointage affiche sa plage d'absence sur l'horaire assigné.
+              // aucun pointage affiche sa plage d'absence sur les fenêtres planifiées.
               const hasTimeline = dayRanges.length > 0;
 
               const personCell = (
@@ -349,21 +363,16 @@ export default function BilanPage() {
                   <div className="relative h-10 min-w-0 flex-1 bg-card">
                     {hasTimeline ? (
                       <>
-                        {shift
-                          ? shiftBandSegments(shift).map((segment, segmentIndex) => (
-                              <div
-                                key={segmentIndex}
-                                className="absolute inset-y-0.5 rounded-sm bg-primary/10"
-                                style={{ left: `${segment.left}%`, width: `${segment.width}%` }}
-                                title={`${shift.name} · ${shift.startTime} → ${shift.endTime}`}
-                              />
-                            ))
-                          : null}
-                        {(record.punches ?? []).map((punch, index) => {
-                          const inMin = wallMinutesOf(punch.inTime.slice(11));
-                          const outMin = punch.outTime
-                            ? wallMinutesOf(punch.outTime.slice(11))
-                            : openRangeEndMin(shift, isToday, nowMinutes);
+                        {plannedBandSegments(workSegments).map((segment, segmentIndex) => (
+                          <div
+                            key={segmentIndex}
+                            className="absolute inset-y-0.5 rounded-sm bg-primary/10"
+                            style={{ left: `${segment.left}%`, width: `${segment.width}%` }}
+                          />
+                        ))}
+                        {punches.map((punch, index) => {
+                          const inMin = punch.inMin;
+                          const outMin = punch.outMin ?? (isToday ? nowMinutes : dayEndMin);
                           const left = pctOf(inMin);
                           const width = Math.max(0.8, pctOf(outMin) - left);
                           const isOpen = !punch.outTime;

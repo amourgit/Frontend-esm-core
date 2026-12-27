@@ -1,3 +1,4 @@
+import { listAll } from '../../shared/list-all';
 import { StatusName } from '../../shared/status-name';
 import { ReferenceName, ReferenceOptions } from '../../shared/references';
 import { StepHint } from '../../shared/step-hint.component';
@@ -61,13 +62,13 @@ export default function RecordsPage({ domain }: { domain: RecordsDomain }) {
     allowed ? ['rh/records', role] : null,
     async () => {
       const [expenseClaims, documents, cases, incidents, employments, persons, assignments] = await Promise.all([
-        ports.repositories.expenseClaims.list({ page: 1, pageSize: 200 }),
-        ports.repositories.hrDocuments.list({ page: 1, pageSize: 200 }),
-        ports.repositories.relationCases.list({ page: 1, pageSize: 200 }),
-        ports.repositories.workIncidents.list({ page: 1, pageSize: 200 }),
-        ports.repositories.employments.list({ page: 1, pageSize: 500 }),
-        ports.repositories.persons.list({ page: 1, pageSize: 500 }),
-        ports.repositories.assignments.list({ page: 1, pageSize: 1000 }),
+        listAll((page) => ports.repositories.expenseClaims.list(page)),
+        listAll((page) => ports.repositories.hrDocuments.list(page)),
+        listAll((page) => ports.repositories.relationCases.list(page)),
+        listAll((page) => ports.repositories.workIncidents.list(page)),
+        listAll((page) => ports.repositories.employments.list(page)),
+        listAll((page) => ports.repositories.persons.list(page)),
+        listAll((page) => ports.repositories.assignments.list(page)),
       ]);
       return {
         expenseClaims: expenseClaims.items,

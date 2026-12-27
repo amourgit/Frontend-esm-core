@@ -38,8 +38,12 @@ export interface LeaveType {
   approvalSlaDays?: number;
   /** Jours de repos (0 = dimanche … 6 = samedi) ; samedi et dimanche par défaut. */
   restDays?: number[];
+  /** Le décompte suit les jours travaillés de l'horaire de la personne. */
+  followSchedule?: boolean;
   /** `MONTHLY` : les droits s’acquièrent mois par mois au rythme `accrualDaysPerMonth`. */
   accrualMode?: AccrualMode;
+  /** Portée par affectation : le solde suit la nouvelle affectation principale. */
+  transferOnMove?: boolean;
   /** Jours non pris reportables sur la période suivante ; aucun report si absent. */
   carryForwardMax?: number;
   /** `PERSON` : un solde partagé entre tous les contrats de la personne. */
@@ -47,11 +51,28 @@ export interface LeaveType {
   active: boolean;
 }
 
+export interface SeatTransfer {
+  assignmentId: string;
+  on: DateOnly;
+}
+
+/** Affectation qui porte l’élément à la date `at`. */
+export function seatAt(item: { assignmentId?: string; transfers?: SeatTransfer[] }, at: DateOnly): string | undefined {
+  const moved = (item.transfers ?? []).filter((t) => t.on <= at).sort((a, b) => b.on.localeCompare(a.on))[0];
+  return moved?.assignmentId ?? item.assignmentId;
+}
+
 export type AccrualMode = 'UPFRONT' | 'MONTHLY';
 
 export type LeaveScope = 'EMPLOYMENT' | 'PERSON' | 'ASSIGNMENT';
 
 export interface Holiday {
+  /** Calendrier propre à une Dimension ; absent = tout le monde. */
+  dimensionId?: string;
+  /** Chômé mais à récupérer. */
+  recoverable?: boolean;
+  /** Date à confirmer (observation lunaire). */
+  provisional?: boolean;
   id: string;
   date: DateOnly;
   name: string;
@@ -62,6 +83,8 @@ export interface LeaveAllocation {
   employmentId: string;
   /** Renseignée quand le type de congé suit l’affectation. */
   assignmentId?: string;
+  /** Mutations ayant déplacé ce droit ou ce congé, avec leur date. */
+  transfers?: SeatTransfer[];
   leaveTypeId: string;
   fromDate: DateOnly;
   toDate: DateOnly;
@@ -76,6 +99,8 @@ export interface LeaveRequest {
   employmentId: string;
   /** Renseignée quand le type de congé suit l’affectation. */
   assignmentId?: string;
+  /** Mutations ayant déplacé ce droit ou ce congé, avec leur date. */
+  transfers?: SeatTransfer[];
   leaveTypeId: string;
   fromDate: DateOnly;
   toDate: DateOnly;
@@ -116,7 +141,13 @@ export function countLeaveDays(
   fromDate: DateOnly,
   toDate: DateOnly,
   holidays: Holiday[],
-  options: { includeHoliday?: boolean; halfDay?: boolean; restDays?: number[] } = {},
+  options: {
+    includeHoliday?: boolean;
+    halfDay?: boolean;
+    restDays?: number[];
+    /** Jour travaillé selon l'horaire ; `undefined` = sans horaire, on retient les jours de repos. */
+    workDay?: (date: DateOnly) => boolean | undefined;
+  } = {},
 ): number {
   if (!isDateOnly(fromDate) || !isDateOnly(toDate)) return 0;
   if (compareDateOnly(fromDate, toDate) > 0) return 0;
@@ -126,7 +157,8 @@ export function countLeaveDays(
   const end = new Date(`${toDate}T00:00:00Z`);
   while (cursor <= end) {
     const date = cursor.toISOString().slice(0, 10);
-    const counted = !(options.restDays ?? DEFAULT_REST_DAYS).includes(cursor.getUTCDay()) && (options.includeHoliday || !holidayDates.has(date));
+    const worked = options.workDay?.(date) ?? !(options.restDays ?? DEFAULT_REST_DAYS).includes(cursor.getUTCDay());
+    const counted = worked && (options.includeHoliday || !holidayDates.has(date));
     if (counted) days += 1;
     cursor.setUTCDate(cursor.getUTCDate() + 1);
   }
@@ -171,14 +203,14 @@ export function leaveBalancesAt(
           ? new Set(
               [...allocations, ...requests]
                 .filter((item) => item.employmentId === employmentId && item.leaveTypeId === leaveTypeId)
-                .map((item) => item.assignmentId),
+                .map((item) => seatAt(item, at)),
             )
           : new Set([undefined]);
       for (const assignmentId of assignmentIds) {
-      const concerns = (item: { employmentId: string; assignmentId?: string }) =>
+      const concerns = (item: { employmentId: string; assignmentId?: string; transfers?: SeatTransfer[] }) =>
         scope === 'PERSON'
           ? shared.has(item.employmentId)
-          : item.employmentId === employmentId && (scope !== 'ASSIGNMENT' || item.assignmentId === assignmentId);
+          : item.employmentId === employmentId && (scope !== 'ASSIGNMENT' || seatAt(item, at) === assignmentId);
       const empAllocations = allocations.filter(concerns);
       let empRequests = requests.filter(concerns);
       if (![...empAllocations, ...empRequests].some((item) => item.leaveTypeId === leaveTypeId)) continue;
@@ -232,7 +264,8 @@ export function carriedOverDays(
   employments: Employment[],
   assignmentId?: string,
 ): number {
-  const sameSeat = (item: { assignmentId?: string }) => leaveType.scope !== 'ASSIGNMENT' || item.assignmentId === assignmentId;
+  const sameSeat = (item: { assignmentId?: string; transfers?: SeatTransfer[] }) =>
+    leaveType.scope !== 'ASSIGNMENT' || seatAt(item, fromDate) === assignmentId;
   if (!leaveType.carryForwardMax) return 0;
   const owners = leaveType.scope === 'PERSON' ? siblingEmployments(employments, employmentId) : new Set([employmentId]);
   const previous = allocations
@@ -265,7 +298,7 @@ export function hasOverlappingAllocation(
     (a) =>
       a.leaveTypeId === leaveType.id &&
       owners.has(a.employmentId) &&
-      (leaveType.scope !== 'ASSIGNMENT' || a.assignmentId === period.assignmentId) &&
+      (leaveType.scope !== 'ASSIGNMENT' || seatAt(a, period.fromDate) === period.assignmentId) &&
       compareDateOnly(a.fromDate, period.toDate) <= 0 &&
       compareDateOnly(period.fromDate, a.toDate) <= 0,
   );
@@ -311,6 +344,7 @@ export function checkLeaveRequest(
     requests: LeaveRequest[];
     holidays: Holiday[];
     today: DateOnly;
+    workDay?: (date: DateOnly) => boolean | undefined;
   },
 ): LeaveRequestCheck {
   if (!isDateOnly(input.fromDate) || !isDateOnly(input.toDate)) {
@@ -334,6 +368,7 @@ export function checkLeaveRequest(
     includeHoliday: leaveType.includeHoliday,
     halfDay: input.halfDay === true,
     restDays: leaveType.restDays,
+    workDay: leaveType.followSchedule ? ctx.workDay : undefined,
   });
   if (totalDays <= 0) return { allowed: false, reason: 'NOT_FOUND' };
   if (leaveType.maxContinuousDays && totalDays > leaveType.maxContinuousDays) {

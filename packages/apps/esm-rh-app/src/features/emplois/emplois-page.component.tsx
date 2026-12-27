@@ -1,3 +1,4 @@
+import { listAll } from '../../shared/list-all';
 import { StatusName } from '../../shared/status-name';
 import { ContractTypeName, ProbationNotice } from '../../shared/contract-types';
 import React, { useState } from 'react';
@@ -38,14 +39,10 @@ export default function EmploisPage() {
     ['rh/emplois', search, status, at],
     async () => {
       const [employments, persons, snapshot] = await Promise.all([
-        ports.repositories.employments.list({
-          page: 1,
-          pageSize: 100,
-          search: search || undefined,
+        listAll((page) => ports.repositories.employments.list({ ...page, search: search || undefined,
           status: (status || undefined) as Employment['status'] | undefined,
-          at: at || undefined,
-        }),
-        ports.repositories.persons.list({ page: 1, pageSize: 500 }),
+          at: at || undefined })),
+        listAll((page) => ports.repositories.persons.list(page)),
         ports.repositories.dimensions.snapshot(),
       ]);
       return { employments, persons, snapshot };
