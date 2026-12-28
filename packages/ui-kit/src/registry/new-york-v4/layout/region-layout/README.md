@@ -19,6 +19,9 @@
 `scroll="page"` (défaut) : la page défile, les côtés restent collés. `scroll="columns"` : hauteur bornée, chaque colonne
 défile seule (à réserver à une page dont la mise en page occupe tout l'écran).
 
+`sections={{ left: [{ key, name, content }] }}` découpe une zone en blocs déplaçables et masquables un à un.
+`backdrop` pose un décor derrière la page. La rangée des colonnes est la région `<id>.colonnes` (`settings.columns`).
+
 ## Surcharger
 
 ```tsx

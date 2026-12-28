@@ -26,12 +26,12 @@ import {
   FilterBar,
   createFilterPredicate,
   useFilterSchema,
+  ThreeColumnsLayout,
   type Filter,
   type FilterSchema,
 } from '@egen/ui-kit/internal';
 import { ChapterScrubber, type Chapter } from '@egen/ui-kit/components/navigation/chapter-scrubber';
 import { RhRoleSwitcher } from '../../shared/role-switcher.component';
-import { EvenementsLayout } from './evenements-layout.component';
 import type { AttendanceRecord } from '../../domain/attendance';
 import type { PresenceEvent, PresenceSource, PresenceSourceKind } from '../../domain/presence';
 import { addDays, todayDateOnly, type DateOnly } from '../../domain/dates';
@@ -294,7 +294,17 @@ export default function EvenementsPresencePage() {
   const [filters, setFilters] = useState<Filter[]>([]);
   // Conteneur scrollable de la colonne principale : la progression de la
   // timeline suit ce scroll (scroll interne), avec repli sur la fenêtre.
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const mainRef = useRef<HTMLDivElement>(null);
+  // Le scroll appartient à la colonne de la mise en page. Résolu à la lecture : le contenu n'est attaché à sa colonne
+  // qu'après le premier rendu.
+  const scrollRef = useMemo(
+    () => ({
+      get current() {
+        return mainRef.current?.closest<HTMLDivElement>('[data-region-id="rh.evenements.principale"]') ?? null;
+      },
+    }),
+    [],
+  );
 
   const { from, to } = monthRange(month);
 
@@ -521,8 +531,23 @@ export default function EvenementsPresencePage() {
     );
 
   return (
-    <EvenementsLayout
-      mainScrollRef={scrollRef}
+    <ThreeColumnsLayout
+      id="rh.evenements"
+      scroll="columns"
+      settings={{
+        root: { name: t('navPresenceEvents'), appearance: { padding: '1rem 1.25rem 1.5rem' } },
+        header: { name: t('rhEventsRegionHeader') },
+        columns: { name: t('rhEventsRegionColumns') },
+        // Côtés à la largeur de leur contenu (heatmap, rail horaire), sans défilement propre : l'aperçu du rail déborde.
+        left: { name: t('rhEventsRegionLeft'), size: { width: 'auto' }, behavior: { overflow: 'visible' } },
+        main: { name: t('rhEventsRegionMain'), layout: { gap: '1.25rem' } },
+        right: {
+          name: t('rhEventsRegionFilters'),
+          layout: { justify: 'center' },
+          size: { width: 'auto' },
+          behavior: { overflow: 'visible' },
+        },
+      }}
       header={
         <PageHeader>
           <PageHeaderContent
@@ -562,71 +587,80 @@ export default function EvenementsPresencePage() {
           </section>
         ) : undefined
       }
-      main={
-        // Timeline : une étape par jour (colonne principale, scroll interne)
-        days.length === 0 ? (
-          <RhEmpty title={t('rhEventsEmpty')} />
-        ) : (
-          <Timeline
-            scrollContainer={scrollRef}
-            data={days.map(({ day, events, bilan, tones }) => ({
-              title: `${formatDate(day)} · ${events.length}`,
-              titleHref: `/rh/bilan?date=${day}`,
-              titleLinkLabel: t('rhEventsOpenDayBilan', { date: formatDate(day) }),
-              aside: (
-                <div className="mt-6 grid grid-cols-2 gap-x-5 gap-y-2">
-                  <BilanItem label={t('rhEventsBilanPeople')} value={String(bilan.people)} />
-                  <BilanItem label={t('rhEventsArrivals')} value={String(bilan.arrivals)} />
-                  <BilanItem label={t('rhEventsDepartures')} value={String(bilan.departures)} />
-                  <BilanItem
-                    label={t('rhEventsFirstPointage')}
-                    value={bilan.first ? `${bilan.first.time} · ${bilan.first.name}` : '—'}
-                  />
-                  <BilanItem
-                    label={t('rhEventsLastPointage')}
-                    value={bilan.last ? `${bilan.last.time} · ${bilan.last.name}` : '—'}
-                  />
-                  <BilanItem
-                    label={t('rhEventsNoExit')}
-                    value={String(bilan.noExitCount)}
-                    danger={bilan.noExitCount > 0}
-                    title={bilan.noExitNames.join(', ') || undefined}
-                  />
-                </div>
-              ),
-              content: (
-                <ol className="space-y-3">
-                  <AnimatePresence initial={false}>
-                    {events.map((event, index) => (
-                      <motion.li
-                        key={event.id}
-                        layout
-                        initial={{ opacity: 0, y: 12 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, scale: 0.96 }}
-                        transition={{ delay: Math.min(index * 0.015, 0.3), duration: 0.25 }}
-                      >
-                        <PresenceEventCard event={event} day={day} tone={tones.get(event.employmentId) ?? 'success'} />
-                      </motion.li>
-                    ))}
-                  </AnimatePresence>
-                </ol>
-              ),
-            }))}
+      right={
+        <div className="flex items-center justify-center">
+          <ChapterScrubber
+            chapters={hourChapters}
+            currentIndex={hourIndex}
+            side="left"
+            rowHeight={13}
+            label={t('rhEventsFilterAria')}
+            onSelect={(chapter) => setHourSel((current) => (chapter.id === current ? 'all' : chapter.id))}
           />
-        )
+        </div>
       }
-      filter={
-        <ChapterScrubber
-          chapters={hourChapters}
-          currentIndex={hourIndex}
-          side="left"
-          rowHeight={13}
-          label={t('rhEventsFilterAria')}
-          onSelect={(chapter) => setHourSel((current) => (chapter.id === current ? 'all' : chapter.id))}
-        />
-      }
-    />
+    >
+      <div ref={mainRef} className="min-w-0">
+        {
+          // Timeline : une étape par jour (colonne principale, scroll interne)
+          days.length === 0 ? (
+            <RhEmpty title={t('rhEventsEmpty')} />
+          ) : (
+            <Timeline
+              scrollContainer={scrollRef}
+              data={days.map(({ day, events, bilan, tones }) => ({
+                title: `${formatDate(day)} · ${events.length}`,
+                titleHref: `/rh/bilan?date=${day}`,
+                titleLinkLabel: t('rhEventsOpenDayBilan', { date: formatDate(day) }),
+                aside: (
+                  <div className="mt-6 grid grid-cols-2 gap-x-5 gap-y-2">
+                    <BilanItem label={t('rhEventsBilanPeople')} value={String(bilan.people)} />
+                    <BilanItem label={t('rhEventsArrivals')} value={String(bilan.arrivals)} />
+                    <BilanItem label={t('rhEventsDepartures')} value={String(bilan.departures)} />
+                    <BilanItem
+                      label={t('rhEventsFirstPointage')}
+                      value={bilan.first ? `${bilan.first.time} · ${bilan.first.name}` : '—'}
+                    />
+                    <BilanItem
+                      label={t('rhEventsLastPointage')}
+                      value={bilan.last ? `${bilan.last.time} · ${bilan.last.name}` : '—'}
+                    />
+                    <BilanItem
+                      label={t('rhEventsNoExit')}
+                      value={String(bilan.noExitCount)}
+                      danger={bilan.noExitCount > 0}
+                      title={bilan.noExitNames.join(', ') || undefined}
+                    />
+                  </div>
+                ),
+                content: (
+                  <ol className="space-y-3">
+                    <AnimatePresence initial={false}>
+                      {events.map((event, index) => (
+                        <motion.li
+                          key={event.id}
+                          layout
+                          initial={{ opacity: 0, y: 12 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, scale: 0.96 }}
+                          transition={{ delay: Math.min(index * 0.015, 0.3), duration: 0.25 }}
+                        >
+                          <PresenceEventCard
+                            event={event}
+                            day={day}
+                            tone={tones.get(event.employmentId) ?? 'success'}
+                          />
+                        </motion.li>
+                      ))}
+                    </AnimatePresence>
+                  </ol>
+                ),
+              }))}
+            />
+          )
+        }
+      </div>
+    </ThreeColumnsLayout>
   );
 }
 

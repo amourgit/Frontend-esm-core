@@ -1,30 +1,11 @@
-/* Colonne gauche de la fiche : scroll interne sans barre visible (tous moteurs). */
-.rh-fiche-colonne-gauche {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-.rh-fiche-colonne-gauche::-webkit-scrollbar {
-  display: none;
-}
-
 /* Panneaux d'onglets : évite le débordement horizontal dans la colonne. */
 .rh-fiche-tabs [data-slot='tabs-content'] {
   min-width: 0;
 }
 
-/* Filigrane « hors service » de la fiche : grande archive centrée en
-   arrière-plan de toute la page, teintee a 60 % de la couleur d'erreur. */
-.rh-fiche-colonnes {
-  position: relative;
-  isolation: isolate;
-}
-.rh-fiche-backdrop {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  pointer-events: none;
+/* Sept onglets ne tiennent pas sur un écran étroit : la barre défile au lieu d'élargir la page. */
+.rh-fiche-tabs [data-slot='tabs-list'] {
+  max-width: 100%;
+  overflow-x: auto;
+  justify-content: flex-start;
 }

@@ -1,5 +1,17 @@
 # @egen/ui-kit
 
+## 0.27.0
+
+### Minor Changes
+
+- 779c8e7: Annuaire et fiche du personnel passent sur la mise en page commune `ThreeColumnsLayout`, qui gagne en-tête, pied, blocs nommés et décor de fond.
+
+## 0.26.0
+
+### Minor Changes
+
+- a1a5b7a: Ajout de `RegionLayout` et `ThreeColumnsLayout` (`@egen/ui-kit/internal`) : mises en page sur le système de régions, surchargeables et ouvertes aux extensions.
+
 ## 0.25.0
 
 ### Minor Changes

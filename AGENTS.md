@@ -22,3 +22,11 @@ Voir `docs/dimensions/README.md`. Une app déclare seulement `meta.dimensions` e
 
 ## 3. Avant de pousser
 Exécuter `yarn verify`, `yarn turbo run build` et `yarn verify:publish` sur TOUT le dépôt. Un test en erreur casse la CI.
+
+## Mise en page des pages
+
+Une page à colonnes passe OBLIGATOIREMENT par `ThreeColumnsLayout` / `RegionLayout` (`@egen/ui-kit/internal`, voir
+`packages/ui-kit/src/registry/new-york-v4/layout/region-layout/README.md`) : pas de grille de colonnes, d'arbre de
+régions ni de calcul de hauteur propre à la page. Une structure qui manque s'ajoute au ui-kit. Côté RH, la règle est
+tenue par `tools/rh-page-layout.test.mjs`.
+

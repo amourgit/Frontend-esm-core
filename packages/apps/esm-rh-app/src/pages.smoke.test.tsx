@@ -1,6 +1,7 @@
 import React from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { ComponentContext } from '@egen-civitas/esm-react-utils';
 import { describe, expect, it, vi } from 'vitest';
 import { DEMO_PERSON_MME_N } from './data/demo/seed';
 import { RhDataProvider } from './shared/rh-data.context';
@@ -21,6 +22,11 @@ const PAGES: Array<[string, string, () => Promise<{ default: React.ComponentType
   ],
   ['rh/recrutement', 'rh/recrutement', () => import('./features/recrutement/recrutement-page.component')],
   ['rh/temps', 'rh/temps', () => import('./features/temps/temps-page.component')],
+  [
+    'rh/evenements-presence',
+    'rh/evenements-presence',
+    () => import('./features/evenements-presence/evenements-presence-page.component'),
+  ],
   ['rh/temps/planning', 'rh/temps/planning', () => import('./features/temps/planning-page.component')],
   ['rh/temps/configuration', 'rh/temps/configuration', () => import('./features/temps/configuration-page.component')],
   ['rh/temps/regles', 'rh/temps/regles', () => import('./features/temps/rules-page.component')],
@@ -72,13 +78,16 @@ describe('écrans RH', () => {
     const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const Page = (await load()).default;
     render(
-      <RhDataProvider>
-        <MemoryRouter initialEntries={[`/${path}`]}>
-          <Routes>
-            <Route path={pattern} element={<Page />} />
-          </Routes>
-        </MemoryRouter>
-      </RhDataProvider>,
+      // Comme en production, où le cycle de vie de l'app fournit le contexte des slots d'extensions.
+      <ComponentContext.Provider value={{ moduleName: '@egen/esm-rh-app', featureName: 'rh', extension: undefined }}>
+        <RhDataProvider>
+          <MemoryRouter initialEntries={[`/${path}`]}>
+            <Routes>
+              <Route path={pattern} element={<Page />} />
+            </Routes>
+          </MemoryRouter>
+        </RhDataProvider>
+      </ComponentContext.Provider>,
     );
     await waitFor(() => expect(screen.queryAllByRole('heading').length).toBeGreaterThan(0), { timeout: 8000 });
     await new Promise((resolve) => setTimeout(resolve, 600));

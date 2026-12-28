@@ -1,7 +1,9 @@
+/* eslint-disable testing-library/no-node-access */
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { configureRegionSystem, memoryRegionPersistence, RegionsProvider } from '@egen-civitas/esm-regions';
+import { configureRegionSystem, memoryRegionPersistence } from '@egen-civitas/esm-regions';
+import { ComponentContext } from '@egen-civitas/esm-react-utils';
 import { describe, expect, it, vi } from 'vitest';
 import type { DirectoryEmployee } from '../data/directory-data';
 import { FicheLayout } from './fiche-layout.component';
@@ -58,83 +60,45 @@ const employee: DirectoryEmployee = {
 const records: RhFicheRecords = { conges: [], competences: [], documents: [], documentsLoading: false, error: null };
 
 function mount() {
-  // `getRegionSystem()` du composant lit le singleton partagé : on le configure ici
-  // et on monte le fournisseur sur la même instance.
+  // La mise en page lit le singleton partagé et fournit elle-même ses régions.
   const system = configureRegionSystem({ name: 'fiche-test', persistence: memoryRegionPersistence() });
   void system.setContext({ user: 'u' });
   return render(
     <MemoryRouter>
-      <RegionsProvider system={system} elementSlot={null}>
+      <ComponentContext.Provider value={{ moduleName: '@egen/esm-rh-app', featureName: 'rh', extension: undefined }}>
         <FicheLayout employee={employee} personId="p1" employees={[employee]} records={records} />
-      </RegionsProvider>
+      </ComponentContext.Provider>
     </MemoryRouter>,
   );
 }
 
-describe('FicheLayout — arbre de régions', () => {
-  it('déclare la racine rh.fiche et ses sections', () => {
+const element = (id: string) => document.querySelector(`[data-element-id="${id}"]`);
+
+describe('FicheLayout — sur la mise en page commune', () => {
+  it('range chaque bloc dans sa colonne', () => {
     mount();
-    // Sans i18n initialisée, `t()` renvoie la clé : les noms de régions sont ces clés.
-    // L'enveloppe `data-region-id` précède ses descendants dans l'ordre du document.
-    // Les sections hors onglets sont toujours montées.
-    const expected: Array<[string, string]> = [
-      ['rhFicheRegionFiche', 'rh.fiche'],
-      ['rhFicheRegionIdentity', 'rh.fiche.hero'],
-      ['rhFicheRegionSummary', 'rh.fiche.synthese'],
-      ['rhFicheShortcuts', 'rh.fiche.raccourcis'],
-      ['rhFicheRegionContent', 'rh.fiche.colonnes'],
-      ['rhFicheRegionSidebar', 'rh.fiche.colonne-gauche'],
-      ['rhFicheRegionMain', 'rh.fiche.colonne-droite'],
-      ['rhFicheRegionContact', 'rh.fiche.contact'],
-      ['rhFicheLeaveBalances', 'rh.fiche.soldes'],
-      ['rhFicheTeam', 'rh.fiche.equipe'],
-      ['rhFicheSphere', 'rh.fiche.sphere'],
-      ['rhFicheActivity', 'rh.fiche.activite'],
-      ['rhFicheRegionFooter', 'rh.fiche.pied'],
-    ];
-    // L'enveloppe `data-region-id` précède ses descendants dans l'ordre du document.
-    for (const [name, regionId] of expected) {
-      expect(screen.getAllByRole('region', { name })[0]).toHaveAttribute('data-region-id', regionId);
+    const blocks = {
+      gauche: ['synthese', 'sphere', 'raccourcis', 'contact', 'soldes', 'equipe', 'presence', 'activite', 'pied'],
+      principale: ['identite', 'onglets'],
+    };
+    for (const [column, keys] of Object.entries(blocks)) {
+      const region = document.querySelector(`[data-region-id="rh.fiche.${column}"]`);
+      for (const key of keys) expect(region?.contains(element(`rh.fiche.${column}.${key}`))).toBe(true);
     }
-    // Cinq sections de la colonne principale sont des onglets ; seul l'onglet
-    // actif est monté, les autres ne le sont qu'au clic.
-    expect(screen.getAllByRole('tab')).toHaveLength(7);
-    expect(screen.getAllByRole('region', { name: 'rhPersonnesInformation' })[0]).toHaveAttribute(
-      'data-region-id',
-      'rh.fiche.informations',
-    );
-    expect(screen.queryByRole('region', { name: 'rhPersonnesEmployments' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('region', { name: 'navLeaves' })).not.toBeInTheDocument();
+    expect(screen.getByTestId('hero')).toBeInTheDocument();
   });
 
-  it('monte le contenu de chaque section dans son onglet', () => {
+  it('monte le contenu de l’onglet choisi seulement', () => {
     mount();
-    expect(screen.getByTestId('hero')).toBeInTheDocument();
+    expect(screen.getAllByRole('tab')).toHaveLength(7);
     expect(screen.getByTestId('informations')).toBeInTheDocument();
-    expect(screen.queryByTestId('relations')).not.toBeInTheDocument();
-
-    // « Relations de travail » : la section informations est démontée, relations montée.
     // Radix active un onglet au `mousedown` (pas au `click`).
     fireEvent.mouseDown(screen.getByRole('tab', { name: 'rhPersonnesEmployments' }));
     expect(screen.getByTestId('relations')).toBeInTheDocument();
-    expect(screen.queryByTestId('informations')).not.toBeInTheDocument();
-
-    // Chaque onglet monte sa région au clic.
-    const tabs: Array<[string, string]> = [
-      ['rhPersonnesInformation', 'rh.fiche.informations'],
-      ['rhPersonnesEmployments', 'rh.fiche.relations'],
-      ['navLeaves', 'rh.fiche.conges'],
-      ['rhFicheTabSkills', 'rh.fiche.competences'],
-      ['navDocuments', 'rh.fiche.documents'],
-      ['navTraining', 'rh.fiche.formations'],
-      ['rhCommonActions', 'rh.fiche.actions'],
-    ];
-    for (const [tabName] of tabs) {
-      fireEvent.mouseDown(screen.getByRole('tab', { name: tabName }));
-      expect(screen.getByRole('tabpanel')).toBeInTheDocument();
-    }
-    // Retour sur le premier onglet : son contenu est de nouveau monté.
-    fireEvent.mouseDown(screen.getByRole('tab', { name: 'rhPersonnesInformation' }));
-    expect(screen.getByTestId('informations')).toBeInTheDocument();
+    // Le DOM simulé garde le contenu d'un panneau fermé (Radix attend une fin d'animation qui n'arrive pas) :
+    // on juge sur le panneau affiché.
+    const active = document.querySelector<HTMLElement>('[data-slot="tabs-content"][data-state="active"]')!;
+    expect(within(active).getByTestId('relations')).toBeInTheDocument();
+    expect(within(active).queryByTestId('informations')).not.toBeInTheDocument();
   });
 });

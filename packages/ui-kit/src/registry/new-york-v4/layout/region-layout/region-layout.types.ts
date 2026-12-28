@@ -15,18 +15,38 @@ export type RegionLayoutScroll = 'page' | 'columns';
 export interface RegionStructure<Zone extends string> {
   /** Réglages de la région racine. */
   root: (scroll: RegionLayoutScroll) => RegionLayoutSettings;
-  /** Zones dans leur ordre d'affichage. `segment` suffixe l'identifiant de la région : `<id>.<segment>`. */
-  zones: Record<Zone, { segment: string; settings: (scroll: RegionLayoutScroll) => RegionLayoutSettings }>;
+  /** Conteneurs intermédiaires (ex. la rangée des colonnes). */
+  groups?: Record<string, RegionStructureNode>;
+  /** Zones dans leur ordre d'affichage ; `group` range la zone dans un conteneur. */
+  zones: Record<Zone, RegionStructureNode & { group?: string }>;
+}
+
+export interface RegionStructureNode {
+  /** Suffixe l'identifiant de la région : `<id>.<segment>`. */
+  segment: string;
+  settings: (scroll: RegionLayoutScroll) => RegionLayoutSettings;
+}
+
+/** Bloc nommé d'une zone : déplaçable, masquable et réordonnable un à un dans l'éditeur de dispositions. */
+export interface RegionLayoutSection {
+  /** Stable et unique dans la zone : sert d'identifiant à l'élément. */
+  key: string;
+  name: string;
+  content: React.ReactNode;
 }
 
 export interface RegionLayoutProps<Zone extends string> {
   /** Identifiant de la mise en page, unique par page (ex. `rh.presence`). Préfixe toutes ses régions. */
   id: string;
-  /** Contenu posé par la page elle-même dans chaque zone. */
+  /** Contenu d'un seul tenant de chaque zone. */
   content?: Partial<Record<Zone, React.ReactNode>>;
-  /** Surcharges des réglages de la structure, fusionnées en profondeur. */
-  settings?: Partial<Record<Zone | 'root', RegionLayoutSettings>>;
+  /** Contenu découpé en blocs nommés, à la suite de `content`. */
+  sections?: Partial<Record<Zone, RegionLayoutSection[]>>;
+  /** Surcharges par zone, conteneur ou `root`, fusionnées en profondeur avec la structure. */
+  settings?: Record<string, RegionLayoutSettings | undefined>;
   scroll?: RegionLayoutScroll;
+  /** Décor posé derrière toute la mise en page (filigrane, fond). */
+  backdrop?: React.ReactNode;
   /** État transmis aux extensions que d'autres apps montent dans cette page. */
   state?: Record<string, unknown>;
 }
