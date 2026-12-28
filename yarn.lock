@@ -2141,7 +2141,7 @@ __metadata:
     "@egen-civitas/esm-utils": "npm:^2.0.3"
     "@egen-civitas/tailwind-preset": "npm:^3.2.0"
     "@egen/ui-kit": "workspace:*"
-    "@hookform/resolvers": "npm:^7.0.22"
+    "@hookform/resolvers": "npm:^7.0.29"
     "@types/canvas-confetti": "npm:^1.9.0"
     "@vitest/coverage-v8": "npm:^5.1.2"
     canvas-confetti: "npm:^1.9.3"
@@ -2155,7 +2155,7 @@ __metadata:
     motion: "npm:^14.14.0"
     react: "npm:^18.3.1"
     react-dom: "npm:^18.3.1"
-    react-hook-form: "npm:^7.93.0"
+    react-hook-form: "npm:^7.94.0"
     react-i18next: "npm:^16.6.6"
     react-is: "npm:^17.0.2"
     react-router-dom: "npm:^6.30.6"
@@ -2935,7 +2935,7 @@ __metadata:
     "@egen-civitas/esm-utils": "npm:^2.0.3"
     "@egen/ui-kit": "workspace:*"
     "@formisch/react": "npm:^1.2.0"
-    "@hookform/resolvers": "npm:^7.0.22"
+    "@hookform/resolvers": "npm:^7.0.29"
     "@tabler/icons-react": "npm:^3.55.0"
     "@tanstack/react-form": "npm:^1.33.6"
     "@tanstack/react-table": "npm:^9.3.1"
@@ -2957,7 +2957,7 @@ __metadata:
     react: "npm:^18.3.1"
     react-day-picker: "npm:^10.0.3"
     react-dom: "npm:^18.3.1"
-    react-hook-form: "npm:^7.93.0"
+    react-hook-form: "npm:^7.94.0"
     react-i18next: "npm:^16.6.6"
     react-is: "npm:^17.0.2"
     react-router-dom: "npm:^6.30.6"
@@ -3127,7 +3127,7 @@ __metadata:
     react-aria-components: "npm:1.23.0"
     react-day-picker: "npm:^10.0.3"
     react-dom: "npm:^18.3.1"
-    react-hook-form: "npm:^7.93.0"
+    react-hook-form: "npm:^7.94.0"
     react-i18next: "npm:16.x"
     react-is: "npm:^19.3.1"
     react-resizable-panels: "npm:^4"
@@ -3589,9 +3589,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@hookform/resolvers@npm:^7.0.22":
-  version: 7.0.22
-  resolution: "@hookform/resolvers@npm:7.0.22"
+"@hookform/resolvers@npm:^7.0.29":
+  version: 7.0.29
+  resolution: "@hookform/resolvers@npm:7.0.29"
   dependencies:
     "@standard-schema/utils": "npm:^0.3.0"
   peerDependencies:
@@ -3601,7 +3601,7 @@ __metadata:
     ajv-errors: ^3.0.0
     ajv-formats: ^2.1.1 || ^3.0.0
     arktype: ^2.0.0 || ^3.0.0
-    ata-validator: ^1.23.0
+    ata-validator: ^1.23.0 || ^2.0.0-0
     class-transformer: ">=0.4.0"
     class-validator: ">=0.12.0"
     computed-types: ^1.0.0
@@ -3666,7 +3666,7 @@ __metadata:
       optional: true
     zod:
       optional: true
-  checksum: 10/98a1a96b598415da54ecb530b2c3246514ff6ee3a56d47e8273692b7fd3f43055207729b186f090509c6c1d63bee41b68f5fd811b157d7ef4643c5f9b6dea0a7
+  checksum: 10/163e9a54824751bb3d082fb440ecf818cd8bc8a837b5656b36230209a2d904cde94d70bfd90e01807a179c1d2643e1e568ecc30b6565d806611d359b1dac7d3d
   languageName: node
   linkType: hard
 
@@ -18595,16 +18595,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-hook-form@npm:^7.93.0":
-  version: 7.93.0
-  resolution: "react-hook-form@npm:7.93.0"
+"react-hook-form@npm:^7.94.0":
+  version: 7.94.0
+  resolution: "react-hook-form@npm:7.94.0"
   peerDependencies:
     "@types/react": "*"
     react: ^16.8.0 || ^17 || ^18 || ^19
   peerDependenciesMeta:
     "@types/react":
       optional: true
-  checksum: 10/323bdebbda67e8c447632a71c3ed12c6213274d15548087bcc86830aa878e34290655f906f726a12bbd4b708c6d0afd90ec773883bd7a943ac1e99c582a26fe0
+  checksum: 10/c62045ccded404edadbf62962dfcefe74c88a5907de1db85e21ff515fda9c99c2d6dd6d162f21e8a83092ac9ead06be03f14e701e482bd29c2b900b24dd0366d
   languageName: node
   linkType: hard
 
@@ -18706,8 +18706,8 @@ __metadata:
   linkType: hard
 
 "react-resizable-panels@npm:^4":
-  version: 4.27.5
-  resolution: "react-resizable-panels@npm:4.27.5"
+  version: 4.28.1
+  resolution: "react-resizable-panels@npm:4.28.1"
   peerDependencies:
     "@types/react": ^18.2.6 || ^19.0.0
     react: ^18.0.0 || ^19.0.0
@@ -18715,7 +18715,7 @@ __metadata:
   peerDependenciesMeta:
     "@types/react":
       optional: true
-  checksum: 10/faeda80292eacac846b04b348ad7850024b58889aa508a2a4eee2581d8696041bdf26b3332cfc054c3fcaa056ccf017e6b714e3b6449cd99a1b7b6f96d9195bd
+  checksum: 10/421d243ba5dd39e0ee680f29810d5db0160d4e2450b51895a161fb99e84ae0cdf13ecfb7be341ab509d1f397a53ce0656824c23e8dd11064ec7abf24f5210c3e
   languageName: node
   linkType: hard
 
