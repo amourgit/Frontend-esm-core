@@ -1,0 +1,36 @@
+{
+  "$schema": "https://egen.alpha.vercel.com/routes.schema.json",
+  "pages": [
+    {
+      "component": "root",
+      "route": "historique",
+      "online": true,
+      "region": {
+        "parent": "page.principal",
+        "name": "historique"
+      },
+      "offline": false
+    }
+  ],
+  "extensions": [
+    {
+      "name": "history-action-nav",
+      "slot": "topbar-nav-slot",
+      "component": "navEntry",
+      "online": true,
+      "offline": false,
+      "order": 30,
+      "meta": {
+        "section": "compte",
+        "sectionLabel": "Mon compte",
+        "sectionLabelKey": "navAccount",
+        "label": "Historique",
+        "labelKey": "navHistory",
+        "description": "Toutes vos actions dans les applications EGEN",
+        "descriptionKey": "navHistoryDesc",
+        "icon": "Activity",
+        "route": "historique"
+      }
+    }
+  ]
+}

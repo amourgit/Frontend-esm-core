@@ -1,0 +1,344 @@
+/* ==========================================================================
+   Timeline de l'historique des actions
+   ========================================================================== */
+
+.timeline {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* La ligne verticale passe par le centre des nœuds. */
+.timeline::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: calc(var(--tl-time-w, 76px) + var(--tl-gap, 14px) + var(--tl-node, 34px) / 2);
+  width: 2px;
+  border-radius: 999px;
+  background: linear-gradient(to bottom, var(--primary), color-mix(in oklab, var(--primary) 35%, transparent));
+  opacity: 0.35;
+}
+
+.timeline-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--tl-time-w, 76px) var(--tl-node, 34px) minmax(0, 1fr);
+  column-gap: var(--tl-gap, 14px);
+  padding-bottom: 1.25rem;
+}
+
+.timeline-item:last-child {
+  padding-bottom: 0;
+}
+
+/* --- Colonne heure ------------------------------------------------------- */
+
+.time-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding-top: 0.8rem;
+  text-align: right;
+  user-select: none;
+}
+
+.time {
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--foreground);
+}
+
+.relative {
+  font-size: 0.68rem;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+
+/* --- Nœud catégorie ------------------------------------------------------ */
+
+.node {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tl-node, 34px);
+  height: var(--tl-node, 34px);
+  margin-top: 0.7rem;
+  border-radius: 999px;
+  border: 2px solid var(--card);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 18%, transparent);
+}
+
+.node-error,
+.node-denied {
+  background: var(--destructive);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--destructive) 18%, transparent);
+}
+
+.node-pending {
+  background: var(--muted-foreground);
+}
+
+/* --- Carte ---------------------------------------------------------------- */
+
+.card {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius, 0.75rem);
+  background: var(--card);
+  padding: 0.8rem 1rem;
+  cursor: default;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+
+.card[role='button'] {
+  cursor: pointer;
+}
+
+.card[role='button']:hover {
+  border-color: color-mix(in oklab, var(--primary) 45%, var(--border));
+  box-shadow: 0 6px 24px -12px color-mix(in oklab, var(--primary) 35%, transparent);
+  transform: translateY(-1px);
+}
+
+.card-open {
+  border-color: color-mix(in oklab, var(--primary) 40%, var(--border));
+}
+
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.card-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.app-chip {
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--primary) 12%, transparent);
+  color: var(--primary);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 0.15rem 0.55rem;
+  text-transform: uppercase;
+}
+
+.action-label {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.action-code {
+  font-size: 0.7rem;
+  color: var(--muted-foreground);
+}
+
+.card-badges {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.duration {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-foreground);
+}
+
+.card-summary {
+  margin: 0.45rem 0 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--muted-foreground);
+}
+
+.target {
+  display: inline-block;
+  margin-right: 0.4rem;
+  border-radius: 0.375rem;
+  background: var(--muted);
+  padding: 0.05rem 0.45rem;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--foreground);
+}
+
+/* --- Détail déplié --------------------------------------------------------- */
+
+.details {
+  overflow: hidden;
+}
+
+.details-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+  margin-top: 0.9rem;
+  padding-top: 0.9rem;
+  border-top: 1px dashed var(--border);
+}
+
+.details-section h4 {
+  margin: 0 0 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+.details-section-wide {
+  grid-column: 1 / -1;
+}
+
+.meta-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.4rem 1rem;
+  margin: 0;
+}
+
+.meta-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.meta-row dt {
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+.meta-row dd {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--foreground);
+  overflow-wrap: anywhere;
+}
+
+.changes-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+}
+
+.changes-table th {
+  padding: 0.3rem 0.5rem;
+  text-align: left;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+  border-bottom: 1px solid var(--border);
+}
+
+.changes-table td {
+  padding: 0.35rem 0.5rem;
+  border-bottom: 1px solid color-mix(in oklab, var(--border) 55%, transparent);
+  color: var(--foreground);
+}
+
+.changes-table .after {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.payload {
+  max-height: 260px;
+  overflow: auto;
+  margin: 0;
+  padding: 0.75rem;
+  border-radius: var(--radius, 0.75rem);
+  border: 1px solid var(--border);
+  background: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: var(--foreground);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* --- Séparateur de jour ----------------------------------------------------- */
+
+.day-separator {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.75rem 0 1rem;
+}
+
+.day-separator:first-child {
+  margin-top: 0;
+}
+
+.day-separator::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.day-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: capitalize;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+
+/* --- État vide --------------------------------------------------------------- */
+
+.empty {
+  padding: 3rem 1rem;
+  text-align: center;
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+}
+
+/* --- Responsive --------------------------------------------------------------- */
+
+@media (max-width: 640px) {
+  .timeline-item {
+    grid-template-columns: var(--tl-node, 34px) minmax(0, 1fr);
+  }
+
+  .time-col {
+    display: none;
+  }
+
+  .timeline::before {
+    left: calc(var(--tl-node, 34px) / 2);
+  }
+}
