@@ -1,5 +1,11 @@
 # @egen/ui-kit
 
+## 0.26.0
+
+### Minor Changes
+
+- a1a5b7a: Ajout de `RegionLayout` et `ThreeColumnsLayout` (`@egen/ui-kit/internal`) : mises en page sur le système de régions, surchargeables et ouvertes aux extensions.
+
 ## 0.25.0
 
 ### Minor Changes
