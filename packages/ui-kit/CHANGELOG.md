@@ -1,5 +1,11 @@
 # @egen/ui-kit
 
+## 0.27.0
+
+### Minor Changes
+
+- 779c8e7: Annuaire et fiche du personnel passent sur la mise en page commune `ThreeColumnsLayout`, qui gagne en-tête, pied, blocs nommés et décor de fond.
+
 ## 0.26.0
 
 ### Minor Changes
