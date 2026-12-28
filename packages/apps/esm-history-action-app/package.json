@@ -4,7 +4,7 @@
   "private": true,
   "license": "MPL-2.0",
   "description": "Historique des actions du compte courant : timeline complète et synchronisée de toutes les actions effectuées dans les applications EGEN (données JSON locales en attendant l'API).",
-  "browser": "dist/egen-esm-informations-app.js",
+  "browser": "dist/egen-esm-history-action-app.js",
   "main": "src/index.ts",
   "source": true,
   "scripts": {

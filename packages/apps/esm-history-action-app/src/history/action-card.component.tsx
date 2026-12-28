@@ -1,41 +1,16 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion } from 'framer-motion';
-import {
-  BadgeCheck,
-  CheckCircle2,
-  ChevronDown,
-  CirclePlus,
-  Clock3,
-  Compass,
-  Cpu,
-  Download,
-  Eye,
-  KeyRound,
-  Pencil,
-  Trash2,
-  type LucideIcon,
-} from 'lucide-react';
+import { ChevronDown, Clock3 } from 'lucide-react';
 import { Badge } from '@egen/ui-kit';
-import type { ActionCategory, ActionStatus, HistoryAction } from '../data/history';
+import type { ActionStatus, HistoryAction } from '../data/history';
+import { CATEGORY_ICONS, FALLBACK_ICON } from './category-icons';
 import { formatDateTime, formatDuration, formatRelative, formatTime } from './format';
 import styles from './history.module.css';
 
 // =============================================================================
 //  ACTION CARD — une entrée de la timeline, dépliable pour le détail complet
 // =============================================================================
-
-const CATEGORY_ICONS: Record<ActionCategory, LucideIcon> = {
-  creation: CirclePlus,
-  modification: Pencil,
-  suppression: Trash2,
-  consultation: Eye,
-  authentification: KeyRound,
-  navigation: Compass,
-  validation: BadgeCheck,
-  export: Download,
-  systeme: Cpu,
-};
 
 const STATUS_VARIANTS: Record<ActionStatus, 'secondary' | 'destructive' | 'outline'> = {
   success: 'secondary',
@@ -58,7 +33,7 @@ export function ActionCard({ action, index }: { action: HistoryAction; index: nu
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const { meta, details } = action;
-  const Icon = CATEGORY_ICONS[meta.category] ?? CheckCircle2;
+  const Icon = CATEGORY_ICONS[meta.category] ?? FALLBACK_ICON;
   const duration = formatDuration(meta.durationMs);
   const hasDetails =
     details &&

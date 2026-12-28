@@ -31,6 +31,14 @@
         "icon": "Activity",
         "route": "historique"
       }
+    },
+    {
+      "name": "history-action-quick-access",
+      "slot": "quick-access-section-slot",
+      "component": "historySection",
+      "online": true,
+      "offline": false,
+      "order": 5
     }
   ]
 }

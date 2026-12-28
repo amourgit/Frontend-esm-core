@@ -47,5 +47,11 @@
   "historyStatus_success": "Success",
   "historyStatus_error": "Error",
   "historyStatus_denied": "Denied",
-  "historyStatus_pending": "Pending"
+  "historyStatus_pending": "Pending",
+  "widgetTitle": "Recent activity",
+  "widgetViewAll": "View all",
+  "widgetShowMore": "Show more",
+  "widgetShowLess": "Show less",
+  "widgetEmpty": "No recent activity",
+  "widgetBack": "Back to list"
 }

@@ -1,6 +1,7 @@
 import { defineConfigSchema, getSyncLifecycle } from '@egen-civitas/esm-framework';
 import { configSchema } from './config-schema';
 import rootComponent from './root.component';
+import HistorySection from './quick-access/history-section.component';
 
 // =============================================================================
 //  ESM HISTORY-ACTION APP — Point d'entrée
@@ -29,3 +30,10 @@ export const root = getSyncLifecycle(rootComponent, options);
 // Extension de navigation (slot `topbar-nav-slot`) : ne rend rien. Seule sa
 // `meta` (déclarée dans routes.json) est lue par la TopBar du niveau 2.
 export const navEntry = getSyncLifecycle(() => null, { ...options, featureName: 'history-action-nav-entry' });
+
+// Section « Activité récente » du panneau Accès rapide (slot
+// `quick-access-section-slot`, déclarée dans routes.json).
+export const historySection = getSyncLifecycle(HistorySection, {
+  ...options,
+  featureName: 'history-action-quick-access',
+});
