@@ -14,12 +14,16 @@ const PAGES: Array<[string, string, () => Promise<{ default: React.ComponentType
   ['rh/parcours', 'rh/parcours', () => import('./features/parcours/parcours-page.component')],
   ['rh/formations', 'rh/formations', () => import('./features/formations/formations-page.component')],
   ['rh/emplois', 'rh/emplois', () => import('./features/emplois/emplois-page.component')],
-  ['rh/postes/:id', 'rh/postes/position-gestionnaire-rh', () => import('./features/postes/poste-detail-page.component')],
+  [
+    'rh/postes/:id',
+    'rh/postes/position-gestionnaire-rh',
+    () => import('./features/postes/poste-detail-page.component'),
+  ],
   ['rh/recrutement', 'rh/recrutement', () => import('./features/recrutement/recrutement-page.component')],
   ['rh/temps', 'rh/temps', () => import('./features/temps/temps-page.component')],
-  ['rh/temps/planning', 'rh/temps/planning', () => import('./features/temps/planning/planning-tab.component')],
-  ['rh/temps/configuration', 'rh/temps/configuration', () => import('./features/temps/planning/configuration-tab.component')],
-  ['rh/temps/rules', 'rh/temps/rules', () => import('./features/temps/planning/rules-tab.component')],
+  ['rh/temps/planning', 'rh/temps/planning', () => import('./features/temps/planning-page.component')],
+  ['rh/temps/configuration', 'rh/temps/configuration', () => import('./features/temps/configuration-page.component')],
+  ['rh/temps/regles', 'rh/temps/regles', () => import('./features/temps/rules-page.component')],
   ['rh/temps/coverage', 'rh/temps/coverage', () => import('./features/temps/planning/coverage-tab.component')],
   ['rh/temps/counters', 'rh/temps/counters', () => import('./features/temps/planning/counters-tab.component')],
   ['rh', 'rh', () => import('./features/home/home-page.component')],
@@ -27,24 +31,40 @@ const PAGES: Array<[string, string, () => Promise<{ default: React.ComponentType
   ['rh/organisation', 'rh/organisation', () => import('./features/organisation/organisation-page.component')],
   ['rh/personnes', 'rh/personnes', () => import('./features/personnel/personnel-page.component')],
   ['rh/personnes/gestion', 'rh/personnes/gestion', () => import('./features/personnel/person-create-page.component')],
-  ['rh/personnes/:id', `rh/personnes/${DEMO_PERSON_MME_N}`, () => import('./features/personnel/fiche/fiche-page.component')],
+  [
+    'rh/personnes/:id',
+    `rh/personnes/${DEMO_PERSON_MME_N}`,
+    () => import('./features/personnel/fiche/fiche-page.component'),
+  ],
   ['rh/postes', 'rh/postes', () => import('./features/postes/postes-page.component')],
   ['rh/metiers', 'rh/metiers', () => import('./features/metiers/metiers-page.component')],
   ['rh/equipe', 'rh/equipe', () => import('./features/equipe/equipe-page.component')],
   ['rh/performance', 'rh/performance', () => import('./features/performance/performance-page.component')],
   ['rh/rapports', 'rh/rapports', () => import('./features/rapports/rapports-page.component')],
-  ['rh/frais', 'rh/frais', async () => {
-    const Page = (await import('./features/dossiers/records-page.component')).default;
-    return { default: () => <Page domain="frais" /> };
-  }],
-  ['rh/documents', 'rh/documents', async () => {
-    const Page = (await import('./features/dossiers/records-page.component')).default;
-    return { default: () => <Page domain="documents" /> };
-  }],
-  ['rh/relations', 'rh/relations', async () => {
-    const Page = (await import('./features/dossiers/records-page.component')).default;
-    return { default: () => <Page domain="relations" /> };
-  }],
+  [
+    'rh/frais',
+    'rh/frais',
+    async () => {
+      const Page = (await import('./features/dossiers/records-page.component')).default;
+      return { default: () => <Page domain="frais" /> };
+    },
+  ],
+  [
+    'rh/documents',
+    'rh/documents',
+    async () => {
+      const Page = (await import('./features/dossiers/records-page.component')).default;
+      return { default: () => <Page domain="documents" /> };
+    },
+  ],
+  [
+    'rh/relations',
+    'rh/relations',
+    async () => {
+      const Page = (await import('./features/dossiers/records-page.component')).default;
+      return { default: () => <Page domain="relations" /> };
+    },
+  ],
 ];
 
 describe('écrans RH', () => {

@@ -1367,7 +1367,7 @@ export function PersonnelDirectory({ onShowNotification, employees, dimensions, 
                       <motion.div key={emp.id} {...cardAnim(i)}>
                         <EmployeeCard
                           employee={emp}
-                          onSelect={(selected) => openEmployee(selected, false)}
+                          onSelect={(selected) => navigate(`/rh/personnes/${selected.id}`)}
                           onOpenQr={(selected) => openEmployee(selected, true)}
                         />
                       </motion.div>
@@ -1378,7 +1378,7 @@ export function PersonnelDirectory({ onShowNotification, employees, dimensions, 
                 <motion.div key="list" {...viewAnim} className="pb-8 pt-1.5 min-w-0">
                   <EmployeeListView
                     employees={filteredEmployees}
-                    onSelect={(selected) => openEmployee(selected, false)}
+                    onSelect={(selected) => navigate(`/rh/personnes/${selected.id}`)}
                     onOpenQr={(selected) => openEmployee(selected, true)}
                   />
                 </motion.div>

@@ -32,6 +32,9 @@ vi.mock('./fiche-actions.component', () => ({
 vi.mock('./fiche-sphere.component', () => ({
   FicheSphere: () => <div data-testid="sphere" />,
 }));
+vi.mock('./fiche-presence.component', () => ({
+  FichePresence: () => <div data-testid="presence" />,
+}));
 
 const employee: DirectoryEmployee = {
   id: 'p1',

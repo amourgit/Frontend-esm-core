@@ -12,6 +12,7 @@ import { FicheFormations } from './fiche-formations.component';
 import { FicheEquipe } from './fiche-equipe.component';
 import { FicheHero } from './fiche-hero.component';
 import { FichePied } from './fiche-pied.component';
+import { FichePresence } from './fiche-presence.component';
 import { FicheRaccourcis } from './fiche-raccourcis.component';
 import { FicheSoldes } from './fiche-soldes.component';
 import { FicheSphere } from './fiche-sphere.component';
@@ -108,6 +109,7 @@ function ficheRegionsDocument(t: Translate) {
       'rh.fiche.contact': { parent: 'rh.fiche.colonne-gauche', order: 30, ...section(t('rhFicheRegionContact')) },
       'rh.fiche.soldes': { parent: 'rh.fiche.colonne-gauche', order: 40, ...section(t('rhFicheLeaveBalances')) },
       'rh.fiche.equipe': { parent: 'rh.fiche.colonne-gauche', order: 50, ...section(t('rhFicheTeam')) },
+      'rh.fiche.presence': { parent: 'rh.fiche.colonne-gauche', order: 55, ...section(t('rhFicheRegionPresence')) },
       'rh.fiche.sphere': { parent: 'rh.fiche.colonne-gauche', order: 15, ...section(t('rhFicheSphere')) },
       'rh.fiche.activite': { parent: 'rh.fiche.colonne-gauche', order: 60, ...section(t('rhFicheActivity')) },
       'rh.fiche.pied': { parent: 'rh.fiche.colonne-gauche', order: 70, ...section(t('rhFicheRegionFooter')) },
@@ -186,6 +188,7 @@ export function FicheLayout({
     'rh.fiche.contact': <CollaborateurContactInfoCard employee={employee} />,
     'rh.fiche.soldes': <FicheSoldes personId={personId} />,
     'rh.fiche.equipe': <FicheEquipe employee={employee} employees={employees} />,
+    'rh.fiche.presence': <FichePresence employee={employee} />,
     'rh.fiche.sphere': <FicheSphere employees={employees} onSelectEmployee={onSelectEmployee} />,
     'rh.fiche.activite': <FicheActivite conges={records.conges} documents={records.documents} />,
     'rh.fiche.pied': <FichePied />,

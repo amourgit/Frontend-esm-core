@@ -7,15 +7,34 @@ import useSWR, { useSWRConfig } from 'swr';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown, TriangleAlert } from 'lucide-react';
-import { Badge, Button, Input, Section, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, UserAvatars, animationClass } from '@egen/ui-kit';
+import {
+  Badge,
+  Button,
+  Input,
+  Section,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  UserAvatars,
+  animationClass,
+} from '@egen/ui-kit';
 import { NativeSelect, NativeSelectOption } from '@egen/ui-kit/components/ui/native-select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@egen/ui-kit/components/ui/tabs';
-import { datesInMonth, datesInMonthRange, type AttendanceRecord, type AttendanceRequest, type AttendanceRequestKind, type AttendanceStatus, type OvertimePeriod, type OvertimeRequest, } from '../../domain/attendance';
+import {
+  datesInMonth,
+  datesInMonthRange,
+  type AttendanceRecord,
+  type AttendanceRequest,
+  type AttendanceRequestKind,
+  type AttendanceStatus,
+  type OvertimePeriod,
+  type OvertimeRequest,
+} from '../../domain/attendance';
 import type { DateOnly } from '../../domain/dates';
 import { resolveDay } from '../../domain/temps/resolve';
-import PlanningTab from './planning/planning-tab.component';
-import ConfigurationTab from './planning/configuration-tab.component';
-import RulesTab from './planning/rules-tab.component';
 import CoverageTab from './planning/coverage-tab.component';
 import CountersTab from './planning/counters-tab.component';
 import type { Employment, Person } from '../../domain/hr';
@@ -98,8 +117,18 @@ export default function TempsPage() {
   const subject = access.subject();
   const [month, setMonth] = useState(currentMonth());
   const [employmentFilter, setEmploymentFilter] = useState('');
-  const [requestForm, setRequestForm] = useState({ employmentId: '', date: '', kind: 'VALIDATION' as AttendanceRequestKind, note: '' });
-  const [overtimeForm, setOvertimeForm] = useState({ date: '', minutes: '60', period: 'DAY' as OvertimePeriod, reason: '' });
+  const [requestForm, setRequestForm] = useState({
+    employmentId: '',
+    date: '',
+    kind: 'VALIDATION' as AttendanceRequestKind,
+    note: '',
+  });
+  const [overtimeForm, setOvertimeForm] = useState({
+    date: '',
+    minutes: '60',
+    period: 'DAY' as OvertimePeriod,
+    reason: '',
+  });
   const [expandedDates, setExpandedDates] = useState<ReadonlySet<DateOnly>>(() => new Set());
   const [error, setError] = useState<string | null>(null);
   const allowed = access.can('view', 'temps');
@@ -107,10 +136,13 @@ export default function TempsPage() {
   const range = monthRange(month);
   const today = todayString();
 
-  const { data, error: loadError, isLoading } = useSWR<TempsData>(
-    allowed ? ['rh/temps', month, employmentFilter, role] : null,
-    async () => {
-      const [employments, persons, planning, attendances, todayCheckins, attendanceRequests, overtimeRequests] = await Promise.all([
+  const {
+    data,
+    error: loadError,
+    isLoading,
+  } = useSWR<TempsData>(allowed ? ['rh/temps', month, employmentFilter, role] : null, async () => {
+    const [employments, persons, planning, attendances, todayCheckins, attendanceRequests, overtimeRequests] =
+      await Promise.all([
         listAll((page) => ports.repositories.employments.list(page)),
         listAll((page) => ports.repositories.persons.list(page)),
         ports.repositories.time.context(),
@@ -119,29 +151,27 @@ export default function TempsPage() {
           to: range.to,
           employmentId: employmentFilter || undefined,
         }),
-        listAll((page) => ports.repositories.checkins.list({ ...page, from: `${today}T00:00`,
-          to: `${today}T23:59` })),
+        listAll((page) => ports.repositories.checkins.list({ ...page, from: `${today}T00:00`, to: `${today}T23:59` })),
         listAll((page) => ports.repositories.attendanceRequests.list(page)),
         listAll((page) => ports.repositories.overtimeRequests.list(page)),
       ]);
-      return {
-        employments: employments.items,
-        persons: persons.items,
-        dayEndMinutes: Math.max(
-          17 * 60,
-          ...employments.items.map((e) => {
-            const segments = resolveDay(e.id, today, planning).segments;
-            return Math.min(24 * 60 - 1, segments[segments.length - 1]?.end ?? 0);
-          }),
-        ),
-        attendances,
-        attendanceRequests: attendanceRequests.items,
-        overtimeRequests: overtimeRequests.items,
-        todayCheckins: todayCheckins.items,
-        myEmploymentId: subject.employmentId,
-      };
-    },
-  );
+    return {
+      employments: employments.items,
+      persons: persons.items,
+      dayEndMinutes: Math.max(
+        17 * 60,
+        ...employments.items.map((e) => {
+          const segments = resolveDay(e.id, today, planning).segments;
+          return Math.min(24 * 60 - 1, segments[segments.length - 1]?.end ?? 0);
+        }),
+      ),
+      attendances,
+      attendanceRequests: attendanceRequests.items,
+      overtimeRequests: overtimeRequests.items,
+      todayCheckins: todayCheckins.items,
+      myEmploymentId: subject.employmentId,
+    };
+  });
 
   const refresh = () => void mutate((key) => Array.isArray(key) && String(key[0]).startsWith('rh/'));
 
@@ -177,7 +207,9 @@ export default function TempsPage() {
     attendancesByDate.set(record.date, list);
   }
   // Jamais de jour futur : la plus récente est toujours aujourd'hui.
-  const monthDates = datesInMonth(month).reverse().filter((date) => date <= today);
+  const monthDates = datesInMonth(month)
+    .reverse()
+    .filter((date) => date <= today);
 
   /** Personnes présentes du jour, triées par heure de pointage la plus récente. */
   const presentOf = (date: DateOnly) =>
@@ -290,12 +322,36 @@ export default function TempsPage() {
   };
 
   const overtimePeriodLabel = (period: OvertimePeriod) =>
-    period === 'DAY' ? t('rhTempsOvertimePeriodDay') : period === 'NIGHT' ? t('rhTempsOvertimePeriodNight') : t('rhTempsOvertimePeriodWeekend');
+    period === 'DAY'
+      ? t('rhTempsOvertimePeriodDay')
+      : period === 'NIGHT'
+        ? t('rhTempsOvertimePeriodNight')
+        : t('rhTempsOvertimePeriodWeekend');
 
-  if (!allowed) return <RhPage title={t('rhTempsTitle')}><RhForbidden /></RhPage>;
-  if (isLoading) return <RhPage title={t('rhTempsTitle')}><RhLoading /></RhPage>;
-  if (loadError) return <RhPage title={t('rhTempsTitle')}><RhError error={loadError} /></RhPage>;
-  if (!data) return <RhPage title={t('rhTempsTitle')}><RhEmpty title={t('rhCommonEmpty')} /></RhPage>;
+  if (!allowed)
+    return (
+      <RhPage title={t('rhTempsTitle')}>
+        <RhForbidden />
+      </RhPage>
+    );
+  if (isLoading)
+    return (
+      <RhPage title={t('rhTempsTitle')}>
+        <RhLoading />
+      </RhPage>
+    );
+  if (loadError)
+    return (
+      <RhPage title={t('rhTempsTitle')}>
+        <RhError error={loadError} />
+      </RhPage>
+    );
+  if (!data)
+    return (
+      <RhPage title={t('rhTempsTitle')}>
+        <RhEmpty title={t('rhCommonEmpty')} />
+      </RhPage>
+    );
 
   const myCheckins = data.todayCheckins.filter(
     (item) => item.employmentId === (employmentFilter || subject.employmentId),
@@ -306,460 +362,593 @@ export default function TempsPage() {
 
   return (
     <RhPage title={t('rhTempsTitle')}>
-      <Tabs defaultValue="attendance">
-        <TabsList>
+      <Tabs defaultValue="attendance" orientation="vertical">
+        <TabsList stickyOffset={12}>
           <TabsTrigger value="attendance">{t('rhTempsAttendance')}</TabsTrigger>
           <TabsTrigger value="requests">{t('rhTempsRequests')}</TabsTrigger>
-          <TabsTrigger value="planning">{t('rhTimePlanning')}</TabsTrigger>
-          <TabsTrigger value="configuration">{t('rhTimeConfiguration')}</TabsTrigger>
-          <TabsTrigger value="rules">{t('rhTimeRules')}</TabsTrigger>
           <TabsTrigger value="coverage">{t('rhTimeCoverage')}</TabsTrigger>
           <TabsTrigger value="counters">{t('rhTimeCounters')}</TabsTrigger>
         </TabsList>
-        <TabsContent value="attendance" className="space-y-6">
-      <Section
-        title={t('rhTempsPunch')}
-        description={employmentFilter ? employmentLabel(employmentFilter) : undefined}
-        actions={
-          <div className="flex gap-2">
-            <Button type="button" size="sm" disabled={hasOpenEntry} onClick={() => void punch('IN')}>
-              {t('rhTempsCheckIn')}
-            </Button>
-            <Button type="button" size="sm" variant="outline" disabled={!hasOpenEntry} onClick={() => void punch('OUT')}>
-              {t('rhTempsCheckOut')}
-            </Button>
-          </div>
-        }
-      >
-        {error ? <p className="mb-3 text-sm text-destructive">{error}</p> : null}
-        {myCheckins.length === 0 ? (
-          <RhEmpty title={t('rhTempsNoCheckin')} />
-        ) : (
-          <div className="flex flex-wrap gap-2">
-            {myCheckins.map((checkin) => (
-              <Badge key={`${checkin.logType}-${checkin.at}`} variant={checkin.logType === 'IN' ? 'secondary' : 'outline'}>
-                {checkin.logType === 'IN' ? t('rhTempsIn') : t('rhTempsOut')} — {checkin.at.slice(11)}
-              </Badge>
-            ))}
-          </div>
-        )}
-      </Section>
+        <TabsContent value="attendance" className="min-w-0 space-y-6">
+          <Section
+            title={t('rhTempsPunch')}
+            description={employmentFilter ? employmentLabel(employmentFilter) : undefined}
+            actions={
+              <div className="flex gap-2">
+                <Button type="button" size="sm" disabled={hasOpenEntry} onClick={() => void punch('IN')}>
+                  {t('rhTempsCheckIn')}
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={!hasOpenEntry}
+                  onClick={() => void punch('OUT')}
+                >
+                  {t('rhTempsCheckOut')}
+                </Button>
+              </div>
+            }
+          >
+            {error ? <p className="mb-3 text-sm text-destructive">{error}</p> : null}
+            {myCheckins.length === 0 ? (
+              <RhEmpty title={t('rhTempsNoCheckin')} />
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                {myCheckins.map((checkin) => (
+                  <Badge
+                    key={`${checkin.logType}-${checkin.at}`}
+                    variant={checkin.logType === 'IN' ? 'secondary' : 'outline'}
+                  >
+                    {checkin.logType === 'IN' ? t('rhTempsIn') : t('rhTempsOut')} — {checkin.at.slice(11)}
+                  </Badge>
+                ))}
+              </div>
+            )}
+          </Section>
 
-      <Section title={t('rhTempsAttendance')} count={monthDates.length}>
-        <div className="mb-4 flex flex-wrap items-center gap-3">
-          <Input type="month" value={month} onChange={(event) => setMonth(event.target.value)} className="w-44" aria-label={t('rhTempsMonth')} />
-          <NativeSelect value={employmentFilter} onChange={(event) => setEmploymentFilter(event.target.value)} aria-label={t('rhLeaveRequestEmployment')} wrapperClassName="w-72">
-            <NativeSelectOption value="">{t('rhCommonAll')}</NativeSelectOption>
-            {data.employments.map((employment) => (
-              <NativeSelectOption key={employment.id} value={employment.id}>
-                {employmentLabel(employment.id)}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-        </div>
-        {monthDates.length === 0 || data.attendances.length === 0 ? (
-          <RhEmpty title={t('rhCommonEmpty')} />
-        ) : (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('rhTempsDay')}</TableHead>
-                <TableHead>{t('rhTempsPresent')}</TableHead>
-                <TableHead>{t('rhTempsLates')}</TableHead>
-                <TableHead>{t('rhTempsEarlyLeaves')}</TableHead>
-                <TableHead>{t('rhTempsRecentPresent')}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {monthDates.map((date) => {
-                const records = attendancesByDate.get(date) ?? [];
-                const present = presentOf(date);
-                const lateCount = records.filter((record) => record.lateEntry).length;
-                const earlyCount = records.filter((record) => record.earlyExit).length;
-                const expanded = expandedDates.has(date);
-                const openAlert = openDayAlert(date);
-                const isTodayRow = date === today;
-                const rowBg = openAlert
-                  ? `color-mix(in oklab, var(--warning) 14%, ${expanded ? 'color-mix(in oklab, var(--background) 45%, transparent)' : 'transparent'})`
-                  : expanded
-                    ? 'color-mix(in oklab, var(--background) 45%, transparent)'
-                    : undefined;
-                return (
-                  <React.Fragment key={date}>
-                    <TableRow
-                      className={`border-b-0 [&>td]:pb-3 ${present.length > 0 ? 'cursor-pointer' : ''}`}
-                      aria-expanded={present.length > 0 ? expanded : undefined}
-                      onClick={present.length > 0 ? () => toggleDateExpanded(date) : undefined}
-                      onKeyDown={
-                        present.length > 0
-                          ? (event) => {
-                              if (event.key === 'Enter' || event.key === ' ') {
-                                event.preventDefault();
-                                toggleDateExpanded(date);
-                              }
-                            }
-                          : undefined
-                      }
-                      tabIndex={present.length > 0 ? 0 : undefined}
-                      style={rowBg ? { background: rowBg } : undefined}
-                    >
-                      <TableCell className="font-medium">
-                        {formatDate(date)}
-                        {openAlert && closingTimePassed(date) ? (
-                          <TriangleAlert
-                            className="ml-2 inline h-4 w-4 align-[-0.15em] text-warning"
-                            aria-label={t('rhTempsDayNotClosed')}
-                          />
-                        ) : null}
-                        {isTodayRow ? (
-                          <Badge
-                            variant="outline"
-                            className={`ml-2 ${openAlert ? animationClass('soft-pulse') : ''}`}
-                            style={{
-                              background: 'var(--success-subtle)',
-                              color: 'var(--success-subtle-foreground)',
-                              borderColor: 'var(--success-border)',
-                            }}
-                          >
-                            {t('rhTempsTodayBadge')}
-                          </Badge>
-                        ) : null}
-                      </TableCell>
-                      <TableCell>
-                        <span className="font-medium">{present.length}</span>
-                        <span className="text-muted-foreground"> / {records.filter((record) => record.status !== 'REST').length}</span>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant={lateCount > 0 ? 'destructive' : 'outline'}>{lateCount}</Badge>
-                      </TableCell>
-                      <TableCell>
-                        <Badge
-                          variant="outline"
-                          style={
-                            earlyCount > 0
-                              ? {
-                                  background: 'var(--info-subtle)',
-                                  color: 'var(--info-subtle-foreground)',
-                                  borderColor: 'var(--info-border)',
+          <Section title={t('rhTempsAttendance')} count={monthDates.length}>
+            <div className="mb-4 flex flex-wrap items-center gap-3">
+              <Input
+                type="month"
+                value={month}
+                onChange={(event) => setMonth(event.target.value)}
+                className="w-44"
+                aria-label={t('rhTempsMonth')}
+              />
+              <NativeSelect
+                value={employmentFilter}
+                onChange={(event) => setEmploymentFilter(event.target.value)}
+                aria-label={t('rhLeaveRequestEmployment')}
+                wrapperClassName="w-72"
+              >
+                <NativeSelectOption value="">{t('rhCommonAll')}</NativeSelectOption>
+                {data.employments.map((employment) => (
+                  <NativeSelectOption key={employment.id} value={employment.id}>
+                    {employmentLabel(employment.id)}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
+            </div>
+            {monthDates.length === 0 || data.attendances.length === 0 ? (
+              <RhEmpty title={t('rhCommonEmpty')} />
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{t('rhTempsDay')}</TableHead>
+                    <TableHead>{t('rhTempsPresent')}</TableHead>
+                    <TableHead>{t('rhTempsLates')}</TableHead>
+                    <TableHead>{t('rhTempsEarlyLeaves')}</TableHead>
+                    <TableHead>{t('rhTempsRecentPresent')}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {monthDates.map((date) => {
+                    const records = attendancesByDate.get(date) ?? [];
+                    const present = presentOf(date);
+                    const lateCount = records.filter((record) => record.lateEntry).length;
+                    const earlyCount = records.filter((record) => record.earlyExit).length;
+                    const expanded = expandedDates.has(date);
+                    const openAlert = openDayAlert(date);
+                    const isTodayRow = date === today;
+                    const rowBg = openAlert
+                      ? `color-mix(in oklab, var(--warning) 14%, ${expanded ? 'color-mix(in oklab, var(--background) 45%, transparent)' : 'transparent'})`
+                      : expanded
+                        ? 'color-mix(in oklab, var(--background) 45%, transparent)'
+                        : undefined;
+                    return (
+                      <React.Fragment key={date}>
+                        <TableRow
+                          className={`border-b-0 [&>td]:pb-3 ${present.length > 0 ? 'cursor-pointer' : ''}`}
+                          aria-expanded={present.length > 0 ? expanded : undefined}
+                          onClick={present.length > 0 ? () => toggleDateExpanded(date) : undefined}
+                          onKeyDown={
+                            present.length > 0
+                              ? (event) => {
+                                  if (event.key === 'Enter' || event.key === ' ') {
+                                    event.preventDefault();
+                                    toggleDateExpanded(date);
+                                  }
                                 }
                               : undefined
                           }
+                          tabIndex={present.length > 0 ? 0 : undefined}
+                          style={rowBg ? { background: rowBg } : undefined}
                         >
-                          {earlyCount}
-                        </Badge>
-                      </TableCell>
-                      <TableCell onClick={(event) => event.stopPropagation()}>
-                        {present.length > 0 ? (
-                          <span className="inline-flex items-center gap-1.5">
-                            <UserAvatars
-                              users={presentAvatarUsers(date)}
-                              size={32}
-                              tooltipPlacement="bottom"
-                              onUserClick={(user) => {
-                                const personId = employmentOf(String(user.id))?.personId;
-                                if (personId) navigate(`/rh/personnes/${personId}`);
-                              }}
-                            />
-                            <ChevronDown
-                              className={`h-4 w-4 text-muted-foreground transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`}
-                            />
-                          </span>
-                        ) : (
-                          <span className="text-muted-foreground">—</span>
-                        )}
-                      </TableCell>
-                    </TableRow>
-                    <AnimatePresence initial={false}>
-                      {expanded ? (
-                        <TableRow className="border-b-0" key={`detail-${date}`}>
-                          <TableCell
-                            colSpan={5}
-                            className="p-0"
-                            style={{ background: 'color-mix(in oklab, var(--background) 45%, transparent)' }}
-                          >
-                            <motion.div
-                              initial={{ height: 0, opacity: 0 }}
-                              animate={{ height: 'auto', opacity: 1 }}
-                              exit={{ height: 0, opacity: 0 }}
-                              transition={{ duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
-                              className="overflow-hidden"
+                          <TableCell className="font-medium">
+                            {formatDate(date)}
+                            {openAlert && closingTimePassed(date) ? (
+                              <TriangleAlert
+                                className="ml-2 inline h-4 w-4 align-[-0.15em] text-warning"
+                                aria-label={t('rhTempsDayNotClosed')}
+                              />
+                            ) : null}
+                            {isTodayRow ? (
+                              <Badge
+                                variant="outline"
+                                className={`ml-2 ${openAlert ? animationClass('soft-pulse') : ''}`}
+                                style={{
+                                  background: 'var(--success-subtle)',
+                                  color: 'var(--success-subtle-foreground)',
+                                  borderColor: 'var(--success-border)',
+                                }}
+                              >
+                                {t('rhTempsTodayBadge')}
+                              </Badge>
+                            ) : null}
+                          </TableCell>
+                          <TableCell>
+                            <span className="font-medium">{present.length}</span>
+                            <span className="text-muted-foreground">
+                              {' '}
+                              / {records.filter((record) => record.status !== 'REST').length}
+                            </span>
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant={lateCount > 0 ? 'destructive' : 'outline'}>{lateCount}</Badge>
+                          </TableCell>
+                          <TableCell>
+                            <Badge
+                              variant="outline"
+                              style={
+                                earlyCount > 0
+                                  ? {
+                                      background: 'var(--info-subtle)',
+                                      color: 'var(--info-subtle-foreground)',
+                                      borderColor: 'var(--info-border)',
+                                    }
+                                  : undefined
+                              }
                             >
-                              <div className="px-4 pt-1 pb-4">
-                                <span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                                  {t('rhTempsPresentList')}
-                                </span>
-                                <div className="mt-2 flex flex-wrap">
-                                  {present.map((record) => {
-                                    const person = personOf(record.employmentId);
-                                    const personId = employmentOf(record.employmentId)?.personId;
-                                    // Drapeaux par personne : journée non clôturée (destructif)
-                                    // ou sortie anticipée (info) — mutuellement exclusifs.
-                                    const alertTone = !record.outTime
-                                      ? ('destructive' as const)
-                                      : record.earlyExit
-                                        ? ('info' as const)
-                                        : null;
-                                    const avatarRing =
-                                      alertTone === 'destructive'
-                                        ? 'ring-2 ring-destructive'
-                                        : alertTone === 'info'
-                                          ? 'ring-2 ring-info-500'
-                                          : '';
-                                    const cellClass = 'flex items-center gap-2 rounded-md px-3 py-1.5 transition-colors hover:bg-accent/60';
-                                    const cellStyle = alertTone
-                                      ? {
-                                          background: `color-mix(in oklab, var(--${alertTone === 'info' ? 'info' : 'destructive'}) 10%, transparent)`,
-                                        }
-                                      : undefined;
-                                    const name = displayNameOf(record.employmentId);
-                                    const employment = employmentOf(record.employmentId);
-                                    const subjectLabel = employmentLabel(record.employmentId);
-                                    const positionLabel = subjectLabel.includes(' — ')
-                                      ? subjectLabel.split(' — ').slice(1).join(' — ')
-                                      : subjectLabel;
-                                    return (
-                                      <PopoverRoot key={record.employmentId}>
-                                        <PopoverTrigger className={cellClass} style={cellStyle}>
-                                          {person?.photoUrl ? (
-                                            <img
-                                              src={person.photoUrl}
-                                              alt=""
-                                              className={`h-8 w-8 rounded-full object-cover ${avatarRing}`}
-                                            />
-                                          ) : (
-                                            <span className={`flex h-8 w-8 items-center justify-center rounded-full bg-muted text-xs font-semibold text-muted-foreground ${avatarRing}`}>
-                                              {personInitials(name)}
-                                            </span>
-                                          )}
-                                          <span className="flex flex-col">
-                                            <PopoverTriggerLabel className="text-sm font-medium">
-                                              {name}
-                                            </PopoverTriggerLabel>
-                                            <span className="text-xs text-muted-foreground">
-                                              {record.inTime ? record.inTime.slice(11) : '—'}
-                                              {record.status === 'HALF_DAY' ? ` · ${t('rhLeaveRequestHalfDay')}` : ''}
-                                              {alertTone === 'destructive' ? ` · ${t('rhTempsDayNotClosed')}` : ''}
-                                              {alertTone === 'info' ? ` · ${t('rhTempsEarly')}` : ''}
-                                            </span>
-                                          </span>
-                                        </PopoverTrigger>
-                                        <PopoverContent className="w-80">
-                                          <PopoverHeader>
-                                            <PopoverLabel className="font-medium text-foreground">
-                                              {name}
-                                            </PopoverLabel>
-                                          </PopoverHeader>
-                                          <PopoverBody className="space-y-3">
-                                            <div className="flex items-center gap-3">
+                              {earlyCount}
+                            </Badge>
+                          </TableCell>
+                          <TableCell onClick={(event) => event.stopPropagation()}>
+                            {present.length > 0 ? (
+                              <span className="inline-flex items-center gap-1.5">
+                                <UserAvatars
+                                  users={presentAvatarUsers(date)}
+                                  size={32}
+                                  tooltipPlacement="bottom"
+                                  onUserClick={(user) => {
+                                    const personId = employmentOf(String(user.id))?.personId;
+                                    if (personId) navigate(`/rh/personnes/${personId}`);
+                                  }}
+                                />
+                                <ChevronDown
+                                  className={`h-4 w-4 text-muted-foreground transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`}
+                                />
+                              </span>
+                            ) : (
+                              <span className="text-muted-foreground">—</span>
+                            )}
+                          </TableCell>
+                        </TableRow>
+                        <AnimatePresence initial={false}>
+                          {expanded ? (
+                            <TableRow className="border-b-0" key={`detail-${date}`}>
+                              <TableCell
+                                colSpan={5}
+                                className="p-0"
+                                style={{ background: 'color-mix(in oklab, var(--background) 45%, transparent)' }}
+                              >
+                                <motion.div
+                                  initial={{ height: 0, opacity: 0 }}
+                                  animate={{ height: 'auto', opacity: 1 }}
+                                  exit={{ height: 0, opacity: 0 }}
+                                  transition={{ duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
+                                  className="overflow-hidden"
+                                >
+                                  <div className="px-4 pt-1 pb-4">
+                                    <span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                                      {t('rhTempsPresentList')}
+                                    </span>
+                                    <div className="mt-2 flex flex-wrap">
+                                      {present.map((record) => {
+                                        const person = personOf(record.employmentId);
+                                        const personId = employmentOf(record.employmentId)?.personId;
+                                        // Drapeaux par personne : journée non clôturée (destructif)
+                                        // ou sortie anticipée (info) — mutuellement exclusifs.
+                                        const alertTone = !record.outTime
+                                          ? ('destructive' as const)
+                                          : record.earlyExit
+                                            ? ('info' as const)
+                                            : null;
+                                        const avatarRing =
+                                          alertTone === 'destructive'
+                                            ? 'ring-2 ring-destructive'
+                                            : alertTone === 'info'
+                                              ? 'ring-2 ring-info-500'
+                                              : '';
+                                        const cellClass =
+                                          'flex items-center gap-2 rounded-md px-3 py-1.5 transition-colors hover:bg-accent/60';
+                                        const cellStyle = alertTone
+                                          ? {
+                                              background: `color-mix(in oklab, var(--${alertTone === 'info' ? 'info' : 'destructive'}) 10%, transparent)`,
+                                            }
+                                          : undefined;
+                                        const name = displayNameOf(record.employmentId);
+                                        const employment = employmentOf(record.employmentId);
+                                        const subjectLabel = employmentLabel(record.employmentId);
+                                        const positionLabel = subjectLabel.includes(' — ')
+                                          ? subjectLabel.split(' — ').slice(1).join(' — ')
+                                          : subjectLabel;
+                                        return (
+                                          <PopoverRoot key={record.employmentId}>
+                                            <PopoverTrigger className={cellClass} style={cellStyle}>
                                               {person?.photoUrl ? (
                                                 <img
                                                   src={person.photoUrl}
                                                   alt=""
-                                                  className={`h-12 w-12 rounded-full object-cover ${avatarRing}`}
+                                                  className={`h-8 w-8 rounded-full object-cover ${avatarRing}`}
                                                 />
                                               ) : (
-                                                <span className={`flex h-12 w-12 items-center justify-center rounded-full bg-muted text-sm font-semibold text-muted-foreground ${avatarRing}`}>
+                                                <span
+                                                  className={`flex h-8 w-8 items-center justify-center rounded-full bg-muted text-xs font-semibold text-muted-foreground ${avatarRing}`}
+                                                >
                                                   {personInitials(name)}
                                                 </span>
                                               )}
-                                              <div className="min-w-0">
-                                                <div className="truncate text-sm font-medium">{name}</div>
-                                                <div className="truncate text-xs text-muted-foreground">{positionLabel}</div>
-                                              </div>
-                                            </div>
-                                            <dl className="grid grid-cols-[6rem_1fr] gap-x-3 gap-y-1 text-xs">
-                                              {person?.matricule ? (
-                                                <>
-                                                  <dt className="text-muted-foreground">{t('rhFicheStaffId')}</dt>
-                                                  <dd>{person.matricule}</dd>
-                                                </>
-                                              ) : null}
-                                              {person?.email ? (
-                                                <>
-                                                  <dt className="text-muted-foreground">{t('rhCommonEmail')}</dt>
-                                                  <dd className="truncate">{person.email}</dd>
-                                                </>
-                                              ) : null}
-                                              {person?.phone ? (
-                                                <>
-                                                  <dt className="text-muted-foreground">{t('rhPersonnesPhone')}</dt>
-                                                  <dd>{person.phone}</dd>
-                                                </>
-                                              ) : null}
-                                              {employment ? (
-                                                <>
-                                                  <dt className="text-muted-foreground">{t('rhCommonContractType')}</dt>
-                                                  <dd>
-                                                    <ContractTypeName code={employment.contractType} />
-                                                  </dd>
-                                                </>
-                                              ) : null}
-                                              <dt className="text-muted-foreground">{t('rhTempsIn')}</dt>
-                                              <dd>{record.inTime ? record.inTime.slice(11) : '—'}</dd>
-                                              <dt className="text-muted-foreground">{t('rhTempsOut')}</dt>
-                                              <dd>{record.outTime ? record.outTime.slice(11) : '—'}</dd>
-                                            </dl>
-                                            {alertTone ? (
-                                              <p
-                                                className={`text-xs font-medium ${
-                                                  alertTone === 'destructive' ? 'text-destructive' : 'text-info-500'
-                                                }`}
-                                              >
-                                                {alertTone === 'destructive' ? t('rhTempsDayNotClosed') : t('rhTempsEarly')}
-                                              </p>
-                                            ) : null}
-                                          </PopoverBody>
-                                          <PopoverFooter>
-                                            {personId ? (
-                                              <PopoverButton onClick={() => navigate(`/rh/personnes/${personId}`)}>
-                                                {t('rhRosterMemberLink')}
-                                              </PopoverButton>
-                                            ) : (
-                                              <span />
-                                            )}
-                                            <PopoverCloseButton />
-                                          </PopoverFooter>
-                                        </PopoverContent>
-                                      </PopoverRoot>
-                                    );
-                                  })}
-                                </div>
-                              </div>
-                            </motion.div>
-                          </TableCell>
-                        </TableRow>
-                      ) : null}
-                    </AnimatePresence>
-                  </React.Fragment>
-                );
-              })}
-            </TableBody>
-          </Table>
-        )}
-      </Section>
+                                              <span className="flex flex-col">
+                                                <PopoverTriggerLabel className="text-sm font-medium">
+                                                  {name}
+                                                </PopoverTriggerLabel>
+                                                <span className="text-xs text-muted-foreground">
+                                                  {record.inTime ? record.inTime.slice(11) : '—'}
+                                                  {record.status === 'HALF_DAY'
+                                                    ? ` · ${t('rhLeaveRequestHalfDay')}`
+                                                    : ''}
+                                                  {alertTone === 'destructive' ? ` · ${t('rhTempsDayNotClosed')}` : ''}
+                                                  {alertTone === 'info' ? ` · ${t('rhTempsEarly')}` : ''}
+                                                </span>
+                                              </span>
+                                            </PopoverTrigger>
+                                            <PopoverContent className="w-80">
+                                              <PopoverHeader>
+                                                <PopoverLabel className="font-medium text-foreground">
+                                                  {name}
+                                                </PopoverLabel>
+                                              </PopoverHeader>
+                                              <PopoverBody className="space-y-3">
+                                                <div className="flex items-center gap-3">
+                                                  {person?.photoUrl ? (
+                                                    <img
+                                                      src={person.photoUrl}
+                                                      alt=""
+                                                      className={`h-12 w-12 rounded-full object-cover ${avatarRing}`}
+                                                    />
+                                                  ) : (
+                                                    <span
+                                                      className={`flex h-12 w-12 items-center justify-center rounded-full bg-muted text-sm font-semibold text-muted-foreground ${avatarRing}`}
+                                                    >
+                                                      {personInitials(name)}
+                                                    </span>
+                                                  )}
+                                                  <div className="min-w-0">
+                                                    <div className="truncate text-sm font-medium">{name}</div>
+                                                    <div className="truncate text-xs text-muted-foreground">
+                                                      {positionLabel}
+                                                    </div>
+                                                  </div>
+                                                </div>
+                                                <dl className="grid grid-cols-[6rem_1fr] gap-x-3 gap-y-1 text-xs">
+                                                  {person?.matricule ? (
+                                                    <>
+                                                      <dt className="text-muted-foreground">{t('rhFicheStaffId')}</dt>
+                                                      <dd>{person.matricule}</dd>
+                                                    </>
+                                                  ) : null}
+                                                  {person?.email ? (
+                                                    <>
+                                                      <dt className="text-muted-foreground">{t('rhCommonEmail')}</dt>
+                                                      <dd className="truncate">{person.email}</dd>
+                                                    </>
+                                                  ) : null}
+                                                  {person?.phone ? (
+                                                    <>
+                                                      <dt className="text-muted-foreground">{t('rhPersonnesPhone')}</dt>
+                                                      <dd>{person.phone}</dd>
+                                                    </>
+                                                  ) : null}
+                                                  {employment ? (
+                                                    <>
+                                                      <dt className="text-muted-foreground">
+                                                        {t('rhCommonContractType')}
+                                                      </dt>
+                                                      <dd>
+                                                        <ContractTypeName code={employment.contractType} />
+                                                      </dd>
+                                                    </>
+                                                  ) : null}
+                                                  <dt className="text-muted-foreground">{t('rhTempsIn')}</dt>
+                                                  <dd>{record.inTime ? record.inTime.slice(11) : '—'}</dd>
+                                                  <dt className="text-muted-foreground">{t('rhTempsOut')}</dt>
+                                                  <dd>{record.outTime ? record.outTime.slice(11) : '—'}</dd>
+                                                </dl>
+                                                {alertTone ? (
+                                                  <p
+                                                    className={`text-xs font-medium ${
+                                                      alertTone === 'destructive' ? 'text-destructive' : 'text-info-500'
+                                                    }`}
+                                                  >
+                                                    {alertTone === 'destructive'
+                                                      ? t('rhTempsDayNotClosed')
+                                                      : t('rhTempsEarly')}
+                                                  </p>
+                                                ) : null}
+                                              </PopoverBody>
+                                              <PopoverFooter>
+                                                {personId ? (
+                                                  <PopoverButton onClick={() => navigate(`/rh/personnes/${personId}`)}>
+                                                    {t('rhRosterMemberLink')}
+                                                  </PopoverButton>
+                                                ) : (
+                                                  <span />
+                                                )}
+                                                <PopoverCloseButton />
+                                              </PopoverFooter>
+                                            </PopoverContent>
+                                          </PopoverRoot>
+                                        );
+                                      })}
+                                    </div>
+                                  </div>
+                                </motion.div>
+                              </TableCell>
+                            </TableRow>
+                          ) : null}
+                        </AnimatePresence>
+                      </React.Fragment>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            )}
+          </Section>
+        </TabsContent>
+        <TabsContent value="requests" className="min-w-0 space-y-6">
+          <Section
+            title={t('rhTempsRequests')}
+            count={data.attendanceRequests.length}
+            actions={
+              <div className="flex flex-wrap items-end gap-2">
+                <NativeSelect
+                  value={requestForm.kind}
+                  onChange={(e) => setRequestForm({ ...requestForm, kind: e.target.value as AttendanceRequestKind })}
+                  aria-label={t('rhTempsRequestKind')}
+                  wrapperClassName="w-40"
+                >
+                  <NativeSelectOption value="VALIDATION">{t('rhTempsKindValidation')}</NativeSelectOption>
+                  <NativeSelectOption value="CORRECTION">{t('rhTempsKindCorrection')}</NativeSelectOption>
+                </NativeSelect>
+                <Input
+                  type="date"
+                  value={requestForm.date}
+                  onChange={(e) => setRequestForm({ ...requestForm, date: e.target.value })}
+                  aria-label={t('rhCommonStartDate')}
+                  className="w-40"
+                />
+                <Input
+                  placeholder={t('rhTempsRequestNote')}
+                  value={requestForm.note}
+                  onChange={(e) => setRequestForm({ ...requestForm, note: e.target.value })}
+                  className="w-56"
+                />
+                <Button type="button" size="sm" onClick={() => void submitRequest()}>
+                  {t('rhTempsRequestSubmit')}
+                </Button>
+              </div>
+            }
+          >
+            {data.attendanceRequests.length === 0 ? (
+              <RhEmpty title={t('rhCommonEmpty')} />
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{t('rhLeaveRequestEmployment')}</TableHead>
+                    <TableHead>{t('rhCommonStartDate')}</TableHead>
+                    <TableHead>{t('rhTempsRequestKind')}</TableHead>
+                    <TableHead>{t('rhTempsRequestNote')}</TableHead>
+                    <TableHead>{t('rhCommonStatus')}</TableHead>
+                    <TableHead>{t('rhCommonActions')}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {data.attendanceRequests.map((request) => (
+                    <TableRow key={request.id}>
+                      <TableCell className="font-medium">
+                        {employmentLabel(request.employmentId)}
+                        <StepHint request={request} />
+                      </TableCell>
+                      <TableCell>{formatDate(request.date)}</TableCell>
+                      <TableCell>
+                        <Badge variant="outline">{request.kind}</Badge>
+                      </TableCell>
+                      <TableCell>{request.note ?? '—'}</TableCell>
+                      <TableCell>
+                        <Badge
+                          variant={
+                            request.status === 'APPROVED'
+                              ? 'secondary'
+                              : request.status === 'REJECTED'
+                                ? 'destructive'
+                                : 'outline'
+                          }
+                        >
+                          <StatusName code={request.status} />
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        {request.status === 'PENDING' ? (
+                          <div className="flex gap-2">
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              onClick={() => void decideRequest(request, 'approve')}
+                            >
+                              {t('rhValidationsApprove')}
+                            </Button>
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => void decideRequest(request, 'reject')}
+                            >
+                              {t('rhValidationsReject')}
+                            </Button>
+                          </div>
+                        ) : null}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )}
+          </Section>
 
+          <Section
+            title={t('rhTempsOvertime')}
+            count={data.overtimeRequests.length}
+            actions={
+              <div className="flex flex-wrap items-end gap-2">
+                <Input
+                  type="date"
+                  value={overtimeForm.date}
+                  onChange={(e) => setOvertimeForm({ ...overtimeForm, date: e.target.value })}
+                  aria-label={t('rhCommonStartDate')}
+                  className="w-40"
+                />
+                <Input
+                  type="number"
+                  min="1"
+                  value={overtimeForm.minutes}
+                  onChange={(e) => setOvertimeForm({ ...overtimeForm, minutes: e.target.value })}
+                  aria-label={t('rhTempsOvertimeMinutes')}
+                  className="w-32"
+                />
+                <NativeSelect
+                  value={overtimeForm.period}
+                  onChange={(e) => setOvertimeForm({ ...overtimeForm, period: e.target.value as OvertimePeriod })}
+                  aria-label={t('rhTempsOvertimePeriod')}
+                  wrapperClassName="w-44"
+                >
+                  <NativeSelectOption value="DAY">{t('rhTempsOvertimePeriodDay')}</NativeSelectOption>
+                  <NativeSelectOption value="NIGHT">{t('rhTempsOvertimePeriodNight')}</NativeSelectOption>
+                  <NativeSelectOption value="WEEKEND">{t('rhTempsOvertimePeriodWeekend')}</NativeSelectOption>
+                </NativeSelect>
+                <Input
+                  placeholder={t('rhTempsOvertimeReason')}
+                  value={overtimeForm.reason}
+                  onChange={(e) => setOvertimeForm({ ...overtimeForm, reason: e.target.value })}
+                  className="w-56"
+                />
+                <Button type="button" size="sm" onClick={() => void submitOvertime()}>
+                  {t('rhTempsOvertimeSubmit')}
+                </Button>
+              </div>
+            }
+          >
+            {data.overtimeRequests.length === 0 ? (
+              <RhEmpty title={t('rhCommonEmpty')} />
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{t('rhLeaveRequestEmployment')}</TableHead>
+                    <TableHead>{t('rhCommonStartDate')}</TableHead>
+                    <TableHead>{t('rhTempsOvertimeDuration')}</TableHead>
+                    <TableHead>{t('rhTempsOvertimePeriod')}</TableHead>
+                    <TableHead>{t('rhTempsOvertimeRate')}</TableHead>
+                    <TableHead>{t('rhTempsOvertimeReason')}</TableHead>
+                    <TableHead>{t('rhCommonStatus')}</TableHead>
+                    <TableHead>{t('rhCommonActions')}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {data.overtimeRequests.map((request) => (
+                    <TableRow key={request.id}>
+                      <TableCell className="font-medium">
+                        {employmentLabel(request.employmentId)}
+                        <StepHint request={request} />
+                      </TableCell>
+                      <TableCell>{formatDate(request.date)}</TableCell>
+                      <TableCell>
+                        {Math.floor(request.minutes / 60)}h{String(request.minutes % 60).padStart(2, '0')}
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="outline">{overtimePeriodLabel(request.period)}</Badge>
+                      </TableCell>
+                      <TableCell>+{Math.round(request.rate * 100)} %</TableCell>
+                      <TableCell>{request.reason ?? '—'}</TableCell>
+                      <TableCell>
+                        <Badge
+                          variant={
+                            request.status === 'APPROVED'
+                              ? 'secondary'
+                              : request.status === 'REJECTED'
+                                ? 'destructive'
+                                : 'outline'
+                          }
+                        >
+                          <StatusName code={request.status} />
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        {request.status === 'PENDING' ? (
+                          <div className="flex gap-2">
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              onClick={() => void decideOvertime(request, 'approve')}
+                            >
+                              {t('rhValidationsApprove')}
+                            </Button>
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => void decideOvertime(request, 'reject')}
+                            >
+                              {t('rhValidationsReject')}
+                            </Button>
+                          </div>
+                        ) : null}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )}
+          </Section>
         </TabsContent>
-        <TabsContent value="requests" className="space-y-6">
-      <Section
-        title={t('rhTempsRequests')}
-        count={data.attendanceRequests.length}
-        actions={
-          <div className="flex flex-wrap items-end gap-2">
-            <NativeSelect value={requestForm.kind} onChange={(e) => setRequestForm({ ...requestForm, kind: e.target.value as AttendanceRequestKind })} aria-label={t('rhTempsRequestKind')} wrapperClassName="w-40">
-              <NativeSelectOption value="VALIDATION">{t('rhTempsKindValidation')}</NativeSelectOption>
-              <NativeSelectOption value="CORRECTION">{t('rhTempsKindCorrection')}</NativeSelectOption>
-            </NativeSelect>
-            <Input type="date" value={requestForm.date} onChange={(e) => setRequestForm({ ...requestForm, date: e.target.value })} aria-label={t('rhCommonStartDate')} className="w-40" />
-            <Input placeholder={t('rhTempsRequestNote')} value={requestForm.note} onChange={(e) => setRequestForm({ ...requestForm, note: e.target.value })} className="w-56" />
-            <Button type="button" size="sm" onClick={() => void submitRequest()}>{t('rhTempsRequestSubmit')}</Button>
-          </div>
-        }
-      >
-        {data.attendanceRequests.length === 0 ? <RhEmpty title={t('rhCommonEmpty')} /> : (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('rhLeaveRequestEmployment')}</TableHead>
-                <TableHead>{t('rhCommonStartDate')}</TableHead>
-                <TableHead>{t('rhTempsRequestKind')}</TableHead>
-                <TableHead>{t('rhTempsRequestNote')}</TableHead>
-                <TableHead>{t('rhCommonStatus')}</TableHead>
-                <TableHead>{t('rhCommonActions')}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {data.attendanceRequests.map((request) => (
-                <TableRow key={request.id}>
-                  <TableCell className="font-medium">{employmentLabel(request.employmentId)}<StepHint request={request} /></TableCell>
-                  <TableCell>{formatDate(request.date)}</TableCell>
-                  <TableCell><Badge variant="outline">{request.kind}</Badge></TableCell>
-                  <TableCell>{request.note ?? '—'}</TableCell>
-                  <TableCell><Badge variant={request.status === 'APPROVED' ? 'secondary' : request.status === 'REJECTED' ? 'destructive' : 'outline'}><StatusName code={request.status} /></Badge></TableCell>
-                  <TableCell>
-                    {request.status === 'PENDING' ? (
-                      <div className="flex gap-2">
-                        <Button type="button" size="sm" variant="outline" onClick={() => void decideRequest(request, 'approve')}>{t('rhValidationsApprove')}</Button>
-                        <Button type="button" size="sm" variant="ghost" onClick={() => void decideRequest(request, 'reject')}>{t('rhValidationsReject')}</Button>
-                      </div>
-                    ) : null}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        )}
-      </Section>
-
-      <Section
-        title={t('rhTempsOvertime')}
-        count={data.overtimeRequests.length}
-        actions={
-          <div className="flex flex-wrap items-end gap-2">
-            <Input type="date" value={overtimeForm.date} onChange={(e) => setOvertimeForm({ ...overtimeForm, date: e.target.value })} aria-label={t('rhCommonStartDate')} className="w-40" />
-            <Input type="number" min="1" value={overtimeForm.minutes} onChange={(e) => setOvertimeForm({ ...overtimeForm, minutes: e.target.value })} aria-label={t('rhTempsOvertimeMinutes')} className="w-32" />
-            <NativeSelect value={overtimeForm.period} onChange={(e) => setOvertimeForm({ ...overtimeForm, period: e.target.value as OvertimePeriod })} aria-label={t('rhTempsOvertimePeriod')} wrapperClassName="w-44">
-              <NativeSelectOption value="DAY">{t('rhTempsOvertimePeriodDay')}</NativeSelectOption>
-              <NativeSelectOption value="NIGHT">{t('rhTempsOvertimePeriodNight')}</NativeSelectOption>
-              <NativeSelectOption value="WEEKEND">{t('rhTempsOvertimePeriodWeekend')}</NativeSelectOption>
-            </NativeSelect>
-            <Input placeholder={t('rhTempsOvertimeReason')} value={overtimeForm.reason} onChange={(e) => setOvertimeForm({ ...overtimeForm, reason: e.target.value })} className="w-56" />
-            <Button type="button" size="sm" onClick={() => void submitOvertime()}>{t('rhTempsOvertimeSubmit')}</Button>
-          </div>
-        }
-      >
-        {data.overtimeRequests.length === 0 ? <RhEmpty title={t('rhCommonEmpty')} /> : (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('rhLeaveRequestEmployment')}</TableHead>
-                <TableHead>{t('rhCommonStartDate')}</TableHead>
-                <TableHead>{t('rhTempsOvertimeDuration')}</TableHead>
-                <TableHead>{t('rhTempsOvertimePeriod')}</TableHead>
-                <TableHead>{t('rhTempsOvertimeRate')}</TableHead>
-                <TableHead>{t('rhTempsOvertimeReason')}</TableHead>
-                <TableHead>{t('rhCommonStatus')}</TableHead>
-                <TableHead>{t('rhCommonActions')}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {data.overtimeRequests.map((request) => (
-                <TableRow key={request.id}>
-                  <TableCell className="font-medium">{employmentLabel(request.employmentId)}<StepHint request={request} /></TableCell>
-                  <TableCell>{formatDate(request.date)}</TableCell>
-                  <TableCell>{Math.floor(request.minutes / 60)}h{String(request.minutes % 60).padStart(2, '0')}</TableCell>
-                  <TableCell><Badge variant="outline">{overtimePeriodLabel(request.period)}</Badge></TableCell>
-                  <TableCell>+{Math.round(request.rate * 100)} %</TableCell>
-                  <TableCell>{request.reason ?? '—'}</TableCell>
-                  <TableCell><Badge variant={request.status === 'APPROVED' ? 'secondary' : request.status === 'REJECTED' ? 'destructive' : 'outline'}><StatusName code={request.status} /></Badge></TableCell>
-                  <TableCell>
-                    {request.status === 'PENDING' ? (
-                      <div className="flex gap-2">
-                        <Button type="button" size="sm" variant="outline" onClick={() => void decideOvertime(request, 'approve')}>{t('rhValidationsApprove')}</Button>
-                        <Button type="button" size="sm" variant="ghost" onClick={() => void decideOvertime(request, 'reject')}>{t('rhValidationsReject')}</Button>
-                      </div>
-                    ) : null}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        )}
-      </Section>
-
-        </TabsContent>
-        <TabsContent value="planning" className="space-y-6">
-          <PlanningTab />
-        </TabsContent>
-        <TabsContent value="configuration" className="space-y-6">
-          <ConfigurationTab />
-        </TabsContent>
-        <TabsContent value="rules" className="space-y-6">
-          <RulesTab />
-        </TabsContent>
-        <TabsContent value="coverage" className="space-y-6">
+        <TabsContent value="coverage" className="min-w-0 space-y-6">
           <CoverageTab />
         </TabsContent>
-        <TabsContent value="counters" className="space-y-6">
+        <TabsContent value="counters" className="min-w-0 space-y-6">
           <CountersTab />
         </TabsContent>
       </Tabs>

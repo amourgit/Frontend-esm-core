@@ -15,17 +15,17 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1px;
-  border: 1px solid var(--resource-card-line, #ffffff54);
+  border: 1px solid var(--resource-card-line, var(--border, #ffffff54));
   border-radius: 8px;
   overflow: hidden;
-  background: var(--resource-card-surface, #20003a);
+  background: var(--resource-card-surface, transparent);
 }
 
 .grid > * {
   min-width: 0;
-  border-right: 1px solid var(--resource-card-line, #ffffff54);
+  border-right: 1px solid var(--resource-card-line, var(--border, #ffffff54));
   /* Filet entre les rangées : la grille d'origine n'en avait qu'une. */
-  box-shadow: 0 1px 0 var(--resource-card-line, #ffffff54);
+  box-shadow: 0 1px 0 var(--resource-card-line, var(--border, #ffffff54));
 }
 
 .card {
@@ -34,8 +34,8 @@
   width: 100%;
   aspect-ratio: 24 / 31;
   overflow: hidden;
-  background: var(--resource-card-surface, #20003a);
-  color: var(--resource-card-foreground, #fff);
+  background: var(--resource-card-surface, transparent);
+  color: var(--resource-card-foreground, var(--foreground, #fff));
   font-family: var(--resource-card-font, Aeonik, var(--font-sans, sans-serif));
   -webkit-font-smoothing: antialiased;
 }
@@ -56,7 +56,7 @@
   width: 100%;
   height: auto;
   border-radius: 8px;
-  border: 1px solid var(--resource-card-line, #ffffff54);
+  border: 1px solid var(--resource-card-line, var(--border, #ffffff54));
   object-fit: contain;
   object-position: left top;
 }
@@ -150,7 +150,7 @@
   font-size: 16px;
   line-height: 22px;
   letter-spacing: 0.2px;
-  color: var(--resource-card-muted, #e5e5e5);
+  color: var(--resource-card-muted, var(--muted-foreground, #e5e5e5));
   margin: 0;
   display: -webkit-box;
   -webkit-line-clamp: 6;
@@ -269,7 +269,7 @@
   }
 
   .grid > * {
-    border: 1px solid var(--resource-card-line, #ffffff4d);
+    border: 1px solid var(--resource-card-line, var(--border, #ffffff4d));
     border-radius: 8px;
     overflow: hidden;
     box-shadow: none;

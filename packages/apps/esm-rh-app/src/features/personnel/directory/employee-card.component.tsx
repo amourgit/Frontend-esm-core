@@ -4,7 +4,7 @@ import { ExternalLink, Mail, MapPin, Phone, QrCode } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { ResourceCard } from '@egen/ui-kit/components/layout/resource-card';
 import { playXboxSound } from '@egen/ui-kit/internal';
-import { type DirectoryEmployee, getEmployeeUuid } from '../data/directory-data';
+import { type DirectoryEmployee } from '../data/directory-data';
 import { ServiceStatusIcon } from '../service-status-icon.component';
 
 interface EmployeeCardProps {
@@ -103,7 +103,7 @@ export const EmployeeCard: React.FC<EmployeeCardProps> = ({ employee, onSelect, 
             type="button"
             className={ACTION}
             title="Ouvrir la page détaillée du collaborateur"
-            onClick={run(() => navigate(`/annuaire/${getEmployeeUuid(employee)}/details`))}
+            onClick={run(() => navigate(`/rh/personnes/${employee.id}`))}
           >
             <ExternalLink className="h-3.5 w-3.5" />
           </button>

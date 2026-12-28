@@ -404,7 +404,7 @@ Suite au bilan de conformité complet, les écarts corrigeables côté frontend 
 
 ## Gestion du temps (`TEMPS.md`)
 
-- Remplace les « types d'horaire » et « affectations d'horaire » par le moteur `domain/temps` ; page Temps : Planning, Configuration, Règles, Couverture, Compteurs.
+- Remplace les « types d'horaire » et « affectations d'horaire » par le moteur `domain/temps` ; page Temps : pointages, demandes, Couverture, Compteurs. Planning déplacé en page propre sous le sous-groupe « Calendrier » (`/rh/temps/planning`) ; Configuration et Règles déplacées en pages propres sous « Paramétrage » (`/rh/temps/configuration`, `/rh/temps/regles`).
 - Données de démonstration reconstruites (état local `v6`) : fériés 2025 à 2027, plus de « Dimanche » déclaré férié, rotation continue à quatre équipes.
 - Corrigé : un pointage de sortie après minuit se rattache à la veille.
 - Non testé : rendu navigateur, mobile, lecteur d'écran. Reste à faire : voir `TEMPS.md`.
