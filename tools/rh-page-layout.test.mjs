@@ -8,9 +8,13 @@ import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('../packages/apps/esm-rh-app/src/features/', import.meta.url));
 
 /** Une page migrée s'ajoute ici et n'en sort plus. */
-const MIGRATED = ['personnel/directory/personnel-directory.component.tsx', 'personnel/fiche/fiche-layout.component.tsx'];
+const MIGRATED = [
+  'personnel/directory/personnel-directory.component.tsx',
+  'personnel/fiche/fiche-layout.component.tsx',
+  'evenements-presence/evenements-presence-page.component.tsx',
+];
 /** Dette connue : cette liste ne doit que raccourcir. */
-const OWN_STRUCTURE = ['evenements-presence/evenements-layout.component.tsx'];
+const OWN_STRUCTURE = [];
 /** Signes qu'une page construit sa propre structure de régions ou mesure elle-même ses hauteurs. */
 const OWN = /getRegionSystem|regionStyle\(|useFillHeight|100vh|data-egen-fill/;
 

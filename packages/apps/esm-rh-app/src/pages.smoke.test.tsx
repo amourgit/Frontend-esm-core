@@ -22,6 +22,11 @@ const PAGES: Array<[string, string, () => Promise<{ default: React.ComponentType
   ],
   ['rh/recrutement', 'rh/recrutement', () => import('./features/recrutement/recrutement-page.component')],
   ['rh/temps', 'rh/temps', () => import('./features/temps/temps-page.component')],
+  [
+    'rh/evenements-presence',
+    'rh/evenements-presence',
+    () => import('./features/evenements-presence/evenements-presence-page.component'),
+  ],
   ['rh/temps/planning', 'rh/temps/planning', () => import('./features/temps/planning/planning-tab.component')],
   [
     'rh/temps/configuration',
