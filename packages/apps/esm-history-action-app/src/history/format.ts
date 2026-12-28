@@ -26,6 +26,12 @@ const dayFormat = new Intl.DateTimeFormat('fr-FR', {
   year: 'numeric',
 });
 
+const dayShortFormat = new Intl.DateTimeFormat('fr-FR', {
+  day: '2-digit',
+  month: 'short',
+  year: 'numeric',
+});
+
 /** « 14 janv. 2025, 09:12:04 » — horodatage complet. */
 export function formatDateTime(iso: string): string {
   return dateTimeFormat.format(new Date(iso));
@@ -39,6 +45,11 @@ export function formatTime(iso: string): string {
 /** « mardi 14 janvier 2025 » — séparateur de jour dans la timeline. */
 export function formatDay(iso: string): string {
   return dayFormat.format(new Date(iso));
+}
+
+/** « 14 janv. 2025 » — titre court d'une étape de la timeline. */
+export function formatDayShort(iso: string): string {
+  return dayShortFormat.format(new Date(iso));
 }
 
 /** Regroupe les actions par jour calendaire local (`YYYY-MM-DD`). */

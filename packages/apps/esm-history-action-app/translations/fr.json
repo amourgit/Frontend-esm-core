@@ -53,5 +53,10 @@
   "widgetShowMore": "Afficher plus",
   "widgetShowLess": "Réduire",
   "widgetEmpty": "Aucune action récente",
-  "widgetBack": "Retour à la liste"
+  "widgetBack": "Retour à la liste",
+  "historyDayActions": "Actions",
+  "historyDayErrors": "Erreurs",
+  "historyDayApps": "Applications",
+  "historyDayFirst": "Première",
+  "historyDayLast": "Dernière"
 }

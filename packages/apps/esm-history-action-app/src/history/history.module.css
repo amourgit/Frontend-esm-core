@@ -1,46 +1,17 @@
 /* ==========================================================================
-   Timeline de l'historique des actions
+   Historique des actions — cartes dépliables dans la timeline à étapes
+   (composant `timeline.component.tsx`, même présentation que la page
+   « Événements de présence » : titre de jour sticky + ligne de progression).
    ========================================================================== */
 
-.timeline {
-  position: relative;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
+/* --- Heure dans l'en-tête de carte --------------------------------------- */
 
-/* La ligne verticale passe par le centre des nœuds. */
-.timeline::before {
-  content: '';
-  position: absolute;
-  top: 8px;
-  bottom: 8px;
-  left: calc(var(--tl-time-w, 76px) + var(--tl-gap, 14px) + var(--tl-node, 34px) / 2);
-  width: 2px;
-  border-radius: 999px;
-  background: linear-gradient(to bottom, var(--primary), color-mix(in oklab, var(--primary) 35%, transparent));
-  opacity: 0.35;
-}
-
-.timeline-item {
-  position: relative;
-  display: grid;
-  grid-template-columns: var(--tl-time-w, 76px) var(--tl-node, 34px) minmax(0, 1fr);
-  column-gap: var(--tl-gap, 14px);
-  padding-bottom: 1.25rem;
-}
-
-.timeline-item:last-child {
-  padding-bottom: 0;
-}
-
-/* --- Colonne heure ------------------------------------------------------- */
-
-.time-col {
+.card-time {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  padding-top: 0.8rem;
+  flex-shrink: 0;
+  padding-top: 0.15rem;
   text-align: right;
   user-select: none;
 }
@@ -56,34 +27,6 @@
   font-size: 0.68rem;
   color: var(--muted-foreground);
   white-space: nowrap;
-}
-
-/* --- Nœud catégorie ------------------------------------------------------ */
-
-.node {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--tl-node, 34px);
-  height: var(--tl-node, 34px);
-  margin-top: 0.7rem;
-  border-radius: 999px;
-  border: 2px solid var(--card);
-  background: var(--primary);
-  color: var(--primary-foreground);
-  box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 18%, transparent);
-}
-
-.node-error,
-.node-denied {
-  background: var(--destructive);
-  box-shadow: 0 0 0 3px color-mix(in oklab, var(--destructive) 18%, transparent);
-}
-
-.node-pending {
-  background: var(--muted-foreground);
 }
 
 /* --- Carte ---------------------------------------------------------------- */
@@ -118,12 +61,12 @@
 .card-head {
   display: flex;
   align-items: flex-start;
-  justify-content: space-between;
   gap: 0.75rem;
 }
 
 .card-title {
   display: flex;
+  flex: 1;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0.5rem;
@@ -159,6 +102,7 @@
   align-items: center;
   gap: 0.5rem;
   flex-shrink: 0;
+  padding-top: 0.15rem;
 }
 
 .duration {
@@ -289,35 +233,6 @@
   overflow-wrap: anywhere;
 }
 
-/* --- Séparateur de jour ----------------------------------------------------- */
-
-.day-separator {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin: 1.75rem 0 1rem;
-}
-
-.day-separator:first-child {
-  margin-top: 0;
-}
-
-.day-separator::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--border);
-}
-
-.day-label {
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: capitalize;
-  color: var(--muted-foreground);
-  white-space: nowrap;
-}
-
 /* --- État vide --------------------------------------------------------------- */
 
 .empty {
@@ -330,15 +245,18 @@
 /* --- Responsive --------------------------------------------------------------- */
 
 @media (max-width: 640px) {
-  .timeline-item {
-    grid-template-columns: var(--tl-node, 34px) minmax(0, 1fr);
+  .card-head {
+    flex-wrap: wrap;
   }
 
-  .time-col {
-    display: none;
+  .card-time {
+    order: 3;
+    width: 100%;
+    align-items: flex-start;
+    padding-top: 0;
   }
 
-  .timeline::before {
-    left: calc(var(--tl-node, 34px) / 2);
+  .card-badges {
+    margin-left: auto;
   }
 }
