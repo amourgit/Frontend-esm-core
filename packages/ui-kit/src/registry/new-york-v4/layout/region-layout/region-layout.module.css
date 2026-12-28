@@ -1,9 +1,22 @@
 .layout {
+  position: relative;
+  isolation: isolate;
   width: 100%;
   min-width: 0;
 }
 
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  pointer-events: none;
+}
+
 /* Une zone vide ne prend pas de place, sauf en édition où elle doit rester une cible de dépôt. */
-.layout > [data-region-id] > [data-region-id]:empty:not([data-region-empty]) {
+.layout [data-region-id]:empty:not([data-region-empty]) {
   display: none !important;
 }

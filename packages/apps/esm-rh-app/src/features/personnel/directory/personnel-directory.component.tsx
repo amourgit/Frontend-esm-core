@@ -48,6 +48,8 @@ import {
   playXboxSound,
   useFilterSchema,
   createFilterPredicate,
+  ThreeColumnsLayout,
+  VIEWPORT_HEIGHT,
   type Filter,
   type FilterSchema,
 } from '@egen/ui-kit/internal';
@@ -465,86 +467,6 @@ function getDirectoryEmployeeFieldValue(employee: DirectoryEmployee, fieldId: st
 }
 
 // ─────────────────────────────────────────────────────────────
-// Hauteur explicite pour les zones scrollables
-//
-// Le scroll interne exige une hauteur bornée sur toute la chaîne des parents
-// (TabbedViewLayout → TabsContent → ...). Si un maillon n'a pas de hauteur
-// définie, la zone s'agrandit avec son contenu, ne déborde jamais, et le
-// parent qui rogne (overflow-hidden) coupe la liste sans permettre de scroller.
-//
-// Ce hook mesure l'espace réellement visible sous l'élément (en tenant compte
-// de tous les ancêtres qui rognent) et lui applique une hauteur en pixels.
-// Il se recalcule au redimensionnement de la fenêtre et quand on l'appelle.
-// ─────────────────────────────────────────────────────────────
-
-function useFillHeight<T extends HTMLElement>() {
-  const nodeRef = useRef<T | null>(null);
-  const rafRef = useRef<number>(0);
-
-  const measure = useCallback(() => {
-    const node = nodeRef.current;
-    if (!node || !node.isConnected) return;
-
-    // 1) Hauteur volontairement exagérée : les ancêtres qui rognent vraiment
-    //    le contenu deviennent détectables (scrollHeight > clientHeight).
-    node.style.flex = '0 0 auto';
-    node.style.height = `${window.innerHeight * 2}px`;
-
-    // 2) Limite basse visible = la plus proche entre le bas du viewport
-    //    et le bas de chaque ancêtre qui rogne (padding et bordure déduits).
-    let limit = window.innerHeight;
-    let parent = node.parentElement;
-    while (parent && parent !== document.documentElement) {
-      const cs = window.getComputedStyle(parent);
-      if (cs.overflowY !== 'visible' && parent.scrollHeight > parent.clientHeight + 1) {
-        const bottom =
-          parent.getBoundingClientRect().bottom -
-          (parseFloat(cs.borderBottomWidth) || 0) -
-          (parseFloat(cs.paddingBottom) || 0);
-        limit = Math.min(limit, bottom);
-      }
-      parent = parent.parentElement;
-    }
-
-    // 3) Hauteur finale = espace restant entre le haut de l'élément et cette limite.
-    const top = node.getBoundingClientRect().top;
-    node.style.height = `${Math.max(120, Math.floor(limit - top))}px`;
-  }, []);
-
-  const schedule = useCallback(() => {
-    window.cancelAnimationFrame(rafRef.current);
-    rafRef.current = window.requestAnimationFrame(measure);
-  }, [measure]);
-
-  // Ref à placer sur l'élément : mesure au montage puis après les animations d'entrée
-  const ref = useCallback(
-    (node: T | null) => {
-      nodeRef.current = node;
-      if (!node) return;
-      schedule();
-      window.setTimeout(measure, 150);
-      window.setTimeout(measure, 500);
-    },
-    [measure, schedule],
-  );
-
-  useEffect(() => {
-    window.addEventListener('resize', schedule);
-    window.addEventListener('orientationchange', schedule);
-    const viewport = window.visualViewport;
-    viewport?.addEventListener('resize', schedule);
-    return () => {
-      window.removeEventListener('resize', schedule);
-      window.removeEventListener('orientationchange', schedule);
-      viewport?.removeEventListener('resize', schedule);
-      window.cancelAnimationFrame(rafRef.current);
-    };
-  }, [schedule]);
-
-  return { ref, remeasure: schedule };
-}
-
-// ─────────────────────────────────────────────────────────────
 // Pilule de dimension (indicateur actif animé)
 // ─────────────────────────────────────────────────────────────
 
@@ -685,29 +607,13 @@ export function PersonnelDirectory({ onShowNotification, employees, dimensions, 
   const [printRequest, setPrintRequest] = useState<number>(0);
 
   // Conteneur scrollable indépendant de la grille / liste
-  const scrollRef = useRef<HTMLDivElement>(null);
-
-  // Hauteurs explicites des zones scrollables (voir useFillHeight)
-  const dirFill = useFillHeight<HTMLDivElement>();
-  const orgFill = useFillHeight<HTMLDivElement>();
-  const aboutFill = useFillHeight<HTMLDivElement>();
-
-  // Quand l'en-tête change de taille (filtres ajoutés, ligne qui passe à la ligne,
-  // bouton Filtres mobile...), la zone scrollable est recalculée.
-  const headerObserver = useRef<ResizeObserver | null>(null);
-  const { remeasure: remeasureDirectory } = dirFill;
-  const setHeaderRef = useCallback(
-    (node: HTMLDivElement | null) => {
-      headerObserver.current?.disconnect();
-      headerObserver.current = null;
-      if (node && typeof ResizeObserver !== 'undefined') {
-        const observer = new ResizeObserver(() => remeasureDirectory());
-        observer.observe(node);
-        headerObserver.current = observer;
-      }
-    },
-    [remeasureDirectory],
-  );
+  const listRef = useRef<HTMLDivElement>(null);
+  /** Le défilement appartient à la colonne principale de la mise en page. */
+  const scrollListToTop = useCallback(() => {
+    listRef.current
+      ?.closest('[data-region-id="rh.annuaire.principale"]')
+      ?.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+  }, [reduceMotion]);
 
   // Index de recherche (recalculé uniquement si les données changent)
   const index = useMemo(
@@ -926,7 +832,7 @@ export function PersonnelDirectory({ onShowNotification, employees, dimensions, 
 
   // Retour en haut de la liste dès que les critères changent
   useEffect(() => {
-    scrollRef.current?.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+    scrollListToTop();
   }, [selectedDimensionPill, selectedLetter, searchQuery, filters, viewMode, reduceMotion]);
 
   // Lance l'impression une fois la feuille montée dans le DOM
@@ -962,7 +868,7 @@ export function PersonnelDirectory({ onShowNotification, employees, dimensions, 
         await onRefresh();
       } else {
         await new Promise((resolve) => window.setTimeout(resolve, 500));
-        scrollRef.current?.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+        scrollListToTop();
       }
       onShowNotification?.(t.notifRefreshDone(employees.length), 'success');
     } catch {
@@ -1048,387 +954,310 @@ export function PersonnelDirectory({ onShowNotification, employees, dimensions, 
     'shrink-0 rounded-lg p-2 sm:p-1.5 transition-colors active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50';
 
   return (
-    <div
-      lang={lang}
-      ref={(el) => el?.setAttribute('data-egen-fill', '')}
-      className="w-full h-full min-h-full flex-1 flex flex-col bg-transparent relative overflow-hidden"
-    >
-      <div className="relative z-10 flex h-full min-h-0 flex-1 flex-col overflow-hidden px-3 py-2 text-foreground sm:px-6 lg:px-8">
-        {/* ── PARTIE HAUTE FIXE (TITRE, RECHERCHE, FILTERBAR, PILULES DIMENSIONS) ── */}
-        <motion.div
-          initial={reduceMotion ? false : { opacity: 0, y: -8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.25 }}
-          ref={setHeaderRef}
-          className="relative z-20 shrink-0 flex flex-col gap-2 sm:gap-2.5 pb-2.5 border-b border-border select-none"
-        >
-          {/* Ligne 1 : Recherche (déplacée à la place du titre) avec largeur réduite + Outils d'action rapides */}
-          <div className="w-full flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            {/* Côté Gauche : Champ de recherche compact + bouton Filtres (mobile) */}
-            <div className="flex items-center gap-2 w-full sm:w-auto min-w-0">
-              <div className="relative group w-full sm:w-64 md:w-80 lg:w-96 max-w-md shrink-0">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-muted-foreground group-focus-within:text-primary transition-colors">
-                  <Search className="w-3.5 h-3.5" />
-                </div>
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Escape' && searchQuery) setSearchQuery('');
-                  }}
-                  aria-label={t.searchAria}
-                  placeholder={t.searchPlaceholder}
-                  className="w-full pl-9 pr-9 py-1.5 sm:py-2 rounded-full bg-card hover:bg-card focus:bg-card border border-border focus:border-primary text-foreground placeholder-muted-foreground text-xs sm:text-sm shadow-md focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all truncate"
-                />
-                <AnimatePresence>
-                  {searchQuery && (
-                    <motion.button
-                      key="clear-search"
-                      type="button"
-                      initial={reduceMotion ? false : { opacity: 0, scale: 0.7 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.7 }}
-                      transition={{ duration: 0.12 }}
-                      onClick={() => {
-                        playXboxSound('select');
-                        setSearchQuery('');
-                      }}
-                      className="absolute inset-y-0 right-0 pr-3 flex items-center text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-                      title={t.clearSearch}
-                      aria-label={t.clearSearch}
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </motion.button>
-                  )}
-                </AnimatePresence>
-              </div>
-
-              {/* Bouton Filtres : uniquement sur petits écrans */}
-              <button
-                type="button"
-                onClick={() => {
-                  playXboxSound('select');
-                  setShowFilters((v) => !v);
-                }}
-                aria-expanded={showFilters}
-                aria-controls="directory-filterbar"
-                className={`md:hidden shrink-0 flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 ${
-                  showFilters || filters.length > 0
-                    ? 'border-primary/25 bg-primary/20 text-primary'
-                    : 'border-border bg-card text-foreground'
-                }`}
-              >
-                <SlidersHorizontal className="w-3.5 h-3.5" />
-                <span>{t.filtersBtn}</span>
-                {filters.length > 0 && (
-                  <span className="min-w-[1.1rem] rounded-full bg-primary px-1 text-center text-[10px] font-black leading-[1.1rem] text-primary-foreground">
-                    {filters.length}
-                  </span>
-                )}
-              </button>
-            </div>
-
-            {/* Outils d'actions rapides et bascule de vue */}
-            <div className="flex max-w-full items-center gap-1 sm:gap-1.5 self-end sm:self-auto overflow-x-auto scrollbar-none">
-              <motion.span
-                key={filteredEmployees.length}
-                initial={reduceMotion ? false : { scale: 1.18, opacity: 0.6 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ duration: 0.2 }}
-                aria-live="polite"
-                className="shrink-0 text-xs font-mono font-bold text-primary bg-primary/10 px-2.5 py-1 rounded-lg border border-primary/20"
-              >
-                {filteredEmployees.length} / {employees.length}
-              </motion.span>
-
-              <button
-                type="button"
-                onClick={handleRefresh}
-                disabled={isRefreshing}
-                className={`${toolBtn} text-foreground hover:text-accent-foreground hover:bg-accent disabled:opacity-60`}
-                title={t.refresh}
-                aria-label={t.refresh}
-              >
-                {' '}
-                <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => navigate('/rh/personnes/gestion')}
-                className={`${toolBtn} text-foreground hover:text-accent-foreground hover:bg-accent`}
-                title={t.addPerson}
-                aria-label={t.addPerson}
-              >
-                <UserPlus className="w-4 h-4" />
-              </button>
-
-              <button
-                type="button"
-                onClick={handlePrint}
-                className={`${toolBtn} text-muted-foreground hover:text-foreground hover:bg-accent`}
-                title={t.print}
-                aria-label={t.print}
-              >
-                {' '}
-                <Printer className="w-4 h-4" />
-              </button>
-
-              <button
-                type="button"
-                onClick={handleExportCSV}
-                className={`${toolBtn} text-muted-foreground hover:text-success-500 hover:bg-success-500/10`}
-                title={t.exportCsv}
-                aria-label={t.exportCsv}
-              >
-                <FileSpreadsheet className="w-4 h-4" />
-              </button>
-
-              <button
-                type="button"
-                onClick={handleResetFilters}
-                className={`${toolBtn} text-muted-foreground hover:text-destructive hover:bg-destructive/10`}
-                title={t.resetFilters}
-                aria-label={t.resetFilters}
-              >
-                <FilterX className="w-4 h-4" />
-              </button>
-
-              {/* Bascule Grille / Liste / Dépliable (Galerie) */}
-              <div className="shrink-0 flex items-center rounded-lg border border-border bg-muted p-0.5 ml-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    playXboxSound('select');
-                    setViewMode('grid');
-                  }}
-                  aria-pressed={viewMode === 'grid'}
-                  className={`rounded p-1.5 sm:p-1 transition-colors ${
-                    viewMode === 'grid'
-                      ? 'bg-primary text-primary-foreground font-bold shadow-sm'
-                      : 'text-muted-foreground hover:text-foreground'
-                  }`}
-                  title={t.viewGrid}
-                  aria-label={t.viewGrid}
-                >
-                  <LayoutGrid className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    playXboxSound('select');
-                    setViewMode('list');
-                  }}
-                  aria-pressed={viewMode === 'list'}
-                  className={`rounded p-1.5 sm:p-1 transition-colors ${
-                    viewMode === 'list'
-                      ? 'bg-primary text-primary-foreground font-bold shadow-sm'
-                      : 'text-muted-foreground hover:text-foreground'
-                  }`}
-                  title={t.viewList}
-                  aria-label={t.viewList}
-                >
-                  <List className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    playXboxSound('select');
-                    setViewMode('expand');
-                  }}
-                  aria-pressed={viewMode === 'expand'}
-                  className={`rounded p-1.5 sm:p-1 transition-colors ${
-                    viewMode === 'expand'
-                      ? 'bg-primary text-primary-foreground font-bold shadow-sm'
-                      : 'text-muted-foreground hover:text-foreground'
-                  }`}
-                  title={t.viewExpand}
-                  aria-label={t.viewExpand}
-                >
-                  <Rows3 className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Ligne 3 : FilterBar (repliable sur mobile, toujours visible dès md) */}
-          <div id="directory-filterbar" className={`dark w-full ${showFilters ? 'block' : 'hidden'} md:block`}>
-            <motion.div
-              key={showFilters ? 'open' : 'closed'}
-              initial={reduceMotion ? false : { opacity: 0, y: -6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.2 }}
-            >
-              <FilterBar
-                fields={fields}
-                value={filters}
-                onChange={onFiltersChange}
-                addLabel={t.filterAdd}
-                emptyLabel={t.filterEmpty}
-                clearLabel={t.filterClear}
-                aria-label={t.filterAria}
-              />
-            </motion.div>
-          </div>
-
-          {/* Ligne 4 : Pilules rapides par Dimension */}
-          <div className="w-full min-w-0 flex items-center gap-2">
-            <div className="flex shrink-0 items-center gap-1 px-2.5 py-1 rounded-lg bg-muted border border-border text-[11px] font-bold text-primary">
-              <MapPin className="w-3 h-3" />
-              <span className="hidden sm:inline">{t.dimensionsLabel}</span>
-            </div>
-
-            <div
-              className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto overscroll-x-contain py-0.5 scrollbar-none"
-              onWheel={(e) => {
-                // Permet de faire défiler les pilules horizontalement avec la molette
-                if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-                  e.currentTarget.scrollLeft += e.deltaY;
-                }
-              }}
-            >
-              <DimensionPill
-                active={selectedDimensionPill === 'all'}
-                reduceMotion={reduceMotion}
-                onClick={() => {
-                  playXboxSound('select');
-                  setSelectedDimensionPill('all');
-                }}
-              >
-                {t.allDimensions} ({employees.length})
-              </DimensionPill>
-
-              {dimensions.map((dimension) => {
-                const isSelected = selectedDimensionPill === dimension.id;
-                return (
-                  <DimensionPill
-                    key={dimension.id}
-                    active={isSelected}
-                    reduceMotion={reduceMotion}
-                    onClick={() => {
-                      playXboxSound('select');
-                      setSelectedDimensionPill(dimension.id);
-                    }}
-                  >
-                    <MapPin className={`w-3 h-3 ${isSelected ? 'text-primary-foreground' : 'text-primary'}`} />
-                    <span>{dimension.name}</span>
-                    <span
-                      className={`text-[10px] px-1.5 py-px rounded-full font-bold ${
-                        isSelected
-                          ? 'bg-primary-foreground/20 text-primary-foreground'
-                          : 'bg-muted text-muted-foreground'
-                      }`}
-                    >
-                      {dimensionCounts[dimension.id] ?? 0}
-                    </span>
-                  </DimensionPill>
-                );
-              })}
-            </div>
-          </div>
-        </motion.div>
-
-        {/* ── PARTIE BASSE : GRILLE SCROLLABLE + FILTRE ALPHABÉTIQUE, CHACUN AVEC SON SCROLL ── */}
-        <div
-          ref={dirFill.ref}
-          className="flex-1 min-h-0 flex items-stretch gap-2 sm:gap-3 pt-2.5 overflow-hidden relative"
-        >
-          {/* Zone principale : scroll indépendant (grille de cartes ou liste) */}
-          <div
-            ref={scrollRef}
-            className="flex-1 min-w-0 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain scroll-smooth pr-1.5 sm:pr-2 scrollbar-thin scrollbar-thumb-primary-500/30 hover:scrollbar-thumb-primary-400/50"
+    <div lang={lang} className="w-full text-foreground">
+      <ThreeColumnsLayout
+        id="rh.annuaire"
+        scroll="columns"
+        settings={{
+          // Sur mobile aussi l'annuaire garde son en-tête fixe et le rail alphabétique à côté de la liste.
+          root: {
+            appearance: { padding: '0.5rem 1.5rem' },
+            responsive: { '0-1023': { size: { height: VIEWPORT_HEIGHT } } },
+          },
+          columns: {
+            responsive: { '0-1023': { layout: { direction: 'row' }, behavior: { overflow: 'hidden' } } },
+          },
+          main: {
+            appearance: { css: { 'scrollbar-width': 'thin', 'overscroll-behavior': 'contain' } },
+            responsive: { '0-1023': { size: { grow: 1, basis: '0' }, behavior: { overflow: 'auto' } } },
+          },
+          right: {
+            layout: { justify: 'center' },
+            size: { width: '5rem' },
+            responsive: { '0-1023': { size: { width: '4.5rem' } } },
+          },
+        }}
+        header={
+          <motion.div
+            initial={reduceMotion ? false : { opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.25 }}
+            className="relative z-20 shrink-0 flex flex-col gap-2 sm:gap-2.5 pb-2.5 border-b border-border select-none"
           >
-            <AnimatePresence mode="wait">
-              {filteredEmployees.length === 0 ? (
-                <motion.div
-                  key="empty"
-                  {...viewAnim}
-                  className="w-full py-12 sm:py-16 flex flex-col items-center justify-center text-center p-6 sm:p-8"
-                >
-                  <div className="w-14 h-14 rounded-full bg-muted flex items-center justify-center text-muted-foreground mb-3 border border-border">
-                    <FilterX className="w-7 h-7" />
+            {/* Ligne 1 : Recherche (déplacée à la place du titre) avec largeur réduite + Outils d'action rapides */}
+            <div className="w-full flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              {/* Côté Gauche : Champ de recherche compact + bouton Filtres (mobile) */}
+              <div className="flex items-center gap-2 w-full sm:w-auto min-w-0">
+                <div className="relative group w-full sm:w-64 md:w-80 lg:w-96 max-w-md shrink-0">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-muted-foreground group-focus-within:text-primary transition-colors">
+                    <Search className="w-3.5 h-3.5" />
                   </div>
-                  <h3 className="text-base font-bold text-foreground">{t.emptyTitle}</h3>
-                  <p className="text-xs text-muted-foreground max-w-md mt-1 mb-4">{t.emptyText}</p>
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Escape' && searchQuery) setSearchQuery('');
+                    }}
+                    aria-label={t.searchAria}
+                    placeholder={t.searchPlaceholder}
+                    className="w-full pl-9 pr-9 py-1.5 sm:py-2 rounded-full bg-card hover:bg-card focus:bg-card border border-border focus:border-primary text-foreground placeholder-muted-foreground text-xs sm:text-sm shadow-md focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all truncate"
+                  />
+                  <AnimatePresence>
+                    {searchQuery && (
+                      <motion.button
+                        key="clear-search"
+                        type="button"
+                        initial={reduceMotion ? false : { opacity: 0, scale: 0.7 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.7 }}
+                        transition={{ duration: 0.12 }}
+                        onClick={() => {
+                          playXboxSound('select');
+                          setSearchQuery('');
+                        }}
+                        className="absolute inset-y-0 right-0 pr-3 flex items-center text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                        title={t.clearSearch}
+                        aria-label={t.clearSearch}
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </motion.button>
+                    )}
+                  </AnimatePresence>
+                </div>
+
+                {/* Bouton Filtres : uniquement sur petits écrans */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    playXboxSound('select');
+                    setShowFilters((v) => !v);
+                  }}
+                  aria-expanded={showFilters}
+                  aria-controls="directory-filterbar"
+                  className={`md:hidden shrink-0 flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 ${
+                    showFilters || filters.length > 0
+                      ? 'border-primary/25 bg-primary/20 text-primary'
+                      : 'border-border bg-card text-foreground'
+                  }`}
+                >
+                  <SlidersHorizontal className="w-3.5 h-3.5" />
+                  <span>{t.filtersBtn}</span>
+                  {filters.length > 0 && (
+                    <span className="min-w-[1.1rem] rounded-full bg-primary px-1 text-center text-[10px] font-black leading-[1.1rem] text-primary-foreground">
+                      {filters.length}
+                    </span>
+                  )}
+                </button>
+              </div>
+
+              {/* Outils d'actions rapides et bascule de vue */}
+              <div className="flex max-w-full items-center gap-1 sm:gap-1.5 self-end sm:self-auto overflow-x-auto scrollbar-none">
+                <motion.span
+                  key={filteredEmployees.length}
+                  initial={reduceMotion ? false : { scale: 1.18, opacity: 0.6 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ duration: 0.2 }}
+                  aria-live="polite"
+                  className="shrink-0 text-xs font-mono font-bold text-primary bg-primary/10 px-2.5 py-1 rounded-lg border border-primary/20"
+                >
+                  {filteredEmployees.length} / {employees.length}
+                </motion.span>
+
+                <button
+                  type="button"
+                  onClick={handleRefresh}
+                  disabled={isRefreshing}
+                  className={`${toolBtn} text-foreground hover:text-accent-foreground hover:bg-accent disabled:opacity-60`}
+                  title={t.refresh}
+                  aria-label={t.refresh}
+                >
+                  {' '}
+                  <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => navigate('/rh/personnes/gestion')}
+                  className={`${toolBtn} text-foreground hover:text-accent-foreground hover:bg-accent`}
+                  title={t.addPerson}
+                  aria-label={t.addPerson}
+                >
+                  <UserPlus className="w-4 h-4" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handlePrint}
+                  className={`${toolBtn} text-muted-foreground hover:text-foreground hover:bg-accent`}
+                  title={t.print}
+                  aria-label={t.print}
+                >
+                  {' '}
+                  <Printer className="w-4 h-4" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleExportCSV}
+                  className={`${toolBtn} text-muted-foreground hover:text-success-500 hover:bg-success-500/10`}
+                  title={t.exportCsv}
+                  aria-label={t.exportCsv}
+                >
+                  <FileSpreadsheet className="w-4 h-4" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleResetFilters}
+                  className={`${toolBtn} text-muted-foreground hover:text-destructive hover:bg-destructive/10`}
+                  title={t.resetFilters}
+                  aria-label={t.resetFilters}
+                >
+                  <FilterX className="w-4 h-4" />
+                </button>
+
+                {/* Bascule Grille / Liste / Dépliable (Galerie) */}
+                <div className="shrink-0 flex items-center rounded-lg border border-border bg-muted p-0.5 ml-1">
                   <button
                     type="button"
-                    onClick={handleResetFilters}
-                    className="px-4 py-2 rounded-xl text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground flex items-center gap-2 shadow-lg transition-all active:scale-95"
+                    onClick={() => {
+                      playXboxSound('select');
+                      setViewMode('grid');
+                    }}
+                    aria-pressed={viewMode === 'grid'}
+                    className={`rounded p-1.5 sm:p-1 transition-colors ${
+                      viewMode === 'grid'
+                        ? 'bg-primary text-primary-foreground font-bold shadow-sm'
+                        : 'text-muted-foreground hover:text-foreground'
+                    }`}
+                    title={t.viewGrid}
+                    aria-label={t.viewGrid}
                   >
-                    <RotateCcw className="w-3.5 h-3.5" />
-                    <span>{t.emptyReset}</span>
+                    <LayoutGrid className="w-3.5 h-3.5" />
                   </button>
-                </motion.div>
-              ) : viewMode === 'grid' ? (
-                <motion.div key="grid" {...viewAnim} className="pb-8">
-                  <ResourceCardGrid>
-                    {filteredEmployees.map((emp, i) => (
-                      <motion.div key={emp.id} {...cardAnim(i)}>
-                        <EmployeeCard
-                          employee={emp}
-                          onSelect={(selected) => openEmployee(selected, false)}
-                          onOpenQr={(selected) => openEmployee(selected, true)}
-                        />
-                      </motion.div>
-                    ))}
-                  </ResourceCardGrid>
-                </motion.div>
-              ) : viewMode === 'list' ? (
-                <motion.div key="list" {...viewAnim} className="pb-8 pt-1.5 min-w-0">
-                  <EmployeeListView
-                    employees={filteredEmployees}
-                    onSelect={(selected) => openEmployee(selected, false)}
-                    onOpenQr={(selected) => openEmployee(selected, true)}
-                  />
-                </motion.div>
-              ) : (
-                <motion.div key="expand" {...viewAnim} className="pb-8 pt-1.5 min-w-0">
-                  <ClickExpandGallery<DirectoryEmployee>
-                    items={expandItems}
-                    multiple={false}
-                    minItemWidth={280}
-                    gap={14}
-                    avatarShape="morph"
-                    duration={500}
-                    labels={{
-                      list: t.tabDirectory,
-                      open: (item) => `Déplier la fiche de ${item.title}`,
-                      close: (item) => `Replier la fiche de ${item.title}`,
-                      tags: t.fSkills,
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playXboxSound('select');
+                      setViewMode('list');
                     }}
-                    classNames={{
-                      item: 'rounded-2xl border border-current bg-background shadow-lg',
-                      itemOpen: 'rounded-2xl border border-current bg-background text-card-foreground shadow-sm',
-                      avatar: 'bg-muted ring-1 ring-current',
-                      panel: 'border-t border-current/15',
-                      tag: 'rounded-full border border-current/30 bg-background text-muted-foreground',
-                      detailIcon: 'bg-background text-primary',
-                      actionSecondary:
-                        'border border-current/30 bg-background text-muted-foreground hover:bg-foreground/10 hover:text-foreground',
+                    aria-pressed={viewMode === 'list'}
+                    className={`rounded p-1.5 sm:p-1 transition-colors ${
+                      viewMode === 'list'
+                        ? 'bg-primary text-primary-foreground font-bold shadow-sm'
+                        : 'text-muted-foreground hover:text-foreground'
+                    }`}
+                    title={t.viewList}
+                    aria-label={t.viewList}
+                  >
+                    <List className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playXboxSound('select');
+                      setViewMode('expand');
                     }}
-                    onOpenChange={(_openIds, { open }) => {
-                      if (open) playXboxSound('select');
-                      else playXboxSound('toggle');
-                    }}
-                    empty={
-                      <div className="w-full py-12 flex flex-col items-center justify-center text-center p-6 text-muted-foreground">
-                        <p className="text-sm">{t.emptyTitle}</p>
-                      </div>
-                    }
-                  />
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
+                    aria-pressed={viewMode === 'expand'}
+                    className={`rounded p-1.5 sm:p-1 transition-colors ${
+                      viewMode === 'expand'
+                        ? 'bg-primary text-primary-foreground font-bold shadow-sm'
+                        : 'text-muted-foreground hover:text-foreground'
+                    }`}
+                    title={t.viewExpand}
+                    aria-label={t.viewExpand}
+                  >
+                    <Rows3 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            </div>
 
-          {/* ── FILTRE ALPHABÉTIQUE : rail de ticks ChapterScrubber (ui-kit) ── */}
+            {/* Ligne 3 : FilterBar (repliable sur mobile, toujours visible dès md) */}
+            <div id="directory-filterbar" className={`dark w-full ${showFilters ? 'block' : 'hidden'} md:block`}>
+              <motion.div
+                key={showFilters ? 'open' : 'closed'}
+                initial={reduceMotion ? false : { opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.2 }}
+              >
+                <FilterBar
+                  fields={fields}
+                  value={filters}
+                  onChange={onFiltersChange}
+                  addLabel={t.filterAdd}
+                  emptyLabel={t.filterEmpty}
+                  clearLabel={t.filterClear}
+                  aria-label={t.filterAria}
+                />
+              </motion.div>
+            </div>
+
+            {/* Ligne 4 : Pilules rapides par Dimension */}
+            <div className="w-full min-w-0 flex items-center gap-2">
+              <div className="flex shrink-0 items-center gap-1 px-2.5 py-1 rounded-lg bg-muted border border-border text-[11px] font-bold text-primary">
+                <MapPin className="w-3 h-3" />
+                <span className="hidden sm:inline">{t.dimensionsLabel}</span>
+              </div>
+
+              <div
+                className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto overscroll-x-contain py-0.5 scrollbar-none"
+                onWheel={(e) => {
+                  // Permet de faire défiler les pilules horizontalement avec la molette
+                  if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+                    e.currentTarget.scrollLeft += e.deltaY;
+                  }
+                }}
+              >
+                <DimensionPill
+                  active={selectedDimensionPill === 'all'}
+                  reduceMotion={reduceMotion}
+                  onClick={() => {
+                    playXboxSound('select');
+                    setSelectedDimensionPill('all');
+                  }}
+                >
+                  {t.allDimensions} ({employees.length})
+                </DimensionPill>
+
+                {dimensions.map((dimension) => {
+                  const isSelected = selectedDimensionPill === dimension.id;
+                  return (
+                    <DimensionPill
+                      key={dimension.id}
+                      active={isSelected}
+                      reduceMotion={reduceMotion}
+                      onClick={() => {
+                        playXboxSound('select');
+                        setSelectedDimensionPill(dimension.id);
+                      }}
+                    >
+                      <MapPin className={`w-3 h-3 ${isSelected ? 'text-primary-foreground' : 'text-primary'}`} />
+                      <span>{dimension.name}</span>
+                      <span
+                        className={`text-[10px] px-1.5 py-px rounded-full font-bold ${
+                          isSelected
+                            ? 'bg-primary-foreground/20 text-primary-foreground'
+                            : 'bg-muted text-muted-foreground'
+                        }`}
+                      >
+                        {dimensionCounts[dimension.id] ?? 0}
+                      </span>
+                    </DimensionPill>
+                  );
+                })}
+              </div>
+            </div>
+          </motion.div>
+        }
+        right={
           <motion.aside
             aria-label={t.alphabetAria}
             initial={reduceMotion ? false : { opacity: 0, x: 12 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.3, delay: 0.1 }}
-            className="shrink-0 w-[4.5rem] sm:w-20 h-full max-h-full min-h-0 flex items-center justify-center z-10 select-none"
+            className="flex items-center justify-center select-none"
           >
             <ChapterScrubber
               chapters={letterChapters}
@@ -1444,8 +1273,92 @@ export function PersonnelDirectory({ onShowNotification, employees, dimensions, 
               }}
             />
           </motion.aside>
+        }
+      >
+        <div ref={listRef} className="min-w-0 pr-1.5 sm:pr-2">
+          <AnimatePresence mode="wait">
+            {filteredEmployees.length === 0 ? (
+              <motion.div
+                key="empty"
+                {...viewAnim}
+                className="w-full py-12 sm:py-16 flex flex-col items-center justify-center text-center p-6 sm:p-8"
+              >
+                <div className="w-14 h-14 rounded-full bg-muted flex items-center justify-center text-muted-foreground mb-3 border border-border">
+                  <FilterX className="w-7 h-7" />
+                </div>
+                <h3 className="text-base font-bold text-foreground">{t.emptyTitle}</h3>
+                <p className="text-xs text-muted-foreground max-w-md mt-1 mb-4">{t.emptyText}</p>
+                <button
+                  type="button"
+                  onClick={handleResetFilters}
+                  className="px-4 py-2 rounded-xl text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground flex items-center gap-2 shadow-lg transition-all active:scale-95"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>{t.emptyReset}</span>
+                </button>
+              </motion.div>
+            ) : viewMode === 'grid' ? (
+              <motion.div key="grid" {...viewAnim} className="pb-8">
+                <ResourceCardGrid>
+                  {filteredEmployees.map((emp, i) => (
+                    <motion.div key={emp.id} {...cardAnim(i)}>
+                      <EmployeeCard
+                        employee={emp}
+                        onSelect={(selected) => openEmployee(selected, false)}
+                        onOpenQr={(selected) => openEmployee(selected, true)}
+                      />
+                    </motion.div>
+                  ))}
+                </ResourceCardGrid>
+              </motion.div>
+            ) : viewMode === 'list' ? (
+              <motion.div key="list" {...viewAnim} className="pb-8 pt-1.5 min-w-0">
+                <EmployeeListView
+                  employees={filteredEmployees}
+                  onSelect={(selected) => openEmployee(selected, false)}
+                  onOpenQr={(selected) => openEmployee(selected, true)}
+                />
+              </motion.div>
+            ) : (
+              <motion.div key="expand" {...viewAnim} className="pb-8 pt-1.5 min-w-0">
+                <ClickExpandGallery<DirectoryEmployee>
+                  items={expandItems}
+                  multiple={false}
+                  minItemWidth={280}
+                  gap={14}
+                  avatarShape="morph"
+                  duration={500}
+                  labels={{
+                    list: t.tabDirectory,
+                    open: (item) => `Déplier la fiche de ${item.title}`,
+                    close: (item) => `Replier la fiche de ${item.title}`,
+                    tags: t.fSkills,
+                  }}
+                  classNames={{
+                    item: 'rounded-2xl border border-current bg-background shadow-lg',
+                    itemOpen: 'rounded-2xl border border-current bg-background text-card-foreground shadow-sm',
+                    avatar: 'bg-muted ring-1 ring-current',
+                    panel: 'border-t border-current/15',
+                    tag: 'rounded-full border border-current/30 bg-background text-muted-foreground',
+                    detailIcon: 'bg-background text-primary',
+                    actionSecondary:
+                      'border border-current/30 bg-background text-muted-foreground hover:bg-foreground/10 hover:text-foreground',
+                  }}
+                  onOpenChange={(_openIds, { open }) => {
+                    if (open) playXboxSound('select');
+                    else playXboxSound('toggle');
+                  }}
+                  empty={
+                    <div className="w-full py-12 flex flex-col items-center justify-center text-center p-6 text-muted-foreground">
+                      <p className="text-sm">{t.emptyTitle}</p>
+                    </div>
+                  }
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
-      </div>
+      </ThreeColumnsLayout>
 
       {/* ── MODALE DÉTAILLÉE DU COLLABORATEUR / VCARD & QR CODE ── */}
       <EmployeeDetailModal

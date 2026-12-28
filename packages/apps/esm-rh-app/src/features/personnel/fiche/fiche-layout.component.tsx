@@ -1,7 +1,7 @@
-import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@egen/ui-kit/components/ui/tabs';
-import { getRegionSystem, regionStyle, type RegionTreeNode } from '@egen-civitas/esm-framework/src/internal';
+import { ThreeColumnsLayout } from '@egen/ui-kit/internal';
 import PersonDetailPage from '../../personnes/person-detail-page.component';
 import type { DirectoryEmployee } from '../data/directory-data';
 import { CollaborateurContactInfoCard } from './collaborateur-contact-info-card.component';
@@ -31,125 +31,66 @@ export interface FicheLayoutProps {
   onSelectEmployee?: (personId: string) => void;
 }
 
-type Translate = (key: string) => string;
+/** Onglets de la colonne principale. */
+function FicheOnglets({ personId, records }: { personId: string; records: RhFicheRecords }) {
+  const { t } = useTranslation();
+  const [current, setCurrent] = useState('informations');
+  const ref = useRef<HTMLDivElement>(null);
+  const tabs: Array<[string, string, React.ReactNode]> = [
+    [
+      'informations',
+      t('rhPersonnesInformation'),
+      <PersonDetailPage embedded sections={{ information: true, employment: false }} />,
+    ],
+    [
+      'relations',
+      t('rhPersonnesEmployments'),
+      <PersonDetailPage embedded sections={{ information: false, employment: true }} />,
+    ],
+    ['conges', t('navLeaves'), <FicheCongesSection rows={records.conges} />],
+    ['competences', t('rhFicheTabSkills'), <FicheCompetencesSection rows={records.competences} />],
+    [
+      'documents',
+      t('navDocuments'),
+      <FicheDocumentsSection rows={records.documents} loading={records.documentsLoading} />,
+    ],
+    ['formations', t('navTraining'), <FicheFormations personId={personId} />],
+    ['actions', t('rhCommonActions'), <FicheActions personId={personId} />],
+  ];
 
-const COLUMN = { mode: 'flex' as const, direction: 'column' as const };
-const shrink0 = { size: { shrink: 0 } };
-/** Hauteur du scrollport (`page.principal`) : viewport moins TopBar, pied et zone basse. */
-const VIEWPORT_HEIGHT =
-  'calc(100vh - var(--egen-navbar-height, 0px) - var(--egen-footer-height, 0px) - var(--egen-zone-bottom-height, 0px))';
-
-function section(name: string) {
-  return { name, ...shrink0 };
+  return (
+    <div ref={ref}>
+      <Tabs
+        className={styles['rh-fiche-tabs']}
+        value={current}
+        onValueChange={(value) => {
+          setCurrent(value);
+          // Le défilement appartient à la colonne de la mise en page, pas à ce composant.
+          const column = ref.current?.closest('[data-region-id="rh.fiche.principale"]');
+          if (column) column.scrollTop = 0;
+        }}
+      >
+        <TabsList backdrop="blur" sticky stickyOffset={0}>
+          {tabs.map(([key, label]) => (
+            <TabsTrigger key={key} value={key}>
+              {label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        {tabs.map(([key, , content]) => (
+          <TabsContent key={key} value={key} animation="fade">
+            {content}
+          </TabsContent>
+        ))}
+      </Tabs>
+    </div>
+  );
 }
 
 /**
- * Arbre `rh.fiche.*` proposé au moteur de régions du shell : chaque section de la
- * fiche est une région déplaçable, masquable et réordonnable depuis l'éditeur de
- * dispositions (mêmes couches et même persistance que `page.*`). Les noms passent
- * par `t()` : la proposition est re-posée si la langue change.
- */
-function ficheRegionsDocument(t: Translate) {
-  return {
-    regions: {
-      'rh.fiche': {
-        name: t('rhFicheRegionFiche'),
-        layout: { ...COLUMN, gap: '1.25rem' },
-        // Hauteur bornée au scrollport : la page ne scrolle plus, chaque colonne
-        // gère son propre débordement — la barre latérale reste ainsi fixe sans
-        // dépendre de `position: sticky`.
-        size: { grow: 1, minHeight: '0', height: VIEWPORT_HEIGHT },
-        appearance: { padding: '1rem 1.25rem 1.5rem' },
-        responsive: {
-          '0-1023': { size: { height: 'auto' } },
-        },
-      },
-      // `order` explicite partout : à ordre égal, le moteur trie par id
-      // alphabétiquement — sans ça la disposition serait imprévisible.
-      // L'interface ne contient que les deux colonnes : toutes les sections
-      // vivent dans `colonne-gauche` ou `colonne-droite`.
-      'rh.fiche.colonnes': {
-        parent: 'rh.fiche',
-        order: 10,
-        name: t('rhFicheRegionContent'),
-        layout: { mode: 'flex', direction: 'row', gap: '1.25rem' },
-        size: { grow: 1, minHeight: '0' },
-        // Conteneur à hauteur bornée : les deux colonnes s'étirent sur toute sa
-        // hauteur (align-items: stretch par défaut) et chacune scrolle en interne.
-        behavior: { overflow: 'hidden' },
-        responsive: {
-          '0-1023': {
-            layout: { mode: 'flex', direction: 'column', gap: '1.25rem' },
-            behavior: { overflow: 'visible' },
-          },
-        },
-      },
-      // Colonne de gauche : barre latérale étroite. Hauteur = conteneur (stretch)
-      // et scroll interne sans barre visible — elle ne bouge jamais, c'est la
-      // colonne de droite qui défile dans son propre panneau.
-      'rh.fiche.colonne-gauche': {
-        parent: 'rh.fiche.colonnes',
-        order: 10,
-        name: t('rhFicheRegionSidebar'),
-        layout: { ...COLUMN, gap: '1.75rem' },
-        size: { width: '20rem', minWidth: '16rem', shrink: 0 },
-        behavior: { overflow: 'auto' },
-        appearance: { css: { 'scrollbar-width': 'none', 'overscroll-behavior': 'contain' } },
-        responsive: {
-          '0-1023': {
-            order: 20,
-            size: { width: '100%', minWidth: '0' },
-            behavior: { overflow: 'visible' },
-          },
-        },
-      },
-      'rh.fiche.synthese': { parent: 'rh.fiche.colonne-gauche', order: 10, ...section(t('rhFicheRegionSummary')) },
-      'rh.fiche.raccourcis': { parent: 'rh.fiche.colonne-gauche', order: 20, ...section(t('rhFicheShortcuts')) },
-      'rh.fiche.contact': { parent: 'rh.fiche.colonne-gauche', order: 30, ...section(t('rhFicheRegionContact')) },
-      'rh.fiche.soldes': { parent: 'rh.fiche.colonne-gauche', order: 40, ...section(t('rhFicheLeaveBalances')) },
-      'rh.fiche.equipe': { parent: 'rh.fiche.colonne-gauche', order: 50, ...section(t('rhFicheTeam')) },
-      'rh.fiche.sphere': { parent: 'rh.fiche.colonne-gauche', order: 15, ...section(t('rhFicheSphere')) },
-      'rh.fiche.activite': { parent: 'rh.fiche.colonne-gauche', order: 60, ...section(t('rhFicheActivity')) },
-      'rh.fiche.pied': { parent: 'rh.fiche.colonne-gauche', order: 70, ...section(t('rhFicheRegionFooter')) },
-      // Colonne de droite : colonne principale, toute la largeur restante.
-      // Elle défile dans son propre panneau (`overflow: auto`), sans faire
-      // bouger la barre latérale.
-      'rh.fiche.colonne-droite': {
-        parent: 'rh.fiche.colonnes',
-        order: 20,
-        name: t('rhFicheRegionMain'),
-        layout: { ...COLUMN, gap: '2rem' },
-        size: { grow: 1, shrink: 1, basis: '0', minWidth: '0' },
-        behavior: { overflow: 'auto' },
-        responsive: {
-          // Sur mobile la colonne principale passe avant la barre latérale.
-          '0-1023': { order: 5, behavior: { overflow: 'visible' } },
-        },
-      },
-      'rh.fiche.hero': { parent: 'rh.fiche.colonne-droite', order: 10, ...section(t('rhFicheRegionIdentity')) },
-      'rh.fiche.informations': {
-        parent: 'rh.fiche.colonne-droite',
-        order: 20,
-        ...section(t('rhPersonnesInformation')),
-      },
-      'rh.fiche.relations': { parent: 'rh.fiche.colonne-droite', order: 30, ...section(t('rhPersonnesEmployments')) },
-      'rh.fiche.conges': { parent: 'rh.fiche.colonne-droite', order: 40, ...section(t('navLeaves')) },
-      'rh.fiche.competences': { parent: 'rh.fiche.colonne-droite', order: 50, ...section(t('rhFicheTabSkills')) },
-      'rh.fiche.documents': { parent: 'rh.fiche.colonne-droite', order: 60, ...section(t('navDocuments')) },
-      'rh.fiche.formations': { parent: 'rh.fiche.colonne-droite', order: 65, ...section(t('navTraining')) },
-      'rh.fiche.actions': { parent: 'rh.fiche.colonne-droite', order: 70, ...section(t('rhCommonActions')) },
-    },
-  };
-}
-
-const SOURCE = 'app:@egen/esm-rh-app:fiche';
-
-/**
- * Rend l'arbre `rh.fiche` résolu par le moteur : ordre, visibilité et réglages
- * (disposition, taille, apparence, responsive) viennent de l'arbre — les actions
- * de l'éditeur de dispositions s'appliquent donc telles quelles à la fiche.
- * Chaque région feuille reçoit son contenu depuis `content` ; les conteneurs
- * (`rh.fiche`, `*.colonnes`, `*.colonne-*`) ne rendent que leurs sous-régions.
+ * Fiche collaborateur sur la mise en page commune `ThreeColumnsLayout` : synthèse à gauche, identité et onglets au
+ * centre. La structure (colonnes, défilement, mobile, édition) appartient à la mise en page ; la fiche ne déclare que
+ * ses contenus et ses surcharges.
  */
 export function FicheLayout({
   employee,
@@ -161,125 +102,62 @@ export function FicheLayout({
   onSelectEmployee,
 }: FicheLayoutProps) {
   const { t } = useTranslation();
-  const system = getRegionSystem();
-  const regionsDoc = useMemo(() => ficheRegionsDocument((key) => t(key)), [t]);
+  const block = (key: string, name: string, content: React.ReactNode) => ({ key, name, content });
 
-  useEffect(() => system.propose(SOURCE, regionsDoc), [system, regionsDoc]);
-
-  const state = useSyncExternalStore(system.store.subscribe, system.store.getState, system.store.getState);
-  const tree = useMemo(() => system.resolve({}, state), [system, state]);
-  const root = tree.index.get('region:rh.fiche');
-  const colonneDroiteRef = useRef<HTMLDivElement | null>(null);
-  const [activeTab, setActiveTab] = useState<string | null>(null);
-
-  const content: Record<string, React.ReactNode> = {
-    'rh.fiche.hero': <FicheHero employee={employee} onPrevEmployee={onPrevEmployee} onNextEmployee={onNextEmployee} />,
-    'rh.fiche.synthese': <FicheSynthese employee={employee} />,
-    'rh.fiche.raccourcis': <FicheRaccourcis />,
-    'rh.fiche.informations': <PersonDetailPage embedded sections={{ information: true, employment: false }} />,
-    'rh.fiche.relations': <PersonDetailPage embedded sections={{ information: false, employment: true }} />,
-    'rh.fiche.conges': <FicheCongesSection rows={records.conges} />,
-    'rh.fiche.competences': <FicheCompetencesSection rows={records.competences} />,
-    'rh.fiche.documents': <FicheDocumentsSection rows={records.documents} loading={records.documentsLoading} />,
-    'rh.fiche.formations': <FicheFormations personId={personId} />,
-    'rh.fiche.actions': <FicheActions personId={personId} />,
-    'rh.fiche.contact': <CollaborateurContactInfoCard employee={employee} />,
-    'rh.fiche.soldes': <FicheSoldes personId={personId} />,
-    'rh.fiche.equipe': <FicheEquipe employee={employee} employees={employees} />,
-    'rh.fiche.sphere': <FicheSphere employees={employees} onSelectEmployee={onSelectEmployee} />,
-    'rh.fiche.activite': <FicheActivite conges={records.conges} documents={records.documents} />,
-    'rh.fiche.pied': <FichePied />,
-  };
-
-  const renderNode = (node: RegionTreeNode): React.ReactNode => {
-    const style = regionStyle(node.settings);
-    const hidden = node.hidden === true;
-    // Colonne principale : le héros reste au-dessus, chaque autre section
-    // visible devient un onglet. La liste est sticky dans le panneau qui
-    // défile (`overflow: auto` sur cette région) : elle reste collée en haut
-    // pendant que le contenu de l'onglet défile en dessous.
-    if (node.id === 'rh.fiche.colonne-droite') {
-      const pinned = node.children.filter((child) => child.kind !== 'region' || child.id === 'rh.fiche.hero');
-      const tabs = node.children.filter(
-        (child) => child.kind === 'region' && child.id !== 'rh.fiche.hero' && child.hidden !== true,
-      );
-      const firstTab = tabs[0]?.id;
-      // Onglet actif contrôlé : si l'onglet choisi est masqué/réordonné dans
-      // l'éditeur de dispositions, on retombe sur le premier onglet visible.
-      const currentTab = tabs.some((tab) => tab.id === activeTab) ? (activeTab as string) : firstTab;
-      return (
-        <div
-          key={node.id}
-          ref={colonneDroiteRef}
-          data-region-id={node.id}
-          data-region-label={node.settings.name}
-          role="region"
-          aria-label={node.settings.name}
-          style={hidden ? { ...style, display: 'none' } : style}
-          aria-hidden={hidden || undefined}
-        >
-          {pinned.map((child) =>
-            child.kind === 'region' ? renderNode(child) : <div key={child.id} data-element-id={child.id} />,
-          )}
-          {firstTab ? (
-            <Tabs
-              className={styles['rh-fiche-tabs']}
-              value={currentTab}
-              onValueChange={(value) => {
-                setActiveTab(value);
-                if (colonneDroiteRef.current) colonneDroiteRef.current.scrollTop = 0;
-              }}
-            >
-              <TabsList backdrop="blur" sticky stickyOffset={0}>
-                {tabs.map((child) => (
-                  <TabsTrigger key={child.id} value={child.id}>
-                    {child.settings.name ?? child.id}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-              {tabs.map((child) => (
-                <TabsContent key={child.id} value={child.id} animation="fade">
-                  {renderNode(child)}
-                </TabsContent>
-              ))}
-            </Tabs>
-          ) : null}
-        </div>
-      );
-    }
-    const containerClassName =
-      node.id === 'rh.fiche.colonne-gauche'
-        ? styles['rh-fiche-colonne-gauche']
-        : node.id === 'rh.fiche.colonnes'
-          ? styles['rh-fiche-colonnes']
-          : undefined;
-    return (
-      <div
-        key={node.id}
-        className={containerClassName}
-        data-region-id={node.id}
-        data-region-label={node.settings.name}
-        role="region"
-        aria-label={node.settings.name}
-        style={hidden ? { ...style, display: 'none' } : style}
-        aria-hidden={hidden || undefined}
-      >
-        {node.id === 'rh.fiche.colonnes' && employee.outOfService ? (
-          <div className={styles['rh-fiche-backdrop']} aria-hidden="true">
-            <ServiceStatusIcon
-              state="out-of-service"
-              className="h-[min(68%,30rem)] w-[min(68%,30rem)] max-w-[80%] max-h-[80%] text-destructive/60"
-            />
-          </div>
-        ) : null}
-        {node.children.map((child) =>
-          child.kind === 'region' ? renderNode(child) : <div key={child.id} data-element-id={child.id} />,
-        )}
-        {content[node.id]}
-      </div>
-    );
-  };
-
-  if (!root) return null;
-  return <>{renderNode(root)}</>;
+  return (
+    <ThreeColumnsLayout
+      id="rh.fiche"
+      scroll="columns"
+      settings={{
+        root: { name: t('rhFicheRegionFiche'), appearance: { padding: '1rem 1.25rem 1.5rem' } },
+        columns: { name: t('rhFicheRegionContent') },
+        left: {
+          name: t('rhFicheRegionSidebar'),
+          layout: { gap: '1.75rem' },
+          size: { width: '20rem', minWidth: '16rem' },
+          appearance: { css: { 'scrollbar-width': 'none', 'overscroll-behavior': 'contain' } },
+          // Sur mobile la colonne principale passe avant la barre latérale.
+          responsive: { '0-1023': { order: 30, size: { minWidth: '0' } } },
+        },
+        main: { name: t('rhFicheRegionMain'), layout: { gap: '2rem' } },
+      }}
+      backdrop={
+        employee.outOfService ? (
+          <ServiceStatusIcon
+            state="out-of-service"
+            className="h-[min(68%,30rem)] w-[min(68%,30rem)] max-w-[80%] max-h-[80%] text-destructive/60"
+          />
+        ) : undefined
+      }
+      sections={{
+        left: [
+          block('synthese', t('rhFicheRegionSummary'), <FicheSynthese employee={employee} />),
+          block(
+            'sphere',
+            t('rhFicheSphere'),
+            <FicheSphere employees={employees} onSelectEmployee={onSelectEmployee} />,
+          ),
+          block('raccourcis', t('rhFicheShortcuts'), <FicheRaccourcis />),
+          block('contact', t('rhFicheRegionContact'), <CollaborateurContactInfoCard employee={employee} />),
+          block('soldes', t('rhFicheLeaveBalances'), <FicheSoldes personId={personId} />),
+          block('equipe', t('rhFicheTeam'), <FicheEquipe employee={employee} employees={employees} />),
+          block(
+            'activite',
+            t('rhFicheActivity'),
+            <FicheActivite conges={records.conges} documents={records.documents} />,
+          ),
+          block('pied', t('rhFicheRegionFooter'), <FichePied />),
+        ],
+        main: [
+          block(
+            'identite',
+            t('rhFicheRegionIdentity'),
+            <FicheHero employee={employee} onPrevEmployee={onPrevEmployee} onNextEmployee={onNextEmployee} />,
+          ),
+          // Les onglets repartent du premier quand on change de personne.
+          block('onglets', t('rhFicheRegionContent'), <FicheOnglets personId={personId} records={records} />),
+        ],
+      }}
+    />
+  );
 }
