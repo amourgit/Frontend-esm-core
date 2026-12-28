@@ -102,6 +102,6 @@
     "timezone-mock": "^1.4.3",
     "turbo": "^2.11.14",
     "typescript": "^5.8.3",
-    "webpack": "^5.113.0"
+    "webpack": "^5.114.3"
   }
 }
