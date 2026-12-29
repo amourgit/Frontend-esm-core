@@ -2,14 +2,18 @@ import { describe, expect, it } from 'vitest';
 import routes from './routes.json';
 
 describe('routes.json', () => {
-  it("injecte le bouton dans le slot neutre de la TopBar, au niveau, à la région et à l'ordre historiques", () => {
-    expect(routes.extensions.find((e) => e.name === 'language-switcher')).toEqual(
+  it('injecte le bouton dans le slot neutre de la TopBar, dans la zone session du niveau principal', () => {
+    const switcher = routes.extensions.find((e) => e.name === 'language-switcher');
+    expect(switcher).toEqual(
       expect.objectContaining({
         slot: 'region-slot',
         component: 'languageSwitcher',
-        meta: { global: true },
       }),
     );
+    expect(switcher?.meta?.global).toBe(true);
+    expect(switcher?.meta?.region).toEqual({ parent: 'topbar.main.session', order: 0 });
+    const regions = (switcher?.meta?.regions as { regions?: Record<string, { parent?: string }> })?.regions;
+    expect(regions?.['topbar.main.session']?.parent).toBe('topbar.main');
   });
 
   it('alimente le menu utilisateur (slot user-panel-slot)', () => {

@@ -4,15 +4,19 @@ import routes from './routes.json';
 describe('routes.json', () => {
   const extension = (name: string) => routes.extensions.find((e) => e.name === name);
 
-  it('le menu utilisateur est une extension globale du slot neutre de la TopBar, placée à droite sans emplacement imposé', () => {
-    expect(extension('user-menu')).toEqual(
+  it('le menu utilisateur est une extension globale du slot neutre, dans la zone session du niveau principal', () => {
+    const menu = extension('user-menu');
+    expect(menu).toEqual(
       expect.objectContaining({
         slot: 'region-slot',
         component: 'userMenu',
         order: 90,
-        meta: { global: true },
       }),
     );
+    expect(menu?.meta?.global).toBe(true);
+    expect(menu?.meta?.region).toEqual({ parent: 'topbar.main.session', order: 4 });
+    const regions = (menu?.meta?.regions as { regions?: Record<string, { parent?: string }> })?.regions;
+    expect(regions?.['topbar.main.session']?.parent).toBe('topbar.main');
   });
 
   it("l'identité de la session est la première ligne du panneau utilisateur", () => {

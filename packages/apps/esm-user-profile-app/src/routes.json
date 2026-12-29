@@ -25,7 +25,50 @@
       "offline": true,
       "order": 90,
       "meta": {
-        "global": true
+        "global": true,
+        "region": {
+          "parent": "topbar.main.session",
+          "order": 4
+        },
+        "regions": {
+          "regions": {
+            "topbar.main": {
+              "parent": "topbar.principal",
+              "order": 10,
+              "name": "Principal",
+              "rules": {
+                "keep": true
+              },
+              "layout": {
+                "mode": "flex",
+                "direction": "row",
+                "justify": "flex-start"
+              },
+              "size": {
+                "width": "100%",
+                "shrink": 0
+              }
+            },
+            "topbar.main.session": {
+              "parent": "topbar.main",
+              "order": 2,
+              "name": "Session",
+              "rules": {
+                "keep": true
+              },
+              "layout": {
+                "mode": "flex",
+                "direction": "row",
+                "gap": "0.5rem",
+                "align": "center",
+                "justify": "flex-end"
+              },
+              "size": {
+                "width": "100%"
+              }
+            }
+          }
+        }
       }
     },
     {

@@ -42,12 +42,27 @@ describe('TopBar neutre', () => {
     expect(offenders).toEqual([]);
   });
 
-  it('la configuration propose `topbar.principal` (conteneur des niveaux) sans pré-placer d’élément', () => {
+  it('la configuration propose `topbar.principal` et ses deux niveaux sans pré-placer d’élément', () => {
     const layout = configSchema.topbar.layout._default as {
-      regions: Record<string, { layout?: { direction?: string } }>;
+      regions: Record<
+        string,
+        {
+          parent?: string;
+          layout?: { direction?: string; justify?: string };
+          size?: { width?: string; height?: string };
+        }
+      >;
       elements: Record<string, unknown>;
     };
     expect(layout.regions['topbar.principal']?.layout?.direction).toBe('column');
+    for (const level of ['topbar.main', 'topbar.secondary']) {
+      expect(layout.regions[level]?.parent).toBe('topbar.principal');
+      expect(layout.regions[level]?.layout?.direction).toBe('row');
+      // Chaque niveau prend toute la largeur du conteneur, contenu aligné au début, hauteur libre.
+      expect(layout.regions[level]?.layout?.justify).toBe('flex-start');
+      expect(layout.regions[level]?.size?.width).toBe('100%');
+      expect(layout.regions[level]?.size?.height).toBeUndefined();
+    }
     // Le parent propose son conteneur, jamais ses enfants : les options injectées restent dans le tiroir.
     expect(Object.keys(layout.elements)).toEqual([]);
   });

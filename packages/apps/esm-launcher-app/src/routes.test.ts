@@ -17,14 +17,18 @@ describe('routes.json', () => {
     );
   });
 
-  it('le séparateur précède le lanceur (20)', () => {
-    expect(extension('topbar-divider')).toEqual(
+  it('le séparateur est placé dans la zone session du niveau principal, avant le profil (3)', () => {
+    const divider = extension('topbar-divider');
+    expect(divider).toEqual(
       expect.objectContaining({
         slot: 'region-slot',
         component: 'divider',
-        meta: { global: true },
       }),
     );
+    expect(divider?.meta?.global).toBe(true);
+    expect(divider?.meta?.region).toEqual({ parent: 'topbar.main.session', order: 3 });
+    const regions = (divider?.meta?.regions as { regions?: Record<string, { parent?: string }> })?.regions;
+    expect(regions?.['topbar.main.session']?.parent).toBe('topbar.main');
   });
 
   it('chaque composant déclaré est exporté par `index.ts`', () => {
