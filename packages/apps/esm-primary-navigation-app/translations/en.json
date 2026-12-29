@@ -72,5 +72,8 @@
   "regionSubregion": "Sub-region",
   "regionTakeTheirs": "Take the other version",
   "regionUndo": "Undo",
-  "regionYes": "yes"
+  "regionYes": "yes",
+  "notifications": "Notifications",
+  "regionAddFirst": "+ New region",
+  "transientAnnouncement": "Announcement"
 }

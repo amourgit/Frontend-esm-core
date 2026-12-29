@@ -132,7 +132,6 @@
   "rhExpensesSubmit": "Soumettre",
   "rhExpensesTitle": "Notes de frais",
   "rhExplorerRegionColumns": "Colonnes",
-  "rhExplorerRegionTree": "Arborescence",
   "rhExplorerRegionContent": "Contenu",
   "rhExplorerRegionDetails": "Détails",
   "rhExplorerDetailsEmpty": "Sélectionnez un élément pour voir ses informations.",
@@ -1019,5 +1018,7 @@
   "rhFicheHeatInsightFallback": "Chaque jour compte.",
   "rhFicheHeatDayAria": "{date} : {value}",
   "rhFicheHeatAbsent": "Absent",
-  "rhFicheHeatSummaryAbsences": "Prévu {planned} · Travaillé {worked} · {absent} absences"
+  "rhFicheHeatSummaryAbsences": "Prévu {planned} · Travaillé {worked} · {absent} absences",
+  "navEmployeeFile": "Dossier Employé",
+  "navEmployeeFileDesc": "Dossier documentaire de l'employé : pièces, contrats et échéances"
 }
