@@ -1749,7 +1749,7 @@
                 "key": "recrutement",
                 "label": "Recrutement & acquisition",
                 "labelKey": "navGroupRecrutement",
-                "description": "L'identification et l'acquisition de nouveaux collaborateurs",
+                "description": "L'identification et le recrutement des candidats",
                 "descriptionKey": "navGroupRecrutementDesc",
                 "children": [
                   {

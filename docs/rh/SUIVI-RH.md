@@ -31,6 +31,14 @@ Aucun verrou posé. État de référence : `main` = `a1a5b7a8`, « Egen CI » ve
 | 3 | Pages de `Structure-org.md` sans écran ; étapes 3 à 7 de `PLAN-REFONTE-UX.md` à réévaluer |
 | 3 | Gestion du temps : voir « Pas encore fait » de `TEMPS.md` |
 
+## Vocabulaire Employé / Candidat (demande du propriétaire)
+
+Une personne qui a un contrat est un « Employé », sinon un « Candidat ». Plus de « Personne » ni « Personnel » à l’écran.
+
+- Étape 1 (avant contrat) : faite. Création d’un dossier, recrutement et embauche disent « candidat ».
+- Étape 2 (après contrat) : à faire après vérification par le propriétaire (menu, annuaire, fiche, rapports, explorateur).
+- « Personne ne peut… » dans les messages veut dire « nul » : ne pas remplacer.
+
 ## Refonte UX (voir `PLAN-REFONTE-UX.md`)
 
 ✅ Étapes 1 et 2 faites, verrou levé.

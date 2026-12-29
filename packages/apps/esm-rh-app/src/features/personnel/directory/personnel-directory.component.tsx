@@ -172,7 +172,7 @@ interface Dict {
 }
 
 const FR: Dict = {
-  addPerson: 'Nouvelle personne',
+  addPerson: 'Nouveau candidat',
   stOffline: 'Sans emploi actif',
   locale: 'fr-FR',
   langName: 'Français',
@@ -270,7 +270,7 @@ const FR: Dict = {
 };
 
 const EN: Dict = {
-  addPerson: 'New person',
+  addPerson: 'New candidate',
   stOffline: 'No active employment',
   locale: 'en-GB',
   langName: 'English',
