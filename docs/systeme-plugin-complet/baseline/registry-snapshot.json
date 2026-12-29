@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "totals": {
-    "apps": 28,
-    "pages": 18,
-    "extensions": 109,
+    "apps": 29,
+    "pages": 19,
+    "extensions": 114,
     "modals": 3,
     "slots": 20
   },
@@ -243,6 +243,47 @@
           "component": "contact",
           "online": true,
           "offline": true
+        }
+      ],
+      "modals": []
+    },
+    "@egen/esm-history-action-app": {
+      "dir": "esm-history-action-app",
+      "pages": [
+        {
+          "component": "root",
+          "route": "historique",
+          "online": true,
+          "offline": false
+        }
+      ],
+      "extensions": [
+        {
+          "name": "history-action-nav",
+          "slot": "topbar-nav-slot",
+          "component": "navEntry",
+          "order": 30,
+          "online": true,
+          "offline": false,
+          "meta": {
+            "section": "compte",
+            "sectionLabel": "Mon compte",
+            "sectionLabelKey": "navAccount",
+            "label": "Historique",
+            "labelKey": "navHistory",
+            "description": "Toutes vos actions dans les applications EGEN",
+            "descriptionKey": "navHistoryDesc",
+            "icon": "Activity",
+            "route": "historique"
+          }
+        },
+        {
+          "name": "history-action-quick-access",
+          "slot": "quick-access-section-slot",
+          "component": "historySection",
+          "order": 5,
+          "online": true,
+          "offline": false
         }
       ],
       "modals": []
@@ -1307,6 +1348,15 @@
                         "icon": "Contact",
                         "description": "Annuaire RH, fiches 360° et dossiers individuels",
                         "descriptionKey": "navPeopleDesc"
+                      },
+                      {
+                        "key": "dossier-employe",
+                        "label": "Dossier Employé",
+                        "labelKey": "navEmployeeFile",
+                        "route": "rh/dossier-employe",
+                        "icon": "FolderOpen",
+                        "description": "Dossier documentaire de l'employé : pièces, contrats et échéances",
+                        "descriptionKey": "navEmployeeFileDesc"
                       }
                     ],
                     "icon": "Contact"
@@ -1327,23 +1377,6 @@
                       }
                     ],
                     "icon": "Layers"
-                  },
-                  {
-                    "key": "documents",
-                    "label": "Documents RH",
-                    "labelKey": "navSubDocumentsRh",
-                    "children": [
-                      {
-                        "key": "documents",
-                        "label": "Documents",
-                        "labelKey": "navDocuments",
-                        "route": "rh/documents",
-                        "icon": "FileText",
-                        "description": "Dossiers documentaires, pièces et échéances",
-                        "descriptionKey": "navDocumentsDesc"
-                      }
-                    ],
-                    "icon": "Folder"
                   }
                 ],
                 "tone": "light-dark(oklch(0.60 0.17 30), oklch(0.73 0.14 30))",
@@ -1858,10 +1891,10 @@
           }
         },
         {
-          "name": "rh-nav-documents",
+          "name": "rh-nav-dossier-employe",
           "slot": "topbar-nav-slot",
           "component": "navEntry",
-          "order": 120,
+          "order": 105,
           "online": true,
           "offline": false,
           "meta": {
@@ -1871,15 +1904,15 @@
             "group": "personnel",
             "groupLabel": "Gestion du personnel",
             "groupLabelKey": "navGroupPersonnel",
-            "label": "Documents",
-            "labelKey": "navDocuments",
-            "description": "Dossiers documentaires, pièces et échéances",
-            "descriptionKey": "navDocumentsDesc",
-            "icon": "FileText",
-            "route": "rh/documents",
-            "subgroup": "documents",
-            "subgroupLabel": "Documents RH",
-            "subgroupLabelKey": "navSubDocumentsRh"
+            "label": "Dossier Employé",
+            "labelKey": "navEmployeeFile",
+            "description": "Dossier documentaire de l'employé : pièces, contrats et échéances",
+            "descriptionKey": "navEmployeeFileDesc",
+            "icon": "FolderOpen",
+            "route": "rh/dossier-employe",
+            "subgroup": "annuaire",
+            "subgroupLabel": "Annuaire & dossiers",
+            "subgroupLabelKey": "navSubAnnuaireDossiers"
           }
         },
         {
@@ -2368,6 +2401,81 @@
             "subgroup": "temps",
             "subgroupLabel": "Temps & présences",
             "subgroupLabelKey": "navSubTempsPresences"
+          }
+        },
+        {
+          "name": "rh-nav-planning",
+          "slot": "topbar-nav-slot",
+          "component": "navEntry",
+          "order": 211,
+          "online": true,
+          "offline": false,
+          "meta": {
+            "section": "rh",
+            "sectionLabel": "Ressources Humaines",
+            "sectionLabelKey": "navRh",
+            "group": "temps",
+            "groupLabel": "Temps, activités & absences",
+            "groupLabelKey": "navGroupTemps",
+            "label": "Planning",
+            "labelKey": "rhTimePlanning",
+            "description": "Planning hebdomadaire des horaires et des plannings de travail",
+            "descriptionKey": "navPlanningDesc",
+            "icon": "CalendarDays",
+            "route": "rh/temps/planning",
+            "subgroup": "calendrier",
+            "subgroupLabel": "Calendrier",
+            "subgroupLabelKey": "navSubCalendrier"
+          }
+        },
+        {
+          "name": "rh-nav-temps-configuration",
+          "slot": "topbar-nav-slot",
+          "component": "navEntry",
+          "order": 855,
+          "online": true,
+          "offline": false,
+          "meta": {
+            "section": "rh",
+            "sectionLabel": "Ressources Humaines",
+            "sectionLabelKey": "navRh",
+            "group": "parametrage-rh",
+            "groupLabel": "Paramétrage",
+            "groupLabelKey": "navGroupSettings",
+            "label": "Configuration",
+            "labelKey": "rhTimeConfiguration",
+            "description": "Modèles de journée, plannings et affectations des horaires",
+            "descriptionKey": "navTimeConfigurationDesc",
+            "icon": "Settings",
+            "route": "rh/temps/configuration",
+            "subgroup": "parametrage",
+            "subgroupLabel": "Paramétrage",
+            "subgroupLabelKey": "navSubParametrage"
+          }
+        },
+        {
+          "name": "rh-nav-temps-regles",
+          "slot": "topbar-nav-slot",
+          "component": "navEntry",
+          "order": 856,
+          "online": true,
+          "offline": false,
+          "meta": {
+            "section": "rh",
+            "sectionLabel": "Ressources Humaines",
+            "sectionLabelKey": "navRh",
+            "group": "parametrage-rh",
+            "groupLabel": "Paramétrage",
+            "groupLabelKey": "navGroupSettings",
+            "label": "Règles",
+            "labelKey": "rhTimeRules",
+            "description": "Seuils, politiques de temps et taux d'heures supplémentaires",
+            "descriptionKey": "navTimeRulesDesc",
+            "icon": "ListTree",
+            "route": "rh/temps/regles",
+            "subgroup": "parametrage",
+            "subgroupLabel": "Paramétrage",
+            "subgroupLabelKey": "navSubParametrage"
           }
         }
       ],
