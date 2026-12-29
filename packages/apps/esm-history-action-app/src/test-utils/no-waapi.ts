@@ -4,3 +4,7 @@
 // `Element.prototype.animate` et framer-motion retombait sur son moteur JavaScript. On rétablit
 // ce comportement pour les tests de rendu (l'app, elle, tourne dans un vrai navigateur).
 Reflect.deleteProperty(Element.prototype, 'animate');
+
+// Stub minimal du runtime shell : `interpolateUrl`/`navigate` (utilisés par
+// PageLink) lisent `window.getEgenSpaBase()`, posé par le shell en production.
+window.getEgenSpaBase = () => '/egen';

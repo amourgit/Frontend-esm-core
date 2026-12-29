@@ -4,6 +4,7 @@ import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, ChevronDown, ChevronUp } from 'lucide-react';
 import type { HistoryAction } from '../data/history';
 import { CATEGORY_ICONS, FALLBACK_ICON } from '../history/category-icons';
+import { PageLink } from '../history/page-link.component';
 import { formatDateTime, formatDuration, formatRelative, formatTime } from '../history/format';
 import styles from './quick-access.module.css';
 
@@ -162,6 +163,34 @@ export function RecentActionsCard({
                       <dt>{t('historyMetaRequest')}</dt>
                       <dd>
                         <code>{selectedMeta.requestId}</code>
+                      </dd>
+                    </div>
+                  ) : null}
+                  {selectedMeta.sessionId ? (
+                    <div className={styles['meta-row']}>
+                      <dt>{t('historyMetaSession')}</dt>
+                      <dd>
+                        <code>{selectedMeta.sessionId}</code>
+                      </dd>
+                    </div>
+                  ) : null}
+                  {selectedMeta.initiator ? (
+                    <div className={styles['meta-row']}>
+                      <dt>{t('historyMetaInitiator')}</dt>
+                      <dd>{t(`historyInitiator_${selectedMeta.initiator}`)}</dd>
+                    </div>
+                  ) : null}
+                  {selectedMeta.error ? (
+                    <div className={styles['meta-row']}>
+                      <dt>{t('historyMetaError')}</dt>
+                      <dd>{[selectedMeta.error.code, selectedMeta.error.message].filter(Boolean).join(' — ')}</dd>
+                    </div>
+                  ) : null}
+                  {selectedMeta.pageUrl ? (
+                    <div className={styles['meta-row']}>
+                      <dt>{t('historyMetaPage')}</dt>
+                      <dd>
+                        <PageLink url={selectedMeta.pageUrl} className={styles['page-link']} />
                       </dd>
                     </div>
                   ) : null}

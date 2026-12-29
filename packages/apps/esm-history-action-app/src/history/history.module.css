@@ -49,13 +49,51 @@
 }
 
 .card[role='button']:hover {
-  border-color: color-mix(in oklab, var(--primary) 45%, var(--border));
   box-shadow: 0 6px 24px -12px color-mix(in oklab, var(--primary) 35%, transparent);
   transform: translateY(-1px);
 }
 
 .card-open {
   border-color: color-mix(in oklab, var(--primary) 40%, var(--border));
+}
+
+/* Fond teinté selon le statut de l'action : la couleur du token du thème
+   est diluée à 30 % (dilution 70 %) sur fond transparent, la bordure suit
+   à 45 %. */
+.card-success {
+  background: color-mix(in oklab, var(--success) 30%, transparent);
+  border-color: color-mix(in oklab, var(--success) 45%, var(--border));
+}
+.card-error {
+  background: color-mix(in oklab, var(--destructive) 30%, transparent);
+  border-color: color-mix(in oklab, var(--destructive) 45%, var(--border));
+}
+.card-denied {
+  background: color-mix(in oklab, var(--warning) 30%, transparent);
+  border-color: color-mix(in oklab, var(--warning) 45%, var(--border));
+}
+.card-pending {
+  background: color-mix(in oklab, var(--info) 30%, transparent);
+  border-color: color-mix(in oklab, var(--info) 45%, var(--border));
+}
+
+/* Badge de statut : couleur du token SANS dilution en fond, texte blanc
+   constant quel que soit le thème clair/sombre. */
+.badge-success {
+  background: var(--success);
+  color: #fff;
+}
+.badge-error {
+  background: var(--destructive);
+  color: #fff;
+}
+.badge-denied {
+  background: var(--warning);
+  color: #fff;
+}
+.badge-pending {
+  background: var(--info);
+  color: #fff;
 }
 
 .card-head {
@@ -210,6 +248,17 @@
   padding: 0.35rem 0.5rem;
   border-bottom: 1px solid color-mix(in oklab, var(--border) 55%, transparent);
   color: var(--foreground);
+}
+
+.page-link {
+  display: inline-flex;
+  align-items: center;
+  color: var(--primary);
+  font-weight: 500;
+  text-decoration: none;
+}
+.page-link:hover {
+  text-decoration: underline;
 }
 
 .changes-table .after {

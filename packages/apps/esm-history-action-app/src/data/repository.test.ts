@@ -15,6 +15,8 @@ const CATEGORIES: ActionCategory[] = [
   'systeme',
 ];
 const STATUSES: ActionStatus[] = ['success', 'error', 'denied', 'pending'];
+const INITIATORS = ['user', 'system', 'api', 'job'];
+const ENVIRONMENTS = ['development', 'staging', 'production'];
 
 const database = actions as HistoryAction[];
 
@@ -36,6 +38,14 @@ describe('base JSON de l’historique', () => {
       expect(CATEGORIES).toContain(meta.category);
       expect(STATUSES).toContain(meta.status);
       if (meta.durationMs !== undefined) expect(meta.durationMs).toBeGreaterThanOrEqual(0);
+      if (meta.initiator !== undefined) expect(INITIATORS).toContain(meta.initiator);
+      if (meta.environment !== undefined) expect(ENVIRONMENTS).toContain(meta.environment);
+      if (meta.status === 'error' || meta.status === 'denied') {
+        expect(meta.error).toBeDefined();
+      }
+      expect(meta.sessionId).toMatch(/^sess-/);
+      expect(meta.client?.userAgent).toBeTruthy();
+      if (meta.context) expect(meta.context.dimensions?.length).toBeGreaterThan(0);
     }
   });
 

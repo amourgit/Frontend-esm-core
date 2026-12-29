@@ -107,6 +107,7 @@ export function HistoryPage() {
           details?.target?.label,
           details?.target?.id,
           meta.requestId,
+          meta.pageUrl,
         ]
           .filter(Boolean)
           .join(' ')

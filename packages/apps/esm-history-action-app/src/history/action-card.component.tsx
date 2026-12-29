@@ -5,6 +5,7 @@ import { ChevronDown, Clock3 } from 'lucide-react';
 import { Badge } from '@egen/ui-kit';
 import type { ActionStatus, HistoryAction } from '../data/history';
 import { CATEGORY_ICONS, FALLBACK_ICON } from './category-icons';
+import { PageLink } from './page-link.component';
 import { formatDateTime, formatDuration, formatRelative, formatTime } from './format';
 import styles from './history.module.css';
 
@@ -15,11 +16,11 @@ import styles from './history.module.css';
 //  la carte porte elle-même l'heure et le statut, sans nœud ni colonne dédiée.
 // =============================================================================
 
-const STATUS_VARIANTS: Record<ActionStatus, 'secondary' | 'destructive' | 'outline'> = {
-  success: 'secondary',
-  error: 'destructive',
-  denied: 'outline',
-  pending: 'outline',
+const STATUS_BADGE: Record<ActionStatus, string> = {
+  success: styles['badge-success'],
+  error: styles['badge-error'],
+  denied: styles['badge-denied'],
+  pending: styles['badge-pending'],
 };
 
 function MetaRow({ label, value }: { label: string; value?: string }) {
@@ -46,7 +47,7 @@ export function ActionCard({ action }: { action: HistoryAction }) {
     <motion.article
       layout
       data-testid="action-card"
-      className={`${styles.card} ${open ? styles['card-open'] : ''}`}
+      className={`${styles.card} ${styles[`card-${meta.status}`]} ${open ? styles['card-open'] : ''}`}
       onClick={() => hasDetails && setOpen((value) => !value)}
       role={hasDetails ? 'button' : undefined}
       aria-label={hasDetails ? meta.actionLabel : undefined}
@@ -76,7 +77,9 @@ export function ActionCard({ action }: { action: HistoryAction }) {
               {duration}
             </span>
           ) : null}
-          <Badge variant={STATUS_VARIANTS[meta.status]}>{t(`historyStatus_${meta.status}`)}</Badge>
+          <Badge variant="ghost" className={STATUS_BADGE[meta.status]}>
+            {t(`historyStatus_${meta.status}`)}
+          </Badge>
           {hasDetails ? (
             <motion.span animate={{ rotate: open ? 180 : 0 }} transition={{ duration: 0.2 }}>
               <ChevronDown className="h-4 w-4 text-muted-foreground" />
@@ -110,20 +113,71 @@ export function ActionCard({ action }: { action: HistoryAction }) {
                   <MetaRow label={t('historyMetaWhen')} value={formatDateTime(meta.occurredAt)} />
                   <MetaRow label={t('historyMetaActor')} value={meta.actor.name} />
                   <MetaRow label={t('historyMetaActorId')} value={meta.actor.id} />
+                  <MetaRow
+                    label={t('historyMetaLogin')}
+                    value={
+                      meta.actor.username || meta.actor.email
+                        ? [meta.actor.username, meta.actor.email].filter(Boolean).join(' · ')
+                        : undefined
+                    }
+                  />
+                  <MetaRow label={t('historyMetaRoles')} value={meta.actor.roles?.join(', ') || undefined} />
                   <MetaRow label={t('historyMetaApp')} value={`${meta.app.name} (${meta.app.id})`} />
+                  <MetaRow label={t('historyMetaVersion')} value={meta.app.version} />
                   <MetaRow label={t('historyMetaAction')} value={`${meta.action} — ${meta.actionLabel}`} />
                   <MetaRow label={t('historyMetaCategory')} value={t(`historyCategory_${meta.category}`)} />
                   <MetaRow label={t('historyMetaStatus')} value={t(`historyStatus_${meta.status}`)} />
+                  <MetaRow
+                    label={t('historyMetaError')}
+                    value={meta.error ? [meta.error.code, meta.error.message].filter(Boolean).join(' — ') : undefined}
+                  />
                   <MetaRow label={t('historyMetaDuration')} value={duration ?? undefined} />
                   <MetaRow label={t('historyMetaRequest')} value={meta.requestId} />
+                  <MetaRow label={t('historyMetaSession')} value={meta.sessionId} />
+                  <MetaRow
+                    label={t('historyMetaInitiator')}
+                    value={meta.initiator ? t(`historyInitiator_${meta.initiator}`) : undefined}
+                  />
+                  <MetaRow
+                    label={t('historyMetaEnvironment')}
+                    value={meta.environment ? t(`historyEnv_${meta.environment}`) : undefined}
+                  />
+                  <MetaRow label={t('historyMetaOnBehalf')} value={meta.onBehalfOf} />
+                  {meta.pageUrl ? (
+                    <div className={styles['meta-row']}>
+                      <dt>{t('historyMetaPage')}</dt>
+                      <dd>
+                        <PageLink url={meta.pageUrl} className={styles['page-link']} />
+                      </dd>
+                    </div>
+                  ) : null}
+                  <MetaRow
+                    label={t('historyMetaDimensions')}
+                    value={meta.context?.dimensions?.join(', ') || undefined}
+                  />
+                  <MetaRow
+                    label={t('historyMetaTheme')}
+                    value={meta.context?.theme ? t(`historyTheme_${meta.context.theme}`) : undefined}
+                  />
                   <MetaRow
                     label={t('historyMetaClient')}
                     value={
                       meta.client
-                        ? [meta.client.device, meta.client.browser, meta.client.ip].filter(Boolean).join(' · ')
+                        ? [meta.client.device, meta.client.browser, meta.client.os, meta.client.ip]
+                            .filter(Boolean)
+                            .join(' · ')
                         : undefined
                     }
                   />
+                  <MetaRow
+                    label={t('historyMetaLocale')}
+                    value={
+                      meta.client?.locale || meta.client?.timezone
+                        ? [meta.client.locale, meta.client.timezone].filter(Boolean).join(' · ')
+                        : undefined
+                    }
+                  />
+                  <MetaRow label={t('historyMetaUserAgent')} value={meta.client?.userAgent} />
                   <MetaRow
                     label={t('historyMetaTarget')}
                     value={

@@ -357,3 +357,14 @@
   color: var(--primary);
   font-weight: 600;
 }
+
+.page-link {
+  display: inline-flex;
+  align-items: center;
+  color: var(--primary);
+  font-weight: 500;
+  text-decoration: none;
+}
+.page-link:hover {
+  text-decoration: underline;
+}

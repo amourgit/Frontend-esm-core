@@ -29,8 +29,16 @@ export type ActionStatus = 'success' | 'error' | 'denied' | 'pending';
 
 /** Compte à l'origine de l'action (l'utilisateur courant de l'historique). */
 export interface ActionActor {
+  /** Identifiant technique (uuid) du compte. */
   id: string;
+  /** Nom d'affichage. */
   name: string;
+  /** Identifiant de connexion (username), ex. `a.ngoma`. */
+  username?: string;
+  /** Courriel du compte, pour recoupement avec l'annuaire. */
+  email?: string;
+  /** Rôles détenus au moment de l'action (instantané d'audit). */
+  roles?: string[];
 }
 
 /** Application EGEN dans laquelle l'action a été produite. */
@@ -39,6 +47,43 @@ export interface ActionApp {
   id: string;
   /** Nom d'affichage, ex. `RH`. */
   name: string;
+  /** Version du module déployée au moment de l'action. */
+  version?: string;
+}
+
+/** Origine du déclenchement de l'action. */
+export type ActionInitiator = 'user' | 'system' | 'api' | 'job';
+
+/** Environnement EGEN dans lequel l'action a été produite. */
+export type ActionEnvironment = 'development' | 'staging' | 'production';
+
+/** Contexte client de l'action (poste, navigateur, langue, fuseau…). */
+export interface ActionClient {
+  /** Type d'appareil, ex. `Portable`, `Smartphone`, `Poste fixe`. */
+  device?: string;
+  browser?: string;
+  os?: string;
+  ip?: string;
+  /** User-Agent brut — traçabilité exhaustive du poste. */
+  userAgent?: string;
+  /** Langue d'affichage active (ex. `fr-FR`). */
+  locale?: string;
+  /** Fuseau horaire du poste (ex. `Africa/Douala`). */
+  timezone?: string;
+}
+
+/** Contexte organisationnel et visuel actif au moment de l'action. */
+export interface ActionContext {
+  /** Instances de dimensions actives (filtre organisationnel EGEN). */
+  dimensions?: string[];
+  /** Thème visuel actif. */
+  theme?: 'light' | 'dark';
+}
+
+/** Détail d'un échec, pour les actions en erreur ou refusées. */
+export interface ActionError {
+  code?: string;
+  message?: string;
 }
 
 /** Objet métier concerné par l'action (congé, personne, document…). */
@@ -68,12 +113,33 @@ export interface ActionMeta {
   status: ActionStatus;
   /** Identifiant de corrélation de la requête (optionnel). */
   requestId?: string;
+  /**
+   * URL relative SPA de la page où l'action a été produite
+   * (ex. `/rh/personnes`) — capturée à l'instant de l'action pour
+   * permettre de la rouvrir plus tard (optionnel).
+   */
+  pageUrl?: string;
+  /**
+   * Identifiant de la session de connexion pendant laquelle l'action a eu
+   * lieu — permet de regrouper et d'isoler toutes les actions d'une session
+   * (optionnel).
+   */
+  sessionId?: string;
+  /** Qui a déclenché l'action : l'utilisateur, le système, une API ou un job. */
+  initiator?: ActionInitiator;
+  /** Environnement (`production` par défaut côté données de démonstration). */
+  environment?: ActionEnvironment;
+  /**
+   * Bénéficiaire de l'action quand un tiers agit pour un autre compte
+   * (impersonation / délégation) — libellé du compte cible (optionnel).
+   */
+  onBehalfOf?: string;
+  /** Contexte d'échec (code + message) pour les statuts `error` / `denied`. */
+  error?: ActionError;
+  /** Contexte organisationnel et visuel actif au moment de l'action. */
+  context?: ActionContext;
   /** Contexte client de l'action (optionnel). */
-  client?: {
-    device?: string;
-    browser?: string;
-    ip?: string;
-  };
+  client?: ActionClient;
 }
 
 /** Détail propre à l'action — chaque application y met ce qui la concerne. */
