@@ -1419,6 +1419,23 @@
                     "icon": "CalendarCheck"
                   },
                   {
+                    "key": "calendrier",
+                    "label": "Calendrier",
+                    "labelKey": "navSubCalendrier",
+                    "children": [
+                      {
+                        "key": "planning",
+                        "label": "Planning",
+                        "labelKey": "rhTimePlanning",
+                        "route": "rh/temps/planning",
+                        "icon": "CalendarDays",
+                        "description": "Planning hebdomadaire des horaires et des plannings de travail",
+                        "descriptionKey": "navPlanningDesc"
+                      }
+                    ],
+                    "icon": "Calendar"
+                  },
+                  {
                     "key": "conges",
                     "label": "Congés & absences",
                     "labelKey": "navSubCongesAbsences",
@@ -1653,6 +1670,24 @@
                         "icon": "Settings",
                         "description": "Paramétrage global : circuits, types de congé et de contrat",
                         "descriptionKey": "navSettingsDesc"
+                      },
+                      {
+                        "key": "temps-configuration",
+                        "label": "Configuration",
+                        "labelKey": "rhTimeConfiguration",
+                        "route": "rh/temps/configuration",
+                        "icon": "Settings",
+                        "description": "Modèles de journée, plannings et affectations des horaires",
+                        "descriptionKey": "navTimeConfigurationDesc"
+                      },
+                      {
+                        "key": "temps-regles",
+                        "label": "Règles",
+                        "labelKey": "rhTimeRules",
+                        "route": "rh/temps/regles",
+                        "icon": "ListTree",
+                        "description": "Seuils, politiques de temps et taux d'heures supplémentaires",
+                        "descriptionKey": "navTimeRulesDesc"
                       }
                     ],
                     "icon": "Settings"
