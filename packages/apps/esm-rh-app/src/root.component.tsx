@@ -31,6 +31,7 @@ const ParcoursPage = React.lazy(() => import('./features/parcours/parcours-page.
 const ReglagesPage = React.lazy(() => import('./features/reglages/reglages-page.component'));
 const FormationsPage = React.lazy(() => import('./features/formations/formations-page.component'));
 const RecordsPage = React.lazy(() => import('./features/dossiers/records-page.component'));
+const EmployeeFilePage = React.lazy(() => import('./features/dossiers/explorateur/employee-file-page.component'));
 const RapportsPage = React.lazy(() => import('./features/rapports/rapports-page.component'));
 
 // =============================================================================
@@ -81,7 +82,7 @@ const Root: React.FC = () => (
           <Route path="rh/reglages" element={<ReglagesPage />} />
           <Route path="rh/formations" element={<FormationsPage />} />
           <Route path="rh/frais" element={<RecordsPage key="frais" domain="frais" />} />
-          <Route path="rh/documents" element={<RecordsPage key="documents" domain="documents" />} />
+          <Route path="rh/dossier-employe" element={<EmployeeFilePage />} />
           <Route path="rh/relations" element={<RecordsPage key="relations" domain="relations" />} />
           <Route path="rh/rapports" element={<RapportsPage />} />
           <Route path="rh/*" element={<HomePage />} />

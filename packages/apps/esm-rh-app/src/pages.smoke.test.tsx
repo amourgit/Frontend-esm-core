@@ -56,12 +56,9 @@ const PAGES: Array<[string, string, () => Promise<{ default: React.ComponentType
     },
   ],
   [
-    'rh/documents',
-    'rh/documents',
-    async () => {
-      const Page = (await import('./features/dossiers/records-page.component')).default;
-      return { default: () => <Page domain="documents" /> };
-    },
+    'rh/dossier-employe',
+    'rh/dossier-employe',
+    () => import('./features/dossiers/explorateur/employee-file-page.component'),
   ],
   [
     'rh/relations',

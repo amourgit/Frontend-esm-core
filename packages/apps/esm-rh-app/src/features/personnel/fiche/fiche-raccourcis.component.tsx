@@ -1,7 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { BarChart3, Calendar, Clock, FileCheck, FileText, Network, User, Users, type LucideIcon } from 'lucide-react';
+import { BarChart3, Calendar, Clock, FileCheck, FolderOpen, Network, User, Users, type LucideIcon } from 'lucide-react';
 import { FicheSection } from './fiche-section.component';
 
 interface Shortcut {
@@ -13,7 +13,7 @@ interface Shortcut {
 /** Raccourcis vers les modules RH — les « My Apps and links » de la fiche. */
 const SHORTCUTS: Shortcut[] = [
   { to: '/rh/conges', icon: Calendar, labelKey: 'navLeaves' },
-  { to: '/rh/documents', icon: FileText, labelKey: 'navDocuments' },
+  { to: '/rh/dossier-employe', icon: FolderOpen, labelKey: 'navEmployeeFile' },
   { to: '/rh/temps', icon: Clock, labelKey: 'navPresenceDays' },
   { to: '/rh/equipe', icon: Users, labelKey: 'navMyTeam' },
   { to: '/rh/validations', icon: FileCheck, labelKey: 'navValidations' },
