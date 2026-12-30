@@ -271,6 +271,15 @@
             "descriptionKey": "navGroupParcoursDesc",
             "children": [
               {
+                "key": "mobilite",
+                "label": "Mobilité",
+                "labelKey": "navMobility",
+                "route": "rh/mobilite",
+                "icon": "Shuffle",
+                "description": "Mouvements internes : demandes, circuits, prises de fonction",
+                "descriptionKey": "navMobilityDesc"
+              },
+              {
                 "key": "parcours",
                 "label": "Parcours",
                 "labelKey": "navJourneys",
@@ -457,6 +466,15 @@
                     "icon": "Settings",
                     "description": "Paramétrage global : circuits, types de congé et de contrat",
                     "descriptionKey": "navSettingsDesc"
+                  },
+                  {
+                    "key": "mobilite-settings",
+                    "label": "Règles de mobilité",
+                    "labelKey": "navMobilitySettings",
+                    "route": "rh/mobilite/parametrage",
+                    "icon": "Shuffle",
+                    "description": "Types de mouvement, circuits, motifs et contrôles",
+                    "descriptionKey": "navMobilitySettingsDesc"
                   },
                   {
                     "key": "temps-configuration",
@@ -720,6 +738,31 @@
       }
     },
     {
+      "name": "rh-nav-temps-planning",
+      "slot": "topbar-nav-slot",
+      "component": "navEntry",
+      "online": true,
+      "offline": false,
+      "order": 203,
+      "meta": {
+        "section": "rh",
+        "sectionLabel": "Ressources Humaines",
+        "sectionLabelKey": "navRh",
+        "group": "temps",
+        "groupLabel": "Temps, activités & absences",
+        "groupLabelKey": "navGroupTemps",
+        "label": "Planning",
+        "labelKey": "rhTimePlanning",
+        "description": "Planning hebdomadaire des horaires et des plannings de travail",
+        "descriptionKey": "navPlanningDesc",
+        "icon": "CalendarDays",
+        "route": "rh/temps/planning",
+        "subgroup": "calendrier",
+        "subgroupLabel": "Calendrier",
+        "subgroupLabelKey": "navSubCalendrier"
+      }
+    },
+    {
       "name": "rh-nav-conges",
       "slot": "topbar-nav-slot",
       "component": "navEntry",
@@ -764,6 +807,28 @@
         "descriptionKey": "navRecruitmentDesc",
         "icon": "Megaphone",
         "route": "rh/recrutement"
+      }
+    },
+    {
+      "name": "rh-nav-mobilite",
+      "slot": "topbar-nav-slot",
+      "component": "navEntry",
+      "online": true,
+      "offline": false,
+      "order": 395,
+      "meta": {
+        "section": "rh",
+        "sectionLabel": "Ressources Humaines",
+        "sectionLabelKey": "navRh",
+        "group": "parcours",
+        "groupLabel": "Mouvements & parcours professionnels",
+        "groupLabelKey": "navGroupParcours",
+        "label": "Mobilité",
+        "labelKey": "navMobility",
+        "description": "Mouvements internes : demandes, circuits, prises de fonction",
+        "descriptionKey": "navMobilityDesc",
+        "icon": "Shuffle",
+        "route": "rh/mobilite"
       }
     },
     {
@@ -1002,6 +1067,81 @@
         "descriptionKey": "navSettingsDesc",
         "icon": "Settings",
         "route": "rh/reglages",
+        "subgroup": "parametrage",
+        "subgroupLabel": "Paramétrage",
+        "subgroupLabelKey": "navSubParametrage"
+      }
+    },
+    {
+      "name": "rh-nav-temps-regles",
+      "slot": "topbar-nav-slot",
+      "component": "navEntry",
+      "online": true,
+      "offline": false,
+      "order": 852,
+      "meta": {
+        "section": "rh",
+        "sectionLabel": "Ressources Humaines",
+        "sectionLabelKey": "navRh",
+        "group": "parametrage-rh",
+        "groupLabel": "Paramétrage",
+        "groupLabelKey": "navGroupSettings",
+        "label": "Règles",
+        "labelKey": "rhTimeRules",
+        "description": "Seuils, politiques de temps et taux d'heures supplémentaires",
+        "descriptionKey": "navTimeRulesDesc",
+        "icon": "ListTree",
+        "route": "rh/temps/regles",
+        "subgroup": "parametrage",
+        "subgroupLabel": "Paramétrage",
+        "subgroupLabelKey": "navSubParametrage"
+      }
+    },
+    {
+      "name": "rh-nav-temps-configuration",
+      "slot": "topbar-nav-slot",
+      "component": "navEntry",
+      "online": true,
+      "offline": false,
+      "order": 851,
+      "meta": {
+        "section": "rh",
+        "sectionLabel": "Ressources Humaines",
+        "sectionLabelKey": "navRh",
+        "group": "parametrage-rh",
+        "groupLabel": "Paramétrage",
+        "groupLabelKey": "navGroupSettings",
+        "label": "Configuration",
+        "labelKey": "rhTimeConfiguration",
+        "description": "Modèles de journée, plannings et affectations des horaires",
+        "descriptionKey": "navTimeConfigurationDesc",
+        "icon": "Settings",
+        "route": "rh/temps/configuration",
+        "subgroup": "parametrage",
+        "subgroupLabel": "Paramétrage",
+        "subgroupLabelKey": "navSubParametrage"
+      }
+    },
+    {
+      "name": "rh-nav-mobilite-settings",
+      "slot": "topbar-nav-slot",
+      "component": "navEntry",
+      "online": true,
+      "offline": false,
+      "order": 855,
+      "meta": {
+        "section": "rh",
+        "sectionLabel": "Ressources Humaines",
+        "sectionLabelKey": "navRh",
+        "group": "parametrage-rh",
+        "groupLabel": "Paramétrage",
+        "groupLabelKey": "navGroupSettings",
+        "label": "Règles de mobilité",
+        "labelKey": "navMobilitySettings",
+        "description": "Types de mouvement, circuits, motifs et contrôles",
+        "descriptionKey": "navMobilitySettingsDesc",
+        "icon": "Shuffle",
+        "route": "rh/mobilite/parametrage",
         "subgroup": "parametrage",
         "subgroupLabel": "Paramétrage",
         "subgroupLabelKey": "navSubParametrage"

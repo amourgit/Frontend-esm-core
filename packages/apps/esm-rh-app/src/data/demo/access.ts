@@ -2,15 +2,7 @@ import type { RhRole } from '../../domain/hr';
 import { DEMO_EMPLOYMENT_MME_N, DEMO_PERSON_MME_N } from './seed';
 import type { AccessPolicy, AccessSubject, RhAction, RhResource } from '../ports';
 
-const ALL_ROLES: RhRole[] = [
-  'employee',
-  'manager',
-  'hr-manager',
-  'hr-responsible',
-  'recruiter',
-  'trainer',
-  'auditor',
-];
+const ALL_ROLES: RhRole[] = ['employee', 'manager', 'hr-manager', 'hr-responsible', 'recruiter', 'trainer', 'auditor'];
 
 // La matrice ci-dessous est la référence des droits : vue par rôle, actions de
 // gestion, rôle `auditor` en lecture seule. `SUPERUSER_MODE` reste disponible
@@ -43,6 +35,7 @@ const ALL_RESOURCES: RhResource[] = [
   'documents',
   'relations',
   'rapports',
+  'mobilite',
   'parametres',
 ];
 
@@ -51,6 +44,7 @@ const FULL_VIEW_ROLES = new Set<RhRole>(['hr-manager', 'hr-responsible', 'audito
 const VIEW_RESOURCES: Record<RhRole, Set<RhResource>> = {
   employee: new Set<RhResource>([
     'rh',
+    'mobilite',
     'mon-espace',
     'organisation',
     'person',
@@ -62,6 +56,7 @@ const VIEW_RESOURCES: Record<RhRole, Set<RhResource>> = {
   ]),
   manager: new Set<RhResource>([
     'rh',
+    'mobilite',
     'mon-espace',
     'equipe',
     'validations',
@@ -82,32 +77,18 @@ const VIEW_RESOURCES: Record<RhRole, Set<RhResource>> = {
   ]),
   'hr-manager': new Set(ALL_RESOURCES),
   'hr-responsible': new Set(ALL_RESOURCES),
-  recruiter: new Set<RhResource>([
-    'rh',
-    'organisation',
-    'positions',
-    'position',
-    'persons',
-    'person',
-    'talents',
-  ]),
-  trainer: new Set<RhResource>([
-    'rh',
-    'organisation',
-    'persons',
-    'person',
-    'emplois',
-    'employment',
-    'talents',
-  ]),
+  recruiter: new Set<RhResource>(['rh', 'organisation', 'positions', 'position', 'persons', 'person', 'talents']),
+  trainer: new Set<RhResource>(['rh', 'organisation', 'persons', 'person', 'emplois', 'employment', 'talents']),
   auditor: new Set(ALL_RESOURCES),
 };
 
 const NON_VIEW_ACTIONS: Partial<Record<RhRole, Partial<Record<RhResource, RhAction[]>>>> = {
   employee: {
     'leave-request': ['create'],
+    mobilite: ['create'],
   },
   manager: {
+    mobilite: ['create', 'validate'],
     'leave-request': ['validate'],
     'leave-requests': ['view'],
     equipe: ['view'],
@@ -132,6 +113,7 @@ const NON_VIEW_ACTIONS: Partial<Record<RhRole, Partial<Record<RhResource, RhActi
     documents: ['create', 'update'],
     relations: ['create', 'update'],
     rapports: ['create'],
+    mobilite: ['create', 'update', 'validate'],
   },
   'hr-responsible': {
     persons: ['create', 'update', 'administer'],
@@ -153,6 +135,7 @@ const NON_VIEW_ACTIONS: Partial<Record<RhRole, Partial<Record<RhResource, RhActi
     documents: ['create', 'update', 'administer'],
     relations: ['create', 'update', 'administer'],
     rapports: ['create', 'administer'],
+    mobilite: ['create', 'update', 'validate', 'administer'],
     parametres: ['update', 'administer'],
   },
   recruiter: {

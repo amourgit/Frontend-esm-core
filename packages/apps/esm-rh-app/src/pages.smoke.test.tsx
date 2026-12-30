@@ -47,6 +47,13 @@ const PAGES: Array<[string, string, () => Promise<{ default: React.ComponentType
   ['rh/equipe', 'rh/equipe', () => import('./features/equipe/equipe-page.component')],
   ['rh/performance', 'rh/performance', () => import('./features/performance/performance-page.component')],
   ['rh/rapports', 'rh/rapports', () => import('./features/rapports/rapports-page.component')],
+  ['rh/mobilite', 'rh/mobilite', () => import('./features/mobilite/mobilite-page.component')],
+  ['rh/mobilite/nouveau', 'rh/mobilite/nouveau', () => import('./features/mobilite/movement-new-page.component')],
+  [
+    'rh/mobilite/parametrage',
+    'rh/mobilite/parametrage',
+    () => import('./features/mobilite/mobility-settings-page.component'),
+  ],
   [
     'rh/frais',
     'rh/frais',

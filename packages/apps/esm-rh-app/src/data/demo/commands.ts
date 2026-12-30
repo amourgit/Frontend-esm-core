@@ -58,6 +58,7 @@ import {
   type PositionEmployment,
   personDisplayName,
   isAssignmentInEffectAt,
+  countsForFte,
 } from '../../domain/hr';
 import {
   assertCanDecide,
@@ -186,6 +187,8 @@ import type {
   UpdatePersonInput,
   ValidateRequestInput,
 } from '../ports';
+import { createMobilityCommands } from './mobility-commands';
+import type { MobilityCommands } from '../ports/mobility';
 import rawSnapshot from './dimensions.snapshot.json';
 import { scheduledWorkDay } from '../../domain/temps/resolve';
 import { assertPeriodOpen, createTimeCommands } from './time-commands';
@@ -225,31 +228,43 @@ function assertRequired(value: unknown, label: string): asserts value is string 
 }
 
 /** Invariants d'une affectation candidate vis-à-vis des autres affectations. */
-function assertAssignmentInvariants(assignments: Assignment[], candidate: Assignment, excludeId?: string): void {
-  const others = assignments.filter((assignment) => assignment.id !== excludeId);
-
-  const overlapping = others.filter(
-    (assignment) =>
-      assignment.employmentId === candidate.employmentId &&
-      rangesOverlap(assignment.startDate, assignment.endDate, candidate.startDate, candidate.endDate),
-  );
+function assertAssignmentInvariants(
+  assignments: Assignment[],
+  candidate: Assignment,
+  capacity: number | null,
+  excludeId?: string,
+): void {
+  const others = assignments.filter((assignment) => assignment.id !== excludeId && assignment.status !== 'CANCELLED');
+  const overlaps = (assignment: Assignment) =>
+    rangesOverlap(assignment.startDate, assignment.endDate, candidate.startDate, candidate.endDate);
+  const overlapping = others.filter((a) => a.employmentId === candidate.employmentId && overlaps(a));
 
   if (candidate.kind === 'primary' && overlapping.some((assignment) => assignment.kind === 'primary')) {
     throw conflict('Un emploi ne peut avoir qu’une affectation primaire active sur la période');
   }
 
-  const totalFte = overlapping.reduce((sum, assignment) => sum + assignment.fte, 0) + candidate.fte;
+  const totalFte =
+    overlapping
+      .filter((a) => countsForFte(a, candidate.startDate, candidate.endDate))
+      .reduce((sum, a) => sum + a.fte, 0) + (candidate.cumulative ? 0 : candidate.fte);
   if (totalFte > 1 + 1e-9) {
     throw conflict('La quotité totale des affectations chevauchantes dépasse 1 ETP');
   }
 
-  const samePositionOverlap = others.some(
-    (assignment) =>
-      assignment.positionId === candidate.positionId &&
-      rangesOverlap(assignment.startDate, assignment.endDate, candidate.startDate, candidate.endDate),
+  // Titulaires et intérimaires se comptent à part : un intérim remplace sans occuper une place.
+  const interim = candidate.kind === 'interim';
+  const holders = others.filter(
+    (a) => a.positionId === candidate.positionId && (a.kind === 'interim') === interim && overlaps(a),
   );
-  if (samePositionOverlap) {
-    throw conflict('Le poste est déjà occupé sur la période demandée');
+  if (
+    holders.some((a) => a.employmentId === candidate.employmentId) ||
+    holders.length >= (interim ? 1 : (capacity ?? 1))
+  ) {
+    throw conflict(
+      capacity !== null && !interim
+        ? 'La capacité du poste est atteinte'
+        : 'Le poste est déjà occupé sur la période demandée',
+    );
   }
 }
 
@@ -476,7 +491,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
     return checkin;
   };
 
-  return {
+  const core: Omit<RhCommands, keyof MobilityCommands> = {
     // -- Personnes ---------------------------------------------------------
 
     async createPerson(input: CreatePersonInput): Promise<Person> {
@@ -960,18 +975,11 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         // Une affectation future est planifiée, pas encore active.
         status: compareDateOnly(input.startDate, todayDateOnly()) > 0 ? 'PLANNED' : 'ACTIVE',
         reason: input.reason,
+        cumulative: input.cumulative || undefined,
       };
-      assertAssignmentInvariants(data.assignments, candidate);
-
-      const posteProfile = state().posteProfiles?.find((item) => item.positionId === candidate.positionId);
+      const posteProfile = data.posteProfiles?.find((item) => item.positionId === candidate.positionId);
       if (!acceptsAssignment(posteProfile)) throw conflict('Ce poste n’est pas ouvert à de nouvelles affectations');
-      const capacity = capacityOf(posteProfile);
-      const holders = data.assignments.filter(
-        (item) => item.positionId === candidate.positionId && isAssignmentInEffectAt(item, candidate.startDate),
-      ).length;
-      if (capacity !== null && candidate.kind !== 'interim' && holders >= capacity) {
-        throw conflict('La capacité du poste est atteinte');
-      }
+      assertAssignmentInvariants(data.assignments, candidate, capacityOf(posteProfile));
       // La précédente principale, même déjà clôturée : c'est le cas courant d'une mutation.
       const previousSeat = data.assignments
         .filter(
@@ -1055,7 +1063,12 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
           throw validation('La fonction indiquée n’est pas associée à ce poste');
         }
       }
-      assertAssignmentInvariants(data.assignments, candidate, assignment.id);
+      assertAssignmentInvariants(
+        data.assignments,
+        candidate,
+        capacityOf(data.posteProfiles?.find((item) => item.positionId === candidate.positionId)),
+        assignment.id,
+      );
 
       Object.assign(assignment, candidate);
       audit('assignment.update', 'assignment', assignment.id, `Mise à jour de l’affectation ${assignment.id}`);
@@ -2719,6 +2732,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       return plan;
     },
   };
+  return Object.assign(core, createMobilityCommands(store, core, access)) as RhCommands;
 }
 
 function nowTimestamp(): string {

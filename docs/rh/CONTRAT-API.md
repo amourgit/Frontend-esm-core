@@ -111,3 +111,13 @@ Droit attendu : administer rh.
 - Les droits fins par commande (les lignes « Droit attendu » sont des propositions).
 - La pagination : les écrans lisent désormais toutes les pages (`shared/list-all.ts`) ; à remplacer par une vraie pagination et des vues calculées côté serveur quand les volumes grossiront.
 - Les vues composées (file « À traiter », soldes, annuaire) : calculées par le serveur plutôt qu’à l’écran.
+
+## Mobilité (`data/ports/mobility.ts`)
+Lectures : `config`, `list`, `get` (dossier complet), `preview` (simulation), `pendingFor`.
+Commandes : `createMovement`, `submitMovement`, `decideMovementStep`, `reassignMovementStep`, `holdMovement`,
+`cancelMovement`, `addMovementDocument`, `recordMovementDecision`, `executeMovement`, `extendMovement`,
+`endMovement`, `linkMovements`, `saveMobilityConfig`.
+
+Le backend doit garantir : exécution transactionnelle (groupe compris), journal en ajout seul, copie figée des
+règles à la soumission, aucune décision sur son propre dossier, cloisonnement des types confidentiels, et les
+droits de chaque commande. Voir `MOBILITE.md`.

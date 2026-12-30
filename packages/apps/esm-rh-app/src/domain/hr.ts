@@ -144,6 +144,10 @@ export interface Assignment {
   derogation?: string;
   status: AssignmentStatus;
   reason?: string;
+  /** Périodes où le poste reste réservé pendant que l'agent exerce ailleurs (hors quotité). */
+  suspensions?: Array<{ from: DateOnly; to: DateOnly | null; caseId: string }>;
+  /** Responsabilité ajoutée au poste principal (intérim, suppléance) : hors quotité. */
+  cumulative?: boolean;
   metadata?: Record<string, unknown>;
 }
 
@@ -225,11 +229,16 @@ export function assignmentKindAt(assignment: Assignment, at: DateOnly): Assignme
   return assignment.kind;
 }
 
+/** L'affectation pèse-t-elle dans la quotité sur toute la période ? */
+export function countsForFte(assignment: Assignment, from: DateOnly, to: DateOnly | null = from): boolean {
+  if (assignment.cumulative) return false;
+  return !assignment.suspensions?.some((s) => s.from <= from && (s.to === null || (to !== null && to <= s.to)));
+}
+
 export function totalFteAt(assignments: Assignment[], employmentId: string, at: DateOnly): number {
-  return activeAssignmentsForEmployment(assignments, employmentId, at).reduce(
-    (sum, assignment) => sum + assignment.fte,
-    0,
-  );
+  return activeAssignmentsForEmployment(assignments, employmentId, at)
+    .filter((assignment) => countsForFte(assignment, at))
+    .reduce((sum, assignment) => sum + assignment.fte, 0);
 }
 
 /**
@@ -304,7 +313,7 @@ export function detectAssignmentConflicts(assignments: Assignment[], at: DateOnl
         employmentId,
       });
     }
-    const fte = list.reduce((sum, a) => sum + a.fte, 0);
+    const fte = list.filter((a) => countsForFte(a, at)).reduce((sum, a) => sum + a.fte, 0);
     if (exceedsFullTime(fte)) {
       conflicts.push({
         code: 'FTE_EXCEEDED',
@@ -324,6 +333,8 @@ export function detectAssignmentConflicts(assignments: Assignment[], at: DateOnl
   for (const [positionId, list] of byPosition) {
     for (let i = 0; i < list.length; i += 1) {
       for (let j = i + 1; j < list.length; j += 1) {
+        // L'intérim s'exerce par définition sur un poste qui peut avoir un titulaire.
+        if (list[i].kind === 'interim' || list[j].kind === 'interim') continue;
         if (rangesOverlap(list[i].startDate, list[i].endDate, list[j].startDate, list[j].endDate)) {
           conflicts.push({
             code: 'POSITION_DATE_OVERLAP',

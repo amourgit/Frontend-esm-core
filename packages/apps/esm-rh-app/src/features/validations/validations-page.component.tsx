@@ -1,6 +1,7 @@
 import { useEmploymentLabel } from '../../shared/use-employment-label';
 import { usePagedRows } from '../../shared/use-paged-rows';
 import { listAll } from '../../shared/list-all';
+import { MovementApprovalsSection } from './movement-approvals-section.component';
 import { PosteApprovalsSection } from './poste-approvals-section.component';
 import { StatusName, useStatusLabel } from '../../shared/status-name';
 import { JourneyInboxSection } from './journey-inbox-section.component';
@@ -295,6 +296,7 @@ export default function ValidationsPage() {
       {access.can('administer', 'rh') ? <RenewalsSection /> : null}
       {subject.employmentId ? <JourneyInboxSection me={subject.employmentId} /> : null}
       {subject.employmentId ? <PosteApprovalsSection me={subject.employmentId} /> : null}
+      {subject.employmentId ? <MovementApprovalsSection me={subject.employmentId} /> : null}
     </RhPage>
   );
 }

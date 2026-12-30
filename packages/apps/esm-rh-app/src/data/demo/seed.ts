@@ -38,6 +38,8 @@ import type { ExpenseClaim, HrDocument, RelationCase, WorkIncident } from '../..
 import type { AuditEvent } from '../../domain/policies';
 import type { DateOnly } from '../../domain/dates';
 
+import type { MobilityState } from '../../domain/mobilite/model';
+
 export interface DemoRhData {
   persons: Person[];
   employments: Employment[];
@@ -58,6 +60,8 @@ export interface DemoRhData {
   trainingCourses?: TrainingCourse[];
   trainingEnrollments?: TrainingEnrollment[];
   posteProfiles?: PosteProfile[];
+  /** Domaine mobilité : paramétrage et dossiers, créé à la première lecture. */
+  mobility?: MobilityState;
   approvalCircuits?: ApprovalCircuit[];
   holidays: Holiday[];
   time: TimeData;

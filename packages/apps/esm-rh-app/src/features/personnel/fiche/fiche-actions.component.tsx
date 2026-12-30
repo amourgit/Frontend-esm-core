@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import useSWR from 'swr';
+import { Link } from 'react-router-dom';
 import { Button } from '@egen/ui-kit';
 import { LeaveRequestSheet } from '../../../shared/leave-request-sheet.component';
 import { useRhAccess, useRhPorts, useRhRole } from '../../../shared/rh-data.context';
@@ -38,6 +39,11 @@ export function FicheActions({ personId }: { personId: string }) {
         <Button type="button" onClick={() => setLeaveOpen(true)}>
           {t('rhFicheRequestLeave')}
         </Button>
+        {access.can('create', 'mobilite') ? (
+          <Button asChild type="button" variant="outline" className="ml-2">
+            <Link to={`/rh/mobilite/nouveau?employment=${data.employmentIds[0]}`}>{t('rhMobPrepare')}</Link>
+          </Button>
+        ) : null}
         <LeaveRequestSheet open={leaveOpen} onOpenChange={setLeaveOpen} defaultEmploymentId={data.employmentIds[0]} />
       </div>
       {access.can('administer', 'conges') ? (

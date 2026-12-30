@@ -1,4 +1,5 @@
 import type { TimeCommands, TimeRepository } from './time';
+import type { MobilityCommands, MobilityRepository } from './mobility';
 import type { PosteLifecycle, PosteProfile, SectionRecord } from '../../domain/poste/profile';
 import type { TrainingCourse, TrainingEnrollment } from '../../domain/training';
 import type { JourneyTemplate } from '../../domain/journey-templates';
@@ -395,6 +396,7 @@ export interface RhRepositories {
   leaveRequests: LeaveRequestRepository;
   holidays: HolidayRepository;
   time: TimeRepository;
+  mobility: MobilityRepository;
   checkins: CheckinRepository;
   presenceSources: PresenceSourceRepository;
   presenceEvents: PresenceEventRepository;
@@ -445,6 +447,7 @@ export type RhResource =
   | 'documents'
   | 'relations'
   | 'rapports'
+  | 'mobilite'
   | 'parametres';
 
 export interface AccessSubject {
@@ -566,6 +569,8 @@ export interface AssignPositionInput {
   reason?: string;
   dimensionId?: string;
   derogation?: string;
+  /** Responsabilité ajoutée au poste principal, hors quotité. */
+  cumulative?: boolean;
 }
 
 export interface CloseAssignmentInput {
@@ -960,7 +965,7 @@ export interface UpdateSuccessionPlanInput {
   notes?: string;
 }
 
-export interface RhCommands extends TimeCommands {
+export interface RhCommands extends TimeCommands, MobilityCommands {
   createPerson(input: CreatePersonInput): Promise<Person>;
   updatePerson(input: UpdatePersonInput): Promise<Person>;
   createEmployment(input: CreateEmploymentInput): Promise<Employment>;
@@ -1075,3 +1080,4 @@ export interface RhPorts {
 }
 
 export * from './time';
+export * from './mobility';

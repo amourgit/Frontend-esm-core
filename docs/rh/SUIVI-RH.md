@@ -26,6 +26,14 @@
 - `esm-annuaire-app` supprimée (avec sa section de la page d'accueil du Core).
 - Non testé : rendu navigateur, mobile, lecteur d'écran.
 
+## Mobilité et mouvements internes (voir `MOBILITE.md`)
+
+- Domaine autonome et paramétrable : types, circuits, contrôles, dossiers, actes, prise de fonction, retour, permutation.
+- Pages `/rh/mobilite` (registre, nouveau, dossier) et `/rh/mobilite/parametrage` ; étapes dans « À traiter ».
+- Affectations : quotité hors poste réservé ou responsabilité cumulée ; intérim possible sur un poste occupé ; capacité multiple réellement appliquée.
+- Entrées de barre ajoutées pour les trois pages Temps (le test de navigation échouait).
+- Non testé : rendu navigateur, mobile, lecteur d’écran.
+
 ## Fonctionnel (voir `PLAN-FONCTIONNEL.md`)
 
 - Étape 1 faite : libellé « personne — affectation » sur les écrans, « Relation de travail » au lieu d'« Emploi » pour le contrat.

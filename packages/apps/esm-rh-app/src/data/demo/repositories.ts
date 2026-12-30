@@ -122,6 +122,8 @@ import type {
   JourneyTaskRepository,
   AccessPolicy,
 } from '../ports';
+import { createDemoAccessPolicy } from './access';
+import { createMobilityRepository } from './mobility-repository';
 import rawSnapshot from './dimensions.snapshot.json';
 import type { DemoRhStore } from './store';
 import { computeAttendanceAt } from '../../domain/temps/qualify';
@@ -170,6 +172,15 @@ export function createDemoRepositories(store: DemoRhStore, latencyMs = 0, access
     const role = access.role();
     return role === 'hr-manager' || role === 'hr-responsible';
   };
+
+  const mobility = createMobilityRepository(
+    store,
+    async (value) => {
+      await delay();
+      return value();
+    },
+    access ?? createDemoAccessPolicy('hr-responsible'),
+  );
 
   const dimensions: DimensionRepository = {
     async snapshot() {
@@ -994,6 +1005,7 @@ export function createDemoRepositories(store: DemoRhStore, latencyMs = 0, access
   };
 
   return {
+    mobility,
     dimensions,
     persons,
     employments,
