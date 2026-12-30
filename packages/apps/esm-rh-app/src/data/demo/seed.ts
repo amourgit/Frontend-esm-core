@@ -54,6 +54,7 @@ export interface DemoRhData {
   leaveRequests: LeaveRequest[];
   /** Absent des anciens états enregistrés. */
   contractTypes?: ContractTypeDef[];
+  matriculeFormat?: string;
   references?: Partial<Record<ReferenceList, ReferenceItem[]>>;
   journeyTemplates?: JourneyTemplate[];
   trainingCourses?: TrainingCourse[];

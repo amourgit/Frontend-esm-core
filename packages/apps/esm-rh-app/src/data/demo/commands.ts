@@ -1,4 +1,4 @@
-import { markAsEmployee, syncDeparture } from '../../domain/person-lifecycle';
+import { DEFAULT_MATRICULE_FORMAT, isMatriculeFormat, markAsEmployee, syncDeparture } from '../../domain/person-lifecycle';
 import {
   acceptsAssignment,
   applyScheduled,
@@ -519,6 +519,17 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       const data = state();
       const person = data.persons.find((item) => item.id === input.personId);
       if (!person) throw notFound('Employé ou candidat', input.personId);
+      const hasContract = data.employments.some((item) => item.personId === person.id);
+      const matricule = input.matricule?.trim();
+      if (!hasContract && (matricule || input.hireDate)) {
+        throw validation('Un candidat n’a ni matricule ni date d’embauche');
+      }
+      if (hasContract && (matricule === '' || input.hireDate === null)) {
+        throw validation('Un employé garde son matricule et sa date d’embauche');
+      }
+      if (matricule && data.persons.some((item) => item.id !== person.id && item.matricule === matricule)) {
+        throw conflict('Ce matricule est déjà utilisé');
+      }
       if (input.firstName !== undefined) person.firstName = input.firstName.trim();
       if (input.lastName !== undefined) person.lastName = input.lastName.trim();
       if (input.fullName !== undefined) person.fullName = input.fullName.trim() || undefined;
@@ -567,6 +578,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         data.persons,
         data.persons.find((item) => item.id === input.personId)!,
         input.startDate,
+        data.matriculeFormat,
       );
       data.employments.push(employment);
       accrueStatutoryLeave(data, employment);
@@ -1556,6 +1568,19 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
     },
 
     /** Crée ou met à jour un type, identifié par son code. */
+    async getMatriculeFormat(): Promise<string> {
+      return state().matriculeFormat ?? DEFAULT_MATRICULE_FORMAT;
+    },
+
+    async saveMatriculeFormat(format: string): Promise<string> {
+      const value = format.trim();
+      if (!isMatriculeFormat(value)) throw validation('Le format doit contenir une seule suite de « # »');
+      state().matriculeFormat = value;
+      audit('matricule-format.save', 'matricule-format', value, `Format de matricule ${value}`);
+      replace();
+      return value;
+    },
+
     async saveContractType(input: ContractTypeDef): Promise<ContractTypeDef> {
       assertRequired(input.code, 'code');
       assertRequired(input.label, 'label');
@@ -2084,7 +2109,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         data.persons.push(person);
       }
       person.gender = input.gender ?? person.gender;
-      markAsEmployee(data.persons, person, input.startDate);
+      markAsEmployee(data.persons, person, input.startDate, data.matriculeFormat);
       const openingPosition = data.positions.find((item) => item.id === opening.positionId);
       const employment: Employment = {
         id: nextId('employment'),

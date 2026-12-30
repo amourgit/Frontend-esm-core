@@ -59,3 +59,31 @@ describe('commandes — du candidat à l’employé', () => {
     expect(hired.hireDate).toBe(today);
   });
 });
+
+describe('matricule paramétrable et modification d’un dossier', () => {
+  const ports = () => createDemoRhPorts({ persist: false, latencyMs: 0, defaultRole: 'hr-manager' });
+
+  it('numérote selon le format de l’organisation', async () => {
+    const { commands, repositories } = ports();
+    await commands.saveMatriculeFormat('UNI-{AAAA}-###');
+    const candidate = await commands.createPerson({ firstName: 'Candi', lastName: 'Date' });
+    await commands.createEmployment({
+      personId: candidate.id,
+      legalEmployerDimensionId: createSeedData().employments[0].legalEmployerDimensionId,
+      contractType: 'CDI',
+      startDate: today,
+    });
+    expect((await repositories.persons.get(candidate.id)).matricule).toBe(`UNI-${today.slice(0, 4)}-001`);
+    await expect(commands.saveMatriculeFormat('SANS-COMPTEUR')).rejects.toThrow(/#/);
+  });
+
+  it('protège le matricule à la modification', async () => {
+    const { commands } = ports();
+    const [first, second] = createSeedData().persons;
+    await expect(commands.updatePerson({ personId: first.id, matricule: second.matricule })).rejects.toThrow(/utilisé/);
+    await expect(commands.updatePerson({ personId: first.id, matricule: '' })).rejects.toThrow(/garde/);
+    const candidate = await commands.createPerson({ firstName: 'Candi', lastName: 'Date' });
+    await expect(commands.updatePerson({ personId: candidate.id, matricule: 'X-1' })).rejects.toThrow(/candidat/);
+    await expect(commands.updatePerson({ personId: first.id, gender: 'M' })).resolves.toMatchObject({ gender: 'M' });
+  });
+});

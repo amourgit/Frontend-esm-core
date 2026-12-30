@@ -1025,5 +1025,10 @@
   "rhCategoryEmployee": "Employee",
   "rhCategoryCandidate": "Candidate",
   "rhCategoryFormer": "Former employee",
-  "rhFicheRegionCandidate": "Candidate file"
+  "rhFicheRegionCandidate": "Candidate file",
+  "rhPersonnesEdit": "Edit record",
+  "rhMatriculeFormatTitle": "Staff number format",
+  "rhMatriculeFormatHelp": "# is the counter (#### gives 0001) and {AAAA} the hiring year. Numbers already assigned do not change.",
+  "rhMatriculeFormatExample": "Example: {{example}}",
+  "rhPersonnesBirthDate": "Birth date"
 }

@@ -1025,5 +1025,10 @@
   "rhCategoryEmployee": "Employé",
   "rhCategoryCandidate": "Candidat",
   "rhCategoryFormer": "Ancien employé",
-  "rhFicheRegionCandidate": "Fiche candidat"
+  "rhFicheRegionCandidate": "Fiche candidat",
+  "rhPersonnesEdit": "Modifier le dossier",
+  "rhMatriculeFormatTitle": "Format du matricule",
+  "rhMatriculeFormatHelp": "# représente le compteur (#### donne 0001) et {AAAA} l’année d’embauche. Les matricules déjà attribués ne changent pas.",
+  "rhMatriculeFormatExample": "Exemple : {{example}}",
+  "rhPersonnesBirthDate": "Date de naissance"
 }

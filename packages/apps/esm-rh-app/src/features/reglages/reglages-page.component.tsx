@@ -8,6 +8,7 @@ import { RhPage } from '../../shared/rh-page.component';
 import { RhError, RhForbidden, RhLoading } from '../../shared/rh-page-state';
 import { ApprovalCircuitsSection } from './approval-circuits-section.component';
 import { ContractTypesSection } from './contract-types-section.component';
+import { MatriculeFormatSection } from './matricule-format-section.component';
 import { PosteListsSection } from './poste-lists-section.component';
 import { LeaveTypesSection } from './leave-types-section.component';
 
@@ -34,6 +35,7 @@ export default function ReglagesPage() {
       {leaves ? <ApprovalCircuitsSection /> : null}
       {rh ? (
         <>
+          <MatriculeFormatSection />
           <ContractTypesSection />
           <ReferenceSection list="departureReason" title={t('rhRefDepartureReasons')} />
           <ReferenceSection list="documentKind" title={t('rhRefDocumentKinds')} />

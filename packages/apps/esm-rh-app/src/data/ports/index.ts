@@ -1014,6 +1014,8 @@ export interface RhCommands extends TimeCommands {
     actorEmploymentId?: string;
   }): Promise<PosteProfile>;
   listContractTypes(): Promise<ContractTypeDef[]>;
+  getMatriculeFormat(): Promise<string>;
+  saveMatriculeFormat(format: string): Promise<string>;
   saveContractType(input: ContractTypeDef): Promise<ContractTypeDef>;
   listApprovalCircuits(): Promise<ApprovalCircuit[]>;
   createApprovalCircuit(input: Omit<ApprovalCircuit, 'id'>): Promise<ApprovalCircuit>;
