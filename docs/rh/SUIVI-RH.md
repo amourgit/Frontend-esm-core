@@ -11,6 +11,8 @@
 
 ## Recrutement modulaire (30/12/2026)
 
+🔒 **Verrou** : lot R1 — `esm-rh-app` : `domain/process/` (nouveau), `domain/mobilite/{model,circuit,rules}.ts`, `domain/workflow.ts`.
+
 ✅ Lot R0 fait, verrou levé.
 - Embauche : affectation au poste, contrôles avant toute écriture, terme exigé (ou motif d’un terme incertain) pour un contrat à durée limitée, employé du même employeur renvoyé vers la mobilité, plus de tâches d’intégration en double.
 - Offre : changements de statut encadrés ; candidature en double refusée.
