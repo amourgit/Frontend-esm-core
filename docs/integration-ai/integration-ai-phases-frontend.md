@@ -51,7 +51,7 @@
 | **F0** | Base saine : retrait radical de l'ancienne implémentation | Framework, Core | `[x]` **validée** (CI verte ; hors dépôt : F0.16, F0.17) |
 | **F1** | Contrats et squelettes | Framework | `[x]` — **terminée** : F1.1 à F1.8 ; les sept paquets `esm-agent-*` sont publiés en `0.1.0` ; **prochaine tâche : F2.1** (voir §20) |
 | **F2** | Canal de communication | Framework | `[x]` — **terminée** : F2.1 à F2.8 ; publiée |
-| **F3** | Interaction Runtime : le moteur | Framework | `[ ]` — **F3.1 à F3.4 faites** ; prochaine tâche : **F3.5** (voir §20) |
+| **F3** | Interaction Runtime : le moteur | Framework | `[ ]` — **F3.1 à F3.5 faites** ; prochaine tâche : **F3.6** (voir §20) |
 | **F4** | Overlay visible : curseur, halos, bulles | Framework | `[ ]` |
 | **F5** | État des runs et kit d'interface | Framework | `[ ]` |
 | **F6** | App `esm-agent-app` : panneau, indicateur, réglages | Core | `[ ]` |
@@ -393,10 +393,13 @@ git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$
   - **Preuve.** 59 tests de l'observateur (259 pour le paquet), dont tous les gestes du moteur joués sous surveillance sans fausse reprise en main ; une trentaine de mutations toutes détectées ; tests sans durée devinée (horloge simulée, actions retenues) après qu'une exécution complète en CI a montré deux tests fragiles ; éprouvés sous charge.
   - **Limite connue.** Les événements de confiance sont simulés dans les tests (un script ne peut pas en produire) : la preuve avec de **vrais gestes** d'un navigateur piloté est F3.9 (Playwright). Un geste de l'utilisateur **dans une iframe** n'atteint pas la page parente : l'observateur de l'iframe le signale (phase F9).
 
-- [ ] **F3.5 — Garde locale**
+- [x] **F3.5 — Garde locale**
   - **À faire.** Refuser : saisie dans un champ mot de passe (`SENSITIVE_FIELD`), zone `data-agent-forbidden` (`FORBIDDEN_ZONE`), navigation hors du site ou lien `javascript:` (`NAVIGATION_BLOCKED`), fichier hors `fileId` (`FILE_NOT_ALLOWED`), dépassement de débit (`RATE_LIMITED`). **Aucun outil d'exécution de code arbitraire** n'existe.
   - **Résultat attendu.** Chaque refus a son code et un message clair.
   - **Vérification.** Un test par refus.
+  - **Fait (2026-12-30).** Framework, commit `e74a25a`. `esm-agent-interaction`, sous `src/guard/` : `createLocalGuard` (`check`, `checkNavigation`), `navigation`. Elle remplit le port `ActionGuard` des actionneurs. `GuardRequest` gagne `submit` et `sameGesture`. Deux trous des actionneurs corrigés au passage : l'option d'une liste construite et le champ de fichier désigné n'étaient pas jugés par la garde. Décisions : I26.
+  - **Preuve.** Un test par refus, puis les contournements (bouton dans un lien, étiquette, arbre d'ombre, `formaction`, attribut `form`, adresse relative au protocole, schéma masqué) ; la garde branchée aux actionneurs : aucun événement ne part après un refus ; le code du moteur n'évalue aucun texte comme du code (test) ; 338 tests dans le paquet ; mutations détectées.
+  - **Limite connue.** Une page qui navigue par son propre code (`onclick`, routeur, `window.open`) ne se devine pas depuis le geste : le backend et le classement des risques (F6) restent nécessaires.
 
 - [ ] **F3.6 — Rapporteur et vérification**
   - **À faire.** Chaque action renvoie `ActionResult` avec une **observation** (route, titre, fenêtre ouverte/fermée, messages `aria-live`, notifications) et, si demandé, une **vérification** `{ expected, observed, ok }`. Valeurs sensibles masquées.
@@ -748,6 +751,7 @@ git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$
 | I23 | **Points non précisés de F3.2.** | **Décidé** (2026-12-14) : `nth` part de **0** ; un critère qui ne trouve rien laisse la place au suivant, mais une `ref` périmée sans autre résultat donne `STALE_REF` (relire l'écran) ; les éléments cachés ne comptent que s'il n'y a **aucun** homonyme visible (`NOT_INTERACTABLE`, `hidden`) ; une recherche coupée par le plafond de nœuds ne donne **jamais** un résultat unique ; `name` et `label` s'égalent, `text` s'inclut, et un nom voisin n'est que **suggéré** ; une zone `data-agent-forbidden` n'est pas explorée (la garde F3.5 reste indépendante) et le texte d'une zone sensible ne se devine pas ; `appId` = `#single-spa-application:<nom>` ou `data-agent-app` ; `frameId` autre que celui du moteur : `TARGET_NOT_FOUND` (le routage entre cadres est à l'hôte, F9) ; les références des candidats viennent d'un instantané enregistré à l'occasion de l'ambiguïté. |
 | I24 | **Points non précisés de F3.3.** | **Décidé** (2026-12-14) : la **garde est un port obligatoire** (F3.5 la fournit ; sans elle rien ne part) ; `ui.type` **remplace** par défaut (`clear` vrai) et vérifie le contenu du champ ; le `change` d'un champ saisi part quand on le quitte ; un clic droit émet `contextmenu` puis `auxclick` ; `ui.press_key` agit sur l'élément qui a le focus (pas de cible) et rejoue Tab, Entrée et Espace sur un contrôle, l'envoi du formulaire, l'insertion d'un caractère et le retour arrière, que le navigateur n'exécute pas pour un événement synthétique ; `ui.scroll` défile la zone survolée ou ayant le focus, sinon la page ; `ui.drag` joue le glisser natif si l'élément est `draggable`, sinon un glisser au pointeur ; `ui.upload` ne trouve son champ que par lui-même, son étiquette, `aria-controls` ou son contenu (jamais par voisinage) ; un `ui.wait_for` dure 5 s par défaut, 120 s au plus, et n'accepte que les observations du plan interface ; une cible pas encore actionnable est attendue 3 s ; l'exception d'une page ne remonte jamais dans un résultat ; une interruption lève `AbortError`, qui laisse la page en l'état. **À prévoir pour F3.4** : le navigateur produit des événements `focus` et `scroll` **de confiance** en réaction aux gestes du moteur. |
 | I25 | **Points non précisés de F3.4.** | **Décidé** (2026-12-14) : le **défilement** n'est pas observé par ses événements `scroll` (le navigateur en produit pour ses propres raisons : mise en page, ancrage, gestes du moteur) mais par ses causes (molette, toucher, touches) : ce qui rend sans objet la crainte notée en I24 ; trois attributs complètent le contrat de §13.8 : `data-agent-overlay` (affichage du moteur, invisible de la perception, des cibles et du recouvrement), `data-agent-controls` (commandes de l'utilisateur sur l'agent, jamais une reprise en main), `data-agent-volatile` (zone qui change toujours) ; l'échéance de stabilité est de 2 s et le calme de 100 ms par défaut ; à l'échéance l'observateur rend la main **en le disant** ; les sondes d'activité (requêtes en cours) sont **fournies par l'application**, le framework ne s'accroche pas au réseau ; le voile de verrouillage avale les pointeurs sans les compter comme reprise en main, le clavier la déclenche ; une action allée au bout malgré une reprise en main garde son résultat. |
+| I26 | **Points non précisés de F3.5.** | **Décidé** (2026-12-30) : la garde refuse aussi d'agir dans `data-agent-controls` (l'agent ne s'approuve pas lui-même) et `data-agent-overlay` ; un mot de passe se reconnaît au type **ou** à `autocomplete` (mot de passe, code à usage unique) ; se déplacer et valider dans ce champ reste permis ; la navigation n'est permise que vers l'origine de la page et les origines **déclarées** par l'application ; 40 gestes par 10 s par défaut, un refus ne compte pas ; un identifiant de fichier n'est ni un chemin ni une adresse (motif réglable) ; les règles d'application ne peuvent qu'**ajouter** des refus. |
 
 ---
 
@@ -780,6 +784,7 @@ git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$
 | 2026-12-14 | **F3.2 faite** (framework `4ca0b68`) : cibles, 49 tests, 28 mutations détectées ; validation complète rejouée sur l'état fusionné (build, tests sans cache, typage, lint, `publint`, `attw`, `pack-install`), CI verte. Décisions I23. |
 | 2026-12-14 | **F3.3 faite** (framework `3232a1e`) : onze actionneurs, 200 tests dans le paquet, une soixantaine de mutations détectées ; validation complète rejouée sur l'état fusionné (build, tests sans cache, typage, lint, `publint`, `attw`, `pack-install`). Décisions I24. |
 | 2026-12-14 | **F3.4 faite** (framework `a816a8a`) : observateur, 259 tests dans le paquet, mutations détectées ; validation complète rejouée sur l'état fusionné (build, tests sans cache, typage, lint, `publint`, `attw`, `pack-install`). Décisions I25. |
+| 2026-12-30 | **F3.5 faite** (framework `e74a25a`) : garde locale, 338 tests dans le paquet ; validation rejouée (build, lint, typage, contrôles, `publint`, `attw`, `pack-install` verts ; tests 41/42 en parallèle, le 42e, `esm-feature-flags`, non touché, a dépassé son délai sous la charge et passe 3 fois sur 3 seul). Décisions I26. |
 | 2026-12-14 | **Étapes interactives** : capacité fondamentale de l'Interaction Runtime (architecture §13.13, étape F3.11). Spécification seulement, aucun code. |
 
 ---
@@ -793,9 +798,9 @@ git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$
 | Élément | État |
 |---|---|
 | Phases **F0**, **F1**, **F2** | **Terminées.** Canal complet (connexion, session, authentification, ordres signés, modules, répartiteur, liste des outils, reprise des runs). |
-| Phase **F3** (moteur d'interaction) | **En cours.** F3.1 à F3.4 faites ; F3.5 à F3.11 à faire. `esm-agent-overlay`, `-runs` et `-guide` sont encore des squelettes vides. |
-| `Frontend-esm-framework` `main` | `a816a8a`, poussé. |
-| Versions npm | `esm-agent-protocol` **1.1.0** ; `-channel` et `-testing` **0.4.0** ; `-interaction`, `-overlay`, `-runs`, `-guide` **0.1.0** (`-interaction` et `-protocol` auront une nouvelle version à la prochaine release : changesets F3.1 à F3.4 en attente). |
+| Phase **F3** (moteur d'interaction) | **En cours.** F3.1 à F3.5 faites ; F3.6 à F3.11 à faire. `esm-agent-overlay`, `-runs` et `-guide` sont encore des squelettes vides. |
+| `Frontend-esm-framework` `main` | `e74a25a`, poussé. |
+| Versions npm | F3.1 à F3.4 publiées (`esm-agent-interaction` **0.5.0**, `-protocol` **1.2.0**, `-channel` et `-testing` **0.4.0**) ; le changeset de F3.5 attend la prochaine release. |
 | Étapes interactives (F3.11) | Spécifiées (architecture §13.13), **aucun code**. |
 
 ### 20.2 Points ouverts (aucun ne bloque F1)
@@ -808,16 +813,15 @@ git grep -nIE '(^|[^A-Za-z0-9])(ai|AI|Ai)([^a-z]|$)|[a-z0-9]AI([A-Z]|[^A-Za-z]|$
 | O3 | **Token GitHub** partagé dans la conversation (de nouveau le 2026-12-14) | Propriétaire | À **révoquer** et à remplacer. Il n'est écrit nulle part dans les dépôts. |
 | O4 | Branches distantes **non fusionnées**, héritées des sessions précédentes ou d'autres chantiers | Propriétaire | Core : `feat/annuaire-welcome-banner`, `feat/theme-studio`, `backup/primary-nav-pre-rebuild-2026-07-09`. Framework : `feature/ajustement-reforme`, `feature/bascule-tokiforge`, `base/tailwind-sans-carbon`. **Non touchées, ni fusionnées ni supprimées** (aucune n'a été créée pendant ce chantier : tout est fait directement sur `main`). |
 
-### 20.3 Prochaine tâche exacte : F3.5
+### 20.3 Prochaine tâche exacte : F3.6
 
-**Garde locale**, dans `esm-agent-interaction` (`src/guard/`).
+**Rapporteur et vérification**, dans `esm-agent-interaction`.
 
 1. `git pull --rebase` dans les deux dépôts, `yarn install`, relire les derniers commits amont.
-2. Relire F3.5, l'architecture §13.8 (tableau des refus et contrat des attributs) et `ActionGuard`, `GuardRequest`, `GuardRefusal` dans `src/actuators/ports.ts` : **c'est la forme à remplir** ; la garde se branche dans `createActuators({ guard })` et est **obligatoire**.
-3. Un refus par cas, avec son code et un message clair : mot de passe (`SENSITIVE_FIELD`, aussi `press_key` dans un champ secret et `type`), zone `data-agent-forbidden` (`FORBIDDEN_ZONE`, y compris un élément obtenu autrement que par le résolveur), navigation hors du site ou lien `javascript:` (`NAVIGATION_BLOCKED`, sur un clic de lien, un envoi de formulaire…), fichier hors `fileId` (`FILE_NOT_ALLOWED`), débit dépassé (`RATE_LIMITED`, état à l'intérieur de la garde, fenêtre glissante, horloge injectable). **Aucun outil d'exécution de code arbitraire.**
-4. `UNSIGNED_CALL` est déjà fait (F2.4) : ne pas le refaire. La garde n'est pas la seule défense : le résolveur n'explore pas les zones interdites, la garde doit tenir **seule** (test avec un élément passé directement).
-5. Réfléchir aux contournements : un champ secret caché dans une zone sensible, un lien dont l'`href` est relatif ou protocole-relatif, `target=_blank`, formulaire `action` externe, `<a download>`, `data:` et `blob:`. Chaque refus a son test ; les liens internes légitimes passent.
-6. Toute la validation (§20.6, plus `check-no-business-code`) **sur l'état fusionné** après chaque `git pull`, suivi mis à jour **après chaque étape**.
+2. Relire F3.6, l'architecture (§13 et §12.6, principe P7) et `ActionResult` dans le protocole.
+3. Réutiliser `evaluateObservation` (`src/observation/evaluate.ts`) et `createObserver().waitUntilStable` : ne pas écrire un second évaluateur.
+4. Une observation après action rend `{ expected, observed, ok }` ; une valeur sensible n'est jamais rapportée (`masked`).
+5. Toute la validation (§20.6, plus `check-no-business-code`, **après le commit** : il ne voit que les fichiers suivis par git) sur l'état fusionné, suivi mis à jour après chaque étape, et **pousser dès que c'est vert** (un environnement de travail réinitialisé perd les commits locaux).
 
 ### 20.4 Décisions (toutes tranchées)
 
