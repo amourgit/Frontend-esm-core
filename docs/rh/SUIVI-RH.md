@@ -11,6 +11,8 @@
 
 ## Recrutement modulaire (30/12/2026)
 
+🔒 **Verrou** : lot R2a, Besoins — `esm-rh-app` : `domain/recrutement/`, commandes et ports de recrutement, droits, page `rh/recrutement/besoins`.
+
 ✅ Lot R1 fait, verrou levé.
 - `domain/process/` : règles et sévérités, acteurs et décisions, définitions (portes, dépendances, conditions, origine légale), sélection par Dimension, instances figées.
 - La mobilité et les circuits de validation consomment ce socle, sans changement de comportement.
