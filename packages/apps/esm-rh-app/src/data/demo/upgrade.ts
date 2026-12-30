@@ -32,7 +32,7 @@ export function upgradeDemoState(data: DemoRhData): DemoRhData {
       .sort((a, b) => a.startDate.localeCompare(b.startDate))[0];
     if (first && (!person.matricule || !person.hireDate)) {
       const { status } = person;
-      markAsEmployee(data.persons, person, first.startDate);
+      markAsEmployee(data.persons, person, first.startDate, data.matriculeFormat);
       person.status = status;
     }
     syncDeparture(person, data.employments, todayDateOnly());

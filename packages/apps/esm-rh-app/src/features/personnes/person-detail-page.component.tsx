@@ -1,3 +1,4 @@
+import { PersonEditDialog } from './person-edit-dialog.component';
 import { StatusName } from '../../shared/status-name';
 import { ReferenceName, ReferenceOptions } from '../../shared/references';
 import { ContractTypeName, ContractTypeOptions } from '../../shared/contract-types';
@@ -46,7 +47,7 @@ import {
 } from '../../domain/hr';
 import type { DimensionSnapshot } from '../../domain/dimensions';
 import { todayDateOnly, type DateOnly } from '../../domain/dates';
-import { useRhPorts } from '../../shared/rh-data.context';
+import { useRhPorts, useRhAccess } from '../../shared/rh-data.context';
 import { RhAtDate } from '../../shared/rh-at-date.component';
 import { RhField } from '../../shared/rh-field.component';
 import { TimelineDialBlock } from '@egen/ui-kit/components/timeline/timeline-circle';
@@ -146,6 +147,7 @@ export default function PersonDetailPage({
   const { id } = useParams<{ id: string }>();
   const ports = useRhPorts();
   const { mutate } = useSWRConfig();
+  const canEdit = useRhAccess().can('update', 'persons');
   const [employmentForm, setEmploymentForm] = useState<EmploymentForm>(EMPTY_EMPLOYMENT);
   const [employmentOpen, setEmploymentOpen] = useState(false);
   const [mandateForm, setMandateForm] = useState<MandateForm>({
@@ -364,6 +366,11 @@ export default function PersonDetailPage({
     <>
       {showInformation ? (
         <Section title={t('rhPersonnesInformation')}>
+          {canEdit ? (
+            <div className="mb-3 flex justify-end">
+              <PersonEditDialog person={data.person} hasContract={data.employments.length > 0} />
+            </div>
+          ) : null}
           <div className="grid gap-3 text-sm md:grid-cols-3">
             <div>
               <span className="text-muted-foreground">{t('rhPersonnesMatricule')} :</span>{' '}

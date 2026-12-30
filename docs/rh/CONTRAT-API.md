@@ -102,7 +102,7 @@ Droit attendu : demander : soi ; décider : valideur désigné ; sinon administe
 ### Référentiels
 Droit attendu : administer rh.
 
-`listReferences`, `saveReference`, `listContractTypes`, `saveContractType`
+`listReferences`, `saveReference`, `listContractTypes`, `saveContractType`, `getMatriculeFormat`, `saveMatriculeFormat`
 
 ### Autres
 `validateRequest`
