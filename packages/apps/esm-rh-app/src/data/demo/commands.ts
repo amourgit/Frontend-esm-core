@@ -1,4 +1,9 @@
-import { DEFAULT_MATRICULE_FORMAT, isMatriculeFormat, markAsEmployee, syncDeparture } from '../../domain/person-lifecycle';
+import {
+  DEFAULT_MATRICULE_FORMAT,
+  isMatriculeFormat,
+  markAsEmployee,
+  syncDeparture,
+} from '../../domain/person-lifecycle';
 import {
   acceptsAssignment,
   applyScheduled,
@@ -100,6 +105,8 @@ import {
   type JobApplication,
   type JobOpening,
   type JourneyTask,
+  assertOpeningChange,
+  findDuplicateApplication,
 } from '../../domain/recruitment';
 import {
   assertCertificationDates,
@@ -126,7 +133,13 @@ import {
   type RelationCase,
   type WorkIncident,
 } from '../../domain/admin';
-import { assertAuditEvent, assertContractDuration, GABON_LABOR_RULES, type AuditEvent } from '../../domain/policies';
+import {
+  assertAuditEvent,
+  assertContractDuration,
+  GABON_LABOR_RULES,
+  type AuditEvent,
+  assertContractTerm,
+} from '../../domain/policies';
 import type {
   AccessPolicy,
   AllocateLeaveInput,
@@ -389,6 +402,126 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       .forEach((template) => addTasks(template, employmentId, date));
   };
 
+  /** Contrôles d’une affectation, sans rien écrire : permet de tout valider avant une embauche. */
+  const buildAssignment = (input: AssignPositionInput, employment: Employment): Assignment => {
+    assertDateOnly(input.startDate, 'startDate');
+    assertOptionalDate(input.endDate, 'endDate');
+    assertDateOrder(input.startDate, input.endDate);
+    assertFte(input.fte);
+
+    const data = state();
+    if (!isEmploymentInEffectAt(employment, input.startDate)) {
+      throw validation('La relation de travail n’est pas en vigueur à la date de début de l’affectation');
+    }
+    const position = data.positions.find((item) => item.id === input.positionId);
+    if (!position) throw notFound('Poste', input.positionId);
+    if (!isPositionInEffect(position, input.startDate)) {
+      throw validation('Le poste n’est pas en vigueur à la date de début');
+    }
+    const dimensionCheck = canAssignDimensionAt(snapshot, position.dimensionId, input.startDate);
+    if (!dimensionCheck.allowed) {
+      throw new RhApiError('VALIDATION', `Dimension non assignable (${dimensionCheck.reason})`, {
+        status: 422,
+        details: { dimensionId: position.dimensionId, at: input.startDate, reason: dimensionCheck.reason },
+      });
+    }
+
+    // Emploi exercé (ajustement.md §3.4/§7.2) : si le poste a plusieurs
+    // emplois associés, l'affectation doit préciser celui qui est exercé.
+    const positionFunctions = data.positionEmployments.filter(
+      (link) => link.positionId === position.id && link.validTo === null,
+    );
+    if (input.functionId !== undefined && input.functionId !== null) {
+      if (!data.jobFunctions.some((fn) => fn.id === input.functionId)) {
+        throw notFound('Fonction', input.functionId);
+      }
+      if (!positionFunctions.some((link) => link.functionId === input.functionId)) {
+        throw validation('La fonction indiquée n’est pas associée à ce poste');
+      }
+    } else if (positionFunctions.length > 1) {
+      throw validation('Ce poste a plusieurs emplois associés : précisez l’emploi exercé (functionId)');
+    }
+
+    const assigned = data.positions.find((item) => item.id === input.positionId);
+    const elsewhere = Boolean(input.dimensionId && assigned && input.dimensionId !== assigned.dimensionId);
+    if (elsewhere) {
+      const rule = data.posteProfiles?.find((p) => p.positionId === input.positionId)?.sections.occupancy?.[0]
+        ?.outsideDimension;
+      if (rule === 'FORBIDDEN') throw conflict('Ce poste ne s’exerce que dans sa Dimension de référence');
+      if (rule === 'APPROVAL' && !input.derogation?.trim()) {
+        throw validation('La référence de la décision est requise pour exercer hors de la Dimension du poste');
+      }
+    }
+
+    const candidate: Assignment = {
+      id: nextId('assignment'),
+      employmentId: input.employmentId,
+      positionId: input.positionId,
+      functionId: input.functionId ?? undefined,
+      kind: input.kind,
+      startDate: input.startDate,
+      endDate: input.endDate ?? null,
+      fte: input.fte,
+      dimensionId: elsewhere ? input.dimensionId : undefined,
+      derogation: elsewhere ? input.derogation?.trim() : undefined,
+      // Une affectation future est planifiée, pas encore active.
+      status: compareDateOnly(input.startDate, todayDateOnly()) > 0 ? 'PLANNED' : 'ACTIVE',
+      reason: input.reason,
+      cumulative: input.cumulative || undefined,
+    };
+    const posteProfile = data.posteProfiles?.find((item) => item.positionId === candidate.positionId);
+    if (!acceptsAssignment(posteProfile)) throw conflict('Ce poste n’est pas ouvert à de nouvelles affectations');
+    assertAssignmentInvariants(data.assignments, candidate, capacityOf(posteProfile));
+    return candidate;
+  };
+
+  const commitAssignment = (candidate: Assignment): void => {
+    const data = state();
+    // La précédente principale, même déjà clôturée : c'est le cas courant d'une mutation.
+    const previousSeat = data.assignments
+      .filter(
+        (item) =>
+          item.employmentId === candidate.employmentId &&
+          item.kind === 'primary' &&
+          item.startDate < candidate.startDate,
+      )
+      .sort((a, b) => b.startDate.localeCompare(a.startDate))[0];
+    const moves =
+      candidate.kind === 'primary' &&
+      data.assignments.some((item) => item.employmentId === candidate.employmentId && item.kind === 'primary');
+    data.assignments.push(candidate);
+    // Les soldes marqués « transférables » suivent la mutation, à sa date.
+    if (candidate.kind === 'primary' && previousSeat) {
+      [...data.leaveAllocations, ...data.leaveRequests]
+        .filter(
+          (item) =>
+            seatAt(item, candidate.startDate) === previousSeat.id &&
+            data.leaveTypes.find((type) => type.id === item.leaveTypeId)?.transferOnMove,
+        )
+        .forEach((item) => {
+          item.transfers = [...(item.transfers ?? []), { assignmentId: candidate.id, on: candidate.startDate }];
+        });
+    }
+    // Droits ouverts à l'embauche, avant toute affectation : la première les reçoit.
+    if (candidate.kind === 'primary') {
+      data.leaveAllocations
+        .filter(
+          (item) =>
+            item.employmentId === candidate.employmentId &&
+            !item.assignmentId &&
+            data.leaveTypes.find((type) => type.id === item.leaveTypeId)?.scope === 'ASSIGNMENT',
+        )
+        .forEach((item) => (item.assignmentId = candidate.id));
+    }
+    if (moves) applyAutomatic('MOBILITY', candidate.employmentId, candidate.startDate);
+    audit(
+      'assignment.create',
+      'assignment',
+      candidate.id,
+      `Affectation ${candidate.employmentId} → poste ${candidate.positionId} (${candidate.kind})`,
+    );
+  };
+
   const profileOf = (positionId: string): PosteProfile => {
     const data = state();
     if (!data.positions.some((item) => item.id === positionId)) throw notFound('Poste', positionId);
@@ -631,9 +764,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         employment.noticeEndDate = input.noticeEndDate ?? null;
         const leaving = data.persons.find((item) => item.id === employment.personId);
         if (leaving) {
-          const after = data.employments.map((item) =>
-            item.id === employment.id ? { ...item, status } : item,
-          );
+          const after = data.employments.map((item) => (item.id === employment.id ? { ...item, status } : item));
           syncDeparture(leaving, after, todayDateOnly());
         }
 
@@ -940,119 +1071,10 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
     // -- Affectations ------------------------------------------------------
 
     async assignPosition(input: AssignPositionInput): Promise<Assignment> {
-      assertDateOnly(input.startDate, 'startDate');
-      assertOptionalDate(input.endDate, 'endDate');
-      assertDateOrder(input.startDate, input.endDate);
-      assertFte(input.fte);
-
-      const data = state();
-      const employment = data.employments.find((item) => item.id === input.employmentId);
+      const employment = state().employments.find((item) => item.id === input.employmentId);
       if (!employment) throw notFound('Emploi', input.employmentId);
-      if (!isEmploymentInEffectAt(employment, input.startDate)) {
-        throw validation('La relation de travail n’est pas en vigueur à la date de début de l’affectation');
-      }
-      const position = data.positions.find((item) => item.id === input.positionId);
-      if (!position) throw notFound('Poste', input.positionId);
-      if (!isPositionInEffect(position, input.startDate)) {
-        throw validation('Le poste n’est pas en vigueur à la date de début');
-      }
-      const dimensionCheck = canAssignDimensionAt(snapshot, position.dimensionId, input.startDate);
-      if (!dimensionCheck.allowed) {
-        throw new RhApiError('VALIDATION', `Dimension non assignable (${dimensionCheck.reason})`, {
-          status: 422,
-          details: { dimensionId: position.dimensionId, at: input.startDate, reason: dimensionCheck.reason },
-        });
-      }
-
-      // Emploi exercé (ajustement.md §3.4/§7.2) : si le poste a plusieurs
-      // emplois associés, l'affectation doit préciser celui qui est exercé.
-      const positionFunctions = data.positionEmployments.filter(
-        (link) => link.positionId === position.id && link.validTo === null,
-      );
-      if (input.functionId !== undefined && input.functionId !== null) {
-        if (!data.jobFunctions.some((fn) => fn.id === input.functionId)) {
-          throw notFound('Fonction', input.functionId);
-        }
-        if (!positionFunctions.some((link) => link.functionId === input.functionId)) {
-          throw validation('La fonction indiquée n’est pas associée à ce poste');
-        }
-      } else if (positionFunctions.length > 1) {
-        throw validation('Ce poste a plusieurs emplois associés : précisez l’emploi exercé (functionId)');
-      }
-
-      const assigned = data.positions.find((item) => item.id === input.positionId);
-      const elsewhere = Boolean(input.dimensionId && assigned && input.dimensionId !== assigned.dimensionId);
-      if (elsewhere) {
-        const rule = data.posteProfiles?.find((p) => p.positionId === input.positionId)?.sections.occupancy?.[0]
-          ?.outsideDimension;
-        if (rule === 'FORBIDDEN') throw conflict('Ce poste ne s’exerce que dans sa Dimension de référence');
-        if (rule === 'APPROVAL' && !input.derogation?.trim()) {
-          throw validation('La référence de la décision est requise pour exercer hors de la Dimension du poste');
-        }
-      }
-
-      const candidate: Assignment = {
-        id: nextId('assignment'),
-        employmentId: input.employmentId,
-        positionId: input.positionId,
-        functionId: input.functionId ?? undefined,
-        kind: input.kind,
-        startDate: input.startDate,
-        endDate: input.endDate ?? null,
-        fte: input.fte,
-        dimensionId: elsewhere ? input.dimensionId : undefined,
-        derogation: elsewhere ? input.derogation?.trim() : undefined,
-        // Une affectation future est planifiée, pas encore active.
-        status: compareDateOnly(input.startDate, todayDateOnly()) > 0 ? 'PLANNED' : 'ACTIVE',
-        reason: input.reason,
-        cumulative: input.cumulative || undefined,
-      };
-      const posteProfile = data.posteProfiles?.find((item) => item.positionId === candidate.positionId);
-      if (!acceptsAssignment(posteProfile)) throw conflict('Ce poste n’est pas ouvert à de nouvelles affectations');
-      assertAssignmentInvariants(data.assignments, candidate, capacityOf(posteProfile));
-      // La précédente principale, même déjà clôturée : c'est le cas courant d'une mutation.
-      const previousSeat = data.assignments
-        .filter(
-          (item) =>
-            item.employmentId === candidate.employmentId &&
-            item.kind === 'primary' &&
-            item.startDate < candidate.startDate,
-        )
-        .sort((a, b) => b.startDate.localeCompare(a.startDate))[0];
-      const moves =
-        candidate.kind === 'primary' &&
-        data.assignments.some((item) => item.employmentId === candidate.employmentId && item.kind === 'primary');
-      data.assignments.push(candidate);
-      // Les soldes marqués « transférables » suivent la mutation, à sa date.
-      if (candidate.kind === 'primary' && previousSeat) {
-        [...data.leaveAllocations, ...data.leaveRequests]
-          .filter(
-            (item) =>
-              seatAt(item, candidate.startDate) === previousSeat.id &&
-              data.leaveTypes.find((type) => type.id === item.leaveTypeId)?.transferOnMove,
-          )
-          .forEach((item) => {
-            item.transfers = [...(item.transfers ?? []), { assignmentId: candidate.id, on: candidate.startDate }];
-          });
-      }
-      // Droits ouverts à l'embauche, avant toute affectation : la première les reçoit.
-      if (candidate.kind === 'primary') {
-        data.leaveAllocations
-          .filter(
-            (item) =>
-              item.employmentId === candidate.employmentId &&
-              !item.assignmentId &&
-              data.leaveTypes.find((type) => type.id === item.leaveTypeId)?.scope === 'ASSIGNMENT',
-          )
-          .forEach((item) => (item.assignmentId = candidate.id));
-      }
-      if (moves) applyAutomatic('MOBILITY', candidate.employmentId, candidate.startDate);
-      audit(
-        'assignment.create',
-        'assignment',
-        candidate.id,
-        `Affectation ${input.employmentId} → poste ${input.positionId} (${input.kind})`,
-      );
+      const candidate = buildAssignment(input, employment);
+      commitAssignment(candidate);
       replace();
       return candidate;
     },
@@ -1455,7 +1477,8 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       assertHasContract(data.employments, input.personId);
       if (!data.trainingCourses?.some((item) => item.id === input.courseId))
         throw notFound('Formation', input.courseId);
-      if (!data.persons.some((item) => item.id === input.personId)) throw notFound('Employé ou candidat', input.personId);
+      if (!data.persons.some((item) => item.id === input.personId))
+        throw notFound('Employé ou candidat', input.personId);
       const enrollments = data.trainingEnrollments ?? [];
       if (
         enrollments.some(
@@ -1987,17 +2010,24 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       const data = state();
       const opening = data.openings.find((item) => item.id === input.openingId);
       if (!opening) throw notFound('Offre', input.openingId);
-      if (input.status !== undefined) opening.status = input.status;
+      const next = {
+        status: input.status ?? opening.status,
+        openings: input.openings === undefined ? opening.openings : Math.floor(input.openings),
+      };
+      const hired = data.applications.filter((item) => item.openingId === opening.id && item.stage === 'HIRED').length;
+      assertOpeningChange(opening, next, hired);
+      if (
+        next.status === 'OPEN' &&
+        data.openings.some((o) => o.id !== opening.id && o.positionId === opening.positionId && o.status === 'OPEN')
+      ) {
+        throw conflict('Une autre offre est déjà ouverte pour ce poste');
+      }
       if (input.title !== undefined) {
         assertRequired(input.title, 'title');
         opening.title = input.title.trim();
       }
-      if (input.openings !== undefined) {
-        if (!Number.isFinite(input.openings) || input.openings < 1) {
-          throw validation('openings doit être un entier positif');
-        }
-        opening.openings = Math.floor(input.openings);
-      }
+      opening.status = next.status;
+      opening.openings = next.openings;
       audit(
         'opening.update',
         'job-opening',
@@ -2017,6 +2047,9 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       if (!opening) throw notFound('Offre', input.openingId);
       if (opening.status !== 'OPEN') throw conflict('L’offre n’est plus ouverte');
       if (input.personId) assertPersonExists(data.persons, input.personId);
+      if (findDuplicateApplication(data.applications, input)) {
+        throw conflict('Cette personne a déjà une candidature sur cette offre');
+      }
       const application: JobApplication = {
         id: nextId('application'),
         openingId: input.openingId,
@@ -2099,30 +2132,39 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       const opening = data.openings.find((item) => item.id === application.openingId);
       if (!opening || opening.status !== 'OPEN') throw conflict('L’offre n’est plus ouverte');
       assertDateOnly(input.startDate, 'startDate');
+      assertOptionalDate(input.endDate, 'endDate');
+      assertDateOrder(input.startDate, input.endDate);
       assertLegalEmployerDimension(snapshot, input.legalEmployerDimensionId, input.startDate);
+      const contractType = requireContractType(input.contractType);
+      const endDate = input.endDate ?? null;
+      const termReason = input.termReason?.trim();
+      assertContractTerm(contractType, endDate, termReason);
+      assertContractDuration(contractType, input.startDate, endDate);
 
       const email = application.email?.trim().toLowerCase();
-      let person = application.personId
+      const known = application.personId
         ? data.persons.find((item) => item.id === application.personId)
-        : data.persons.find(
-            (item) =>
-              !!email &&
-              item.email?.toLowerCase() === email &&
-              personCategory(item.id, data.employments, todayDateOnly()) !== 'EMPLOYEE',
-          );
-      if (!person) {
-        person = {
-          id: nextId('person'),
-          firstName: application.firstName,
-          lastName: application.lastName,
-          email: application.email,
-          phone: application.phone,
-          status: 'ACTIVE',
-        };
-        data.persons.push(person);
+        : data.persons.find((item) => !!email && item.email?.toLowerCase() === email);
+      if (
+        known &&
+        data.employments.some(
+          (item) =>
+            item.personId === known.id &&
+            item.legalEmployerDimensionId === input.legalEmployerDimensionId &&
+            item.status === 'ACTIVE' &&
+            (!item.endDate || item.endDate >= input.startDate),
+        )
+      ) {
+        throw conflict('Cette personne est déjà employée par cet employeur : passez par la mobilité interne');
       }
-      person.gender = input.gender ?? person.gender;
-      markAsEmployee(data.persons, person, input.startDate, data.matriculeFormat);
+      const person: Person = known ?? {
+        id: nextId('person'),
+        firstName: application.firstName,
+        lastName: application.lastName,
+        email: application.email,
+        phone: application.phone,
+        status: 'ACTIVE',
+      };
       const openingPosition = data.positions.find((item) => item.id === opening.positionId);
       const employment: Employment = {
         id: nextId('employment'),
@@ -2130,14 +2172,32 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         legalEmployerDimensionId: input.legalEmployerDimensionId,
         contractType: input.contractType,
         startDate: input.startDate,
-        endDate: null,
+        endDate,
         status: 'ACTIVE',
         weeklyHours: input.weeklyHours,
         positionTitle: openingPosition?.title ?? opening.title,
+        metadata: termReason && !endDate ? { termReason } : undefined,
       };
-      requireContractType(employment.contractType);
+      // Tout est contrôlé avant la première écriture : une embauche est entière ou n'a pas lieu.
+      const assignment = buildAssignment(
+        {
+          employmentId: employment.id,
+          positionId: opening.positionId,
+          functionId: input.functionId,
+          kind: 'primary',
+          startDate: input.startDate,
+          endDate,
+          fte: input.fte ?? 1,
+        },
+        employment,
+      );
+
+      if (!known) data.persons.push(person);
+      person.gender = input.gender ?? person.gender;
+      markAsEmployee(data.persons, person, input.startDate, data.matriculeFormat);
       data.employments.push(employment);
       accrueStatutoryLeave(data, employment);
+      commitAssignment(assignment);
       applyAutomatic('ONBOARDING', employment.id, employment.startDate);
       application.stage = 'HIRED';
       application.decidedAt = todayDateOnly();
@@ -2155,7 +2215,9 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         ['Signature du contrat et documents RH', 'Contrat de travail, règlement intérieur, fiche de poste.'],
         ['Entretien avec le responsable hiérarchique', 'Objectifs de la période d’essai et plan d’intégration.'],
       ];
-      for (const [title, description] of onboardingTasks) {
+      // Tâches par défaut, seulement tant que l'organisation n'a pas son propre modèle automatique.
+      const hasTemplate = (data.journeyTemplates ?? []).some((t) => t.automatic && t.kind === 'ONBOARDING');
+      for (const [title, description] of hasTemplate ? [] : onboardingTasks) {
         data.journeyTasks.push({
           id: nextId('journey-task'),
           employmentId: employment.id,

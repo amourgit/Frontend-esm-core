@@ -11,7 +11,11 @@
 
 ## Recrutement modulaire (30/12/2026)
 
-🔒 **Verrou** (30/12) : lot R0 — `esm-rh-app` : `domain/recruitment.ts`, commandes d’embauche, d’affectation et d’offre, page Recrutement.
+✅ Lot R0 fait, verrou levé.
+- Embauche : affectation au poste, contrôles avant toute écriture, terme exigé (ou motif d’un terme incertain) pour un contrat à durée limitée, employé du même employeur renvoyé vers la mobilité, plus de tâches d’intégration en double.
+- Offre : changements de statut encadrés ; candidature en double refusée.
+- Reste : droits « recrutement » et contrôle de l’acteur (lot R5) ; motif de rejet encore fixe à l’écran.
+- Suite proposée : R1, socle Processus extrait de la mobilité.
 
 Étude et architecture cible : `recrutement/ETUDE-SYSTEME.md`. Aucun code écrit. Prochain lot proposé : R0 (défauts de l’embauche). Aucun verrou posé. Poussé à la demande du propriétaire comme documentation seule : build complet vert, `yarn verify` non terminé, `yarn verify:publish` non lancé.
 

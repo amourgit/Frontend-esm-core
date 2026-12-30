@@ -58,6 +58,18 @@ export function monthsBetween(startDate: DateOnly, endDate: DateOnly): number {
 }
 
 /** Limite de durée du type de contrat ; `derogationApproved` simule une dérogation. */
+/**
+ * Terme d'un contrat à l'embauche : un CDI n'en a pas ; un contrat à durée limitée
+ * porte une date de fin, ou le motif d'un terme incertain.
+ */
+export function assertContractTerm(contractType: ContractTypeDef, endDate: DateOnly | null, termReason?: string): void {
+  const { code, label, maxMonths } = contractType;
+  if (code === 'CDI' && endDate) throw validation('Un CDI n’a pas de date de fin');
+  if (maxMonths && !endDate && !termReason) {
+    throw validation(`Contrat « ${label} » : précisez le terme, ou le motif d’un terme incertain`);
+  }
+}
+
 export function assertContractDuration(
   contractType: ContractTypeDef,
   startDate: DateOnly,

@@ -13,7 +13,7 @@ Base : code de `main` au 30/12/2026, `MOBILITE.md`, `Structure-org.md` §03 et r
 
 Les briques « composables » sont surtout dans la mobilité. Le recrutement externe n'en utilise aucune.
 
-### Défauts relevés à la lecture (non reproduits par un test), à corriger en premier
+### Défauts relevés à la lecture (1 à 6 reproduits par test et corrigés au lot R0 ; 7 reste à faire)
 1. `hireApplication` ne crée **aucune affectation** : le poste reste vacant après l'embauche.
 2. `hireApplication` ne contrôle pas la durée du contrat et force `endDate: null` : un CDD sans terme est possible (`createEmployment`, lui, contrôle).
 3. Quatre tâches d'intégration codées en dur s'ajoutent aux modèles automatiques : doublons possibles.

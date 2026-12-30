@@ -1,6 +1,6 @@
 import { listAll } from '../../shared/list-all';
 import { StatusName } from '../../shared/status-name';
-import { ContractTypeOptions } from '../../shared/contract-types';
+import { ContractTypeOptions, useContractTypes } from '../../shared/contract-types';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import useSWR, { useSWRConfig } from 'swr';
@@ -57,6 +57,7 @@ export default function RecrutementPage() {
   const ports = useRhPorts();
   const access = useRhAccess();
   const role = useRhRole();
+  const { contractTypes } = useContractTypes();
   const { mutate } = useSWRConfig();
   const [selectedOpening, setSelectedOpening] = useState('');
   const [openingForm, setOpeningForm] = useState({
@@ -74,6 +75,10 @@ export default function RecrutementPage() {
     startDate: '',
     weeklyHours: '40',
     gender: '' as PersonGender | '',
+    endDate: '',
+    termReason: '',
+    fte: '1',
+    functionId: '',
   });
   const [hireOpen, setHireOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -132,6 +137,17 @@ export default function RecrutementPage() {
     const fn = primaryFunctionOf(position.id);
     return `${position.code} — ${position.title}${fn ? ` · ${fn}` : ''}${position.occupancy.vacant ? ` (${t('rhPostesVacant')})` : ` (${t('rhPostesOccupied')})`}`;
   };
+
+  // Embauche : terme exigé pour un contrat à durée limitée, emploi exercé si le poste en a plusieurs.
+  const limited = Boolean(contractTypes.find((type) => type.code === hireForm.contractType)?.maxMonths);
+  const hireOpening = data?.openings.find(
+    (opening) => opening.id === data.applications.find((a) => a.id === hireForm.applicationId)?.openingId,
+  );
+  const hireFunctions = (data?.positionFunctions ?? []).filter(
+    (link) => link.positionId === hireOpening?.positionId && link.validTo === null,
+  );
+  const functionLabel = (link: PositionEmployment) =>
+    data?.jobFunctions.find((fn) => fn.id === link.functionId)?.name ?? link.functionId;
 
   const run = async (action: () => Promise<unknown>, close?: () => void) => {
     setError(null);
@@ -278,7 +294,9 @@ export default function RecrutementPage() {
                   <TableCell>{opening.openings}</TableCell>
                   <TableCell>{opening.targetStartDate ? formatDate(opening.targetStartDate) : '—'}</TableCell>
                   <TableCell>
-                    <Badge variant={opening.status === 'OPEN' ? 'secondary' : 'outline'}><StatusName code={opening.status} /></Badge>
+                    <Badge variant={opening.status === 'OPEN' ? 'secondary' : 'outline'}>
+                      <StatusName code={opening.status} />
+                    </Badge>
                   </TableCell>
                 </TableRow>
               ))}
@@ -436,6 +454,10 @@ export default function RecrutementPage() {
                                     startDate: todayDateOnly(),
                                     weeklyHours: '40',
                                     gender: '',
+                                    endDate: '',
+                                    termReason: '',
+                                    fte: '1',
+                                    functionId: '',
                                   });
                                   setHireOpen(true);
                                 }}
@@ -470,6 +492,10 @@ export default function RecrutementPage() {
                     startDate: hireForm.startDate,
                     weeklyHours: Number(hireForm.weeklyHours) || undefined,
                     gender: hireForm.gender || undefined,
+                    endDate: hireForm.contractType === 'CDI' ? undefined : hireForm.endDate || undefined,
+                    termReason: limited && !hireForm.endDate ? hireForm.termReason || undefined : undefined,
+                    fte: Number(hireForm.fte) || undefined,
+                    functionId: hireForm.functionId || undefined,
                   }),
                 () => setHireOpen(false),
               );
@@ -516,6 +542,56 @@ export default function RecrutementPage() {
                     required
                   />
                 </RhField>
+                {hireForm.contractType !== 'CDI' ? (
+                  <RhField label={t('rhCommonEndDate')} htmlFor="hire-end">
+                    <Input
+                      id="hire-end"
+                      type="date"
+                      min={hireForm.startDate}
+                      value={hireForm.endDate}
+                      onChange={(e) => setHireForm({ ...hireForm, endDate: e.target.value })}
+                    />
+                  </RhField>
+                ) : null}
+                {limited && !hireForm.endDate ? (
+                  <RhField label={t('rhRecrutementTermReason')} htmlFor="hire-term-reason" required>
+                    <Input
+                      id="hire-term-reason"
+                      value={hireForm.termReason}
+                      onChange={(e) => setHireForm({ ...hireForm, termReason: e.target.value })}
+                      required
+                    />
+                  </RhField>
+                ) : null}
+                <RhField label={t('rhAssignmentsFte')} htmlFor="hire-fte" required>
+                  <Input
+                    id="hire-fte"
+                    type="number"
+                    min="0.05"
+                    max="1"
+                    step="0.05"
+                    value={hireForm.fte}
+                    onChange={(e) => setHireForm({ ...hireForm, fte: e.target.value })}
+                    required
+                  />
+                </RhField>
+                {hireFunctions.length > 1 ? (
+                  <RhField label={t('rhRecrutementFunction')} htmlFor="hire-function" required>
+                    <NativeSelect
+                      id="hire-function"
+                      value={hireForm.functionId}
+                      onChange={(e) => setHireForm({ ...hireForm, functionId: e.target.value })}
+                      required
+                    >
+                      <NativeSelectOption value="">{t('rhCommonChoose')}</NativeSelectOption>
+                      {hireFunctions.map((link) => (
+                        <NativeSelectOption key={link.functionId} value={link.functionId}>
+                          {functionLabel(link)}
+                        </NativeSelectOption>
+                      ))}
+                    </NativeSelect>
+                  </RhField>
+                ) : null}
                 <RhField label={t('rhPersonnesGender')} htmlFor="hire-gender">
                   <NativeSelect
                     id="hire-gender"

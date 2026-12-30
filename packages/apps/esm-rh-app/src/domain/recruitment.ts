@@ -117,6 +117,44 @@ export function createOpening(input: {
   };
 }
 
+const OPENING_TRANSITIONS: Record<OpeningStatus, OpeningStatus[]> = {
+  OPEN: ['ON_HOLD', 'FILLED', 'CANCELLED'],
+  ON_HOLD: ['OPEN', 'CANCELLED'],
+  FILLED: ['OPEN'],
+  CANCELLED: [],
+};
+
+/** Statut et nombre de places d'une offre évoluent ensemble, au regard des embauches déjà faites. */
+export function assertOpeningChange(
+  current: JobOpening,
+  next: { status: OpeningStatus; openings: number },
+  hired: number,
+): void {
+  if (next.status !== current.status && !OPENING_TRANSITIONS[current.status].includes(next.status)) {
+    throw validation(`Changement de statut impossible : ${current.status} → ${next.status}`);
+  }
+  if (!Number.isFinite(next.openings) || next.openings < 1) throw validation('openings doit être un entier positif');
+  if (next.openings < hired) throw validation(`${hired} embauche(s) déjà faite(s) sur cette offre`);
+  if ((next.status === 'OPEN' || next.status === 'ON_HOLD') && next.openings === hired) {
+    throw validation('Toutes les places sont pourvues');
+  }
+  if (next.status === 'FILLED' && hired < next.openings) throw validation('Des places restent à pourvoir');
+}
+
+/** Une candidature retirée n'empêche pas de postuler à nouveau. */
+export function findDuplicateApplication(
+  applications: JobApplication[],
+  input: { openingId: string; personId?: string; email?: string },
+): JobApplication | undefined {
+  const email = input.email?.trim().toLowerCase();
+  return applications.find(
+    (item) =>
+      item.openingId === input.openingId &&
+      item.stage !== 'WITHDRAWN' &&
+      ((!!input.personId && item.personId === input.personId) || (!!email && item.email?.toLowerCase() === email)),
+  );
+}
+
 export function assertPersonExists(persons: Person[], personId: string): void {
   if (!persons.some((person) => person.id === personId)) throw notFound('Candidat', personId);
 }

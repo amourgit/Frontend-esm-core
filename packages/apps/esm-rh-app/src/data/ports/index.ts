@@ -766,6 +766,14 @@ export interface HireApplicationInput {
   startDate: DateOnly;
   weeklyHours?: number;
   gender?: PersonGender;
+  /** Terme d'un contrat à durée limitée. */
+  endDate?: DateOnly;
+  /** Motif d'un terme incertain, à défaut de date de fin. */
+  termReason?: string;
+  /** Quotité de l'affectation au poste de l'offre (1 par défaut). */
+  fte?: number;
+  /** Emploi exercé, requis quand le poste en a plusieurs. */
+  functionId?: string;
 }
 
 export interface CreateAttendanceRequestInput {
