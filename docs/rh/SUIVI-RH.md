@@ -11,6 +11,8 @@
 
 ## Recrutement modulaire (30/12/2026)
 
+🔒 **Verrou** (30/12) : lot R0 — `esm-rh-app` : `domain/recruitment.ts`, commandes d’embauche, d’affectation et d’offre, page Recrutement.
+
 Étude et architecture cible : `recrutement/ETUDE-SYSTEME.md`. Aucun code écrit. Prochain lot proposé : R0 (défauts de l’embauche). Aucun verrou posé. Poussé à la demande du propriétaire comme documentation seule : build complet vert, `yarn verify` non terminé, `yarn verify:publish` non lancé.
 
 ## Relais de session (28/12/2026)
