@@ -28,7 +28,7 @@ import {
 import { NativeSelect, NativeSelectOption } from '@egen/ui-kit/components/ui/native-select';
 import type { ApplicationStage, JobApplication, JobOpening } from '../../domain/recruitment';
 import type { PositionListItem } from '../../data/ports';
-import type { Employment, JobFunction, PositionEmployment } from '../../domain/hr';
+import type { Employment, JobFunction, PositionEmployment, PersonGender } from '../../domain/hr';
 import { todayDateOnly } from '../../domain/dates';
 import { useRhAccess, useRhPorts, useRhRole } from '../../shared/rh-data.context';
 import { RhField } from '../../shared/rh-field.component';
@@ -73,6 +73,7 @@ export default function RecrutementPage() {
     contractType: 'CDI' as Employment['contractType'],
     startDate: '',
     weeklyHours: '40',
+    gender: '' as PersonGender | '',
   });
   const [hireOpen, setHireOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -434,6 +435,7 @@ export default function RecrutementPage() {
                                     contractType: 'CDI',
                                     startDate: todayDateOnly(),
                                     weeklyHours: '40',
+                                    gender: '',
                                   });
                                   setHireOpen(true);
                                 }}
@@ -467,6 +469,7 @@ export default function RecrutementPage() {
                     contractType: hireForm.contractType,
                     startDate: hireForm.startDate,
                     weeklyHours: Number(hireForm.weeklyHours) || undefined,
+                    gender: hireForm.gender || undefined,
                   }),
                 () => setHireOpen(false),
               );
@@ -512,6 +515,18 @@ export default function RecrutementPage() {
                     onChange={(e) => setHireForm({ ...hireForm, startDate: e.target.value })}
                     required
                   />
+                </RhField>
+                <RhField label={t('rhPersonnesGender')} htmlFor="hire-gender">
+                  <NativeSelect
+                    id="hire-gender"
+                    value={hireForm.gender}
+                    onChange={(e) => setHireForm({ ...hireForm, gender: e.target.value as PersonGender | '' })}
+                  >
+                    <NativeSelectOption value="">{t('rhCommonChoose')}</NativeSelectOption>
+                    <NativeSelectOption value="F">{t('rhGender_F')}</NativeSelectOption>
+                    <NativeSelectOption value="M">{t('rhGender_M')}</NativeSelectOption>
+                    <NativeSelectOption value="OTHER">{t('rhGender_OTHER')}</NativeSelectOption>
+                  </NativeSelect>
                 </RhField>
               </div>
               {error ? <p className="text-sm text-destructive">{error}</p> : null}

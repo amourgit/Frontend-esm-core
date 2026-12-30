@@ -140,9 +140,13 @@ export function FicheLayout({
           ),
           block('raccourcis', t('rhFicheShortcuts'), <FicheRaccourcis />),
           block('contact', t('rhFicheRegionContact'), <CollaborateurContactInfoCard employee={employee} />),
+          ...(employee.category === 'CANDIDATE'
+            ? []
+            : [
           block('soldes', t('rhFicheLeaveBalances'), <FicheSoldes personId={personId} />),
           block('equipe', t('rhFicheTeam'), <FicheEquipe employee={employee} employees={employees} />),
           block('presence', t('rhFicheRegionPresence'), <FichePresence employee={employee} />),
+              ]),
           block(
             'activite',
             t('rhFicheActivity'),

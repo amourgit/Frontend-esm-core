@@ -11,7 +11,9 @@
 
 ## Relais de session (28/12/2026)
 
-🔒 Verrou : réforme Employé / Candidat (données de démo, champs, commandes d’esm-rh-app). État de référence : `main` = `72e418c3`.
+🔒 Verrou : format de matricule (Réglages) et modification d’un dossier (esm-rh-app).
+
+Aucun verrou posé. Réforme Employé / Candidat terminée (dernier état de référence : voir `git log`).
 
 ### Ajouté par d’autres sessions (ne pas refaire)
 - Carte `ResourceCard` dans `ui-kit` et grille de l’annuaire (`083d6fc8`).
@@ -37,7 +39,9 @@ Une personne qui a un contrat est un « Employé », sinon un « Candidat ». Pl
 
 - Étape 1 (avant contrat) : faite. Création d’un dossier, recrutement et embauche disent « candidat ».
 - Étape 2 (après contrat) : faite. Règle unique : `personCategory` (domain/hr.ts). L’annuaire et les choix de personnes excluent les candidats ; contrats tous finis = « Ancien employé ». Les URL `rh/personnes` et les identifiants du code ne changent pas.
-- « Personne ne peut… » dans les messages veut dire « nul » : ne pas remplacer.
+- Cycle de vie : `domain/person-lifecycle.ts` (matricule et date d’embauche au premier contrat, « parti » au dernier). Un candidat ne peut recevoir ni formation, ni compétence, ni certification, ni dossier de relation.
+- Démo : un état déjà enregistré est réparé au chargement (`data/demo/upgrade.ts`).
+- À faire : modifier le genre ou le matricule d’un dossier existant (aucun écran ne le permet) ; rendre le format du matricule paramétrable.
 
 ## Refonte UX (voir `PLAN-REFONTE-UX.md`)
 

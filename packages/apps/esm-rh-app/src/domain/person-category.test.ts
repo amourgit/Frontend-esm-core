@@ -15,5 +15,6 @@ describe('candidat, employé, ancien employé', () => {
   it('est ancien employé quand tous ses contrats sont finis', () => {
     expect(personCategory('p', [contract({ status: 'TERMINATED' })], '2026-06-01')).toBe('FORMER');
     expect(personCategory('p', [contract({ endDate: '2026-05-31' })], '2026-06-01')).toBe('FORMER');
+    expect(personCategory('p', [contract({ status: 'TERMINATED', endDate: '2026-12-31' })], '2026-06-01')).toBe('EMPLOYEE');
   });
 });
