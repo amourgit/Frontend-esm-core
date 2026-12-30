@@ -3,7 +3,7 @@ import { addDays, todayDateOnly } from '../../domain/dates';
 import { isAssignmentInEffectAt } from '../../domain/hr';
 import { renderTemplate, type ActValues } from '../../domain/mobilite/acts';
 import { createDemoRhPorts } from '.';
-import { DEMO_EMPLOYMENT_ALI } from './seed';
+import { DEMO_EMPLOYMENT_ALI, DEMO_EMPLOYMENT_MME_N } from './seed';
 
 const today = todayDateOnly();
 const all = { page: 1, pageSize: 10000 };
@@ -15,7 +15,10 @@ async function setup() {
     (a) => a.kind === 'primary' && a.startDate < today && isAssignmentInEffectAt(a, today),
   );
   const source = assignments.find((a) => a.employmentId === DEMO_EMPLOYMENT_ALI)!;
-  const other = assignments.find((a) => a.employmentId !== DEMO_EMPLOYMENT_ALI)!;
+  // Jamais la gestionnaire connectée : elle ne traite pas son propre dossier.
+  const other = assignments.find(
+    (a) => a.employmentId !== DEMO_EMPLOYMENT_ALI && a.employmentId !== DEMO_EMPLOYMENT_MME_N,
+  )!;
   const origin = await repositories.positions.get(source.positionId);
   const vacant = (code: string) =>
     commands.createPosition({
@@ -104,6 +107,36 @@ describe('réorganisation en masse', () => {
     await commands.decideBatch({ batchId, reference: 'DEC-R', authority: 'DG', decidedOn: today });
     expect(await commands.executeBatch({ batchId, takenOfficeOn: today })).toEqual({ done: 2, errors: [] });
     expect((await repositories.assignments.get(source.id)).endDate).toBe(addDays(today, -1));
+  });
+
+  it('n’anticipe pas une date d’effet future', async () => {
+    const { commands, repositories, source, vacant } = await setup();
+    const position = await vacant('FUTUR-1');
+    const batchId = await commands.createMovementBatch({
+      name: 'Plus tard',
+      typeCode: 'REDEPLOYMENT',
+      originCode: 'HR',
+      reasonCode: 'RESTRUCTURING',
+      effectiveDate: addDays(today, 30),
+      together: true,
+      lines: [{ employmentId: DEMO_EMPLOYMENT_ALI, positionId: position.id, fte: source.fte }],
+    });
+    await commands.submitBatch({ batchId });
+    let [movement] = await repositories.mobility.list();
+    while (movement.status === 'IN_REVIEW') {
+      const { steps } = await repositories.mobility.get(movement.id);
+      await commands.decideMovementStep({
+        caseId: movement.id,
+        outcome: 'FAVOURABLE',
+        actorEmploymentId: steps[movement.currentStep].approverEmploymentId ?? 'employment-tiers',
+      });
+      [movement] = await repositories.mobility.list();
+    }
+    await commands.decideBatch({ batchId, reference: 'DEC-F', authority: 'DG', decidedOn: today });
+    const result = await commands.executeBatch({ batchId, takenOfficeOn: today });
+    expect(result.done).toBe(0);
+    expect(result.errors).toHaveLength(1);
+    expect((await repositories.assignments.get(source.id)).endDate).toBe(source.endDate);
   });
 
   it('refuse deux lignes pour la même personne sans rien créer', async () => {

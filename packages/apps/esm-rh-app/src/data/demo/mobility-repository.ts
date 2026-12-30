@@ -38,14 +38,20 @@ export function createMobilityRepository(
       respond(() => {
         const mobility = mobilityOf(data());
         const me = access.subject().employmentId;
+        /** Un gestionnaire qui concourt à un appel y redevient un candidat comme un autre. */
+        const arbitrates = (postingId: string) =>
+          manages() &&
+          !mobility.candidacies.some(
+            (c) => c.postingId === postingId && c.employmentId === me && c.status !== 'WITHDRAWN',
+          );
         return structuredClone(
           mobility.postings
             .map((posting) => ({
               posting,
               candidacies: mobility.candidacies
-                .filter((c) => c.postingId === posting.id && (manages() || c.employmentId === me))
-                // La notation reste entre gestionnaires.
-                .map((c) => (manages() ? c : { ...c, score: undefined, assessment: undefined })),
+                .filter((c) => c.postingId === posting.id && (arbitrates(posting.id) || c.employmentId === me))
+                // La notation reste entre ceux qui arbitrent.
+                .map((c) => (arbitrates(posting.id) ? c : { ...c, score: undefined, assessment: undefined })),
             }))
             .filter((v) => manages() || v.posting.status === 'OPEN' || v.candidacies.length)
             .reverse(),
@@ -107,7 +113,12 @@ export function createMobilityRepository(
       const candidacy = mobility.candidacies.find((c) => c.fileId === fileId);
       const allowed = document
         ? visible(findCase(data(), document.caseId))
-        : !!candidacy && (manages() || candidacy.employmentId === access.subject().employmentId);
+        : !!candidacy &&
+          (candidacy.employmentId === access.subject().employmentId ||
+            (manages() &&
+              !mobility.candidacies.some(
+                (c) => c.postingId === candidacy.postingId && c.employmentId === access.subject().employmentId,
+              )));
       if (!allowed) throw notFound('Fichier', fileId);
       return readFile(fileId);
     },

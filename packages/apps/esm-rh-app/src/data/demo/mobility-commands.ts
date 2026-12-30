@@ -84,6 +84,12 @@ export function createMobilityCommands(
     if (call?.status === 'FILLED') call.status = 'CLOSED';
   };
 
+  const assertNotOwn = (movement: MovementCase) => {
+    if (actor() && actor() === movement.employmentId) {
+      throw forbidden('Personne ne traite son propre dossier : un autre gestionnaire doit le faire');
+    }
+  };
+
   const assertStatus = (movement: MovementCase, ...allowed: MovementCase['status'][]) => {
     if (!allowed.includes(movement.status)) throw conflict(`Action impossible au statut ${movement.status}`);
   };
@@ -250,6 +256,7 @@ export function createMobilityCommands(
         (s) => s.caseId === caseId && s.round === movement.round && s.order === movement.currentStep,
       );
       if (!step) throw conflict('Aucune étape en attente');
+      assertNotOwn(movement);
       if (step.kind === 'CONSENT') throw conflict('Un accord personnel ne se confie pas à un tiers');
       if (!state().employments.some((e) => e.id === employmentId)) throw notFound('Emploi', employmentId);
       if (employmentId === movement.employmentId) throw conflict('Personne ne décide de son propre dossier');
@@ -305,6 +312,7 @@ export function createMobilityCommands(
     async recordMovementDecision({ caseId, reference, authority, decidedOn }) {
       const movement = findCase(state(), caseId);
       assertStatus(movement, 'APPROVED');
+      assertNotOwn(movement);
       required(decidedOn, 'La date de décision');
       if (decidedOn > todayDateOnly()) throw validation('La date de décision ne peut pas être future');
       assertClear(movement, 'decide');
@@ -336,6 +344,7 @@ export function createMobilityCommands(
         for (const id of ids) {
           const movement = findCase(state(), id);
           assertStatus(movement, 'DECIDED');
+          assertNotOwn(movement);
           movement.effectiveDate = takenOfficeOn;
           const current = sourceAssignmentAt(state().assignments, movement.employmentId, takenOfficeOn);
           if (current?.id !== movement.sourceAssignmentId) {

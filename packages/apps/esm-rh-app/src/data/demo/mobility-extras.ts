@@ -50,6 +50,14 @@ export function createMobilityExtras(
     return found;
   };
 
+  const assertNotCompeting = (postingId: string) => {
+    const me = actor();
+    const competing = mobilityOf(state()).candidacies.some(
+      (c) => c.postingId === postingId && c.employmentId === me && c.status !== 'WITHDRAWN',
+    );
+    if (me && competing) throw forbidden('Vous concourez à cet appel : un autre gestionnaire doit l’arbitrer');
+  };
+
   /** Applique une action à chaque dossier ; un refus n'arrête pas les autres et se rapporte. */
   const each = async (cases: MovementCase[], action: (c: MovementCase) => Promise<unknown>): Promise<BatchResult> => {
     const result: BatchResult = { done: 0, errors: [] };
@@ -237,7 +245,7 @@ export function createMobilityExtras(
     async assessCandidacy({ candidacyId, status, score, assessment }) {
       assertManager();
       const found = candidacy(candidacyId);
-      if (found.employmentId === actor()) throw forbidden('Personne n’évalue sa propre candidature');
+      assertNotCompeting(found.postingId);
       if (found.status === 'WITHDRAWN' || found.status === 'SELECTED') throw conflict('Candidature close');
       if (score !== undefined && !(score >= 0 && score <= 20)) throw validation('La note va de 0 à 20');
       Object.assign(found, { status, score, assessment });
@@ -254,7 +262,7 @@ export function createMobilityExtras(
       assertManager();
       const found = candidacy(candidacyId);
       const call = posting(found.postingId);
-      if (found.employmentId === actor()) throw forbidden('Personne ne retient sa propre candidature');
+      assertNotCompeting(found.postingId);
       if (found.status === 'WITHDRAWN' || found.status === 'SELECTED') throw conflict('Candidature close');
       if (call.status !== 'OPEN' && call.status !== 'CLOSED') throw conflict('L’appel n’accepte plus de sélection');
       const source = sourceAssignmentAt(state().assignments, found.employmentId, effectiveDate);
@@ -329,7 +337,12 @@ export function createMobilityExtras(
       each(batch(batchId, 'APPROVED'), (c) => core.recordMovementDecision({ caseId: c.id, ...decision })),
 
     async executeBatch({ batchId, takenOfficeOn }: { batchId: string; takenOfficeOn: DateOnly }) {
-      const decided = batch(batchId, 'DECIDED');
+      const all = batch(batchId, 'DECIDED');
+      const today = todayDateOnly();
+      // Une action groupée n'anticipe jamais : un lot indivisible attend sa dernière date d'effet.
+      const notDue = new Set(all.filter((c) => c.effectiveDate > today));
+      const blockedGroups = new Set([...notDue].map((c) => c.groupId).filter(Boolean));
+      const decided = all.filter((c) => !notDue.has(c) && !(c.groupId && blockedGroups.has(c.groupId)));
       const grouped = decided.filter((c) => c.groupId);
       // Un groupe s'exécute en une fois, à partir d'un seul de ses dossiers.
       const result = await each(
@@ -337,6 +350,9 @@ export function createMobilityExtras(
         (c) => core.executeMovement({ caseId: c.id, takenOfficeOn }),
       );
       if (grouped.length && findCase(state(), grouped[0].id).status !== 'DECIDED') result.done += grouped.length - 1;
+      for (const c of all.filter((item) => !decided.includes(item))) {
+        result.errors.push({ reference: c.reference, message: 'La date d’effet n’est pas encore atteinte' });
+      }
       return result;
     },
   };

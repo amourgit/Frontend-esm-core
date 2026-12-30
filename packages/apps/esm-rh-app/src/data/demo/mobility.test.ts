@@ -159,6 +159,7 @@ describe('mobilité', () => {
     const other = (await repositories.assignments.list({ page: 1, pageSize: 10000 })).items.find(
       (a) =>
         a.employmentId !== DEMO_EMPLOYMENT_ALI &&
+        a.employmentId !== DEMO_EMPLOYMENT_MME_N &&
         a.kind === 'primary' &&
         a.startDate < today &&
         isAssignmentInEffectAt(a, today),
@@ -213,5 +214,30 @@ describe('mobilité', () => {
     const dossier = await repositories.mobility.get(movement.id);
     expect(dossier.steps[0].approverEmploymentId).toBe(DEMO_EMPLOYMENT_MME_N);
     expect(dossier.events.map((e) => e.action)).toContain('reassign');
+  });
+
+  it('une gestionnaire ne constate pas sa propre prise de fonction', async () => {
+    // La personne connectée en démonstration est Mme N.
+    const { commands, repositories } = createDemoRhPorts({ persist: false, latencyMs: 0 });
+    const config = await repositories.mobility.config();
+    config.types.find((t) => t.code === 'DELEGATION')!.active = true;
+    await commands.saveMobilityConfig(config);
+    const movement = await commands.createMovement({
+      employmentId: DEMO_EMPLOYMENT_MME_N,
+      typeCode: 'DELEGATION',
+      originCode: 'HR',
+      reasonCode: 'SERVICE_NEED',
+      target: { fte: 1 },
+      effectiveDate: today,
+    });
+    await commands.submitMovement({ caseId: movement.id });
+    await commands.decideMovementStep({
+      caseId: movement.id,
+      outcome: 'FAVOURABLE',
+      actorEmploymentId: 'employment-tiers',
+    });
+    await expect(commands.executeMovement({ caseId: movement.id, takenOfficeOn: today })).rejects.toThrow(
+      'propre dossier',
+    );
   });
 });
