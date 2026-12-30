@@ -26,6 +26,7 @@ const EvenementsPresencePage = React.lazy(
 const BilanPage = React.lazy(() => import('./features/bilan/bilan-page.component'));
 const BilanDayDetailPage = React.lazy(() => import('./features/bilan/day-detail-page.component'));
 const RecrutementPage = React.lazy(() => import('./features/recrutement/recrutement-page.component'));
+const BesoinsPage = React.lazy(() => import('./features/recrutement/besoins-page.component'));
 const PerformancePage = React.lazy(() => import('./features/performance/performance-page.component'));
 const ParcoursPage = React.lazy(() => import('./features/parcours/parcours-page.component'));
 const ReglagesPage = React.lazy(() => import('./features/reglages/reglages-page.component'));
@@ -81,6 +82,7 @@ const Root: React.FC = () => (
           <Route path="rh/bilan" element={<BilanPage />} />
           <Route path="rh/bilan/:employmentId" element={<BilanDayDetailPage />} />
           <Route path="rh/recrutement" element={<RecrutementPage />} />
+          <Route path="rh/recrutement/besoins" element={<BesoinsPage />} />
           <Route path="rh/performance" element={<PerformancePage />} />
           <Route path="rh/parcours" element={<ParcoursPage />} />
           <Route path="rh/reglages" element={<ReglagesPage />} />

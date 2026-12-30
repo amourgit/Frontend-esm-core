@@ -1,3 +1,5 @@
+import type { ProcessDefinition } from '../../domain/process/definition';
+import type { RecruitmentNeed } from '../../domain/recrutement/needs';
 import { todayDateOnly } from '../../domain/dates';
 import { withHistory } from './history';
 import type { PosteProfile } from '../../domain/poste/profile';
@@ -64,6 +66,9 @@ export interface DemoRhData {
   posteProfiles?: PosteProfile[];
   /** Domaine mobilité : paramétrage et dossiers, créé à la première lecture. */
   mobility?: MobilityState;
+  recruitmentNeeds?: RecruitmentNeed[];
+  /** Processus publiés ; à défaut, ceux de départ. */
+  processDefinitions?: ProcessDefinition[];
   approvalCircuits?: ApprovalCircuit[];
   holidays: Holiday[];
   time: TimeData;

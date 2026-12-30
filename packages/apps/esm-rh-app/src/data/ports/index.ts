@@ -1,3 +1,4 @@
+import type { RecruitmentCommands } from './recruitment';
 import type { TimeCommands, TimeRepository } from './time';
 import type { MobilityCommands, MobilityRepository } from './mobility';
 import type { PosteLifecycle, PosteProfile, SectionRecord } from '../../domain/poste/profile';
@@ -448,6 +449,7 @@ export type RhResource =
   | 'relations'
   | 'rapports'
   | 'mobilite'
+  | 'recrutement'
   | 'parametres';
 
 export interface AccessSubject {
@@ -726,6 +728,8 @@ export interface CreateOpeningInput {
   positionId: string;
   openings?: number;
   targetStartDate?: DateOnly;
+  /** Besoin approuvé dont découle l'offre ; il fixe le poste et le nombre de places. */
+  needId?: string;
 }
 
 export interface UpdateOpeningInput {
@@ -972,7 +976,7 @@ export interface UpdateSuccessionPlanInput {
   notes?: string;
 }
 
-export interface RhCommands extends TimeCommands, MobilityCommands {
+export interface RhCommands extends TimeCommands, MobilityCommands, RecruitmentCommands {
   createPerson(input: CreatePersonInput): Promise<Person>;
   updatePerson(input: UpdatePersonInput): Promise<Person>;
   createEmployment(input: CreateEmploymentInput): Promise<Employment>;

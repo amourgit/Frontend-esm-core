@@ -126,3 +126,16 @@ Compléments : lectures `postings`, `notifications`, `reminders`, `previewBatch`
 `createPosting`, `setPostingStatus`, `applyToPosting`, `withdrawCandidacy`, `assessCandidacy`,
 `selectCandidacy`, `createMovementBatch`, `submitBatch`, `approveBatchSteps`, `decideBatch`, `executeBatch`,
 `issueAct`, `remindMovement`, `markNotificationRead`. Fichiers : envoi et lecture sous les droits du dossier.
+
+## Recrutement — besoins (port `RecruitmentCommands`, lot R2a)
+
+Implémenté en démonstration seulement ; le serveur doit refaire tous les contrôles.
+
+| Commande | Effet | Règles |
+| --- | --- | --- |
+| `listRecruitmentNeeds` | besoins avec leur circuit figé | |
+| `createRecruitmentNeed` | ouvre l’instruction | un seul besoin ouvert par poste ; circuit choisi par Dimension |
+| `recordNeedActivity` | accord, refus ou réponse d’un service | justificatif pour un service saisi à la main ; motif si refus ; le demandeur n’approuve pas ; décision réservée à `validate` |
+| `cancelRecruitmentNeed` | annule | refusé si une offre en découle |
+| `saveProcessDefinition` | nouvelle version d’un circuit | `validate` |
+| `createOpening` avec `needId` | offre issue du besoin | besoin approuvé, même poste, une offre à la fois |

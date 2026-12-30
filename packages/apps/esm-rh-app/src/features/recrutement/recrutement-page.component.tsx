@@ -3,6 +3,7 @@ import { StatusName } from '../../shared/status-name';
 import { ContractTypeOptions, useContractTypes } from '../../shared/contract-types';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import useSWR, { useSWRConfig } from 'swr';
 import {
   Badge,
@@ -190,7 +191,14 @@ export default function RecrutementPage() {
     );
 
   return (
-    <RhPage title={t('rhRecrutementTitle')}>
+    <RhPage
+      title={t('rhRecrutementTitle')}
+      actions={
+        <Button asChild variant="outline">
+          <Link to="/rh/recrutement/besoins">{t('rhNeeds')}</Link>
+        </Button>
+      }
+    >
       <Section title={t('rhRecrutementOpenings')} count={data.openings.length}>
         <div className="mb-4 flex flex-wrap items-end gap-3">
           <RhField label={t('rhRecrutementNewOpening')} htmlFor="op-code">

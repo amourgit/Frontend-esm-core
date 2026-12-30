@@ -203,6 +203,8 @@ import type {
   ValidateRequestInput,
 } from '../ports';
 import { createMobilityCommands } from './mobility-commands';
+import { createRecruitmentCommands } from './recruitment-commands';
+import { needStatus } from '../../domain/recrutement/needs';
 import type { MobilityCommands } from '../ports/mobility';
 import rawSnapshot from './dimensions.snapshot.json';
 import { scheduledWorkDay } from '../../domain/temps/resolve';
@@ -1765,6 +1767,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
     // -- Temps / pointages -------------------------------------------------
 
     ...createTimeCommands({ store, snapshot, access, nextId, audit: (...args) => audit(...args) }),
+    ...createRecruitmentCommands({ store, snapshot, access, nextId, audit: (...args) => audit(...args) }),
 
     async checkIn(input: CheckinInput): Promise<Checkin> {
       return recordCheckin(input, 'IN');
@@ -1987,13 +1990,23 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       if (data.openings.some((item) => item.positionId === position.id && item.status === 'OPEN')) {
         throw conflict(`Une offre ouverte existe déjà pour le poste ${position.code}`);
       }
+      const need = input.needId ? data.recruitmentNeeds?.find((item) => item.id === input.needId) : undefined;
+      if (input.needId) {
+        if (!need) throw notFound('Besoin', input.needId);
+        if (needStatus(need) !== 'APPROVED') throw conflict('Le besoin n’est pas approuvé');
+        if (need.positionId !== position.id) throw validation('L’offre doit porter sur le poste du besoin');
+        if (data.openings.some((item) => item.needId === need.id && item.status !== 'CANCELLED')) {
+          throw conflict('Une offre découle déjà de ce besoin');
+        }
+      }
       const opening = buildOpening({
         code: input.code,
         title: input.title?.trim() || position.title,
         positionId: position.id,
-        openings: input.openings,
-        targetStartDate: input.targetStartDate,
+        openings: need?.headcount ?? input.openings,
+        targetStartDate: input.targetStartDate ?? need?.targetStartDate,
       });
+      opening.needId = need?.id;
       opening.id = nextId('opening');
       data.openings.push(opening);
       audit(

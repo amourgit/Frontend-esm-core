@@ -21,6 +21,8 @@ export interface JobOpening {
   openings: number;
   targetStartDate?: DateOnly;
   status: OpeningStatus;
+  /** Besoin approuvé à l'origine de l'offre, s'il y en a un. */
+  needId?: string;
 }
 
 export type ApplicationStage = 'APPLIED' | 'SCREENING' | 'INTERVIEW' | 'OFFER' | 'HIRED' | 'REJECTED' | 'WITHDRAWN';

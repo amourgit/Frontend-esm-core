@@ -36,6 +36,7 @@ const ALL_RESOURCES: RhResource[] = [
   'relations',
   'rapports',
   'mobilite',
+  'recrutement',
   'parametres',
 ];
 
@@ -114,6 +115,7 @@ const NON_VIEW_ACTIONS: Partial<Record<RhRole, Partial<Record<RhResource, RhActi
     relations: ['create', 'update'],
     rapports: ['create'],
     mobilite: ['create', 'update', 'validate'],
+    recrutement: ['create', 'update'],
   },
   'hr-responsible': {
     persons: ['create', 'update', 'administer'],
@@ -137,6 +139,7 @@ const NON_VIEW_ACTIONS: Partial<Record<RhRole, Partial<Record<RhResource, RhActi
     rapports: ['create', 'administer'],
     mobilite: ['create', 'update', 'validate', 'administer'],
     parametres: ['update', 'administer'],
+    recrutement: ['create', 'update', 'validate', 'administer'],
   },
   recruiter: {
     positions: ['create', 'update'],

@@ -11,7 +11,12 @@
 
 ## Recrutement modulaire (30/12/2026)
 
-🔒 **Verrou** : lot R2a, Besoins — `esm-rh-app` : `domain/recrutement/`, commandes et ports de recrutement, droits, page `rh/recrutement/besoins`.
+✅ Lot R2a (Besoins) fait, verrou levé.
+- `rh/recrutement/besoins` : demande, circuit (instruction RH → budget, réponse des finances saisie avec justificatif → décision), puis offre liée au besoin.
+- Circuit par Dimension par le port (`saveProcessDefinition`) ; aucun écran de paramétrage (R5).
+- Droits `recrutement` : appliqués aux commandes des besoins seulement, pas encore aux offres ni aux candidatures.
+- La stratégie de voies est enregistrée mais pas encore appliquée. Une offre reste possible sans besoin.
+- Suite : R2b, offres unifiées (appels internes et offres externes).
 
 ✅ Lot R1 fait, verrou levé.
 - `domain/process/` : règles et sévérités, acteurs et décisions, définitions (portes, dépendances, conditions, origine légale), sélection par Dimension, instances figées.
