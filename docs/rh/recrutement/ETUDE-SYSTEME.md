@@ -146,6 +146,6 @@ CDI, CDD (terme précis ou incertain, saisonnier), journalier, mission d'intéri
 - Faire valider par un juriste le paquet « Gabon » avant de verrouiller une règle.
 
 ## Sources
-- Code du travail, loi n°022/2021 : https://www.droit-afrique.com/uploads/Gabon-Code-2021-travail.pdf (lu jusqu'à l'art. 146)
-- Loi n°025/2023 : https://www.afapdp.org/wp-content/uploads/2023/12/Gabon-Loi-025-2023-du-12-juillet-2023-portant-modification-de-la-loi-001-2011-du-25-septembre-relative-a-la-protection-des-donnees-a-caractere-personnel.pdf
-- Quotas étrangers : https://www.agenceecofin.com/gestion-publique/2906-119889-le-gabon-restreint-a-30-le-quota-de-main-d-uvre-etrangere
+- Code du travail, loi n°022/2021 : `https://www.droit-afrique.com/uploads/Gabon-Code-2021-travail.pdf` (lu jusqu'à l'art. 146)
+- Loi n°025/2023 : `https://www.afapdp.org/wp-content/uploads/2023/12/Gabon-Loi-025-2023-du-12-juillet-2023-portant-modification-de-la-loi-001-2011-du-25-septembre-relative-a-la-protection-des-donnees-a-caractere-personnel.pdf`
+- Quotas étrangers : `https://www.agenceecofin.com/gestion-publique/2906-119889-le-gabon-restreint-a-30-le-quota-de-main-d-uvre-etrangere`
