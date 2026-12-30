@@ -11,7 +11,10 @@
 
 ## Recrutement modulaire (30/12/2026)
 
-🔒 **Verrou** : lot R1 — `esm-rh-app` : `domain/process/` (nouveau), `domain/mobilite/{model,circuit,rules}.ts`, `domain/workflow.ts`.
+✅ Lot R1 fait, verrou levé.
+- `domain/process/` : règles et sévérités, acteurs et décisions, définitions (portes, dépendances, conditions, origine légale), sélection par Dimension, instances figées.
+- La mobilité et les circuits de validation consomment ce socle, sans changement de comportement.
+- Pas encore branché à un écran ni à un port. Suite : R2 (besoins, offres et candidatures unifiées).
 
 ✅ Lot R0 fait, verrou levé.
 - Embauche : affectation au poste, contrôles avant toute écriture, terme exigé (ou motif d’un terme incertain) pour un contrat à durée limitée, employé du même employeur renvoyé vers la mobilité, plus de tâches d’intégration en double.

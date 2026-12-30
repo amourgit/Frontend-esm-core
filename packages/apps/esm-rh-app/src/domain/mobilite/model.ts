@@ -1,6 +1,8 @@
 // Mobilité et mouvements internes : modèle. Domaine autonome ; il ne touche aux affectations
 // qu'à la prise de fonction et au retour. Nature, origine, motif et destination restent séparés.
 import type { DateOnly } from '../dates';
+import type { RuleSetting, Severity } from '../process/rules';
+import type { StepKind, StepOutcome } from '../process/steps';
 import type { ActTemplate, IssuedAct } from './acts';
 import type { Candidacy, Posting } from './calls';
 import type { MobilityNotification } from './notifications';
@@ -16,7 +18,7 @@ export type MovementEffect =
   /** Délégation de fonctions : tracée, sans affectation. */
   | 'NONE';
 export type Direction = 'UP' | 'SAME' | 'DOWN' | 'ANY';
-export type Severity = 'BLOCKING' | 'WARNING';
+export type { Severity, StepKind, StepOutcome };
 
 export type RuleCode =
   | 'MIN_SENIORITY_MONTHS'
@@ -41,11 +43,7 @@ export const VALUED_RULES: RuleCode[] = [
   'MAX_EXTENSIONS',
 ];
 
-export interface TypeRule {
-  rule: RuleCode;
-  severity: Severity;
-  value?: number;
-}
+export type TypeRule = RuleSetting<RuleCode>;
 
 export interface CatalogItem {
   code: string;
@@ -71,8 +69,6 @@ export interface MovementType extends CatalogItem {
 }
 
 export type ActorRule = 'employee' | 'current_manager' | 'current_manager_next' | 'target_manager' | 'hr' | 'specific';
-/** Un avis ou un entretien n'arrête pas le dossier ; un accord ou une validation défavorable le rejette. */
-export type StepKind = 'OPINION' | 'INTERVIEW' | 'CONSENT' | 'APPROVAL';
 
 export interface ProcessStepDef {
   label: string;
@@ -146,8 +142,6 @@ export interface MovementCase {
   /** Règles et circuit figés à la soumission : un paramétrage modifié ne réécrit pas le passé. */
   frozen?: { type: MovementType; process: MovementProcess };
 }
-
-export type StepOutcome = 'FAVOURABLE' | 'UNFAVOURABLE' | 'RETURNED';
 
 export interface MovementStep {
   id: string;

@@ -1,4 +1,5 @@
-import { addDays, type DateOnly } from '../dates';
+import type { DateOnly } from '../dates';
+import { canDecide, dueOn, excludingSubject, rejectsCase } from '../process/steps';
 import type { MovementCase, MovementProcess, MovementStep, MovementType, StepOutcome } from './model';
 
 export const processFor = (type: MovementType, originCode: string, processes: MovementProcess[]) =>
@@ -33,19 +34,22 @@ export function buildSteps(
       label: def.label,
       kind: def.kind,
       actor: def.actor,
-      approverEmploymentId: def.actor !== 'employee' && resolved === movement.employmentId ? null : resolved,
-      dueDate: order === 0 && def.slaDays ? addDays(today, def.slaDays) : undefined,
+      approverEmploymentId: def.actor === 'employee' ? resolved : excludingSubject(resolved, movement.employmentId),
+      dueDate: order === 0 ? dueOn(today, def.slaDays) : undefined,
     };
   });
 }
 
-/** Personne ne décide de son propre dossier, hors accord personnel ; l'initiateur ne le valide pas. */
-export function canDecideStep(movement: MovementCase, step: MovementStep, actor: string): boolean {
-  if (step.kind === 'CONSENT' && step.actor === 'employee') return actor === movement.employmentId;
-  if (actor === movement.employmentId) return false;
-  if (step.kind === 'APPROVAL' && actor === movement.requestedBy) return false;
-  return step.approverEmploymentId === null || step.approverEmploymentId === actor;
-}
+export const canDecideStep = (movement: MovementCase, step: MovementStep, actor: string): boolean =>
+  canDecide(
+    {
+      kind: step.kind,
+      subject: movement.employmentId,
+      requestedBy: movement.requestedBy,
+      approver: step.approverEmploymentId,
+      ownConsent: step.kind === 'CONSENT' && step.actor === 'employee',
+    },
+    actor,
+  );
 
-export const rejects = (step: MovementStep, outcome: StepOutcome): boolean =>
-  outcome === 'UNFAVOURABLE' && (step.kind === 'APPROVAL' || step.kind === 'CONSENT');
+export const rejects = (step: MovementStep, outcome: StepOutcome): boolean => rejectsCase(step.kind, outcome);

@@ -10,6 +10,7 @@ import {
   type Position,
 } from '../hr';
 import { acceptsAssignment, capacityOf, type PosteProfile } from '../poste/profile';
+import { blockingFindings, evaluateRules, type Finding as RuleFinding } from '../process/rules';
 import {
   CLOSED_STATUSES,
   isTemporary,
@@ -17,7 +18,6 @@ import {
   type MovementCase,
   type MovementType,
   type RuleCode,
-  type Severity,
 } from './model';
 
 export interface MovementContext {
@@ -43,11 +43,8 @@ export type MovementDraft = Pick<
 > &
   Partial<Pick<MovementCase, 'id' | 'sourceAssignmentId' | 'groupId' | 'extensions'>>;
 
-export interface Finding {
-  code: RuleCode | string;
-  severity: Severity;
-  message: string;
-}
+/** Règle paramétrée ou condition intangible du domaine. */
+export type Finding = RuleFinding<string>;
 
 export type ChangeKey = 'position' | 'dimension' | 'job' | 'function' | 'supervisor' | 'level' | 'fte';
 export interface Change {
@@ -201,15 +198,11 @@ export function checkMovement(ctx: MovementContext, type: MovementType, draft: M
       return missing.length ? `Pièces manquantes : ${missing.join(', ')}` : null;
     },
   };
-  for (const { rule, severity, value } of type.rules) {
-    const message = rules[rule](value ?? 0);
-    if (message) found.push({ code: rule, severity, message });
-  }
-  return found;
+  return [...found, ...evaluateRules(type.rules, rules)];
 }
 
 export type Stage = 'submit' | 'decide' | 'execute';
 
 /** Constats qui arrêtent l'étape donnée. */
 export const blockers = (findings: Finding[], stage: Stage): Finding[] =>
-  findings.filter((f) => f.severity === 'BLOCKING' && !(stage === 'submit' && f.code === 'DOCUMENTS_COMPLETE'));
+  blockingFindings(findings, stage === 'submit' ? ['DOCUMENTS_COMPLETE'] : []);

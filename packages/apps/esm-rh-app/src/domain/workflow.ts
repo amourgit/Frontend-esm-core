@@ -1,4 +1,5 @@
 import type { DateOnly } from './dates';
+import { dueOn, excludingSubject } from './process/steps';
 // Circuits de validation configurables : chaque organisation définit ses étapes.
 
 /** `hierarchy` : supérieur ; `hierarchy_next` : son supérieur ; `specific` : une personne désignée. */
@@ -74,14 +75,11 @@ export function buildRequestSteps(
       approver = superiorOf(requester);
       if (step.approver === 'hierarchy_next') approver = approver ? superiorOf(approver) : null;
     }
-    return { label: step.label, slaDays: step.slaDays, approverEmploymentId: approver === requester ? null : approver };
+    return { label: step.label, slaDays: step.slaDays, approverEmploymentId: excludingSubject(approver, requester) };
   });
 }
 
 /** Ouvre une étape : son échéance court à partir de ce jour. */
 export function openStep(step: RequestStep, today: DateOnly): RequestStep {
-  if (!step.slaDays) return step;
-  const due = new Date(`${today}T00:00:00Z`);
-  due.setUTCDate(due.getUTCDate() + step.slaDays);
-  return { ...step, dueDate: due.toISOString().slice(0, 10) as DateOnly };
+  return step.slaDays ? { ...step, dueDate: dueOn(today, step.slaDays) } : step;
 }
