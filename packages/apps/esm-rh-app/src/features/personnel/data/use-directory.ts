@@ -35,6 +35,8 @@ export function useDirectory(enabled: boolean) {
         available: t('rhStatusAvailable'),
         away: t('rhStatusAway'),
         offline: t('rhStatusOffline'),
+        candidate: t('rhCategoryCandidate'),
+        former: t('rhCategoryFormer'),
       })
     : undefined;
   return { sources, directory, error, isLoading, refresh: async () => void (await mutate()) };

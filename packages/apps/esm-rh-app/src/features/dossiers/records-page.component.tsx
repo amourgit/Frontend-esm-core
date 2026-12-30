@@ -147,7 +147,9 @@ export default function RecordsPage({ domain }: { domain: RecordsDomain }) {
       {employmentLabel(employment.id)}
     </NativeSelectOption>
   ));
-  const personOptions = data.persons.map((person) => (
+  const personOptions = data.persons
+    .filter((person) => data.employments.some((e) => e.personId === person.id))
+    .map((person) => (
     <NativeSelectOption key={person.id} value={person.id}>
       {personDisplayName(person)}
     </NativeSelectOption>

@@ -177,13 +177,13 @@ const FR: Dict = {
   locale: 'fr-FR',
   langName: 'Français',
 
-  tabDirectory: 'Annuaire des Collaborateurs',
+  tabDirectory: 'Annuaire des employés',
   tabOrg: 'Organigramme institutionnel',
   tabAbout: 'À propos',
 
-  title: 'Annuaire Collaborateurs',
-  searchPlaceholder: 'Rechercher un collaborateur, un poste, une dimension, une compétence...',
-  searchAria: 'Rechercher dans le personnel',
+  title: 'Annuaire des employés',
+  searchPlaceholder: 'Rechercher un employé, un poste, une dimension, une compétence...',
+  searchAria: 'Rechercher parmi les employés',
   clearSearch: 'Effacer la recherche',
   refresh: 'Actualiser la liste',
   language: 'Langue du portail',
@@ -198,12 +198,12 @@ const FR: Dict = {
   filterAdd: 'Filtrer',
   filterEmpty: 'Ajouter un filtre (Dimension, Poste, Statut...)',
   filterClear: 'Effacer les filtres',
-  filterAria: 'Filtrer les collaborateurs du personnel',
+  filterAria: 'Filtrer les employés',
 
   dimensionsLabel: 'Dimensions :',
   allDimensions: 'Toutes les dimensions',
 
-  emptyTitle: 'Aucun collaborateur ne correspond à ces critères',
+  emptyTitle: 'Aucun employé ne correspond à ces critères',
   emptyText:
     "Vérifiez l'orthographe du nom, la lettre sélectionnée ou retirez certains filtres pour élargir la recherche.",
   emptyReset: 'Réinitialiser les filtres',
@@ -214,12 +214,12 @@ const FR: Dict = {
   letterTitle: (l) => `Filtrer par l'initiale ${l}`,
 
   notifFiltersReset: 'Tous les filtres ont été réinitialisés',
-  notifRefreshDone: (n) => `Liste actualisée : ${n} collaborateur${n > 1 ? 's' : ''}`,
-  notifRefreshError: "Échec de l'actualisation du personnel",
+  notifRefreshDone: (n) => `Liste actualisée : ${n} employé${n > 1 ? 's' : ''}`,
+  notifRefreshError: "Échec de l'actualisation des employés",
   notifLangChanged: (name) => `Langue active : ${name}`,
-  notifExportDone: (n) => `Export de ${n} fiche${n > 1 ? 's' : ''} collaborateur${n > 1 ? 's' : ''} généré`,
-  notifNothingToExport: 'Aucun collaborateur à exporter avec les filtres actuels',
-  notifNothingToPrint: 'Aucun collaborateur à imprimer avec les filtres actuels',
+  notifExportDone: (n) => `Export de ${n} fiche${n > 1 ? 's' : ''} employé${n > 1 ? 's' : ''} générée`,
+  notifNothingToExport: 'Aucun employé à exporter avec les filtres actuels',
+  notifNothingToPrint: 'Aucun employé à imprimer avec les filtres actuels',
 
   fInitial: 'Initiale',
   fDimension: 'Dimension',
@@ -247,21 +247,21 @@ const FR: Dict = {
   orgTop: 'Sommet Hiérarchique',
   orgDG: 'Direction Générale',
   orgDGSub: 'Gouvernance Stratégique & Arbitrages',
-  orgMembers: (n) => `${n} collaborateur${n > 1 ? 's' : ''} affecté${n > 1 ? 's' : ''}`,
-  orgViewAll: (n) => `Voir les ${n} collaborateurs`,
+  orgMembers: (n) => `${n} employé${n > 1 ? 's' : ''} affecté${n > 1 ? 's' : ''}`,
+  orgViewAll: (n) => `Voir les ${n} employés`,
 
-  aboutTitle: "À propos de l'Annuaire du Personnel",
+  aboutTitle: "À propos de l'Annuaire des employés",
   aboutP1:
-    "L'Annuaire du Personnel rassemble l'ensemble des agents, directeurs, ingénieurs et collaborateurs répartis sur toutes nos dimensions organisationnelles.",
+    "L'Annuaire des employés rassemble l'ensemble des employés répartis sur toutes nos dimensions organisationnelles.",
   aboutSyncTitle: 'Synchronisation des coordonnées',
   aboutSyncText:
     "Les numéros de postes internes fixes, coordonnées directes, emails et affectations de dimensions sont automatiquement synchronisées avec le référentiel d'entreprise.",
   aboutP3:
     "Vous pouvez exporter n'importe quelle fiche contact sous format standard vCard (.vcf) compatible avec vos clients de messagerie et smartphones en scannant le QR code dédié.",
 
-  printTitle: 'Annuaire du Personnel',
+  printTitle: 'Annuaire des employés',
   printGenerated: (date) => `Généré le ${date}`,
-  printCount: (n) => `${n} collaborateur${n > 1 ? 's' : ''}`,
+  printCount: (n) => `${n} employé${n > 1 ? 's' : ''}`,
   printCriteria: 'Critères',
   printCritDimension: (name) => `Dimension : ${name}`,
   printCritLetter: (l) => `Initiale : ${l}`,
@@ -275,11 +275,11 @@ const EN: Dict = {
   locale: 'en-GB',
   langName: 'English',
 
-  tabDirectory: 'Staff Directory',
+  tabDirectory: 'Employee Directory',
   tabOrg: 'Organization Chart',
   tabAbout: 'About',
 
-  title: 'Staff Directory',
+  title: 'Employee Directory',
   searchPlaceholder: 'Search for a colleague, a job title, a dimension, a skill...',
   searchAria: 'Search the directory',
   clearSearch: 'Clear search',
@@ -296,7 +296,7 @@ const EN: Dict = {
   filterAdd: 'Filter',
   filterEmpty: 'Add a filter (Dimension, Role, Status...)',
   filterClear: 'Clear filters',
-  filterAria: 'Filter the directory members',
+  filterAria: 'Filter employees',
 
   dimensionsLabel: 'Dimensions:',
   allDimensions: 'All dimensions',
@@ -311,10 +311,10 @@ const EN: Dict = {
   letterTitle: (l) => `Filter by initial ${l}`,
 
   notifFiltersReset: 'All filters have been reset',
-  notifRefreshDone: (n) => `List refreshed: ${n} colleague${n > 1 ? 's' : ''}`,
+  notifRefreshDone: (n) => `List refreshed: ${n} employee${n > 1 ? 's' : ''}`,
   notifRefreshError: 'Failed to refresh the directory',
   notifLangChanged: (name) => `Active language: ${name}`,
-  notifExportDone: (n) => `Export of ${n} colleague record${n > 1 ? 's' : ''} generated`,
+  notifExportDone: (n) => `Export of ${n} employee record${n > 1 ? 's' : ''} generated`,
   notifNothingToExport: 'No colleague to export with the current filters',
   notifNothingToPrint: 'No colleague to print with the current filters',
 
@@ -344,21 +344,21 @@ const EN: Dict = {
   orgTop: 'Top of the hierarchy',
   orgDG: 'General Management',
   orgDGSub: 'Strategic governance & arbitration',
-  orgMembers: (n) => `${n} colleague${n > 1 ? 's' : ''} assigned`,
-  orgViewAll: (n) => `View all ${n} colleagues`,
+  orgMembers: (n) => `${n} employee${n > 1 ? 's' : ''} assigned`,
+  orgViewAll: (n) => `View all ${n} employees`,
 
-  aboutTitle: 'About the Staff Directory',
+  aboutTitle: 'About the Employee Directory',
   aboutP1:
-    'The Staff Directory brings together all agents, directors, engineers and colleagues across every organizational dimension.',
+    'The Employee Directory brings together all employees across every organizational dimension.',
   aboutSyncTitle: 'Contact details synchronization',
   aboutSyncText:
     'Internal desk extensions, direct contact details, emails and dimension assignments are automatically synchronized with the company repository.',
   aboutP3:
     'You can export any contact card in the standard vCard (.vcf) format, compatible with your email clients and smartphones, by scanning the dedicated QR code.',
 
-  printTitle: 'Staff Directory',
+  printTitle: 'Employee Directory',
   printGenerated: (date) => `Generated on ${date}`,
-  printCount: (n) => `${n} colleague${n > 1 ? 's' : ''}`,
+  printCount: (n) => `${n} employee${n > 1 ? 's' : ''}`,
   printCriteria: 'Criteria',
   printCritDimension: (name) => `Dimension: ${name}`,
   printCritLetter: (l) => `Initial: ${l}`,

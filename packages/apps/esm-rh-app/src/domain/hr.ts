@@ -446,3 +446,12 @@ export function assertAmendmentField(field: AmendmentField): void {
   const allowed: AmendmentField[] = ['contractType', 'weeklyHours', 'positionTitle', 'managerEmploymentId', 'other'];
   if (!allowed.includes(field)) throw validation(`Champ d'avenant inconnu : ${field}`);
 }
+
+/** Sans contrat : candidat. Avec un contrat en cours ou à venir : employé. */
+export type PersonCategory = 'CANDIDATE' | 'EMPLOYEE' | 'FORMER';
+
+export function personCategory(personId: string, employments: Employment[], at: DateOnly): PersonCategory {
+  const own = employments.filter((e) => e.personId === personId);
+  if (own.length === 0) return 'CANDIDATE';
+  return own.some((e) => e.status !== 'TERMINATED' && (!e.endDate || e.endDate >= at)) ? 'EMPLOYEE' : 'FORMER';
+}

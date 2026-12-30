@@ -120,7 +120,7 @@ function buildPosteProfile(position: Position, positions: Position[], holders: n
       family: model.family,
       grade: model.grade,
       category: model.grade === 'STAFF' ? 'B' : 'A',
-      framework: 'Statut du personnel de l’établissement',
+      framework: 'Statut des employés de l’établissement',
     }),
     responsibilities: one({ missions: model.missions, authority: reports > 0, plannedReports: reports }),
     conditions: one({

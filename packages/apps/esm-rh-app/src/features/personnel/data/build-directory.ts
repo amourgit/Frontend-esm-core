@@ -2,8 +2,7 @@ import {
   hasActiveAssignmentAt,
   isAssignmentInEffectAt,
   isEmploymentInEffectAt,
-  personDisplayName,
-} from '../../../domain/hr';
+  personDisplayName, personCategory } from '../../../domain/hr';
 import type { Assignment, Employment, Person, Position } from '../../../domain/hr';
 import type { DateOnly } from '../../../domain/dates';
 import type { LeaveRequest } from '../../../domain/leave';
@@ -21,6 +20,8 @@ export interface DirectorySources {
 }
 
 export interface DirectoryLabels {
+  candidate: string;
+  former: string;
   available: string;
   away: string;
   offline: string;
@@ -68,7 +69,10 @@ export function buildDirectory(sources: DirectorySources, at: DateOnly, labels: 
     const superior = persons.find((p) => p.id === superiorEmployment?.personId);
     const fullName = personDisplayName(person);
 
+    const category = personCategory(person.id, employments, at);
+
     return {
+      category,
       id: person.id,
       uuid: person.id,
       firstName: person.firstName,
@@ -83,7 +87,8 @@ export function buildDirectory(sources: DirectorySources, at: DateOnly, labels: 
       email: person.email ?? '',
       avatar: person.photoUrl ?? initialsAvatar(fullName),
       status,
-      statusLabel: labels[status],
+      statusLabel:
+        category === 'CANDIDATE' ? labels.candidate : category === 'FORMER' ? labels.former : labels[status],
       outOfService: !hasActiveAssignmentAt(allEmployments, assignments, at),
       skills: skills.filter((s) => s.personId === person.id).map((s) => s.name),
       manager: superior ? personDisplayName(superior) : undefined,

@@ -57,7 +57,7 @@ export const EmployeeListView: React.FC<EmployeeListViewProps> = ({ employees, o
         columns={[
           {
             key: 'name',
-            header: 'Collaborateur',
+            header: 'Employé',
             width: '22%',
             render: (_value, item) => {
               const emp = employeeById.get(String(item.id));

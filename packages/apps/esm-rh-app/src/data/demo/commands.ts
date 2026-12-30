@@ -512,7 +512,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
     async updatePerson(input: UpdatePersonInput): Promise<Person> {
       const data = state();
       const person = data.persons.find((item) => item.id === input.personId);
-      if (!person) throw notFound('Personne', input.personId);
+      if (!person) throw notFound('Employé ou candidat', input.personId);
       if (input.firstName !== undefined) person.firstName = input.firstName.trim();
       if (input.lastName !== undefined) person.lastName = input.lastName.trim();
       if (input.fullName !== undefined) person.fullName = input.fullName.trim() || undefined;
@@ -541,7 +541,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       }
       const data = state();
       if (!data.persons.some((person) => person.id === input.personId)) {
-        throw notFound('Personne', input.personId);
+        throw notFound('Employé ou candidat', input.personId);
       }
       assertLegalEmployerDimension(snapshot, input.legalEmployerDimensionId, input.startDate);
       assertContractDuration(requireContractType(input.contractType), input.startDate, input.endDate ?? null);
@@ -1260,7 +1260,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         throw validation('Un délai est un nombre de jours positif');
       }
       if (input.steps.some((step) => !step.label.trim() || (step.approver === 'specific' && !step.employmentId))) {
-        throw validation('Chaque étape a un nom et, si désignée, une personne');
+        throw validation('Chaque étape a un nom et, si désigné, un employé');
       }
       const data = state();
       const circuits = data.approvalCircuits ?? [];
@@ -1411,14 +1411,14 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       const data = state();
       if (!data.trainingCourses?.some((item) => item.id === input.courseId))
         throw notFound('Formation', input.courseId);
-      if (!data.persons.some((item) => item.id === input.personId)) throw notFound('Personne', input.personId);
+      if (!data.persons.some((item) => item.id === input.personId)) throw notFound('Employé ou candidat', input.personId);
       const enrollments = data.trainingEnrollments ?? [];
       if (
         enrollments.some(
           (e) => e.courseId === input.courseId && e.personId === input.personId && e.status === 'PLANNED',
         )
       ) {
-        throw conflict('Cette personne est déjà inscrite à cette formation');
+        throw conflict('Cet employé est déjà inscrit à cette formation');
       }
       const enrollment = { ...input, id: nextId('training'), status: 'PLANNED' as const };
       data.trainingEnrollments = [...enrollments, enrollment];
@@ -1486,7 +1486,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       let approval = profile.approval;
       if (input.lifecycle === 'IN_REVIEW') {
         const { configured, steps } = startSteps('position', actor ?? '', todayDateOnly());
-        if (configured && !actor) throw conflict('La demande de validation doit être portée par une personne');
+        if (configured && !actor) throw conflict('La demande de validation doit être portée par un employé');
         approval = configured && actor ? { requestedBy: actor, steps, currentStep: 0 } : undefined;
       } else if (profile.lifecycle === 'IN_REVIEW' && approval) {
         const withdraws = input.lifecycle === 'DRAFT' && actor === approval.requestedBy;
@@ -1796,7 +1796,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         throw conflict('Vous n’êtes pas le valideur désigné de cette demande');
       }
       if (request.employmentId === actorEmploymentId) {
-        throw conflict('Personne ne peut valider sa propre demande');
+        throw conflict('Un employé ne peut pas valider sa propre demande');
       }
       if (input.decision === 'approve' && advanceStep(request, todayDateOnly())) {
         audit('attendance-request.step', 'attendance-request', request.id, 'Étape de validation approuvée');
@@ -1874,7 +1874,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         throw conflict('Vous n’êtes pas le valideur désigné de cette demande');
       }
       if (request.employmentId === actorEmploymentId) {
-        throw conflict('Personne ne peut valider sa propre demande d’heures supplémentaires');
+        throw conflict('Un employé ne peut pas valider sa propre demande d’heures supplémentaires');
       }
       if (input.decision === 'approve' && advanceStep(request, todayDateOnly())) {
         audit('overtime-request.step', 'overtime-request', request.id, 'Étape de validation approuvée');
@@ -2323,7 +2323,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       const isSelf = actorEmploymentId !== undefined && actorEmploymentId === evaluation.employmentId;
       const isHr = access ? access.can('administer', 'performance') : false;
       if (!isSelf && !isHr) {
-        throw conflict('Seul le salarié évalué (ou un RH habilité) peut déposer l’auto-évaluation');
+        throw conflict('Seul l’employé évalué (ou un RH habilité) peut déposer l’auto-évaluation');
       }
       if (input.rating !== undefined) assertRating(input.rating);
       if (input.rating === undefined && !input.comment?.trim()) {
@@ -2469,7 +2469,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
           throw conflict('Vous n’êtes pas le valideur désigné de cette note');
         }
         if (claim.employmentId === actorEmploymentId) {
-          throw conflict('Personne ne peut valider sa propre note de frais');
+          throw conflict('Un employé ne peut pas valider sa propre note de frais');
         }
         if (input.decision === 'approve' && advanceStep(claim, todayDateOnly())) {
           audit('expense-claim.step', 'expense-claim', claim.id, 'Étape de validation approuvée');
@@ -2493,7 +2493,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
 
     async createHrDocument(input: CreateHrDocumentInput): Promise<HrDocument> {
       if (!input.personId && !input.employmentId) {
-        throw validation('Un document doit être rattaché à une personne ou à un emploi');
+        throw validation('Un document doit être rattaché à un employé, à un candidat ou à une relation de travail');
       }
       assertRequired(input.title, 'title');
       assertDocumentDates(input.issuedAt, input.expiresAt);

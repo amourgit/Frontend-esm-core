@@ -1586,9 +1586,9 @@
               },
               {
                 "key": "personnel",
-                "label": "Gestion du personnel",
+                "label": "Gestion des employés",
                 "labelKey": "navGroupPersonnel",
-                "description": "Le cycle administratif et professionnel de la personne",
+                "description": "Le cycle administratif et professionnel de l’employé",
                 "descriptionKey": "navGroupPersonnelDesc",
                 "children": [
                   {
@@ -1598,7 +1598,7 @@
                     "children": [
                       {
                         "key": "personnes",
-                        "label": "Personnes",
+                        "label": "Employés",
                         "labelKey": "navPeople",
                         "route": "rh/personnes",
                         "icon": "Contact",
@@ -1769,7 +1769,7 @@
                 "key": "parcours",
                 "label": "Mouvements & parcours professionnels",
                 "labelKey": "navGroupParcours",
-                "description": "L'évolution de la situation professionnelle des collaborateurs",
+                "description": "L'évolution de la situation professionnelle des employés",
                 "descriptionKey": "navGroupParcoursDesc",
                 "children": [
                   {
@@ -1994,7 +1994,7 @@
                 "children": [
                   {
                     "key": "collaborateur",
-                    "label": "Collaborateur",
+                    "label": "Employé",
                     "labelKey": "navSubCollaborateur",
                     "children": [
                       {
@@ -2003,7 +2003,7 @@
                         "labelKey": "navMySituation",
                         "route": "rh/moi",
                         "icon": "Contact",
-                        "description": "Espace collaborateur : situation, soldes et demandes",
+                        "description": "Espace employé : situation, soldes et demandes",
                         "descriptionKey": "navMySituationDesc"
                       }
                     ],
@@ -2108,9 +2108,9 @@
             "sectionLabel": "Ressources Humaines",
             "sectionLabelKey": "navRh",
             "group": "personnel",
-            "groupLabel": "Gestion du personnel",
+            "groupLabel": "Gestion des employés",
             "groupLabelKey": "navGroupPersonnel",
-            "label": "Personnes",
+            "label": "Employés",
             "labelKey": "navPeople",
             "description": "Annuaire RH, fiches 360° et dossiers individuels",
             "descriptionKey": "navPeopleDesc",
@@ -2133,7 +2133,7 @@
             "sectionLabel": "Ressources Humaines",
             "sectionLabelKey": "navRh",
             "group": "personnel",
-            "groupLabel": "Gestion du personnel",
+            "groupLabel": "Gestion des employés",
             "groupLabelKey": "navGroupPersonnel",
             "label": "Relations de travail",
             "labelKey": "navEmployments",
@@ -2158,7 +2158,7 @@
             "sectionLabel": "Ressources Humaines",
             "sectionLabelKey": "navRh",
             "group": "personnel",
-            "groupLabel": "Gestion du personnel",
+            "groupLabel": "Gestion des employés",
             "groupLabelKey": "navGroupPersonnel",
             "label": "Dossier Employé",
             "labelKey": "navEmployeeFile",
@@ -2525,12 +2525,12 @@
             "groupLabelKey": "navGroupEspaces",
             "label": "Ma situation",
             "labelKey": "navMySituation",
-            "description": "Espace collaborateur : situation, soldes et demandes",
+            "description": "Espace employé : situation, soldes et demandes",
             "descriptionKey": "navMySituationDesc",
             "icon": "Contact",
             "route": "rh/moi",
             "subgroup": "collaborateur",
-            "subgroupLabel": "Collaborateur",
+            "subgroupLabel": "Employé",
             "subgroupLabelKey": "navSubCollaborateur"
           }
         },

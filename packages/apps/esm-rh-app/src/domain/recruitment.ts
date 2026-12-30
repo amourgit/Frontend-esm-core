@@ -118,7 +118,7 @@ export function createOpening(input: {
 }
 
 export function assertPersonExists(persons: Person[], personId: string): void {
-  if (!persons.some((person) => person.id === personId)) throw notFound('Personne', personId);
+  if (!persons.some((person) => person.id === personId)) throw notFound('Candidat', personId);
 }
 
 export function assertEmploymentExists(employments: Employment[], employmentId: string): void {

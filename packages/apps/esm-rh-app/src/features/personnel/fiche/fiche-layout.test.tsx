@@ -53,6 +53,7 @@ const employee: DirectoryEmployee = {
   status: 'available',
   statusLabel: 'Disponible',
   outOfService: false,
+  category: 'EMPLOYEE',
   skills: [],
   group: 'Production',
 };

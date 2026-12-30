@@ -36,7 +36,7 @@ Aucun verrou posé. État de référence : `main` = `a1a5b7a8`, « Egen CI » ve
 Une personne qui a un contrat est un « Employé », sinon un « Candidat ». Plus de « Personne » ni « Personnel » à l’écran.
 
 - Étape 1 (avant contrat) : faite. Création d’un dossier, recrutement et embauche disent « candidat ».
-- Étape 2 (après contrat) : à faire après vérification par le propriétaire (menu, annuaire, fiche, rapports, explorateur).
+- Étape 2 (après contrat) : faite. Règle unique : `personCategory` (domain/hr.ts). L’annuaire et les choix de personnes excluent les candidats ; contrats tous finis = « Ancien employé ». Les URL `rh/personnes` et les identifiants du code ne changent pas.
 - « Personne ne peut… » dans les messages veut dire « nul » : ne pas remplacer.
 
 ## Refonte UX (voir `PLAN-REFONTE-UX.md`)
