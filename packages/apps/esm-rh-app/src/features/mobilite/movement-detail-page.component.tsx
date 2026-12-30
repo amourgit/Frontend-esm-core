@@ -11,6 +11,8 @@ import { useRhAccess, useRhPorts, useRhRole } from '../../shared/rh-data.context
 import { RhPage } from '../../shared/rh-page.component';
 import { RhError, RhForbidden, RhLoading } from '../../shared/rh-page-state';
 import { useEmploymentLabel } from '../../shared/use-employment-label';
+import { ActsSection } from './acts-section.component';
+import { download } from './download';
 import { Comparison, Field, Findings, useAction } from './parts.component';
 import { labelOf, useMobilityData } from './use-mobility';
 
@@ -25,6 +27,7 @@ export default function MovementDetailPage() {
   const dossier = useSWR(['rh/mobilite/dossier', id, role], () => ports.repositories.mobility.get(id));
   const { run, busy, alert } = useAction(refresh);
   const [text, setText] = useState<Record<string, string>>({});
+  const [file, setFile] = useState<File>();
   const value = (key: string, fallback = '') => text[key] ?? fallback;
   const bind = (key: string, fallback = '') => ({
     value: value(key, fallback),
@@ -51,7 +54,8 @@ export default function MovementDetailPage() {
       </RhPage>
     );
 
-  const { movement, type, steps, events, documents, decision, execution, linked, findings, changes } = dossier.data;
+  const { movement, type, steps, events, documents, decision, execution, linked, findings, changes, acts } =
+    dossier.data;
   const me = access.subject().employmentId ?? '';
   const manage = access.can('update', 'mobilite');
   const rounds = steps.filter((s) => s.round === movement.round);
@@ -180,7 +184,14 @@ export default function MovementDetailPage() {
           <ul className="text-sm">
             {documents.map((d) => (
               <li key={d.id}>
-                {d.kind} : {d.reference} ({d.addedOn})
+                {d.kind} : {d.reference} ({d.addedOn}){' '}
+                {d.fileId
+                  ? action(
+                      'rhMobDownload',
+                      () => run(async () => download(await ports.repositories.mobility.file(d.fileId!), d.fileName!)),
+                      'outline',
+                    )
+                  : null}
               </li>
             ))}
           </ul>
@@ -204,6 +215,13 @@ export default function MovementDetailPage() {
                 placeholder={t('rhMobReference')}
                 aria-label={t('rhMobReference')}
               />
+              <input
+                key={documents.length}
+                type="file"
+                aria-label={t('rhMobFile')}
+                className="text-sm"
+                onChange={(e) => setFile(e.target.files?.[0])}
+              />
               {action(
                 'rhMobAttach',
                 () =>
@@ -212,8 +230,10 @@ export default function MovementDetailPage() {
                       caseId,
                       kind: value('docKind'),
                       reference: value('docRef'),
+                      file,
                     });
                     setText({});
+                    setFile(undefined);
                   }),
                 'outline',
               )}
@@ -236,6 +256,18 @@ export default function MovementDetailPage() {
             </p>
           ) : null}
         </Section>
+      ) : null}
+
+      {['DECIDED', 'IN_FORCE', 'COMPLETED'].includes(movement.status) ? (
+        <ActsSection
+          acts={acts}
+          templates={data.config.actTemplates.filter(
+            (a) => !a.typeCodes.length || a.typeCodes.includes(movement.typeCode),
+          )}
+          canIssue={manage}
+          busy={busy}
+          onIssue={(templateId) => void run(() => ports.commands.issueAct({ caseId, templateId }))}
+        />
       ) : null}
 
       {manage && movement.status === 'APPROVED' ? (

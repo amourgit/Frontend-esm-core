@@ -20,6 +20,7 @@ import { useRhAccess } from '../../shared/rh-data.context';
 import { RhPage } from '../../shared/rh-page.component';
 import { RhEmpty, RhError, RhForbidden, RhLoading } from '../../shared/rh-page-state';
 import { useEmploymentLabel } from '../../shared/use-employment-label';
+import { MobilityAlerts } from './alerts.component';
 import { labelOf, useMobilityData } from './use-mobility';
 
 const STATUSES: MovementStatus[] = [
@@ -88,11 +89,21 @@ export default function MobilitePage() {
       title={title}
       subtitle={t('rhMobSubtitle')}
       actions={
-        access.can('create', 'mobilite') ? (
-          <Button type="button" onClick={() => navigate('/rh/mobilite/nouveau')}>
-            {t('rhMobNew')}
+        <div className="flex flex-wrap gap-2">
+          <Button type="button" variant="outline" onClick={() => navigate('/rh/mobilite/appels')}>
+            {t('rhMobCalls')}
           </Button>
-        ) : null
+          {access.can('update', 'mobilite') ? (
+            <Button type="button" variant="outline" onClick={() => navigate('/rh/mobilite/reorganisations')}>
+              {t('rhMobReorganisation')}
+            </Button>
+          ) : null}
+          {access.can('create', 'mobilite') ? (
+            <Button type="button" onClick={() => navigate('/rh/mobilite/nouveau')}>
+              {t('rhMobNew')}
+            </Button>
+          ) : null}
+        </div>
       }
     >
       <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -103,6 +114,7 @@ export default function MobilitePage() {
           </div>
         ))}
       </dl>
+      <MobilityAlerts />
       <Section title={t('rhMobRegistry')} count={rows.length}>
         <div className="mb-4 flex flex-wrap gap-2">
           <Input

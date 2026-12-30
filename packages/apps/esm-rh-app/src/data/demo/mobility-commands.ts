@@ -5,7 +5,9 @@ import { buildSteps, canDecideStep, processFor, rejects } from '../../domain/mob
 import { CLOSED_STATUSES, isTemporary, type MobilityConfig, type MovementCase } from '../../domain/mobilite/model';
 import { blockers, checkMovement, sourceAssignmentAt, type Stage } from '../../domain/mobilite/rules';
 import type { AccessPolicy, RhCommands } from '../ports';
-import type { MobilityCommands, MovementInput } from '../ports/mobility';
+import type { MobilityCommands, MobilityExtraCommands, MovementInput } from '../ports/mobility';
+import { putFile } from './file-store';
+import { createMobilityExtras } from './mobility-extras';
 import { dimensionSnapshot, findCase, mobilityOf, movementContext, typeOf } from './mobility-context';
 import type { DemoRhStore } from './store';
 
@@ -42,6 +44,44 @@ export function createMobilityCommands(
       entityId: movement.id,
       summary: `${movement.reference} : ${action}`,
     });
+    announce(movement, action);
+  };
+
+  /** Prévient qui doit agir, sinon la personne concernée et le demandeur. */
+  const announce = (movement: MovementCase, action: string) => {
+    if (['create', 'document', 'link'].includes(action)) return;
+    const mobility = mobilityOf(state());
+    const waiting =
+      movement.status === 'IN_REVIEW' &&
+      mobility.steps.find(
+        (s) => s.caseId === movement.id && s.round === movement.round && s.order === movement.currentStep,
+      );
+    const confidential = typeOf(state(), movement).confidential;
+    // Un dossier confidentiel ne s'annonce à la personne qu'une fois décidé ou exécuté.
+    const inform = !confidential || ['decision', 'execute'].includes(action);
+    const to = waiting ? [waiting.approverEmploymentId] : [movement.requestedBy, inform ? movement.employmentId : null];
+    for (const recipient of new Set(to)) {
+      if (!recipient || recipient === actor()) continue;
+      mobility.notifications.push({
+        id: nextId('mv-note'),
+        recipientEmploymentId: recipient,
+        caseId: movement.id,
+        message: waiting
+          ? `${movement.reference} : étape « ${waiting.label} » à traiter`
+          : `${movement.reference} : le dossier a évolué`,
+        createdAt: new Date().toISOString().slice(0, 16),
+      });
+    }
+  };
+
+  /** Un dossier abandonné rend la candidature à la sélection. */
+  const releaseCandidacy = (movement: MovementCase) => {
+    const mobility = mobilityOf(state());
+    const found = mobility.candidacies.find((c) => c.movementId === movement.id);
+    if (!found) return;
+    Object.assign(found, { status: 'SHORTLISTED', movementId: undefined });
+    const call = mobility.postings.find((p) => p.id === found.postingId);
+    if (call?.status === 'FILLED') call.status = 'CLOSED';
   };
 
   const assertStatus = (movement: MovementCase, ...allowed: MovementCase['status'][]) => {
@@ -91,7 +131,7 @@ export function createMobilityCommands(
     }
   };
 
-  return {
+  const commands: Omit<MobilityCommands, keyof MobilityExtraCommands> = {
     async createMovement(input: MovementInput) {
       const data = state();
       const mobility = mobilityOf(data);
@@ -194,7 +234,10 @@ export function createMobilityCommands(
         const sla = movement.frozen?.process.steps[movement.currentStep]?.slaDays;
         if (sla) next.dueDate = addDays(today, sla);
       } else movement.status = movement.frozen?.process.requiresDecisionAct ? 'APPROVED' : 'DECIDED';
-      if (movement.status === 'REJECTED') movement.groupId = undefined;
+      if (movement.status === 'REJECTED') {
+        movement.groupId = undefined;
+        releaseCandidacy(movement);
+      }
       log(movement, `step:${outcome}`, [step.label, comment].filter(Boolean).join(' — '));
       save();
       return movement;
@@ -234,15 +277,21 @@ export function createMobilityCommands(
       }
       required(note, 'Le motif');
       movement.status = 'CANCELLED';
+      releaseCandidacy(movement);
       movement.groupId = undefined;
       log(movement, 'cancel', note);
       save();
       return movement;
     },
 
-    async addMovementDocument({ caseId, kind, reference }) {
+    async addMovementDocument({ caseId, kind, reference, file }) {
       const movement = findCase(state(), caseId);
+      required(kind, 'La nature de la pièce');
+      required(reference, 'La référence');
+      if (access && !access.can('update', 'mobilite')) throw forbidden('Réservé aux gestionnaires RH');
+      const stored = file ? await putFile(file, mobilityOf(state()).config.maxFileMb) : {};
       mobilityOf(state()).documents.push({
+        ...stored,
         id: nextId('mv-document'),
         caseId,
         kind: required(kind, 'La nature de la pièce'),
@@ -474,4 +523,5 @@ export function createMobilityCommands(
       return mobility.config;
     },
   };
+  return { ...commands, ...createMobilityExtras(store, commands, access) };
 }

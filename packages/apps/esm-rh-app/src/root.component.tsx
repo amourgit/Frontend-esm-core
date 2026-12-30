@@ -32,6 +32,8 @@ const ReglagesPage = React.lazy(() => import('./features/reglages/reglages-page.
 const FormationsPage = React.lazy(() => import('./features/formations/formations-page.component'));
 const RecordsPage = React.lazy(() => import('./features/dossiers/records-page.component'));
 const MobilitePage = React.lazy(() => import('./features/mobilite/mobilite-page.component'));
+const AppelsPage = React.lazy(() => import('./features/mobilite/appels-page.component'));
+const ReorganisationPage = React.lazy(() => import('./features/mobilite/reorganisation-page.component'));
 const MovementNewPage = React.lazy(() => import('./features/mobilite/movement-new-page.component'));
 const MovementDetailPage = React.lazy(() => import('./features/mobilite/movement-detail-page.component'));
 const MobilitySettingsPage = React.lazy(() => import('./features/mobilite/mobility-settings-page.component'));
@@ -89,6 +91,8 @@ const Root: React.FC = () => (
           <Route path="rh/mobilite" element={<MobilitePage />} />
           <Route path="rh/mobilite/nouveau" element={<MovementNewPage />} />
           <Route path="rh/mobilite/parametrage" element={<MobilitySettingsPage />} />
+          <Route path="rh/mobilite/appels" element={<AppelsPage />} />
+          <Route path="rh/mobilite/reorganisations" element={<ReorganisationPage />} />
           <Route path="rh/mobilite/:id" element={<MovementDetailPage />} />
           <Route path="rh/rapports" element={<RapportsPage />} />
           <Route path="rh/*" element={<HomePage />} />

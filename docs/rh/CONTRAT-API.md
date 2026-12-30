@@ -121,3 +121,8 @@ Commandes : `createMovement`, `submitMovement`, `decideMovementStep`, `reassignM
 Le backend doit garantir : exécution transactionnelle (groupe compris), journal en ajout seul, copie figée des
 règles à la soumission, aucune décision sur son propre dossier, cloisonnement des types confidentiels, et les
 droits de chaque commande. Voir `MOBILITE.md`.
+
+Compléments : lectures `postings`, `notifications`, `reminders`, `previewBatch`, `file` ; commandes
+`createPosting`, `setPostingStatus`, `applyToPosting`, `withdrawCandidacy`, `assessCandidacy`,
+`selectCandidacy`, `createMovementBatch`, `submitBatch`, `approveBatchSteps`, `decideBatch`, `executeBatch`,
+`issueAct`, `remindMovement`, `markNotificationRead`. Fichiers : envoi et lecture sous les droits du dossier.

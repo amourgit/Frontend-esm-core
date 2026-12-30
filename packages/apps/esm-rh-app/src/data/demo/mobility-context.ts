@@ -11,7 +11,15 @@ import type { DemoRhData } from './seed';
 const snapshot = parseDimensionSnapshot(rawSnapshot);
 export const dimensionSnapshot = snapshot;
 
-export const mobilityOf = (data: DemoRhData): MobilityState => (data.mobility ??= emptyMobilityState());
+/** Complète un état enregistré par une version antérieure, sans rien écraser. */
+export function mobilityOf(data: DemoRhData): MobilityState {
+  const current = (data.mobility ??= emptyMobilityState());
+  if (!current.notifications || !current.config.actTemplates) {
+    const empty = emptyMobilityState();
+    data.mobility = { ...empty, ...current, config: { ...empty.config, ...current.config } };
+  }
+  return data.mobility!;
+}
 
 export function movementContext(data: DemoRhData, caseId?: string): MovementContext {
   const mobility = mobilityOf(data);

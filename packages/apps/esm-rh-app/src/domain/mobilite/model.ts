@@ -1,6 +1,9 @@
 // Mobilité et mouvements internes : modèle. Domaine autonome ; il ne touche aux affectations
 // qu'à la prise de fonction et au retour. Nature, origine, motif et destination restent séparés.
 import type { DateOnly } from '../dates';
+import type { ActTemplate, IssuedAct } from './acts';
+import type { Candidacy, Posting } from './calls';
+import type { MobilityNotification } from './notifications';
 
 /** Ce que la prise de fonction fait aux affectations. */
 export type MovementEffect =
@@ -96,6 +99,10 @@ export interface MobilityConfig {
   /** Niveaux professionnels du plus bas au plus haut (codes de la fiche de poste). */
   levelOrder: string[];
   numberPrefix: string;
+  actTemplates: ActTemplate[];
+  /** Fenêtre d'annonce des échéances. */
+  reminderDays: number;
+  maxFileMb: number;
 }
 
 export type MovementStatus =
@@ -130,6 +137,9 @@ export interface MovementCase {
   currentStep: number;
   /** Dossiers liés, pris en fonction ensemble (permutation, réorganisation). */
   groupId?: string;
+  /** Réorganisation en masse d'origine. */
+  batchId?: string;
+  batchName?: string;
   extensions: number;
   requestedBy: string | null;
   createdOn: DateOnly;
@@ -171,6 +181,8 @@ export interface MovementDocument {
   kind: string;
   reference: string;
   addedOn: DateOnly;
+  fileId?: string;
+  fileName?: string;
 }
 
 export interface MovementDecision {
@@ -198,6 +210,10 @@ export interface MobilityState {
   documents: MovementDocument[];
   decisions: MovementDecision[];
   executions: MovementExecution[];
+  acts: IssuedAct[];
+  postings: Posting[];
+  candidacies: Candidacy[];
+  notifications: MobilityNotification[];
   sequence: number;
 }
 

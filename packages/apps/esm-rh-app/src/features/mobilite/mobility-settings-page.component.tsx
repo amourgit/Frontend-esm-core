@@ -10,6 +10,7 @@ import type {
   ProcessStepDef,
   StepKind,
 } from '../../domain/mobilite/model';
+import { ACT_FIELDS } from '../../domain/mobilite/acts';
 import { useRhAccess, useRhPorts } from '../../shared/rh-data.context';
 import { RhPage } from '../../shared/rh-page.component';
 import { RhError, RhForbidden, RhLoading } from '../../shared/rh-page-state';
@@ -327,8 +328,79 @@ export default function MobilitySettingsPage() {
         </Section>
       ))}
 
+      <Section title={t('rhMobTemplates')} count={config.actTemplates.length}>
+        <p className="mb-3 text-sm text-muted-foreground">
+          {t('rhMobFields')} : {ACT_FIELDS.map((f) => `{{${f}}}`).join(' ')}
+        </p>
+        {config.actTemplates.map((template) => {
+          const patch = (next: Partial<typeof template>) =>
+            change({ actTemplates: config.actTemplates.map((a) => (a.id === template.id ? { ...a, ...next } : a)) });
+          return (
+            <div key={template.id} className="mb-3 flex flex-col gap-2 rounded-md border border-border p-3">
+              <Input
+                value={template.name}
+                aria-label={t('rhMobTemplate')}
+                onChange={(e) => patch({ name: e.target.value })}
+              />
+              <Input
+                value={template.title}
+                aria-label={t('rhMobCallTitle')}
+                onChange={(e) => patch({ title: e.target.value })}
+              />
+              <textarea
+                className="min-h-32 rounded-md border border-input bg-background p-2 text-sm"
+                aria-label={t('rhMobBody')}
+                value={template.body}
+                onChange={(e) => patch({ body: e.target.value })}
+              />
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                className="self-start"
+                onClick={() => change({ actTemplates: config.actTemplates.filter((a) => a.id !== template.id) })}
+              >
+                {t('rhCircuitRemoveStep')}
+              </Button>
+            </div>
+          );
+        })}
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          onClick={() =>
+            change({
+              actTemplates: [
+                ...config.actTemplates,
+                { id: newCode(), name: t('rhMobTemplate'), typeCodes: [], title: '{{type}}', body: '' },
+              ],
+            })
+          }
+        >
+          {t('rhPosteAdd')}
+        </Button>
+      </Section>
+
       <Section title={t('rhMobGeneral')}>
         <div className="grid gap-3 md:grid-cols-2">
+          <Field label={t('rhMobReminderDays')}>
+            <Input
+              type="number"
+              min="1"
+              value={config.reminderDays}
+              onChange={(e) => change({ reminderDays: Number(e.target.value) })}
+            />
+          </Field>
+          <Field label={t('rhMobMaxFile')}>
+            <Input
+              type="number"
+              min="1"
+              max="50"
+              value={config.maxFileMb}
+              onChange={(e) => change({ maxFileMb: Number(e.target.value) })}
+            />
+          </Field>
           <Field label={t('rhMobPrefix')}>
             <Input value={config.numberPrefix} onChange={(e) => change({ numberPrefix: e.target.value })} />
           </Field>

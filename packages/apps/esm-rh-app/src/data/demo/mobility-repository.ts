@@ -1,7 +1,10 @@
 import { canDecideStep, processFor } from '../../domain/mobilite/circuit';
 import type { MovementCase } from '../../domain/mobilite/model';
-import { checkMovement, compareSituations } from '../../domain/mobilite/rules';
+import { checkMovement, compareSituations, sourceAssignmentAt } from '../../domain/mobilite/rules';
+import { todayDateOnly } from '../../domain/dates';
 import { notFound } from '../../domain/errors';
+import { reminders } from '../../domain/mobilite/notifications';
+import { readFile } from './file-store';
 import type { AccessPolicy } from '../ports';
 import type { MobilityRepository } from '../ports/mobility';
 import { findCase, mobilityOf, movementContext, typeOf } from './mobility-context';
@@ -28,7 +31,86 @@ export function createMobilityRepository(
     );
   };
 
+  const manages = () => access.can('update', 'mobilite');
+
   return {
+    postings: () =>
+      respond(() => {
+        const mobility = mobilityOf(data());
+        const me = access.subject().employmentId;
+        return structuredClone(
+          mobility.postings
+            .map((posting) => ({
+              posting,
+              candidacies: mobility.candidacies
+                .filter((c) => c.postingId === posting.id && (manages() || c.employmentId === me))
+                // La notation reste entre gestionnaires.
+                .map((c) => (manages() ? c : { ...c, score: undefined, assessment: undefined })),
+            }))
+            .filter((v) => manages() || v.posting.status === 'OPEN' || v.candidacies.length)
+            .reverse(),
+        );
+      }),
+    notifications: (recipient) =>
+      respond(() =>
+        structuredClone(
+          mobilityOf(data())
+            .notifications.filter((n) => n.recipientEmploymentId === recipient)
+            .reverse(),
+        ),
+      ),
+    reminders: () =>
+      respond(() => {
+        const mobility = mobilityOf(data());
+        const me = access.subject().employmentId;
+        return reminders(mobility, todayDateOnly()).filter((r) => {
+          if (manages()) return true;
+          const movement = mobility.cases.find((c) => c.id === r.caseId);
+          return r.recipient === me && !!movement && visible(movement);
+        });
+      }),
+    previewBatch: (input) =>
+      respond(() => {
+        const context = movementContext(data());
+        const type = mobilityOf(data()).config.types.find((t) => t.code === input.typeCode);
+        if (!type) throw notFound('Type de mouvement', input.typeCode);
+        const groupId = input.together ? 'preview' : undefined;
+        const drafts = input.lines.map((line, index) => ({
+          id: `preview-${index}`,
+          groupId,
+          employmentId: line.employmentId,
+          sourceAssignmentId: sourceAssignmentAt(context.assignments, line.employmentId, input.effectiveDate)?.id,
+          target: { positionId: line.positionId, fte: line.fte },
+          effectiveDate: input.effectiveDate,
+          plannedEndDate: input.plannedEndDate ?? null,
+          originCode: input.originCode,
+          justification: input.name,
+        }));
+        // Les origines libérées par le même lot ne comptent pas comme occupées.
+        context.cases = [...context.cases, ...(drafts.map((d) => ({ ...d, status: 'DRAFT' })) as MovementCase[])];
+        return drafts.map((draft) => {
+          const findings = checkMovement(context, type, draft).filter((f) => f.code !== 'DOCUMENTS_COMPLETE');
+          const sameTarget = drafts.filter((d) => d.target.positionId === draft.target.positionId).length;
+          if (sameTarget > 1) {
+            findings.push({
+              code: 'SAME_TARGET',
+              severity: 'WARNING',
+              message: `${sameTarget} lignes visent ce poste : vérifiez sa capacité`,
+            });
+          }
+          return { employmentId: draft.employmentId, findings };
+        });
+      }),
+    file: async (fileId) => {
+      const mobility = mobilityOf(data());
+      const document = mobility.documents.find((d) => d.fileId === fileId);
+      const candidacy = mobility.candidacies.find((c) => c.fileId === fileId);
+      const allowed = document
+        ? visible(findCase(data(), document.caseId))
+        : !!candidacy && (manages() || candidacy.employmentId === access.subject().employmentId);
+      if (!allowed) throw notFound('Fichier', fileId);
+      return readFile(fileId);
+    },
     config: () => respond(() => structuredClone(mobilityOf(data()).config)),
     list: (query) =>
       respond(() =>
@@ -60,6 +142,7 @@ export function createMobilityRepository(
           documents: own(mobility.documents),
           decision: own(mobility.decisions)[0],
           execution: own(mobility.executions)[0],
+          acts: own(mobility.acts),
           linked: mobility.cases.filter((c) => c.id !== id && movement.groupId && c.groupId === movement.groupId),
         });
       }),

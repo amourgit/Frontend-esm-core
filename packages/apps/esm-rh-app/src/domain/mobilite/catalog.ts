@@ -1,4 +1,5 @@
 // Bibliothèque de départ : toutes les possibilités, chaque organisation active et règle les siennes.
+import { DEFAULT_ACT_TEMPLATES } from './acts';
 import type {
   CatalogItem,
   Direction,
@@ -178,6 +179,9 @@ export const defaultMobilityConfig = (): MobilityConfig =>
     processes: PROCESSES,
     levelOrder: ['WORKER', 'STAFF', 'SUPERVISOR', 'MANAGER', 'EXECUTIVE'],
     numberPrefix: 'MOB',
+    actTemplates: DEFAULT_ACT_TEMPLATES,
+    reminderDays: 30,
+    maxFileMb: 5,
   });
 
 export const emptyMobilityState = (): MobilityState => ({
@@ -188,5 +192,9 @@ export const emptyMobilityState = (): MobilityState => ({
   documents: [],
   decisions: [],
   executions: [],
+  acts: [],
+  postings: [],
+  candidacies: [],
+  notifications: [],
   sequence: 0,
 });

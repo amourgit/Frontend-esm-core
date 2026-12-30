@@ -54,13 +54,30 @@ Les dossiers liés (permutation, réorganisation) s'exécutent ensemble ou pas d
 | Demandes de l'agent (rapprochement, convenance, études…) | origine « Demande de l'agent » + motif |
 | Réintégrations et retours | Réintégration + motif, ou « Constater le retour » d'un temporaire |
 
-## Pas encore fait
-- Appels à candidatures internes (le recrutement crée aujourd'hui une nouvelle relation de travail).
-- Changement d'employeur légal : il relève de la relation de travail, pas de ce domaine.
+## Appels à candidatures internes (`/rh/mobilite/appels`)
+Brouillon → ouvert → clos → pourvu (ou annulé). Une candidature par personne et par appel ; dates et
+ancienneté contrôlées. La note et l'appréciation restent entre gestionnaires. Retenir une personne crée
+un dossier de mouvement en brouillon (origine « candidature interne ») ; le rejeter ou l'annuler remet la
+candidature en présélection.
+
+## Réorganisation en masse (`/rh/mobilite/reorganisations`)
+Lignes saisies ou collées (`matricule ; code du poste`), contrôlées avant écriture. Création tout ou rien,
+puis actions groupées : soumettre, valider ses étapes, enregistrer un acte commun, constater les prises de
+fonction. « Indivisible » exécute tous les dossiers ensemble. Chaque refus est rapporté dossier par dossier.
+
+## Actes, pièces, notifications
+- Modèles d'actes réglables avec champs `{{…}}` ; l'acte émis est figé, imprimable ou enregistrable en PDF.
+- Pièces et CV : fichiers gardés dans IndexedDB (navigateur), formats bureautiques et images, taille réglable.
+- Notifications dans l'application ; échéances calculées à la consultation ; relance à la demande.
+
+## Ce qui attend un serveur
+- Envoi par courriel ou SMS, relances automatiques programmées.
+- Stockage partagé des fichiers, analyse antivirus, signature électronique.
+- Droits et confidentialité à revérifier côté serveur.
+
+## Hors périmètre
+- Changement d'employeur légal : il relève de la relation de travail.
 - Aucun montant de rémunération : seul un indicateur « à transmettre à la paie ».
-- Pièces : référence seulement, sans fichier.
-- Actes imprimables, notifications, relances, reprise d'une réorganisation en masse.
 - L'accord personnel n'est donnable que par la personne, depuis son compte.
 - Pendant un temporaire, la supervision et les congés suivent l'affectation d'origine.
-- Démonstration sans serveur : droits appliqués surtout par les écrans ; un backend devra tout revérifier.
-- Rendu navigateur, mobile et lecteur d'écran non testés.
+- Rendu navigateur, impression, mobile et lecteur d'écran non testés.

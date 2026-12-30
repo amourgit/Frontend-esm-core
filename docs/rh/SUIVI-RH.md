@@ -64,6 +64,7 @@ Une personne qui a un contrat est un « Employé », sinon un « Candidat ». Pl
 - Pages `/rh/mobilite` (registre, nouveau, dossier) et `/rh/mobilite/parametrage` ; étapes dans « À traiter ».
 - Affectations : quotité hors poste réservé ou responsabilité cumulée ; intérim possible sur un poste occupé ; capacité multiple réellement appliquée.
 - Entrées de barre ajoutées pour les trois pages Temps (le test de navigation échouait).
+- Ajouté ensuite : appels à candidatures, réorganisation en masse, actes imprimables, fichiers joints, notifications et relances.
 - Non testé : rendu navigateur, mobile, lecteur d’écran.
 
 ## Fonctionnel (voir `PLAN-FONCTIONNEL.md`)
