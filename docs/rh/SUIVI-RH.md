@@ -11,7 +11,7 @@
 
 ## Relais de session (28/12/2026)
 
-Aucun verrou posé. État de référence : `main` = `a1a5b7a8`, « Egen CI » verte.
+🔒 Verrou : réforme Employé / Candidat (données de démo, champs, commandes d’esm-rh-app). État de référence : `main` = `72e418c3`.
 
 ### Ajouté par d’autres sessions (ne pas refaire)
 - Carte `ResourceCard` dans `ui-kit` et grille de l’annuaire (`083d6fc8`).
