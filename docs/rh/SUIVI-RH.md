@@ -9,6 +9,10 @@
 > Gestion RH (Congés, Validations, Mon équipe, Temps, Recrutement,
 > Performance, Frais & documents) → Rapports → Mon espace (salarié).
 
+## Recrutement modulaire (30/12/2026)
+
+Étude et architecture cible : `recrutement/ETUDE-SYSTEME.md`. Aucun code écrit. Prochain lot proposé : R0 (défauts de l’embauche). Aucun verrou posé. Poussé à la demande du propriétaire comme documentation seule : build complet vert, `yarn verify` non terminé, `yarn verify:publish` non lancé.
+
 ## Relais de session (28/12/2026)
 
 Aucun verrou posé. Réforme Employé / Candidat terminée (dernier état de référence : voir `git log`).
