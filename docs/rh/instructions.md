@@ -94,7 +94,7 @@ Déclare l'app dans `routes.json` (page `rh`, entrée de rail, entrées de barre
 | Performance | `/rh/performance/*` | cycles, objectifs, auto-évaluation, évaluations, retours, calibrage |
 | Talents | `/rh/talents/*` | référentiel et matrice de compétences, certifications, formations, carrières, succession |
 | Frais | `/rh/frais/*` | notes de frais, missions, avances : demande et validation seulement |
-| Documents | `/rh/documents/*` | modèles, attestations, échéances, demandes de signature |
+| Dossier Employé | `/rh/dossier-employe/*` | pièces, documents RH, échéances |
 | Relations | `/rh/relations/*` | réclamations, procédures disciplinaires, confidentialité renforcée |
 | Analyses | `/rh/rapports/*` | effectifs, postes, absentéisme, rotation, exports |
 | Paramètres | `/rh/parametres/*` | types, règles, circuits de validation, champs et formulaires personnalisés, numérotation |

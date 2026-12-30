@@ -5,7 +5,7 @@ import useSWR from 'swr';
 import { Badge, Button, Input, Section, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@egen/ui-kit';
 import { NativeSelect, NativeSelectOption } from '@egen/ui-kit/components/ui/native-select';
 import { addDays, compareDateOnly, todayDateOnly, type DateOnly } from '../../domain/dates';
-import { detectAssignmentConflicts, occupancyAt, personDisplayName, type Assignment, type Employment, type Person, type Position } from '../../domain/hr';
+import { detectAssignmentConflicts, occupancyAt, personCategory, personDisplayName, type Assignment, type Employment, type Person, type Position } from '../../domain/hr';
 import { scheduledWorkDay, type ResolveContext } from '../../domain/temps/resolve';
 import { countLeaveDays, type Holiday, type LeaveRequest } from '../../domain/leave';
 import type { AuditEvent } from '../../domain/policies';
@@ -86,7 +86,9 @@ export default function RapportsPage() {
   const stats = useMemo(() => {
     if (!data) return null;
     const activeEmployments = data.employments.filter((employment) => employment.status === 'ACTIVE');
-    const activePersons = data.persons.filter((person) => person.status === 'ACTIVE');
+    const activePersons = data.persons.filter(
+      (person) => person.status === 'ACTIVE' && personCategory(person.id, data.employments, today) === 'EMPLOYEE',
+    );
     const activePositions = data.positions.filter((position) => position.status === 'ACTIVE');
     const occupied = activePositions.filter((position) => {
       const occupancy = occupancyAt(data.assignments, data.employments, data.persons, position.id, today);

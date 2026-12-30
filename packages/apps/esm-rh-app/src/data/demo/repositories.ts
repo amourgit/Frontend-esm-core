@@ -260,7 +260,7 @@ export function createDemoRepositories(store: DemoRhStore, latencyMs = 0, access
     async get(id: string) {
       await delay();
       const person = state().persons.find((item) => item.id === id);
-      if (!person) throw notFound('Personne', id);
+      if (!person) throw notFound('Employé ou candidat', id);
       return person;
     },
   };

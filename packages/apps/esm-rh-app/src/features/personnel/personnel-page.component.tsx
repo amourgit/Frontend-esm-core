@@ -30,5 +30,5 @@ export default function PersonnelPage() {
       </RhPage>
     );
 
-  return <PersonnelDirectory employees={directory.employees} dimensions={directory.dimensions} onRefresh={refresh} />;
+  return <PersonnelDirectory employees={directory.employees.filter((employee) => employee.category !== 'CANDIDATE')} dimensions={directory.dimensions} onRefresh={refresh} />;
 }

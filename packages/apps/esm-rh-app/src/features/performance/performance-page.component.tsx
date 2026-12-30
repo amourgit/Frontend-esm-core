@@ -296,7 +296,7 @@ export default function PerformancePage() {
             </NativeSelect>
             <NativeSelect value={talentForm.personId} onChange={(e) => setTalentForm({ ...talentForm, personId: e.target.value })} aria-label={t('rhPersonnesTitle')} wrapperClassName="w-48">
               <NativeSelectOption value="">{t('rhPersonnesTitle')}</NativeSelectOption>
-              {data.persons.map((person) => <NativeSelectOption key={person.id} value={person.id}>{personDisplayName(person)}</NativeSelectOption>)}
+              {data.persons.filter((person) => data.employments.some((e) => e.personId === person.id)).map((person) => <NativeSelectOption key={person.id} value={person.id}>{personDisplayName(person)}</NativeSelectOption>)}
             </NativeSelect>
             <Input placeholder={talentForm.kind === 'skill' ? t('rhTalentsSkillName') : t('rhTalentsCertName')} value={talentForm.name} onChange={(e) => setTalentForm({ ...talentForm, name: e.target.value })} className="w-48" />
             {talentForm.kind === 'skill' ? (

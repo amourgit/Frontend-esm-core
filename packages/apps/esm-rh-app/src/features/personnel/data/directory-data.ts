@@ -16,6 +16,7 @@ export interface DirectoryEmployee {
   statusLabel: string;
   /** Aucune affectation en cours : la personne n'est plus en service. */
   outOfService: boolean;
+  category: 'CANDIDATE' | 'EMPLOYEE' | 'FORMER';
   badge?: 'MVP' | 'Business Lead' | 'Admin' | 'HR' | 'Tech Lead' | 'Expert';
   skills: string[];
   group: string;

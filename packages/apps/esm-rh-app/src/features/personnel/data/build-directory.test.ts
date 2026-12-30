@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildDirectory } from './build-directory';
 
-const labels = { available: 'En poste', away: 'En congé', offline: 'Sans emploi actif' };
+const labels = { available: 'En poste', away: 'En congé', offline: 'Sans emploi actif', candidate: 'Candidat', former: 'Ancien employé' };
 const empty = { employments: [], assignments: [], positions: [], dimensions: [], leaveRequests: [], skills: [] };
 
 describe('annuaire du personnel', () => {

@@ -1,0 +1,1836 @@
+[
+  {
+    "meta": {
+      "id": "act-2025-01-14-0912-login",
+      "occurredAt": "2025-01-14T09:12:04.000Z",
+      "durationMs": 412,
+      "actor": {
+        "id": "user-awa-ngoma",
+        "name": "Awa Ngoma",
+        "username": "a.ngoma",
+        "email": "awa.ngoma@univ-egen.cm",
+        "roles": [
+          "Gestionnaire RH",
+          "Consultation Personnel"
+        ]
+      },
+      "app": {
+        "id": "@egen/esm-login-app",
+        "name": "Connexion",
+        "version": "2.4.1"
+      },
+      "action": "auth.session.open",
+      "actionLabel": "Ouverture de session",
+      "category": "authentification",
+      "status": "success",
+      "requestId": "req-7f3a91c2",
+      "pageUrl": "/login",
+      "client": {
+        "device": "Portable",
+        "browser": "Firefox 122",
+        "ip": "10.20.30.40",
+        "os": "Windows 11",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:122.0) Gecko/20100101 Firefox/122.0",
+        "locale": "fr-FR",
+        "timezone": "Africa/Douala"
+      },
+      "sessionId": "sess-20250114-morning",
+      "initiator": "user",
+      "environment": "production"
+    },
+    "details": {
+      "summary": "Session ouverte via le fournisseur OIDC (flow redirect).",
+      "payload": {
+        "provider": "oidc",
+        "realm": "egen",
+        "clientId": "esm-core",
+        "mfa": false
+      }
+    }
+  },
+  {
+    "meta": {
+      "id": "act-2025-01-14-0913-nav-rh",
+      "occurredAt": "2025-01-14T09:13:22.000Z",
+      "actor": {
+        "id": "user-awa-ngoma",
+        "name": "Awa Ngoma",
+        "username": "a.ngoma",
+        "email": "awa.ngoma@univ-egen.cm",
+        "roles": [
+          "Gestionnaire RH",
+          "Consultation Personnel"
+        ]
+      },
+      "app": {
+        "id": "@egen/esm-rh-app",
+        "name": "RH",
+        "version": "1.18.2"
+      },
+      "action": "navigation.page.view",
+      "actionLabel": "Consultation de la page Personnel",
+      "category": "navigation",
+      "status": "success",
+      "requestId": "req-7f3a91d0",
+      "pageUrl": "/rh/personnes",
+      "client": {
+        "device": "Portable",
+        "browser": "Firefox 122",
+        "ip": "10.20.30.40",
+        "os": "Windows 11",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:122.0) Gecko/20100101 Firefox/122.0",
+        "locale": "fr-FR",
+        "timezone": "Africa/Douala"
+      },
+      "sessionId": "sess-20250114-morning",
+      "initiator": "user",
+      "environment": "production",
+      "context": {
+        "dimensions": [
+          "intranet"
+        ],
+        "theme": "light"
+      }
+    },
+    "details": {
+      "summary": "Annuaire du personnel affiché (vue liste).",
+      "target": {
+        "type": "page",
+        "id": "rh/personnes",
+        "label": "Personnel"
+      }
+    }
+  },
+  {
+    "meta": {
+      "id": "act-2025-01-14-0915-fiche-view",
+      "occurredAt": "2025-01-14T09:15:48.000Z",
+      "durationMs": 96,
+      "actor": {
+        "id": "user-awa-ngoma",
+        "name": "Awa Ngoma",
+        "username": "a.ngoma",
+        "email": "awa.ngoma@univ-egen.cm",
+        "roles": [
+          "Gestionnaire RH",
+          "Consultation Personnel"
+        ]
+      },
+      "app": {
+        "id": "@egen/esm-rh-app",
+        "name": "RH",
+        "version": "1.18.2"
+      },
+      "action": "person.fiche.view",
+      "actionLabel": "Consultation d'une fiche personnel",
+      "category": "consultation",
+      "status": "success",
+      "requestId": "req-7f3a91e4",
+      "pageUrl": "/rh/personnes/person-ali-mensah",
+      "client": {
+        "device": "Portable",
+        "browser": "Firefox 122",
+        "ip": "10.20.30.40",
+        "os": "Windows 11",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:122.0) Gecko/20100101 Firefox/122.0",
+        "locale": "fr-FR",
+        "timezone": "Africa/Douala"
+      },
+      "sessionId": "sess-20250114-morning",
+      "initiator": "user",
+      "environment": "production",
+      "context": {
+        "dimensions": [
+          "intranet"
+        ],
+        "theme": "light"
+      }
+    },
+    "details": {
+      "summary": "Fiche de Ali Mensah consultée (onglet Présence).",
+      "target": {
+        "type": "person",
+        "id": "person-ali-mensah",
+        "label": "Ali Mensah"
+      }
+    }
+  },
+  {
+    "meta": {
+      "id": "act-2025-01-14-0918-conge-create",
+      "occurredAt": "2025-01-14T09:18:31.000Z",
+      "durationMs": 1280,
+      "actor": {
+        "id": "user-awa-ngoma",
+        "name": "Awa Ngoma",
+        "username": "a.ngoma",
+        "email": "awa.ngoma@univ-egen.cm",
+        "roles": [
+          "Gestionnaire RH",
+          "Consultation Personnel"
+        ]
+      },
+      "app": {
+        "id": "@egen/esm-rh-app",
+        "name": "RH",
+        "version": "1.18.2"
+      },
+      "action": "conge.demande.creation",
+      "actionLabel": "Création d'une demande de congé",
+      "category": "creation",
+      "status": "success",
+      "requestId": "req-7f3a91f2",
+      "pageUrl": "/rh/conges",
+      "client": {
+        "device": "Portable",
+        "browser": "Firefox 122",
+        "ip": "10.20.30.40",
+        "os": "Windows 11",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:122.0) Gecko/20100101 Firefox/122.0",
+        "locale": "fr-FR",
+        "timezone": "Africa/Douala"
+      },
+      "sessionId": "sess-20250114-morning",
+      "initiator": "user",
+      "environment": "production",
+      "context": {
+        "dimensions": [
+          "intranet"
+        ],
+        "theme": "light"
+      }
+    },
+    "details": {
+      "summary": "Congé annuel demandé pour Ali Mensah du 03 au 07 février 2025.",
+      "target": {
+        "type": "leave-request",
+        "id": "leave-req-2025-0042",
+        "label": "Congé annuel — Février"
+      },
+      "changes": [
+        {
+          "field": "fromDate",
+          "before": null,
+          "after": "2025-02-03"
+        },
+        {
+          "field": "toDate",
+          "before": null,
+          "after": "2025-02-07"
+        },
+        {
+          "field": "leaveType",
+          "before": null,
+          "after": "ANNUAL"
+        },
+        {
+          "field": "status",
+          "before": null,
+          "after": "PENDING"
+        }
+      ],
+      "payload": {
+        "days": 5,
+        "scope": "employment",
+        "employmentId": "emp-ali-2023"
+      }
+    }
+  },
+  {
+    "meta": {
+      "id": "act-2025-01-14-0921-conge-validate",
+      "occurredAt": "2025-01-14T09:21:07.000Z",
+      "durationMs": 340,
+      "actor": {
+        "id": "user-awa-ngoma",
+        "name": "Awa Ngoma",
+        "username": "a.ngoma",
+        "email": "awa.ngoma@univ-egen.cm",
+        "roles": [
+          "Gestionnaire RH",
+          "Consultation Personnel"
+        ]
+      },
+      "app": {
+        "id": "@egen/esm-rh-app",
+        "name": "RH",
+        "version": "1.18.2"
+      },
+      "action": "conge.demande.validation",
+      "actionLabel": "Validation d'une demande de congé",
+      "category": "validation",
+      "status": "success",
+      "requestId": "req-7f3a9201",
+      "pageUrl": "/rh/validations",
+      "client": {
+        "device": "Portable",
+        "browser": "Firefox 122",
+        "ip": "10.20.30.40",
+        "os": "Windows 11",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:122.0) Gecko/20100101 Firefox/122.0",
+        "locale": "fr-FR",
+        "timezone": "Africa/Douala"
+      },
+      "sessionId": "sess-20250114-morning",
+      "initiator": "user",
+      "environment": "production",
+      "context": {
+        "dimensions": [
+          "intranet"
+        ],
+        "theme": "light"
+      }
+    },
+    "details": {
+      "summary": "Demande leave-req-2025-0041 approuvée (solde annuel vérifié : 18,5 j restants).",
+      "target": {
+        "type": "leave-request",
+        "id": "leave-req-2025-0041",
+        "label": "Congé annuel — Février"
+      },
+      "changes": [
+        {
+          "field": "status",
+          "before": "PENDING",
+          "after": "APPROVED"
+        }
+      ],
+      "payload": {
+        "comment": "Période creuse, OK.",
+        "balanceAfter": 18.5
+      }
+    }
+  },
+  {
+    "meta": {
+      "id": "act-2025-01-14-0930-temps-planning",
+      "occurredAt": "2025-01-14T09:30:55.000Z",
+      "actor": {
+        "id": "user-awa-ngoma",
+        "name": "Awa Ngoma",
+        "username": "a.ngoma",
+        "email": "awa.ngoma@univ-egen.cm",
+        "roles": [
+          "Gestionnaire RH",
+          "Consultation Personnel"
+        ]
+      },
+      "app": {
+        "id": "@egen/esm-rh-app",
+        "name": "RH",
+        "version": "1.18.2"
+      },
+      "action": "temps.planning.view",
+      "actionLabel": "Consultation du planning temps",
+      "category": "consultation",
+      "status": "success",
+      "requestId": "req-7f3a9233",
+      "pageUrl": "/rh/temps/planning",
+      "client": {
+        "device": "Portable",
+        "browser": "Firefox 122",
+        "ip": "10.20.30.40",
+        "os": "Windows 11",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:122.0) Gecko/20100101 Firefox/122.0",
+        "locale": "fr-FR",
+        "timezone": "Africa/Douala"
+      },
+      "sessionId": "sess-20250114-morning",
+      "initiator": "user",
+      "environment": "production",
+      "context": {
+        "dimensions": [
+          "intranet"
+        ],
+        "theme": "light"
+      }
+    },
+    "details": {
+      "summary": "Grille hebdomadaire S07 consultée.",
+      "target": {
+        "type": "page",
+        "id": "rh/temps/planning",
+        "label": "Planning"
+      }
+    }
+  },
+  {
+    "meta": {
+      "id": "act-2025-01-14-0945-doc-export",
+      "occurredAt": "2025-01-14T09:45:12.000Z",
+      "durationMs": 2310,
+      "actor": {
+        "id": "user-awa-ngoma",
+        "name": "Awa Ngoma",
+        "username": "a.ngoma",
+        "email": "awa.ngoma@univ-egen.cm",
+        "roles": [
+          "Gestionnaire RH",
+          "Consultation Personnel"
+        ]
+      },
+      "app": {
+        "id": "@egen/esm-rh-app",
+        "name": "RH",
+        "version": "1.18.2"
+      },
+      "action": "document.export",
+      "actionLabel": "Export d'un document RH",
+      "category": "export",
+      "status": "success",
+      "requestId": "req-7f3a92a1",
+      "pageUrl": "/rh/dossier-employe",
+      "client": {
+        "device": "Portable",
+        "browser": "Firefox 122",
+        "ip": "10.20.30.40",
+        "os": "Windows 11",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:122.0) Gecko/20100101 Firefox/122.0",
+        "locale": "fr-FR",
+        "timezone": "Africa/Douala"
+      },
+      "sessionId": "sess-20250114-morning",
+      "initiator": "user",
+      "environment": "production",
+      "context": {
+        "dimensions": [
+          "intranet"
+        ],
+        "theme": "light"
+      }
+    },
+    "details": {
+      "summary": "Registre des présences de janvier exporté en PDF.",
+      "target": {
+        "type": "document",
+        "id": "doc-presences-2025-01",
+        "label": "Registre présences — Janvier 2025"
+      },
+      "payload": {
+        "format": "pdf",
+        "rows": 1240,
+        "period": "2025-01"
+      }
+    }
+  },
+  {
+    "meta": {
+      "id": "act-2025-01-14-1002-info-read",
+      "occurredAt": "2025-01-14T10:02:44.000Z",
+      "actor": {
+        "id": "user-awa-ngoma",
+        "name": "Awa Ngoma",
+        "username": "a.ngoma",
+        "email": "awa.ngoma@univ-egen.cm",
+        "roles": [
+          "Gestionnaire RH",
+          "Consultation Personnel"
+        ]
+      },
+      "app": {
+        "id": "@egen/esm-informations-app",
+        "name": "Informations",
+        "version": "1.6.0"
+      },
+      "action": "news.article.read",
+      "actionLabel": "Lecture d'un article",
+      "category": "consultation",
+      "status": "success",
+      "requestId": "req-8a1b02c7",
+      "pageUrl": "/informations",
+      "client": {
+        "device": "Portable",
+        "browser": "Firefox 122",
+        "ip": "10.20.30.40",
+        "os": "Windows 11",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:122.0) Gecko/20100101 Firefox/122.0",
+        "locale": "fr-FR",
+        "timezone": "Africa/Douala"
+      },
+      "sessionId": "sess-20250114-morning",
+      "initiator": "user",
+      "environment": "production",
+      "context": {
+        "dimensions": [
+          "intranet"
+        ],
+        "theme": "light"
+      }
+    },
+    "details": {
+      "summary": "Article « Bilan social 2024 » lu jusqu'à 92 %.",
+      "target": {
+        "type": "article",
+        "id": "news-bilan-social-2024",
+        "label": "Bilan social 2024"
+      }
+    }
+  },
+  {
+    "meta": {
+      "id": "act-2025-01-14-1015-settings-update",
+      "occurredAt": "2025-01-14T10:15:29.000Z",
+      "durationMs": 780,
+      "actor": {
+        "id": "user-awa-ngoma",
+        "name": "Awa Ngoma",
+        "username": "a.ngoma",
+        "email": "awa.ngoma@univ-egen.cm",
+        "roles": [
+          "Gestionnaire RH",
+          "Consultation Personnel"
+        ]
+      },
+      "app": {
+        "id": "@egen/esm-settings-app",
+        "name": "Paramètres",
+        "version": "1.3.4"
+      },
+      "action": "settings.preferences.update",
+      "actionLabel": "Modification des préférences",
+      "category": "modification",
+      "status": "success",
+      "requestId": "req-8a1b0312",
+      "pageUrl": "/home",
+      "client": {
+        "device": "Portable",
+        "browser": "Firefox 122",
+        "ip": "10.20.30.40",
+        "os": "Windows 11",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:122.0) Gecko/20100101 Firefox/122.0",
+        "locale": "fr-FR",
+        "timezone": "Africa/Douala"
+      },
+      "sessionId": "sess-20250114-morning",
+      "initiator": "user",
+      "environment": "production"
+    },
+    "details": {
+      "summary": "Langue de l'interface basculée sur Français, fuseau Africa/Libreville.",
+      "changes": [
+        {
+          "field": "language",
+          "before": "en",
+          "after": "fr"
+        },
+        {
+          "field": "timezone",
+          "before": "UTC",
+          "after": "Africa/Libreville"
+        }
+      ],
+      "payload": {
+        "scope": "user"
+      }
+    }
+  },
+  {
+    "meta": {
+      "id": "act-2025-01-14-1033-rh-contract-denied",
+      "occurredAt": "2025-01-14T10:33:51.000Z",
+      "durationMs": 150,
+      "actor": {
+        "id": "user-awa-ngoma",
+        "name": "Awa Ngoma",
+        "username": "a.ngoma",
+        "email": "awa.ngoma@univ-egen.cm",
+        "roles": [
+          "Gestionnaire RH",
+          "Consultation Personnel"
+        ]
+      },
+      "app": {
+        "id": "@egen/esm-rh-app",
+        "name": "RH",
+        "version": "1.18.2"
+      },
+      "action": "contrat.cloture",
+      "actionLabel": "Tentative de clôture de contrat",
+      "category": "suppression",
+      "status": "denied",
+      "requestId": "req-8a1b0399",
+      "pageUrl": "/rh/emplois",
+      "client": {
+        "device": "Portable",
+        "browser": "Firefox 122",
+        "ip": "10.20.30.40",
+        "os": "Windows 11",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:122.0) Gecko/20100101 Firefox/122.0",
+        "locale": "fr-FR",
+        "timezone": "Africa/Douala"
+      },
+      "sessionId": "sess-20250114-morning",
+      "initiator": "user",
+      "environment": "production",
+      "error": {
+        "code": "RBAC_DENIED",
+        "message": "Le rôle « Gestion des contrats » est requis pour clôturer un contrat."
+      },
+      "context": {
+        "dimensions": [
+          "intranet"
+        ],
+        "theme": "light"
+      }
+    },
+    "details": {
+      "summary": "Clôture refusée : permission 'rh.contracts.manage' requise.",
+      "target": {
+        "type": "employment",
+        "id": "emp-ali-2023",
+        "label": "Contrat CDI — Ali Mensah"
+      },
+      "payload": {
+        "reason": "PERMISSION_DENIED",
+        "requiredPermission": "rh.contracts.manage"
+      }
+    }
+  },
+  {
+    "meta": {
+      "id": "act-2025-01-14-1040-notifications-read",
+      "occurredAt": "2025-01-14T10:40:08.000Z",
+      "actor": {
+        "id": "user-awa-ngoma",
+        "name": "Awa Ngoma",
+        "username": "a.ngoma",
+        "email": "awa.ngoma@univ-egen.cm",
+        "roles": [
+          "Gestionnaire RH",
+          "Consultation Personnel"
+        ]
+      },
+      "app": {
+        "id": "@egen/esm-notifications-app",
+        "name": "Notifications",
+        "version": "1.9.0"
+      },
+      "action": "notification.batch.read",
+      "actionLabel": "Marquage de notifications comme lues",
+      "category": "modification",
+      "status": "success",
+      "requestId": "req-8a1b0401",
+      "pageUrl": "/home",
+      "client": {
+        "device": "Portable",
+        "browser": "Firefox 122",
+        "ip": "10.20.30.40",
+        "os": "Windows 11",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:122.0) Gecko/20100101 Firefox/122.0",
+        "locale": "fr-FR",
+        "timezone": "Africa/Douala"
+      },
+      "sessionId": "sess-20250114-morning",
+      "initiator": "user",
+      "environment": "production",
+      "context": {
+        "dimensions": [
+          "intranet"
+        ],
+        "theme": "light"
+      }
+    },
+    "details": {
+      "summary": "12 notifications marquées comme lues.",
+      "payload": {
+        "count": 12
+      }
+    }
+  },
+  {
+    "meta": {
+      "id": "act-2025-01-13-1715-logout",
+      "occurredAt": "2025-01-13T17:15:52.000Z",
+      "durationMs": 288,
+      "actor": {
+        "id": "user-awa-ngoma",
+        "name": "Awa Ngoma",
+        "username": "a.ngoma",
+        "email": "awa.ngoma@univ-egen.cm",
+        "roles": [
+          "Gestionnaire RH",
+          "Consultation Personnel"
+        ]
+      },
+      "app": {
+        "id": "@egen/esm-login-app",
+        "name": "Connexion",
+        "version": "2.4.1"
+      },
+      "action": "auth.session.close",
+      "actionLabel": "Fermeture de session",
+      "category": "authentification",
+      "status": "success",
+      "requestId": "req-6e2d88b1",
+      "pageUrl": "/home",
+      "client": {
+        "device": "Portable",
+        "browser": "Firefox 122",
+        "ip": "10.20.30.40",
+        "os": "Windows 11",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:122.0) Gecko/20100101 Firefox/122.0",
+        "locale": "fr-FR",
+        "timezone": "Africa/Douala"
+      },
+      "sessionId": "sess-20250113-morning",
+      "initiator": "user",
+      "environment": "production"
+    },
+    "details": {
+      "summary": "Déconnexion propre — jeton révoqué côté fournisseur.",
+      "payload": {
+        "reason": "user_logout",
+        "sessionDurationMin": 487
+      }
+    }
+  },
+  {
+    "meta": {
+      "id": "act-2025-01-13-1430-recruit-validate",
+      "occurredAt": "2025-01-13T14:30:19.000Z",
+      "durationMs": 640,
+      "actor": {
+        "id": "user-awa-ngoma",
+        "name": "Awa Ngoma",
+        "username": "a.ngoma",
+        "email": "awa.ngoma@univ-egen.cm",
+        "roles": [
+          "Gestionnaire RH",
+          "Consultation Personnel"
+        ]
+      },
+      "app": {
+        "id": "@egen/esm-rh-app",
+        "name": "RH",
+        "version": "1.18.2"
+      },
+      "action": "recrutement.candidature.validation",
+      "actionLabel": "Validation d'une candidature",
+      "category": "validation",
+      "status": "success",
+      "requestId": "req-6e2d84f0",
+      "pageUrl": "/rh/recrutement",
+      "client": {
+        "device": "Bureau",
+        "browser": "Chrome 121",
+        "ip": "10.20.30.12",
+        "os": "Windows 11",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36",
+        "locale": "fr-FR",
+        "timezone": "Africa/Douala"
+      },
+      "sessionId": "sess-20250113-morning",
+      "initiator": "user",
+      "environment": "production",
+      "context": {
+        "dimensions": [
+          "intranet"
+        ],
+        "theme": "dark"
+      }
+    },
+    "details": {
+      "summary": "Candidature « Assistant administratif » passée en entretien.",
+      "target": {
+        "type": "job-application",
+        "id": "app-2025-0017",
+        "label": "Candidature — Assistant administratif"
+      },
+      "changes": [
+        {
+          "field": "status",
+          "before": "SCREENING",
+          "after": "INTERVIEW"
+        }
+      ]
+    }
+  },
+  {
+    "meta": {
+      "id": "act-2025-01-13-1120-search-query",
+      "occurredAt": "2025-01-13T11:20:36.000Z",
+      "actor": {
+        "id": "user-awa-ngoma",
+        "name": "Awa Ngoma",
+        "username": "a.ngoma",
+        "email": "awa.ngoma@univ-egen.cm",
+        "roles": [
+          "Gestionnaire RH",
+          "Consultation Personnel"
+        ]
+      },
+      "app": {
+        "id": "@egen/esm-search-app",
+        "name": "Recherche",
+        "version": "1.2.7"
+      },
+      "action": "search.query",
+      "actionLabel": "Recherche globale",
+      "category": "consultation",
+      "status": "success",
+      "requestId": "req-6e2d81c4",
+      "pageUrl": "/home",
+      "client": {
+        "device": "Portable",
+        "browser": "Firefox 122",
+        "ip": "10.20.30.40",
+        "os": "Windows 11",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:122.0) Gecko/20100101 Firefox/122.0",
+        "locale": "fr-FR",
+        "timezone": "Africa/Douala"
+      },
+      "sessionId": "sess-20250113-morning",
+      "initiator": "user",
+      "environment": "production"
+    },
+    "details": {
+      "summary": "Recherche « congé annuel » — 14 résultats.",
+      "payload": {
+        "query": "congé annuel",
+        "results": 14,
+        "scope": "global"
+      }
+    }
+  },
+  {
+    "meta": {
+      "id": "act-2025-01-12-1605-formation-enroll",
+      "occurredAt": "2025-01-12T16:05:44.000Z",
+      "durationMs": 512,
+      "actor": {
+        "id": "user-awa-ngoma",
+        "name": "Awa Ngoma",
+        "username": "a.ngoma",
+        "email": "awa.ngoma@univ-egen.cm",
+        "roles": [
+          "Gestionnaire RH",
+          "Consultation Personnel"
+        ]
+      },
+      "app": {
+        "id": "@egen/esm-rh-app",
+        "name": "RH",
+        "version": "1.18.2"
+      },
+      "action": "formation.inscription",
+      "actionLabel": "Inscription à une formation",
+      "category": "creation",
+      "status": "success",
+      "requestId": "req-5c9e71a2",
+      "pageUrl": "/rh/formations",
+      "client": {
+        "device": "Bureau",
+        "browser": "Chrome 121",
+        "ip": "10.20.30.12",
+        "os": "Windows 11",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36",
+        "locale": "fr-FR",
+        "timezone": "Africa/Douala"
+      },
+      "sessionId": "sess-20250112-morning",
+      "initiator": "user",
+      "environment": "production",
+      "context": {
+        "dimensions": [
+          "intranet"
+        ],
+        "theme": "light"
+      }
+    },
+    "details": {
+      "summary": "Inscription de 3 personnes à « Gestion de projet agile ».",
+      "target": {
+        "type": "training",
+        "id": "training-agile-2025",
+        "label": "Gestion de projet agile"
+      },
+      "payload": {
+        "enrollments": 3,
+        "session": "2025-03"
+      }
+    }
+  },
+  {
+    "meta": {
+      "id": "act-2025-01-12-0911-doc-upload",
+      "occurredAt": "2025-01-12T09:11:27.000Z",
+      "durationMs": 1980,
+      "actor": {
+        "id": "user-awa-ngoma",
+        "name": "Awa Ngoma",
+        "username": "a.ngoma",
+        "email": "awa.ngoma@univ-egen.cm",
+        "roles": [
+          "Gestionnaire RH",
+          "Consultation Personnel"
+        ]
+      },
+      "app": {
+        "id": "@egen/esm-rh-app",
+        "name": "RH",
+        "version": "1.18.2"
+      },
+      "action": "document.upload",
+      "actionLabel": "Dépôt d'un document",
+      "category": "creation",
+      "status": "success",
+      "requestId": "req-5c9e6f11",
+      "pageUrl": "/rh/dossier-employe",
+      "client": {
+        "device": "Bureau",
+        "browser": "Chrome 121",
+        "ip": "10.20.30.12",
+        "os": "Windows 11",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36",
+        "locale": "fr-FR",
+        "timezone": "Africa/Douala"
+      },
+      "sessionId": "sess-20250112-morning",
+      "initiator": "user",
+      "environment": "production",
+      "context": {
+        "dimensions": [
+          "intranet"
+        ],
+        "theme": "light"
+      }
+    },
+    "details": {
+      "summary": "Contrat de travail signé (CDI) déposé pour la personne #1042.",
+      "target": {
+        "type": "document",
+        "id": "doc-cdi-1042",
+        "label": "Contrat CDI — Personne #1042"
+      },
+      "payload": {
+        "fileName": "cdi-1042-signe.pdf",
+        "sizeKb": 184,
+        "scan": "ok"
+      }
+    }
+  },
+  {
+    "meta": {
+      "id": "act-2025-01-11-1540-system-error",
+      "occurredAt": "2025-01-11T15:40:03.000Z",
+      "durationMs": 52,
+      "actor": {
+        "id": "user-awa-ngoma",
+        "name": "Awa Ngoma",
+        "username": "a.ngoma",
+        "email": "awa.ngoma@univ-egen.cm",
+        "roles": [
+          "Gestionnaire RH",
+          "Consultation Personnel"
+        ]
+      },
+      "app": {
+        "id": "@egen/esm-rh-app",
+        "name": "RH",
+        "version": "1.18.2"
+      },
+      "action": "temps.pointage.enregistrement",
+      "actionLabel": "Enregistrement d'un pointage",
+      "category": "creation",
+      "status": "error",
+      "requestId": "req-4b7c22d9",
+      "pageUrl": "/rh/evenements-presence",
+      "client": {
+        "device": "Badgeuse",
+        "browser": "—",
+        "ip": "10.20.30.99",
+        "os": "Windows 11",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:122.0) Gecko/20100101 Firefox/122.0",
+        "locale": "fr-FR",
+        "timezone": "Africa/Douala"
+      },
+      "sessionId": "sess-20250111-morning",
+      "initiator": "user",
+      "environment": "production",
+      "error": {
+        "code": "VALIDATION_FAILED",
+        "message": "Heure de sortie antérieure à l’heure d’entrée — la pause déclarée n’a pas été déduite."
+      },
+      "context": {
+        "dimensions": [
+          "intranet"
+        ],
+        "theme": "light"
+      }
+    },
+    "details": {
+      "summary": "Pointage refusé : badgeuse hors ligne au moment de la synchronisation.",
+      "target": {
+        "type": "attendance",
+        "id": "chk-2025-01-11-1540",
+        "label": "Pointage sortie — 15:40"
+      },
+      "payload": {
+        "error": "BADGE_OFFLINE",
+        "retry": "queued"
+      }
+    }
+  },
+  {
+    "meta": {
+      "id": "act-2025-01-11-0902-home-view",
+      "occurredAt": "2025-01-11T09:02:15.000Z",
+      "actor": {
+        "id": "user-awa-ngoma",
+        "name": "Awa Ngoma",
+        "username": "a.ngoma",
+        "email": "awa.ngoma@univ-egen.cm",
+        "roles": [
+          "Gestionnaire RH",
+          "Consultation Personnel"
+        ]
+      },
+      "app": {
+        "id": "@egen/esm-home-app",
+        "name": "Accueil",
+        "version": "1.5.3"
+      },
+      "action": "home.dashboard.view",
+      "actionLabel": "Consultation du tableau de bord",
+      "category": "navigation",
+      "status": "success",
+      "requestId": "req-4b7c1a02",
+      "pageUrl": "/home",
+      "client": {
+        "device": "Portable",
+        "browser": "Firefox 122",
+        "ip": "10.20.30.40",
+        "os": "Windows 11",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:122.0) Gecko/20100101 Firefox/122.0",
+        "locale": "fr-FR",
+        "timezone": "Africa/Douala"
+      },
+      "sessionId": "sess-20250111-morning",
+      "initiator": "user",
+      "environment": "production"
+    },
+    "details": {
+      "summary": "Accueil affiché — 3 actions en attente.",
+      "target": {
+        "type": "page",
+        "id": "home",
+        "label": "Accueil"
+      }
+    }
+  },
+  {
+    "meta": {
+      "id": "act-2025-01-10-1811-password-change",
+      "occurredAt": "2025-01-10T18:11:46.000Z",
+      "durationMs": 890,
+      "actor": {
+        "id": "user-awa-ngoma",
+        "name": "Awa Ngoma",
+        "username": "a.ngoma",
+        "email": "awa.ngoma@univ-egen.cm",
+        "roles": [
+          "Gestionnaire RH",
+          "Consultation Personnel"
+        ]
+      },
+      "app": {
+        "id": "@egen/esm-settings-app",
+        "name": "Paramètres",
+        "version": "1.3.4"
+      },
+      "action": "account.password.update",
+      "actionLabel": "Modification du mot de passe",
+      "category": "modification",
+      "status": "success",
+      "requestId": "req-3a8f5521",
+      "pageUrl": "/home",
+      "client": {
+        "device": "Portable",
+        "browser": "Firefox 122",
+        "ip": "10.20.30.40",
+        "os": "Windows 11",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:122.0) Gecko/20100101 Firefox/122.0",
+        "locale": "fr-FR",
+        "timezone": "Africa/Douala"
+      },
+      "sessionId": "sess-20250110-morning",
+      "initiator": "user",
+      "environment": "production"
+    },
+    "details": {
+      "summary": "Mot de passe du compte mis à jour (politique : 12 caractères min).",
+      "changes": [
+        {
+          "field": "password",
+          "before": "••••••••",
+          "after": "••••••••"
+        }
+      ],
+      "payload": {
+        "policy": "min-12-chars",
+        "sessionsRevoked": 0
+      }
+    }
+  },
+  {
+    "meta": {
+      "id": "act-2025-01-10-1433-evaluation-create",
+      "occurredAt": "2025-01-10T14:33:58.000Z",
+      "durationMs": 1100,
+      "actor": {
+        "id": "user-awa-ngoma",
+        "name": "Awa Ngoma",
+        "username": "a.ngoma",
+        "email": "awa.ngoma@univ-egen.cm",
+        "roles": [
+          "Gestionnaire RH",
+          "Consultation Personnel"
+        ]
+      },
+      "app": {
+        "id": "@egen/esm-rh-app",
+        "name": "RH",
+        "version": "1.18.2"
+      },
+      "action": "evaluation.creation",
+      "actionLabel": "Création d'une évaluation",
+      "category": "creation",
+      "status": "success",
+      "requestId": "req-3a8f54c0",
+      "pageUrl": "/rh/performance",
+      "client": {
+        "device": "Bureau",
+        "browser": "Chrome 121",
+        "ip": "10.20.30.12",
+        "os": "Windows 11",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36",
+        "locale": "fr-FR",
+        "timezone": "Africa/Douala"
+      },
+      "sessionId": "sess-20250110-morning",
+      "initiator": "user",
+      "environment": "production",
+      "context": {
+        "dimensions": [
+          "intranet"
+        ],
+        "theme": "light"
+      }
+    },
+    "details": {
+      "summary": "Évaluation annuelle 2025 créée pour l'équipe Production (8 personnes).",
+      "target": {
+        "type": "evaluation",
+        "id": "eval-2025-prod",
+        "label": "Évaluation annuelle — Production"
+      },
+      "payload": {
+        "period": "2025",
+        "headcount": 8
+      }
+    }
+  },
+  {
+    "meta": {
+      "id": "act-2025-01-09-1710-ui-kit-view",
+      "occurredAt": "2025-01-09T17:10:22.000Z",
+      "actor": {
+        "id": "user-awa-ngoma",
+        "name": "Awa Ngoma",
+        "username": "a.ngoma",
+        "email": "awa.ngoma@univ-egen.cm",
+        "roles": [
+          "Gestionnaire RH",
+          "Consultation Personnel"
+        ]
+      },
+      "app": {
+        "id": "@egen/esm-ui-kit-app",
+        "name": "UI Kit",
+        "version": "0.9.1"
+      },
+      "action": "ui-kit.catalog.view",
+      "actionLabel": "Consultation du catalogue UI Kit",
+      "category": "consultation",
+      "status": "success",
+      "requestId": "req-2d6e9088",
+      "pageUrl": "/ui-kit",
+      "client": {
+        "device": "Portable",
+        "browser": "Firefox 122",
+        "ip": "10.20.30.40",
+        "os": "Windows 11",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:122.0) Gecko/20100101 Firefox/122.0",
+        "locale": "fr-FR",
+        "timezone": "Africa/Douala"
+      },
+      "sessionId": "sess-20250109-morning",
+      "initiator": "user",
+      "environment": "production"
+    },
+    "details": {
+      "summary": "Vitrine des composants parcourue (section Data Table).",
+      "target": {
+        "type": "page",
+        "id": "ui-kit",
+        "label": "UI Kit"
+      }
+    }
+  },
+  {
+    "meta": {
+      "id": "act-2025-01-09-0900-login-mfa",
+      "occurredAt": "2025-01-09T09:00:41.000Z",
+      "durationMs": 1250,
+      "actor": {
+        "id": "user-awa-ngoma",
+        "name": "Awa Ngoma",
+        "username": "a.ngoma",
+        "email": "awa.ngoma@univ-egen.cm",
+        "roles": [
+          "Gestionnaire RH",
+          "Consultation Personnel"
+        ]
+      },
+      "app": {
+        "id": "@egen/esm-login-app",
+        "name": "Connexion",
+        "version": "2.4.1"
+      },
+      "action": "auth.mfa.challenge",
+      "actionLabel": "Défi MFA réussi",
+      "category": "authentification",
+      "status": "success",
+      "requestId": "req-2d6e8c01",
+      "pageUrl": "/login",
+      "client": {
+        "device": "Portable",
+        "browser": "Firefox 122",
+        "ip": "10.20.30.40",
+        "os": "Windows 11",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:122.0) Gecko/20100101 Firefox/122.0",
+        "locale": "fr-FR",
+        "timezone": "Africa/Douala"
+      },
+      "sessionId": "sess-20250109-morning",
+      "initiator": "user",
+      "environment": "production"
+    },
+    "details": {
+      "summary": "Second facteur (application d'authentification) validé.",
+      "payload": {
+        "method": "totp",
+        "deviceTrusted": true
+      }
+    }
+  },
+  {
+    "meta": {
+      "id": "act-2025-01-08-1600-conge-delete",
+      "occurredAt": "2025-01-08T16:00:12.000Z",
+      "durationMs": 410,
+      "actor": {
+        "id": "user-awa-ngoma",
+        "name": "Awa Ngoma",
+        "username": "a.ngoma",
+        "email": "awa.ngoma@univ-egen.cm",
+        "roles": [
+          "Gestionnaire RH",
+          "Consultation Personnel"
+        ]
+      },
+      "app": {
+        "id": "@egen/esm-rh-app",
+        "name": "RH",
+        "version": "1.18.2"
+      },
+      "action": "conge.demande.annulation",
+      "actionLabel": "Annulation d'une demande de congé",
+      "category": "suppression",
+      "status": "success",
+      "requestId": "req-1c5d77f0",
+      "pageUrl": "/rh/conges",
+      "client": {
+        "device": "Bureau",
+        "browser": "Chrome 121",
+        "ip": "10.20.30.12",
+        "os": "Windows 11",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36",
+        "locale": "fr-FR",
+        "timezone": "Africa/Douala"
+      },
+      "sessionId": "sess-20250108-morning",
+      "initiator": "user",
+      "environment": "production",
+      "context": {
+        "dimensions": [
+          "intranet"
+        ],
+        "theme": "dark"
+      }
+    },
+    "details": {
+      "summary": "Demande leave-req-2025-0038 annulée par le demandeur.",
+      "target": {
+        "type": "leave-request",
+        "id": "leave-req-2025-0038",
+        "label": "Congé annuel — Mars"
+      },
+      "changes": [
+        {
+          "field": "status",
+          "before": "PENDING",
+          "after": "CANCELLED"
+        }
+      ]
+    }
+  },
+  {
+    "meta": {
+      "id": "act-2025-01-08-1105-dimensions-view",
+      "occurredAt": "2025-01-08T11:05:33.000Z",
+      "actor": {
+        "id": "user-awa-ngoma",
+        "name": "Awa Ngoma",
+        "username": "a.ngoma",
+        "email": "awa.ngoma@univ-egen.cm",
+        "roles": [
+          "Gestionnaire RH",
+          "Consultation Personnel"
+        ]
+      },
+      "app": {
+        "id": "@egen/esm-dimensions-app",
+        "name": "Dimensions",
+        "version": "1.4.2"
+      },
+      "action": "dimensions.org.view",
+      "actionLabel": "Consultation de l'organigramme",
+      "category": "consultation",
+      "status": "success",
+      "requestId": "req-1c5d74a1",
+      "pageUrl": "/dimensions",
+      "client": {
+        "device": "Portable",
+        "browser": "Firefox 122",
+        "ip": "10.20.30.40",
+        "os": "Windows 11",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:122.0) Gecko/20100101 Firefox/122.0",
+        "locale": "fr-FR",
+        "timezone": "Africa/Douala"
+      },
+      "sessionId": "sess-20250108-morning",
+      "initiator": "user",
+      "environment": "production",
+      "context": {
+        "dimensions": [
+          "intranet"
+        ],
+        "theme": "dark"
+      }
+    },
+    "details": {
+      "summary": "Arbre des dimensions affiché (3 niveaux, 14 nœuds).",
+      "target": {
+        "type": "page",
+        "id": "dimensions",
+        "label": "Dimensions"
+      }
+    }
+  },
+  {
+    "meta": {
+      "id": "act-2025-01-07-1544-evenements-view",
+      "occurredAt": "2025-01-07T15:44:09.000Z",
+      "actor": {
+        "id": "user-awa-ngoma",
+        "name": "Awa Ngoma",
+        "username": "a.ngoma",
+        "email": "awa.ngoma@univ-egen.cm",
+        "roles": [
+          "Gestionnaire RH",
+          "Consultation Personnel"
+        ]
+      },
+      "app": {
+        "id": "@egen/esm-rh-app",
+        "name": "RH",
+        "version": "1.18.2"
+      },
+      "action": "evenements.presence.view",
+      "actionLabel": "Consultation des présences événements",
+      "category": "consultation",
+      "status": "success",
+      "requestId": "req-0b4c63d2",
+      "pageUrl": "/rh/evenements-presence",
+      "client": {
+        "device": "Bureau",
+        "browser": "Chrome 121",
+        "ip": "10.20.30.12",
+        "os": "Windows 11",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36",
+        "locale": "fr-FR",
+        "timezone": "Africa/Douala"
+      },
+      "sessionId": "sess-20250107-morning",
+      "initiator": "user",
+      "environment": "production",
+      "context": {
+        "dimensions": [
+          "intranet"
+        ],
+        "theme": "light"
+      }
+    },
+    "details": {
+      "summary": "Page présence & absences consultée — 42 événements sur 120 jours.",
+      "target": {
+        "type": "page",
+        "id": "rh/evenements-presence",
+        "label": "Présence & absences"
+      }
+    }
+  },
+  {
+    "meta": {
+      "id": "act-2025-01-07-0908-job-create",
+      "occurredAt": "2025-01-07T09:08:57.000Z",
+      "durationMs": 720,
+      "actor": {
+        "id": "user-awa-ngoma",
+        "name": "Awa Ngoma",
+        "username": "a.ngoma",
+        "email": "awa.ngoma@univ-egen.cm",
+        "roles": [
+          "Gestionnaire RH",
+          "Consultation Personnel"
+        ]
+      },
+      "app": {
+        "id": "@egen/esm-rh-app",
+        "name": "RH",
+        "version": "1.18.2"
+      },
+      "action": "referentiel.metier.creation",
+      "actionLabel": "Création d'un métier",
+      "category": "creation",
+      "status": "success",
+      "requestId": "req-0b4c61f8",
+      "pageUrl": "/rh/metiers",
+      "client": {
+        "device": "Portable",
+        "browser": "Firefox 122",
+        "ip": "10.20.30.40",
+        "os": "Windows 11",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:122.0) Gecko/20100101 Firefox/122.0",
+        "locale": "fr-FR",
+        "timezone": "Africa/Douala"
+      },
+      "sessionId": "sess-20250107-morning",
+      "initiator": "user",
+      "environment": "production",
+      "context": {
+        "dimensions": [
+          "intranet"
+        ],
+        "theme": "light"
+      }
+    },
+    "details": {
+      "summary": "Métier « Data Steward » ajouté au référentiel (famille Données).",
+      "target": {
+        "type": "job",
+        "id": "job-data-steward",
+        "label": "Data Steward"
+      },
+      "changes": [
+        {
+          "field": "code",
+          "before": null,
+          "after": "DATA-STW"
+        },
+        {
+          "field": "family",
+          "before": null,
+          "after": "Données"
+        },
+        {
+          "field": "active",
+          "before": null,
+          "after": true
+        }
+      ]
+    }
+  },
+  {
+    "meta": {
+      "id": "act-2025-01-06-1330-profile-update",
+      "occurredAt": "2025-01-06T13:30:21.000Z",
+      "durationMs": 460,
+      "actor": {
+        "id": "user-awa-ngoma",
+        "name": "Awa Ngoma",
+        "username": "a.ngoma",
+        "email": "awa.ngoma@univ-egen.cm",
+        "roles": [
+          "Gestionnaire RH",
+          "Consultation Personnel"
+        ]
+      },
+      "app": {
+        "id": "@egen/esm-user-profile-app",
+        "name": "Profil",
+        "version": "1.1.8"
+      },
+      "action": "profile.update",
+      "actionLabel": "Modification du profil",
+      "category": "modification",
+      "status": "success",
+      "requestId": "req-9f1e5023",
+      "pageUrl": "/home",
+      "client": {
+        "device": "Portable",
+        "browser": "Firefox 122",
+        "ip": "10.20.30.40",
+        "os": "Windows 11",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:122.0) Gecko/20100101 Firefox/122.0",
+        "locale": "fr-FR",
+        "timezone": "Africa/Douala"
+      },
+      "sessionId": "sess-20250106-morning",
+      "initiator": "user",
+      "environment": "production"
+    },
+    "details": {
+      "summary": "Photo de profil et téléphone mis à jour.",
+      "changes": [
+        {
+          "field": "avatar",
+          "before": "default",
+          "after": "custom"
+        },
+        {
+          "field": "phone",
+          "before": "+241 06 000 00 01",
+          "after": "+241 06 000 00 02"
+        }
+      ]
+    }
+  },
+  {
+    "meta": {
+      "id": "act-2025-01-06-0900-bilan-view",
+      "occurredAt": "2025-01-06T09:00:14.000Z",
+      "actor": {
+        "id": "user-awa-ngoma",
+        "name": "Awa Ngoma",
+        "username": "a.ngoma",
+        "email": "awa.ngoma@univ-egen.cm",
+        "roles": [
+          "Gestionnaire RH",
+          "Consultation Personnel"
+        ]
+      },
+      "app": {
+        "id": "@egen/esm-rh-app",
+        "name": "RH",
+        "version": "1.18.2"
+      },
+      "action": "bilan.journalier.view",
+      "actionLabel": "Consultation du bilan journalier",
+      "category": "consultation",
+      "status": "success",
+      "requestId": "req-9f1e4a11",
+      "pageUrl": "/rh/bilan",
+      "client": {
+        "device": "Bureau",
+        "browser": "Chrome 121",
+        "ip": "10.20.30.12",
+        "os": "Windows 11",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36",
+        "locale": "fr-FR",
+        "timezone": "Africa/Douala"
+      },
+      "sessionId": "sess-20250106-morning",
+      "initiator": "user",
+      "environment": "production",
+      "context": {
+        "dimensions": [
+          "intranet"
+        ],
+        "theme": "light"
+      }
+    },
+    "details": {
+      "summary": "Bilan du 05/01 consulté — 38 présents, 2 absents.",
+      "target": {
+        "type": "page",
+        "id": "rh/bilan",
+        "label": "Bilan"
+      }
+    }
+  },
+  {
+    "meta": {
+      "id": "act-2025-01-05-1700-offline-sync",
+      "occurredAt": "2025-01-05T17:00:48.000Z",
+      "durationMs": 3200,
+      "actor": {
+        "id": "user-awa-ngoma",
+        "name": "Awa Ngoma",
+        "username": "a.ngoma",
+        "email": "awa.ngoma@univ-egen.cm",
+        "roles": [
+          "Gestionnaire RH",
+          "Consultation Personnel"
+        ]
+      },
+      "app": {
+        "id": "@egen/esm-rh-app",
+        "name": "RH",
+        "version": "1.18.2"
+      },
+      "action": "sync.offline.flush",
+      "actionLabel": "Synchronisation hors-ligne",
+      "category": "systeme",
+      "status": "success",
+      "requestId": "req-8e0d3b77",
+      "pageUrl": "/rh/temps",
+      "client": {
+        "device": "Portable",
+        "browser": "Firefox 122",
+        "ip": "10.20.30.40",
+        "os": "Windows 11",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:122.0) Gecko/20100101 Firefox/122.0",
+        "locale": "fr-FR",
+        "timezone": "Africa/Douala"
+      },
+      "sessionId": "sess-20250105-morning",
+      "initiator": "system",
+      "environment": "production",
+      "context": {
+        "dimensions": [
+          "intranet"
+        ],
+        "theme": "light"
+      }
+    },
+    "details": {
+      "summary": "4 pointages hors-ligne synchronisés à la reconnexion.",
+      "payload": {
+        "queued": 4,
+        "conflicts": 0
+      }
+    }
+  },
+  {
+    "meta": {
+      "id": "act-2025-01-04-1042-validations-view",
+      "occurredAt": "2025-01-04T10:42:36.000Z",
+      "actor": {
+        "id": "user-awa-ngoma",
+        "name": "Awa Ngoma",
+        "username": "a.ngoma",
+        "email": "awa.ngoma@univ-egen.cm",
+        "roles": [
+          "Gestionnaire RH",
+          "Consultation Personnel"
+        ]
+      },
+      "app": {
+        "id": "@egen/esm-rh-app",
+        "name": "RH",
+        "version": "1.18.2"
+      },
+      "action": "validations.circuit.view",
+      "actionLabel": "Consultation des validations",
+      "category": "consultation",
+      "status": "success",
+      "requestId": "req-7d9c2910",
+      "pageUrl": "/rh/validations",
+      "client": {
+        "device": "Bureau",
+        "browser": "Chrome 121",
+        "ip": "10.20.30.12",
+        "os": "Windows 11",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36",
+        "locale": "fr-FR",
+        "timezone": "Africa/Douala"
+      },
+      "sessionId": "sess-20250104-morning",
+      "initiator": "user",
+      "environment": "production",
+      "context": {
+        "dimensions": [
+          "intranet"
+        ],
+        "theme": "light"
+      }
+    },
+    "details": {
+      "summary": "File de validations ouverte — 5 demandes en attente.",
+      "target": {
+        "type": "page",
+        "id": "rh/validations",
+        "label": "Validations"
+      }
+    }
+  },
+  {
+    "meta": {
+      "id": "act-2025-01-03-1520-contrat-amend",
+      "occurredAt": "2025-01-03T15:20:54.000Z",
+      "durationMs": 1340,
+      "actor": {
+        "id": "user-awa-ngoma",
+        "name": "Awa Ngoma",
+        "username": "a.ngoma",
+        "email": "awa.ngoma@univ-egen.cm",
+        "roles": [
+          "Gestionnaire RH",
+          "Consultation Personnel"
+        ]
+      },
+      "app": {
+        "id": "@egen/esm-rh-app",
+        "name": "RH",
+        "version": "1.18.2"
+      },
+      "action": "contrat.avenant.creation",
+      "actionLabel": "Création d'un avenant",
+      "category": "modification",
+      "status": "success",
+      "requestId": "req-6c8b1802",
+      "pageUrl": "/rh/emplois",
+      "client": {
+        "device": "Bureau",
+        "browser": "Chrome 121",
+        "ip": "10.20.30.12",
+        "os": "Windows 11",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36",
+        "locale": "fr-FR",
+        "timezone": "Africa/Douala"
+      },
+      "sessionId": "sess-20250103-morning",
+      "initiator": "user",
+      "environment": "production",
+      "context": {
+        "dimensions": [
+          "intranet"
+        ],
+        "theme": "dark"
+      }
+    },
+    "details": {
+      "summary": "Avenant n°3 : passage à 35h/sem pour le contrat CDI de Jeanne Kassa.",
+      "target": {
+        "type": "employment-amendment",
+        "id": "amd-emp-1042-003",
+        "label": "Avenant n°3 — Jeanne Kassa"
+      },
+      "changes": [
+        {
+          "field": "weeklyHours",
+          "before": 40,
+          "after": 35
+        }
+      ],
+      "payload": {
+        "effectiveDate": "2025-02-01",
+        "reason": "Temps partiel choisi"
+      }
+    }
+  },
+  {
+    "meta": {
+      "id": "act-2025-01-03-0901-login",
+      "occurredAt": "2025-01-03T09:01:37.000Z",
+      "durationMs": 380,
+      "actor": {
+        "id": "user-awa-ngoma",
+        "name": "Awa Ngoma",
+        "username": "a.ngoma",
+        "email": "awa.ngoma@univ-egen.cm",
+        "roles": [
+          "Gestionnaire RH",
+          "Consultation Personnel"
+        ]
+      },
+      "app": {
+        "id": "@egen/esm-login-app",
+        "name": "Connexion",
+        "version": "2.4.1"
+      },
+      "action": "auth.session.open",
+      "actionLabel": "Ouverture de session",
+      "category": "authentification",
+      "status": "success",
+      "requestId": "req-6c8b1620",
+      "pageUrl": "/login",
+      "client": {
+        "device": "Portable",
+        "browser": "Firefox 122",
+        "ip": "10.20.30.40",
+        "os": "Windows 11",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:122.0) Gecko/20100101 Firefox/122.0",
+        "locale": "fr-FR",
+        "timezone": "Africa/Douala"
+      },
+      "sessionId": "sess-20250103-morning",
+      "initiator": "user",
+      "environment": "production"
+    },
+    "details": {
+      "summary": "Session ouverte (appareil de confiance, pas de MFA).",
+      "payload": {
+        "provider": "oidc",
+        "trustedDevice": true
+      }
+    }
+  },
+  {
+    "meta": {
+      "id": "act-2025-01-02-1445-help-open",
+      "occurredAt": "2025-01-02T14:45:19.000Z",
+      "actor": {
+        "id": "user-awa-ngoma",
+        "name": "Awa Ngoma",
+        "username": "a.ngoma",
+        "email": "awa.ngoma@univ-egen.cm",
+        "roles": [
+          "Gestionnaire RH",
+          "Consultation Personnel"
+        ]
+      },
+      "app": {
+        "id": "@egen/esm-help-menu-app",
+        "name": "Aide",
+        "version": "1.0.5"
+      },
+      "action": "help.menu.open",
+      "actionLabel": "Ouverture du menu d'aide",
+      "category": "navigation",
+      "status": "success",
+      "requestId": "req-5b7a04d1",
+      "pageUrl": "/rh/conges",
+      "client": {
+        "device": "Portable",
+        "browser": "Firefox 122",
+        "ip": "10.20.30.40",
+        "os": "Windows 11",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:122.0) Gecko/20100101 Firefox/122.0",
+        "locale": "fr-FR",
+        "timezone": "Africa/Douala"
+      },
+      "sessionId": "sess-20250102-morning",
+      "initiator": "user",
+      "environment": "production"
+    },
+    "details": {
+      "summary": "Centre d'aide ouvert — rubrique « Congés » consultée.",
+      "payload": {
+        "topic": "conges"
+      }
+    }
+  }
+]

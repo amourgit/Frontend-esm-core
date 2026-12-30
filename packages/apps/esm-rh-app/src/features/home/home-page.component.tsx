@@ -32,7 +32,7 @@ export default function HomePage() {
   // (nom, rôle, dimension, photo/monogramme, fiche 360°).
   const rosterMembers = useMemo<TeamMember[]>(
     () =>
-      (directory?.employees ?? []).map((emp) => ({
+      (directory?.employees ?? []).filter((emp) => emp.category !== 'CANDIDATE').map((emp) => ({
         name: emp.fullName,
         role: emp.role === '—' ? emp.statusLabel : emp.role,
         craft: emp.dimension !== '—' ? emp.dimension : emp.role,
@@ -110,7 +110,9 @@ export default function HomePage() {
     {
       key: 'personnes',
       label: t('rhHomePersons'),
-      value: data.persons ?? '—',
+      value: directory
+        ? directory.employees.filter((emp) => emp.category === 'EMPLOYEE').length
+        : (data.persons ?? '—'),
       to: '/rh/personnes',
       visible: canViewPersons,
     },

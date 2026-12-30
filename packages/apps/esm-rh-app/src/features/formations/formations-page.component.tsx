@@ -26,11 +26,12 @@ export default function FormationsPage() {
   const allowed = access.can('view', 'talents') || access.can('view', 'rh');
   const manage = access.can('administer', 'talents') || access.can('administer', 'rh');
   const { data, error, mutate } = useSWR(allowed ? ['rh/formations', role] : null, async () => {
-    const [training, persons] = await Promise.all([
+    const [training, persons, employments] = await Promise.all([
       ports.commands.listTraining(),
       listAll((page) => ports.repositories.persons.list(page)),
+      listAll((page) => ports.repositories.employments.list(page)),
     ]);
-    return { ...training, persons: persons.items };
+    return { ...training, persons: persons.items, employments: employments.items };
   });
   const [course, setCourse] = useState({ title: '', hours: '', validityMonths: '' });
   const [editing, setEditing] = useState<string | null>(null);
@@ -72,7 +73,7 @@ export default function FormationsPage() {
           >
             <NativeSelect required value={enrollment.personId} onChange={(e) => setEnrollment({ ...enrollment, personId: e.target.value })} aria-label={t('rhTrainingPerson')} wrapperClassName="w-56">
               <NativeSelectOption value="">{t('rhTrainingPerson')}</NativeSelectOption>
-              {data.persons.map((person) => (
+              {data.persons.filter((person) => data.employments.some((e) => e.personId === person.id)).map((person) => (
                 <NativeSelectOption key={person.id} value={person.id}>{personDisplayName(person)}</NativeSelectOption>
               ))}
             </NativeSelect>

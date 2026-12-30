@@ -1,0 +1,311 @@
+/* ==========================================================================
+   Historique des actions — cartes dépliables dans la timeline à étapes
+   (composant `timeline.component.tsx`, même présentation que la page
+   « Événements de présence » : titre de jour sticky + ligne de progression).
+   ========================================================================== */
+
+/* --- Heure dans l'en-tête de carte --------------------------------------- */
+
+.card-time {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex-shrink: 0;
+  padding-top: 0.15rem;
+  text-align: right;
+  user-select: none;
+}
+
+.time {
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--foreground);
+}
+
+.relative {
+  font-size: 0.68rem;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+
+/* --- Carte ---------------------------------------------------------------- */
+
+.card {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius, 0.75rem);
+  background: var(--card);
+  padding: 0.8rem 1rem;
+  cursor: default;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+
+.card[role='button'] {
+  cursor: pointer;
+}
+
+.card[role='button']:hover {
+  box-shadow: 0 6px 24px -12px color-mix(in oklab, var(--primary) 35%, transparent);
+  transform: translateY(-1px);
+}
+
+.card-open {
+  border-color: color-mix(in oklab, var(--primary) 40%, var(--border));
+}
+
+/* Fond teinté selon le statut de l'action : la couleur du token du thème
+   est diluée à 30 % (dilution 70 %) sur fond transparent, la bordure suit
+   à 45 %. */
+.card-success {
+  background: color-mix(in oklab, var(--success) 30%, transparent);
+  border-color: color-mix(in oklab, var(--success) 45%, var(--border));
+}
+.card-error {
+  background: color-mix(in oklab, var(--destructive) 30%, transparent);
+  border-color: color-mix(in oklab, var(--destructive) 45%, var(--border));
+}
+.card-denied {
+  background: color-mix(in oklab, var(--warning) 30%, transparent);
+  border-color: color-mix(in oklab, var(--warning) 45%, var(--border));
+}
+.card-pending {
+  background: color-mix(in oklab, var(--info) 30%, transparent);
+  border-color: color-mix(in oklab, var(--info) 45%, var(--border));
+}
+
+/* Badge de statut : couleur du token SANS dilution en fond, texte blanc
+   constant quel que soit le thème clair/sombre. */
+.badge-success {
+  background: var(--success);
+  color: #fff;
+}
+.badge-error {
+  background: var(--destructive);
+  color: #fff;
+}
+.badge-denied {
+  background: var(--warning);
+  color: #fff;
+}
+.badge-pending {
+  background: var(--info);
+  color: #fff;
+}
+
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.card-title {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.app-chip {
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--primary) 12%, transparent);
+  color: var(--primary);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 0.15rem 0.55rem;
+  text-transform: uppercase;
+}
+
+.action-label {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.action-code {
+  font-size: 0.7rem;
+  color: var(--muted-foreground);
+}
+
+.card-badges {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+  padding-top: 0.15rem;
+}
+
+.duration {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-foreground);
+}
+
+.card-summary {
+  margin: 0.45rem 0 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--muted-foreground);
+}
+
+.target {
+  display: inline-block;
+  margin-right: 0.4rem;
+  border-radius: 0.375rem;
+  background: var(--muted);
+  padding: 0.05rem 0.45rem;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--foreground);
+}
+
+/* --- Détail déplié --------------------------------------------------------- */
+
+.details {
+  overflow: hidden;
+}
+
+.details-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+  margin-top: 0.9rem;
+  padding-top: 0.9rem;
+  border-top: 1px dashed var(--border);
+}
+
+.details-section h4 {
+  margin: 0 0 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+.details-section-wide {
+  grid-column: 1 / -1;
+}
+
+.meta-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.4rem 1rem;
+  margin: 0;
+}
+
+.meta-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.meta-row dt {
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+.meta-row dd {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--foreground);
+  overflow-wrap: anywhere;
+}
+
+.changes-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+}
+
+.changes-table th {
+  padding: 0.3rem 0.5rem;
+  text-align: left;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+  border-bottom: 1px solid var(--border);
+}
+
+.changes-table td {
+  padding: 0.35rem 0.5rem;
+  border-bottom: 1px solid color-mix(in oklab, var(--border) 55%, transparent);
+  color: var(--foreground);
+}
+
+.page-link {
+  display: inline-flex;
+  align-items: center;
+  color: var(--primary);
+  font-weight: 500;
+  text-decoration: none;
+}
+.page-link:hover {
+  text-decoration: underline;
+}
+
+.changes-table .after {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.payload {
+  max-height: 260px;
+  overflow: auto;
+  margin: 0;
+  padding: 0.75rem;
+  border-radius: var(--radius, 0.75rem);
+  border: 1px solid var(--border);
+  background: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: var(--foreground);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* --- État vide --------------------------------------------------------------- */
+
+.empty {
+  padding: 3rem 1rem;
+  text-align: center;
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+}
+
+/* --- Responsive --------------------------------------------------------------- */
+
+@media (max-width: 640px) {
+  .card-head {
+    flex-wrap: wrap;
+  }
+
+  .card-time {
+    order: 3;
+    width: 100%;
+    align-items: flex-start;
+    padding-top: 0;
+  }
+
+  .card-badges {
+    margin-left: auto;
+  }
+}

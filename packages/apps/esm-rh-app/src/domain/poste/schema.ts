@@ -70,7 +70,7 @@ export const POSTE_SECTIONS: SectionDef[] = [
   { id: 'responsibilities', level: 2, title: { fr: 'Responsabilités', en: 'Responsibilities' }, fields: [
     f('missions', 'list', 'Missions principales', 'Main duties'),
     f('authority', 'boolean', 'Autorité hiérarchique', 'Line authority'),
-    f('plannedReports', 'number', 'Collaborateurs prévus', 'Planned reports'),
+    f('plannedReports', 'number', 'Employés prévus', 'Planned reports'),
     f('functionalManager', 'text', 'Responsable fonctionnel', 'Functional manager'),
     f('partners', 'list', 'Postes et structures partenaires', 'Internal partners'),
     f('external', 'list', 'Relations externes', 'External contacts'),

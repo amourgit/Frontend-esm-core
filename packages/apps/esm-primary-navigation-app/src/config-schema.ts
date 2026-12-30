@@ -39,11 +39,27 @@ export const configSchema = {
             layout: { mode: 'flex', direction: 'column' },
             size: { shrink: 0 },
           },
+          'topbar.main': {
+            name: 'Principal',
+            parent: 'topbar.principal',
+            order: 10,
+            rules: { keep: true },
+            layout: { mode: 'flex', direction: 'row', justify: 'flex-start' },
+            size: { width: '100%', shrink: 0 },
+          },
+          'topbar.secondary': {
+            name: 'Secondaire',
+            parent: 'topbar.principal',
+            order: 20,
+            rules: { keep: true },
+            layout: { mode: 'flex', direction: 'row', justify: 'flex-start' },
+            size: { width: '100%', shrink: 0 },
+          },
         },
         elements: {},
       },
       _description:
-        'Deployment starting point for the TopBar, as a regions document: { screens, regions, elements }. Region ids must start with "topbar." (topbar.principal is adopted under page.haut, the other levels under topbar.principal). Default: the empty "topbar.principal" container; every injected option waits hidden until someone places it (Settings > TopBar layout).',
+        'Deployment starting point for the TopBar, as a regions document: { screens, regions, elements }. Region ids must start with "topbar." (topbar.principal is adopted under page.haut and contains the levels: topbar.main and topbar.secondary by default). Default: the two empty level rows; every injected option waits hidden until someone places it (Settings > TopBar layout).',
     },
     sortShortcut: {
       _type: Type.String,

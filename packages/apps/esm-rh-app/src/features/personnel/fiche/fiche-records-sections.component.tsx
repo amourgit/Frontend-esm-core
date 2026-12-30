@@ -27,7 +27,7 @@ export function FicheCompetencesSection({ rows }: { rows: RhRecordRow[] }) {
 export function FicheDocumentsSection({ rows, loading }: { rows: RhRecordRow[]; loading?: boolean }) {
   const { t } = useTranslation();
   return (
-    <FicheSection title={t('navDocuments')} seeAllTo="/rh/documents">
+    <FicheSection title={t('navDocuments')} seeAllTo="/rh/dossier-employe">
       <FicheRecordsTable rows={rows} loading={loading} />
     </FicheSection>
   );

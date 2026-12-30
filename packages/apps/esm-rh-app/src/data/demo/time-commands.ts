@@ -254,7 +254,7 @@ export function createTimeCommands({ store, snapshot, access, nextId, audit }: T
 
     async swapShifts(input) {
       const { fromEmploymentId: from, toEmploymentId: to, returnDate } = input;
-      if (from === to) throw validation('L’échange demande deux personnes différentes');
+      if (from === to) throw validation('L’échange demande deux employés différents');
       const reason = required(input.reason, 'Le motif');
       const time = data().time;
       const move = (giver: string, taker: string, day: DateOnly) => {
@@ -263,7 +263,7 @@ export function createTimeCommands({ store, snapshot, access, nextId, audit }: T
         const given = resolveDay(giver, day, context());
         if (!given.segments.length) throw conflict(`Aucune vacation à céder le ${day}`);
         if (resolveDay(taker, day, context()).segments.length)
-          throw conflict(`La personne qui reprend travaille déjà le ${day}`);
+          throw conflict(`L’employé qui reprend travaille déjà le ${day}`);
         return [
           exception(giver, day, 'REPLACE', [], reason, 'SWAP'),
           exception(taker, day, 'REPLACE', given.segments, reason, 'SWAP'),
@@ -294,7 +294,7 @@ export function createTimeCommands({ store, snapshot, access, nextId, audit }: T
     async grantRuleWaiver(input) {
       const approver = actor();
       if (!approver) throw validation('Emploi du valideur requis');
-      if (approver === input.employmentId) throw conflict('Personne ne peut s’accorder une dérogation');
+      if (approver === input.employmentId) throw conflict('Un employé ne peut pas s’accorder une dérogation');
       date(input.from, 'from');
       date(input.to, 'to');
       if (compareDateOnly(input.from, input.to) > 0) throw validation('La fin précède le début');

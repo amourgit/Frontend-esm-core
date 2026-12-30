@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "totals": {
-    "apps": 28,
-    "pages": 18,
-    "extensions": 114,
+    "apps": 29,
+    "pages": 19,
+    "extensions": 119,
     "modals": 3,
     "slots": 20
   },
@@ -20,7 +20,50 @@
           "online": true,
           "offline": true,
           "meta": {
-            "global": true
+            "global": true,
+            "region": {
+              "parent": "topbar.main.session",
+              "order": 1
+            },
+            "regions": {
+              "regions": {
+                "topbar.main": {
+                  "parent": "topbar.principal",
+                  "order": 10,
+                  "name": "Principal",
+                  "rules": {
+                    "keep": true
+                  },
+                  "layout": {
+                    "mode": "flex",
+                    "direction": "row",
+                    "justify": "flex-start"
+                  },
+                  "size": {
+                    "width": "100%",
+                    "shrink": 0
+                  }
+                },
+                "topbar.main.session": {
+                  "parent": "topbar.main",
+                  "order": 2,
+                  "name": "Session",
+                  "rules": {
+                    "keep": true
+                  },
+                  "layout": {
+                    "mode": "flex",
+                    "direction": "row",
+                    "gap": "0.5rem",
+                    "align": "center",
+                    "justify": "flex-end"
+                  },
+                  "size": {
+                    "width": "100%"
+                  }
+                }
+              }
+            }
           }
         },
         {
@@ -31,7 +74,50 @@
           "online": true,
           "offline": true,
           "meta": {
-            "global": true
+            "global": true,
+            "region": {
+              "parent": "topbar.main.session",
+              "order": 2
+            },
+            "regions": {
+              "regions": {
+                "topbar.main": {
+                  "parent": "topbar.principal",
+                  "order": 10,
+                  "name": "Principal",
+                  "rules": {
+                    "keep": true
+                  },
+                  "layout": {
+                    "mode": "flex",
+                    "direction": "row",
+                    "justify": "flex-start"
+                  },
+                  "size": {
+                    "width": "100%",
+                    "shrink": 0
+                  }
+                },
+                "topbar.main.session": {
+                  "parent": "topbar.main",
+                  "order": 2,
+                  "name": "Session",
+                  "rules": {
+                    "keep": true
+                  },
+                  "layout": {
+                    "mode": "flex",
+                    "direction": "row",
+                    "gap": "0.5rem",
+                    "align": "center",
+                    "justify": "flex-end"
+                  },
+                  "size": {
+                    "width": "100%"
+                  }
+                }
+              }
+            }
           }
         }
       ],
@@ -49,7 +135,49 @@
           "online": true,
           "offline": true,
           "meta": {
-            "global": true
+            "global": true,
+            "region": {
+              "parent": "topbar.main.marque",
+              "order": 0
+            },
+            "regions": {
+              "regions": {
+                "topbar.main": {
+                  "parent": "topbar.principal",
+                  "order": 10,
+                  "name": "Principal",
+                  "rules": {
+                    "keep": true
+                  },
+                  "layout": {
+                    "mode": "flex",
+                    "direction": "row",
+                    "justify": "flex-start"
+                  },
+                  "size": {
+                    "width": "100%",
+                    "shrink": 0
+                  }
+                },
+                "topbar.main.marque": {
+                  "parent": "topbar.main",
+                  "order": 1,
+                  "name": "Marque",
+                  "rules": {
+                    "keep": true
+                  },
+                  "layout": {
+                    "mode": "flex",
+                    "direction": "row",
+                    "gap": "0.5rem",
+                    "align": "center"
+                  },
+                  "size": {
+                    "shrink": 0
+                  }
+                }
+              }
+            }
           }
         },
         {
@@ -93,7 +221,49 @@
           "online": true,
           "offline": true,
           "meta": {
-            "global": true
+            "global": true,
+            "region": {
+              "parent": "topbar.main.outils",
+              "order": 0
+            },
+            "regions": {
+              "regions": {
+                "topbar.main": {
+                  "parent": "topbar.principal",
+                  "order": 10,
+                  "name": "Principal",
+                  "rules": {
+                    "keep": true
+                  },
+                  "layout": {
+                    "mode": "flex",
+                    "direction": "row",
+                    "justify": "flex-start"
+                  },
+                  "size": {
+                    "width": "100%",
+                    "shrink": 0
+                  }
+                },
+                "topbar.main.outils": {
+                  "parent": "topbar.main",
+                  "order": 0,
+                  "name": "Outils",
+                  "rules": {
+                    "keep": true
+                  },
+                  "layout": {
+                    "mode": "flex",
+                    "direction": "row",
+                    "gap": "0.5rem",
+                    "align": "center"
+                  },
+                  "size": {
+                    "width": "100%"
+                  }
+                }
+              }
+            }
           }
         }
       ],
@@ -243,6 +413,47 @@
           "component": "contact",
           "online": true,
           "offline": true
+        }
+      ],
+      "modals": []
+    },
+    "@egen/esm-history-action-app": {
+      "dir": "esm-history-action-app",
+      "pages": [
+        {
+          "component": "root",
+          "route": "historique",
+          "online": true,
+          "offline": false
+        }
+      ],
+      "extensions": [
+        {
+          "name": "history-action-nav",
+          "slot": "topbar-nav-slot",
+          "component": "navEntry",
+          "order": 30,
+          "online": true,
+          "offline": false,
+          "meta": {
+            "section": "compte",
+            "sectionLabel": "Mon compte",
+            "sectionLabelKey": "navAccount",
+            "label": "Historique",
+            "labelKey": "navHistory",
+            "description": "Toutes vos actions dans les applications EGEN",
+            "descriptionKey": "navHistoryDesc",
+            "icon": "Activity",
+            "route": "historique"
+          }
+        },
+        {
+          "name": "history-action-quick-access",
+          "slot": "quick-access-section-slot",
+          "component": "historySection",
+          "order": 5,
+          "online": true,
+          "offline": false
         }
       ],
       "modals": []
@@ -678,7 +889,50 @@
           "online": true,
           "offline": true,
           "meta": {
-            "global": true
+            "global": true,
+            "region": {
+              "parent": "topbar.main.session",
+              "order": 0
+            },
+            "regions": {
+              "regions": {
+                "topbar.main": {
+                  "parent": "topbar.principal",
+                  "order": 10,
+                  "name": "Principal",
+                  "rules": {
+                    "keep": true
+                  },
+                  "layout": {
+                    "mode": "flex",
+                    "direction": "row",
+                    "justify": "flex-start"
+                  },
+                  "size": {
+                    "width": "100%",
+                    "shrink": 0
+                  }
+                },
+                "topbar.main.session": {
+                  "parent": "topbar.main",
+                  "order": 2,
+                  "name": "Session",
+                  "rules": {
+                    "keep": true
+                  },
+                  "layout": {
+                    "mode": "flex",
+                    "direction": "row",
+                    "gap": "0.5rem",
+                    "align": "center",
+                    "justify": "flex-end"
+                  },
+                  "size": {
+                    "width": "100%"
+                  }
+                }
+              }
+            }
           }
         },
         {
@@ -719,7 +973,50 @@
           "online": true,
           "offline": true,
           "meta": {
-            "global": true
+            "global": true,
+            "region": {
+              "parent": "topbar.main.session",
+              "order": 3
+            },
+            "regions": {
+              "regions": {
+                "topbar.main": {
+                  "parent": "topbar.principal",
+                  "order": 10,
+                  "name": "Principal",
+                  "rules": {
+                    "keep": true
+                  },
+                  "layout": {
+                    "mode": "flex",
+                    "direction": "row",
+                    "justify": "flex-start"
+                  },
+                  "size": {
+                    "width": "100%",
+                    "shrink": 0
+                  }
+                },
+                "topbar.main.session": {
+                  "parent": "topbar.main",
+                  "order": 2,
+                  "name": "Session",
+                  "rules": {
+                    "keep": true
+                  },
+                  "layout": {
+                    "mode": "flex",
+                    "direction": "row",
+                    "gap": "0.5rem",
+                    "align": "center",
+                    "justify": "flex-end"
+                  },
+                  "size": {
+                    "width": "100%"
+                  }
+                }
+              }
+            }
           }
         },
         {
@@ -1289,9 +1586,9 @@
               },
               {
                 "key": "personnel",
-                "label": "Gestion du personnel",
+                "label": "Gestion des employés",
                 "labelKey": "navGroupPersonnel",
-                "description": "Le cycle administratif et professionnel de la personne",
+                "description": "Le cycle administratif et professionnel de l’employé",
                 "descriptionKey": "navGroupPersonnelDesc",
                 "children": [
                   {
@@ -1301,12 +1598,21 @@
                     "children": [
                       {
                         "key": "personnes",
-                        "label": "Personnes",
+                        "label": "Employés",
                         "labelKey": "navPeople",
                         "route": "rh/personnes",
                         "icon": "Contact",
                         "description": "Annuaire RH, fiches 360° et dossiers individuels",
                         "descriptionKey": "navPeopleDesc"
+                      },
+                      {
+                        "key": "dossier-employe",
+                        "label": "Dossier Employé",
+                        "labelKey": "navEmployeeFile",
+                        "route": "rh/dossier-employe",
+                        "icon": "FolderOpen",
+                        "description": "Dossier documentaire de l'employé : pièces, contrats et échéances",
+                        "descriptionKey": "navEmployeeFileDesc"
                       }
                     ],
                     "icon": "Contact"
@@ -1327,23 +1633,6 @@
                       }
                     ],
                     "icon": "Layers"
-                  },
-                  {
-                    "key": "documents",
-                    "label": "Documents RH",
-                    "labelKey": "navSubDocumentsRh",
-                    "children": [
-                      {
-                        "key": "documents",
-                        "label": "Documents",
-                        "labelKey": "navDocuments",
-                        "route": "rh/documents",
-                        "icon": "FileText",
-                        "description": "Dossiers documentaires, pièces et échéances",
-                        "descriptionKey": "navDocumentsDesc"
-                      }
-                    ],
-                    "icon": "Folder"
                   }
                 ],
                 "tone": "light-dark(oklch(0.60 0.17 30), oklch(0.73 0.14 30))",
@@ -1460,7 +1749,7 @@
                 "key": "recrutement",
                 "label": "Recrutement & acquisition",
                 "labelKey": "navGroupRecrutement",
-                "description": "L'identification et l'acquisition de nouveaux collaborateurs",
+                "description": "L'identification et le recrutement des candidats",
                 "descriptionKey": "navGroupRecrutementDesc",
                 "children": [
                   {
@@ -1480,7 +1769,7 @@
                 "key": "parcours",
                 "label": "Mouvements & parcours professionnels",
                 "labelKey": "navGroupParcours",
-                "description": "L'évolution de la situation professionnelle des collaborateurs",
+                "description": "L'évolution de la situation professionnelle des employés",
                 "descriptionKey": "navGroupParcoursDesc",
                 "children": [
                   {
@@ -1723,7 +2012,7 @@
                 "children": [
                   {
                     "key": "collaborateur",
-                    "label": "Collaborateur",
+                    "label": "Employé",
                     "labelKey": "navSubCollaborateur",
                     "children": [
                       {
@@ -1732,7 +2021,7 @@
                         "labelKey": "navMySituation",
                         "route": "rh/moi",
                         "icon": "Contact",
-                        "description": "Espace collaborateur : situation, soldes et demandes",
+                        "description": "Espace employé : situation, soldes et demandes",
                         "descriptionKey": "navMySituationDesc"
                       }
                     ],
@@ -1837,9 +2126,9 @@
             "sectionLabel": "Ressources Humaines",
             "sectionLabelKey": "navRh",
             "group": "personnel",
-            "groupLabel": "Gestion du personnel",
+            "groupLabel": "Gestion des employés",
             "groupLabelKey": "navGroupPersonnel",
-            "label": "Personnes",
+            "label": "Employés",
             "labelKey": "navPeople",
             "description": "Annuaire RH, fiches 360° et dossiers individuels",
             "descriptionKey": "navPeopleDesc",
@@ -1862,7 +2151,7 @@
             "sectionLabel": "Ressources Humaines",
             "sectionLabelKey": "navRh",
             "group": "personnel",
-            "groupLabel": "Gestion du personnel",
+            "groupLabel": "Gestion des employés",
             "groupLabelKey": "navGroupPersonnel",
             "label": "Relations de travail",
             "labelKey": "navEmployments",
@@ -1876,10 +2165,10 @@
           }
         },
         {
-          "name": "rh-nav-documents",
+          "name": "rh-nav-dossier-employe",
           "slot": "topbar-nav-slot",
           "component": "navEntry",
-          "order": 120,
+          "order": 105,
           "online": true,
           "offline": false,
           "meta": {
@@ -1887,17 +2176,17 @@
             "sectionLabel": "Ressources Humaines",
             "sectionLabelKey": "navRh",
             "group": "personnel",
-            "groupLabel": "Gestion du personnel",
+            "groupLabel": "Gestion des employés",
             "groupLabelKey": "navGroupPersonnel",
-            "label": "Documents",
-            "labelKey": "navDocuments",
-            "description": "Dossiers documentaires, pièces et échéances",
-            "descriptionKey": "navDocumentsDesc",
-            "icon": "FileText",
-            "route": "rh/documents",
-            "subgroup": "documents",
-            "subgroupLabel": "Documents RH",
-            "subgroupLabelKey": "navSubDocumentsRh"
+            "label": "Dossier Employé",
+            "labelKey": "navEmployeeFile",
+            "description": "Dossier documentaire de l'employé : pièces, contrats et échéances",
+            "descriptionKey": "navEmployeeFileDesc",
+            "icon": "FolderOpen",
+            "route": "rh/dossier-employe",
+            "subgroup": "annuaire",
+            "subgroupLabel": "Annuaire & dossiers",
+            "subgroupLabelKey": "navSubAnnuaireDossiers"
           }
         },
         {
@@ -2376,12 +2665,12 @@
             "groupLabelKey": "navGroupEspaces",
             "label": "Ma situation",
             "labelKey": "navMySituation",
-            "description": "Espace collaborateur : situation, soldes et demandes",
+            "description": "Espace employé : situation, soldes et demandes",
             "descriptionKey": "navMySituationDesc",
             "icon": "Contact",
             "route": "rh/moi",
             "subgroup": "collaborateur",
-            "subgroupLabel": "Collaborateur",
+            "subgroupLabel": "Employé",
             "subgroupLabelKey": "navSubCollaborateur"
           }
         },
@@ -2509,6 +2798,81 @@
             "subgroupLabel": "Temps & présences",
             "subgroupLabelKey": "navSubTempsPresences"
           }
+        },
+        {
+          "name": "rh-nav-planning",
+          "slot": "topbar-nav-slot",
+          "component": "navEntry",
+          "order": 211,
+          "online": true,
+          "offline": false,
+          "meta": {
+            "section": "rh",
+            "sectionLabel": "Ressources Humaines",
+            "sectionLabelKey": "navRh",
+            "group": "temps",
+            "groupLabel": "Temps, activités & absences",
+            "groupLabelKey": "navGroupTemps",
+            "label": "Planning",
+            "labelKey": "rhTimePlanning",
+            "description": "Planning hebdomadaire des horaires et des plannings de travail",
+            "descriptionKey": "navPlanningDesc",
+            "icon": "CalendarDays",
+            "route": "rh/temps/planning",
+            "subgroup": "calendrier",
+            "subgroupLabel": "Calendrier",
+            "subgroupLabelKey": "navSubCalendrier"
+          }
+        },
+        {
+          "name": "rh-nav-temps-configuration",
+          "slot": "topbar-nav-slot",
+          "component": "navEntry",
+          "order": 855,
+          "online": true,
+          "offline": false,
+          "meta": {
+            "section": "rh",
+            "sectionLabel": "Ressources Humaines",
+            "sectionLabelKey": "navRh",
+            "group": "parametrage-rh",
+            "groupLabel": "Paramétrage",
+            "groupLabelKey": "navGroupSettings",
+            "label": "Configuration",
+            "labelKey": "rhTimeConfiguration",
+            "description": "Modèles de journée, plannings et affectations des horaires",
+            "descriptionKey": "navTimeConfigurationDesc",
+            "icon": "Settings",
+            "route": "rh/temps/configuration",
+            "subgroup": "parametrage",
+            "subgroupLabel": "Paramétrage",
+            "subgroupLabelKey": "navSubParametrage"
+          }
+        },
+        {
+          "name": "rh-nav-temps-regles",
+          "slot": "topbar-nav-slot",
+          "component": "navEntry",
+          "order": 856,
+          "online": true,
+          "offline": false,
+          "meta": {
+            "section": "rh",
+            "sectionLabel": "Ressources Humaines",
+            "sectionLabelKey": "navRh",
+            "group": "parametrage-rh",
+            "groupLabel": "Paramétrage",
+            "groupLabelKey": "navGroupSettings",
+            "label": "Règles",
+            "labelKey": "rhTimeRules",
+            "description": "Seuils, politiques de temps et taux d'heures supplémentaires",
+            "descriptionKey": "navTimeRulesDesc",
+            "icon": "ListTree",
+            "route": "rh/temps/regles",
+            "subgroup": "parametrage",
+            "subgroupLabel": "Paramétrage",
+            "subgroupLabelKey": "navSubParametrage"
+          }
         }
       ],
       "modals": []
@@ -2525,7 +2889,49 @@
           "online": true,
           "offline": true,
           "meta": {
-            "global": true
+            "global": true,
+            "region": {
+              "parent": "topbar.main.outils",
+              "order": 1
+            },
+            "regions": {
+              "regions": {
+                "topbar.main": {
+                  "parent": "topbar.principal",
+                  "order": 10,
+                  "name": "Principal",
+                  "rules": {
+                    "keep": true
+                  },
+                  "layout": {
+                    "mode": "flex",
+                    "direction": "row",
+                    "justify": "flex-start"
+                  },
+                  "size": {
+                    "width": "100%",
+                    "shrink": 0
+                  }
+                },
+                "topbar.main.outils": {
+                  "parent": "topbar.main",
+                  "order": 0,
+                  "name": "Outils",
+                  "rules": {
+                    "keep": true
+                  },
+                  "layout": {
+                    "mode": "flex",
+                    "direction": "row",
+                    "gap": "0.5rem",
+                    "align": "center"
+                  },
+                  "size": {
+                    "width": "100%"
+                  }
+                }
+              }
+            }
           }
         }
       ],
@@ -2580,7 +2986,50 @@
           "online": true,
           "offline": true,
           "meta": {
-            "global": true
+            "global": true,
+            "region": {
+              "parent": "topbar.main.session",
+              "order": 5
+            },
+            "regions": {
+              "regions": {
+                "topbar.main": {
+                  "parent": "topbar.principal",
+                  "order": 10,
+                  "name": "Principal",
+                  "rules": {
+                    "keep": true
+                  },
+                  "layout": {
+                    "mode": "flex",
+                    "direction": "row",
+                    "justify": "flex-start"
+                  },
+                  "size": {
+                    "width": "100%",
+                    "shrink": 0
+                  }
+                },
+                "topbar.main.session": {
+                  "parent": "topbar.main",
+                  "order": 2,
+                  "name": "Session",
+                  "rules": {
+                    "keep": true
+                  },
+                  "layout": {
+                    "mode": "flex",
+                    "direction": "row",
+                    "gap": "0.5rem",
+                    "align": "center",
+                    "justify": "flex-end"
+                  },
+                  "size": {
+                    "width": "100%"
+                  }
+                }
+              }
+            }
           }
         }
       ],
@@ -2658,7 +3107,50 @@
           "online": true,
           "offline": true,
           "meta": {
-            "global": true
+            "global": true,
+            "region": {
+              "parent": "topbar.main.session",
+              "order": 4
+            },
+            "regions": {
+              "regions": {
+                "topbar.main": {
+                  "parent": "topbar.principal",
+                  "order": 10,
+                  "name": "Principal",
+                  "rules": {
+                    "keep": true
+                  },
+                  "layout": {
+                    "mode": "flex",
+                    "direction": "row",
+                    "justify": "flex-start"
+                  },
+                  "size": {
+                    "width": "100%",
+                    "shrink": 0
+                  }
+                },
+                "topbar.main.session": {
+                  "parent": "topbar.main",
+                  "order": 2,
+                  "name": "Session",
+                  "rules": {
+                    "keep": true
+                  },
+                  "layout": {
+                    "mode": "flex",
+                    "direction": "row",
+                    "gap": "0.5rem",
+                    "align": "center",
+                    "justify": "flex-end"
+                  },
+                  "size": {
+                    "width": "100%"
+                  }
+                }
+              }
+            }
           }
         },
         {

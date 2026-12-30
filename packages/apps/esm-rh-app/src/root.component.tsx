@@ -35,18 +35,17 @@ const MobilitePage = React.lazy(() => import('./features/mobilite/mobilite-page.
 const MovementNewPage = React.lazy(() => import('./features/mobilite/movement-new-page.component'));
 const MovementDetailPage = React.lazy(() => import('./features/mobilite/movement-detail-page.component'));
 const MobilitySettingsPage = React.lazy(() => import('./features/mobilite/mobility-settings-page.component'));
+const EmployeeFilePage = React.lazy(() => import('./features/dossiers/explorateur/employee-file-page.component'));
 const RapportsPage = React.lazy(() => import('./features/rapports/rapports-page.component'));
 
-// =============================================================================
-//  ROOT — Application RH
+// ======================================================================//  ROOT — Application RH
 //
 //  Regroupement fonctionnel selon docs/rh/Structure-org.md :
 //  domaines métier (personnel, temps, recrutement, parcours, performance,
 //  administration, organisation, pilotage), espaces utilisateurs et
 //  services transversaux. Le détail est porté par les groupes de
 //  routes.json (slot topbar-nav-slot).
-// =============================================================================
-
+// ======================================================================
 const Root: React.FC = () => (
   <BrowserRouter basename={window.getEgenSpaBase()}>
     <RhDataProvider>
@@ -85,7 +84,7 @@ const Root: React.FC = () => (
           <Route path="rh/reglages" element={<ReglagesPage />} />
           <Route path="rh/formations" element={<FormationsPage />} />
           <Route path="rh/frais" element={<RecordsPage key="frais" domain="frais" />} />
-          <Route path="rh/documents" element={<RecordsPage key="documents" domain="documents" />} />
+          <Route path="rh/dossier-employe" element={<EmployeeFilePage />} />
           <Route path="rh/relations" element={<RecordsPage key="relations" domain="relations" />} />
           <Route path="rh/mobilite" element={<MobilitePage />} />
           <Route path="rh/mobilite/nouveau" element={<MovementNewPage />} />

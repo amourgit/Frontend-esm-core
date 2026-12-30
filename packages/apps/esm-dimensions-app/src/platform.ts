@@ -15,6 +15,7 @@ export const PLATFORM_MODULES: ReadonlySet<string> = new Set(
     'embed',
     'footer',
     'help-menu',
+    'history-action',
     'home',
     'implementer-tools',
     'language',

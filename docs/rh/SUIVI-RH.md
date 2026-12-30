@@ -9,6 +9,36 @@
 > Gestion RH (Congés, Validations, Mon équipe, Temps, Recrutement,
 > Performance, Frais & documents) → Rapports → Mon espace (salarié).
 
+## Relais de session (28/12/2026)
+
+🔒 Verrou : réforme Employé / Candidat (données de démo, champs, commandes d’esm-rh-app). État de référence : `main` = `72e418c3`.
+
+### Ajouté par d’autres sessions (ne pas refaire)
+- Carte `ResourceCard` dans `ui-kit` et grille de l’annuaire (`083d6fc8`).
+- `ActivityHeatmap` et colonne présence/absences (`f238b674`) ; filtres avancés, profil interactif, liens bilan (`ff8deda9`).
+- Mise en page à trois colonnes sur les régions (`a1a5b7a8`) ; gestion du temps (`TEMPS.md`).
+
+### Reste à faire
+| Priorité | Sujet |
+|---|---|
+| 1 | Recette navigateur (clair, sombre, mobile, lecteur d’écran) : jamais faite |
+| 2 | Backend (`CONTRAT-API.md`) : droits imposés côté serveur, audit, fichiers, pagination réelle |
+| 2 | Droits : les commandes de démonstration ne contrôlent pas les autorisations |
+| 3 | Fiche de poste : versions à date d’effet appliquées à la lecture ; pièces jointes limitées à 300 Ko |
+| 3 | Libellés de statuts paramétrables ; relances sur délais de validation ; notifications |
+| 3 | Filtre de contrat : affiche le code, pas le libellé ; recherche sans type ni statut |
+| 3 | Annuler une nouvelle affectation ne ramène pas un solde transféré |
+| 3 | Pages de `Structure-org.md` sans écran ; étapes 3 à 7 de `PLAN-REFONTE-UX.md` à réévaluer |
+| 3 | Gestion du temps : voir « Pas encore fait » de `TEMPS.md` |
+
+## Vocabulaire Employé / Candidat (demande du propriétaire)
+
+Une personne qui a un contrat est un « Employé », sinon un « Candidat ». Plus de « Personne » ni « Personnel » à l’écran.
+
+- Étape 1 (avant contrat) : faite. Création d’un dossier, recrutement et embauche disent « candidat ».
+- Étape 2 (après contrat) : faite. Règle unique : `personCategory` (domain/hr.ts). L’annuaire et les choix de personnes excluent les candidats ; contrats tous finis = « Ancien employé ». Les URL `rh/personnes` et les identifiants du code ne changent pas.
+- « Personne ne peut… » dans les messages veut dire « nul » : ne pas remplacer.
+
 ## Refonte UX (voir `PLAN-REFONTE-UX.md`)
 
 ✅ Étapes 1 et 2 faites, verrou levé.

@@ -7,12 +7,19 @@ import { Badge, Button, Input, Section, Table, TableBody, TableCell, TableHead, 
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '../../shared/rh-dialog';
 import { NativeSelect, NativeSelectOption } from '@egen/ui-kit/components/ui/native-select';
 import type { Paged } from '../../data/ports';
-import type { Person } from '../../domain/hr';
-import { personDisplayName } from '../../domain/hr';
+import { personCategory, personDisplayName, type Person, type PersonCategory } from '../../domain/hr';
+import { todayDateOnly } from '../../domain/dates';
+import { listAll } from '../../shared/list-all';
 import { useRhAccess, useRhPorts, useRhRole } from '../../shared/rh-data.context';
 import { RhField } from '../../shared/rh-field.component';
 import { RhPage } from '../../shared/rh-page.component';
 import { RhEmpty, RhError, RhForbidden, RhLoading } from '../../shared/rh-page-state';
+
+const CATEGORY_KEY: Record<PersonCategory, string> = {
+  CANDIDATE: 'rhCategoryCandidate',
+  EMPLOYEE: 'rhCategoryEmployee',
+  FORMER: 'rhCategoryFormer',
+};
 
 export default function PersonnesPage() {
   const { t } = useTranslation();
@@ -29,6 +36,10 @@ export default function PersonnesPage() {
   const { data, error: loadError, isLoading } = useSWR<Paged<Person>>(
     allowed ? ['rh/persons', search, role] : null,
     () => ports.repositories.persons.list({ page: 1, pageSize: 50, search: search || undefined }),
+  );
+
+  const { data: contracts } = useSWR(allowed ? ['rh/persons-contracts', role] : null, async () =>
+    (await listAll((page) => ports.repositories.employments.list(page))).items,
   );
 
   const submit = async (event: React.FormEvent) => {
@@ -52,12 +63,12 @@ export default function PersonnesPage() {
     }
   };
 
-  if (!allowed) return <RhPage title={t('rhPersonnesTitle')}><RhForbidden /></RhPage>;
-  if (isLoading) return <RhPage title={t('rhPersonnesTitle')}><RhLoading /></RhPage>;
-  if (loadError) return <RhPage title={t('rhPersonnesTitle')}><RhError error={loadError} /></RhPage>;
+  if (!allowed) return <RhPage title={t('rhPersonnesList')}><RhForbidden /></RhPage>;
+  if (isLoading) return <RhPage title={t('rhPersonnesList')}><RhLoading /></RhPage>;
+  if (loadError) return <RhPage title={t('rhPersonnesList')}><RhError error={loadError} /></RhPage>;
 
   return (
-    <RhPage title={t('rhPersonnesTitle')}>
+    <RhPage title={t('rhPersonnesList')}>
       <Section
         title={t('rhPersonnesList')}
         count={data?.total ?? 0}
@@ -128,6 +139,7 @@ export default function PersonnesPage() {
             <TableHeader>
               <TableRow>
                 <TableHead>{t('rhPersonnesName')}</TableHead>
+                <TableHead>{t('rhCategory')}</TableHead>
                 <TableHead>{t('rhPersonnesMatricule')}</TableHead>
                 <TableHead>{t('rhCommonEmail')}</TableHead>
                 <TableHead>{t('rhCommonStatus')}</TableHead>
@@ -140,6 +152,9 @@ export default function PersonnesPage() {
                     <Link className="font-medium text-primary underline-offset-4 hover:underline" to={`/rh/personnes/${person.id}`}>
                       {personDisplayName(person)}
                     </Link>
+                  </TableCell>
+                  <TableCell>
+                    {contracts ? t(CATEGORY_KEY[personCategory(person.id, contracts, todayDateOnly())]) : '—'}
                   </TableCell>
                   <TableCell>{person.matricule ?? '—'}</TableCell>
                   <TableCell>{person.email ?? '—'}</TableCell>

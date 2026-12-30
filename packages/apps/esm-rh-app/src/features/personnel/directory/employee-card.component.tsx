@@ -102,7 +102,7 @@ export const EmployeeCard: React.FC<EmployeeCardProps> = ({ employee, onSelect, 
           <button
             type="button"
             className={ACTION}
-            title="Ouvrir la page détaillée du collaborateur"
+            title="Ouvrir la page détaillée de l’employé"
             onClick={run(() => navigate(`/rh/personnes/${employee.id}`))}
           >
             <ExternalLink className="h-3.5 w-3.5" />

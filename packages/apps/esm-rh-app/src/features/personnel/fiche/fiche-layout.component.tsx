@@ -110,7 +110,7 @@ export function FicheLayout({
       id="rh.fiche"
       scroll="columns"
       settings={{
-        root: { name: t('rhFicheRegionFiche'), appearance: { padding: '1rem 1.25rem 1.5rem' } },
+        root: { name: t(employee.category === 'CANDIDATE' ? 'rhFicheRegionCandidate' : 'rhFicheRegionFiche'), appearance: { padding: '1rem 1.25rem 1.5rem' } },
         columns: { name: t('rhFicheRegionContent') },
         left: {
           name: t('rhFicheRegionSidebar'),

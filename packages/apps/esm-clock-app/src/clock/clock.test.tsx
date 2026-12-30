@@ -6,7 +6,10 @@ import Clock, { formatClock } from './clock.component';
 
 describe('formatClock', () => {
   it("affiche l'heure sur 12 h (AM/PM) et la date longue en français, avec majuscule", () => {
-    expect(formatClock(new Date(2026, 10, 9, 15, 5))).toEqual({ timeStr: '3:05 PM', dateLongStr: 'Lundi 9 novembre 2026' });
+    expect(formatClock(new Date(2026, 10, 9, 15, 5))).toEqual({
+      timeStr: '3:05 PM',
+      dateLongStr: 'Lundi 9 novembre 2026',
+    });
   });
 
   it('minuit et midi valent 12', () => {
@@ -40,9 +43,19 @@ describe('<Clock />', () => {
 });
 
 describe('routes.json', () => {
-  it("l'horloge est une extension du slot neutre de la TopBar, sans emplacement imposé", () => {
-    expect(routes.extensions).toEqual([
-      expect.objectContaining({ name: 'clock', slot: 'region-slot', meta: { global: true } }),
-    ]);
+  it("l'horloge est une extension globale du slot neutre, placée dans la zone outils du niveau principal", () => {
+    const [extension] = routes.extensions;
+    expect(extension).toEqual(
+      expect.objectContaining({
+        name: 'clock',
+        slot: 'region-slot',
+        component: 'clock',
+      }),
+    );
+    expect(extension?.meta?.global).toBe(true);
+    expect(extension?.meta?.region).toEqual({ parent: 'topbar.main.outils', order: 0 });
+    // La sous-région partagée est déclarée par les apps : même clé → une seule région fusionnée.
+    const regions = (extension?.meta?.regions as { regions?: Record<string, { parent?: string }> })?.regions;
+    expect(regions?.['topbar.main.outils']?.parent).toBe('topbar.main');
   });
 });

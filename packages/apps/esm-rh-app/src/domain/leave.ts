@@ -521,6 +521,6 @@ export function assertCanDecide(request: LeaveRequest, actorEmploymentId: string
     throw conflict('Vous n’êtes pas le valideur désigné de cette demande');
   }
   if (request.employmentId === actorEmploymentId) {
-    throw conflict('Personne ne peut valider sa propre demande');
+    throw conflict('Un employé ne peut pas valider sa propre demande');
   }
 }

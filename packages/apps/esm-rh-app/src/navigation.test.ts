@@ -10,11 +10,11 @@ const leaves = (nodes: Node[]): string[] =>
   nodes.flatMap((node) => [...(node.route ? [node.route] : []), ...leaves(node.children ?? [])]);
 
 describe('navigation RH', () => {
-  // L’arbre du panneau et les entrées de la barre sont déclarés deux fois.
-  it('l’arbre et les entrées de menu mènent aux mêmes pages', () => {
+  // L’arbre peut aller plus loin (sous-pages) ; la barre ne doit jamais mener hors de l’arbre.
+  it('chaque entrée de menu existe dans l’arbre', () => {
     const [rail, ...entries] = routes.extensions;
     const tree = leaves((rail.meta as unknown as { navTree: Node[] }).navTree);
     const menu = entries.map((entry) => (entry.meta as { route: string }).route);
-    expect([...tree].sort()).toEqual([...menu].sort());
+    expect(menu.filter((route) => !tree.includes(route))).toEqual([]);
   });
 });
