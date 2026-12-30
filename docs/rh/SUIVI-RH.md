@@ -11,6 +11,8 @@
 
 ## Relais de session (28/12/2026)
 
+🔒 Verrou : format de matricule (Réglages) et modification d’un dossier (esm-rh-app).
+
 Aucun verrou posé. Réforme Employé / Candidat terminée (dernier état de référence : voir `git log`).
 
 ### Ajouté par d’autres sessions (ne pas refaire)
