@@ -1,5 +1,6 @@
 import type { DemoRhData } from './seed';
 import { createSeedData } from './seed';
+import { upgradeDemoState } from './upgrade';
 
 // La clé est versionnée : quand le schéma ou la graine évolue, l'état
 // persisté par une version antérieure est ignoré (sinon les anciennes données
@@ -83,7 +84,7 @@ export class DemoRhStore {
         Array.isArray(parsed.positionEmployments) &&
         Array.isArray(parsed.auditEvents)
       ) {
-        return parsed as DemoRhData;
+        return upgradeDemoState(parsed as DemoRhData);
       }
     } catch {
       // Les données locales corrompues sont ignorées : on repart sur la graine.

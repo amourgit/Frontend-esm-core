@@ -467,13 +467,11 @@ export interface CreatePersonInput {
   firstName: string;
   lastName: string;
   fullName?: string;
-  matricule?: string;
   email?: string;
   phone?: string;
   gender?: PersonGender;
   status?: PersonStatus;
   birthDate?: DateOnly;
-  hireDate?: DateOnly;
 }
 
 export interface UpdatePersonInput {
@@ -762,6 +760,7 @@ export interface HireApplicationInput {
   contractType: Employment['contractType'];
   startDate: DateOnly;
   weeklyHours?: number;
+  gender?: PersonGender;
 }
 
 export interface CreateAttendanceRequestInput {

@@ -1,9 +1,8 @@
-import { StatusName } from '../../shared/status-name';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import useSWR, { useSWRConfig } from 'swr';
 import { Link } from 'react-router-dom';
-import { Badge, Button, Input, Section, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@egen/ui-kit';
+import { Button, Input, Section, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@egen/ui-kit';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '../../shared/rh-dialog';
 import { NativeSelect, NativeSelectOption } from '@egen/ui-kit/components/ui/native-select';
 import type { Paged } from '../../data/ports';
@@ -28,7 +27,7 @@ export default function PersonnesPage() {
   const role = useRhRole();
   const { mutate } = useSWRConfig();
   const [search, setSearch] = useState('');
-  const [form, setForm] = useState({ firstName: '', lastName: '', matricule: '', email: '', phone: '', hireDate: '', gender: '' as Person['gender'] | '' });
+  const [form, setForm] = useState({ firstName: '', lastName: '', email: '', phone: '', gender: '' as Person['gender'] | '' });
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const allowed = access.can('view', 'persons');
@@ -49,13 +48,11 @@ export default function PersonnesPage() {
       await ports.commands.createPerson({
         firstName: form.firstName,
         lastName: form.lastName,
-        matricule: form.matricule || undefined,
         email: form.email || undefined,
         phone: form.phone || undefined,
-        hireDate: form.hireDate || undefined,
         gender: form.gender || undefined,
       });
-      setForm({ firstName: '', lastName: '', matricule: '', email: '', phone: '', hireDate: '', gender: '' });
+      setForm({ firstName: '', lastName: '', email: '', phone: '', gender: '' });
       setOpen(false);
       void mutate((key) => Array.isArray(key) && key[0] === 'rh/persons');
     } catch (err) {
@@ -93,9 +90,6 @@ export default function PersonnesPage() {
                     </RhField>
                   </div>
                   <div className="grid grid-cols-2 gap-4">
-                    <RhField label={t('rhPersonnesMatricule')} htmlFor="person-matricule">
-                      <Input id="person-matricule" value={form.matricule} onChange={(e) => setForm({ ...form, matricule: e.target.value })} />
-                    </RhField>
                     <RhField label={t('rhCommonEmail')} htmlFor="person-email">
                       <Input id="person-email" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
                     </RhField>
@@ -104,15 +98,12 @@ export default function PersonnesPage() {
                     <RhField label={t('rhPersonnesPhone')} htmlFor="person-phone">
                       <Input id="person-phone" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
                     </RhField>
-                    <RhField label={t('rhCommonHireDate')} htmlFor="person-hire">
-                      <Input id="person-hire" type="date" value={form.hireDate} onChange={(e) => setForm({ ...form, hireDate: e.target.value })} />
-                    </RhField>
                   </div>
                   <RhField label={t('rhPersonnesGender')} htmlFor="person-gender">
                     <NativeSelect id="person-gender" value={form.gender} onChange={(e) => setForm({ ...form, gender: e.target.value as Person['gender'] | '' })} wrapperClassName="w-full">
                       <NativeSelectOption value="">{t('rhCommonChoose')}</NativeSelectOption>
-                      <NativeSelectOption value="MALE">{t('rhGender_MALE')}</NativeSelectOption>
-                      <NativeSelectOption value="FEMALE">{t('rhGender_FEMALE')}</NativeSelectOption>
+                      <NativeSelectOption value="M">{t('rhGender_M')}</NativeSelectOption>
+                      <NativeSelectOption value="F">{t('rhGender_F')}</NativeSelectOption>
                       <NativeSelectOption value="OTHER">{t('rhGender_OTHER')}</NativeSelectOption>
                     </NativeSelect>
                   </RhField>
@@ -142,7 +133,6 @@ export default function PersonnesPage() {
                 <TableHead>{t('rhCategory')}</TableHead>
                 <TableHead>{t('rhPersonnesMatricule')}</TableHead>
                 <TableHead>{t('rhCommonEmail')}</TableHead>
-                <TableHead>{t('rhCommonStatus')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -158,7 +148,6 @@ export default function PersonnesPage() {
                   </TableCell>
                   <TableCell>{person.matricule ?? '—'}</TableCell>
                   <TableCell>{person.email ?? '—'}</TableCell>
-                  <TableCell><Badge variant={person.status === 'ACTIVE' ? 'secondary' : 'outline'}><StatusName code={person.status} /></Badge></TableCell>
                 </TableRow>
               ))}
             </TableBody>

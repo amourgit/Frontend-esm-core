@@ -1,3 +1,4 @@
+import { markAsEmployee, syncDeparture } from '../../domain/person-lifecycle';
 import {
   acceptsAssignment,
   applyScheduled,
@@ -58,6 +59,7 @@ import {
   type PositionEmployment,
   personDisplayName,
   isAssignmentInEffectAt,
+  personCategory,
 } from '../../domain/hr';
 import {
   assertCanDecide,
@@ -299,6 +301,13 @@ function assertLegalEmployerDimension(
   }
 }
 
+/** Réservé aux employés (et anciens employés) : un candidat n'a pas encore de contrat. */
+function assertHasContract(employments: Employment[], personId: string): void {
+  if (!employments.some((item) => item.personId === personId)) {
+    throw validation('Action réservée aux employés : ce dossier est celui d’un candidat');
+  }
+}
+
 export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): RhCommands {
   const snapshot = parseDimensionSnapshot(rawSnapshot);
   assertValidDimensionSnapshot(snapshot);
@@ -483,19 +492,16 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       assertRequired(input.firstName, 'firstName');
       assertRequired(input.lastName, 'lastName');
       assertOptionalDate(input.birthDate, 'birthDate');
-      assertOptionalDate(input.hireDate, 'hireDate');
       const data = state();
       const person: Person = {
         id: nextId('person'),
         firstName: input.firstName.trim(),
         lastName: input.lastName.trim(),
         fullName: input.fullName?.trim() || undefined,
-        matricule: input.matricule?.trim() || undefined,
         email: input.email?.trim() || undefined,
         phone: input.phone?.trim() || undefined,
         status: input.status ?? 'ACTIVE',
         birthDate: input.birthDate ?? undefined,
-        hireDate: input.hireDate ?? undefined,
         gender: input.gender,
       };
       data.persons.push(person);
@@ -557,6 +563,11 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         weeklyHours: input.weeklyHours,
         positionTitle: input.positionTitle,
       };
+      markAsEmployee(
+        data.persons,
+        data.persons.find((item) => item.id === input.personId)!,
+        input.startDate,
+      );
       data.employments.push(employment);
       accrueStatutoryLeave(data, employment);
       applyAutomatic('ONBOARDING', employment.id, employment.startDate);
@@ -591,6 +602,13 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         employment.endDate = input.endDate;
         employment.departureReason = input.reason;
         employment.noticeEndDate = input.noticeEndDate ?? null;
+        const leaving = data.persons.find((item) => item.id === employment.personId);
+        if (leaving) {
+          const after = data.employments.map((item) =>
+            item.id === employment.id ? { ...item, status } : item,
+          );
+          syncDeparture(leaving, after, todayDateOnly());
+        }
 
         // Workflow §2 : la fin de contrat déclenche le parcours de sortie.
         const hasOffboarding = data.journeyTasks.some(
@@ -1409,6 +1427,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
     async enrollTraining(input: Omit<TrainingEnrollment, 'id' | 'status'>): Promise<TrainingEnrollment> {
       assertDateOnly(input.date, 'date');
       const data = state();
+      assertHasContract(data.employments, input.personId);
       if (!data.trainingCourses?.some((item) => item.id === input.courseId))
         throw notFound('Formation', input.courseId);
       if (!data.persons.some((item) => item.id === input.personId)) throw notFound('Employé ou candidat', input.personId);
@@ -2044,7 +2063,15 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       assertDateOnly(input.startDate, 'startDate');
       assertLegalEmployerDimension(snapshot, input.legalEmployerDimensionId, input.startDate);
 
-      let person = application.personId ? data.persons.find((item) => item.id === application.personId) : undefined;
+      const email = application.email?.trim().toLowerCase();
+      let person = application.personId
+        ? data.persons.find((item) => item.id === application.personId)
+        : data.persons.find(
+            (item) =>
+              !!email &&
+              item.email?.toLowerCase() === email &&
+              personCategory(item.id, data.employments, todayDateOnly()) !== 'EMPLOYEE',
+          );
       if (!person) {
         person = {
           id: nextId('person'),
@@ -2053,10 +2080,11 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
           email: application.email,
           phone: application.phone,
           status: 'ACTIVE',
-          hireDate: input.startDate,
         };
         data.persons.push(person);
       }
+      person.gender = input.gender ?? person.gender;
+      markAsEmployee(data.persons, person, input.startDate);
       const openingPosition = data.positions.find((item) => item.id === opening.positionId);
       const employment: Employment = {
         id: nextId('employment'),
@@ -2354,6 +2382,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       assertRequired(input.name, 'name');
       assertSkillLevel(input.level);
       const data = state();
+      assertHasContract(data.employments, input.personId);
       assertPersonExists(data.persons, input.personId);
       const skill: Skill = {
         id: nextId('skill'),
@@ -2372,6 +2401,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       assertRequired(input.name, 'name');
       assertCertificationDates(input.issuedAt, input.expiresAt);
       const data = state();
+      assertHasContract(data.employments, input.personId);
       assertPersonExists(data.persons, input.personId);
       const certification: Certification = {
         id: nextId('certification'),
@@ -2520,6 +2550,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       assertRequired(input.personId, 'personId');
       assertRequired(input.subject, 'subject');
       const data = state();
+      assertHasContract(data.employments, input.personId);
       assertPersonExists(data.persons, input.personId);
       const relationCase: RelationCase = {
         id: nextId('relation-case'),

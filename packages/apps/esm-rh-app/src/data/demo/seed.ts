@@ -1,3 +1,4 @@
+import { todayDateOnly } from '../../domain/dates';
 import { withHistory } from './history';
 import type { PosteProfile } from '../../domain/poste/profile';
 import type { TrainingCourse, TrainingEnrollment } from '../../domain/training';
@@ -1805,7 +1806,7 @@ export function createSeedData(): DemoRhData {
     matricule: `RH-${String(index + 3).padStart(4, '0')}`,
     email: `${emailSlug(hire.firstName)}.${emailSlug(hire.lastName)}@example.invalid`,
     phone: `+000 000 000 ${String(index + 3).padStart(3, '0')}`,
-    status: 'ACTIVE',
+    status: hire.endDate && hire.endDate < todayDateOnly() ? 'LEFT' : 'ACTIVE',
     birthDate: `${1978 + ((index * 5) % 22)}-${String((index % 12) + 1).padStart(2, '0')}-${String((index % 27) + 1).padStart(2, '0')}`,
     hireDate: hire.hireDate,
   }));
