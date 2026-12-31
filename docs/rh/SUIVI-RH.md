@@ -11,6 +11,8 @@
 
 ## Recrutement modulaire (30/12/2026)
 
+🔒 **Verrou** : lot R2c, tronc commun — `esm-rh-app` : `domain/recrutement/`, page `rh/recrutement/suivi`.
+
 ✅ Lot R2b (voies) fait, verrou levé.
 - Depuis un besoin approuvé : appel interne (créé en brouillon, publié dans Mobilité) et/ou offre externe, selon la stratégie ; « interne puis externe » attend l’appel clos et les candidatures décidées.
 - Les deux voies partagent les places du besoin (sélection interne et embauche contrôlées).
