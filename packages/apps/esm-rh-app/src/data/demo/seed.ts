@@ -1,3 +1,4 @@
+import type { EvaluationGrid, OfferGrid, Scorecard } from '../../domain/recrutement/evaluation';
 import type { ProcessDefinition } from '../../domain/process/definition';
 import type { RecruitmentNeed } from '../../domain/recrutement/needs';
 import { todayDateOnly } from '../../domain/dates';
@@ -69,6 +70,9 @@ export interface DemoRhData {
   recruitmentNeeds?: RecruitmentNeed[];
   /** Processus publiés ; à défaut, ceux de départ. */
   processDefinitions?: ProcessDefinition[];
+  evaluationGrids?: EvaluationGrid[];
+  offerGrids?: OfferGrid[];
+  scorecards?: Scorecard[];
   approvalCircuits?: ApprovalCircuit[];
   holidays: Holiday[];
   time: TimeData;

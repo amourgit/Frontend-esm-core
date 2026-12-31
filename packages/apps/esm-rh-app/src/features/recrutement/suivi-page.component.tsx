@@ -5,6 +5,7 @@ import useSWR from 'swr';
 import { Badge, Button, Section } from '@egen/ui-kit';
 import { NativeSelect, NativeSelectOption } from '@egen/ui-kit/components/ui/native-select';
 import { todayDateOnly } from '../../domain/dates';
+import { EvaluationSection } from './evaluation-section.component';
 import type { Channel } from '../../domain/recrutement/channels';
 import {
   recruitmentApplications,
@@ -30,11 +31,12 @@ export default function SuiviPage() {
   const [stage, setStage] = useState<SystemStage | ''>('');
   const allowed = access.can('view', 'recrutement');
   const { data, error } = useSWR(allowed ? ['rh/recrutement/suivi', role] : null, async () => {
-    const [openings, applications, postingViews, movements] = await Promise.all([
+    const [openings, applications, postingViews, movements, employments] = await Promise.all([
       listAll((page) => ports.repositories.openings.list(page)),
       listAll((page) => ports.repositories.applications.list(page)),
       ports.repositories.mobility.postings(),
       ports.repositories.mobility.list(),
+      listAll((page) => ports.repositories.employments.list(page)),
     ]);
     const sources = {
       openings: openings.items,
@@ -44,7 +46,11 @@ export default function SuiviPage() {
       movements,
       today: todayDateOnly(),
     };
-    return { offers: recruitmentOffers(sources), applications: recruitmentApplications(sources) };
+    return {
+      offers: recruitmentOffers(sources),
+      applications: recruitmentApplications(sources),
+      evaluatorIds: employments.items.filter((e) => e.status === 'ACTIVE').map((e) => e.id),
+    };
   });
   const title = t('rhTracking');
 
@@ -110,6 +116,16 @@ export default function SuiviPage() {
           ))}
         </div>
       </Section>
+
+      {offerKey && access.can('update', 'recrutement') ? (
+        <EvaluationSection
+          key={offerKey}
+          offerKey={offerKey}
+          applications={data.applications}
+          evaluatorIds={data.evaluatorIds}
+          nameOf={(a) => a.name ?? employmentLabel(a.employmentId!)}
+        />
+      ) : null}
 
       <Section title={t('rhRecrutementApplications')} count={shown.length}>
         {!shown.length ? <RhEmpty title={t('rhCommonEmpty')} /> : null}

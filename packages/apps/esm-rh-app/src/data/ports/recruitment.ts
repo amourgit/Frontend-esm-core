@@ -2,6 +2,7 @@ import type { DateOnly } from '../../domain/dates';
 import type { ContractType } from '../../domain/hr';
 import type { ProcessDefinition } from '../../domain/process/definition';
 import type { ChannelStrategy, RecruitmentNeed } from '../../domain/recrutement/needs';
+import type { Scorecard, EvaluationGrid, OfferGrid } from '../../domain/recrutement/evaluation';
 
 export interface CreateRecruitmentNeedInput {
   positionId: string;
@@ -23,7 +24,28 @@ export interface RecordNeedActivityInput {
   reason?: string;
 }
 
+export interface SubmitEvaluationInput {
+  /** Clé du tronc commun : `INTERNAL:…` ou `EXTERNAL:…`. */
+  applicationKey: string;
+  evaluatorId: string;
+  scores: Record<string, number>;
+  comment?: string;
+}
+
+export interface EvaluationBoard {
+  grids: EvaluationGrid[];
+  offerGrids: OfferGrid[];
+  scorecards: Scorecard[];
+}
+
 export interface RecruitmentCommands {
+  /** Les offres où l'acteur concourt n'y figurent pas. */
+  getEvaluationBoard(): Promise<EvaluationBoard>;
+  saveEvaluationGrid(input: Omit<EvaluationGrid, 'id'> & { id?: string }): Promise<EvaluationGrid>;
+  /** Choisit la grille d'une offre, tant qu'aucune note n'est saisie. */
+  setOfferGrid(input: { offerKey: string; gridId: string }): Promise<OfferGrid>;
+  /** Une nouvelle saisie du même évaluateur remplace la précédente. */
+  submitEvaluation(input: SubmitEvaluationInput): Promise<Scorecard>;
   listRecruitmentNeeds(): Promise<RecruitmentNeed[]>;
   createRecruitmentNeed(input: CreateRecruitmentNeedInput): Promise<RecruitmentNeed>;
   recordNeedActivity(input: RecordNeedActivityInput): Promise<RecruitmentNeed>;

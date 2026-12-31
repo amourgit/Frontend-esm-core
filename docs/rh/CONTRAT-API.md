@@ -143,3 +143,7 @@ Implémenté en démonstration seulement ; le serveur doit refaire tous les cont
 ### Voies d’un besoin (lot R2b)
 
 `createPosting` et `createOpening` acceptent `needId`. Le serveur refuse : une voie exclue par la stratégie, une seconde voie de même nature en cours, plus de places que le besoin, et en « interne puis externe » une offre avant la clôture de l’appel et la décision sur ses candidatures. `selectCandidacy` et `hireApplication` refusent quand les places du besoin sont pourvues.
+
+### Évaluation (lot R3a)
+
+`getEvaluationBoard`, `saveEvaluationGrid`, `setOfferGrid`, `submitEvaluation`, sur la clé commune (`INTERNAL:…` / `EXTERNAL:…`). Le serveur refuse : une note hors 0–20 ou manquante, un évaluateur sans relation active ou candidat à l’offre, une candidature close ou en fonction, un changement de grille après la première note ; il masque à un candidat les notes de l’offre où il concourt.

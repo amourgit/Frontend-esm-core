@@ -11,7 +11,11 @@
 
 ## Recrutement modulaire (30/12/2026)
 
-🔒 **Verrou** : lot R3a, évaluation — `esm-rh-app` : `domain/recrutement/`, commandes de recrutement, page Suivi.
+✅ Lot R3a (évaluation) fait, verrou levé.
+- Suivi : choisir une offre affiche grille pondérée, saisie par évaluateur et classement, pour les deux voies.
+- La grille d’une offre est copiée et figée à la première note ; ni candidat à l’offre, ni candidature close.
+- Saisie par le gestionnaire au nom de l’évaluateur ; pas encore de commission désignée. La note /20 des appels internes (mobilité) reste distincte.
+- Suite : R3b, commission, décision, liste d’attente et procès-verbal ; puis R3c, proposition.
 
 ✅ Lot R2c (tronc commun) fait, verrou levé.
 - `domain/recrutement/trunk.ts` : offres et candidatures des deux voies avec des statuts communs ; écran `rh/recrutement/suivi` (lecture, filtres, renvoi vers l’écran de la voie).

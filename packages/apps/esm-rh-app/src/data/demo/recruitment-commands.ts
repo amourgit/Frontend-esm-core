@@ -15,7 +15,17 @@ import {
   type RecruitmentNeed,
 } from '../../domain/recrutement/needs';
 import { remainingSeats } from '../../domain/recrutement/channels';
-import { channelContext } from './recruitment-channels';
+import { channelContext, trunkSources } from './recruitment-channels';
+import {
+  assertCanEvaluate,
+  assertScores,
+  assertValidGrid,
+  DEFAULT_GRID,
+  type Scorecard,
+  type EvaluationGrid,
+  type OfferGrid,
+} from '../../domain/recrutement/evaluation';
+import { recruitmentApplications, recruitmentOffers } from '../../domain/recrutement/trunk';
 import type { DemoRhStore } from './store';
 
 interface Deps {
@@ -42,7 +52,83 @@ export function createRecruitmentCommands({ store, snapshot, access, nextId, aud
   };
   const definitions = (): ProcessDefinition[] => data().processDefinitions ?? [DEFAULT_NEED_PROCESS];
 
+  const grids = (): EvaluationGrid[] => data().evaluationGrids ?? [DEFAULT_GRID];
+  const offerGrid = (offerKey: string) => data().offerGrids?.find((item) => item.offerKey === offerKey);
+  const competes = (offerKey: string) => {
+    const me = access?.subject().employmentId;
+    return recruitmentApplications(trunkSources(data())).some((a) => a.offerKey === offerKey && a.employmentId === me);
+  };
+
   return {
+    async getEvaluationBoard() {
+      allow('update');
+      return structuredClone({
+        grids: grids(),
+        offerGrids: (data().offerGrids ?? []).filter((item) => !competes(item.offerKey)),
+        scorecards: (data().scorecards ?? []).filter((item) => !competes(item.offerKey)),
+      });
+    },
+
+    async saveEvaluationGrid(input) {
+      allow('update');
+      assertValidGrid(input);
+      const grid: EvaluationGrid = { ...structuredClone(input), id: input.id ?? nextId('grid') };
+      data().evaluationGrids = [...grids().filter((item) => item.id !== grid.id), grid];
+      audit('evaluation-grid.save', 'evaluation-grid', grid.id, `Grille ${grid.name}`);
+      save();
+      return structuredClone(grid);
+    },
+
+    async setOfferGrid({ offerKey, gridId }) {
+      allow('update');
+      if (!recruitmentOffers(trunkSources(data())).some((o) => o.key === offerKey)) throw notFound('Offre', offerKey);
+      const grid = grids().find((item) => item.id === gridId);
+      if (!grid) throw notFound('Grille', gridId);
+      if (data().scorecards?.some((item) => item.offerKey === offerKey)) {
+        throw conflict('Des notes existent déjà : la grille de cette offre est figée');
+      }
+      const chosen: OfferGrid = { offerKey, grid: structuredClone(grid) };
+      data().offerGrids = [...(data().offerGrids ?? []).filter((item) => item.offerKey !== offerKey), chosen];
+      save();
+      return structuredClone(chosen);
+    },
+
+    async submitEvaluation(input) {
+      allow('update');
+      const applications = recruitmentApplications(trunkSources(data()));
+      const application = applications.find((a) => a.key === input.applicationKey);
+      if (!application) throw notFound('Candidature', input.applicationKey);
+      if (!data().employments.some((e) => e.id === input.evaluatorId && e.status === 'ACTIVE')) {
+        throw validation('L’évaluateur doit avoir une relation de travail active');
+      }
+      // Celui qui saisit ne doit pas concourir non plus.
+      if (competes(application.offerKey)) throw conflict('Un candidat à l’offre ne peut pas l’évaluer');
+      assertCanEvaluate(application, input.evaluatorId, applications);
+      // La première note fige la grille par défaut si aucune n'a été choisie.
+      const chosen = offerGrid(application.offerKey) ?? {
+        offerKey: application.offerKey,
+        grid: structuredClone(grids()[0]),
+      };
+      assertScores(chosen.grid, input.scores);
+      const previous = data().scorecards?.find(
+        (e) => e.applicationKey === application.key && e.evaluatorId === input.evaluatorId,
+      );
+      const evaluation: Scorecard = {
+        id: previous?.id ?? nextId('evaluation'),
+        applicationKey: application.key,
+        offerKey: application.offerKey,
+        evaluatorId: input.evaluatorId,
+        scores: Object.fromEntries(chosen.grid.criteria.map((c) => [c.id, input.scores[c.id]])),
+        comment: input.comment?.trim() || undefined,
+        submittedOn: todayDateOnly(),
+      };
+      if (!offerGrid(application.offerKey)) data().offerGrids = [...(data().offerGrids ?? []), chosen];
+      data().scorecards = [...(data().scorecards ?? []).filter((e) => e.id !== evaluation.id), evaluation];
+      audit('evaluation.submit', 'evaluation', evaluation.id, `Évaluation de ${application.key}`);
+      save();
+      return structuredClone(evaluation);
+    },
+
     async listRecruitmentNeeds() {
       return structuredClone(data().recruitmentNeeds ?? []);
     },
