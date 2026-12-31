@@ -11,6 +11,8 @@
 
 ## Recrutement modulaire (30/12/2026)
 
+🔒 **Verrou** : lot R3a, évaluation — `esm-rh-app` : `domain/recrutement/`, commandes de recrutement, page Suivi.
+
 ✅ Lot R2c (tronc commun) fait, verrou levé.
 - `domain/recrutement/trunk.ts` : offres et candidatures des deux voies avec des statuts communs ; écran `rh/recrutement/suivi` (lecture, filtres, renvoi vers l’écran de la voie).
 - Décision : pas de fusion physique des données. Le tronc est une projection ; R3 rattachera évaluations et décisions à la clé commune (`INTERNAL:…` / `EXTERNAL:…`).
