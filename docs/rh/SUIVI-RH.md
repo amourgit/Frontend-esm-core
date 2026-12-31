@@ -11,6 +11,8 @@
 
 ## Recrutement modulaire (30/12/2026)
 
+🔒 **Verrou** : lot R2b, voies — `esm-rh-app` : `domain/recrutement/`, appels, offres, embauche, page Besoins.
+
 ✅ Lot R2a (Besoins) fait, verrou levé.
 - `rh/recrutement/besoins` : demande, circuit (instruction RH → budget, réponse des finances saisie avec justificatif → décision), puis offre liée au besoin.
 - Circuit par Dimension par le port (`saveProcessDefinition`) ; aucun écran de paramétrage (R5).
