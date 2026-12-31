@@ -75,8 +75,8 @@ Besoin ─┬─ Voie interne (appel)         ─┐
 ```
 
 - Le besoin choisit la stratégie : interne seul, externe seul, parallèle, interne puis externe après un délai.
-- `Posting` (mobilité) et `JobOpening` deviennent une **Offre** unique avec une voie ; les deux candidatures deviennent une **Candidature** dont le sujet est un candidat ou un employé.
-- La mobilité garde les mouvements, actes et réorganisations. Les appels passent au recrutement (`rh/mobilite/appels` redirige).
+- Côté RH, `Posting` et `JobOpening` sont lus comme une **Offre** unique, et les deux candidatures comme une **Candidature** (projection `trunk.ts`, lot R2c). Les données restent chez leur module ; une fusion en base relève du futur serveur.
+- La mobilité garde les mouvements, actes, réorganisations et l’écran des appels ; le suivi commun est dans le recrutement.
 - Changement d'employeur légal : voie d'embauche, pas mouvement (déjà hors périmètre de la mobilité).
 - Candidat interne : information du responsable actuel réglable (à la candidature, à la présélection, à la décision) ; personne n'évalue un appel où il concourt.
 

@@ -22,6 +22,7 @@ const PAGES: Array<[string, string, () => Promise<{ default: React.ComponentType
   ],
   ['rh/recrutement', 'rh/recrutement', () => import('./features/recrutement/recrutement-page.component')],
   ['rh/recrutement/besoins', 'rh/recrutement/besoins', () => import('./features/recrutement/besoins-page.component')],
+  ['rh/recrutement/suivi', 'rh/recrutement/suivi', () => import('./features/recrutement/suivi-page.component')],
   ['rh/temps', 'rh/temps', () => import('./features/temps/temps-page.component')],
   [
     'rh/evenements-presence',

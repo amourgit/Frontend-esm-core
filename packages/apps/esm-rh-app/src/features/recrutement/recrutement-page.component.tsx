@@ -194,9 +194,14 @@ export default function RecrutementPage() {
     <RhPage
       title={t('rhRecrutementTitle')}
       actions={
-        <Button asChild variant="outline">
-          <Link to="/rh/recrutement/besoins">{t('rhNeeds')}</Link>
-        </Button>
+        <>
+          <Button asChild variant="outline">
+            <Link to="/rh/recrutement/besoins">{t('rhNeeds')}</Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link to="/rh/recrutement/suivi">{t('rhTracking')}</Link>
+          </Button>
+        </>
       }
     >
       <Section title={t('rhRecrutementOpenings')} count={data.openings.length}>

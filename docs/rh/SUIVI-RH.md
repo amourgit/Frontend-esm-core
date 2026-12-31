@@ -11,7 +11,10 @@
 
 ## Recrutement modulaire (30/12/2026)
 
-🔒 **Verrou** : lot R2c, tronc commun — `esm-rh-app` : `domain/recrutement/`, page `rh/recrutement/suivi`.
+✅ Lot R2c (tronc commun) fait, verrou levé.
+- `domain/recrutement/trunk.ts` : offres et candidatures des deux voies avec des statuts communs ; écran `rh/recrutement/suivi` (lecture, filtres, renvoi vers l’écran de la voie).
+- Décision : pas de fusion physique des données. Le tronc est une projection ; R3 rattachera évaluations et décisions à la clé commune (`INTERNAL:…` / `EXTERNAL:…`).
+- Suite : R3, grilles d’évaluation, entretiens, commission et décision sur cette clé.
 
 ✅ Lot R2b (voies) fait, verrou levé.
 - Depuis un besoin approuvé : appel interne (créé en brouillon, publié dans Mobilité) et/ou offre externe, selon la stratégie ; « interne puis externe » attend l’appel clos et les candidatures décidées.
