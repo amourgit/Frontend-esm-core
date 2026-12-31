@@ -17,7 +17,7 @@ const create = (ports: Ports, extra = {}) =>
     headcount: 1,
     contractType: 'CDI',
     justification: 'Départ à remplacer',
-    strategy: 'INTERNAL_THEN_EXTERNAL',
+    strategy: 'PARALLEL',
     requestedBy: DEMO_EMPLOYMENT_ALI,
     ...extra,
   });

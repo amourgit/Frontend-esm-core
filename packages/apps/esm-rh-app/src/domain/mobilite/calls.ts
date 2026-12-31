@@ -18,6 +18,8 @@ export interface Posting {
   seats: number;
   minSeniorityMonths?: number;
   status: PostingStatus;
+  /** Besoin de recrutement dont découle l'appel, s'il y en a un. */
+  needId?: string;
 }
 
 export interface Candidacy {

@@ -139,3 +139,7 @@ Implémenté en démonstration seulement ; le serveur doit refaire tous les cont
 | `cancelRecruitmentNeed` | annule | refusé si une offre en découle |
 | `saveProcessDefinition` | nouvelle version d’un circuit | `validate` |
 | `createOpening` avec `needId` | offre issue du besoin | besoin approuvé, même poste, une offre à la fois |
+
+### Voies d’un besoin (lot R2b)
+
+`createPosting` et `createOpening` acceptent `needId`. Le serveur refuse : une voie exclue par la stratégie, une seconde voie de même nature en cours, plus de places que le besoin, et en « interne puis externe » une offre avant la clôture de l’appel et la décision sur ses candidatures. `selectCandidacy` et `hireApplication` refusent quand les places du besoin sont pourvues.

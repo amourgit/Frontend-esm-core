@@ -5,6 +5,7 @@ import useSWR from 'swr';
 import { Badge, Button, Input, Section } from '@egen/ui-kit';
 import { NativeSelect, NativeSelectOption } from '@egen/ui-kit/components/ui/native-select';
 import { todayDateOnly } from '../../domain/dates';
+import { channelBlocker, remainingSeats, type ChannelContext } from '../../domain/recrutement/channels';
 import { definitionOf, isReady, type ActivityState } from '../../domain/process/instance';
 import {
   CHANNEL_STRATEGIES,
@@ -47,13 +48,35 @@ export default function BesoinsPage() {
     error: loadError,
     mutate,
   } = useSWR(allowed ? ['rh/recrutement/besoins', role] : null, async () => {
-    const [needs, positions, employments, openings] = await Promise.all([
-      ports.commands.listRecruitmentNeeds(),
-      listAll((page) => ports.repositories.positions.list(page)),
-      listAll((page) => ports.repositories.employments.list(page)),
-      listAll((page) => ports.repositories.openings.list(page)),
-    ]);
-    return { needs, positions: positions.items, employments: employments.items, openings: openings.items };
+    const [needs, positions, employments, openings, applications, postingViews, movements, mobility] =
+      await Promise.all([
+        ports.commands.listRecruitmentNeeds(),
+        listAll((page) => ports.repositories.positions.list(page)),
+        listAll((page) => ports.repositories.employments.list(page)),
+        listAll((page) => ports.repositories.openings.list(page)),
+        listAll((page) => ports.repositories.applications.list(page)),
+        ports.repositories.mobility.postings(),
+        ports.repositories.mobility.list(),
+        ports.repositories.mobility.config(),
+      ]);
+    return {
+      needs,
+      positions: positions.items,
+      employments: employments.items,
+      openings: openings.items,
+      applications: applications.items,
+      postings: postingViews.map((view) => view.posting),
+      candidacies: postingViews.flatMap((view) => view.candidacies),
+      droppedMovementIds: movements.filter((m) => m.status === 'REJECTED' || m.status === 'CANCELLED').map((m) => m.id),
+      // Types de mouvement qu'un appel interne peut proposer.
+      callTypes: mobility.types.filter(
+        (type) =>
+          type.active &&
+          type.effect !== 'NONE' &&
+          !type.confidential &&
+          (!type.origins.length || type.origins.includes('APPLICATION')),
+      ),
+    };
   });
   const title = t('rhNeeds');
 
@@ -67,6 +90,117 @@ export default function BesoinsPage() {
   const set = (patch: Partial<typeof emptyForm>) => setForm({ ...form, ...patch });
   const note = (key: string) => notes[key]?.trim() ?? '';
   const position = (id: string) => data.positions.find((item) => item.id === id);
+  const context: ChannelContext = { ...data, today: todayDateOnly() };
+
+  /** Les deux voies d'un besoin approuvé : ce qui est lancé, et ce qui peut l'être. */
+  const channels = (need: RecruitmentNeed) => {
+    const postings = data.postings.filter((p) => p.needId === need.id && p.status !== 'CANCELLED');
+    const openings = data.openings.filter((o) => o.needId === need.id && o.status !== 'CANCELLED');
+    const approved = needStatus(need) === 'APPROVED';
+    const internal = channelBlocker(need, 'INTERNAL', context);
+    const external = channelBlocker(need, 'EXTERNAL', context);
+    const code = `${need.id}/code`;
+    const closesOn = `${need.id}/closesOn`;
+    const typeCode = `${need.id}/typeCode`;
+    const field = (key: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
+      setNotes({ ...notes, [key]: e.target.value });
+    return (
+      <div className="space-y-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {postings.map((p) => (
+            <Badge key={p.id} variant="outline">
+              <Link to="/rh/mobilite/appels">
+                {p.reference} · {t(`rhMobPosting_${p.status}`)}
+              </Link>
+            </Badge>
+          ))}
+          {openings.map((o) => (
+            <Badge key={o.id} variant="outline">
+              <Link to="/rh/recrutement">{o.code}</Link>
+            </Badge>
+          ))}
+          {approved ? (
+            <span className="text-sm text-muted-foreground">
+              {t('rhNeedRemaining', { count: remainingSeats(need, context) })}
+            </span>
+          ) : null}
+        </div>
+        {approved && !internal && access.can('update', 'mobilite') ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <NativeSelect aria-label={t('rhNeedCallType')} value={notes[typeCode] ?? ''} onChange={field(typeCode)}>
+              <NativeSelectOption value="">{t('rhNeedCallType')}</NativeSelectOption>
+              {data.callTypes.map((type) => (
+                <NativeSelectOption key={type.code} value={type.code}>
+                  {type.label}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+            <Input
+              type="date"
+              aria-label={t('rhNeedCallClosesOn')}
+              title={t('rhNeedCallClosesOn')}
+              className="w-44"
+              min={todayDateOnly()}
+              value={notes[closesOn] ?? ''}
+              onChange={field(closesOn)}
+            />
+            <Button
+              type="button"
+              size="sm"
+              disabled={!note(typeCode) || !note(closesOn)}
+              onClick={() =>
+                void run(
+                  () =>
+                    ports.commands.createPosting({
+                      needId: need.id,
+                      title: position(need.positionId)?.title ?? need.reference,
+                      positionId: need.positionId,
+                      typeCode: note(typeCode),
+                      opensOn: todayDateOnly(),
+                      closesOn: note(closesOn),
+                      seats: remainingSeats(need, context),
+                    }),
+                  () => setNotes({}),
+                )
+              }
+            >
+              {t('rhNeedCallCreate')}
+            </Button>
+          </div>
+        ) : null}
+        {approved && !external && access.can('create', 'recrutement') ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <Input
+              aria-label={t('rhLeaveTypeCode')}
+              placeholder={t('rhLeaveTypeCode')}
+              className="w-40"
+              value={notes[code] ?? ''}
+              onChange={field(code)}
+            />
+            <Button
+              type="button"
+              size="sm"
+              disabled={!note(code)}
+              onClick={() =>
+                void run(
+                  () =>
+                    ports.commands.createOpening({ code: note(code), positionId: need.positionId, needId: need.id }),
+                  () => setNotes({}),
+                )
+              }
+            >
+              {t('rhRecrutementNewOpening')}
+            </Button>
+          </div>
+        ) : null}
+        {approved && need.strategy === 'INTERNAL_THEN_EXTERNAL' && external && remainingSeats(need, context) ? (
+          <p className="text-sm text-muted-foreground">
+            {t('rhStrategy_EXTERNAL')} — {external}
+          </p>
+        ) : null}
+      </div>
+    );
+  };
 
   const run = async (action: () => Promise<unknown>, done?: () => void) => {
     setError(null);
@@ -258,8 +392,9 @@ export default function BesoinsPage() {
         {!data.needs.length ? <RhEmpty title={t('rhCommonEmpty')} /> : null}
         {[...data.needs].reverse().map((need) => {
           const status = needStatus(need);
-          const opening = data.openings.find((item) => item.needId === need.id && item.status !== 'CANCELLED');
-          const code = `${need.id}/code`;
+          const started =
+            data.openings.some((o) => o.needId === need.id && o.status !== 'CANCELLED') ||
+            data.postings.some((p) => p.needId === need.id && p.status !== 'CANCELLED');
           return (
             <article key={need.id} className="border-b py-4 last:border-b-0">
               <div className="flex flex-wrap items-center gap-2">
@@ -275,39 +410,10 @@ export default function BesoinsPage() {
               </div>
               <p className="text-sm">{need.justification}</p>
               <ul>{need.process.activities.map((state) => activityRow(need, state))}</ul>
+              {channels(need)}
               <div className="flex flex-wrap items-center gap-2">
-                {opening ? <Badge variant="outline">{opening.code}</Badge> : null}
-                {status === 'APPROVED' && !opening && access.can('create', 'recrutement') ? (
-                  <>
-                    <Input
-                      aria-label={t('rhLeaveTypeCode')}
-                      placeholder={t('rhLeaveTypeCode')}
-                      className="w-40"
-                      value={notes[code] ?? ''}
-                      onChange={(e) => setNotes({ ...notes, [code]: e.target.value })}
-                    />
-                    <Button
-                      type="button"
-                      size="sm"
-                      disabled={!note(code)}
-                      onClick={() =>
-                        void run(
-                          () =>
-                            ports.commands.createOpening({
-                              code: note(code),
-                              positionId: need.positionId,
-                              needId: need.id,
-                            }),
-                          () => setNotes({}),
-                        )
-                      }
-                    >
-                      {t('rhRecrutementNewOpening')}
-                    </Button>
-                  </>
-                ) : null}
                 {(status === 'IN_REVIEW' || status === 'APPROVED') &&
-                !opening &&
+                !started &&
                 access.can('update', 'recrutement') ? (
                   <Button
                     type="button"

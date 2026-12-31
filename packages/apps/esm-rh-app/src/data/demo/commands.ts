@@ -204,7 +204,8 @@ import type {
 } from '../ports';
 import { createMobilityCommands } from './mobility-commands';
 import { createRecruitmentCommands } from './recruitment-commands';
-import { needStatus } from '../../domain/recrutement/needs';
+import { channelBlocker, remainingSeats } from '../../domain/recrutement/channels';
+import { channelContext } from './recruitment-channels';
 import type { MobilityCommands } from '../ports/mobility';
 import rawSnapshot from './dimensions.snapshot.json';
 import { scheduledWorkDay } from '../../domain/temps/resolve';
@@ -1993,17 +1994,15 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       const need = input.needId ? data.recruitmentNeeds?.find((item) => item.id === input.needId) : undefined;
       if (input.needId) {
         if (!need) throw notFound('Besoin', input.needId);
-        if (needStatus(need) !== 'APPROVED') throw conflict('Le besoin n’est pas approuvé');
         if (need.positionId !== position.id) throw validation('L’offre doit porter sur le poste du besoin');
-        if (data.openings.some((item) => item.needId === need.id && item.status !== 'CANCELLED')) {
-          throw conflict('Une offre découle déjà de ce besoin');
-        }
+        const blocker = channelBlocker(need, 'EXTERNAL', channelContext(data));
+        if (blocker) throw conflict(blocker);
       }
       const opening = buildOpening({
         code: input.code,
         title: input.title?.trim() || position.title,
         positionId: position.id,
-        openings: need?.headcount ?? input.openings,
+        openings: need ? remainingSeats(need, channelContext(data)) : input.openings,
         targetStartDate: input.targetStartDate ?? need?.targetStartDate,
       });
       opening.needId = need?.id;
@@ -2029,6 +2028,11 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       };
       const hired = data.applications.filter((item) => item.openingId === opening.id && item.stage === 'HIRED').length;
       assertOpeningChange(opening, next, hired);
+      const need = data.recruitmentNeeds?.find((item) => item.id === opening.needId);
+      // Les places de l'offre et ses embauches restent dans celles du besoin, partagées avec l'appel interne.
+      if (need && next.openings > Math.max(opening.openings, hired + remainingSeats(need, channelContext(data)))) {
+        throw validation('Le besoin ne prévoit pas autant de places');
+      }
       if (
         next.status === 'OPEN' &&
         data.openings.some((o) => o.id !== opening.id && o.positionId === opening.positionId && o.status === 'OPEN')
@@ -2169,6 +2173,10 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
         )
       ) {
         throw conflict('Cette personne est déjà employée par cet employeur : passez par la mobilité interne');
+      }
+      const need = data.recruitmentNeeds?.find((item) => item.id === opening.needId);
+      if (need && !remainingSeats(need, channelContext(data))) {
+        throw conflict('Toutes les places du besoin sont pourvues');
       }
       const person: Person = known ?? {
         id: nextId('person'),

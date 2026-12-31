@@ -14,6 +14,8 @@ import {
   needStatus,
   type RecruitmentNeed,
 } from '../../domain/recrutement/needs';
+import { remainingSeats } from '../../domain/recrutement/channels';
+import { channelContext } from './recruitment-channels';
 import type { DemoRhStore } from './store';
 
 interface Deps {
@@ -68,12 +70,12 @@ export function createRecruitmentCommands({ store, snapshot, access, nextId, aud
       if (!data().employments.some((item) => item.id === input.requestedBy)) {
         throw notFound('Demandeur', input.requestedBy);
       }
-      const open = (data().recruitmentNeeds ?? []).some(
-        (need) =>
-          need.positionId === position.id &&
-          ['IN_REVIEW', 'APPROVED'].includes(needStatus(need)) &&
-          !data().openings.some((o) => o.needId === need.id && o.status !== 'OPEN' && o.status !== 'ON_HOLD'),
-      );
+      const context = channelContext(data());
+      const open = (data().recruitmentNeeds ?? []).some((need) => {
+        if (need.positionId !== position.id) return false;
+        const status = needStatus(need);
+        return status === 'IN_REVIEW' || (status === 'APPROVED' && remainingSeats(need, context) > 0);
+      });
       if (open) throw conflict('Un besoin est déjà en cours pour ce poste');
 
       const chain = [
@@ -151,8 +153,12 @@ export function createRecruitmentCommands({ store, snapshot, access, nextId, aud
       allow('update');
       const need = find(needId);
       if (need.cancelledOn) throw conflict('Ce besoin est déjà annulé');
-      if (data().openings.some((item) => item.needId === needId && item.status !== 'CANCELLED')) {
+      const context = channelContext(data());
+      if (context.openings.some((item) => item.needId === needId && item.status !== 'CANCELLED')) {
         throw conflict('Une offre découle de ce besoin : annulez-la d’abord');
+      }
+      if (context.postings.some((item) => item.needId === needId && item.status !== 'CANCELLED')) {
+        throw conflict('Un appel interne découle de ce besoin : annulez-le d’abord');
       }
       need.cancelledOn = todayDateOnly();
       audit('need.cancel', 'recruitment-need', need.id, `Besoin ${need.reference} annulé`);

@@ -11,7 +11,11 @@
 
 ## Recrutement modulaire (30/12/2026)
 
-🔒 **Verrou** : lot R2b, voies — `esm-rh-app` : `domain/recrutement/`, appels, offres, embauche, page Besoins.
+✅ Lot R2b (voies) fait, verrou levé.
+- Depuis un besoin approuvé : appel interne (créé en brouillon, publié dans Mobilité) et/ou offre externe, selon la stratégie ; « interne puis externe » attend l’appel clos et les candidatures décidées.
+- Les deux voies partagent les places du besoin (sélection interne et embauche contrôlées).
+- Le délai avant ouverture externe n’est pas modélisé : c’est la clôture de l’appel qui fait foi.
+- Offres et appels restent deux objets reliés au besoin ; leur fusion (migration des données) est le lot suivant.
 
 ✅ Lot R2a (Besoins) fait, verrou levé.
 - `rh/recrutement/besoins` : demande, circuit (instruction RH → budget, réponse des finances saisie avec justificatif → décision), puis offre liée au besoin.

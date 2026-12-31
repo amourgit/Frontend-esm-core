@@ -1,4 +1,6 @@
 // Appels à candidatures, actes, relances et réorganisations en masse.
+import { channelBlocker, remainingSeats } from '../../domain/recrutement/channels';
+import { channelContext } from './recruitment-channels';
 import { todayDateOnly, type DateOnly } from '../../domain/dates';
 import { conflict, forbidden, notFound, validation } from '../../domain/errors';
 import { renderTemplate, type ActValues } from '../../domain/mobilite/acts';
@@ -171,6 +173,16 @@ export function createMobilityExtras(
         throw validation('La clôture doit suivre l’ouverture');
       }
       if (!Number.isInteger(input.seats) || input.seats < 1) throw validation('Au moins une place');
+      if (input.needId) {
+        const need = state().recruitmentNeeds?.find((item) => item.id === input.needId);
+        if (!need) throw notFound('Besoin', input.needId);
+        if (need.positionId !== input.positionId) throw validation('L’appel doit porter sur le poste du besoin');
+        const context = channelContext(state());
+        const blocker = channelBlocker(need, 'INTERNAL', context);
+        if (blocker) throw conflict(blocker);
+        const left = remainingSeats(need, context);
+        if (input.seats > left) throw validation(`Le besoin n’a plus que ${left} places`);
+      }
       mobility.sequence += 1;
       const created: Posting = {
         ...input,
@@ -265,6 +277,10 @@ export function createMobilityExtras(
       assertNotCompeting(found.postingId);
       if (found.status === 'WITHDRAWN' || found.status === 'SELECTED') throw conflict('Candidature close');
       if (call.status !== 'OPEN' && call.status !== 'CLOSED') throw conflict('L’appel n’accepte plus de sélection');
+      const need = state().recruitmentNeeds?.find((item) => item.id === call.needId);
+      if (need && !remainingSeats(need, channelContext(state()))) {
+        throw conflict('Toutes les places du besoin sont pourvues');
+      }
       const source = sourceAssignmentAt(state().assignments, found.employmentId, effectiveDate);
       const movement = await core.createMovement({
         employmentId: found.employmentId,
