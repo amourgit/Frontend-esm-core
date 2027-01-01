@@ -1,3 +1,4 @@
+import type { Committee, Decision } from '../../domain/recrutement/deliberation';
 import type { EvaluationGrid, OfferGrid, Scorecard } from '../../domain/recrutement/evaluation';
 import type { ProcessDefinition } from '../../domain/process/definition';
 import type { RecruitmentNeed } from '../../domain/recrutement/needs';
@@ -73,6 +74,8 @@ export interface DemoRhData {
   evaluationGrids?: EvaluationGrid[];
   offerGrids?: OfferGrid[];
   scorecards?: Scorecard[];
+  committees?: Committee[];
+  decisions?: Decision[];
   approvalCircuits?: ApprovalCircuit[];
   holidays: Holiday[];
   time: TimeData;

@@ -26,6 +26,16 @@ import {
   type OfferGrid,
 } from '../../domain/recrutement/evaluation';
 import { recruitmentApplications, recruitmentOffers } from '../../domain/recrutement/trunk';
+import {
+  activeDecision,
+  assertValidCommittee,
+  assertValidDecision,
+  retainedKeys,
+  sittingMembers,
+  type Committee,
+  type Decision,
+} from '../../domain/recrutement/deliberation';
+import { ranking } from '../../domain/recrutement/evaluation';
 import type { DemoRhStore } from './store';
 
 interface Deps {
@@ -59,13 +69,124 @@ export function createRecruitmentCommands({ store, snapshot, access, nextId, aud
     return recruitmentApplications(trunkSources(data())).some((a) => a.offerKey === offerKey && a.employmentId === me);
   };
 
+  const committeeOf = (offerKey: string) => data().committees?.find((item) => item.offerKey === offerKey);
+  const offerOf = (offerKey: string) => {
+    const offer = recruitmentOffers(trunkSources(data())).find((o) => o.key === offerKey);
+    if (!offer) throw notFound('Offre', offerKey);
+    if (competes(offerKey)) throw conflict('Un candidat à l’offre ne participe pas à sa décision');
+    return offer;
+  };
+  const assertUndecided = (offerKey: string) => {
+    if (activeDecision(data().decisions ?? [], offerKey)) throw conflict('La décision de cette offre est déjà prise');
+  };
+  const saveCommittee = (committee: Committee) => {
+    data().committees = [...(data().committees ?? []).filter((c) => c.offerKey !== committee.offerKey), committee];
+    save();
+    return structuredClone(committee);
+  };
+
   return {
+    async setCommittee(input) {
+      allow('update');
+      offerOf(input.offerKey);
+      assertUndecided(input.offerKey);
+      const candidates = recruitmentApplications(trunkSources(data()))
+        .filter((a) => a.offerKey === input.offerKey)
+        .map((a) => a.employmentId);
+      assertValidCommittee(input, candidates);
+      if (input.memberIds.some((id) => !data().employments.some((e) => e.id === id && e.status === 'ACTIVE'))) {
+        throw validation('Chaque membre doit avoir une relation de travail active');
+      }
+      audit('committee.set', 'committee', input.offerKey, `Commission de ${input.memberIds.length} membre(s)`);
+      return saveCommittee({
+        offerKey: input.offerKey,
+        memberIds: [...input.memberIds],
+        chairId: input.chairId,
+        recusals: (committeeOf(input.offerKey)?.recusals ?? []).filter((r) => input.memberIds.includes(r.memberId)),
+      });
+    },
+
+    async recuseMember({ offerKey, memberId, reason }) {
+      allow('update');
+      offerOf(offerKey);
+      assertUndecided(offerKey);
+      const committee = committeeOf(offerKey);
+      if (!committee || !sittingMembers(committee).includes(memberId)) throw notFound('Membre', memberId);
+      if (!reason.trim()) throw validation('La récusation se motive');
+      // Ses notes sortent du classement ; la trace de la récusation reste.
+      data().scorecards = (data().scorecards ?? []).filter(
+        (s) => !(s.offerKey === offerKey && s.evaluatorId === memberId),
+      );
+      audit('committee.recuse', 'committee', offerKey, `Récusation d’un membre : ${reason.trim()}`);
+      return saveCommittee({
+        ...committee,
+        recusals: [...committee.recusals, { memberId, reason: reason.trim(), on: todayDateOnly() }],
+      });
+    },
+
+    async recordDecision(input) {
+      allow('validate');
+      const offer = offerOf(input.offerKey);
+      assertUndecided(input.offerKey);
+      if (offer.status === 'CANCELLED') throw conflict('L’offre est annulée');
+      const actor = access?.subject().employmentId;
+      if (!actor) throw validation('Emploi du décideur requis');
+      const chosen = offerGrid(input.offerKey);
+      if (!chosen) throw validation('Évaluez les candidatures avant de décider');
+      const applications = recruitmentApplications(trunkSources(data()));
+      const ranked = ranking(chosen, applications, data().scorecards ?? []);
+      const need = data().recruitmentNeeds?.find((item) => item.id === offer.needId);
+      const seats = need ? Math.min(offer.seats, remainingSeats(need, channelContext(data()))) : offer.seats;
+      assertValidDecision({ ...input, seats, ranked });
+      const committee = committeeOf(input.offerKey);
+      const decision: Decision = {
+        id: nextId('decision'),
+        offerKey: input.offerKey,
+        decidedOn: todayDateOnly(),
+        decidedBy: actor,
+        retained: [...input.retained],
+        waiting: [...input.waiting],
+        justification: input.justification?.trim() || undefined,
+        ranking: ranked.map((r) => ({ applicationKey: r.application.key, score: r.score, rank: r.rank })),
+        committee: committee && {
+          memberIds: [...committee.memberIds],
+          chairId: committee.chairId,
+          recusedIds: committee.recusals.map((r) => r.memberId),
+        },
+      };
+      data().decisions = [...(data().decisions ?? []), decision];
+      audit('decision.record', 'decision', decision.id, `Décision : ${decision.retained.length} retenue(s)`);
+      save();
+      return structuredClone(decision);
+    },
+
+    async revokeDecision({ offerKey, reason }) {
+      allow('validate');
+      offerOf(offerKey);
+      const decision = activeDecision(data().decisions ?? [], offerKey);
+      if (!decision) throw notFound('Décision', offerKey);
+      if (!reason.trim()) throw validation('L’annulation se motive');
+      const applications = recruitmentApplications(trunkSources(data()));
+      // Un candidat interne retenu a déjà un mouvement, un externe embauché un contrat.
+      const engaged = retainedKeys(decision, applications).some((key) => {
+        const application = applications.find((a) => a.key === key);
+        return application?.stage === 'HIRED' || application?.sourceStage === 'SELECTED';
+      });
+      if (engaged) throw conflict('Une personne retenue est déjà engagée : la décision ne s’annule plus');
+      decision.revoked = { on: todayDateOnly(), by: access?.subject().employmentId ?? '', reason: reason.trim() };
+      audit('decision.revoke', 'decision', decision.id, `Décision annulée : ${reason.trim()}`);
+      save();
+      return structuredClone(decision);
+    },
+
     async getEvaluationBoard() {
       allow('update');
       return structuredClone({
         grids: grids(),
         offerGrids: (data().offerGrids ?? []).filter((item) => !competes(item.offerKey)),
         scorecards: (data().scorecards ?? []).filter((item) => !competes(item.offerKey)),
+        committees: (data().committees ?? []).filter((item) => !competes(item.offerKey)),
+        decisions: (data().decisions ?? []).filter((item) => !competes(item.offerKey)),
       });
     },
 
@@ -84,6 +205,7 @@ export function createRecruitmentCommands({ store, snapshot, access, nextId, aud
       if (!recruitmentOffers(trunkSources(data())).some((o) => o.key === offerKey)) throw notFound('Offre', offerKey);
       const grid = grids().find((item) => item.id === gridId);
       if (!grid) throw notFound('Grille', gridId);
+      assertUndecided(offerKey);
       if (data().scorecards?.some((item) => item.offerKey === offerKey)) {
         throw conflict('Des notes existent déjà : la grille de cette offre est figée');
       }
@@ -104,6 +226,11 @@ export function createRecruitmentCommands({ store, snapshot, access, nextId, aud
       // Celui qui saisit ne doit pas concourir non plus.
       if (competes(application.offerKey)) throw conflict('Un candidat à l’offre ne peut pas l’évaluer');
       assertCanEvaluate(application, input.evaluatorId, applications);
+      assertUndecided(application.offerKey);
+      const committee = committeeOf(application.offerKey);
+      if (committee && !sittingMembers(committee).includes(input.evaluatorId)) {
+        throw conflict('Seuls les membres de la commission, non récusés, évaluent cette offre');
+      }
       // La première note fige la grille par défaut si aucune n'a été choisie.
       const chosen = offerGrid(application.offerKey) ?? {
         offerKey: application.offerKey,

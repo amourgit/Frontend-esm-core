@@ -147,3 +147,7 @@ Implémenté en démonstration seulement ; le serveur doit refaire tous les cont
 ### Évaluation (lot R3a)
 
 `getEvaluationBoard`, `saveEvaluationGrid`, `setOfferGrid`, `submitEvaluation`, sur la clé commune (`INTERNAL:…` / `EXTERNAL:…`). Le serveur refuse : une note hors 0–20 ou manquante, un évaluateur sans relation active ou candidat à l’offre, une candidature close ou en fonction, un changement de grille après la première note ; il masque à un candidat les notes de l’offre où il concourt.
+
+### Commission et décision (lot R3b)
+
+`setCommittee`, `recuseMember`, `recordDecision` (`validate`), `revokeDecision` (`validate`). Le serveur refuse : un candidat membre de la commission, une note d’un non-membre ou d’un récusé, plus de retenus que de places, un écart au classement sans motif, une seconde décision active, une annulation après engagement. `hireApplication` et `selectCandidacy` n’acceptent que les retenus d’une offre délibérée.

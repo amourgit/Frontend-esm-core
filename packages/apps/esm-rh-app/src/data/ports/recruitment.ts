@@ -1,3 +1,4 @@
+import type { Committee, Decision } from '../../domain/recrutement/deliberation';
 import type { DateOnly } from '../../domain/dates';
 import type { ContractType } from '../../domain/hr';
 import type { ProcessDefinition } from '../../domain/process/definition';
@@ -36,9 +37,22 @@ export interface EvaluationBoard {
   grids: EvaluationGrid[];
   offerGrids: OfferGrid[];
   scorecards: Scorecard[];
+  committees: Committee[];
+  decisions: Decision[];
 }
 
 export interface RecruitmentCommands {
+  setCommittee(input: { offerKey: string; memberIds: string[]; chairId: string }): Promise<Committee>;
+  recuseMember(input: { offerKey: string; memberId: string; reason: string }): Promise<Committee>;
+  /** Fige le classement au procès-verbal. */
+  recordDecision(input: {
+    offerKey: string;
+    retained: string[];
+    waiting: string[];
+    justification?: string;
+  }): Promise<Decision>;
+  /** Possible tant que personne n'est engagé ; la décision annulée reste au dossier. */
+  revokeDecision(input: { offerKey: string; reason: string }): Promise<Decision>;
   /** Les offres où l'acteur concourt n'y figurent pas. */
   getEvaluationBoard(): Promise<EvaluationBoard>;
   saveEvaluationGrid(input: Omit<EvaluationGrid, 'id'> & { id?: string }): Promise<EvaluationGrid>;

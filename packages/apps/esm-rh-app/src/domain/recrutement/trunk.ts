@@ -5,6 +5,7 @@ import type { Candidacy, CandidacyStatus, Posting } from '../mobilite/calls';
 import type { MovementStatus } from '../mobilite/model';
 import type { ApplicationStage, JobApplication, JobOpening } from '../recruitment';
 import type { Channel } from './channels';
+import { retainedKeys, type Decision } from './deliberation';
 
 /** Statuts stables, quels que soient les noms d'étapes de la voie. */
 export type SystemStage = 'RECEIVED' | 'EVALUATING' | 'SELECTED' | 'PROPOSED' | 'HIRED' | 'CLOSED';
@@ -74,6 +75,8 @@ export interface TrunkSources {
   candidacies: Candidacy[];
   movements: Array<{ id: string; status: MovementStatus }>;
   today: DateOnly;
+  /** Une candidature retenue par la commission apparaît comme telle. */
+  decisions?: Decision[];
 }
 
 export function recruitmentOffers({ openings, postings, today }: TrunkSources): RecruitmentOffer[] {
@@ -103,11 +106,15 @@ export function recruitmentOffers({ openings, postings, today }: TrunkSources): 
   ];
 }
 
-export function recruitmentApplications({
-  applications,
-  candidacies,
-  movements,
-}: TrunkSources): RecruitmentApplication[] {
+export function recruitmentApplications(sources: TrunkSources): RecruitmentApplication[] {
+  const listed = baseApplications(sources);
+  const retained = new Set((sources.decisions ?? []).filter((d) => !d.revoked).flatMap((d) => retainedKeys(d, listed)));
+  return listed.map((a) =>
+    retained.has(a.key) && (a.stage === 'RECEIVED' || a.stage === 'EVALUATING') ? { ...a, stage: 'SELECTED' } : a,
+  );
+}
+
+function baseApplications({ applications, candidacies, movements }: TrunkSources): RecruitmentApplication[] {
   return [
     ...candidacies.map((candidacy) => ({
       key: `INTERNAL:${candidacy.id}`,

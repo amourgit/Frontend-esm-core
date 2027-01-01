@@ -11,7 +11,11 @@
 
 ## Recrutement modulaire (30/12/2026)
 
-🔒 **Verrou** : lot R3b, décision — `esm-rh-app` : `domain/recrutement/`, commandes de recrutement, embauche, sélection interne, page Suivi.
+✅ Lot R3b (commission et décision) fait, verrou levé.
+- Suivi, par offre : commission, récusation (les notes du récusé sortent), décision avec retenus et liste d’attente, procès-verbal figé, annulation motivée tant que personne n’est engagé.
+- Une offre délibérée n’embauche (ou ne sélectionne) que ses retenus ; un désistement fait remonter la liste d’attente. Sans décision, rien ne change.
+- Correctif séparé : au 1er janvier 2027, plus aucun droit de démonstration n’était « en cours » et l’historique des congés disparaissait (test rouge). La graine reste datée de 2026 : pas de droits 2027 en démonstration.
+- Suite : R3c, proposition au candidat (conditions, réponse, expiration).
 
 ✅ Lot R3a (évaluation) fait, verrou levé.
 - Suivi : choisir une offre affiche grille pondérée, saisie par évaluateur et classement, pour les deux voies.

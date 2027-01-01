@@ -1,6 +1,6 @@
 // Appels à candidatures, actes, relances et réorganisations en masse.
 import { channelBlocker, remainingSeats } from '../../domain/recrutement/channels';
-import { channelContext } from './recruitment-channels';
+import { assertRetained, channelContext } from './recruitment-channels';
 import { todayDateOnly, type DateOnly } from '../../domain/dates';
 import { conflict, forbidden, notFound, validation } from '../../domain/errors';
 import { renderTemplate, type ActValues } from '../../domain/mobilite/acts';
@@ -277,6 +277,7 @@ export function createMobilityExtras(
       assertNotCompeting(found.postingId);
       if (found.status === 'WITHDRAWN' || found.status === 'SELECTED') throw conflict('Candidature close');
       if (call.status !== 'OPEN' && call.status !== 'CLOSED') throw conflict('L’appel n’accepte plus de sélection');
+      assertRetained(state(), `INTERNAL:${found.id}`, `INTERNAL:${call.id}`);
       const need = state().recruitmentNeeds?.find((item) => item.id === call.needId);
       if (need && !remainingSeats(need, channelContext(state()))) {
         throw conflict('Toutes les places du besoin sont pourvues');

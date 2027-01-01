@@ -6,11 +6,13 @@ import { Badge, Button, Section } from '@egen/ui-kit';
 import { NativeSelect, NativeSelectOption } from '@egen/ui-kit/components/ui/native-select';
 import { todayDateOnly } from '../../domain/dates';
 import { EvaluationSection } from './evaluation-section.component';
+import { DeliberationSection } from './deliberation-section.component';
 import type { Channel } from '../../domain/recrutement/channels';
 import {
   recruitmentApplications,
   recruitmentOffers,
   SYSTEM_STAGES,
+  type RecruitmentApplication,
   type SystemStage,
 } from '../../domain/recrutement/trunk';
 import { formatDate } from '../../shared/format';
@@ -30,7 +32,7 @@ export default function SuiviPage() {
   const [channel, setChannel] = useState<Channel | ''>('');
   const [stage, setStage] = useState<SystemStage | ''>('');
   const allowed = access.can('view', 'recrutement');
-  const { data, error } = useSWR(allowed ? ['rh/recrutement/suivi', role] : null, async () => {
+  const { data, error, mutate } = useSWR(allowed ? ['rh/recrutement/suivi', role] : null, async () => {
     const [openings, applications, postingViews, movements, employments] = await Promise.all([
       listAll((page) => ports.repositories.openings.list(page)),
       listAll((page) => ports.repositories.applications.list(page)),
@@ -45,6 +47,7 @@ export default function SuiviPage() {
       candidacies: postingViews.flatMap((view) => view.candidacies),
       movements,
       today: todayDateOnly(),
+      decisions: access.can('update', 'recrutement') ? (await ports.commands.getEvaluationBoard()).decisions : [],
     };
     return {
       offers: recruitmentOffers(sources),
@@ -64,6 +67,7 @@ export default function SuiviPage() {
     (a) => (!channel || a.channel === channel) && (!offerKey || a.offerKey === offerKey),
   );
   const shown = scoped.filter((a) => !stage || a.stage === stage);
+  const nameOf = (a: RecruitmentApplication) => a.name ?? employmentLabel(a.employmentId!);
 
   return (
     <RhPage
@@ -118,13 +122,21 @@ export default function SuiviPage() {
       </Section>
 
       {offerKey && access.can('update', 'recrutement') ? (
-        <EvaluationSection
-          key={offerKey}
-          offerKey={offerKey}
-          applications={data.applications}
-          evaluatorIds={data.evaluatorIds}
-          nameOf={(a) => a.name ?? employmentLabel(a.employmentId!)}
-        />
+        <React.Fragment key={offerKey}>
+          <EvaluationSection
+            offerKey={offerKey}
+            applications={data.applications}
+            evaluatorIds={data.evaluatorIds}
+            nameOf={nameOf}
+          />
+          <DeliberationSection
+            offerKey={offerKey}
+            applications={data.applications}
+            memberOptions={data.evaluatorIds}
+            nameOf={nameOf}
+            onDecided={() => void mutate()}
+          />
+        </React.Fragment>
       ) : null}
 
       <Section title={t('rhRecrutementApplications')} count={shown.length}>
@@ -134,9 +146,7 @@ export default function SuiviPage() {
             const offer = data.offers.find((o) => o.key === application.offerKey);
             return (
               <li key={application.key} className="flex flex-wrap items-center gap-2 border-b py-2 last:border-b-0">
-                <span className="min-w-52 font-medium">
-                  {application.name ?? employmentLabel(application.employmentId!)}
-                </span>
+                <span className="min-w-52 font-medium">{nameOf(application)}</span>
                 <Badge variant="outline">{t(`rhStrategy_${application.channel}`)}</Badge>
                 <Badge variant="secondary">{t(`rhStage_${application.stage}`)}</Badge>
                 <span className="text-sm text-muted-foreground">
