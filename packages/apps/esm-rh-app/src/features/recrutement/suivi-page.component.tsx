@@ -7,6 +7,7 @@ import { NativeSelect, NativeSelectOption } from '@egen/ui-kit/components/ui/nat
 import { todayDateOnly } from '../../domain/dates';
 import { EvaluationSection } from './evaluation-section.component';
 import { DeliberationSection } from './deliberation-section.component';
+import { ProposalSection } from './proposal-section.component';
 import type { Channel } from '../../domain/recrutement/channels';
 import {
   recruitmentApplications,
@@ -40,6 +41,7 @@ export default function SuiviPage() {
       ports.repositories.mobility.list(),
       listAll((page) => ports.repositories.employments.list(page)),
     ]);
+    const board = access.can('update', 'recrutement') ? await ports.commands.getEvaluationBoard() : undefined;
     const sources = {
       openings: openings.items,
       applications: applications.items,
@@ -47,7 +49,8 @@ export default function SuiviPage() {
       candidacies: postingViews.flatMap((view) => view.candidacies),
       movements,
       today: todayDateOnly(),
-      decisions: access.can('update', 'recrutement') ? (await ports.commands.getEvaluationBoard()).decisions : [],
+      decisions: board?.decisions ?? [],
+      proposals: board?.proposals ?? [],
     };
     return {
       offers: recruitmentOffers(sources),
@@ -136,6 +139,14 @@ export default function SuiviPage() {
             nameOf={nameOf}
             onDecided={() => void mutate()}
           />
+          {offerKey.startsWith('EXTERNAL:') ? (
+            <ProposalSection
+              offerKey={offerKey}
+              applications={data.applications}
+              nameOf={nameOf}
+              onChanged={() => void mutate()}
+            />
+          ) : null}
         </React.Fragment>
       ) : null}
 

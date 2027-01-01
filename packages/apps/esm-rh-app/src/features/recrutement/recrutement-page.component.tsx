@@ -3,6 +3,7 @@ import { StatusName } from '../../shared/status-name';
 import { ContractTypeOptions, useContractTypes } from '../../shared/contract-types';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { proposalStatus, type Proposal } from '../../domain/recrutement/proposal';
 import { Link } from 'react-router-dom';
 import useSWR, { useSWRConfig } from 'swr';
 import {
@@ -45,6 +46,7 @@ interface RecrutementData {
   jobFunctions: JobFunction[];
   dimensions: { id: string; code: string; name: string }[];
   legalEmployers: { id: string; code: string; name: string }[];
+  proposals: Proposal[];
 }
 
 const NEXT_STAGE: Partial<Record<ApplicationStage, ApplicationStage>> = {
@@ -114,6 +116,7 @@ export default function RecrutementPage() {
       jobFunctions: jobFunctions.items,
       dimensions,
       legalEmployers,
+      proposals: access.can('update', 'recrutement') ? (await ports.commands.getEvaluationBoard()).proposals : [],
     };
   });
 
@@ -460,16 +463,22 @@ export default function RecrutementPage() {
                                 type="button"
                                 size="sm"
                                 onClick={() => {
+                                  // Les conditions acceptées pré-remplissent l'embauche.
+                                  const accepted = data.proposals.find(
+                                    (p) =>
+                                      p.applicationKey === `EXTERNAL:${application.id}` &&
+                                      proposalStatus(p, todayDateOnly()) === 'ACCEPTED',
+                                  )?.terms;
                                   setHireForm({
                                     applicationId: application.id,
                                     legalEmployerDimensionId: '',
-                                    contractType: 'CDI',
-                                    startDate: todayDateOnly(),
+                                    contractType: accepted?.contractType ?? 'CDI',
+                                    startDate: accepted?.startDate ?? todayDateOnly(),
                                     weeklyHours: '40',
                                     gender: '',
-                                    endDate: '',
-                                    termReason: '',
-                                    fte: '1',
+                                    endDate: accepted?.endDate ?? '',
+                                    termReason: accepted?.termReason ?? '',
+                                    fte: String(accepted?.fte ?? 1),
                                     functionId: '',
                                   });
                                   setHireOpen(true);

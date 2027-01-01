@@ -1,3 +1,4 @@
+import type { Proposal, ProposalTerms } from '../../domain/recrutement/proposal';
 import type { Committee, Decision } from '../../domain/recrutement/deliberation';
 import type { DateOnly } from '../../domain/dates';
 import type { ContractType } from '../../domain/hr';
@@ -39,9 +40,20 @@ export interface EvaluationBoard {
   scorecards: Scorecard[];
   committees: Committee[];
   decisions: Decision[];
+  proposals: Proposal[];
 }
 
 export interface RecruitmentCommands {
+  /** Place la candidature externe à l'étape « proposition ». */
+  sendProposal(input: { applicationKey: string; terms: ProposalTerms; expiresOn: DateOnly }): Promise<Proposal>;
+  /** Réponse saisie à la main, avec son justificatif ; un refus clôt la candidature. */
+  answerProposal(input: {
+    proposalId: string;
+    accepted: boolean;
+    evidence: string;
+    comment?: string;
+  }): Promise<Proposal>;
+  withdrawProposal(input: { proposalId: string; reason: string; closeApplication: boolean }): Promise<Proposal>;
   setCommittee(input: { offerKey: string; memberIds: string[]; chairId: string }): Promise<Committee>;
   recuseMember(input: { offerKey: string; memberId: string; reason: string }): Promise<Committee>;
   /** Fige le classement au procès-verbal. */

@@ -151,3 +151,7 @@ Implémenté en démonstration seulement ; le serveur doit refaire tous les cont
 ### Commission et décision (lot R3b)
 
 `setCommittee`, `recuseMember`, `recordDecision` (`validate`), `revokeDecision` (`validate`). Le serveur refuse : un candidat membre de la commission, une note d’un non-membre ou d’un récusé, plus de retenus que de places, un écart au classement sans motif, une seconde décision active, une annulation après engagement. `hireApplication` et `selectCandidacy` n’acceptent que les retenus d’une offre délibérée.
+
+### Proposition (lot R3c)
+
+`sendProposal`, `answerProposal`, `withdrawProposal` (voie externe). Le serveur refuse : une candidature close ou non retenue, une seconde proposition en cours, une échéance passée, un terme invalide, une réponse sans justificatif ou sur une proposition expirée. `hireApplication` exige l’acceptation dès qu’une proposition a été faite, au même contrat et aux mêmes dates.

@@ -1,3 +1,5 @@
+import { liveProposal, proposalStatus, type Proposal } from '../../domain/recrutement/proposal';
+import { assertContractDuration, assertContractTerm } from '../../domain/policies';
 import type { RecruitmentCommands } from '../ports/recruitment';
 import type { AccessPolicy } from '../ports';
 import { isDateOnlyWithin, todayDateOnly } from '../../domain/dates';
@@ -15,7 +17,7 @@ import {
   type RecruitmentNeed,
 } from '../../domain/recrutement/needs';
 import { remainingSeats } from '../../domain/recrutement/channels';
-import { channelContext, trunkSources } from './recruitment-channels';
+import { assertRetained, channelContext, trunkSources } from './recruitment-channels';
 import {
   assertCanEvaluate,
   assertScores,
@@ -85,7 +87,88 @@ export function createRecruitmentCommands({ store, snapshot, access, nextId, aud
     return structuredClone(committee);
   };
 
+  const findProposal = (proposalId: string): Proposal => {
+    const proposal = data().proposals?.find((p) => p.id === proposalId);
+    if (!proposal) throw notFound('Proposition', proposalId);
+    return proposal;
+  };
+  const externalOf = (applicationKey: string) => data().applications.find((a) => `EXTERNAL:${a.id}` === applicationKey);
+  /** Refus ou retrait : la candidature se clôt et la liste d'attente peut remonter. */
+  const closeApplication = (applicationKey: string) => {
+    const application = externalOf(applicationKey);
+    if (!application || application.stage === 'HIRED') return;
+    application.stage = 'WITHDRAWN';
+    application.decidedAt = todayDateOnly();
+  };
+
   return {
+    async sendProposal({ applicationKey, terms, expiresOn }) {
+      allow('update');
+      const today = todayDateOnly();
+      const application = externalOf(applicationKey);
+      if (!application) throw notFound('Candidature externe', applicationKey);
+      const offerKey = `EXTERNAL:${application.openingId}`;
+      const offer = offerOf(offerKey);
+      if (offer.status !== 'OPEN') throw conflict('L’offre n’est pas ouverte');
+      if (['HIRED', 'REJECTED', 'WITHDRAWN'].includes(application.stage)) {
+        throw conflict('Cette candidature est close');
+      }
+      assertRetained(data(), applicationKey, offerKey);
+      if (liveProposal(data().proposals ?? [], applicationKey, today)) {
+        throw conflict('Une proposition est déjà en cours pour cette candidature');
+      }
+      if (expiresOn < today) throw validation('L’échéance de réponse est passée');
+      const type = (data().contractTypes ?? DEFAULT_CONTRACT_TYPES).find(
+        (t) => t.code === terms.contractType && t.active,
+      );
+      if (!type) throw validation('Type de contrat inconnu ou inactif');
+      if (!terms.startDate) throw validation('La date de début est obligatoire');
+      assertContractTerm(type, terms.endDate ?? null, terms.termReason?.trim());
+      assertContractDuration(type, terms.startDate, terms.endDate ?? null);
+      if (!(terms.fte > 0 && terms.fte <= 1)) throw validation('La quotité va de 0 à 1');
+      const proposal: Proposal = {
+        id: nextId('proposal'),
+        applicationKey,
+        offerKey,
+        terms: structuredClone(terms),
+        sentOn: today,
+        expiresOn,
+      };
+      application.stage = 'OFFER';
+      data().proposals = [...(data().proposals ?? []), proposal];
+      audit('proposal.send', 'proposal', proposal.id, `Proposition ${terms.contractType} au ${terms.startDate}`);
+      save();
+      return structuredClone(proposal);
+    },
+
+    async answerProposal({ proposalId, accepted, evidence, comment }) {
+      allow('update');
+      const today = todayDateOnly();
+      const proposal = findProposal(proposalId);
+      offerOf(proposal.offerKey);
+      if (proposalStatus(proposal, today) !== 'SENT') throw conflict('Cette proposition n’attend plus de réponse');
+      if (!evidence.trim()) throw validation('La réponse exige son justificatif');
+      proposal.response = { accepted, on: today, evidence: evidence.trim(), comment: comment?.trim() || undefined };
+      if (!accepted) closeApplication(proposal.applicationKey);
+      audit('proposal.answer', 'proposal', proposal.id, accepted ? 'Proposition acceptée' : 'Proposition refusée');
+      save();
+      return structuredClone(proposal);
+    },
+
+    async withdrawProposal({ proposalId, reason, closeApplication: close }) {
+      allow('update');
+      const proposal = findProposal(proposalId);
+      offerOf(proposal.offerKey);
+      if (proposal.withdrawn || proposal.response?.accepted === false) throw conflict('Cette proposition est close');
+      if (externalOf(proposal.applicationKey)?.stage === 'HIRED') throw conflict('La personne est déjà embauchée');
+      if (!reason.trim()) throw validation('Le retrait se motive');
+      proposal.withdrawn = { on: todayDateOnly(), reason: reason.trim() };
+      if (close) closeApplication(proposal.applicationKey);
+      audit('proposal.withdraw', 'proposal', proposal.id, `Proposition retirée : ${reason.trim()}`);
+      save();
+      return structuredClone(proposal);
+    },
+
     async setCommittee(input) {
       allow('update');
       offerOf(input.offerKey);
@@ -187,6 +270,7 @@ export function createRecruitmentCommands({ store, snapshot, access, nextId, aud
         scorecards: (data().scorecards ?? []).filter((item) => !competes(item.offerKey)),
         committees: (data().committees ?? []).filter((item) => !competes(item.offerKey)),
         decisions: (data().decisions ?? []).filter((item) => !competes(item.offerKey)),
+        proposals: (data().proposals ?? []).filter((item) => !competes(item.offerKey)),
       });
     },
 

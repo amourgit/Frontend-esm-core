@@ -205,7 +205,7 @@ import type {
 import { createMobilityCommands } from './mobility-commands';
 import { createRecruitmentCommands } from './recruitment-commands';
 import { channelBlocker, remainingSeats } from '../../domain/recrutement/channels';
-import { assertRetained, channelContext } from './recruitment-channels';
+import { assertAccepted, assertRetained, channelContext } from './recruitment-channels';
 import type { MobilityCommands } from '../ports/mobility';
 import rawSnapshot from './dimensions.snapshot.json';
 import { scheduledWorkDay } from '../../domain/temps/resolve';
@@ -2159,6 +2159,7 @@ export function createDemoCommands(store: DemoRhStore, access?: AccessPolicy): R
       assertContractDuration(contractType, input.startDate, endDate);
 
       assertRetained(data, `EXTERNAL:${application.id}`, `EXTERNAL:${opening.id}`);
+      assertAccepted(data, `EXTERNAL:${application.id}`, input);
       const email = application.email?.trim().toLowerCase();
       const known = application.personId
         ? data.persons.find((item) => item.id === application.personId)

@@ -11,7 +11,11 @@
 
 ## Recrutement modulaire (30/12/2026)
 
-🔒 **Verrou** : lot R3c, proposition — `esm-rh-app` : `domain/recrutement/`, commandes de recrutement, embauche, pages Suivi et Recrutement.
+✅ Lot R3c (proposition) fait, verrou levé. **R3 est complet.**
+- Suivi, offre externe : proposition (contrat, dates, quotité, échéance), réponse avec justificatif, retrait. Un refus clôt la candidature et la liste d’attente remonte.
+- Dès qu’une proposition existe, l’embauche exige son acceptation, même contrat et mêmes dates ; le formulaire est pré-rempli.
+- Interne : pas de proposition, le consentement reste dans le circuit de mobilité. Une proposition expirée ne clôt rien seule (« Retirer et clore »).
+- Suite : R4, échanges avec les services externes, formalités préalables et conformité.
 
 ✅ Lot R3b (commission et décision) fait, verrou levé.
 - Suivi, par offre : commission, récusation (les notes du récusé sortent), décision avec retenus et liste d’attente, procès-verbal figé, annulation motivée tant que personne n’est engagé.

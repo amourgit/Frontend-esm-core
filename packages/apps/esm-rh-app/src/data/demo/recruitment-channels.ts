@@ -1,3 +1,4 @@
+import { proposalStatus } from '../../domain/recrutement/proposal';
 import { conflict } from '../../domain/errors';
 import { activeDecision, retainedKeys } from '../../domain/recrutement/deliberation';
 import { recruitmentApplications, type TrunkSources } from '../../domain/recrutement/trunk';
@@ -8,7 +9,12 @@ import type { DemoRhData } from './seed';
 
 /** Les offres et candidatures des deux voies, lues sur le tronc commun. */
 export function trunkSources(data: DemoRhData): TrunkSources {
-  return { ...channelContext(data), movements: mobilityOf(data).cases, decisions: data.decisions };
+  return {
+    ...channelContext(data),
+    movements: mobilityOf(data).cases,
+    decisions: data.decisions,
+    proposals: data.proposals,
+  };
 }
 
 export function channelContext(data: DemoRhData): ChannelContext {
@@ -30,5 +36,25 @@ export function assertRetained(data: DemoRhData, applicationKey: string, offerKe
   const decision = activeDecision(data.decisions ?? [], offerKey);
   if (decision && !retainedKeys(decision, recruitmentApplications(trunkSources(data))).includes(applicationKey)) {
     throw conflict('Cette candidature n’a pas été retenue par la décision de l’offre');
+  }
+}
+
+/** Dès qu'une proposition a été faite, l'embauche exige son acceptation, aux mêmes conditions. */
+export function assertAccepted(
+  data: DemoRhData,
+  applicationKey: string,
+  contract: { contractType: string; startDate: string; endDate?: string },
+): void {
+  const made = (data.proposals ?? []).filter((p) => p.applicationKey === applicationKey);
+  if (!made.length) return;
+  const accepted = made.find((p) => proposalStatus(p, todayDateOnly()) === 'ACCEPTED');
+  if (!accepted) throw conflict('Aucune proposition n’est acceptée pour cette candidature');
+  const { terms } = accepted;
+  if (
+    terms.contractType !== contract.contractType ||
+    terms.startDate !== contract.startDate ||
+    (terms.endDate ?? '') !== (contract.endDate ?? '')
+  ) {
+    throw conflict('Le contrat s’écarte des conditions acceptées : faites une nouvelle proposition');
   }
 }

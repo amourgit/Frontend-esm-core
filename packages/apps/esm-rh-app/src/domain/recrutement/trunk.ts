@@ -6,6 +6,7 @@ import type { MovementStatus } from '../mobilite/model';
 import type { ApplicationStage, JobApplication, JobOpening } from '../recruitment';
 import type { Channel } from './channels';
 import { retainedKeys, type Decision } from './deliberation';
+import { liveProposal, type Proposal } from './proposal';
 
 /** Statuts stables, quels que soient les noms d'étapes de la voie. */
 export type SystemStage = 'RECEIVED' | 'EVALUATING' | 'SELECTED' | 'PROPOSED' | 'HIRED' | 'CLOSED';
@@ -77,6 +78,7 @@ export interface TrunkSources {
   today: DateOnly;
   /** Une candidature retenue par la commission apparaît comme telle. */
   decisions?: Decision[];
+  proposals?: Proposal[];
 }
 
 export function recruitmentOffers({ openings, postings, today }: TrunkSources): RecruitmentOffer[] {
@@ -109,9 +111,11 @@ export function recruitmentOffers({ openings, postings, today }: TrunkSources): 
 export function recruitmentApplications(sources: TrunkSources): RecruitmentApplication[] {
   const listed = baseApplications(sources);
   const retained = new Set((sources.decisions ?? []).filter((d) => !d.revoked).flatMap((d) => retainedKeys(d, listed)));
-  return listed.map((a) =>
-    retained.has(a.key) && (a.stage === 'RECEIVED' || a.stage === 'EVALUATING') ? { ...a, stage: 'SELECTED' } : a,
-  );
+  return listed.map((a) => {
+    if (a.stage === 'CLOSED' || a.stage === 'HIRED') return a;
+    if (liveProposal(sources.proposals ?? [], a.key, sources.today)) return { ...a, stage: 'PROPOSED' };
+    return retained.has(a.key) && a.stage !== 'PROPOSED' ? { ...a, stage: 'SELECTED' } : a;
+  });
 }
 
 function baseApplications({ applications, candidacies, movements }: TrunkSources): RecruitmentApplication[] {
