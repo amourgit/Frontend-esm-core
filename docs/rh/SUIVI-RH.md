@@ -11,6 +11,8 @@
 
 ## Recrutement modulaire (30/12/2026)
 
+🔒 **Verrou** : lot R3c, proposition — `esm-rh-app` : `domain/recrutement/`, commandes de recrutement, embauche, pages Suivi et Recrutement.
+
 ✅ Lot R3b (commission et décision) fait, verrou levé.
 - Suivi, par offre : commission, récusation (les notes du récusé sortent), décision avec retenus et liste d’attente, procès-verbal figé, annulation motivée tant que personne n’est engagé.
 - Une offre délibérée n’embauche (ou ne sélectionne) que ses retenus ; un désistement fait remonter la liste d’attente. Sans décision, rien ne change.
