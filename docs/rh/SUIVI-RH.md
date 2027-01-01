@@ -11,6 +11,8 @@
 
 ## Recrutement modulaire (30/12/2026)
 
+🔒 **Verrou** : lot R4, services et formalités — `esm-rh-app` : `domain/process/`, `domain/recrutement/`, commandes de recrutement, embauche, pages Suivi et Blocages.
+
 ✅ Lot R3c (proposition) fait, verrou levé. **R3 est complet.**
 - Suivi, offre externe : proposition (contrat, dates, quotité, échéance), réponse avec justificatif, retrait. Un refus clôt la candidature et la liste d’attente remonte.
 - Dès qu’une proposition existe, l’embauche exige son acceptation, même contrat et mêmes dates ; le formulaire est pré-rempli.
