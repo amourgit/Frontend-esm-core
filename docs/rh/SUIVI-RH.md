@@ -11,6 +11,8 @@
 
 ## Recrutement modulaire (30/12/2026)
 
+🔒 **Verrou** : lot R3b, décision — `esm-rh-app` : `domain/recrutement/`, commandes de recrutement, embauche, sélection interne, page Suivi.
+
 ✅ Lot R3a (évaluation) fait, verrou levé.
 - Suivi : choisir une offre affiche grille pondérée, saisie par évaluateur et classement, pour les deux voies.
 - La grille d’une offre est copiée et figée à la première note ; ni candidat à l’offre, ni candidature close.
