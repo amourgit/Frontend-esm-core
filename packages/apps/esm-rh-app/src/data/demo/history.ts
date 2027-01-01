@@ -288,9 +288,17 @@ export function withHistory(data: DemoRhData, today: DateOnly): DemoRhData {
     });
   });
 
-  // Congés et frais des années passées, pour les relations qui ont un droit sur l'année en cours.
+  // Congés et frais des années passées, à partir du dernier droit ouvert de chaque relation.
+  // Un droit « en cours aujourd’hui » viderait l’historique dès que la graine date d’un an.
   const year = Number(today.slice(0, 4));
-  const current = data.leaveAllocations.filter((a) => a.fromDate <= today && a.toDate >= today);
+  const latest = new Map<string, (typeof data.leaveAllocations)[number]>();
+  for (const allocation of data.leaveAllocations) {
+    const key = `${allocation.employmentId}|${allocation.leaveTypeId}`;
+    if (allocation.fromDate <= today && allocation.fromDate >= (latest.get(key)?.fromDate ?? '')) {
+      latest.set(key, allocation);
+    }
+  }
+  const current = [...latest.values()];
   const past = current.flatMap((allocation) => {
     const employment = data.employments.find((e) => e.id === allocation.employmentId);
     const from = Math.max(2021, Number(employment?.startDate.slice(0, 4) ?? year));
